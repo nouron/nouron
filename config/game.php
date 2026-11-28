@@ -853,7 +853,6 @@ return [
         // Invariant: phase1_warning_sol must stay below phase1_deadline_sol, or the warning
         // and the hard fail would land on the same tick.
         'task_pool' => [       // all available Phase-2 task keys (each needs an entry in `tasks`)
-            'task_senior_advisors',
             'task_credit_reserve',
             'task_colony_prosperity',
             'task_research_lead',

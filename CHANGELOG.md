@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-28
+
+- Run-Ziele (Owner): Expertenstab wird nicht mehr gezogen, weil er ohne Zielspiel so oft fiel wie mit; neues Schwierigkeitsziel (Roguelite) und Vorschläge in Spec 2026-11-27 §10. Wirkung ungemessen.
+
 ## 2026-11-27
 
 - Nachtrag zur Messung `20261127_m9`: Händlerkäufe sind wegen des Bot-Kaufverhaltens nicht bewertbar (Spec §9.6).

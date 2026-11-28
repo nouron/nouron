@@ -70,7 +70,7 @@ Eine Sache, ein Name. Die Spalte **Spielbegriff** ist der Name im UI und in alle
 | Einsatzbreite | `task_mission_variety` | Aufgabe: Viele verschiedene Missionsarten mindestens einmal erfolgreich **. |
 | Stammrunde | `task_cantina_circle` | Aufgabe: Beziehungsstufen der engsten Cantina-Figuren zusammen über einer Schwelle **. |
 | Forschungsvorsprung | `task_research_lead` | Aufgabe: Stufen aller Kenntnisse zusammen über einer Schwelle. |
-| Expertenstab | `task_senior_advisors` | Aufgabe: Ränge aller Berater der Kolonie zusammen über einer Schwelle. |
+| Expertenstab | `task_senior_advisors` | Frühere Aufgabe (Summe der Berater-Ränge), seit 2026-11-28 nicht mehr gezogen. |
 | Selbstversorgung | `task_self_sufficiency` | Aufgabe: Die eigene Agrardom-Ernte deckt viele Sole in Folge den Bedarf einer Kolonie ab Mindestgröße, ohne Hunger; Vorrat zählt nicht **. |
 | Phase 1 „Grundaufbau“ | `phase` 1 | Endet mit den Pflichtgebäuden; harte Frist, sonst Run verloren (`phase1_deadline_sol`). |
 | Phase 2 | `phase` 2 | Beginnt mit dem Abschluss von Phase 1; zweites und drittes Pfadgebäude, CC-Ausbau. |

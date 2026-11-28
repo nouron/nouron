@@ -1778,7 +1778,7 @@ Mindestumfang:
 
 **Der Instandhaltungsanteil macht eine Bodengarantie überflüssig.** Die eigentliche Selbst-Blockade-Gefahr im Ratenmodell ist nicht, dass ein Spieler eine Domäne aushungert (13.1), sondern dass er jeden Sol den ganzen Pool in Reparaturen kippt und den Run langsam verliert, ohne es zu merken. Dagegen hilft keine Untergrenze — nur Sichtbarkeit. Diese Anzeige ist deshalb kein Komfort-Feature und darf nicht wegpriorisiert werden.
 
-**Zur Konzessions-Prognose:** Run-Ziel (Expertenstab aufbauen) und Fail-State (Konzessionsentzug) ziehen in dieselbe Richtung — Berater kosten Credits und Unterhalt, und genau das kann die Konzessionsbedingungen reißen. Das ist als **Push-your-luck** gewollt: Der Spieler soll abwägen, ob er noch einen Berater einstellt oder Puffer hält. Diese Spannung funktioniert aber nur mit sichtbarer Prognose — ohne sie wird der Spieler für Zielverfolgung bestraft, ohne es zu merken.
+**Zur Konzessions-Prognose:** Run-Ziele, die Berater binden, und Fail-State (Konzessionsentzug) ziehen in dieselbe Richtung — Berater kosten Credits und Unterhalt, und genau das kann die Konzessionsbedingungen reißen. Das ist als **Push-your-luck** gewollt: Der Spieler soll abwägen, ob er noch einen Berater einstellt oder Puffer hält. Diese Spannung funktioniert aber nur mit sichtbarer Prognose — ohne sie wird der Spieler für Zielverfolgung bestraft, ohne es zu merken.
 
 ---
 
@@ -1826,7 +1826,7 @@ Die AP-Struktur ist Owner-Entscheidung: Grundwert des gemeinsamen Pools (`config
 
 #### Ziel-Endzustand (solider Run zum Sieg-Zeitpunkt, Sol ~85–95)
 
-Der Sieg-Korridor ist in §18.4 festgelegt: Sol 70–85 nur bei einem sehr guten Run mit Glück, realistisch Sol 85–95. Ein typischer erfolgreicher Run erreicht zum Sieg-Zeitpunkt: die Mehrheit der Gebäudetypen (nicht alle), moderate Gebäude-Level und volle Berater-Slots, überwiegend auf mittlerem Rang (hohe Ränge für fast alle erreicht nur, wer gezielt auf „Expertenstab" spielt), einige Kenntnisse auf mittlerem Level, ungefähr zwei Drittel der Bauplätze belegt. Ungenutzte Optionen sind Absicht: Der Spieler soll sehen, was offenblieb — kein Erreichen einer perfekten Optimalität, sondern ein befriedigender Zustand mit sichtbarem „hätte ich auch noch tun können".
+Der Sieg-Korridor ist in §18.4 festgelegt: Sol 70–85 nur bei einem sehr guten Run mit Glück, realistisch Sol 85–95. Ein typischer erfolgreicher Run erreicht zum Sieg-Zeitpunkt: die Mehrheit der Gebäudetypen (nicht alle), moderate Gebäude-Level und volle Berater-Slots, überwiegend auf mittlerem Rang, einige Kenntnisse auf mittlerem Level, ungefähr zwei Drittel der Bauplätze belegt. Ungenutzte Optionen sind Absicht: Der Spieler soll sehen, was offenblieb — kein Erreichen einer perfekten Optimalität, sondern ein befriedigender Zustand mit sichtbarem „hätte ich auch noch tun können".
 
 #### AP-Grundwert und Berater-Beitrag
 
@@ -2536,7 +2536,7 @@ Startet direkt nach Phase 1. Auftakt ist der Ausbau der Kommandozentrale auf Lv3
 
 11 Aufgabentypen bilden den Pool. Pro Run werden 3 gezogen, das reduziert das Wiederholungsgefühl. Alle Aufgaben sind zivil erfüllbar (es gibt keinen Kampf, keine Flotten und keine Systemkarte, §8). Jede Aufgabe passt zu vorhandenen Spielmechaniken.
 
-> **Implementierungsstand:** Zeithorizont, Ziehungsregel, Forschungsvorsprung, Expertenstab und Selbstversorgung sind hier im Zielbild beschrieben (Owner-Entscheidungen 2026-11-24). Code und Config folgen per Spec `docs/superpowers/specs/2026-11-25-run-ziele-umbau.md`; bis dahin misst das Spiel noch die alten Fassungen.
+> **Implementierungsstand:** Zeithorizont, Ziehungsregel, Forschungsvorsprung und Selbstversorgung sind hier im Zielbild beschrieben (Owner-Entscheidungen 2026-11-24). Code und Config folgen per Spec `docs/superpowers/specs/2026-11-25-run-ziele-umbau.md`; bis dahin misst das Spiel noch die alten Fassungen.
 
 **Kalibrierregel:** Alle Aufgaben sind gleich schwer, gemessen an einer gemeinsamen Regel:
 - Wer **nicht** auf eine Aufgabe hinspielt, erreicht sie frühestens um Sol ~90 oder gar nicht.
@@ -2569,13 +2569,14 @@ Die Ziehung hängt am Run-Seed, an der Eröffnung und an der Config. Balance-Mes
 
 #### Die Aufgaben
 
+**Schwierigkeitsziel (Owner 2026-11-28):** Roguelite-Prinzip. Wer die Aufgaben liest, aber noch nicht weiß, wie man sie klug erreicht, soll einen Run fast nie abschließen. Der erste Erfolg kommt frühestens im dritten Run; gezieltes Spiel wird belohnt.
+
 | Aufgabe (`task_key`) | Zeithorizont | Kategorie | Kernmechanik |
 |---|---|---|---|
 | Handelspartner (`task_trade_volume`) | mittelfristig (Fokus Cantina) | Wirtschaft | Einkäufe beim Reisenden Händler im laufenden Run über einer Schwelle |
 | Expeditionen (`task_expedition_coverage`) | mittelfristig (Fokus Hangar) | Exploration/Navigation | Erfolgreich abgeschlossene Außenmissionen (§8b) auf der höchsten Schwierigkeit über einer Schwelle. Leichtere Missionen und Fehlschläge zählen nicht (Owner-Entscheidung 2026-11-27; damit zählt auch der Bergungsflug nicht) |
 | Forschungsvorsprung (`task_research_lead`) | mittelfristig (Fokus Labor) | Forschung/Aufbau | Summe der Stufen aller Kenntnisse über einer Schwelle, gleich ob im Labor oder durch stille Forschung erreicht. Breite ist je Stufe billiger, Tiefe bringt stärkere Effekte: Das Ziel trägt die Abwägung aus §10. Jede Kenntnis braucht ihr eigenes Gebäude, deshalb hängt die erreichbare Summe an den übrigen Gebäuden; ohne Labor forscht jede Eröffnung mit dem Grund-Deckel, mit Labor schneller und billiger. Vorschlag (Owner-Bestätigung offen): Zielwert je Eröffnung, höher mit dem Labor zuerst |
 | Kreditreserve (`task_credit_reserve`) | mittelfristig (neutral) | Wirtschaft | Credits-Bestand über einer Schwelle für mehrere aufeinanderfolgende Sole: anhaltender Wohlstand statt eines einmaligen Peaks |
-| Expertenstab (`task_senior_advisors`) | langfristig | Personal | Summe der Ränge aller Berater der Kolonie über einer Schwelle. Zeitweise abgezogene Berater zählen mit, entlassene nicht. Keine Beschleunigung: Entscheidungen sind, wann eingestellt, wer gehalten und wann befördert wird |
 | Ingenieursleistung (`task_engineering_output`) | langfristig | Forschung/Aufbau | Summe der Ausbaustufen aller Gebäude der Kolonie über einer Schwelle. Jede Instanz zählt mit ihrer Ausbaustufe, so zählen Breite (mehr Instanzen) und Tiefe (höhere Stufen) gleich |
 | Selbstversorgung (`task_self_sufficiency`) | langfristig | Überleben | Die Kolonie erzeugt mehr, als sie verbraucht: Die eigene Agrardom-Ernte deckt den Verpflegungsbedarf einer Kolonie ab einer Mindestgröße, ohne Hunger, für mehrere aufeinanderfolgende Sole. Zugekaufte oder mitgebrachte Organika zählen nicht zur Ernte, Missions-Proviant nicht zum Verbrauch, der Vorrat spielt keine Rolle. Jedes neue Gebäude bringt Arbeitsplätze und damit Bedarf: Das Ziel zieht gegen Wachstum |
 | Kolonieblüte (`task_colony_prosperity`) | langfristig | Diplomatie/Zivilaufbau | Vertrauen mindestens in einer bestimmten Stufe (Zufrieden) für mehrere aufeinanderfolgende Sole — an die Stufe gekoppelt, weil der Spieler die Zahl nicht sieht |
@@ -2589,7 +2590,6 @@ Die Ziehung hängt am Run-Seed, an der Eröffnung und an der Config. Balance-Mes
 
 > **Folgeschritt:** `task_credit_reserve` bleibt als Serie im Pool. Damit sie erreichbar wird, werden die Credit-Belohnungen von Außenmissionen und Ereignissen angehoben: Die Kreditreserve soll über aktives Spielen (Missionen, Ereignisse) entstehen, nicht über reines Sparen. „Nexus-Vorschuss tilgen" wird ein **zusätzliches** Ziel im Pool, sobald es eine Tilgungsmechanik für `nexus_debt` gibt (siehe Nexus-Schulden-Mechanik unten).
 
-> ⚠️ BALANCE CONCERN: Expertenstab bleibt auch als Rangsumme ein Zeitziel. Zwischen gezieltem und nicht gezieltem Spiel liegt vor allem der Einstellzeitpunkt der Berater; die Kalibrierregel („nicht gezielt frühestens Sol ~90") ist hier nur näherungsweise einzuhalten.
 
 ---
 
@@ -2991,7 +2991,7 @@ Die Countdown-Meldung gehört nicht in diese Leiter. Sie hängt allein an der Ge
 - **Grundregel für jede Aufgabe (§15 Aufgabenpool):** Ohne gezieltes Spiel frühestens um Sol ~90 oder gar nicht, mit gezieltem Spiel um Sol 70–85. Gemessen wird mit dem PlaytestBot: einmal mit einer Strategie, die gezielt auf die Aufgabe spielt, einmal mit einer, die sie ignoriert. Beide Messungen brauchen eine ausreichend große Seed-Stichprobe.
 - **`task_expedition_coverage`** misst erfolgreiche Außenmissionen ab Schwierigkeit „normal". Eine Messung „alle Tiles der Kolonie-Zone erkundet“ taugt nicht: Sie hängt vor allem am CC-Ausbau (die letzte Zonen-Kachel wird erst mit einer späten CC-Stufe frei), nicht an Erkundungsentscheidungen, und ihr Zielwert läge am mathematischen Maximum. Leichte Missionen zählen nicht, sonst wird die Aufgabe über risikoarmes Routine-Dispatching nebenbei erfüllt.
 - **`task_engineering_output`** misst die Summe der Ausbaustufen aller Gebäude. Eine Messung über Status-Punkte wäre vom Verfall und von Reparaturen abhängig, für Spieler schwer nachvollziehbar und würde von Sol zu Sol schwanken.
-- **`task_senior_advisors`** misst die Summe der Berater-Ränge. Der Zielwert ist so gesetzt, dass er den letzten Berater-Slot (CC-Ausbau) und lange Dienstzeit voraussetzt. Wer Berater spät einstellt oder austauscht, schafft es nicht nebenbei. Die frühere Fassung „volle Mannschaft auf höchstem Rang" fiel nach Stufen-Gate und AP-Skala praktisch nie (Owner-Entscheidung 2026-11-24, ohne Beschleunigungsmechanik).
+- **`task_senior_advisors`** (Expertenstab) wird seit 2026-11-28 nicht mehr gezogen (Owner): Der einzige Hebel, früh einstellen und bezahlen, gelingt auch ohne Zielspiel.
 - **`task_research_lead`** misst die Summe der Kenntnisstufen. Die frühere Fassung „Kenntnisse auf Höchstlevel" verlangte faktisch den ganzen Baum auf Höchststufe und damit Breite und Tiefe zugleich.
 - **`task_self_sufficiency`** misst, ob die eigene Ernte den Bedarf einer Kolonie ab Mindestgröße deckt. Ohne die Mindestgröße wäre sie ein Selbstläufer (kleine Kolonien sind fast immer satt). Die frühere Fassung „Vorrat über Schwelle halten" belohnte Horten und wurde durch sinnvolles Bauen schlechter.
 - **Serien-Aufgaben** (`task_self_sufficiency`, `task_credit_reserve`, `task_colony_prosperity`) sind so gesetzt, dass normales Spielen sie nicht nebenbei erfüllt. Für die Nexus-Kontrollpunkte zählt bei ihnen die beste Serie bis jetzt.
@@ -3062,6 +3062,8 @@ Die Nexus-DB ist die In-Game-Nachschlageseite des Spiels (Nav-Eintrag „Nexus-D
 | Sieg-Korridor: Sol 70–85 nur mit sehr gutem Run und Glück, realistisch Sol 85–95 | §18.4 |
 | Aufgaben-Kalibrierregel (ohne gezieltes Spiel frühestens Sol ~90, gezielt Sol 70–85; kein Mindest-Sol; „2 von 3" bei zufälliger Ziehung) | §15 |
 | Expertenstab = Summe der Berater-Ränge, ohne Beschleunigungsmechanik (2026-11-24, ersetzt „4 Berater auf Rang 3") | §15, `run.tasks` |
+| Expertenstab nicht mehr im Aufgabenpool (2026-11-28) | §15, `run.task_pool` |
+| Schwierigkeit nach Roguelite-Prinzip: ohne gezieltes Spiel fast kein Sieg, erster Erfolg frühestens im dritten Run (2026-11-28) | §15, §18.4 |
 | Ziehung: mindestens eine mittelfristige und eine langfristige Aufgabe je Run (2026-11-24) | §15 |
 | Forschungsvorsprung = Summe der Kenntnisstufen; Selbstversorgung = mehr erzeugen als verbrauchen (2026-11-24) | §15 |
 | Ein gemeinsamer AP-Pool | §13.1 |

@@ -696,7 +696,7 @@ Alle Parameter liegen in `run.tasks` und werden über `RunTaskCatalog` gelesen. 
 
 | Task | `category` | `horizon` | `type` | Messung | Parameter | Status |
 |---|---|---|---|---|---|---|
-| `task_senior_advisors` | personal | long | counter | Summe der Ränge aller Berater der Kolonie (zeitweise abgezogene zählen mit, entlassene nicht) | **`target` 11** | Owner 2026-11-24 (vorher 4 Berater auf Rang ≥ 3); ungemessen |
+| `task_senior_advisors` | personal | long | counter | Summe der Ränge aller Berater der Kolonie (zeitweise abgezogene zählen mit, entlassene nicht) | **`target` 11** | **seit 2026-11-28 nicht mehr im Pool** (Owner); Definition bleibt für laufende Runs |
 | `task_credit_reserve` | economy | medium | streak | Credits ≥ `threshold` | **`threshold` 6000, `target` 20 Sole** | Owner-Entscheidung 2026-10-01 (vorher 4000/10: mit Belohnungen ×2 und Sparen schon an Sol 44–45 erfüllt) |
 | `task_colony_prosperity` | diplomacy | long | streak | Vertrauensstufe ≥ `min_band` | **`min_band` content (Zufrieden, ≥ 60), `target` 12 Sole** | T59 Owner 2026-11-14 (vorher Vertrauen > 40 auf alter Skala, 8/8 @82–95); neu ungemessen |
 | `task_research_lead` | research | medium | counter | Summe der Stufen aller Kenntnisse (eigene und stille Forschung) | **`target` 16** (gleich für alle Eröffnungen) | Owner 2026-11-26 (vorher 7 Kenntnisse auf Lv ≥ 5); ungemessen |

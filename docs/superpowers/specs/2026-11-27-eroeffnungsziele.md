@@ -359,3 +359,59 @@ Nachgerechnet aus denselben Reports (gezogene Runs, 4 je Profil): Händlerkäufe
 
 **Offen (Owner):** Händlerkäufe — (a) Kaufverhalten des Bots ohne Zielspiel zurücknehmen und neu messen, (b) anderes mittelfristiges Cantina-Ziel (§6), (c) Wert 20 mit dünnem Abstand (`aimless` 86 / `focus` 79); Kreditreserve; ob `default` mit 20/24 (Ziel etwa 70 %) Anlass für weitere Änderungen ist.
 
+
+## 10. Entscheidungen und Vorschläge 2026-11-28
+
+### 10.1 Owner-Entscheidungen (fest)
+
+1. **Schwierigkeit:** Roguelite-Prinzip. Ein ungezielt spielender Anfänger schließt einen Run fast nie erfolgreich ab; erster Erfolg frühestens im dritten Run. Nicht „Hardcore“. Ersetzt die früheren Zielquoten (`aimless` etwa 50 %).
+2. **„Ungezielt“** heißt: Der Spieler liest die Zielkarten, weiß aber nicht, wie man sie klug erreicht.
+3. **Expertenstab** (`task_senior_advisors`) kommt aus `run.task_pool`. Definition, Zählung und Texte bleiben (laufende Runs, umkehrbar).
+4. Kreditreserve schwerer: Zustimmung. Die Idee „alle Kosten erhöhen“ war eine Vermutung zur Prüfung.
+
+**Folge aus 2:** Ein Bot, der die Kreditreserve ignoriert, bildet niemanden ab; `aimless` spart weiter (Owner 2026-09-30). `aimless` ist nur bei Kreditreserve und Handelspartner ein „Kartenleser“; seine niedrigen Quoten bei den übrigen Zielen belegen unter dieser Deutung wenig. Jedes Ziel braucht eine naive und eine geübte Bot-Regel (Vorschlag).
+
+**Offen (Owner):** messbare Regel (Vorschlag: naives Spiel erfüllt jedes Ziel in höchstens 1 von 4 Runs, in denen es gezogen war); Sol-Fenster; Kreditreserve ersetzen oder behalten; zweites mittelfristiges Ziel; Handelspartner.
+
+### 10.2 Ziehungen nach der Entfernung (gerechnet)
+
+Allgemein: mittelfristig Kreditreserve; langfristig Ingenieursleistung, Selbstversorgung, Kolonieblüte.
+
+| Eröffnungsziel | Paare allgemeiner Ziele (vorher) |
+|---|---|
+| Labor mittel, Hangar mittel | 6 (10) |
+| Cantina mittel | 3 (6) |
+| jedes lange Eröffnungsziel | 3 (4), Kreditreserve immer |
+| Ziehungen je Eröffnung: Labor, Hangar, Cantina | 9, 9, 6 (14, 14, 10) |
+
+**Hypothese für die nächste Messung (gerechnet/Annahme):** Die Siege sinken, aber weniger, als „Expertenstab an 10 von 14 `aimless`-Siegen beteiligt“ nahelegt, weil die Kreditreserve nach einem mittleren Eröffnungsziel häufiger gezogen wird und für Sparer leicht bleibt.
+
+### 10.3 Befunde aus M9 (nachgerechnet)
+
+- Kreditreserve ohne Ziehung: in 0 von 8 Runs je Profil nebenbei erfüllt (längste Serie `aimless` 12). Die frühere Aussage „fällt auch ohne Zielspiel früh“ (§9.6) misst das Sparen des Bots.
+- Expertenstab `focus`: mit Kreditreserve 0/5, mit Selbstversorgung ohne Reserve 1/3, ohne beide 4/4. Die Umkehrung war ein Bot-Effekt.
+
+### 10.4 Vorschläge des game-designer (nicht entschieden)
+
+| Vorschlag | Inhalt | Kennzeichen |
+|---|---|---|
+| Preise erhöhen | abgeraten: Käufe sind aufschiebbar; Faktor 1,3 verzögert die Reserve um grob 5 Sole | gerechnet, grob |
+| A1 Reserve nur bei voller Besetzung | wenig Trennung | Annahme |
+| **A2 „Nexus-Vorschuss tilgen“** (empfohlen, ROADMAP R21) | Zähler; Schuld 3000, Ablöse 9000 Credits in Raten zu 1000 | Werte Annahme |
+| A3 „Selbst verdient“ | braucht neue Erfassung der Einnahmen | Annahme |
+| **B1 Nexus-Lieferauftrag** (empfohlen) | Teillieferungen, z. B. 400 Regolith, 300 Organika, 60 Werkstoffe; Kategorie nicht `economy` | Werte Annahme |
+| B2 Wartungsstand | Serie 10 statt 20; M7 Median längste Serie 3 | Annahme / gemessen |
+| B3 Vorratslager | Geduld genügt | Annahme |
+| Kolonieblüte | Serie 12 → 16 | aus M9 nachgerechnet |
+| Ingenieursleistung | 32 → 36, vorher aus M9-Reports prüfen | Annahme |
+| Handelspartner | durch „Vermittler“ ersetzen (§7); „alles kaufen“ ist die naive Lösung | Annahme |
+
+Reihenfolge laut Vorschlag: B1-Mengen und B2-Serien aus allen 72 M9-Runs nachrechnen, dann zweites Ziel bauen und messen, dann A2; je Messung ein Hebel.
+
+### 10.5 Owner-Entscheidungen zu den Vorschlägen (2026-11-28)
+
+1. **„Nexus-Vorschuss tilgen“** (A2) ersetzt die Kreditreserve.
+2. Zweites allgemeines mittelfristiges Ziel wird der **Nexus-Lieferauftrag** (B1); Mengen vorher aus M9 nachrechnen.
+
+Reihenfolge: Lieferauftrag bauen und messen, dann A2; je Messung ein Hebel. Die Punkte „Kreditreserve“ und „zweites Ziel“ unter „Offen“ in 10.1 sind damit erledigt.
+
