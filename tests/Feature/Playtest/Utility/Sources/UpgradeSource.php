@@ -46,7 +46,7 @@ final class UpgradeSource implements CandidateSource
                 continue;
             }
             $regolith = BotStrategy::levelupRegolith($row);
-            if ($regolith > $ctx->regolith) {
+            if ($regolith > $ctx->regolith || ! BotStrategy::keepsDeliveryRegolith($b, $regolith)) {
                 continue;
             }
             // task_self_sufficiency (spec 2026-11-25 §7): no workplaces beyond the own harvest.

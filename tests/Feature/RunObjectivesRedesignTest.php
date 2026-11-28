@@ -86,6 +86,7 @@ class RunObjectivesRedesignTest extends TestCase
             'task_research_breadth' => 'long',
             'task_mission_variety' => 'long',
             'task_cantina_circle' => 'long',
+            'task_nexus_delivery' => 'medium',
         ], $horizons);
 
         $this->assertSame(16, config('game.run.tasks.task_research_lead.target'));

@@ -119,9 +119,11 @@ class ColonyService
             ->orderBy('id')
             ->get(['task_key', 'current_value', 'target_value', 'completed_at'])
             ->map(function ($obj, int $index) use ($taskCatalog): array {
-                // The first drawn objective is open from the start (Owner 2026-10-25, B5);
-                // the others stay hidden until their progress is above zero.
-                $revealed = $index === 0 || (int) $obj->current_value > 0 || $obj->completed_at !== null;
+                // The first drawn objective is open from the start (Owner 2026-10-25, B5),
+                // as is an `announced` one (Owner 2026-11-28); the others stay hidden
+                // until their progress is above zero.
+                $revealed = $index === 0 || (int) $obj->current_value > 0 || $obj->completed_at !== null
+                    || (bool) $taskCatalog->param($obj->task_key, 'announced', false);
 
                 return [
                     'revealed' => $revealed,

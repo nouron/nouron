@@ -6,6 +6,7 @@ use App\Http\Controllers\BaseController;
 use App\Models\Run;
 use App\Services\AdvisorService;
 use App\Services\ColonyService;
+use App\Services\NexusDeliveryService;
 use App\Services\NexusImportService;
 use App\Services\ResourcesService;
 use App\Services\TickService;
@@ -32,6 +33,7 @@ class CommandCenterController extends BaseController
         private readonly ColonyService $colonyService,
         private readonly AdvisorService $advisorService,
         private readonly NexusImportService $nexusImportService,
+        private readonly NexusDeliveryService $nexusDeliveryService,
         private readonly TradeAdvantagePresenter $tradeAdvantagePresenter,
         private readonly TrustService $trustService,
         private readonly ResourcesService $resourcesService,
@@ -164,6 +166,12 @@ class CommandCenterController extends BaseController
         $nexusImport = $this->nexusImportService->quote($colony->id);
         $nexusImport['advantage_view'] = $this->tradeAdvantagePresenter->present($colony->id, $nexusImport['advantage']);
 
+        // Run objective "Nexus-Lieferauftrag": null unless drawn and open.
+        $nexusDelivery = $run === null ? null : $this->nexusDeliveryService->status($run);
+        if ($nexusDelivery !== null) {
+            $nexusDelivery['next_sol'] = $currentSol + $nexusDelivery['next_tick'] - $run->current_tick;
+        }
+
         $colonists = $this->resourcesService->colonistsOverview($colony->id);
 
         $data = compact(
@@ -184,6 +192,7 @@ class CommandCenterController extends BaseController
             'trustEventCap',
             'uplinkLevel',
             'nexusImport',
+            'nexusDelivery',
         );
         if (! $trustNumbers) {
             unset($data['trustEventsSum'], $data['trustEventCap']);

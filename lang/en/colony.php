@@ -279,6 +279,18 @@ return [
 
     // Delayed Uplink direct import for Regolith/Organics (F5/A28, 2026-09-11) —
     // payment immediate, delivery after N Sols (depends on Uplink Station level).
+    'nexus_delivery_title' => 'Nexus Delivery Order',
+    'nexus_delivery_progress' => 'Shipment :done of :target sent',
+    'nexus_delivery_hint' => 'At most one shipment every :interval Sols. The Nexus pays nothing for it.',
+    'nexus_delivery_confirm' => 'Send shipment',
+    'nexus_delivery_next' => 'Next shipment from Sol :sol',
+    'nexus_delivery_hunger_warning' => 'Warning: after this shipment the Organics will not last through the next Sol.',
+    'nexus_delivery_success' => 'Shipment :done of :target is on its way.',
+    'nexus_delivery_not_active' => 'No delivery order is open.',
+    'nexus_delivery_too_early' => 'The Nexus is not taking another shipment yet.',
+    'nexus_delivery_missing_goods' => 'Goods for the shipment are missing.',
+    'nexus_delivery_error' => 'Shipment failed.',
+
     'nexus_import_delayed_title' => 'Nexus Import (delayed)',
     'nexus_import_delayed_hint' => 'Order Regolith or Organics from the Nexus — payment immediate, delivery after several Sols.',
     'nexus_import_delayed_resource' => 'Resource',

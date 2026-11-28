@@ -39,7 +39,7 @@ final class CcSource implements CandidateSource
             return [];
         }
         $regolith = BotStrategy::levelupRegolith($cc);
-        if ($regolith > $ctx->regolith) {
+        if ($regolith > $ctx->regolith || ! BotStrategy::keepsDeliveryRegolith($b, $regolith)) {
             return [];
         }
 

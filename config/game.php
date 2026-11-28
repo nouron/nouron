@@ -863,6 +863,7 @@ return [
             'task_research_breadth',
             'task_mission_variety',
             'task_cantina_circle',
+            'task_nexus_delivery',
         ],
 
         // Phase-2 objective parameters (GDD §15 Aufgabenpool, §18.4 Kalibrierregeln,
@@ -934,6 +935,11 @@ return [
             // Relationship levels of the `count` closest figures, each capped at `level`.
             // Not 'economy': that would lock the credit reserve out of cantina draws.
             'task_cantina_circle' => ['category' => 'social', 'horizon' => 'long', 'type' => 'counter', 'target' => 16, 'count' => 5, 'level' => 4, 'opening' => 'bar'],
+            // Owner 2026-11-28 (spec 2026-11-28-lieferauftrag): `target` fixed packets to
+            // the Nexus, at most one per `interval` Sols — the pace asks for early planning
+            // of all three goods. Values unmeasured. `announced`: visible from Phase-2
+            // start — it only progresses by deliberate action.
+            'task_nexus_delivery' => ['category' => 'logistics', 'horizon' => 'medium', 'type' => 'counter', 'target' => 6, 'interval' => 12, 'packet_regolith' => 60, 'packet_organics' => 40, 'packet_compounds' => 6, 'announced' => true],
         ],
 
         // Nexus checkpoints in PHASE-2 Sols (GDD §15 "2 von 3", §18.4). Each is

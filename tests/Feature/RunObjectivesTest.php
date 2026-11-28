@@ -76,6 +76,12 @@ class RunObjectivesTest extends TestCase
         $this->assertSame(16, config('game.run.tasks.task_trade_volume.target'));
         $this->assertSame(16, config('game.run.tasks.task_cantina_circle.target'));
         $this->assertSame(16, config('game.run.tasks.task_research_lead.target'));
+        // Owner 2026-11-28 (spec 2026-11-28-lieferauftrag)
+        $this->assertSame(
+            ['category' => 'logistics', 'horizon' => 'medium', 'type' => 'counter', 'target' => 6, 'interval' => 12,
+                'packet_regolith' => 60, 'packet_organics' => 40, 'packet_compounds' => 6, 'announced' => true],
+            config('game.run.tasks.task_nexus_delivery')
+        );
         $this->assertSame('content', config('game.run.tasks.task_colony_prosperity.min_band'));
         $this->assertSame(12, config('game.run.tasks.task_colony_prosperity.target'));
     }

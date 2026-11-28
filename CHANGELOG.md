@@ -2,6 +2,7 @@
 
 ## 2026-11-28
 
+- Neues Run-Ziel „Nexus-Lieferauftrag“: sechs feste Warenpakete mit Mindestabstand, Versand in der Kommandozentrale mit Hunger-Warnung, ohne AP und Bezahlung (Spec 2026-11-28-lieferauftrag). Von Phase-2-Beginn an sichtbar; der Test-Bot liefert, der gezielte legt Waren zurück und kauft Werkstoffe zu. Werte ungemessen.
 - Run-Ziele (Owner): Expertenstab wird nicht mehr gezogen, weil er ohne Zielspiel so oft fiel wie mit; neues Schwierigkeitsziel (Roguelite) und Vorschläge in Spec 2026-11-27 §10. Wirkung ungemessen.
 
 ## 2026-11-27
