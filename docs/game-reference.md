@@ -707,6 +707,7 @@ Alle Parameter liegen in `run.tasks` und werden über `RunTaskCatalog` gelesen. 
 | `task_research_breadth` | research | long | counter | Summe der Kenntnisstufen ohne `excluded` (Geologie, Agronomie) | **`target` 11** | 2026-11-27, **Annahme**, ungemessen |
 | `task_mission_variety` | exploration | long | counter | verschiedene Missionsarten (Katalogschlüssel) mindestens einmal erfolgreich, jede Schwierigkeit | **`target` 9** (von 12) | Owner 2026-11-27, Wert **Annahme**, ungemessen |
 | `task_cantina_circle` | social | long | counter | Beziehungsstufen der `count` engsten Figuren, je höchstens `level` | **`count` 5, `level` 4, `target` 16** | Owner 2026-11-27 (vorher 20: M8 gezielt nur 2 von 4); ungemessen |
+| `task_nexus_delivery` | logistics | medium | counter | abgeschickte Lieferpakete im Run (`colony.nexus_delivery`), nur ganze Pakete, keine AP, keine Bezahlung, Uplink-Station ab Lv1, von Phase-2-Beginn an sichtbar (`announced`) | **`target` 6, `interval` 12 Sole; Paket `packet_regolith` 60, `packet_organics` 40, `packet_compounds` 6** | Owner 2026-11-28 (Spec 2026-11-28); ungemessen |
 
 Vergleiche: `>` bzw. `≥` wie in der Spalte „Messung" (entspricht `RunProgressService`). Bei `streak`-Tasks speichert `run_objectives.best_streak_value` die beste Serie im Run. Sie zählt für die Nexus-Kontrollpunkte als Fortschritt, erfüllt wird der Task aber erst mit einer Serie der Länge `target`.
 

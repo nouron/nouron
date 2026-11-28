@@ -42,6 +42,16 @@
 		trustEventCap?: number | null;
 		trustNumbersVisible: boolean;
 		uplinkLevel: number;
+		// Run objective "Nexus-Lieferauftrag": null unless drawn and open.
+		nexusDelivery: {
+			done: number;
+			target: number;
+			interval: number;
+			ready: boolean;
+			next_sol: number;
+			goods: { resource_id: number; need: number; have: number }[];
+			hunger_risk: boolean;
+		} | null;
 		nexusImport: {
 			resources: Record<string, PriceRow>;
 			advantage_view: { lines: { label: string; percent_text: string }[]; hints: string[] };
@@ -68,6 +78,7 @@
 		['credits', 'res_credits'],
 		['trust', 'res_trust']
 	];
+	const RES_CHIPS: Record<number, string> = { 3: 'Rg', 4: 'Co', 5: 'Or' };
 	const fmt = (n: number) => n.toLocaleString('de-DE');
 	const signed = (n: number) => (n > 0 ? '+' : '') + n;
 	const price = (id: number) => d?.nexusImport.resources[id]?.price ?? 0;
@@ -130,13 +141,24 @@
 			);
 	}
 
-	onMount(() => {
+	// Goods leave at once; the card, stocks and objective counter are reloaded.
+	async function deliver() {
+		const res = await post('/colony/nexus/deliver', {}, 'colony.nexus_delivery_error');
+		if (!res) return;
+		const { done, target } = res.delivery as { done: number; target: number };
+		showToast(t('colony.nexus_delivery_success', { done, target }), 'info');
+		load();
+	}
+
+	function load() {
 		api<Data>('/command-center')
 			.then((r) => (d = r))
 			.catch((e) => {
 				if (!(e instanceof ApiError && e.status === 401)) loadError = String(e.message ?? e);
 			});
-	});
+	}
+
+	onMount(load);
 </script>
 
 {#snippet prices(ids: number[])}
@@ -179,6 +201,31 @@
 				{/each}
 			</ul>
 		</article>
+
+		<!-- Widget 1b: run objective delivery order, only while it is open -->
+		{#if d.nexusDelivery}
+			{@const order = d.nexusDelivery}
+			{@const sendable = !locked && order.ready && order.goods.every((g) => g.have >= g.need)}
+			<article class="cc-card">
+				<h3 class="cc-card-title">{t('colony.nexus_delivery_title')}</h3>
+				<p class="cc-stat">{t('colony.nexus_delivery_progress', { done: order.done, target: order.target })}</p>
+				<p class="cc-card-hint">{t('colony.nexus_delivery_hint', { interval: order.interval })}</p>
+				<p class="cc-chip-row">
+					{#each order.goods as good (good.resource_id)}
+						<Res
+							res={RES_CHIPS[good.resource_id]}
+							amount="{fmt(good.have)} / {fmt(good.need)}"
+							class={good.have < good.need ? 'res-chip--danger' : ''}
+						/>
+					{/each}
+				</p>
+				{#if locked}<p class="cc-card-hint cc-card-hint--warning">{t('colony.nexus_import_uplink_required')}</p>{/if}
+				<!-- The warning only matters while sending is actually possible. -->
+				{#if sendable && order.hunger_risk}<p class="cc-card-hint cc-card-hint--warning">{t('colony.nexus_delivery_hunger_warning')}</p>{/if}
+				{#if !order.ready}<p class="cc-card-hint">{t('colony.nexus_delivery_next', { sol: order.next_sol })}</p>{/if}
+				<Button disabled={busy || !sendable} onclick={deliver}>{t('colony.nexus_delivery_confirm')}</Button>
+			</article>
+		{/if}
 
 		<!-- Widget 2: Kolonisten-Zulage -->
 		<article class="cc-card">

@@ -17,6 +17,7 @@ return [
     'task_research_breadth' => 'Fächervielfalt: Kenntnisse außer Geologie und Agronomie zusammen mindestens Stufe :target',
     'task_mission_variety' => 'Einsatzbreite: :target verschiedene Missionsarten erfolgreich abschließen',
     'task_cantina_circle' => 'Stammrunde: Beziehungsstufen der :count engsten Figuren zusammen mindestens :target (je Figur höchstens :level)',
+    'task_nexus_delivery' => 'Nexus-Lieferauftrag: :target Lieferungen, höchstens eine alle :interval Sole, je :packet_regolith Regolith, :packet_organics Organika und :packet_compounds Werkstoffe',
     'nexus_warning_sol30' => 'Nexus Command: Kontrollpunkt 1 von 3 verfehlt — kein Konzessionsziel zur Hälfte erreicht. Nächste Prüfung in 20 Solen.',
     'nexus_warning_sol50' => 'Nexus Command: Kontrollpunkt 2 von 3 verfehlt — Vorgabe (ein Ziel zu drei Vierteln, ein zweites zur Hälfte) nicht erreicht. Schlussprüfung in 15 Solen.',
     'nexus_sanction_sol65' => 'Nexus Command: Kontrollpunkt 3 von 3 verfehlt — Vorgabe (ein Ziel erfüllt, ein zweites zu drei Vierteln) nicht erreicht. Sanktion: Ein Berater wird für einen Sol abgezogen.',

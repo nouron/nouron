@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Colony;
 
 use App\Enums\BuildingId;
 use App\Http\Controllers\BaseController;
+use App\Models\Run;
 use App\Services\AdvisorService;
 use App\Services\BuildingApCapService;
 use App\Services\BuildingCostService;
@@ -13,6 +14,7 @@ use App\Services\ColonyTileService;
 use App\Services\EventService;
 use App\Services\HangarService;
 use App\Services\MerchantService;
+use App\Services\NexusDeliveryService;
 use App\Services\NexusImportService;
 use App\Services\OnboardingHintService;
 use App\Services\OnboardingTriggerService;
@@ -50,6 +52,7 @@ class ColonyController extends BaseController
         private readonly CharacterCodexService $characterCodexService,
         private readonly PathDepthService $pathDepthService,
         private readonly NexusImportService $nexusImportService,
+        private readonly NexusDeliveryService $nexusDeliveryService,
         private readonly BuildingService $buildingService,
         private readonly BuildingCostService $buildingCostService,
         private readonly HangarService $hangarService,
@@ -1200,6 +1203,26 @@ class ColonyController extends BaseController
             'unit_price' => $unitPrice,
             'credits' => $credits,
             'compounds' => $compounds,
+        ]);
+    }
+
+    /** Ship one packet of the run objective "Nexus-Lieferauftrag". */
+    public function nexusDeliver(): JsonResponse
+    {
+        $colony = $this->colonyService->getPrimeColony(Auth::id());
+        $run = Run::where('colony_id', $colony->id)->where('status', 'active')->first();
+
+        $error = $run === null ? 'delivery_not_active' : $this->nexusDeliveryService->deliver($run);
+        if ($error !== null) {
+            return $this->fail($error, __($error === 'uplink_required' ? 'colony.nexus_import_uplink_required' : "colony.nexus_{$error}"));
+        }
+
+        return response()->json([
+            'ok' => true,
+            'delivery' => [
+                'done' => $this->nexusDeliveryService->count($run),
+                'target' => (int) $run->objectives()->where('task_key', NexusDeliveryService::TASK)->value('target_value'),
+            ],
         ]);
     }
 

@@ -281,6 +281,18 @@ return [
 
     // Delayed Uplink-Direktimport for Regolith/Organika (F5/A28, 2026-09-11) —
     // payment immediate, delivery after N Sole (Uplink-Station-Level-abhängig).
+    'nexus_delivery_title' => 'Nexus-Lieferauftrag',
+    'nexus_delivery_progress' => 'Lieferung :done von :target abgeschickt',
+    'nexus_delivery_hint' => 'Höchstens eine Lieferung alle :interval Sole. Nexus zahlt dafür nichts.',
+    'nexus_delivery_confirm' => 'Lieferung abschicken',
+    'nexus_delivery_next' => 'Nächste Lieferung ab Sol :sol',
+    'nexus_delivery_hunger_warning' => 'Achtung: Nach dieser Lieferung reicht die Organika nicht für den nächsten Sol.',
+    'nexus_delivery_success' => 'Lieferung :done von :target ist unterwegs.',
+    'nexus_delivery_not_active' => 'Zurzeit ist kein Lieferauftrag offen.',
+    'nexus_delivery_too_early' => 'Nexus nimmt noch keine neue Lieferung an.',
+    'nexus_delivery_missing_goods' => 'Für das Paket fehlen Waren.',
+    'nexus_delivery_error' => 'Lieferung fehlgeschlagen.',
+
     'nexus_import_delayed_title' => 'Nexus-Import (verzögert)',
     'nexus_import_delayed_hint' => 'Regolith oder Organika vom Nexus bestellen — Bezahlung sofort, Lieferung nach mehreren Solen.',
     'nexus_import_delayed_resource' => 'Ressource',

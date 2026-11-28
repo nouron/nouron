@@ -4,6 +4,7 @@ namespace Tests\Feature\Playtest;
 
 use App\Console\Commands\GameTick;
 use App\Enums\BuildingId;
+use App\Models\Run;
 use App\Services\AdvisorService;
 use App\Services\BarService;
 use App\Services\BuildingApCapService;
@@ -11,6 +12,7 @@ use App\Services\BuildingCostService;
 use App\Services\CantinaPresenceService;
 use App\Services\ColonyTileService;
 use App\Services\HangarService;
+use App\Services\NexusDeliveryService;
 use App\Services\NexusImportService;
 use App\Services\PathBuildingGateService;
 use App\Services\PathDepthService;
@@ -79,6 +81,16 @@ class BotStrategy
      */
     private static bool $objectiveFocused = false;
 
+    /**
+     * Whether the profile built by the last default() call prepares the delivery order
+     * (only a fully focused one; the others ship what happens to be in stock). Static
+     * for the same reason as $objectiveFocused.
+     */
+    private static bool $preparesDelivery = false;
+
+    /** Sols before the due date from which a prepared bot keeps the packet back. */
+    private const DELIVERY_RESERVE_SOLS = 4;
+
     /** savingsAggressiveness of the profile built by the last default() call (see spendableCredits()). */
     private static float $creditSavings = 0.0;
 
@@ -94,6 +106,7 @@ class BotStrategy
     {
         self::$objectiveFocused = $profile->objectiveFocus > 0.0;
         self::$creditSavings = $profile->savingsAggressiveness;
+        self::$preparesDelivery = $profile->objectiveFocus >= 1.0;
 
         $rules = [
             [
@@ -145,6 +158,20 @@ class BotStrategy
                 // right after promote_advisor and before any building work.
                 'when' => fn (BotSession $b) => self::merchantItemCandidate($b),
                 'do' => fn (BotSession $b, int $itemId) => $b->act('buy_merchant_item', 'POST', "/colony/merchant/buy/{$itemId}"),
+            ],
+            [
+                // Spec 2026-11-28-lieferauftrag: costs no AP; above every spender so a
+                // complete packet leaves before building work eats into it.
+                'name' => 'deliver_nexus_order',
+                'when' => fn (BotSession $b) => self::deliveryCandidate($b),
+                'do' => fn (BotSession $b) => $b->act('deliver_nexus_order', 'POST', '/colony/nexus/deliver'),
+            ],
+            [
+                'name' => 'import_compounds_for_delivery',
+                'when' => fn (BotSession $b) => self::deliveryImportCandidate($b),
+                'do' => fn (BotSession $b, int $amount) => $b->act('import_compounds_for_delivery', 'POST', '/colony/nexus/import-compounds', [
+                    'amount' => $amount,
+                ]),
             ],
             [
                 'name' => 'place_agrardom',
@@ -1869,7 +1896,78 @@ class BotStrategy
      */
     private static function regolithReserve(BotSession $b, bool $withHold = true): int
     {
-        return max(self::ccResearchReserve($b), $withHold ? $b->regolithHold : 0);
+        return max(self::ccResearchReserve($b), self::deliveryReserve($b, self::RES_REGOLITH), $withHold ? $b->regolithHold : 0);
+    }
+
+    /** The open delivery order as the player sees it, null without one. */
+    private static function deliveryOrder(BotSession $b): ?array
+    {
+        $run = Run::find($b->runId);
+
+        return $run === null ? null : app(NexusDeliveryService::class)->status($run);
+    }
+
+    /**
+     * Amount of $resourceId a prepared bot keeps back for the next delivery: the packet
+     * amount from DELIVERY_RESERVE_SOLS before the due date on, otherwise 0.
+     */
+    public static function deliveryReserve(BotSession $b, int $resourceId): int
+    {
+        if (! self::$preparesDelivery) {
+            return 0;
+        }
+        $order = self::deliveryOrder($b);
+        if ($order === null || $order['next_tick'] - (int) DB::table('runs')->where('id', $b->runId)->value('current_tick') > self::DELIVERY_RESERVE_SOLS) {
+            return 0;
+        }
+
+        return (int) (collect($order['goods'])->firstWhere('resource_id', $resourceId)['need'] ?? 0);
+    }
+
+    /**
+     * Whether the packet can be shipped now. A prepared bot also wants food for two Sols
+     * to remain (stock after shipping plus two harvests covers two needs).
+     */
+    private static function deliveryCandidate(BotSession $b): ?bool
+    {
+        $order = self::deliveryOrder($b);
+        if ($order === null || ! $order['ready'] || ! self::uplinkStanding($b)
+            || collect($order['goods'])->contains(fn (array $good): bool => $good['have'] < $good['need'])) {
+            return null;
+        }
+        if (self::$preparesDelivery) {
+            $organics = collect($order['goods'])->firstWhere('resource_id', NexusImportService::RES_ORGANICS);
+            $food = app(ResourceFlowService::class)->organicsBalance($b->colonyId);
+            if (2 * $food['need'] > $organics['have'] - $organics['need'] + 2 * $food['harvest']) {
+                return null;
+            }
+        }
+
+        return true;
+    }
+
+    /** Werkstoffe a prepared bot buys for the packet due soon, above the Credits floor. */
+    private static function deliveryImportCandidate(BotSession $b): ?int
+    {
+        $shortfall = self::deliveryReserve($b, self::RES_COMPOUNDS) - self::compounds($b);
+        if ($shortfall <= 0 || ! self::uplinkStanding($b)) {
+            return null;
+        }
+        $cost = app(NexusImportService::class)->totalCost($b->colonyId, self::RES_COMPOUNDS, $shortfall);
+
+        return self::spendableCredits($b) - $cost >= self::COMPOUNDS_IMPORT_CREDIT_FLOOR ? $shortfall : null;
+    }
+
+    /** For the utility sources, which don't go through regolithReserve(). */
+    public static function keepsDeliveryRegolith(BotSession $b, int $spend): bool
+    {
+        return $spend === 0 || self::fitsAboveCcReserve($b, self::deliveryReserve($b, self::RES_REGOLITH), $spend);
+    }
+
+    private static function uplinkStanding(BotSession $b): bool
+    {
+        return DB::table('colony_buildings')->where('colony_id', $b->colonyId)
+            ->where('building_id', BuildingId::UplinkStation->value)->where('level', '>=', 1)->exists();
     }
 
     /**
@@ -2687,7 +2785,8 @@ class BotStrategy
                     || self::outgrowsOwnHarvest($b, $id, (int) $building['supply_cost'])) {
                     continue;
                 }
-                $shortfall = max(0, (int) ($cost[self::RES_COMPOUNDS] ?? 0) - self::compounds($b));
+                $free = max(0, self::compounds($b) - self::deliveryReserve($b, self::RES_COMPOUNDS));
+                $shortfall = max(0, (int) ($cost[self::RES_COMPOUNDS] ?? 0) - $free);
                 $sites[] = ['building_id' => $id, 'tile' => $tile, 'shortfall' => $shortfall];
             }
 
@@ -2711,6 +2810,12 @@ class BotStrategy
      */
     private static function spendsKnowledgeCompounds(BotSession $b, int $buildingId): bool
     {
+        // The packet due soon is not spent on any building.
+        $kept = self::deliveryReserve($b, self::RES_COMPOUNDS);
+        $needs = (int) (self::buildingCosts()->placementCost($buildingId)[self::RES_COMPOUNDS] ?? 0);
+        if ($kept > 0 && $needs > 0 && self::compounds($b) - $needs < $kept) {
+            return true;
+        }
         if (! in_array($buildingId, self::PURE_TRUST_BUILDINGS, true) || self::runPhase($b) < 2) {
             return false;
         }
