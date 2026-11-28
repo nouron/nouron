@@ -76,7 +76,6 @@ class RunObjectivesRedesignTest extends TestCase
             ->all();
 
         $this->assertSame([
-            'task_senior_advisors' => 'long',
             'task_credit_reserve' => 'medium',
             'task_colony_prosperity' => 'long',
             'task_research_lead' => 'medium',
@@ -94,6 +93,18 @@ class RunObjectivesRedesignTest extends TestCase
         $this->assertSame(35, config('game.run.tasks.task_self_sufficiency.target'));
         $this->assertSame(55, config('game.run.tasks.task_self_sufficiency.min_fed'));
         $this->assertSame(32, config('game.run.tasks.task_engineering_output.target'));
+    }
+
+    /** Owner 2026-11-28: playing without any aim completed it as often as targeted play. */
+    public function test_senior_advisors_is_no_longer_drawn(): void
+    {
+        $this->assertNotContains('task_senior_advisors', config('game.run.task_pool'));
+
+        foreach (['sciencelab', 'hangar', 'bar'] as $opening) {
+            foreach (range(1, 1000) as $seed) {
+                $this->assertCount(3, $this->service->selectObjectives($seed, $opening), "{$opening} seed {$seed}");
+            }
+        }
     }
 
     public function test_dropped_parameters_are_gone_from_config(): void
