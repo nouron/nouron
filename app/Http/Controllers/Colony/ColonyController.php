@@ -16,6 +16,7 @@ use App\Services\HangarService;
 use App\Services\MerchantService;
 use App\Services\NexusDeliveryService;
 use App\Services\NexusImportService;
+use App\Services\NexusRepaymentService;
 use App\Services\OnboardingHintService;
 use App\Services\OnboardingTriggerService;
 use App\Services\PathBuildingGateService;
@@ -53,6 +54,7 @@ class ColonyController extends BaseController
         private readonly PathDepthService $pathDepthService,
         private readonly NexusImportService $nexusImportService,
         private readonly NexusDeliveryService $nexusDeliveryService,
+        private readonly NexusRepaymentService $nexusRepaymentService,
         private readonly BuildingService $buildingService,
         private readonly BuildingCostService $buildingCostService,
         private readonly HangarService $hangarService,
@@ -1222,6 +1224,28 @@ class ColonyController extends BaseController
             'delivery' => [
                 'done' => $this->nexusDeliveryService->count($run),
                 'target' => (int) $run->objectives()->where('task_key', NexusDeliveryService::TASK)->value('target_value'),
+            ],
+        ]);
+    }
+
+    /** Pay one rate of the run objective "Nexus-Darlehen ablösen". */
+    public function nexusRepay(): JsonResponse
+    {
+        $colony = $this->colonyService->getPrimeColony(Auth::id());
+        $run = Run::where('colony_id', $colony->id)->where('status', 'active')->first();
+        $paid = null;
+
+        $error = $run === null ? 'repayment_not_active' : $this->nexusRepaymentService->repay($run, $paid);
+        if ($error !== null) {
+            return $this->fail($error, __($error === 'uplink_required' ? 'colony.nexus_import_uplink_required' : "colony.nexus_{$error}"));
+        }
+
+        return response()->json([
+            'ok' => true,
+            'repayment' => [
+                'done' => $this->nexusRepaymentService->count($run),
+                'target' => (int) $run->objectives()->where('task_key', NexusRepaymentService::TASK)->value('target_value'),
+                'paid' => $paid,
             ],
         ]);
     }

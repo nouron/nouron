@@ -336,6 +336,11 @@ class RunObjectivesTest extends TestCase
 
     public function test_first_drawn_objective_is_revealed_from_the_start_the_others_stay_hidden(): void
     {
+        // Announced objectives are always visible; keep them out of this draw.
+        config(['game.run.task_pool' => array_values(array_filter(
+            config('game.run.task_pool'),
+            fn (string $key): bool => ! config("game.run.tasks.{$key}.announced", false)
+        ))]);
         $run = $this->makeRun(['phase' => 2, 'rng_seed' => 4242]);
         $this->service->drawObjectives($run);
 

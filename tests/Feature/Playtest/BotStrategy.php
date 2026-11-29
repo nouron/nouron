@@ -14,6 +14,7 @@ use App\Services\ColonyTileService;
 use App\Services\HangarService;
 use App\Services\NexusDeliveryService;
 use App\Services\NexusImportService;
+use App\Services\NexusRepaymentService;
 use App\Services\PathBuildingGateService;
 use App\Services\PathDepthService;
 use App\Services\ProjectBonusService;
@@ -86,7 +87,7 @@ class BotStrategy
      * (only a fully focused one; the others ship what happens to be in stock). Static
      * for the same reason as $objectiveFocused.
      */
-    private static bool $preparesDelivery = false;
+    private static bool $prepares = false;
 
     /** Sols before the due date from which a prepared bot keeps the packet back. */
     private const DELIVERY_RESERVE_SOLS = 4;
@@ -106,7 +107,7 @@ class BotStrategy
     {
         self::$objectiveFocused = $profile->objectiveFocus > 0.0;
         self::$creditSavings = $profile->savingsAggressiveness;
-        self::$preparesDelivery = $profile->objectiveFocus >= 1.0;
+        self::$prepares = $profile->objectiveFocus >= 1.0;
 
         $rules = [
             [
@@ -144,6 +145,13 @@ class BotStrategy
                 // hire_advisor (a new slot matters more than upgrading an existing one).
                 'when' => fn (BotSession $b) => self::promoteCandidate($b),
                 'do' => fn (BotSession $b, int $advisorId) => $b->act('promote_advisor', 'POST', "/advisors/{$advisorId}/promote"),
+            ],
+            [
+                // Spec 2026-11-29-vorschuss-tilgen: after hiring and promoting, so the
+                // rates don't eat the start capital first; before the Merchant.
+                'name' => 'repay_nexus_loan',
+                'when' => fn (BotSession $b) => self::repaymentCandidate($b),
+                'do' => fn (BotSession $b) => $b->act('repay_nexus_loan', 'POST', '/colony/nexus/repay'),
             ],
             [
                 'name' => 'buy_merchant_item',
@@ -816,6 +824,11 @@ class BotStrategy
     private static function merchantItemCandidate(BotSession $b): ?int
     {
         $tick = app(TickService::class)->getTickCount();
+        // M11: buying above one due rate still drained the money for the next ones — a
+        // prepared bot buys nothing while the loan objective is open.
+        if (self::repaymentReserve($b, always: true) > 0) {
+            return null;
+        }
         $credits = self::spendableCredits($b) - self::promotionReserve($b);
 
         $itemId = DB::table('merchant_items as mi')
@@ -1913,7 +1926,7 @@ class BotStrategy
      */
     public static function deliveryReserve(BotSession $b, int $resourceId): int
     {
-        if (! self::$preparesDelivery) {
+        if (! self::$prepares) {
             return 0;
         }
         $order = self::deliveryOrder($b);
@@ -1922,6 +1935,57 @@ class BotStrategy
         }
 
         return (int) (collect($order['goods'])->firstWhere('resource_id', $resourceId)['need'] ?? 0);
+    }
+
+    /** The open loan rate as the player sees it, null without one. */
+    private static function repaymentOrder(BotSession $b): ?array
+    {
+        $run = Run::find($b->runId);
+
+        return $run === null ? null : app(NexusRepaymentService::class)->status($run);
+    }
+
+    /**
+     * Credits a prepared bot keeps back for the next loan rate: the due amount from
+     * DELIVERY_RESERVE_SOLS before the date on ($always: as long as the objective is
+     * open, for optional shopping), otherwise 0. Hiring and promoting ignore it.
+     */
+    public static function repaymentReserve(BotSession $b, bool $always = false): int
+    {
+        if (! self::$prepares) {
+            return 0;
+        }
+        $order = self::repaymentOrder($b);
+        if ($order === null || (! $always && $order['next_tick'] - (int) DB::table('runs')->where('id', $b->runId)->value('current_tick') > self::DELIVERY_RESERVE_SOLS)) {
+            return 0;
+        }
+
+        return $order['due'];
+    }
+
+    /**
+     * Whether the rate can be paid now. A prepared bot also keeps two Sols of advisor
+     * upkeep and, above the import floor, the Werkstoffe of the delivery due soon.
+     */
+    private static function repaymentCandidate(BotSession $b): ?bool
+    {
+        $order = self::repaymentOrder($b);
+        if ($order === null || ! $order['ready'] || ! self::uplinkStanding($b) || $order['credits'] < $order['due']) {
+            return null;
+        }
+        if (self::$prepares) {
+            $keep = 2 * app(ResourceFlowService::class)->creditsFlow($b->colonyId)['upkeep'];
+            $shortfall = self::deliveryReserve($b, self::RES_COMPOUNDS) - self::compounds($b);
+            if ($shortfall > 0) {
+                $keep += self::COMPOUNDS_IMPORT_CREDIT_FLOOR
+                    + app(NexusImportService::class)->totalCost($b->colonyId, self::RES_COMPOUNDS, $shortfall);
+            }
+            if ($keep > $order['credits'] - $order['due']) {
+                return null;
+            }
+        }
+
+        return true;
     }
 
     /**
@@ -1935,7 +1999,7 @@ class BotStrategy
             || collect($order['goods'])->contains(fn (array $good): bool => $good['have'] < $good['need'])) {
             return null;
         }
-        if (self::$preparesDelivery) {
+        if (self::$prepares) {
             $organics = collect($order['goods'])->firstWhere('resource_id', NexusImportService::RES_ORGANICS);
             $food = app(ResourceFlowService::class)->organicsBalance($b->colonyId);
             if (2 * $food['need'] > $organics['have'] - $organics['need'] + 2 * $food['harvest']) {
@@ -2433,7 +2497,7 @@ class BotStrategy
      */
     private static function shipToRequest(BotSession $b): ?int
     {
-        $credits = self::credits($b);
+        $credits = self::credits($b) - self::repaymentReserve($b, always: true);
         $droneCost = (int) config('ships.drone.nexus_cost', 0);
 
         if (! self::hasAnyShip($b)) {
@@ -2740,7 +2804,7 @@ class BotStrategy
         foreach ($sites as $site) {
             $creditCost = (int) (self::buildingCosts()->placementCost($site['building_id'])[self::RES_CREDITS] ?? 0);
             $spend = $imports->totalCost($b->colonyId, self::RES_COMPOUNDS, $site['shortfall']) + $creditCost;
-            if (self::spendableCredits($b) - $spend >= self::COMPOUNDS_IMPORT_CREDIT_FLOOR) {
+            if (self::spendableCredits($b) - self::repaymentReserve($b) - $spend >= self::COMPOUNDS_IMPORT_CREDIT_FLOOR) {
                 return $site['shortfall'];
             }
         }

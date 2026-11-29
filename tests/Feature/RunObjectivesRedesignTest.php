@@ -76,7 +76,7 @@ class RunObjectivesRedesignTest extends TestCase
             ->all();
 
         $this->assertSame([
-            'task_credit_reserve' => 'medium',
+            'task_nexus_repayment' => 'medium',
             'task_colony_prosperity' => 'long',
             'task_research_lead' => 'medium',
             'task_self_sufficiency' => 'long',

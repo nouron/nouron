@@ -697,7 +697,8 @@ Alle Parameter liegen in `run.tasks` und werden über `RunTaskCatalog` gelesen. 
 | Task | `category` | `horizon` | `type` | Messung | Parameter | Status |
 |---|---|---|---|---|---|---|
 | `task_senior_advisors` | personal | long | counter | Summe der Ränge aller Berater der Kolonie (zeitweise abgezogene zählen mit, entlassene nicht) | **`target` 11** | **seit 2026-11-28 nicht mehr im Pool** (Owner); Definition bleibt für laufende Runs |
-| `task_credit_reserve` | economy | medium | streak | Credits ≥ `threshold` | **`threshold` 6000, `target` 20 Sole** | Owner-Entscheidung 2026-10-01 (vorher 4000/10: mit Belohnungen ×2 und Sparen schon an Sol 44–45 erfüllt) |
+| `task_nexus_repayment` | economy | medium | counter | bezahlte Raten im Run (`colony.nexus_repayment`), nur voller Betrag, keine AP, Uplink-Station ab Lv1, von Phase-2-Beginn an sichtbar (`announced`); fällig = `rate` + Schuld über dem planmäßigen Stand `max(0, run.start_loan − bezahlt × rate)` | **`target` 8, `rate` 1000 Cr, `interval` 8 Sole** | Owner 2026-11-29 (Spec 2026-11-29, ersetzt die Kreditreserve); ungemessen |
+| `task_credit_reserve` (nicht mehr im Pool) | economy | medium | streak | Credits ≥ `threshold` | `threshold` 6000, `target` 20 Sole | nur noch laufende Runs (Owner 2026-11-29) |
 | `task_colony_prosperity` | diplomacy | long | streak | Vertrauensstufe ≥ `min_band` | **`min_band` content (Zufrieden, ≥ 60), `target` 12 Sole** | T59 Owner 2026-11-14 (vorher Vertrauen > 40 auf alter Skala, 8/8 @82–95); neu ungemessen |
 | `task_research_lead` | research | medium | counter | Summe der Stufen aller Kenntnisse (eigene und stille Forschung) | **`target` 16** (gleich für alle Eröffnungen) | Owner 2026-11-26 (vorher 7 Kenntnisse auf Lv ≥ 5); ungemessen |
 | `task_self_sufficiency` | survival | long | streak | eigene Ernte (Agrardom + Agronomie) ≥ Verpflegungsbedarf, Bedarf ≥ `min_fed`, kein Hunger | **`min_fed` 55, `target` 35 Sole** | Owner 2026-11-24 (vorher Regolith > 150 und Organika > 300); ungemessen |
@@ -732,13 +733,13 @@ Weitere Nexus-Prüfungen außerhalb der Leiter:
 
 | Auslöser | Prüfung | Folge |
 |---|---|---|
-| ab Phase-2-Sol 55 (jeder Sol) | `nexus_debt` > `nexus_debt_fail_threshold` | Fail (`nexus_debt`) |
+| jeder Sol (`checkFailStates`; zusätzlich ab Phase-2-Sol 55 in der Nexus-Prüfung) | `nexus_debt` > `nexus_debt_fail_threshold` | Fail (`nexus_debt`) |
 | Gesamt-Sol ≥ `tick_limit` − `countdown_sols_before_limit` (= 100 − 20 = Sol 80) | unabhängig vom Phase-2-Sol, einmal pro Run | Countdown-Meldung |
 
 Bei einem Phase-1-Ende um Sol 15–20 liegt Phase-2-Sol 65 bei Gesamt-Sol 80–85.
 ### Nexus-Schulden
 
-`nexus_debt` startet mit dem Vorschuss (`OnboardingService`, 3000) und wächst durch Nexus-Kredit-Schiffskäufe und Upkeep-Defizite. **Eine Tilgung gibt es nicht:** Die Schuld sinkt im Run nie. Eine Tilgungsmechanik ist ein künftiger Schritt (GDD §15).
+`nexus_debt` startet mit dem Darlehen `run.start_loan` (3000; dieselbe Zahl sind die Start-Credits, `OnboardingService`) und wächst durch Nexus-Kredit-Schiffskäufe und Upkeep-Defizite. Sie sinkt nur durch die Raten des Run-Ziels `task_nexus_repayment`, nie automatisch.
 
 ### Score Formula
 ```

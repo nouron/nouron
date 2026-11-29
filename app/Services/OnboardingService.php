@@ -184,7 +184,7 @@ class OnboardingService
             'status' => 'active',
             'started_at' => null, // set when player clicks "Mission starten" in lobby
             'phase' => 1,
-            'nexus_debt' => 3000, // matches runs.nexus_debt column default (GDD §15 startup loan)
+            'nexus_debt' => (int) config('game.run.start_loan', 3000), // GDD §15 startup loan
             'settings' => [
                 'tick_limit' => config('game.run.tick_limit'),
                 'bypass' => config('game.bypass'),
@@ -201,7 +201,7 @@ class OnboardingService
         // User-level resources (credits + supply)
         DB::table('user_resources')->updateOrInsert(
             ['user_id' => $userId],
-            ['credits' => 3000, 'supply' => 0]  // supply is set from the start buildings in seedSol1State()
+            ['credits' => (int) config('game.run.start_loan', 3000), 'supply' => 0]  // supply is set from the start buildings in seedSol1State()
         );
 
         // Colony-level resources.

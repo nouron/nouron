@@ -847,13 +847,15 @@ return [
         'trust_warning' => [
             'nexus_warning' => 10,
         ],
+        // Loan every run starts with: start Credits and start Nexus debt are the same money.
+        'start_loan' => 3000,
         'nexus_debt_fail_threshold' => 12000,  // instant fail when nexus_debt exceeds this value
         'phase1_deadline_sol' => 20,    // hard fail if Phase 1 isn't complete by this Sol (checkFailStates)
         'phase1_warning_sol' => 17,     // escalating Nexus warning if Phase 1 still incomplete by this Sol
         // Invariant: phase1_warning_sol must stay below phase1_deadline_sol, or the warning
         // and the hard fail would land on the same tick.
         'task_pool' => [       // all available Phase-2 task keys (each needs an entry in `tasks`)
-            'task_credit_reserve',
+            'task_nexus_repayment',
             'task_colony_prosperity',
             'task_research_lead',
             'task_self_sufficiency',
@@ -895,8 +897,13 @@ return [
             // saving play builds ~110 Cr/Sol and hit 4000 around Sol 35, so 4000/10
             // completed at Sol 44–45, far ahead of the 70–85 corridor. 6000/20 projects
             // to roughly Sol 72–77 — sustained prosperity rather than a peak.
-            // "Nexus-Vorschuss tilgen" becomes a separate pool objective (ROADMAP R21).
+            // Owner 2026-11-29: no longer drawn (replaced by task_nexus_repayment);
+            // the definition stays for running games.
             'task_credit_reserve' => ['category' => 'economy', 'horizon' => 'medium', 'type' => 'streak', 'target' => 20, 'threshold' => 6000],
+            // Owner 2026-11-29 (spec 2026-11-29-vorschuss-tilgen): `target` rates of `rate`
+            // Credits, at most one every `interval` Sols. The first rates clear
+            // run.start_loan, the rest is the Nexus' share. Values unmeasured.
+            'task_nexus_repayment' => ['category' => 'economy', 'horizon' => 'medium', 'type' => 'counter', 'target' => 8, 'rate' => 1000, 'interval' => 8, 'announced' => true],
             // R1 (Owner 2026-10-01): confirmed by the batch 2026-10-01 — 8/8 completed
             // at Sol 82–95 for incidental and targeted play alike (old threshold 70
             // was unreachable). T59 (Owner 2026-11-14): trust at least in band

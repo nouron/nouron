@@ -52,6 +52,22 @@
 			goods: { resource_id: number; need: number; have: number }[];
 			hunger_risk: boolean;
 		} | null;
+		// Run objective "Nexus-Darlehen ablösen": null unless drawn and open.
+		nexusRepayment: {
+			done: number;
+			target: number;
+			interval: number;
+			ready: boolean;
+			next_sol: number;
+			rate: number;
+			due: number;
+			arrears: number;
+			loan_part: number;
+			debt: number;
+			debt_after: number;
+			credits: number;
+			upkeep_risk: boolean;
+		} | null;
 		nexusImport: {
 			resources: Record<string, PriceRow>;
 			advantage_view: { lines: { label: string; percent_text: string }[]; hints: string[] };
@@ -150,6 +166,15 @@
 		load();
 	}
 
+	// Credits and Nexus debt change at once; the header chips follow via refreshShell().
+	async function repay() {
+		const res = await post('/colony/nexus/repay', {}, 'colony.nexus_repayment_error');
+		if (!res) return;
+		const { done, target, paid } = res.repayment as { done: number; target: number; paid: number };
+		showToast(t('colony.nexus_repayment_success', { done, target, amount: fmt(paid) }), 'info');
+		load();
+	}
+
 	function load() {
 		api<Data>('/command-center')
 			.then((r) => (d = r))
@@ -224,6 +249,31 @@
 				{#if sendable && order.hunger_risk}<p class="cc-card-hint cc-card-hint--warning">{t('colony.nexus_delivery_hunger_warning')}</p>{/if}
 				{#if !order.ready}<p class="cc-card-hint">{t('colony.nexus_delivery_next', { sol: order.next_sol })}</p>{/if}
 				<Button disabled={busy || !sendable} onclick={deliver}>{t('colony.nexus_delivery_confirm')}</Button>
+			</article>
+		{/if}
+
+		<!-- Widget 1c: run objective loan repayment, only while it is open -->
+		{#if d.nexusRepayment}
+			{@const loan = d.nexusRepayment}
+			{@const payable = !locked && loan.ready && loan.credits >= loan.due}
+			<article class="cc-card">
+				<h3 class="cc-card-title">{t('colony.nexus_repayment_title')}</h3>
+				<p class="cc-stat">{t('colony.nexus_repayment_progress', { done: loan.done, target: loan.target })}</p>
+				<p class="cc-card-hint">{t('colony.nexus_repayment_hint', { interval: loan.interval })}</p>
+				<p class="cc-card-hint">
+					{#if loan.loan_part >= loan.rate}{t('colony.nexus_repayment_purpose_loan')}
+					{:else if loan.loan_part === 0}{t('colony.nexus_repayment_purpose_share')}
+					{:else}{t('colony.nexus_repayment_purpose_mixed', { loan: fmt(loan.loan_part), share: fmt(loan.rate - loan.loan_part) })}{/if}
+				</p>
+				<p class="cc-card-hint">{t('colony.nexus_repayment_debt', { debt: fmt(loan.debt), after: fmt(loan.debt_after) })}</p>
+				{#if loan.arrears > 0}<p class="cc-card-hint cc-card-hint--warning">{t('colony.nexus_repayment_arrears', { due: fmt(loan.due), arrears: fmt(loan.arrears) })}</p>{/if}
+				{#if locked}<p class="cc-card-hint cc-card-hint--warning">{t('colony.nexus_import_uplink_required')}</p>{/if}
+				{#if payable && loan.upkeep_risk}<p class="cc-card-hint cc-card-hint--warning">{t('colony.nexus_repayment_upkeep_warning')}</p>{/if}
+				{#if !loan.ready}<p class="cc-card-hint">{t('colony.nexus_repayment_next', { sol: loan.next_sol })}</p>{/if}
+				<Button disabled={busy || !payable} onclick={repay}>
+					{t('colony.nexus_repayment_confirm')}
+					<Res res="Cr" amount={fmt(loan.due)} class={loan.credits < loan.due ? 'res-chip--danger' : ''} />
+				</Button>
 			</article>
 		{/if}
 

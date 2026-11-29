@@ -63,7 +63,7 @@ final class BotContext
             ->sum(fn ($rank) => (int) ($upkeepTable[(int) $rank] ?? 0));
         $creditDemand = $upkeep * 10 + (isset($objectives['task_credit_reserve'])
             ? (int) round((int) config('game.run.tasks.task_credit_reserve.threshold', 4000) * $w['credit_reserve_factor'])
-            : 0);
+            : 0) + BotStrategy::repaymentReserve($b, always: true);
         $trustDanger = $trust - (int) config('game.run.trust_fail_threshold', 5) <= (int) $w['trust_danger_margin'];
 
         $prices = [

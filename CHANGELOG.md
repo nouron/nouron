@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-29
+
+- Messung `20261129_m11`: Ratenziel zu leicht für die ungezielten Bots, der gezielte scheitert an Händlerkäufen; Bot (gezieltes Spiel) kauft bei offenem Ratenziel nichts mehr beim Händler, Spielwerte unverändert (Spec 2026-11-29-vorschuss-tilgen). Nachmessung `20261129_m12`: gezielt Ratenziel 24/29, Siege 41/48.
+- Messung `20261129_m10` (144 Bot-Runs): Siege ignorierend 8/48, gelegentlich 31/48, gezielt 44/48; Lieferauftrag gezielt 15/21 erfüllt, sonst je 2/21. Keine Wertänderung (Spec 2026-11-28-lieferauftrag).
+- Neues Run-Ziel „Nexus-Darlehen ablösen“ ersetzt die Kreditreserve (Owner): Raten in der Kommandozentrale tilgen das Startdarlehen, danach Gewinnbeteiligung; Rückstände kommen auf die nächste Rate. Test-Bot zahlt mit. Werte ungemessen (Spec 2026-11-29-vorschuss-tilgen).
+
 ## 2026-11-28
 
 - Neues Run-Ziel „Nexus-Lieferauftrag“: sechs feste Warenpakete mit Mindestabstand, Versand in der Kommandozentrale mit Hunger-Warnung, ohne AP und Bezahlung (Spec 2026-11-28-lieferauftrag). Von Phase-2-Beginn an sichtbar; der Test-Bot liefert, der gezielte legt Waren zurück und kauft Werkstoffe zu. Werte ungemessen.

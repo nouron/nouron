@@ -70,6 +70,7 @@ Eine Sache, ein Name. Die Spalte **Spielbegriff** ist der Name im UI und in alle
 | Einsatzbreite | `task_mission_variety` | Aufgabe: Viele verschiedene Missionsarten mindestens einmal erfolgreich **. |
 | Stammrunde | `task_cantina_circle` | Aufgabe: Beziehungsstufen der engsten Cantina-Figuren zusammen über einer Schwelle **. |
 | Nexus-Lieferauftrag | `task_nexus_delivery` | Aufgabe: Feste Warenpakete mit Mindestabstand an Nexus liefern, ohne Bezahlung **. |
+| Nexus-Darlehen ablösen | `task_nexus_repayment` | Aufgabe: Raten an Nexus zahlen, die erst das Startdarlehen tilgen und dann als Gewinnbeteiligung gelten **. |
 | Forschungsvorsprung | `task_research_lead` | Aufgabe: Stufen aller Kenntnisse zusammen über einer Schwelle. |
 | Expertenstab | `task_senior_advisors` | Frühere Aufgabe (Summe der Berater-Ränge), seit 2026-11-28 nicht mehr gezogen. |
 | Selbstversorgung | `task_self_sufficiency` | Aufgabe: Die eigene Agrardom-Ernte deckt viele Sole in Folge den Bedarf einer Kolonie ab Mindestgröße, ohne Hunger; Vorrat zählt nicht **. |

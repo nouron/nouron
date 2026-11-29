@@ -250,6 +250,7 @@ class RunProgressService
                 'task_mission_variety' => $this->updateMissionVariety($objective, $run),
                 'task_cantina_circle' => $this->updateCantinaCircle($objective, $run),
                 NexusDeliveryService::TASK => $this->applyCounter($objective, $run, app(NexusDeliveryService::class)->count($run)),
+                NexusRepaymentService::TASK => $this->applyCounter($objective, $run, app(NexusRepaymentService::class)->count($run)),
                 default => null,
             };
         }

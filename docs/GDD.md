@@ -2548,7 +2548,7 @@ Es gibt keinen Mindest-Sol, ab dem eine Aufgabe erst zählt. Die Varianz zwische
 
 Jede Aufgabe hat einen Zeithorizont. Er teilt den Korridor der Kalibrierregel auf, die Regel selbst bleibt:
 
-- **Mittelfristig** sind die Aufgaben, die eine **Tätigkeit oder ein Einkommen** messen. Fortschritt ist ab Phase-2-Beginn ohne spätes Tor möglich; gezielt gespielt fallen sie im vorderen Teil des Korridors. Dazu gehören die drei **Fokus-Aufgaben**, je eine für jedes Fokus-Gebäude (Labor → Forschungsvorsprung, Hangar → Expeditionen, Cantina → Handelspartner), die nur nach der passenden Eröffnung gezogen werden, und die neutrale Kreditreserve.
+- **Mittelfristig** sind die Aufgaben, die eine **Tätigkeit oder ein Einkommen** messen. Fortschritt ist ab Phase-2-Beginn ohne spätes Tor möglich; gezielt gespielt fallen sie im vorderen Teil des Korridors. Dazu gehören die drei **Fokus-Aufgaben**, je eine für jedes Fokus-Gebäude (Labor → Forschungsvorsprung, Hangar → Expeditionen, Cantina → Handelspartner), die nur nach der passenden Eröffnung gezogen werden, und die neutrale Darlehensablösung.
 - **Langfristig** sind die Aufgaben, die den **Reife- oder Ausbaugrad der ganzen Kolonie** messen. Sie brauchen späte Tore (Kommandozentrale-Stufe, Dienstzeit, volle Agrardom-Stufe, hohe Vertrauensstufe) und lange gehaltene Zustände; gezielt gespielt fallen sie im hinteren Teil des Korridors. Allgemeine langfristige Aufgaben hängen an keinem Fokus-Gebäude; dazu kommt je Eröffnung eine eigene langfristige Aufgabe.
 
 Die Zuordnung der Aufgaben zu den Zeithorizonten (Tabelle unten) und die Aufteilung des Korridors sind ein Vorschlag (Spec 2026-11-25 §1, Owner-Bestätigung offen).
@@ -2576,7 +2576,7 @@ Die Ziehung hängt am Run-Seed, an der Eröffnung und an der Config. Balance-Mes
 | Handelspartner (`task_trade_volume`) | mittelfristig (Fokus Cantina) | Wirtschaft | Einkäufe beim Reisenden Händler im laufenden Run über einer Schwelle |
 | Expeditionen (`task_expedition_coverage`) | mittelfristig (Fokus Hangar) | Exploration/Navigation | Erfolgreich abgeschlossene Außenmissionen (§8b) auf der höchsten Schwierigkeit über einer Schwelle. Leichtere Missionen und Fehlschläge zählen nicht (Owner-Entscheidung 2026-11-27; damit zählt auch der Bergungsflug nicht) |
 | Forschungsvorsprung (`task_research_lead`) | mittelfristig (Fokus Labor) | Forschung/Aufbau | Summe der Stufen aller Kenntnisse über einer Schwelle, gleich ob im Labor oder durch stille Forschung erreicht. Breite ist je Stufe billiger, Tiefe bringt stärkere Effekte: Das Ziel trägt die Abwägung aus §10. Jede Kenntnis braucht ihr eigenes Gebäude, deshalb hängt die erreichbare Summe an den übrigen Gebäuden; ohne Labor forscht jede Eröffnung mit dem Grund-Deckel, mit Labor schneller und billiger. Vorschlag (Owner-Bestätigung offen): Zielwert je Eröffnung, höher mit dem Labor zuerst |
-| Kreditreserve (`task_credit_reserve`) | mittelfristig (neutral) | Wirtschaft | Credits-Bestand über einer Schwelle für mehrere aufeinanderfolgende Sole: anhaltender Wohlstand statt eines einmaligen Peaks |
+| Nexus-Darlehen ablösen (`task_nexus_repayment`) | mittelfristig (neutral) | Wirtschaft | Feste Raten an Nexus zahlen, mit Mindestabstand, ausgelöst in der Kommandozentrale (Uplink-Station), ohne Aktionspunkte und ohne Belohnung. Die ersten Raten tilgen das Startdarlehen, die übrigen sind Gewinnbeteiligung. Schulden über dem planmäßigen Stand kommen auf die nächste Rate. Die Zahlung darf den Berater-Unterhalt gefährden; davor warnt die Anzeige |
 | Nexus-Lieferauftrag (`task_nexus_delivery`) | mittelfristig (neutral) | Logistik | Mehrere feste Warenpakete aus Regolith, Organika und Werkstoffen an Nexus schicken, mit Mindestabstand zwischen den Lieferungen. Ausgelöst in der Kommandozentrale (Uplink-Station), ohne Aktionspunkte und ohne Bezahlung. Eine Lieferung darf Hunger auslösen; davor warnt die Anzeige. Der Abstand verlangt, früh alle drei Waren zu planen |
 | Ingenieursleistung (`task_engineering_output`) | langfristig | Forschung/Aufbau | Summe der Ausbaustufen aller Gebäude der Kolonie über einer Schwelle. Jede Instanz zählt mit ihrer Ausbaustufe, so zählen Breite (mehr Instanzen) und Tiefe (höhere Stufen) gleich |
 | Selbstversorgung (`task_self_sufficiency`) | langfristig | Überleben | Die Kolonie erzeugt mehr, als sie verbraucht: Die eigene Agrardom-Ernte deckt den Verpflegungsbedarf einer Kolonie ab einer Mindestgröße, ohne Hunger, für mehrere aufeinanderfolgende Sole. Zugekaufte oder mitgebrachte Organika zählen nicht zur Ernte, Missions-Proviant nicht zum Verbrauch, der Vorrat spielt keine Rolle. Jedes neue Gebäude bringt Arbeitsplätze und damit Bedarf: Das Ziel zieht gegen Wachstum |
@@ -2589,7 +2589,7 @@ Die Ziehung hängt am Run-Seed, an der Eröffnung und an der Config. Balance-Mes
 
 > **Fokus-Aufgaben:** Je Eröffnung sind eine mittelfristige und eine langfristige eigene Aufgabe vorgesehen (Spec `docs/superpowers/specs/2026-11-27-eroeffnungsziele.md`). Beide sind umgesetzt; die Zielwerte der langfristigen sind vorläufig und ungemessen.
 
-> **Folgeschritt:** `task_credit_reserve` bleibt als Serie im Pool. Damit sie erreichbar wird, werden die Credit-Belohnungen von Außenmissionen und Ereignissen angehoben: Die Kreditreserve soll über aktives Spielen (Missionen, Ereignisse) entstehen, nicht über reines Sparen. „Nexus-Vorschuss tilgen" wird ein **zusätzliches** Ziel im Pool, sobald es eine Tilgungsmechanik für `nexus_debt` gibt (siehe Nexus-Schulden-Mechanik unten). Owner 2026-11-28: Es ersetzt dann die Kreditreserve.
+> **Abgelöst (Owner 2026-11-29):** Die Kreditreserve (`task_credit_reserve`, Credits-Bestand über mehrere Sole halten) wird nicht mehr gezogen; ihre Definition bleibt für laufende Runs.
 
 
 ---
@@ -2610,7 +2610,7 @@ Die Kontrollpunkte bilden eine **steigende Leiter**. Jeder Punkt verlangt mehr a
 
 Geprüft wird **genau am jeweiligen Phase-2-Sol**, einmal pro Run. Ein verpasster Kontrollpunkt wird nicht nachgeholt, und ein später aufgeholter Rückstand hebt eine bereits ausgesprochene Warnung nicht auf. Wer nach einer Warnung aufholt, besteht dafür den nächsten Kontrollpunkt. Die Folgen eskalieren: Warnung, Warnung, Sanktion.
 
-**Bei Serien-Aufgaben** (Kreditreserve, Selbstversorgung, Kolonieblüte) zählt als Fortschritt die längste Serie im Run bis jetzt, nicht die gerade laufende. Ein einzelner schlechter Sol kurz vor dem Kontrollpunkt löscht also nicht den Nachweis, dass die Kolonie auf das Ziel hinarbeitet. Die Schwellen je Kontrollpunkt stehen in `run.nexus_checkpoints` (aktuelle Werte in `docs/game-reference.md#18-run-struktur`).
+**Bei Serien-Aufgaben** (Selbstversorgung, Kolonieblüte, in älteren Runs die Kreditreserve) zählt als Fortschritt die längste Serie im Run bis jetzt, nicht die gerade laufende. Ein einzelner schlechter Sol kurz vor dem Kontrollpunkt löscht also nicht den Nachweis, dass die Kolonie auf das Ziel hinarbeitet. Die Schwellen je Kontrollpunkt stehen in `run.nexus_checkpoints` (aktuelle Werte in `docs/game-reference.md#18-run-struktur`).
 
 Alle Nexus-Kontrollpunkte zählen in **Phase-2-Sol** (Sole seit Phasenübergang), nicht in Gesamt-Sol. Die Tabelle steht in §18.4.
 
@@ -2687,7 +2687,7 @@ Genau vier Fail States — kanonische Definition, Warnstufen und Auslösung in *
 **Nexus-Schulden-Mechanik:**
 - Schulden akkumulieren durch: Startkapital (Vorschuss, initialer `nexus_debt`), Nexus-Deals (Schiffskauf auf Nexus-Kredit, §8b) und — Owner-Entscheidung F3 — jedes Berater-Upkeep-Defizit, das die Credits nicht mehr deckt können: Credits werden dabei auf 0 geklemmt statt negativ zu werden, das Defizit fließt stattdessen in `nexus_debt`. `nexus_debt` ist damit das alleinige Schulden-Ledger der Kolonie; Credits selbst bleiben immer nutzbares, nicht-negatives Kapital (§13.1).
 - Keine Zinsen
-- **Tilgung: gibt es derzeit nicht.** `nexus_debt` kann im laufenden Run nur wachsen. Positives Sol-Einkommen fließt vollständig in die Credits und senkt die Schuld nicht. Auch einen manuellen Rückzahlungsweg gibt es nicht. Überschüsse tilgen die Schuld nicht automatisch. Eine Tilgungsmechanik ist ein künftiger Schritt. Sie ist Voraussetzung dafür, `task_credit_reserve` in „Nexus-Vorschuss tilgen" umzubauen (Aufgabenpool oben). Ob die Tilgung automatisch oder als Spieleraktion kommt, ist offen.
+- **Tilgung nur über das Run-Ziel „Nexus-Darlehen ablösen“** (Aufgabenpool oben): Der Spieler zahlt Raten aus den Credits; nach jeder Rate steht die Schuld auf dem planmäßigen Stand und nie unter null. Rückstände (Unterhaltsdefizit, Schiff auf Nexus-Kredit) werden auf die nächste Rate aufgeschlagen. Ohne dieses Ziel kann die Schuld nur wachsen; Einkommen tilgt sie nie automatisch.
 - Schuldenlimit: fester Wert (`config/game.php`), als Balken im UI kommuniziert („Nexus-Kredit: X / Cap"), Farbwechsel bei moderaten und hohen Schwellen
 - Lose Kopplung mit Vertrauen: kein automatischer Zusammenhang, der Spieler managt beide Achsen aktiv. Ein Schiffskauf auf Kredit löst einen einmaligen kleinen Trust-Malus aus (`nexus_credit`-Event).
 
@@ -2856,7 +2856,7 @@ Exakte Schwellwerte: `config/game.php → run.trust_fail_threshold`, `run.trust_
 
 Exakte Schwellwerte für die UI-Warnstufen: Implementierung in `RunProgressService`, relativ zu `config('game.run.nexus_debt_fail_threshold')`.
 
-> **Implementierungsstand:** Implementiert sind die Akkumulation (Startkapital als initiale Schuld, Nexus-Kredit-Schiffskauf, Berater-Upkeep-Defizit; Owner-Entscheidung F3, §15 Nexus-Schulden-Mechanik) und die Fail-State-Prüfung. **Eine Tilgung gibt es nicht:** Die Schuld sinkt im Run nie, positives Einkommen ändert daran nichts. Der Schuldenstand ist damit eine reine Einbahnstraße zum Limit. Offen sind die Tilgungsmechanik (künftiger Schritt, §15) und die Warnmeldung kurz vor dem Limit.
+> **Implementierungsstand:** Implementiert sind die Akkumulation (Startkapital als initiale Schuld, Nexus-Kredit-Schiffskauf, Berater-Upkeep-Defizit; Owner-Entscheidung F3, §15 Nexus-Schulden-Mechanik), die Tilgung über das Run-Ziel „Nexus-Darlehen ablösen“ und die Fail-State-Prüfung. Offen ist die Warnmeldung kurz vor dem Limit.
 
 **Narrativer Ausgang:** "Nexus hat die Konzession entzogen. Der Direktor wurde zurückgerufen."
 
@@ -2995,9 +2995,9 @@ Die Countdown-Meldung gehört nicht in diese Leiter. Sie hängt allein an der Ge
 - **`task_senior_advisors`** (Expertenstab) wird seit 2026-11-28 nicht mehr gezogen (Owner): Der einzige Hebel, früh einstellen und bezahlen, gelingt auch ohne Zielspiel.
 - **`task_research_lead`** misst die Summe der Kenntnisstufen. Die frühere Fassung „Kenntnisse auf Höchstlevel" verlangte faktisch den ganzen Baum auf Höchststufe und damit Breite und Tiefe zugleich.
 - **`task_self_sufficiency`** misst, ob die eigene Ernte den Bedarf einer Kolonie ab Mindestgröße deckt. Ohne die Mindestgröße wäre sie ein Selbstläufer (kleine Kolonien sind fast immer satt). Die frühere Fassung „Vorrat über Schwelle halten" belohnte Horten und wurde durch sinnvolles Bauen schlechter.
-- **Serien-Aufgaben** (`task_self_sufficiency`, `task_credit_reserve`, `task_colony_prosperity`) sind so gesetzt, dass normales Spielen sie nicht nebenbei erfüllt. Für die Nexus-Kontrollpunkte zählt bei ihnen die beste Serie bis jetzt.
+- **Serien-Aufgaben** (`task_self_sufficiency`, `task_colony_prosperity`) sind so gesetzt, dass normales Spielen sie nicht nebenbei erfüllt. Für die Nexus-Kontrollpunkte zählt bei ihnen die beste Serie bis jetzt.
 - **Vorläufig bis zur nächsten Kalibrier-Messung (Annahme, nicht final kalibriert):** alle Zielwerte. Für die drei umgebauten Aufgaben und die neu gesetzte Ingenieursleistung gibt es nur Herleitungen aus älteren Läufen (Spec 2026-11-25). Für `task_colony_prosperity` kommt hinzu, dass die Trust-Ökonomie selbst noch nicht kalibriert ist und T61 sie verschieben wird.
-- **`task_credit_reserve`** bleibt vorerst eine Serie (Schwelle und Serienlänge in `run.tasks`). Der Folgeschritt „Nexus-Vorschuss tilgen" wartet auf die Tilgungsmechanik (§15 Nexus-Schulden-Mechanik).
+- **`task_nexus_repayment`** ersetzt die Kreditreserve (Owner 2026-11-29); Summe, Rate und Abstand liegen in `run.tasks`.
 
 **Credits-Ökonomie — Break-even-Regel:** Der Berater-Unterhalt (`advisor.upkeep`, steigend mit dem Rang) muss spätestens mit ausgebauter Uplink-Station tragbar sein, unabhängig davon, ob die Cantina gebaut wurde — die Cantina liefert kein dediziertes Dauereinkommen (§12 Kanal 1). Strukturelles Einkommen ist damit für alle drei Pfade gleich: `nexus_subsidy` (flat, bedingungslos) und die Relaisvergütung (`relay_bonus_per_uplink_level`). Herleitung mit vier Beratern (Werte `config/game.php`):
 
@@ -3016,7 +3016,7 @@ Ein Rang-2-Defizit bei niedrigem Uplink-Ausbau ist aus dem Phase-1-Reststand abs
 
 | Aufgabe | Verantwortung | Priorität |
 |---------|--------------|-----------|
-| Warnmeldung kurz vor der Schuldengrenze; Tilgungsmechanik für `nexus_debt` (automatisch oder als Aktion: Design offen, Voraussetzung für „Nexus-Vorschuss tilgen", §15) | game-developer / ui-specialist | Mittel |
+| Warnmeldung kurz vor der Schuldengrenze (§15) | game-developer / ui-specialist | Mittel |
 | Sol-90-Letzte-Warnung + Fristverkürzung (§15 Gnadenfrist) | game-developer | Mittel |
 | A45-Kalibrierung: Zielwerte in `run.tasks` und Leiter-Stufen gegen die Kalibrierregel prüfen (Bot-Batch läuft) | game-developer | Hoch |
 
