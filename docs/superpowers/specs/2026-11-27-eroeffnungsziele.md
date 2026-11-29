@@ -459,7 +459,7 @@ Siege von `aimless` (13) nach beteiligtem Ziel: Handelspartner 6, Darlehen 6, Ko
 
 Folgerung: Nur die Stammrunde trennt durch den höheren Wert.
 
-Nachtrag 2026-11-29, Ursache der Abweichungen: Die Cantina-Besetzung je Sol (`CantinaPresenceService::cast`) und zwei Textauswahlen der Gespräche (`PathDepthService`) hingen an Datenbank-Nummern (Verstoß gegen die Regel in `RunSeed`). Mit parallelen Bot-Runs liefen gleiche Seeds deshalb auseinander. Behoben, mit Tests für diese zwei Stellen; ob Seeds jetzt in ganzen Runs gleich laufen, ist noch nicht mit Bot-Runs geprüft. Folge: Wer sitzt, ändert sich gegenüber M13, M13 ist nicht mehr direkt vergleichbar.
+Nachtrag 2026-11-29, Ursache der Abweichungen: Die Cantina-Besetzung je Sol (`CantinaPresenceService::cast`) und zwei Textauswahlen der Gespräche (`PathDepthService`) hingen an Datenbank-Nummern (Verstoß gegen die Regel in `RunSeed`). Mit parallelen Bot-Runs liefen gleiche Seeds deshalb auseinander. Behoben, mit Tests für diese zwei Stellen; Bestätigt mit Doppelläufen (`aimless`, Cantina, bis Sol 35, Seeds 1–8): einzeln, parallel und in umgekehrter Reihenfolge Aktion für Aktion gleich; ganze Runs und andere Eröffnungen zeigt die nächste Messung. Folge: Wer sitzt, ändert sich gegenüber M13, M13 ist nicht mehr direkt vergleichbar.
 
 ### Offen (Owner)
 
