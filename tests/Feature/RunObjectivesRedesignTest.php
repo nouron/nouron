@@ -89,7 +89,7 @@ class RunObjectivesRedesignTest extends TestCase
             'task_nexus_delivery' => 'medium',
         ], $horizons);
 
-        $this->assertSame(16, config('game.run.tasks.task_research_lead.target'));
+        $this->assertSame(18, config('game.run.tasks.task_research_lead.target'));
         $this->assertSame(11, config('game.run.tasks.task_senior_advisors.target'));
         $this->assertSame(35, config('game.run.tasks.task_self_sufficiency.target'));
         $this->assertSame(55, config('game.run.tasks.task_self_sufficiency.min_fed'));

@@ -914,7 +914,8 @@ return [
             // depth has the stronger effects. Owner 2026-11-26: one target for every
             // opening — since #498 every knowledge hangs on its own building, the
             // science lab is no gate any more. Re-measure in M5.
-            'task_research_lead' => ['category' => 'research', 'horizon' => 'medium', 'type' => 'counter', 'target' => 16, 'opening' => 'sciencelab'],
+            // Owner 2026-11-29: 16 -> 18, unmeasured (spec 2026-11-27 §11).
+            'task_research_lead' => ['category' => 'research', 'horizon' => 'medium', 'type' => 'counter', 'target' => 18, 'opening' => 'sciencelab'],
             // Owner 2026-11-24 (spec §3.3): "produce more than you eat". A Sol counts when
             // the own harvest (Agrardom + agronomy, after the staffing share) covers the
             // colonists' Organika need, that need is at least `min_fed` and nobody went
@@ -936,12 +937,14 @@ return [
             // Long-horizon opening objectives (spec 2026-11-27). All targets are
             // assumptions until the bot plays them and a batch measures them.
             // Sum of knowledge levels without the two every colony raises anyway.
-            'task_research_breadth' => ['category' => 'research', 'horizon' => 'long', 'type' => 'counter', 'target' => 11, 'excluded' => ['geology', 'agronomy'], 'opening' => 'sciencelab'],
+            // Owner 2026-11-29: 11 -> 13, unmeasured (spec 2026-11-27 §11).
+            'task_research_breadth' => ['category' => 'research', 'horizon' => 'long', 'type' => 'counter', 'target' => 13, 'excluded' => ['geology', 'agronomy'], 'opening' => 'sciencelab'],
             // Mission types (catalog keys) flown successfully at least once, any difficulty.
             'task_mission_variety' => ['category' => 'exploration', 'horizon' => 'long', 'type' => 'counter', 'target' => 9, 'opening' => 'hangar'],
             // Relationship levels of the `count` closest figures, each capped at `level`.
             // Not 'economy': that would lock the credit reserve out of cantina draws.
-            'task_cantina_circle' => ['category' => 'social', 'horizon' => 'long', 'type' => 'counter', 'target' => 16, 'count' => 5, 'level' => 4, 'opening' => 'bar'],
+            // Owner 2026-11-29: 16 -> 18 (maximum count × level = 20), unmeasured.
+            'task_cantina_circle' => ['category' => 'social', 'horizon' => 'long', 'type' => 'counter', 'target' => 18, 'count' => 5, 'level' => 4, 'opening' => 'bar'],
             // Owner 2026-11-28 (spec 2026-11-28-lieferauftrag): `target` fixed packets to
             // the Nexus, at most one per `interval` Sols — the pace asks for early planning
             // of all three goods. Values unmeasured. `announced`: visible from Phase-2

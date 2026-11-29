@@ -74,8 +74,8 @@ class RunObjectivesTest extends TestCase
         // R1 (Owner 2026-10-01)
         $this->assertSame(35, config('game.run.tasks.task_self_sufficiency.target'));
         $this->assertSame(16, config('game.run.tasks.task_trade_volume.target'));
-        $this->assertSame(16, config('game.run.tasks.task_cantina_circle.target'));
-        $this->assertSame(16, config('game.run.tasks.task_research_lead.target'));
+        $this->assertSame(18, config('game.run.tasks.task_cantina_circle.target'));
+        $this->assertSame(18, config('game.run.tasks.task_research_lead.target'));
         // Owner 2026-11-28 (spec 2026-11-28-lieferauftrag)
         $this->assertSame(
             ['category' => 'logistics', 'horizon' => 'medium', 'type' => 'counter', 'target' => 6, 'interval' => 12,

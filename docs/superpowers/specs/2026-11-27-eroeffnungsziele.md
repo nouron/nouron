@@ -415,3 +415,59 @@ Reihenfolge laut Vorschlag: B1-Mengen und B2-Serien aus allen 72 M9-Runs nachrec
 
 Reihenfolge: Lieferauftrag bauen und messen, dann A2; je Messung ein Hebel. Die Punkte „Kreditreserve“ und „zweites Ziel“ unter „Offen“ in 10.1 sind damit erledigt.
 
+## 11. Verschärfung dreier Eröffnungsziele (Owner, 2026-11-29)
+
+**Maßstab (Owner):** Der Bot `aimless` steht für den Anfänger, der die Karten liest, aber keinen Plan hat. `default` steht für den Spieler im dritten oder vierten Run: darf gelegentlich gewinnen, deutlich seltener als heute.
+
+| Ziel | alt | neu [A] | Anlass: Erfüllungssol gezogener Runs, M11/M12 [g] |
+|---|---|---|---|
+| Stammrunde | 16 | 18 | `default` 90, `focus` 48 |
+| Fächervielfalt | 11 | 13 | `default` 83, `focus` 69 |
+| Forschungsvorsprung | 16 | 18 | `default` 69, `focus` 67: reine Nacheichung, kein Abstand erwartet |
+| Handelspartner | 16 | 16 | kein Wert trennt die Bots (Kaufregel aller Profile, §9.6) |
+
+Aus alten Berichten sind höhere Werte nicht ablesbar: Nach Erfüllung arbeitet der Bot nicht weiter auf das Ziel hin, und nicht gezogene Runs verfolgen das Geschwisterziel.
+
+### Messung M13: Hypothese (vor dem Lauf)
+
+Batch `20261129_m13`, 144 Runs wie M11. Vergleich: `aimless`/`default` gegen M11, `focus` gegen M12. Hangar-Runs enthalten kein geändertes Ziel und dienen als Rauschkontrolle. Alle Erwartungen [A]:
+- Stammrunde, Fächervielfalt: `focus` erfüllt mindestens zwei Drittel der gezogenen Runs, Median Sol 70–90; `default` deutlich seltener als `focus`.
+- Forschungsvorsprung: `default` und `focus` etwa gleich, seltener als bisher.
+- Siege `default` unter 31/48, `focus` unter 41/48; `aimless` etwa unverändert (8/48).
+
+### Messung M13: Ergebnis (2026-11-29) [g]
+
+144 von 144 Berichten, Ziehungen wie M11/M12. Alt = M11 (`aimless`, `default`) und M12 (`focus`).
+
+| Profil | Siege alt → neu | davon bis Sol 85 | alle 3 Ziele erfüllt (neu) |
+|---|---|---|---|
+| `aimless` (Anfänger) | 8/48 → 13/48 | 5 → 7 | 1/48 |
+| `default` | 31/48 → 30/48 | 11 → 12 | 8/48 |
+| `focus` | 41/48 → 40/48 | 24 → 19 | 20/48 |
+
+| Ziel (erfüllt/gezogen, Median Sol) | `default` | `focus` | Hypothese |
+|---|---|---|---|
+| Stammrunde | 7/8 (91) → 3/8 (91) | 8/8 (48) → 8/8 (64) | teilweise: Abstand getroffen, Median unter 70 |
+| Fächervielfalt | 9/9 (84) → 9/9 (90) | 9/9 (70) → 9/9 (76) | kein Abstand: verfehlt |
+| Forschungsvorsprung | 7/7 (70) → 7/7 (76) | 7/7 (68) → 7/7 (73) | seltener erwartet: verfehlt, nur später |
+
+Hypothese „`aimless` etwa unverändert“ verfehlt (8 → 13), aber nicht der Änderung zuzuordnen: Die Zugewinne liegen in Cantina-Runs (3 → 8 von 16), mit gezogenem Handelspartner 3 → 6 (kein geändertes Ziel enthalten), mit Stammrunde 0 → 2, wobei `aimless` die Stammrunde nie erfüllt. `default` Cantina fiel 11 → 7.
+
+Rauschen: Gleiche Seeds laufen auseinander; in der Kontrolle M11 → M12 (`focus` ohne Ratenziel) Cantina ab Median Sol 15, Labor 70, Hangar 65. In den 48 Hangar-Runs von M13 kippten 9 Ziele (5 dazu, 4 weg). Siegänderungen von wenigen Runs je Eröffnung sind nicht belegbar.
+
+Siege von `aimless` (13) nach beteiligtem Ziel: Handelspartner 6, Darlehen 6, Kolonieblüte 5, Ingenieursleistung 4, Selbstversorgung 4, Lieferauftrag 2. Darlehen erfüllt: Hangar 10/11, Labor 7/11, Cantina 1/7; Cantina: Handelspartner 7/8, Kolonieblüte 6/6.
+
+Folgerung: Nur die Stammrunde trennt durch den höheren Wert.
+
+### Offen (Owner)
+
+Innerhalb der heutigen Regeln: Handelspartner (Kaufverhalten des Bots, §9.6), Darlehensrate 1200, Messmethode (mehr Seeds oder Ursache der Abweichung suchen). Regeländerungen (vorher game-designer), falls das nicht reicht:
+
+Nachgerechnet aus M13 [n] (Messmodus ohne Run-Ende durch Sieg, Bot-Verhalten unverändert angenommen):
+
+| Siegregel | `aimless` | `default` | `focus` |
+|---|---|---|---|
+| 2 von 3 bis Sol 100 (heute) | 13/48 | 30/48 | 40/48 |
+| 2 von 3 bis Sol 85 | 7/48 | 12/48 | 19/48 |
+| 3 von 3 bis Sol 100 | 1/48 | 8/48 | 20/48 |
+
