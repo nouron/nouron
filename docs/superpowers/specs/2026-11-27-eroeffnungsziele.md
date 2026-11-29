@@ -459,6 +459,8 @@ Siege von `aimless` (13) nach beteiligtem Ziel: Handelspartner 6, Darlehen 6, Ko
 
 Folgerung: Nur die Stammrunde trennt durch den höheren Wert.
 
+Nachtrag 2026-11-29, Ursache der Abweichungen: Die Cantina-Besetzung je Sol (`CantinaPresenceService::cast`) und zwei Textauswahlen der Gespräche (`PathDepthService`) hingen an Datenbank-Nummern (Verstoß gegen die Regel in `RunSeed`). Mit parallelen Bot-Runs liefen gleiche Seeds deshalb auseinander. Behoben, mit Tests für diese zwei Stellen; ob Seeds jetzt in ganzen Runs gleich laufen, ist noch nicht mit Bot-Runs geprüft. Folge: Wer sitzt, ändert sich gegenüber M13, M13 ist nicht mehr direkt vergleichbar.
+
 ### Offen (Owner)
 
 Innerhalb der heutigen Regeln: Handelspartner (Kaufverhalten des Bots, §9.6), Darlehensrate 1200, Messmethode (mehr Seeds oder Ursache der Abweichung suchen). Regeländerungen (vorher game-designer), falls das nicht reicht:

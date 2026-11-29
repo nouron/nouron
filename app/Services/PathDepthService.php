@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\GameRuleException;
+use App\Support\RunSeed;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -274,12 +275,12 @@ class PathDepthService
         if ($keys === []) {
             return 'pathdepth.error_conversation_option_locked';
         }
-        $pick = $keys[(crc32($colonyId.'|'.$characterSlug.'|'.$optionKey.'|locked') + $tick) % count($keys)];
+        $pick = $keys[(crc32(RunSeed::forColony($colonyId).'|'.$characterSlug.'|'.$optionKey.'|locked') + $tick) % count($keys)];
 
         return "pathdepth.option_locked_lines.{$poolKey}.{$pick}";
     }
 
-    /** Pool pick: stable within a Sol and for a colony/character, rotating from Sol to Sol (annahme). */
+    /** Pool pick: stable within a Sol and for a run/character, rotating from Sol to Sol (annahme). */
     private function conversationName(int $colonyId, string $characterSlug, string $optionKey, int $tick): string
     {
         $pool = array_values((array) trans("pathdepth.conversation_names.{$optionKey}"));
@@ -287,7 +288,7 @@ class PathDepthService
             return $optionKey;
         }
 
-        return (string) $pool[(crc32($colonyId.'|'.$characterSlug.'|'.$optionKey) + $tick) % count($pool)];
+        return (string) $pool[(crc32(RunSeed::forColony($colonyId).'|'.$characterSlug.'|'.$optionKey) + $tick) % count($pool)];
     }
 
     /** Mark a cantina character as met in this run (idempotent). */

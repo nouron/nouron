@@ -2,6 +2,7 @@
 
 ## 2026-11-29
 
+- Fehlerbehebung: Wer in der Cantina sitzt, hing an Datenbank-Nummern; gleiche Startwerte liefern jetzt unabhängig davon dieselbe Auswahl.
 - Run-Ziele verschärft (Owner): Stammrunde 16 → 18, Fächervielfalt 11 → 13, Forschungsvorsprung 16 → 18; Messung `20261129_m13`: nur die Stammrunde trennt dadurch, die Siege bleiben im Rauschen (Spec 2026-11-27 §11).
 - Messung `20261129_m11`: Ratenziel zu leicht für die ungezielten Bots, der gezielte scheitert an Händlerkäufen; Bot (gezieltes Spiel) kauft bei offenem Ratenziel nichts mehr beim Händler, Spielwerte unverändert (Spec 2026-11-29-vorschuss-tilgen). Nachmessung `20261129_m12`: gezielt Ratenziel 24/29, Siege 41/48.
 - Messung `20261129_m10` (144 Bot-Runs): Siege ignorierend 8/48, gelegentlich 31/48, gezielt 44/48; Lieferauftrag gezielt 15/21 erfüllt, sonst je 2/21. Keine Wertänderung (Spec 2026-11-28-lieferauftrag).
