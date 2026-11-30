@@ -2,9 +2,11 @@
 
 ## 2026-11-30
 
+- Vergleichsmessung `20261130_m16_haendler` (144 Runs): Kauft der Test-Bot mehr als ein Angebot je Händlerbesuch, sinken die Siege des Anfängers von 15 auf 11 von 48; die vorausschauenden Profile bleiben bei 44 und 43. Bot noch nicht geändert.
 - Zielkarten (Owner): Die zweite und dritte werden jetzt im Lauf der Phase 2 aufgedeckt (spätestens nach 5 bzw. 12 Solen, früher mit Fortschritt) und bleiben offen; vorher blieb eine Karte ohne Fortschritt verdeckt und eine abgerissene Serie verdeckte sie wieder.
 - Test-Bot (Owner): drei Spielertypen mit Vorausschau 1 / 3 / 6 Sole; alle lesen nur sichtbare Zielkarten und tun das Naheliegende, nur die vorausschauenden bereiten vor. Spielwerte unverändert (Spec 2026-11-30-bot-spielertypen).
 - Test-Bot (nach M14): vorausschauende Profile halten beim Schiffskauf keine Darlehensrate mehr zurück und beim Zahlen und Zukaufen keine feste Geld-Rücklage; Spielwerte unverändert.
+- Entwurf Druckkonzept (Sturmfronten mit Vorwarnung, Hungerfolgen nach Anteil Unversorgter) und Zielquoten vom Owner festgelegt (Spec 2026-11-30-druckkonzept-ereignisse-hunger); noch nichts umgesetzt.
 - Nachmessung `20261130_m15` (96 Runs): Darlehen und Siege der vorausschauenden Bots steigen (3./4. Run und gezielt je 44/48, Anfänger weiter 15/48); zwischen beiden kein Abstand.
 - Messung `20261130_m14` (144 Bot-Runs, Bot-Umbau und Aufdeckregel zusammen): Siege Anfänger 15/48, 3./4. Run 40/48, gezielt 40/48 — Schwierigkeitsziel verfehlt; die vorausschauenden Bots bremsen sich vermutlich durch eigene Geld-Rücklagen. Keine Wertänderung.
 

@@ -139,3 +139,18 @@ Nachmessung `20261130_m15`: Commit `80eca2f2`, gestartet 2026-11-30 13:02.
 Hypothese eingetreten: Darlehen und Siege steigen, erstes Schiff früher, kein Abstand zwischen `default` und `focus` (nur 5 gleiche Zielergebnisse, je 4 Siege tauschen die Seite). Das Risiko „Raten bleiben liegen“ trat nicht ein; Sole mit mindestens 1300 Cr, fälliger Rate und ohne Zahlung: 0.
 
 Nachgerechnet auf M15 (gerechnet, nicht gemessen; `aimless`/`default`/`focus`): Siegregel „Karte der Eröffnung plus eine weitere“ (Vorschlag Game-Designer) 11/43/43; ohne erfüllte Cantina-Stammrunde 4/36/35. 3 von 3: 5/27/25. Zählte die Eröffnungskarte nie: 9/28/26. Das ist die größte denkbare Wirkung von „`default` bereitet die Eröffnungskarte nicht vor“; die wirkliche ist kleiner, weil er das Naheliegende weiter tut (Labor-Karten erfüllt er vermutlich auch so). Mit der neuen Siegregel hätte ein solcher Spieler dort nur zufällige Siege (Hangar: keine ohne Korvette).
+
+## Ergebnis M16 (`20261130_m16_haendler`, 144 Runs, 0 Abbrüche, gleiche Ziehungen)
+
+Einzige Änderung (nur in der Messkopie): Der Bot darf ohne Handelskarte mehr als ein Angebot je Händlerbesuch kaufen; Geld-Rücklage und Kaufsperre bei offener Rate bleiben. Vergleich: `aimless` gegen M14, `default`/`focus` gegen M15.
+
+| Werte je 48 Runs | `aimless` | `default` | `focus` |
+|---|---|---|---|
+| Siege bis Sol 100 | 15 → 11 | 44 → 44 | 44 → 43 |
+| Siege bis Sol 85 | 12 → 7 | 28 → 26 | 30 → 29 |
+| 3 von 3 | 5 → 3 | 27 → 24 | 25 → 22 |
+| Käufe je Run ohne Handelskarte | 7,0 → 13,6 | 3,2 → 7,2 | 3,1 → 6,6 |
+| Credits am Ende ohne Handelskarte (Median) | 1070 → 370 | 1726 → 738 | 1732 → 792 |
+| Ratenziel (von 29) | 22 → 16 | 22 → 22 | 21 → 21 |
+
+Die Deutung „Käufe verdrängen beim Anfänger die Raten“ passt zu Ratenziel und Geldstand, ist aber nicht am Einzelfall belegt. Bei den vorausschauenden Profilen frisst der Mehrkauf Geldüberschuss, ohne Siege zu ändern. Auch in Runs mit Handelskarte ändern sich die Käufe leicht (z. B. `aimless` 15,8 → 16,6). Übernahme in den Bot: offen (Owner).
