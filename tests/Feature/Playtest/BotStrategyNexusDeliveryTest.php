@@ -3,6 +3,7 @@
 namespace Tests\Feature\Playtest;
 
 use App\Enums\BuildingId;
+use App\Services\NexusImportService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature\Playtest\Utility\BotContext;
@@ -110,8 +111,11 @@ class BotStrategyNexusDeliveryTest extends TestCase
         $this->stock($bot, 500, 500, 2);
         $this->assertNull($this->rule('aimless', 'import_compounds_for_delivery')['when']($bot));
 
-        DB::table('user_resources')->where('user_id', $bot->userId)->update(['credits' => 900]);
-        $this->assertNull($this->rule('focus', 'import_compounds_for_delivery')['when']($bot), 'credit floor');
+        $cost = app(NexusImportService::class)->totalCost($bot->colonyId, 4, 4);
+        DB::table('user_resources')->where('user_id', $bot->userId)->update(['credits' => $cost - 1]);
+        $this->assertNull($this->rule('focus', 'import_compounds_for_delivery')['when']($bot), 'cannot pay');
+        DB::table('user_resources')->where('user_id', $bot->userId)->update(['credits' => $cost]);
+        $this->assertSame(4, $this->rule('focus', 'import_compounds_for_delivery')['when']($bot), 'no fixed floor');
     }
 
     // ── helpers ───────────────────────────────────────────────────────────────

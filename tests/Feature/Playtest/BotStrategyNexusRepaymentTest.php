@@ -3,6 +3,8 @@
 namespace Tests\Feature\Playtest;
 
 use App\Enums\BuildingId;
+use App\Services\NexusImportService;
+use App\Services\ResourceFlowService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature\Playtest\Utility\BotContext;
@@ -13,8 +15,8 @@ use Tests\TestCase;
  * Spec 2026-11-29-vorschuss-tilgen "Bot", 2026-11-30-bot-spielertypen. Naive (aimless):
  * pays when the interval is free and the Credits suffice after shopping. Preparing
  * (default, focus): pay before the Merchant, keep the due amount back from as many Sols
- * ahead as they look (hiring and promoting excepted), pays only with two Sols of upkeep and the Werkstoffe
- * for the next delivery left over.
+ * ahead as they look (hiring, promoting and ships excepted), pay only if the next upkeep and the
+ * Werkstoffe for the delivery due soon stay covered.
  */
 class BotStrategyNexusRepaymentTest extends TestCase
 {
@@ -52,18 +54,22 @@ class BotStrategyNexusRepaymentTest extends TestCase
         $this->assertNull($this->rule('aimless', 'repay_nexus_loan')['when']($bot));
     }
 
-    public function test_only_the_skilled_bot_keeps_two_sols_of_upkeep(): void
+    /** M14: a two-Sol upkeep buffer left rates unpaid; only the screen's upkeep warning counts. */
+    public function test_the_skilled_bot_only_waits_when_the_next_upkeep_would_be_uncovered(): void
     {
+        config(['game.advisor.upkeep' => [1 => 200, 2 => 200, 3 => 200]]);
         $bot = $this->boot();
         $this->hire($bot);
-        $upkeep = $this->upkeep($bot);
-        $this->credits($bot, 1000 + 2 * $upkeep - 1);
+        $buffer = max(0, -app(ResourceFlowService::class)->creditsFlow($bot->colonyId)['net']);
+        $this->assertGreaterThan(0, $buffer, 'fixture: the advisors cost more than the colony earns');
+        $this->credits($bot, 1000 + $buffer - 1);
 
         $this->assertNotNull($this->rule('aimless', 'repay_nexus_loan')['when']($bot));
         $this->assertNull($this->rule('focus', 'repay_nexus_loan')['when']($bot));
 
-        $this->credits($bot, 1000 + 2 * $upkeep);
+        $this->credits($bot, 1000 + $buffer);
         $this->assertNotNull($this->rule('focus', 'repay_nexus_loan')['when']($bot));
+        $this->assertNotNull($this->rule('default', 'repay_nexus_loan')['when']($bot));
     }
 
     public function test_skilled_bot_reserves_the_rate_only_close_to_the_due_date(): void
@@ -96,12 +102,17 @@ class BotStrategyNexusRepaymentTest extends TestCase
             'current_value' => 0, 'streak_value' => 0, 'completed_at' => null,
         ]);
         $this->stock($bot, 500, 500, 2);
-        // Import (4 Werkstoffe, below 1000 Cr) fits above the floor, rate and import together do not.
-        $this->credits($bot, 1700);
+        $import = app(NexusImportService::class)->totalCost($bot->colonyId, 4, 4);
+        // Rate and import together do not fit by one Credit.
+        $this->credits($bot, 1000 + $import - 1);
 
         $this->assertNull($this->rule('focus', 'repay_nexus_loan')['when']($bot));
         $this->assertSame(4, $this->rule('focus', 'import_compounds_for_delivery')['when']($bot));
         $this->assertNotNull($this->rule('aimless', 'repay_nexus_loan')['when']($bot));
+
+        // M14: no fixed Credit floor on top.
+        $this->credits($bot, 1000 + $import);
+        $this->assertNotNull($this->rule('focus', 'repay_nexus_loan')['when']($bot));
     }
 
     public function test_the_open_rate_raises_the_credit_demand_of_those_who_prepare_only(): void
@@ -123,18 +134,16 @@ class BotStrategyNexusRepaymentTest extends TestCase
         $this->assertSame($price('aimless'), $naiveWith);
     }
 
-    public function test_only_the_skilled_bot_buys_ships_above_the_open_rate(): void
+    /** M14: keeping the rate back before buying ships delayed the first one by about 20 Sols. */
+    public function test_ships_are_bought_regardless_of_the_open_rate(): void
     {
         $bot = $this->boot();
         $this->placeAt($bot, BuildingId::Hangar->value, 1);
-        $drone = (int) config('ships.drone.nexus_cost');
-        $this->credits($bot, $drone + 999);
+        $this->credits($bot, (int) config('ships.drone.nexus_cost'));
 
-        $this->assertNotNull($this->rule('aimless', 'request_ship')['when']($bot));
-        $this->assertNull($this->rule('focus', 'request_ship')['when']($bot));
-
-        $this->credits($bot, $drone + 1000);
-        $this->assertNotNull($this->rule('focus', 'request_ship')['when']($bot));
+        foreach (['aimless', 'default', 'focus'] as $profile) {
+            $this->assertNotNull($this->rule($profile, 'request_ship')['when']($bot), $profile);
+        }
     }
 
     /** M11: the open runs of the skilled bot spent the money for the rates at the Merchant. */
@@ -185,13 +194,6 @@ class BotStrategyNexusRepaymentTest extends TestCase
         $rule = $this->rule('aimless', 'hire_advisor');
         $this->credits($bot, 5000);
         $rule['do']($bot, $rule['when']($bot));
-    }
-
-    private function upkeep(BotSession $bot): int
-    {
-        $table = config('game.advisor.upkeep');
-
-        return (int) DB::table('advisors')->where('colony_id', $bot->colonyId)->pluck('rank')->sum(fn ($rank) => $table[(int) $rank]);
     }
 
     private function credits(BotSession $bot, int $credits): void

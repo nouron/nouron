@@ -1972,9 +1972,15 @@ class BotStrategy
         return $order['due'];
     }
 
+    /** Advisor upkeep the next Sol's income does not cover: the repayment screen's warning. */
+    private static function upkeepGap(BotSession $b): int
+    {
+        return max(0, -app(ResourceFlowService::class)->creditsFlow($b->colonyId)['net']);
+    }
+
     /**
-     * Whether the rate can be paid now. A prepared bot also keeps two Sols of advisor
-     * upkeep and, above the import floor, the Werkstoffe of the delivery due soon.
+     * Whether the rate can be paid now. A prepared bot also keeps the uncovered upkeep
+     * and the price of the Werkstoffe for the delivery due soon.
      */
     private static function repaymentCandidate(BotSession $b): ?bool
     {
@@ -1983,11 +1989,10 @@ class BotStrategy
             return null;
         }
         if (self::$prepares) {
-            $keep = 2 * app(ResourceFlowService::class)->creditsFlow($b->colonyId)['upkeep'];
+            $keep = self::upkeepGap($b);
             $shortfall = self::deliveryReserve($b, self::RES_COMPOUNDS) - self::compounds($b);
             if ($shortfall > 0) {
-                $keep += self::COMPOUNDS_IMPORT_CREDIT_FLOOR
-                    + app(NexusImportService::class)->totalCost($b->colonyId, self::RES_COMPOUNDS, $shortfall);
+                $keep += app(NexusImportService::class)->totalCost($b->colonyId, self::RES_COMPOUNDS, $shortfall);
             }
             if ($keep > $order['credits'] - $order['due']) {
                 return null;
@@ -2019,7 +2024,7 @@ class BotStrategy
         return true;
     }
 
-    /** Werkstoffe a prepared bot buys for the packet due soon, above the Credits floor. */
+    /** Werkstoffe a prepared bot buys for the packet due soon, keeping the uncovered upkeep. */
     private static function deliveryImportCandidate(BotSession $b): ?int
     {
         $shortfall = self::deliveryReserve($b, self::RES_COMPOUNDS) - self::compounds($b);
@@ -2028,7 +2033,7 @@ class BotStrategy
         }
         $cost = app(NexusImportService::class)->totalCost($b->colonyId, self::RES_COMPOUNDS, $shortfall);
 
-        return self::spendableCredits($b) - $cost >= self::COMPOUNDS_IMPORT_CREDIT_FLOOR ? $shortfall : null;
+        return self::spendableCredits($b) - $cost >= self::upkeepGap($b) ? $shortfall : null;
     }
 
     /** For the utility sources, which don't go through regolithReserve(). */
@@ -2546,7 +2551,8 @@ class BotStrategy
      */
     private static function shipToRequest(BotSession $b): ?int
     {
-        $credits = self::credits($b) - self::repaymentReserve($b, always: true);
+        // An open loan rate does not hold ships back (M14): they earn the money for it.
+        $credits = self::credits($b);
         $droneCost = (int) config('ships.drone.nexus_cost', 0);
 
         if (! self::hasAnyShip($b)) {

@@ -41,7 +41,6 @@ final class FreighterSource implements CandidateSource
         if ($ctx->advisors >= 3 || BotStrategy::hangarLevel($b) < 2 || ! BotStrategy::hasFreeBayFor($b, 2)
             || DB::table('colony_ships')->where('colony_id', $b->colonyId)->where('ship_id', $freighterId)->exists()
             || $ctx->credits - $cost < self::nextHireCost($b)
-            || $ctx->credits - $cost < BotStrategy::repaymentReserve($b, always: true)
             || self::creditReserveGuardBlocks($ctx)) {
             return [];
         }

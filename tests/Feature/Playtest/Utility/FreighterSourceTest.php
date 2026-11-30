@@ -8,6 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature\Playtest\BotProfile;
 use Tests\Feature\Playtest\BotSession;
+use Tests\Feature\Playtest\BotStrategy;
 use Tests\Feature\Playtest\Utility\Sources\FreighterSource;
 use Tests\TestCase;
 
@@ -58,6 +59,19 @@ class FreighterSourceTest extends TestCase
         $this->makeFind($bot, 'find_large');
 
         $this->assertSame([], $this->candidates($bot));
+    }
+
+    /** M14: ships are an investment, the open loan rate does not hold them back. */
+    public function test_an_open_loan_rate_does_not_block_the_freighter(): void
+    {
+        $bot = $this->bootHangar2((int) config('ships.freighter.nexus_cost') + (int) config('advisors.engineer.credits', 300) + 500);
+        $this->makeFind($bot, 'find_large');
+        BotStrategy::default(BotProfile::named('focus'));
+        DB::table('run_objectives')->where('run_id', $bot->runId)->delete();
+        DB::table('run_objectives')->insert(['run_id' => $bot->runId, 'task_key' => 'task_nexus_repayment', 'target_value' => 8, 'current_value' => 0]);
+        $this->assertGreaterThan(0, BotStrategy::repaymentReserve($bot, always: true), 'fixture: a rate is open');
+
+        $this->assertNotSame([], $this->candidates($bot));
     }
 
     public function test_the_credit_reserve_guard_blocks_the_freighter(): void

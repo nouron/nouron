@@ -107,3 +107,17 @@ Aufdeckregel: Das früheste erfüllte Ziel liegt bei Sol 55, Karte 3 ist dann l�
 Gegenrechnung Siegregel auf denselben Runs (gerechnet, `aimless`/`default`/`focus`): 3 von 3: 5/20/20; 3 von 3 bis Sol 90: 3/13/11; 2 von 3 bis Sol 75: 6/7/8. Keine trennt `default` von `focus`.
 
 Nebenbefund: `aimless` hat weiter 0 Expeditionen und 0 Einsatzbreite (fliegt Missionen, beschafft aber keine Korvette — so spezifiziert); 680 abgelehnte Aktionen mangels Organika (M13: 588).
+
+## Korrektur der Geld-Rücklagen (Owner 2026-11-30, nach M14)
+
+Gilt nur für die vorbereitenden Profile; `aimless` bleibt Aktion für Aktion gleich, seine 48 Runs aus M14 gelten weiter. Ausgestaltung [A]:
+
+| Stelle | bis M14 | jetzt |
+|---|---|---|
+| Schiffe (Regel und Frachter-Quelle) | erst, wenn zusätzlich die volle Rate übrig ist | Rate hält Schiffe nicht zurück (wie Einstellen und Befördern) |
+| Rate zahlen | Rate + zwei Sole Unterhalt; mit Lieferauftrag + 1000 Cr + Zukauf | Rate + vom nächsten Einkommen ungedeckter Unterhalt (Warnung des Spiels) + Zukauf |
+| Werkstoffe für die Lieferung kaufen | 1000 Cr müssen übrig bleiben | ungedeckter Unterhalt muss übrig bleiben |
+
+Der Zukauf für Bauten (Krankenstation, Sicherheitszentrale) behält die 1000-Cr-Grenze. Händlerkäufe bleiben bei offener Rate gesperrt. Die Bewertung (`utility`) rechnet die offene Rate weiter in den Geldbedarf ein.
+
+Hypothese Nachmessung `20261130_m15` (`default`, `focus`, 96 Runs): Ratenziel und Siege beider Profile steigen, erstes Schiff früher; der Abstand zwischen beiden bleibt klein. Risiko: Raten bleiben liegen, weil Schiffe das Geld zuerst nehmen.
