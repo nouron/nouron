@@ -813,10 +813,9 @@ class BotStrategy
     }
 
     /**
-     * The Merchant offer to buy now (spec 2026-11-30). With a "Handelspartner" card every
-     * affordable offer goes, in offer order — cheapest first when preparing. Without it one
-     * offer per visit, the first affordable one. Looking ahead, an optional purchase leaves
-     * the advisor upkeep of the further Sols; while loan rates are open, those who prepare
+     * The Merchant offer to buy now (spec 2026-11-30): every affordable offer goes, in offer
+     * order — cheapest first when preparing a "Handelspartner" card. Looking ahead, without
+     * that card a purchase leaves the advisor upkeep of the further Sols; while loan rates are open, those who prepare
      * buy nothing but a trust boost for a visible prosperity card, above the due rate
      * (measurement M11: shopping drained the money for the rates).
      */
@@ -829,7 +828,7 @@ class BotStrategy
             ->where('mv.tick_start', '<=', $tick)
             ->where('mv.tick_end', '>=', $tick)
             ->orderBy('mi.id')
-            ->get(['mi.id', 'mi.visit_id', 'mi.item_type', 'mi.cost_credits', 'mi.sold']);
+            ->get(['mi.id', 'mi.item_type', 'mi.cost_credits', 'mi.sold']);
         $credits = self::spendableCredits($b) - self::promotionReserve($b);
         $trade = self::hasActiveObjective($b, 'task_trade_volume');
         $due = self::repaymentReserve($b, always: true);
@@ -838,7 +837,6 @@ class BotStrategy
             $items = self::hasActiveObjective($b, 'task_colony_prosperity') ? $items->where('item_type', 'trust_boost') : $items->take(0);
             $credits -= $due;
         } elseif (! $trade) {
-            $items = $items->whereNotIn('visit_id', $items->where('sold', 1)->pluck('visit_id'));
             $net = app(ResourceFlowService::class)->creditsFlow($b->colonyId)['net'];
             $credits -= max(0, -$net) * (self::$horizon - 1);
         }

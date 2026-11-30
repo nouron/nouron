@@ -136,18 +136,20 @@ class BotPlayerTypesTest extends TestCase
         }
     }
 
-    public function test_without_a_trade_card_every_profile_buys_one_offer_per_visit_the_first_one(): void
+    public function test_without_a_trade_card_every_profile_buys_every_affordable_offer_in_offer_order(): void
     {
         $bot = $this->boot();
         $this->draw($bot, 'task_engineering_output');
         $this->setCredits($bot, 20000);
-        [$first] = $this->merchantVisit($bot, [500, 400]);
+        [$first, $second] = $this->merchantVisit($bot, [500, 400]);
 
         foreach (['aimless', 'default', 'focus'] as $name) {
             $this->assertSame($first, $this->rule($name, 'buy_merchant_item')['when']($bot), $name);
         }
         DB::table('merchant_items')->where('id', $first)->update(['sold' => true]);
-        $this->assertNull($this->rule('focus', 'buy_merchant_item')['when']($bot));
+        foreach (['aimless', 'default', 'focus'] as $name) {
+            $this->assertSame($second, $this->rule($name, 'buy_merchant_item')['when']($bot), $name);
+        }
     }
 
     public function test_with_a_trade_card_everyone_buys_on_but_only_those_who_prepare_start_with_the_cheapest(): void

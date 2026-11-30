@@ -47,7 +47,7 @@ Der Grundaufbau (Reparatur, Kommandozentrale-Reserve, Pfadgebäude-Puffer, Sparz
 | Einsatzbreite | neue Missionsart fliegen, wenn möglich, auch Missionen mit Ziel | Korvette beschaffen |
 | Cantina-Kreis | mit der ersten anwesenden Figur unter der Höchststufe sprechen | mit der engsten zuerst (wie heute) |
 
-**Händler ohne sichtbares Handelsziel** [A]: alle Profile kaufen höchstens ein Angebot je Besuch, das erste bezahlbare in Angebotsreihenfolge („was ihm nützt“ ohne Nutzenmodell). Ratenzahlung für `aimless` steht in der Regelfolge hinter dem Händler.
+**Händler ohne sichtbares Handelsziel** (Owner 2026-11-30, nach M16; ersetzt „ein Angebot je Besuch“): alle Profile kaufen jedes bezahlbare Angebot in Angebotsreihenfolge, wie es das Spiel erlaubt. Ratenzahlung für `aimless` steht in der Regelfolge hinter dem Händler.
 
 ## Vorausschau, Stufe 1
 
@@ -153,4 +153,4 @@ Einzige Änderung (nur in der Messkopie): Der Bot darf ohne Handelskarte mehr al
 | Credits am Ende ohne Handelskarte (Median) | 1070 → 370 | 1726 → 738 | 1732 → 792 |
 | Ratenziel (von 29) | 22 → 16 | 22 → 22 | 21 → 21 |
 
-Die Deutung „Käufe verdrängen beim Anfänger die Raten“ passt zu Ratenziel und Geldstand, ist aber nicht am Einzelfall belegt. Bei den vorausschauenden Profilen frisst der Mehrkauf Geldüberschuss, ohne Siege zu ändern. Auch in Runs mit Handelskarte ändern sich die Käufe leicht (z. B. `aimless` 15,8 → 16,6). Übernahme in den Bot: offen (Owner).
+Die Deutung „Käufe verdrängen beim Anfänger die Raten“ passt zu Ratenziel und Geldstand, ist aber nicht am Einzelfall belegt. Bei den vorausschauenden Profilen frisst der Mehrkauf Geldüberschuss, ohne Siege zu ändern. Auch in Runs mit Handelskarte ändern sich die Käufe leicht (z. B. `aimless` 15,8 → 16,6). Übernahme in den Bot: für alle drei Profile (Owner 2026-11-30), umgesetzt.
