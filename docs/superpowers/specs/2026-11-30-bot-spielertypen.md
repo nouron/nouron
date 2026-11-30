@@ -121,3 +121,21 @@ Gilt nur für die vorbereitenden Profile; `aimless` bleibt Aktion für Aktion gl
 Der Zukauf für Bauten (Krankenstation, Sicherheitszentrale) behält die 1000-Cr-Grenze. Händlerkäufe bleiben bei offener Rate gesperrt. Die Bewertung (`utility`) rechnet die offene Rate weiter in den Geldbedarf ein.
 
 Hypothese Nachmessung `20261130_m15` (`default`, `focus`, 96 Runs): Ratenziel und Siege beider Profile steigen, erstes Schiff früher; der Abstand zwischen beiden bleibt klein. Risiko: Raten bleiben liegen, weil Schiffe das Geld zuerst nehmen.
+
+Nachmessung `20261130_m15`: Commit `80eca2f2`, gestartet 2026-11-30 13:02.
+
+## Ergebnis M15 (`20261130_m15`, 96 Runs, 0 Abbrüche, gleiche Ziehungen wie M14)
+
+| Siege von 48 | `aimless` (M14, unverändert) | `default` M14 → M15 | `focus` M14 → M15 |
+|---|---|---|---|
+| bis Sol 100 | 15 | 40 → 44 | 40 → 44 |
+| bis Sol 85 | 12 | 24 → 28 | 23 → 30 |
+| 3 von 3 | 5 | 20 → 27 | 20 → 25 |
+| Labor / Hangar / Cantina (je 16) | 5 / 0 / 10 | 15 / 16 / 13 | 14 / 15 / 15 |
+| Ratenziel (von 29) | 22 | 15 → 22 | 15 → 21 |
+| erstes Schiff (Median Sol) | 33,5 | 59 → 37 | 61 → 41 |
+| Credits am Ende (Median) | 530 | 1963 → 1570 | 2253 → 1578 |
+
+Hypothese eingetreten: Darlehen und Siege steigen, erstes Schiff früher, kein Abstand zwischen `default` und `focus` (nur 5 gleiche Zielergebnisse, je 4 Siege tauschen die Seite). Das Risiko „Raten bleiben liegen“ trat nicht ein; Sole mit mindestens 1300 Cr, fälliger Rate und ohne Zahlung: 0.
+
+Nachgerechnet auf M15 (gerechnet, nicht gemessen; `aimless`/`default`/`focus`): Siegregel „Karte der Eröffnung plus eine weitere“ (Vorschlag Game-Designer) 11/43/43; ohne erfüllte Cantina-Stammrunde 4/36/35. 3 von 3: 5/27/25. Zählte die Eröffnungskarte nie: 9/28/26. Das ist die größte denkbare Wirkung von „`default` bereitet die Eröffnungskarte nicht vor“; die wirkliche ist kleiner, weil er das Naheliegende weiter tut (Labor-Karten erfüllt er vermutlich auch so). Mit der neuen Siegregel hätte ein solcher Spieler dort nur zufällige Siege (Hangar: keine ohne Korvette).
