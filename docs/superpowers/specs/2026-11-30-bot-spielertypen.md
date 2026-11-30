@@ -154,3 +154,24 @@ Einzige Änderung (nur in der Messkopie): Der Bot darf ohne Handelskarte mehr al
 | Ratenziel (von 29) | 22 → 16 | 22 → 22 | 21 → 21 |
 
 Die Deutung „Käufe verdrängen beim Anfänger die Raten“ passt zu Ratenziel und Geldstand, ist aber nicht am Einzelfall belegt. Bei den vorausschauenden Profilen frisst der Mehrkauf Geldüberschuss, ohne Siege zu ändern. Auch in Runs mit Handelskarte ändern sich die Käufe leicht (z. B. `aimless` 15,8 → 16,6). Übernahme in den Bot: für alle drei Profile (Owner 2026-11-30), umgesetzt.
+
+## Nur eine Zielkarte für das 3./4. Run-Profil (Owner 2026-11-30, nach M16)
+
+Gewollte Fehler für `default` (und `lean-explore`): **a** halbherzige Zielverfolgung und **b** nur ein Ziel im Kopf.
+
+Prüfung von a am Code: Der Audit-Befund H3 gilt nur noch teilweise. Das Zielgewicht ist bereits anteilig (45 gegen 150), die Forschungsschwelle fällt bei sichtbarer Forschungskarte für alle Profile (so gewollt), die Schalter wirken für alle gleich naiv. In M17 erfüllt `default` die Forschungsziele wie `focus` (9/9 und 7/7, Median Sol 93 / 80 gegen 92 / 75): Es zählt offenbar, ob ein Gewicht da ist, kaum wie groß. a geht deshalb in b auf; das Gewicht selbst bleibt unverändert.
+
+Umsetzung (`BotProfile::$oneCard`) [A]:
+
+| Stelle | vorbereitete Karte | übrige Karten |
+|---|---|---|
+| Zielgewicht der Bewertung | wie bisher (0,3) | keines |
+| Rücklagen, Zukauf, Rate vor Händlerkauf-Sperre, Lieferung | wie bisher | wie Anfänger |
+| Ernteschutz, Korvettenwunsch, zusätzlicher Ausbau, Händler- und Cantina-Reihenfolge | wie bisher | wie Anfänger |
+| naheliegende Aktion der Karte | ja | ja |
+
+- Vorbereitet wird die erste gezogene Karte (ab Beginn von Phase 2 sichtbar), den ganzen Run; ist sie erfüllt, rückt keine nach.
+- Die Vorausschau (3 Sole für Nahrung und Unterhalt) bleibt.
+- Die Reihenfolge „Rate vor Händler“ gilt weiter je Profil, auch wenn das Darlehen nicht die vorbereitete Karte ist.
+
+Messung offen: nur `default` (48 Runs) gegen `20261130_m17_hunger`; `aimless` und `focus` sollen Aktion für Aktion gleich bleiben (Vergleichslauf). Hypothese [A]: Siege `default` 43 → 20–32 von 48, das Ziel von rund 14 wird nicht erreicht. Widerlegt, wenn `default` über 36 bleibt.

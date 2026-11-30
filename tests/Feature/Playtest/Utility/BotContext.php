@@ -38,6 +38,8 @@ final class BotContext
         public readonly int $nonCcLevel2 = 0,
         public readonly array $objectives = [],
         public readonly array $prices = [],
+        // The only card the objective weight acts on (BotProfile::$oneCard); null = every card.
+        public readonly ?string $onlyCard = null,
     ) {}
 
     /** Savings goal of this decision (S3, engine utility only). */
@@ -94,6 +96,7 @@ final class BotContext
             nonCcLevel2: DB::table('colony_buildings')->where('colony_id', $colonyId)
                 ->where('building_id', '!=', BuildingId::CommandCenter->value)->where('level', '>=', 2)->count(),
             objectives: $objectives,
+            onlyCard: $profile->oneCard ? BotStrategy::firstCard($b) : null,
             prices: $prices,
         );
 
@@ -118,6 +121,16 @@ final class BotContext
         }
 
         return max($floor, $gains === [] ? 0.0 : array_sum($gains) / count($gains));
+    }
+
+    /**
+     * The open cards the objective weight acts on: all, or the one a one-card player prepares.
+     *
+     * @return array<string, array{current:int, target:int}>
+     */
+    public function weighted(): array
+    {
+        return $this->onlyCard === null ? $this->objectives : array_intersect_key($this->objectives, [$this->onlyCard => true]);
     }
 
     public function horizon(): int

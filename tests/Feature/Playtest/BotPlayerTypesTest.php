@@ -13,6 +13,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Playtest\Utility\BotContext;
 use Tests\Feature\Playtest\Utility\Sources\ResearchSource;
 use Tests\Feature\Playtest\Utility\UtilityFixtures;
+use Tests\Feature\Playtest\Utility\Valuers;
 use Tests\TestCase;
 
 /**
@@ -186,7 +187,7 @@ class BotPlayerTypesTest extends TestCase
     public function test_an_open_loan_stops_shopping_of_those_who_prepare_except_trust_for_a_prosperity_card(): void
     {
         $bot = $this->boot();
-        $this->draw($bot, 'task_colony_prosperity', 'task_nexus_repayment');
+        $this->draw($bot, 'task_nexus_repayment', 'task_colony_prosperity');
         $this->setCredits($bot, 20000);
         [$plain] = $this->merchantVisit($bot, [400]);
 
@@ -287,6 +288,70 @@ class BotPlayerTypesTest extends TestCase
 
         $result = $rule['do']($bot, $candidate);
         $this->assertTrue($result['ok'], json_encode($result['body']));
+    }
+
+    public function test_only_the_run_three_player_prepares_a_single_card(): void
+    {
+        foreach (['aimless' => false, 'default' => true, 'focus' => false, 'eager' => false, 'lean-explore' => true] as $name => $one) {
+            $this->assertSame($one, BotProfile::named($name)->withOpening('hangar')->withEngine('utility')->oneCard, $name);
+        }
+    }
+
+    /** Owner 2026-11-30: the run 3/4 player has one goal in mind — the first drawn card [A]. */
+    public function test_the_run_three_player_prepares_the_first_card_only(): void
+    {
+        $wants = new \ReflectionMethod(BotStrategy::class, 'wantsCorvette');
+        foreach ([true, false] as $loanFirst) {
+            $bot = $this->boot();
+            $this->placeAt($bot, BuildingId::Hangar->value, 3);
+            $cards = ['task_nexus_repayment', 'task_expedition_coverage'];
+            $this->draw($bot, ...($loanFirst ? $cards : array_reverse($cards)));
+            DB::table('run_objectives')->where('run_id', $bot->runId)->update(['current_value' => 1]);
+
+            BotStrategy::default(BotProfile::named('default'));
+            $this->assertSame($loanFirst, BotStrategy::repaymentReserve($bot, always: true) > 0);
+            $this->assertSame(! $loanFirst, $wants->invoke(null, $bot));
+
+            BotStrategy::default(BotProfile::named('focus'));
+            $this->assertGreaterThan(0, BotStrategy::repaymentReserve($bot, always: true), 'focus prepares every card');
+            $this->assertTrue($wants->invoke(null, $bot));
+        }
+    }
+
+    public function test_only_the_prepared_card_gets_the_objective_weight_the_others_stay_visible(): void
+    {
+        $bot = $this->boot();
+        $this->draw($bot, 'task_engineering_output', 'task_research_lead');
+        DB::table('run_objectives')->where('run_id', $bot->runId)->update(['current_value' => 1]);
+
+        $default = BotContext::capture($bot, BotProfile::named('default'));
+        $this->assertSame(['task_engineering_output'], array_keys($default->weighted()));
+        $this->assertCount(2, $default->objectives, 'the obvious thing still follows every card');
+        $this->assertCount(2, BotContext::capture($bot, BotProfile::named('focus'))->weighted());
+
+        $research = Valuers::research($bot, $default, 90, 0, 0);
+        $this->assertArrayNotHasKey('objective', $research->terms);
+        $this->assertArrayHasKey('objective', Valuers::research($bot, BotContext::capture($bot, BotProfile::named('focus')), 90, 0, 0)->terms);
+
+        // Once the prepared card is done, no other one takes its place [A].
+        DB::table('run_objectives')->where('run_id', $bot->runId)->where('task_key', 'task_engineering_output')->update(['completed_at' => 15]);
+        $this->assertSame([], BotContext::capture($bot, BotProfile::named('default'))->weighted());
+    }
+
+    public function test_the_extra_levelup_for_engineering_needs_it_to_be_the_prepared_card(): void
+    {
+        $bot = $this->boot();
+        $this->draw($bot, 'task_cantina_circle', 'task_engineering_output');
+        DB::table('run_objectives')->where('run_id', $bot->runId)->update(['current_value' => 1]);
+        $this->setCc($bot, 5);
+        $this->placeAt($bot, BuildingId::Housing->value, 3);
+        $this->placeAt($bot, BuildingId::Sciencelab->value, 1);
+        $this->setSupply($bot, 200);
+        $this->setResource($bot, 3, 500);
+        $this->giveAp($bot, 4);
+
+        $this->assertNotEmpty($this->rule('focus', 'focus_engineering_levelup')['when']($bot));
+        $this->assertEmpty($this->rule('default', 'focus_engineering_levelup')['when']($bot));
     }
 
     // ── helpers ───────────────────────────────────────────────────────────────

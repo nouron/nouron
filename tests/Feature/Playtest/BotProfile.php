@@ -42,6 +42,9 @@ final class BotProfile
         // Sols the player looks ahead (spec 2026-11-30): food and due dates. Above 1 the
         // bot also prepares for its objective cards.
         public readonly int $horizon = 1,
+        // true = prepares only the first drawn objective card, the others get the obvious
+        // action like a beginner's (Owner 2026-11-30: the run 3/4 player's mistake).
+        public readonly bool $oneCard = false,
     ) {
         if (! in_array($opening, self::OPENINGS, true)) {
             throw new \InvalidArgumentException("Unknown bot opening: {$opening}");
@@ -54,12 +57,12 @@ final class BotProfile
     /** NOTE: when adding a new dial to the constructor, copy it here and in withEngine() too. */
     public function withOpening(string $opening): self
     {
-        return new self($this->name, $this->savingsAggressiveness, $this->objectiveFocus, $opening, $this->engine, $this->exploreOnlyWhenNeeded, $this->horizon);
+        return new self($this->name, $this->savingsAggressiveness, $this->objectiveFocus, $opening, $this->engine, $this->exploreOnlyWhenNeeded, $this->horizon, $this->oneCard);
     }
 
     public function withEngine(string $engine): self
     {
-        return new self($this->name, $this->savingsAggressiveness, $this->objectiveFocus, $this->opening, $engine, $this->exploreOnlyWhenNeeded, $this->horizon);
+        return new self($this->name, $this->savingsAggressiveness, $this->objectiveFocus, $this->opening, $engine, $this->exploreOnlyWhenNeeded, $this->horizon, $this->oneCard);
     }
 
     /**
@@ -99,14 +102,14 @@ final class BotProfile
             // The three player types (spec 2026-11-30): run 3/4 player, beginner, targeted
             // player. Their meaning changed on 2026-11-26 and 2026-11-30 — batches before
             // those dates are not comparable.
-            'default' => new self('default', objectiveFocus: 0.3, horizon: 3),
+            'default' => new self('default', objectiveFocus: 0.3, horizon: 3, oneCard: true),
             'aimless' => new self('aimless'),
             'thrifty' => new self('thrifty', savingsAggressiveness: 1.0),
             'focus' => new self('focus', savingsAggressiveness: 1.0, objectiveFocus: 1.0, horizon: 6),
             // Targets the objectives like 'focus' but without the credit-reserve brake.
             'eager' => new self('eager', savingsAggressiveness: 0.0, objectiveFocus: 1.0, horizon: 6),
             // Q19: offshoot of 'default' that explores only when a harvester relocation needs it.
-            'lean-explore' => new self('lean-explore', objectiveFocus: 0.3, exploreOnlyWhenNeeded: true, horizon: 3),
+            'lean-explore' => new self('lean-explore', objectiveFocus: 0.3, exploreOnlyWhenNeeded: true, horizon: 3, oneCard: true),
             default => throw new \InvalidArgumentException("Unknown bot profile: {$name}"),
         };
     }
