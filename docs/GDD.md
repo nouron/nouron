@@ -173,7 +173,7 @@ php artisan game:tick --tick=N  # erzwingt Tick-Nummer N (nur für Tests)
 | 1. Hangar | Hangar-Lieferungen abwickeln (Schiff-Bau → docked; abgelaufene Anforderungen) |
 | 2. Decay | Gebäude- und Kenntnisverfall (SP-Abzug; Level-Down bei SP ≤ 0) |
 | 3. Ressourcen & Wohnraum | Rohstoffproduktion (Besetzungsanteil angewendet, Vertrauen wirkt nicht auf die Produktion); nach den Begegnungen Wohnraum neu berechnen; Kolonisten, Besetzungsanteil und Gate folgen sofort daraus (§6) |
-| 3a. Verpflegung | Kolonie verbraucht Organika für ihre Kolonisten (Zielregel „1 Organika versorgt 1 Kolonisten“, Umsetzungsstand siehe §4a „Organika“); Vorrat reicht → `well_fed`, sonst Hunger-Streak + eskalierender Vertrauens-Malus (§3, §14) |
+| 3a. Verpflegung | Kolonie verbraucht Organika für ihre Kolonisten (Zielregel „1 Organika versorgt 1 Kolonisten“, Umsetzungsstand siehe §4a „Organika“); Vorrat reicht → `well_fed`, sonst Hunger-Streak + Vertrauens-Malus nach Anteil der Unversorgten (§3, §14) |
 | 4. Vertrauen | Vertrauenswert neu berechnen (inkl. Hunger-Malus), `colony_resources` aktualisieren (§14) |
 | 5. Credits, Beratung & Events | Credits-Einnahmen (Nexus-Subvention, Relaisvergütung), Berater-Unterhalt, Advisor-Ticks, Bar-Angebote, Händler-Spawn, Run-Checks (Phasen, Objectives, Fail State) |
 
@@ -491,7 +491,7 @@ Organika entsteht nicht auf Tiles (biologische Materialien kommen auf Planeten n
 
 Organika wird **nicht** in Bau- oder Schiffskosten verwendet (§3 Verwendungsmatrix). Ihre Sinks (implementiert):
 
-1. **Verpflegung (laufend, eskalierend):** Zielregel (Owner-Entscheidung): **1 Organika versorgt 1 Kolonisten pro Sol**, und verpflegt werden **alle Kolonisten**, nicht nur die beschäftigten. *Umsetzungsstand:* Der Code rechnet noch mit einem Teiler und der Zahl der beschäftigten Kolonisten (`game.food.supply_per_eater`, `ResourcesService::foodNeed()`); die Angleichung samt Produktions-Abstimmung steht aus (ROADMAP T36, T43-G7). Tick-Reihenfolge: Produktion → Verpflegung → Vertrauen (Schritt 3a). Deckt der Vorrat den Bedarf → Bonus-Vertrauen, Hunger-Streak zurückgesetzt. Reicht der Vorrat nicht → verfügbarer Rest wird verbraucht, Hunger-Streak wächst, und ein **eskalierender** Trust-Malus greift (`TrustService::hungerPenalty`) — kein weicher Einmal-Tick, sondern Druck über die AP: weniger Vertrauen → tiefere Stufe → AP-Abzug → weniger Spielraum, die Versorgung zu reparieren (die Produktion selbst bleibt seit T59 unberührt). Sättigung setzt den Streak (und damit den Malus) sofort zurück. Macht den Agrardom zum Pflichtgebäude.
+1. **Verpflegung (laufend):** Zielregel (Owner-Entscheidung): **1 Organika versorgt 1 Kolonisten pro Sol**, und verpflegt werden **alle Kolonisten**, nicht nur die beschäftigten. *Umsetzungsstand:* Der Code rechnet noch mit einem Teiler und der Zahl der beschäftigten Kolonisten (`game.food.supply_per_eater`, `ResourcesService::foodNeed()`); die Angleichung samt Produktions-Abstimmung steht aus (ROADMAP T36, T43-G7). Tick-Reihenfolge: Produktion → Verpflegung → Vertrauen (Schritt 3a). Deckt der Vorrat den Bedarf → Bonus-Vertrauen, Hunger-Streak zurückgesetzt. Reicht der Vorrat nicht → verfügbarer Rest wird verbraucht, Hunger-Streak wächst, und ein Trust-Malus nach Anteil der Unversorgten greift (`TrustService::hungerPenalty`) — kein weicher Einmal-Tick, sondern Druck über die AP: weniger Vertrauen → tiefere Stufe → AP-Abzug → weniger Spielraum, die Versorgung zu reparieren (die Produktion selbst bleibt seit T59 unberührt). Sättigung setzt den Streak (und damit den Malus) sofort zurück. Macht den Agrardom zum Pflichtgebäude.
 2. **Missions-Proviant (einmalig):** Hangar-Dispatch (`HangarService::dispatchShip`) kostet beim Start Organika je Sol Distanz (Crew-Verpflegung) **und** AP je Sol Distanz; bei Mangel an beidem wird die Entsendung blockiert. (Config `config/missions.php → organika_per_sol` / `nav_ap_per_sol`.)
 3. **Handel:** Organika ist in der Cantina gegen Credits verkaufbar (`bar.base_prices`).
 
@@ -2297,7 +2297,7 @@ Der Wert wird am Ende des Sols berechnet (nach Produktion, Verpflegung und Begeg
 
 Fällt Vertrauen unter eine Grenze knapp über dem unteren Skalenende (also tief im Aufruhr), ist der Lauf verloren (§18.2 Fail State 1). Kurz davor warnt der Nexus einmal. Auch der Seuchen-Zweig (§9) hängt am Aufruhr: Erst echte Unruhe öffnet die Seuchengefahr über das Vertrauen.
 
-> ⚠️ BALANCE CONCERN: Mit den aktuellen Quellen ist die untere Hälfte praktisch unerreichbar: Die größte negative Summe aus Hunger, Zwischenfällen und Nexus-Kredit reicht nur für einen Sol Unruhig, nicht für Aufruhr oder Niederlage (gerechnet, ungemessen, Spec §2.5). Der Spieler sieht fünf Stufen, erlebt drei. Vorgesehener Hebel: eskalierender Hunger als eigener, gemessener Schritt nach der Skalenmessung (ROADMAP T59a), damit Messung Skala und Hunger trennt.
+> ⚠️ BALANCE CONCERN: Mit den aktuellen Quellen ist die untere Hälfte praktisch unerreichbar: Die größte negative Summe aus Hunger, Zwischenfällen und Nexus-Kredit reicht nur für einen Sol Unruhig, nicht für Aufruhr oder Niederlage (gerechnet, ungemessen, Spec §2.5). Der Spieler sieht fünf Stufen, erlebt drei. Hunger wirkt seit 2026-11-30 nach Anteil der Unversorgten (ROADMAP T59a); ob die unteren Stufen dadurch erreichbar werden, ist ungemessen.
 
 ### Einflussfaktoren: Gebäude
 
@@ -2386,15 +2386,15 @@ Die Wirkung folgt der Standard-Event-Logik (siehe "Einflussfaktoren: Ereignisse"
 Die Kolonie verbraucht jeden Sol Organika zur Versorgung (§3, Tick-Schritt 6). Zwei Vertrauenswirkungen:
 
 - **Gesättigt** → `well_fed`-Event (Standard-Event-Logik, 1 Sol).
-- **Hunger** (Vorrat deckt den Bedarf nicht) → **eskalierender** Malus, abhängig von `glx_colonies.hunger_streak` (aufeinanderfolgende Hunger-Sole):
+- **Hunger** (Vorrat deckt den Bedarf nicht) → Malus nach dem **Anteil der unversorgten Kolonisten**, mindestens ein kleiner Grundmalus:
 
 ```
-Vertrauens-Malus = −min(Basis-Malus + (streak−1), Malus-Deckel)
+Vertrauens-Malus = −max(Grundmalus, Unversorgte / Bedarf × Stärke)
 ```
 
-Anders als gewöhnliche Events eskaliert dieser Malus, solange der Hunger anhält, und verfällt erst beim Sättigen (Streak → 0). Er wird in `TrustService::calculateTrust` als eigener Summand addiert, nicht über die Event-Tabelle (die nicht stackt).
+Der Malus gilt, solange der Hunger anhält, richtet sich nach dem Fehlbedarf des letzten Sol-Wechsels (gespeichert an der Kolonie) und verfällt beim ersten satten Sol. Er wird in `TrustService::calculateTrust` als eigener Summand addiert, nicht über die Event-Tabelle. Die Dauer allein verschärft ihn nicht.
 
-Die Hunger-Spirale wird eskalierend bestraft — ein anhaltender Hunger führt zu einem progressiv stärkeren Vertrauens-Malus (kein Cap beim Eintreten, aber ein Deckel nach einigen Solen). Dies erzeugt einen echten Druck, die Organika-Produktion auf mindestens dem ersten Ausbaulevel zu halten. Der Feedback-Loop: leerer Agrardom → Vertrauensverfall → AP-Abzug → weniger Handlungsspielraum, um die Versorgung zu reparieren. Die Produktion selbst bleibt unberührt (keine Spirale über die Nahrung). Die Serie endet mit dem ersten satten Sol. Der Agrardom wird damit zum Pflichtgebäude. Exakte Malus-Werte: `config/game.php → food` (`hunger_base_malus`, `hunger_step`, `hunger_cap`) / `docs/game-reference.md` Abschnitt 15.
+Hunger entsteht von selbst, wenn die Kolonie ihrer Versorgung davonwächst: Jeder Arbeitsplatz bringt Bedarf, der Agrardom hat eine feste Obergrenze. Der Sol-Bericht nennt die Zahl der Unversorgten und warnt schon vorher, wenn der Bedarf die Ernte übersteigt. Die Produktion bleibt unberührt (keine Spirale über die Nahrung); Hunger führt vorerst nicht bis zur Niederlage (Owner 2026-11-30). Exakte Werte: `config/game.php → food` (`hunger_share_malus`, `hunger_base_malus`) / `docs/game-reference.md` Abschnitt 15.
 
 ### Einflussfaktoren: Ereignisse (Events)
 
@@ -2834,7 +2834,7 @@ Begründung gegen eine Streak-Mechanikverzögerung: Trust unter der Fail-Schwell
 
 Exakte Schwellwerte: `config/game.php → run.trust_fail_threshold`, `run.trust_warning.nexus_warning`, `trust.bands`.
 
-> ⚠️ BALANCE CONCERN: Mit den heutigen Quellen erreicht keine Kolonie die Fail-Schwelle — Hunger (gedeckelt) plus Zwischenfälle und Nexus-Kredit reichen nur bis Unruhig (gerechnet, Spec §2.5). Der Fail State ist damit vorerst Dekoration. Vorgesehen: eskalierender Hunger als eigener, gemessener Schritt (ROADMAP T59a); Zielbild „Niederlagen durch Vertrauen in wenigen Läufen, nur nach langer Vernachlässigung“ (Annahme).
+> ⚠️ BALANCE CONCERN: Ob eine Kolonie die Fail-Schwelle erreichen kann, ist offen: Hunger wirkt seit 2026-11-30 nach Anteil der Unversorgten (ROADMAP T59a, ungemessen) und soll vorerst nicht zur Niederlage führen (Owner). Zielbild „Niederlagen durch Vertrauen in wenigen Läufen, nur nach langer Vernachlässigung“ (Annahme).
 
 **Narrativer Ausgang:** "Die Kolonisten haben das Vertrauen verloren. Der Direktor wurde abgesetzt."
 

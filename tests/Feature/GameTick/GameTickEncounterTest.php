@@ -71,6 +71,8 @@ class GameTickEncounterTest extends TestCase
     {
         parent::setUp();
         $this->app->make(TestSeeder::class)->run();
+        // These tests run several Sols on a starving fixture: hunger must not end the run.
+        config(['game.food.hunger_share_malus' => 0]);
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────

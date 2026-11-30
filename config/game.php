@@ -808,15 +808,14 @@ return [
     // Organika provisioning — the colony eats Organika (resource 5) each Sol.
     // Consumption = floor(present_colonists / supply_per_eater); present = used supply
     // minus colonists departed through over-capacity (GDD §6). Stock covers it → well_fed
-    // (+trust); stock short → hunger_streak grows and an escalating trust penalty bites
+    // (+trust); stock short → trust penalty by the share of unfed colonists
     // (see TrustService::hungerPenalty), making bioFacility a must-have. Missions also
     // burn Organika as crew provisions at dispatch.
     'food' => [
         'supply_per_eater' => 1,     // 1 Organika per colonist per Sol (T43-G7, 2026-10-25) → food_need = employed
         'well_fed_trust' => 1,       // (documented; actual bonus via trust.events.well_fed)
-        'hunger_base_malus' => 1,    // trust penalty on the first hungry Sol (halved for the 0..100 scale, T59)
-        'hunger_step' => 1,          // +1 penalty per consecutive hungry Sol
-        'hunger_cap' => 4,           // max penalty
+        'hunger_share_malus' => 60,  // trust penalty with everybody unfed; scales with the unfed share
+        'hunger_base_malus' => 1,    // smallest penalty of any hungry Sol
         // mission dispatch costs moved to config/missions.php (ap_per_sol, organika_per_sol)
     ],
 

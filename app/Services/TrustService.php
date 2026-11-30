@@ -110,24 +110,24 @@ class TrustService
     }
 
     /**
-     * Escalating trust penalty from sustained hunger (Organika provisioning, PR 2).
-     *
-     * Derived deterministically from glx_colonies.hunger_streak so it escalates while
-     * the colony starves and vanishes the moment it is fed again (streak reset to 0 by
-     * GameTick::processFoodConsumption). Returns a non-positive value.
+     * Trust penalty of a hungry Sol: the share of unfed colonists times
+     * `hunger_share_malus`, at least `hunger_base_malus`. Reads the shortfall that
+     * GameTick::processFoodConsumption() stored, so it stays what it was at the Sol
+     * change and vanishes with the first fed Sol. Returns a non-positive value.
      */
     public function hungerPenalty(int $colonyId): int
     {
-        $streak = (int) DB::table('glx_colonies')->where('id', $colonyId)->value('hunger_streak');
-        if ($streak < 1) {
+        $colony = DB::table('glx_colonies')->where('id', $colonyId)->first(['hunger_streak', 'hunger_unfed', 'hunger_need']);
+        if ($colony === null || $colony->hunger_streak < 1) {
             return 0;
         }
 
-        $base = (int) config('game.food.hunger_base_malus', 1);
-        $step = (int) config('game.food.hunger_step', 1);
-        $cap = (int) config('game.food.hunger_cap', 4);
+        $share = $colony->hunger_need > 0 ? $colony->hunger_unfed / $colony->hunger_need : 0;
 
-        return -min($base + ($streak - 1) * $step, $cap);
+        return -max(
+            (int) config('game.food.hunger_base_malus', 1),
+            (int) round($share * (int) config('game.food.hunger_share_malus', 60))
+        );
     }
 
     /**

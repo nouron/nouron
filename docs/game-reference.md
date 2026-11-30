@@ -546,7 +546,7 @@ Kein angesparter Bestand: jeden Sol neu berechnet (`TrustService::breakdown()`),
 Berater, übrige Gebäude, Kenntnisse und Schiffe: 0.
 
 ### Hunger (`game.food`)
-Strafe = −min(`hunger_base_malus` + (Serie − 1) × `hunger_step`, `hunger_cap`) = −1, −2, −3, −4 (Deckel). Endet mit dem ersten satten Sol.
+Strafe = −max(`hunger_base_malus`, gerundet Unversorgte / Bedarf × `hunger_share_malus`): ein Viertel unversorgt −15, die Hälfte −30, alle −60. Die Dauer zählt nicht. Endet mit dem ersten satten Sol.
 
 ### Schwellen
 | Schwelle | Wert | Config |
@@ -563,7 +563,7 @@ Die Kopfzeilen-Farbe folgt der Stufe (`trust_chip_red` entfällt).
 ### Anzeige
 Chip und Popup zeigen immer Stufenwort + AP-Wirkung und die Stufenleiste. Zahlen (Summe und Beträge der Quellen) nur mit Analytik-Labor Stufe ≥ 1 (`TrustService::numbersVisible()`); ohne Labor nur die Namen der gerade wirkenden Quellen (Grundwert immer).
 
-> Erreichbarkeit (gerechnet, Spec §2.5, ungemessen): größte negative Summe aus bestehenden Quellen etwa −11, Aufruhr und Niederlage praktisch unerreichbar. Eskalierender Hunger als eigener, gemessener Schritt (ROADMAP T59a).
+> Erreichbarkeit (gerechnet, Spec §2.5, ungemessen): größte negative Summe aus bestehenden Quellen etwa −11, Aufruhr und Niederlage praktisch unerreichbar. Hunger nach Anteil ist seit 2026-11-30 umgesetzt, Wirkung ungemessen (ROADMAP T59a).
 
 ---
 
@@ -575,9 +575,8 @@ Chip und Popup zeigen immer Stufenwort + AP-Wirkung und die Stufenleiste. Zahlen
 | **Start-Organika** | 10 (`OnboardingService`, T43-G7 2026-10-31) |
 | **Agrardom-Kurve** | 16 / 20 / 30 Organika je Sol (Marginalwerte Lv1/2/3; kumulativ 16/36/66; `game.production_curve[41][5]`, T43-G7 2026-10-31) |
 | **"Gut versorgt" Bonus** | +1 Vertrauen (Ereignis `well_fed`, wenn Bestand ≥ Bedarf) |
-| **Hunger-Strafe Base** | −1 Vertrauen auf erstem hungrigen Sol (`hunger_base_malus`) |
-| **Hunger-Strafe Step** | +1 pro weiterem Sol in Serie (`hunger_step`) |
-| **Hunger-Strafe Cap** | −4 Vertrauen (`hunger_cap`) |
+| **Hunger-Strafe nach Anteil** | bis −60 Vertrauen, anteilig zu den Unversorgten (`hunger_share_malus`) |
+| **Hunger-Grundmalus** | mindestens −1 je hungrigem Sol (`hunger_base_malus`) |
 
 ---
 

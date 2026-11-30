@@ -17,8 +17,8 @@ use Tests\TestCase;
  * Organika provisioning sink (PR 2).
  *
  * Verpflegung (GameTick step 8a): each colony eats floor(used_supply / 4) Organika per
- * Sol. Fed → well_fed event + hunger_streak reset. Short → streak grows, driving an
- * escalating trust penalty (TrustService::hungerPenalty). Catalog mission dispatch
+ * Sol. Fed → well_fed event + hunger_streak reset. Short → streak grows and the unfed share
+ * sets the trust penalty (TrustService::hungerPenalty). Catalog mission dispatch
  * (GDD §8b, config/missions.php) burns Organika (sol_distance × per-sol rate) +
  * Navigation-AP (sol_distance × 2) and gates on both.
  *
@@ -89,7 +89,46 @@ class OrganikaProvisioningTest extends TestCase
         }
     }
 
+    /** @return array{int, int} unfed colonists and food need as stored for the trust penalty */
+    private function shortfall(): array
+    {
+        $row = DB::table('glx_colonies')->where('id', self::COLONY_ID)->first(['hunger_unfed', 'hunger_need']);
+
+        return [(int) $row->hunger_unfed, (int) $row->hunger_need];
+    }
+
     // ── Verpflegung (GameTick 8a) ──────────────────────────────────────────────
+
+    public function test_a_hungry_sol_stores_how_many_went_unfed(): void
+    {
+        $this->onlyBuildings([['building_id' => self::SCIENCELAB], ['building_id' => self::HARVESTER]]);   // need 8
+        $this->setOrganika(1);
+
+        Artisan::call('game:tick', ['--tick' => 11403]);
+
+        $this->assertSame([7, 8], $this->shortfall());
+    }
+
+    public function test_a_fed_sol_clears_the_shortfall(): void
+    {
+        $this->onlyBuildings([['building_id' => self::SCIENCELAB], ['building_id' => self::HARVESTER]]);
+        $this->setOrganika(10);
+        DB::table('glx_colonies')->where('id', self::COLONY_ID)->update(['hunger_unfed' => 7, 'hunger_need' => 8]);
+
+        Artisan::call('game:tick', ['--tick' => 11404]);
+
+        $this->assertSame([0, 0], $this->shortfall());
+    }
+
+    public function test_a_colony_with_nobody_to_feed_clears_the_shortfall(): void
+    {
+        $this->onlyBuildings([]);
+        DB::table('glx_colonies')->where('id', self::COLONY_ID)->update(['hunger_unfed' => 7, 'hunger_need' => 8]);
+
+        Artisan::call('game:tick', ['--tick' => 11405]);
+
+        $this->assertSame([0, 0], $this->shortfall());
+    }
 
     public function test_well_fed_consumes_organika_and_resets_streak(): void
     {
@@ -118,7 +157,7 @@ class OrganikaProvisioningTest extends TestCase
         $this->assertSame(1, $this->hungerStreak(), 'first hungry Sol → streak 1');
     }
 
-    public function test_hunger_streak_escalates(): void
+    public function test_hunger_streak_grows(): void
     {
         $this->onlyBuildings([['building_id' => self::SCIENCELAB], ['building_id' => self::HARVESTER]]);
         $this->setOrganika(0);
@@ -141,30 +180,19 @@ class OrganikaProvisioningTest extends TestCase
         $this->assertSame(0, $this->hungerStreak(), 'streak cleared when food_need is 0');
     }
 
-    // ── Trust penalty (escalating) ─────────────────────────────────────────────
+    // ── Trust penalty (share of unfed colonists) ───────────────────────────────
 
-    public function test_hunger_penalty_scales_with_streak(): void
+    public function test_the_hungry_sol_costs_trust_by_the_unfed_share(): void
     {
-        $trust = $this->app->make(TrustService::class);
+        $this->onlyBuildings([['building_id' => self::SCIENCELAB], ['building_id' => self::HARVESTER]]);   // need 8
+        $this->setOrganika(4);   // half of them go unfed
 
-        $this->setHungerStreak(0);
-        $base = $trust->calculateTrust(self::COLONY_ID, 11410);
+        Artisan::call('game:tick', ['--tick' => 11406]);
 
-        $first = (int) config('game.food.hunger_base_malus');
-        $step = (int) config('game.food.hunger_step');
-        $cap = (int) config('game.food.hunger_cap');
-        foreach ([1, 2, 5, 20] as $streak) {
-            $expectedPenalty = min($first + ($streak - 1) * $step, $cap);
-            $this->setHungerStreak($streak);
-            $withHunger = $trust->calculateTrust(self::COLONY_ID, 11410);
-            $this->assertSame(
-                $base - $expectedPenalty,
-                $withHunger,
-                "streak {$streak} must subtract {$expectedPenalty} trust (cap {$cap})"
-            );
-        }
-        $this->assertSame(1, $first, 'T59: first hungry Sol costs 1 trust');
-        $this->assertSame(4, $cap, 'T59: hunger penalty capped at 4');
+        $this->assertSame(
+            -(int) round(0.5 * (int) config('game.food.hunger_share_malus')),
+            $this->app->make(TrustService::class)->hungerPenalty(self::COLONY_ID)
+        );
     }
 
     // ── Mission dispatch provisions (catalog missions, GDD §8b) ────────────────

@@ -736,7 +736,8 @@ return [
     'sol_report_food_ok' => ':amount Organics distributed to the kitchens — the colony is fed',
     'sol_report_staffing' => 'Personnel',
     'sol_report_understaffed' => ':count workplaces unfilled — raw-material production at :pct %. Construction and upgrades stay locked until enough free colonists are back.',
-    'sol_report_food_shortage' => 'Supplies exhausted — colonists are going hungry. Trust is falling. Build or repair the Agrarian Dome.',
+    'sol_report_food_shortage' => 'Unfed colonists: :unfed of :need. Trust is falling. Upgrade or repair the Agrarian Dome.',
+    'sol_report_food_gap' => ':amount Organics distributed to the kitchens — the harvest (:harvest) does not cover the need, stocks are shrinking',
 
     // Colony & Personnel
     'sol_report_advisor' => 'Advisor',

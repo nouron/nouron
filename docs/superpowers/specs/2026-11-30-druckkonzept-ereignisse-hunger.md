@@ -1,6 +1,6 @@
 # Druckkonzept: Ereignisse mit Vorwarnung und Hungerfolgen (Entwurf)
 
-Stand 2026-11-30. Entwurf des game-designers, keine Umsetzung. GDD, Config, Code und ROADMAP sind unverändert. Kennzeichnung: **[g]** gemessen, **[n]** gerechnet, **[A]** Annahme. Bezug: ROADMAP T61, T59 / T59a; Spec `2026-11-24-ziele-und-spaetspiel-bewertung.md` §3.2; Spec `2026-11-14-vertrauen-skala.md`.
+Stand 2026-11-30. Entwurf des game-designers. Umgesetzt ist nur Teil A (siehe A.6); Teil B und C nicht. Kennzeichnung: **[g]** gemessen, **[n]** gerechnet, **[A]** Annahme. Bezug: ROADMAP T61, T59 / T59a; Spec `2026-11-24-ziele-und-spaetspiel-bewertung.md` §3.2; Spec `2026-11-14-vertrauen-skala.md`.
 
 ## 0. Rahmen (Owner 2026-11-30)
 
@@ -57,6 +57,24 @@ Anfänger: Siege 15 → 9–12; spät mindestens ein Drittel der Runs unter „Z
 - Rückkopplung: weniger Vertrauen, weniger AP, weniger Ausbau.
 - **Kolonieblüte** wird schwerer. **Selbstversorgung** liest schon heute den Hunger und bleibt unverändert definiert.
 - M-T1 (T59) gilt laut ROADMAP als offen; diese Änderung ersetzt dessen Hunger-Teil.
+
+### A.6 Umsetzung und Vorab-Zählung (2026-11-30)
+
+Umgesetzt wie A.2: `hunger_share_malus` 60 (Owner, nach Schritt 0; Entwurf: 30), `hunger_base_malus` 1, gespeichert in `glx_colonies.hunger_unfed` / `hunger_need`; Hinweise im Sol-Bericht. Nicht umgesetzt [A]: Vorwarnung in der Kommandozentrale; neue Bot-Regeln aus A.3 (Organika zukaufen, Bauten zurückstellen) bleiben weg, damit die Messung nur die Spielregel ändert.
+
+Schritt 0, aus `20261130_m16_haendler` **geschätzt** (Ernte der Hungersole aus dem nächstgelegenen satten Sol desselben Runs; die Vertrauensrechnung ignoriert die AP-Rückwirkung):
+
+| je 48 Runs | `aimless` | `default` | `focus` |
+|---|---|---|---|
+| Hungersole / Runs mit Hunger | 723 / 28 | 253 / 22 | 343 / 24 |
+| Anteil Unversorgter (Median, 90 %) | 14 %, 21 % | 11 %, 19 % | 14 %, 22 % |
+| tiefstes Vertrauen bei Stärke 30 / 60 / 100 | 46 / 32 / 14 | 54 / 49 / 41 | 52 / 47 / 37 |
+
+Folgerung: Bei 30 liegt der Malus im Mittel bei etwa 4, also beim alten Deckel; A.4 würde damit vermutlich widerlegt. Die Fehlmengen sind kleiner als in A.2 angenommen. Owner-Entscheidung: **60**.
+
+Owner dazu: Es soll auch Runs geben, die an mangelndem Vertrauen scheitern; das wird separat angegangen. Ersetzt Entscheidung 4 als Ziel, nicht als Gegenstand dieses Schritts.
+
+Hypothese Messung `20261130_m17_hunger` (144 Runs, Vergleich `20261130_m16_haendler`, gleiche Ziehungen) [A]: Siege `aimless` 11 → 6–10; `default` und `focus` höchstens je 4 weniger als 44 / 43; Vertrauens-Niederlagen 0; tiefstes Vertrauen unter 45 beim Anfänger. Widerlegt, wenn das tiefste Vertrauen über 45 bleibt oder `focus` mehr Siege verliert als `aimless`.
 
 ## Teil B: Ereignisse mit Vorwarnung (T61)
 

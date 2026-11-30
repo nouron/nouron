@@ -739,7 +739,8 @@ return [
     'sol_report_food_ok' => ':amount Organika in die Küchen geflossen — die Kolonie ist versorgt',
     'sol_report_staffing' => 'Personal',
     'sol_report_understaffed' => ':count Arbeitsplätze unbesetzt — Rohstoffproduktion bei :pct %. Neubau und Ausbau bleiben gesperrt, bis wieder genug freie Kolonisten da sind.',
-    'sol_report_food_shortage' => 'Vorräte erschöpft — die Kolonisten hungern. Vertrauen sinkt. Agrardom bauen oder reparieren.',
+    'sol_report_food_shortage' => 'Unversorgte Kolonisten: :unfed von :need. Vertrauen sinkt. Agrardom ausbauen oder reparieren.',
+    'sol_report_food_gap' => ':amount Organika in die Küchen geflossen — die Ernte (:harvest) deckt den Bedarf nicht, der Vorrat schrumpft',
 
     // Kolonie & Personal
     'sol_report_advisor' => 'Berater',
