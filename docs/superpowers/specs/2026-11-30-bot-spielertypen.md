@@ -2,7 +2,7 @@
 
 Stand 2026-11-30. Anlass: Audit `2026-11-29-bot-audit.md` (H1–H3, H5, H6, M1). Owner hat die drei Spielertypen, die Vorausschau (1/3/6 Sole, ersetzt die „3 von 10 Sole“) und „nur Stufe 1“ bestätigt. **[A]** = Deutung bei der Umsetzung, nicht vom Owner entschieden. Spielwerte bleiben unverändert.
 
-Status: Stufe 1 umgesetzt 2026-11-30 (Bot-Tests 382, schnelle Tests 2589 grün), noch nicht gemessen.
+Status: Stufe 1 umgesetzt 2026-11-30 (Bot-Tests 382, schnelle Tests 2589 grün), gemessen als M14 (Ergebnis unten).
 
 ## Spielertypen (Owner)
 
@@ -69,6 +69,8 @@ Abweichungen und Folgen aus der Umsetzung [A]:
 - Im naiven Cantina-Spiel steht der Wirt immer zuerst in der Liste; er spricht also vor allem mit einer Figur, ein deutlicher Abstand zu „engste zuerst“ ist nicht zu erwarten.
 - Verdeckte Karten: Expeditionen zählt nur schwere Missionen, die der Bot nur bei sichtbarer Karte fliegt; als zweite oder dritte Karte öffnet sie sich für ihn nie (M13, `aimless`: 0 von 2 verdeckten Ziehungen mit Fortschritt). Selbstversorgung: 5 von 9, Fächervielfalt: 3 von 5 mit Fortschritt am Ende. Offen beim Owner vor M14: diese Karten „angekündigt“ (immer sichtbar) wie den Lieferauftrag?
 
+Ausgangsmessung `20261130_m14`: Commit `8e409ed3`, gestartet 2026-11-30 10:46.
+
 Vergleichslauf 2026-11-30 (`20261130_par_before`/`_after`, `aimless`, 3 Eröffnungen, Seeds 1–8, bis Sol 10): alle 24 Runs Aktion für Aktion gleich. Der Grundaufbau ist bis dahin unverändert; Händlerbesuche kamen in diesem Fenster nicht zum Tragen.
 
 Nachtrag Spielregel (Owner 2026-11-30): Karte 2 und 3 öffnen spätestens nach 5 bzw. 12 Phase-2-Solen (`run.objective_reveal_by_sol`), früher mit Fortschritt, und bleiben offen. Damit entfällt die oben genannte Lücke bei verdeckten Karten; `focus` verliert durch die Sichtbarkeit höchstens in den ersten 12 Solen von Phase 2.
@@ -77,3 +79,31 @@ Hypothese M14 [A]:
 - `aimless` gewinnt eher mehr als in M13 (13/48), weil er jetzt fünf Ziele verfolgt, die er nie erfüllte; die geschenkten Handels- und Darlehenserfolge werden seltener.
 - `default` rückt näher an `focus`: Nach Wegfall der 3-von-10-Sole trennen beide nur Vorausschau und Zielgewicht. Der Wunsch „deutlich seltener als heute“ wird durch diesen Umbau allein wahrscheinlich nicht erfüllt.
 - `focus` verliert etwas, weil verdeckte Ziele erst ab erstem Fortschritt zählen.
+
+## Ergebnis M14 (`20261130_m14`, 144 Runs, 0 Abbrüche, gleiche Ziehungen wie M13)
+
+Gemessen sind Bot-Umbau **und** Aufdeckregel zusammen; die Wirkungen sind nicht trennbar. Sieg = mindestens 2 Ziele erfüllt, je Profil 48 Runs.
+
+| | `aimless` M13 → M14 | `default` | `focus` |
+|---|---|---|---|
+| Siege | 13 → 15 | 30 → 40 | 40 → 40 |
+| Siege bis Sol 85 | 7 → 12 | 12 → 24 | 19 → 23 |
+| 3 von 3 | 1 → 5 | 8 → 20 | 20 → 20 |
+| Siege Labor / Hangar / Cantina (je 16) | 5 / 0 / 10 | 13 / 15 / 12 | 11 / 13 / 16 |
+| Ratenziel erfüllt (von 29) | 18 → 22 | 12 → 15 | 21 → 15 |
+| Credits am Ende (Median) | 342 → 530 | 366 → 1963 | 754 → 2253 |
+
+Abgleich mit der Hypothese: `aimless` gewinnt eher mehr (eingetreten); `default` rückt an `focus` (stärker: Gleichstand bei verschiedenen Verläufen, nur 8 gleiche Zielergebnisse); `focus` verliert etwas (nicht eingetreten). Cantina-Kreis bei `aimless` 0/8 → 8/8 (Median Sol 62, wie `focus`) — die Annahme „vor allem Wirt, kein Abstand“ war falsch herum: schon das naive Reden erfüllt das Ziel. `aimless`-Siege mit Kreis-Karte 7/8, ohne 8/40.
+
+Ziel des Owners verfehlt: Anfänger rund 31 % Siege statt fast nie; `default` nicht seltener als `focus`.
+
+Aufdeckregel: Das früheste erfüllte Ziel liegt bei Sol 55, Karte 3 ist dann längst offen; kein Ziel war beim Aufdecken schon erfüllt.
+
+**Bot-Befund (aus den Berichten ausgezählt, nicht per Eingriff geprüft):** Beide Regeln stammen aus dem Darlehensziel (`focus`) und gelten seit dem Umbau auch für `default`; beide [A].
+- Schiffe erst, wenn zusätzlich die volle Rate übrig ist: erstes Schiff in Runs mit / ohne Ratenkarte `default` Sol 68 / 45, `focus` 72 / 45, `aimless` 33 / 34; `default` insgesamt Sol 37 (M13) → 59, Geldmissionen je Run 45 → 38 (`aimless` 62).
+- Zahlen erst bei Rate + zwei Sole Unterhalt, mit Lieferauftrag zusätzlich 1000 Cr + Zukauf: Sole mit mindestens 1300 Cr, fälliger Rate und ohne Zahlung kommen nur in Runs mit Lieferkarte vor (`default` und `focus` je 3 von 3, Ratenziel dort 0/3, `aimless` 2/3).
+- Nicht erklärt: warum `focus` beim Ratenziel von 21 (M13) auf 15 fällt (Schiffsregel galt dort schon), und der spätere Schiffskauf auch ohne Ratenkarte (45 gegen 34).
+
+Gegenrechnung Siegregel auf denselben Runs (gerechnet, `aimless`/`default`/`focus`): 3 von 3: 5/20/20; 3 von 3 bis Sol 90: 3/13/11; 2 von 3 bis Sol 75: 6/7/8. Keine trennt `default` von `focus`.
+
+Nebenbefund: `aimless` hat weiter 0 Expeditionen und 0 Einsatzbreite (fliegt Missionen, beschafft aber keine Korvette — so spezifiziert); 680 abgelehnte Aktionen mangels Organika (M13: 588).
