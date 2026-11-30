@@ -76,6 +76,27 @@ Owner dazu: Es soll auch Runs geben, die an mangelndem Vertrauen scheitern; das 
 
 Hypothese Messung `20261130_m17_hunger` (144 Runs, Vergleich `20261130_m16_haendler`, gleiche Ziehungen) [A]: Siege `aimless` 11 → 6–10; `default` und `focus` höchstens je 4 weniger als 44 / 43; Vertrauens-Niederlagen 0; tiefstes Vertrauen unter 45 beim Anfänger. Widerlegt, wenn das tiefste Vertrauen über 45 bleibt oder `focus` mehr Siege verliert als `aimless`.
 
+**Ergebnis M17** (144 Runs, 81 min, keine Abbrüche, gleiche Ziehungen):
+
+| von 48, M16 → M17 | `aimless` | `default` | `focus` |
+|---|---|---|---|
+| Siege | 11 → 11 | 44 → 43 | 43 → 44 |
+| zwei Ziele bis Sol 85 | 7 → 7 | 26 → 26 | 29 → 28 |
+| 3 von 3 Zielen | 3 → 3 | 24 → 24 | 22 → 19 |
+| Kolonieblüte erfüllt | 8 → 7 von 17 | 10 → 9 von 17 | 9 → 6 von 17 |
+| tiefstes Vertrauen eines Runs | 49 → 41 | 49 → 45 | 49 → 48 |
+| Sole mit Vertrauen ≥60 | 25 → 22 % | 30 → 28 % | 27 → 25 % |
+| erster Hungersol (Median der Runs mit Hunger) | 68 | 86,5 | 85 |
+| Malus je Hungersol, Median (aus der Differenz zu M16 **abgeleitet**; alt im Mittel 3,2–3,5) | 5 | 9 | 9 |
+
+Vertrauens-Niederlagen: 0. Kein Run fiel unter 40, also nie ein AP-Abzug durch Vertrauen.
+
+Hypothese: **Kernaussage verfehlt** (`aimless` sollte auf 6–10 Siege fallen, blieb bei 11). Die Widerlegungsregeln griffen dem Wortlaut nach nicht (ein einziger `aimless`-Run kam unter 45); sie waren zu schwach formuliert.
+
+Erklärung: Der Malus wirkt in der vorgesehenen Höhe (bis 20 bei einem Drittel Unversorgter). Die Fehlmengen sind aber meist klein, beim Anfänger kleiner als in Schritt 0 geschätzt, und der Hunger kommt spät (Siege im Median um Sol 83). Auf Vertrauen reagiert von den Zielen nur Kolonieblüte. Vollständigen Hunger hat kein Bot erlebt; die Messung sagt darüber nichts.
+
+Befund Bot-Bericht: An Hungersolen sind `organics_sources.agrardom` und `organics_consumption.hunger_consumed` zu niedrig (die Ernte desselben Sols wird vor dem Essen gutgeschrieben, `RunReport` rechnet nur mit dem Startbestand). Betrifft nur diese zwei Berichtsfelder, nicht das Spiel; noch nicht behoben.
+
 ## Teil B: Ereignisse mit Vorwarnung (T61)
 
 Muster aus §3.2 der Spec 2026-11-24: **Vorzeichen, Handlungsfenster, Ausgang.** Kein neuer Fail State, höchstens ein offenes Fenster. Lore: GDD §9 (verwundbare Ansiedlung, Zwischenfälle ohne Absicht), Ton nach `docs/narrative/lore_foundation.md`.

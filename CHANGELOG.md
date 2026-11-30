@@ -2,7 +2,7 @@
 
 ## 2026-11-30
 
-- Hunger (Owner): Der Vertrauens-Malus richtet sich jetzt nach dem Anteil der unversorgten Kolonisten statt nach der Dauer (Stärke 60); der Sol-Bericht nennt die Unversorgten und warnt, wenn die Ernte den Bedarf nicht deckt. Wirkung ungemessen.
+- Hunger (Owner): Der Vertrauens-Malus richtet sich jetzt nach dem Anteil der unversorgten Kolonisten statt nach der Dauer (Stärke 60); der Sol-Bericht nennt die Unversorgten und warnt, wenn die Ernte den Bedarf nicht deckt. Messung `20261130_m17_hunger` (144 Runs): Siege praktisch unverändert (11 / 43 / 44 von 48), keine Vertrauens-Niederlage, Vertrauen nie unter 40; Hypothese verfehlt, Hunger kommt spät und die Fehlmengen sind meist klein.
 - Vergleichsmessung `20261130_m16_haendler` (144 Runs): Kauft der Test-Bot mehr als ein Angebot je Händlerbesuch, sinken die Siege des Anfängers von 15 auf 11 von 48; die vorausschauenden Profile bleiben bei 44 und 43. Für alle drei Profile übernommen (Owner).
 - Zielkarten (Owner): Die zweite und dritte werden jetzt im Lauf der Phase 2 aufgedeckt (spätestens nach 5 bzw. 12 Solen, früher mit Fortschritt) und bleiben offen; vorher blieb eine Karte ohne Fortschritt verdeckt und eine abgerissene Serie verdeckte sie wieder.
 - Test-Bot (Owner): drei Spielertypen mit Vorausschau 1 / 3 / 6 Sole; alle lesen nur sichtbare Zielkarten und tun das Naheliegende, nur die vorausschauenden bereiten vor. Spielwerte unverändert (Spec 2026-11-30-bot-spielertypen).
