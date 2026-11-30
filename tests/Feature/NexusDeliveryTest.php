@@ -140,6 +140,7 @@ class NexusDeliveryTest extends TestCase
     public function test_the_order_is_visible_even_when_it_is_not_the_first_objective(): void
     {
         $run = $this->makeRun();
+        $run->update(['phase2_start_tick' => $run->current_tick]); // before the schedule opens the others
         foreach (['task_engineering_output', 'task_self_sufficiency', self::TASK] as $taskKey) {
             RunObjective::create([
                 'run_id' => $run->id, 'task_key' => $taskKey, 'target_value' => 30,

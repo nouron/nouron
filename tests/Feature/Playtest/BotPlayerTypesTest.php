@@ -37,6 +37,7 @@ class BotPlayerTypesTest extends TestCase
     public function test_only_revealed_objective_cards_count_in_both_engines(): void
     {
         $bot = $this->boot();
+        DB::table('runs')->where('id', $bot->runId)->update(['phase2_start_tick' => 20]);
         // First card is open from the start; the second shows up with its first progress.
         $this->draw($bot, 'task_engineering_output', 'task_expedition_coverage');
         $profile = BotProfile::named('focus');

@@ -771,7 +771,7 @@ return [
     'sol_report_phase1_uplink' => 'Konstruktion der Uplink-Station (Stufe 1)',
     'sol_report_phase1_path_building' => 'Konstruktion von Labor, Hangar oder Cantina (Stufe 1)',
     'sol_report_phase1_advisors' => 'Zwei aktive Berater',
-    'sol_report_phase2_objective_hidden' => 'Direktive noch unbekannt — im Spielverlauf erspielt',
+    'sol_report_phase2_objective_hidden' => 'Direktive noch unbekannt — folgt im Lauf von Phase 2',
     'sol_report_phase2_objective_done' => 'Erfüllt',
     'sol_report_phase_success_title' => 'Phase 1 abgeschlossen',
     'sol_report_phase_success_body' => 'Der Grundaufbau steht. Der Nexus übermittelt die Direktiven der Phase 2.',

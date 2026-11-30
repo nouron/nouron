@@ -69,6 +69,10 @@ Abweichungen und Folgen aus der Umsetzung [A]:
 - Im naiven Cantina-Spiel steht der Wirt immer zuerst in der Liste; er spricht also vor allem mit einer Figur, ein deutlicher Abstand zu „engste zuerst“ ist nicht zu erwarten.
 - Verdeckte Karten: Expeditionen zählt nur schwere Missionen, die der Bot nur bei sichtbarer Karte fliegt; als zweite oder dritte Karte öffnet sie sich für ihn nie (M13, `aimless`: 0 von 2 verdeckten Ziehungen mit Fortschritt). Selbstversorgung: 5 von 9, Fächervielfalt: 3 von 5 mit Fortschritt am Ende. Offen beim Owner vor M14: diese Karten „angekündigt“ (immer sichtbar) wie den Lieferauftrag?
 
+Vergleichslauf 2026-11-30 (`20261130_par_before`/`_after`, `aimless`, 3 Eröffnungen, Seeds 1–8, bis Sol 10): alle 24 Runs Aktion für Aktion gleich. Der Grundaufbau ist bis dahin unverändert; Händlerbesuche kamen in diesem Fenster nicht zum Tragen.
+
+Nachtrag Spielregel (Owner 2026-11-30): Karte 2 und 3 öffnen spätestens nach 5 bzw. 12 Phase-2-Solen (`run.objective_reveal_by_sol`), früher mit Fortschritt, und bleiben offen. Damit entfällt die oben genannte Lücke bei verdeckten Karten; `focus` verliert durch die Sichtbarkeit höchstens in den ersten 12 Solen von Phase 2.
+
 Hypothese M14 [A]:
 - `aimless` gewinnt eher mehr als in M13 (13/48), weil er jetzt fünf Ziele verfolgt, die er nie erfüllte; die geschenkten Handels- und Darlehenserfolge werden seltener.
 - `default` rückt näher an `focus`: Nach Wegfall der 3-von-10-Sole trennen beide nur Vorausschau und Zielgewicht. Der Wunsch „deutlich seltener als heute“ wird durch diesen Umbau allein wahrscheinlich nicht erfüllt.

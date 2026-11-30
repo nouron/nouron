@@ -719,6 +719,8 @@ Herleitung (Annahme, grob; Details in der Spec §3):
 - `task_engineering_output` 32: M4 gezielt 32 um Sol 80, nebenbei am Ende 24–33.
 - `task_expedition_coverage` 10 (nur „schwer“, Owner 2026-11-27): Zielwert aus der früheren Zählung ab „normal“ übernommen und **ungemessen**; schwere Missionen verlangen meist eine Kenntnis oder die Korvette.
 
+**Aufdecken der Zielkarten** (`run.objective_reveal_by_sol`, Owner 2026-11-30, Werte ungemessen): Karte 1 / 2 / 3 spätestens ab Phase-2-Sol 0 / 5 / 12; früher mit Fortschritt; `announced`-Aufgaben von Anfang an; einmal offen bleibt offen.
+
 #### Nexus-Kontrollpunkte (Phase-2-Sol, nicht Gesamt-Sol)
 
 Ist-Stand (Code, `config/game.php → run.nexus_checkpoints`, Stand 2026-09-26; **vorläufig, Kalibrier-Batch läuft**). Steigende Leiter (Owner 2026-09-26), Prüfung auf **Fortschritt statt Erfüllung**. `requirements` listet je Anforderung einen Mindest-Fortschritt in Prozent (`≥`, ganzzahlig, keine Rundung; 100 = erfüllt). Jede Anforderung muss durch eine **andere** Aufgabe erfüllt werden. Bei Serien-Aufgaben zählt die **beste bisherige Serie** (`best_streak_value`). Geprüft wird einmal, genau am jeweiligen Phase-2-Sol. `run.nexus_milestones` ist entfernt.

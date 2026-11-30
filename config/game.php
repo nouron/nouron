@@ -854,6 +854,10 @@ return [
         'phase1_warning_sol' => 17,     // escalating Nexus warning if Phase 1 still incomplete by this Sol
         // Invariant: phase1_warning_sol must stay below phase1_deadline_sol, or the warning
         // and the hard fail would land on the same tick.
+        // Phase-2 Sol by which the 1st, 2nd and 3rd drawn objective card opens at the
+        // latest (Owner 2026-11-30; values from GDD §17.1, untested). Progress opens a
+        // card earlier, `announced` tasks are open from the start.
+        'objective_reveal_by_sol' => [0, 5, 12],
         'task_pool' => [       // all available Phase-2 task keys (each needs an entry in `tasks`)
             'task_nexus_repayment',
             'task_colony_prosperity',

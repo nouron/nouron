@@ -768,7 +768,7 @@ return [
     'sol_report_phase1_uplink' => 'Construct the Uplink Station (Level 1)',
     'sol_report_phase1_path_building' => 'Construct a Sciencelab, Hangar or Cantina (Level 1)',
     'sol_report_phase1_advisors' => 'Two active advisors',
-    'sol_report_phase2_objective_hidden' => 'Directive not yet known — unlocked during play',
+    'sol_report_phase2_objective_hidden' => 'Directive not yet known — follows during Phase 2',
     'sol_report_phase2_objective_done' => 'Fulfilled',
     'sol_report_phase_success_title' => 'Phase 1 complete',
     'sol_report_phase_success_body' => 'The foundation stands. The Nexus is transmitting the Phase 2 directives.',

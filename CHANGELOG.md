@@ -2,6 +2,7 @@
 
 ## 2026-11-30
 
+- Zielkarten (Owner): Die zweite und dritte werden jetzt im Lauf der Phase 2 aufgedeckt (spätestens nach 5 bzw. 12 Solen, früher mit Fortschritt) und bleiben offen; vorher blieb eine Karte ohne Fortschritt verdeckt und eine abgerissene Serie verdeckte sie wieder.
 - Test-Bot (Owner): drei Spielertypen mit Vorausschau 1 / 3 / 6 Sole; alle lesen nur sichtbare Zielkarten und tun das Naheliegende, nur die vorausschauenden bereiten vor. Spielwerte unverändert, noch ungemessen (Spec 2026-11-30-bot-spielertypen).
 
 ## 2026-11-29
