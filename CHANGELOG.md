@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-30
+
+- Test-Bot (Owner): drei Spielertypen mit Vorausschau 1 / 3 / 6 Sole; alle lesen nur sichtbare Zielkarten und tun das Naheliegende, nur die vorausschauenden bereiten vor. Spielwerte unverändert, noch ungemessen (Spec 2026-11-30-bot-spielertypen).
+
 ## 2026-11-29
 
 - Audit der Test-Bot-Regeln durch einen unabhängigen Agenten: Anfänger- und Gelegenheits-Bot bilden ihre Rolle noch nicht sauber ab (Spec 2026-11-29-bot-audit); noch nichts umgesetzt.

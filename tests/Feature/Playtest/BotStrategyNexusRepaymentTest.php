@@ -10,10 +10,10 @@ use Tests\Feature\Playtest\Utility\UtilityFixtures;
 use Tests\TestCase;
 
 /**
- * Spec 2026-11-29-vorschuss-tilgen "Bot". Naive (aimless, default): pays as soon as the
- * interval is free and the Credits suffice, ranked after hiring and promoting and before
- * the Merchant. Skilled (focus): keeps the due amount back from 4 Sols before the date
- * (hiring and promoting excepted), pays only with two Sols of upkeep and the Werkstoffe
+ * Spec 2026-11-29-vorschuss-tilgen "Bot", 2026-11-30-bot-spielertypen. Naive (aimless):
+ * pays when the interval is free and the Credits suffice after shopping. Preparing
+ * (default, focus): pay before the Merchant, keep the due amount back from as many Sols
+ * ahead as they look (hiring and promoting excepted), pays only with two Sols of upkeep and the Werkstoffe
  * for the next delivery left over.
  */
 class BotStrategyNexusRepaymentTest extends TestCase
@@ -31,7 +31,7 @@ class BotStrategyNexusRepaymentTest extends TestCase
         foreach (['aimless', 'default', 'focus'] as $profile) {
             $this->assertNotNull($this->rule($profile, 'repay_nexus_loan')['when']($bot), $profile);
         }
-        $names = array_column(BotStrategy::default(BotProfile::named('aimless')), 'name');
+        $names = array_column(BotStrategy::default(BotProfile::named('default')), 'name');
         $rank = fn (string $name): int => array_search($name, $names, true);
         $this->assertGreaterThan($rank('promote_advisor'), $rank('repay_nexus_loan'));
         $this->assertLessThan($rank('buy_merchant_item'), $rank('repay_nexus_loan'));
@@ -78,12 +78,12 @@ class BotStrategyNexusRepaymentTest extends TestCase
         ]);
         $this->assertSame(0, BotStrategy::repaymentReserve($bot), '8 Sols until the next one');
 
-        DB::table('runs')->where('id', $bot->runId)->update(['current_tick' => 23]);
-        $this->assertSame(0, BotStrategy::repaymentReserve($bot), '5 Sols left');
-        DB::table('runs')->where('id', $bot->runId)->update(['current_tick' => 24]);
-        $this->assertGreaterThanOrEqual(1000, BotStrategy::repaymentReserve($bot), '4 Sols left');
+        DB::table('runs')->where('id', $bot->runId)->update(['current_tick' => 21]);
+        $this->assertSame(0, BotStrategy::repaymentReserve($bot), '7 Sols left');
+        DB::table('runs')->where('id', $bot->runId)->update(['current_tick' => 22]);
+        $this->assertGreaterThanOrEqual(1000, BotStrategy::repaymentReserve($bot), '6 Sols left');
 
-        $this->rule('default', 'repay_nexus_loan');
+        $this->rule('aimless', 'repay_nexus_loan');
         $this->assertSame(0, BotStrategy::repaymentReserve($bot), 'naive: no preparation');
     }
 
@@ -104,7 +104,7 @@ class BotStrategyNexusRepaymentTest extends TestCase
         $this->assertNotNull($this->rule('aimless', 'repay_nexus_loan')['when']($bot));
     }
 
-    public function test_the_open_rate_raises_the_credit_demand_of_the_skilled_bot_only(): void
+    public function test_the_open_rate_raises_the_credit_demand_of_those_who_prepare_only(): void
     {
         $bot = $this->boot();
         $this->credits($bot, 500);
@@ -116,11 +116,11 @@ class BotStrategyNexusRepaymentTest extends TestCase
             return BotContext::capture($bot, $profile)->price('credits');
         };
         $focusWith = $price('focus');
-        $naiveWith = $price('default');
+        $naiveWith = $price('aimless');
         DB::table('run_objectives')->where('run_id', $bot->runId)->delete();
 
         $this->assertGreaterThan($price('focus'), $focusWith);
-        $this->assertSame($price('default'), $naiveWith);
+        $this->assertSame($price('aimless'), $naiveWith);
     }
 
     public function test_only_the_skilled_bot_buys_ships_above_the_open_rate(): void
@@ -145,7 +145,7 @@ class BotStrategyNexusRepaymentTest extends TestCase
         $this->merchantOffer($bot, 400);
 
         $this->assertNotNull($this->rule('aimless', 'buy_merchant_item')['when']($bot));
-        $this->assertNotNull($this->rule('default', 'buy_merchant_item')['when']($bot));
+        $this->assertNull($this->rule('default', 'buy_merchant_item')['when']($bot));
         $this->assertNull($this->rule('focus', 'buy_merchant_item')['when']($bot));
 
         DB::table('run_objectives')->where('run_id', $bot->runId)->update(['completed_at' => 19]);

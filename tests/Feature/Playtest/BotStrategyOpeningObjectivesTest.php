@@ -22,15 +22,6 @@ class BotStrategyOpeningObjectivesTest extends TestCase
 
     private const NEW_RULES = ['focus_mission_variety', 'focus_cantina_circle'];
 
-    public function test_aimless_gets_none_of_the_new_rules(): void
-    {
-        $names = array_column(BotStrategy::default(BotProfile::named('aimless')), 'name');
-
-        foreach (self::NEW_RULES as $rule) {
-            $this->assertNotContains($rule, $names);
-        }
-    }
-
     public function test_new_rules_sit_before_the_generic_work_they_compete_with(): void
     {
         $at = array_flip(array_column(BotStrategy::default(BotProfile::named('focus')), 'name'));

@@ -92,11 +92,11 @@ class ResearchSourceTest extends TestCase
             'completed_at' => null,
         ]);
 
-        // Only objective-driven profiles weigh objectives (aimless: objectiveFocus 0).
+        // The card says "research": every profile does (spec 2026-11-30), only the weight differs.
         $ctx = BotContext::capture($bot, BotProfile::named('focus'), withGoal: true);
         $keys = array_map(fn (Candidate $c) => $c->key, (new ResearchSource(19))->candidates($bot, $ctx));
         $aimless = BotContext::capture($bot, BotProfile::named('aimless'), withGoal: true);
-        $this->assertNotContains('research:95', array_map(fn (Candidate $c) => $c->key, (new ResearchSource(19))->candidates($bot, $aimless)), 'aimless ignores objectives');
+        $this->assertContains('research:95', array_map(fn (Candidate $c) => $c->key, (new ResearchSource(19))->candidates($bot, $aimless)), 'the beginner does the obvious thing');
 
         $this->assertContains('research:95', $keys, 'trade counts towards the objective');
         $this->assertContains('research:94', $keys, 'health counts towards the objective');

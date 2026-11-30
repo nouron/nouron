@@ -10,8 +10,8 @@ use Tests\TestCase;
 /**
  * A45: the `focus` bot profile plays towards the drawn objectives, so the
  * calibration rule (GDD §15: targeted play reaches an objective around Sol
- * 70–85) can be measured. `aimless` is the generalist; the casual `default`
- * (objectiveFocus 0.3) runs the focus rules only on 3 of 10 Sols.
+ * 70–85) can be measured. Since spec 2026-11-30-bot-spielertypen every profile does the
+ * obvious thing for its cards; only levelling up for engineering output needs preparing.
  *
  * Focus rules only fire while the matching objective is drawn and still open:
  *   focus_expedition_mission  — task_expedition_coverage: missions at a counted difficulty
@@ -43,15 +43,10 @@ class BotStrategyFocusProfileTest extends TestCase
         $this->assertSame(1.0, $profile->savingsAggressiveness);
     }
 
-    public function test_aimless_profile_has_no_objective_focus(): void
+    public function test_the_beginner_has_no_objective_weight_and_no_level_up_rule(): void
     {
         $this->assertSame(0.0, BotProfile::named('aimless')->objectiveFocus);
-        $names = array_column(BotStrategy::default(BotProfile::named('aimless')), 'name');
-
-        foreach (self::FOCUS_RULES as $rule) {
-            $this->assertNotContains($rule, $names, 'the aimless generalist must not get focus rules');
-        }
-        $this->assertSame(array_column(BotStrategy::default(), 'name'), $names, 'aimless = the rule list of the old default');
+        $this->assertNotContains('focus_engineering_levelup', array_column(BotStrategy::default(BotProfile::named('aimless')), 'name'));
     }
 
     public function test_casual_default_gets_the_focus_rules(): void
@@ -61,22 +56,6 @@ class BotStrategyFocusProfileTest extends TestCase
         foreach (self::FOCUS_RULES as $rule) {
             $this->assertContains($rule, $names);
         }
-    }
-
-    public function test_partial_focus_fires_only_on_active_sols(): void
-    {
-        $bot = $this->bootEngineeringCandidate();
-        $rule = $this->rule('focus_engineering_levelup', BotProfile::named('default'));
-
-        $firing = [];
-        foreach (range(1, 10) as $sol) {
-            $bot->sol = $sol;
-            if (! empty($rule['when']($bot))) {
-                $firing[] = $sol;
-            }
-        }
-
-        $this->assertSame([4, 7, 10], $firing, 'objectiveFocus 0.3: 3 of 10 Sols, evenly spread');
     }
 
     public function test_full_focus_fires_on_every_sol(): void

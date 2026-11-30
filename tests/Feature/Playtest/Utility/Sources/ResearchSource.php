@@ -38,7 +38,7 @@ final class ResearchSource implements CandidateSource
             // Review S3 I6: band 19 comes before scans and salvage — only research worth more per AP.
             // An open research objective keeps the knowledge on offer even below the density:
             // the objective is worth the AP as a whole, not per level step (M3 2026-11-24).
-            if ($estimate->net() / max(1, $estimate->apCost) < $minDensity && ! isset($estimate->terms['objective'])) {
+            if ($estimate->net() / max(1, $estimate->apCost) < $minDensity && ! isset($estimate->terms['objective']) && ! self::onResearchCard($ctx, $id)) {
                 continue;
             }
             $candidates[] = new Candidate(
@@ -57,5 +57,16 @@ final class ResearchSource implements CandidateSource
         }
 
         return $candidates;
+    }
+
+    /** Whether a visible research card counts this knowledge — enough for the beginner to take it up (spec 2026-11-30). */
+    private static function onResearchCard(BotContext $ctx, int $researchId): bool
+    {
+        if (isset($ctx->objectives['task_research_lead'])) {
+            return true;
+        }
+        $excluded = array_map(fn (string $key): int => (int) config("knowledge.{$key}.id"), (array) config('game.run.tasks.task_research_breadth.excluded', []));
+
+        return isset($ctx->objectives['task_research_breadth']) && ! in_array($researchId, $excluded, true);
     }
 }

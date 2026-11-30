@@ -54,6 +54,7 @@ final class BotContext
         [$lo, $hi] = $w['scarcity_clamp'];
 
         $objectives = DB::table('run_objectives')->where('run_id', $b->runId)->whereNull('completed_at')
+            ->whereIn('task_key', BotStrategy::visibleObjectives($b))
             ->orderBy('task_key')->get(['task_key', 'current_value', 'target_value'])
             ->mapWithKeys(fn ($o) => [$o->task_key => ['current' => (int) $o->current_value, 'target' => (int) $o->target_value]])
             ->all();

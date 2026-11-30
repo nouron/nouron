@@ -114,16 +114,13 @@ class ColonyService
 
         $taskCatalog = app(RunTaskCatalog::class);
 
+        $revealedKeys = $this->revealedTaskKeys((int) $run->id);
         $objectives = DB::table('run_objectives')
             ->where('run_id', $run->id)
             ->orderBy('id')
             ->get(['task_key', 'current_value', 'target_value', 'completed_at'])
-            ->map(function ($obj, int $index) use ($taskCatalog): array {
-                // The first drawn objective is open from the start (Owner 2026-10-25, B5),
-                // as is an `announced` one (Owner 2026-11-28); the others stay hidden
-                // until their progress is above zero.
-                $revealed = $index === 0 || (int) $obj->current_value > 0 || $obj->completed_at !== null
-                    || (bool) $taskCatalog->param($obj->task_key, 'announced', false);
+            ->map(function ($obj) use ($taskCatalog, $revealedKeys): array {
+                $revealed = in_array($obj->task_key, $revealedKeys, true);
 
                 return [
                     'revealed' => $revealed,
@@ -137,6 +134,28 @@ class ColonyService
             ->all();
 
         return ['phase' => 2, 'objectives' => $objectives];
+    }
+
+    /**
+     * Task keys of the run's objectives the player can read. The first drawn one is open
+     * from the start (Owner 2026-10-25, B5), as is an `announced` one (Owner 2026-11-28);
+     * the others stay hidden until their progress is above zero.
+     *
+     * @return list<string>
+     */
+    public function revealedTaskKeys(int $runId): array
+    {
+        $taskCatalog = app(RunTaskCatalog::class);
+
+        return DB::table('run_objectives')
+            ->where('run_id', $runId)
+            ->orderBy('id')
+            ->get(['task_key', 'current_value', 'completed_at'])
+            ->filter(fn ($obj, int $index): bool => $index === 0 || (int) $obj->current_value > 0 || $obj->completed_at !== null
+                || (bool) $taskCatalog->param($obj->task_key, 'announced', false))
+            ->pluck('task_key')
+            ->values()
+            ->all();
     }
 
     /**

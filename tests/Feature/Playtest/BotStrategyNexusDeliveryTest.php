@@ -11,9 +11,10 @@ use Tests\Feature\Playtest\Utility\UtilityFixtures;
 use Tests\TestCase;
 
 /**
- * Spec 2026-11-28-lieferauftrag "Bot". Naive (aimless, default): ships as soon as the
- * interval is free and the packet is in stock, no preparation. Skilled (focus): keeps
- * Regolith and Werkstoffe back from 4 Sols before the due date, buys missing
+ * Spec 2026-11-28-lieferauftrag "Bot", 2026-11-30-bot-spielertypen. Naive (aimless):
+ * ships as soon as the interval is free and the packet is in stock, no preparation.
+ * Preparing (default, focus): keeps Regolith and Werkstoffe back from as many Sols
+ * before the due date as the profile looks ahead (3 / 6), buys missing
  * Werkstoffe, and ships only when food for two Sols remains.
  */
 class BotStrategyNexusDeliveryTest extends TestCase
@@ -68,12 +69,12 @@ class BotStrategyNexusDeliveryTest extends TestCase
         $this->logDelivery($bot, tickOffset: 0);
         $this->assertSame(0, BotStrategy::deliveryReserve($bot, 3), '12 Sols until the next one');
 
-        $this->advanceRun($bot, 7);
-        $this->assertSame(0, BotStrategy::deliveryReserve($bot, 3), '5 Sols left');
+        $this->advanceRun($bot, 5);
+        $this->assertSame(0, BotStrategy::deliveryReserve($bot, 3), '7 Sols left');
         $this->advanceRun($bot, 1);
-        $this->assertSame(60, BotStrategy::deliveryReserve($bot, 3), '4 Sols left');
+        $this->assertSame(60, BotStrategy::deliveryReserve($bot, 3), '6 Sols left');
 
-        $this->rule('default', 'deliver_nexus_order');
+        $this->rule('aimless', 'deliver_nexus_order');
         $this->assertSame(0, BotStrategy::deliveryReserve($bot, 3), 'naive: no preparation');
     }
 
@@ -85,7 +86,7 @@ class BotStrategyNexusDeliveryTest extends TestCase
         $this->giveAp($bot, 4);
         $this->stock($bot, 60, 500, 50);
 
-        foreach (['default' => false, 'focus' => true] as $name => $keeps) {
+        foreach (['aimless' => false, 'focus' => true] as $name => $keeps) {
             $profile = BotProfile::named($name);
             BotStrategy::default($profile);
             $candidates = (new UpgradeSource(0))->candidates($bot, BotContext::capture($bot, $profile));
@@ -107,7 +108,7 @@ class BotStrategyNexusDeliveryTest extends TestCase
         $this->assertNull($rule['when']($bot), 'packet complete');
 
         $this->stock($bot, 500, 500, 2);
-        $this->assertNull($this->rule('default', 'import_compounds_for_delivery')['when']($bot));
+        $this->assertNull($this->rule('aimless', 'import_compounds_for_delivery')['when']($bot));
 
         DB::table('user_resources')->where('user_id', $bot->userId)->update(['credits' => 900]);
         $this->assertNull($this->rule('focus', 'import_compounds_for_delivery')['when']($bot), 'credit floor');
