@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-01
+
+- Bot-Messung M18 (48 + 24 Läufe): Mit nur einer vorbereiteten Zielkarte fällt das 3./4.-Run-Profil von 43 auf 27 Siege; Anfänger und gezieltes Profil unverändert (Spec `2026-11-30-bot-spielertypen.md`).
+
 ## 2026-11-30
 
 - Test-Bot (Owner): Das Profil für den 3./4. Run bereitet nur noch die erste gezogene Zielkarte vor, die übrigen verfolgt es wie der Anfänger; Spielwerte unverändert, Wirkung ungemessen.

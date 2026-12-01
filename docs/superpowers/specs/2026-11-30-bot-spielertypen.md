@@ -174,4 +174,35 @@ Umsetzung (`BotProfile::$oneCard`) [A]:
 - Die Vorausschau (3 Sole für Nahrung und Unterhalt) bleibt.
 - Die Reihenfolge „Rate vor Händler“ gilt weiter je Profil, auch wenn das Darlehen nicht die vorbereitete Karte ist.
 
-Messung offen: nur `default` (48 Runs) gegen `20261130_m17_hunger`; `aimless` und `focus` sollen Aktion für Aktion gleich bleiben (Vergleichslauf). Hypothese [A]: Siege `default` 43 → 20–32 von 48, das Ziel von rund 14 wird nicht erreicht. Widerlegt, wenn `default` über 36 bleibt.
+Messplan: nur `default` (48 Runs) gegen `20261130_m17_hunger`; `aimless` und `focus` sollen Aktion für Aktion gleich bleiben (Vergleichslauf). Hypothese [A]: Siege `default` 43 → 20–32 von 48, das Ziel von rund 14 wird nicht erreicht. Widerlegt, wenn `default` über 36 bleibt.
+
+### Ergebnis M18 (2026-12-01, `20261201_m18_default`, 48 Runs; Kontrolle `20261201_m18_kontrolle`, 24 Runs)
+
+Kontrolle: `aimless` und `focus` (Seeds 1–4) sind in allen 24 Runs identisch mit M17 (Aktionen, Sol-Werte, Ziele, Ausgang). Gleiche Ziehungen in allen 48 `default`-Runs.
+
+| Gemessen | M17 `default` | M18 `default` | M17 `focus` (Vergleich) |
+|---|---|---|---|
+| Siege von 48 | 43 | **27** | 44 |
+| davon Labor / Hangar / Cantina (je 16) | 15 / 16 / 12 | 10 / 7 / 10 | – |
+| erfüllte Karten je Run 0 / 1 / 2 / 3 | 0 / 5 / 19 / 24 | 4 / 17 / 21 / 6 | 0 / 4 / 25 / 19 |
+| 1. / 2. / 3. Karte erfüllt | 41 / 34 / 40 | 38 / 20 / 19 | 39 / 33 / 39 |
+| Median Sol des Siegs | 83 | 88 | 83 |
+| tiefstes Vertrauen | 45 | 41 | 48 |
+
+- Hypothese (20–32 Siege) bestätigt; Zielquote rund 14 nicht erreicht. 2 Runs neu gewonnen, 18 verloren; keine vorzeitige Niederlage.
+- Jeder Sieg enthält die vorbereitete Karte (27 von 38 Runs mit erfüllter erster Karte; 0 Siege ohne sie).
+- Als nicht vorbereitete Karte nie mehr erfüllt: Forschungsvorsprung (0/6), Fächervielfalt (0/5), Einsatzbreite (0/6), Expeditionen (0/2), Lieferauftrag (0/6). Weiter erfüllt: Stammrunde, Handelspartner, Selbstversorgung (6/9), Ingenieursleistung (9/19), Darlehen (7/18), Kolonieblüte (6/14).
+
+Nur nachgerechnet (kein Lauf, Bot spielt unverändert bis Sol 100), Siege `aimless` / `default` / `focus` von 48 bei anderer Siegregel; `aimless` und `focus` aus M17:
+
+| Regel | `aimless` | `default` | `focus` |
+|---|---|---|---|
+| 2 von 3 bis Sol 100 (heute) | 11 | 27 | 44 |
+| 2 von 3 bis Sol 95 | 11 | 23 | 41 |
+| 2 von 3 bis Sol 90 | 9 | 19 | 32 |
+| 2 von 3 bis Sol 88 | 8 | 17 | 31 |
+| 2 von 3 bis Sol 85 | 7 | 10 | 28 |
+| 3 von 3 bis Sol 100 | 3 | 6 | 19 |
+| Zielquote Owner | ≤ 2 | rund 14 | 34–38 |
+
+Keine dieser Regeln trifft alle drei Zielquoten.
