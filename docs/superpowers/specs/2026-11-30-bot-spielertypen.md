@@ -206,3 +206,13 @@ Nur nachgerechnet (kein Lauf, Bot spielt unverändert bis Sol 100), Siege `aimle
 | Zielquote Owner | ≤ 2 | rund 14 | 34–38 |
 
 Keine dieser Regeln trifft alle drei Zielquoten.
+
+## Anfänger-Grundaufbau: Bewertung, zurückgestellt (2026-12-01)
+
+Owner 2026-12-01: Weitere Detailverbesserungen an den Bots bringen aktuell nicht weiter; Vorrang haben bekannte Punkte, Fehler und ein gut spielbares Spiel für lokale Tests. Es wird nichts umgesetzt und nicht gemessen.
+
+Bewertung des game-designers (Wirkungen sind Annahmen, nicht gemessen), für eine spätere Wiederaufnahme:
+
+- Optionen: A nur kritische Reparatur (Annahme 6–8 Siege statt 11, empfohlener erster Schritt), B höchstens zwei Wohnhabitate (8–10), C kein Sparziel (8–13, widerspricht der Spielertypen-Tabelle), D billigsten Ausbau zuerst (5–9).
+- Höchstens 2 Siege sind allein über den Bot unwahrscheinlich; auch Spielwerte oder Ziele (früh erfüllte Cantina-Stammrunde) wären nötig.
+- Gemeldeter Bot-Fehler, nicht nachgeprüft: `freeZoneTile` sieht Gelände und Funde verdeckter Felder.
