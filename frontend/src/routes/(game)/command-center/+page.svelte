@@ -68,6 +68,14 @@
 			credits: number;
 			upkeep_risk: boolean;
 		} | null;
+		// Hunger forewarning: status ok | draining | short; penalty is null without a science lab.
+		foodOutlook: {
+			status: 'ok' | 'draining' | 'short';
+			sols_left: number | null;
+			unfed: number;
+			need: number;
+			penalty: number | null;
+		};
 		nexusImport: {
 			resources: Record<string, PriceRow>;
 			advantage_view: { lines: { label: string; percent_text: string }[]; hints: string[] };
@@ -249,6 +257,25 @@
 				{#if sendable && order.hunger_risk}<p class="cc-card-hint cc-card-hint--warning">{t('colony.nexus_delivery_hunger_warning')}</p>{/if}
 				{#if !order.ready}<p class="cc-card-hint">{t('colony.nexus_delivery_next', { sol: order.next_sol })}</p>{/if}
 				<Button disabled={busy || !sendable} onclick={deliver}>{t('colony.nexus_delivery_confirm')}</Button>
+			</article>
+		{/if}
+
+		<!-- Widget 1d: hunger forewarning, only while the harvest does not cover the need -->
+		{#if d.foodOutlook.status !== 'ok'}
+			{@const food = d.foodOutlook}
+			<article class="cc-card">
+				<h3 class="cc-card-title">{t('colony.food_outlook_title')}</h3>
+				{#if food.status === 'short'}
+					<p class="cc-stat cc-card-hint--warning">{t('colony.food_outlook_short', { unfed: food.unfed, need: food.need })}</p>
+					<p class="cc-card-hint cc-card-hint--warning">
+						{food.penalty === null ? t('colony.food_outlook_penalty_unknown') : t('colony.food_outlook_penalty', { penalty: food.penalty })}
+					</p>
+				{:else}
+					<p class="cc-card-hint">
+						{food.sols_left === 1 ? t('colony.food_outlook_draining_one') : t('colony.food_outlook_draining', { sols: food.sols_left ?? 0 })}
+					</p>
+				{/if}
+				<p class="cc-card-hint">{t('colony.food_outlook_hint')}</p>
 			</article>
 		{/if}
 

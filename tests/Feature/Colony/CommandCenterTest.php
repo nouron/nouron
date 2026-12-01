@@ -228,4 +228,43 @@ class CommandCenterTest extends TestCase
         $this->assertStringContainsString("'/colony/nexus/import-delayed'", $page);
         $this->assertStringEndsWith('/colony/nexus/import-delayed', route('colony.nexus.import-delayed'));
     }
+
+    // ── Hunger forewarning ───────────────────────────────────────────────────
+
+    public function test_food_outlook_warns_before_the_colony_goes_hungry(): void
+    {
+        DB::table('colony_buildings')->where('colony_id', self::COLONY_ID)->where('building_id', 41)->delete();
+        DB::table('colony_resources')->updateOrInsert(['colony_id' => self::COLONY_ID, 'resource_id' => 5], ['amount' => 0]);
+
+        $this->getData()->assertOk()
+            ->assertJsonPath('foodOutlook.status', 'short')
+            ->assertJsonPath('foodOutlook.unfed', fn ($n) => $n > 0);
+    }
+
+    public function test_food_outlook_hides_the_trust_number_without_a_science_lab(): void
+    {
+        DB::table('colony_buildings')->where('colony_id', self::COLONY_ID)->where('building_id', 41)->delete();
+        DB::table('colony_resources')->updateOrInsert(['colony_id' => self::COLONY_ID, 'resource_id' => 5], ['amount' => 0]);
+        DB::table('colony_buildings')->where('colony_id', self::COLONY_ID)->where('building_id', 31)->delete(); // science lab
+
+        $this->getData()->assertOk()->assertJsonPath('foodOutlook.penalty', null);
+    }
+
+    public function test_food_outlook_is_quiet_while_the_harvest_covers_the_need(): void
+    {
+        DB::table('colony_resources')->updateOrInsert(['colony_id' => self::COLONY_ID, 'resource_id' => 5], ['amount' => 500]);
+        DB::table('colony_buildings')->where('colony_id', self::COLONY_ID)->where('building_id', 41)->update(['level' => 3]);
+
+        $out = $this->getData()->assertOk()->json('foodOutlook');
+
+        $this->assertNotSame('short', $out['status']);
+    }
+
+    public function test_the_page_shows_the_food_outlook_card(): void
+    {
+        $page = $this->ccPage();
+
+        $this->assertStringContainsString('foodOutlook', $page);
+        $this->assertStringContainsString('colony.food_outlook_', $page);
+    }
 }

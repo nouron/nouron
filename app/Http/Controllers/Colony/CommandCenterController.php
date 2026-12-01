@@ -9,6 +9,7 @@ use App\Services\ColonyService;
 use App\Services\NexusDeliveryService;
 use App\Services\NexusImportService;
 use App\Services\NexusRepaymentService;
+use App\Services\ResourceFlowService;
 use App\Services\ResourcesService;
 use App\Services\TickService;
 use App\Services\TradeAdvantagePresenter;
@@ -39,6 +40,7 @@ class CommandCenterController extends BaseController
         private readonly TradeAdvantagePresenter $tradeAdvantagePresenter,
         private readonly TrustService $trustService,
         private readonly ResourcesService $resourcesService,
+        private readonly ResourceFlowService $resourceFlowService,
     ) {
         parent::__construct($tick);
     }
@@ -181,6 +183,12 @@ class CommandCenterController extends BaseController
 
         $colonists = $this->resourcesService->colonistsOverview($colony->id);
 
+        // Forewarning of hunger; the trust number follows the science-lab rule (T59 F3).
+        $foodOutlook = $this->resourceFlowService->foodOutlook($colony->id);
+        if (! $trustNumbers) {
+            $foodOutlook['penalty'] = null;
+        }
+
         $data = compact(
             'colonists',
             'phaseProgress',
@@ -201,6 +209,7 @@ class CommandCenterController extends BaseController
             'nexusImport',
             'nexusDelivery',
             'nexusRepayment',
+            'foodOutlook',
         );
         if (! $trustNumbers) {
             unset($data['trustEventsSum'], $data['trustEventCap']);
