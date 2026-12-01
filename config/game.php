@@ -808,15 +808,14 @@ return [
     // Organika provisioning — the colony eats Organika (resource 5) each Sol.
     // Consumption = floor(present_colonists / supply_per_eater); present = used supply
     // minus colonists departed through over-capacity (GDD §6). Stock covers it → well_fed
-    // (+trust); stock short → hunger_streak grows and an escalating trust penalty bites
+    // (+trust); stock short → trust penalty by the share of unfed colonists
     // (see TrustService::hungerPenalty), making bioFacility a must-have. Missions also
     // burn Organika as crew provisions at dispatch.
     'food' => [
         'supply_per_eater' => 1,     // 1 Organika per colonist per Sol (T43-G7, 2026-10-25) → food_need = employed
         'well_fed_trust' => 1,       // (documented; actual bonus via trust.events.well_fed)
-        'hunger_base_malus' => 1,    // trust penalty on the first hungry Sol (halved for the 0..100 scale, T59)
-        'hunger_step' => 1,          // +1 penalty per consecutive hungry Sol
-        'hunger_cap' => 4,           // max penalty
+        'hunger_share_malus' => 60,  // trust penalty with everybody unfed; scales with the unfed share
+        'hunger_base_malus' => 1,    // smallest penalty of any hungry Sol
         // mission dispatch costs moved to config/missions.php (ap_per_sol, organika_per_sol)
     ],
 
@@ -847,13 +846,19 @@ return [
         'trust_warning' => [
             'nexus_warning' => 10,
         ],
+        // Loan every run starts with: start Credits and start Nexus debt are the same money.
+        'start_loan' => 3000,
         'nexus_debt_fail_threshold' => 12000,  // instant fail when nexus_debt exceeds this value
         'phase1_deadline_sol' => 20,    // hard fail if Phase 1 isn't complete by this Sol (checkFailStates)
         'phase1_warning_sol' => 17,     // escalating Nexus warning if Phase 1 still incomplete by this Sol
         // Invariant: phase1_warning_sol must stay below phase1_deadline_sol, or the warning
         // and the hard fail would land on the same tick.
+        // Phase-2 Sol by which the 1st, 2nd and 3rd drawn objective card opens at the
+        // latest (Owner 2026-11-30; values from GDD §17.1, untested). Progress opens a
+        // card earlier, `announced` tasks are open from the start.
+        'objective_reveal_by_sol' => [0, 5, 12],
         'task_pool' => [       // all available Phase-2 task keys (each needs an entry in `tasks`)
-            'task_credit_reserve',
+            'task_nexus_repayment',
             'task_colony_prosperity',
             'task_research_lead',
             'task_self_sufficiency',
@@ -895,8 +900,13 @@ return [
             // saving play builds ~110 Cr/Sol and hit 4000 around Sol 35, so 4000/10
             // completed at Sol 44–45, far ahead of the 70–85 corridor. 6000/20 projects
             // to roughly Sol 72–77 — sustained prosperity rather than a peak.
-            // "Nexus-Vorschuss tilgen" becomes a separate pool objective (ROADMAP R21).
+            // Owner 2026-11-29: no longer drawn (replaced by task_nexus_repayment);
+            // the definition stays for running games.
             'task_credit_reserve' => ['category' => 'economy', 'horizon' => 'medium', 'type' => 'streak', 'target' => 20, 'threshold' => 6000],
+            // Owner 2026-11-29 (spec 2026-11-29-vorschuss-tilgen): `target` rates of `rate`
+            // Credits, at most one every `interval` Sols. The first rates clear
+            // run.start_loan, the rest is the Nexus' share. Values unmeasured.
+            'task_nexus_repayment' => ['category' => 'economy', 'horizon' => 'medium', 'type' => 'counter', 'target' => 8, 'rate' => 1000, 'interval' => 8, 'announced' => true],
             // R1 (Owner 2026-10-01): confirmed by the batch 2026-10-01 — 8/8 completed
             // at Sol 82–95 for incidental and targeted play alike (old threshold 70
             // was unreachable). T59 (Owner 2026-11-14): trust at least in band
@@ -907,7 +917,8 @@ return [
             // depth has the stronger effects. Owner 2026-11-26: one target for every
             // opening — since #498 every knowledge hangs on its own building, the
             // science lab is no gate any more. Re-measure in M5.
-            'task_research_lead' => ['category' => 'research', 'horizon' => 'medium', 'type' => 'counter', 'target' => 16, 'opening' => 'sciencelab'],
+            // Owner 2026-11-29: 16 -> 18, unmeasured (spec 2026-11-27 §11).
+            'task_research_lead' => ['category' => 'research', 'horizon' => 'medium', 'type' => 'counter', 'target' => 18, 'opening' => 'sciencelab'],
             // Owner 2026-11-24 (spec §3.3): "produce more than you eat". A Sol counts when
             // the own harvest (Agrardom + agronomy, after the staffing share) covers the
             // colonists' Organika need, that need is at least `min_fed` and nobody went
@@ -929,12 +940,14 @@ return [
             // Long-horizon opening objectives (spec 2026-11-27). All targets are
             // assumptions until the bot plays them and a batch measures them.
             // Sum of knowledge levels without the two every colony raises anyway.
-            'task_research_breadth' => ['category' => 'research', 'horizon' => 'long', 'type' => 'counter', 'target' => 11, 'excluded' => ['geology', 'agronomy'], 'opening' => 'sciencelab'],
+            // Owner 2026-11-29: 11 -> 13, unmeasured (spec 2026-11-27 §11).
+            'task_research_breadth' => ['category' => 'research', 'horizon' => 'long', 'type' => 'counter', 'target' => 13, 'excluded' => ['geology', 'agronomy'], 'opening' => 'sciencelab'],
             // Mission types (catalog keys) flown successfully at least once, any difficulty.
             'task_mission_variety' => ['category' => 'exploration', 'horizon' => 'long', 'type' => 'counter', 'target' => 9, 'opening' => 'hangar'],
             // Relationship levels of the `count` closest figures, each capped at `level`.
             // Not 'economy': that would lock the credit reserve out of cantina draws.
-            'task_cantina_circle' => ['category' => 'social', 'horizon' => 'long', 'type' => 'counter', 'target' => 16, 'count' => 5, 'level' => 4, 'opening' => 'bar'],
+            // Owner 2026-11-29: 16 -> 18 (maximum count × level = 20), unmeasured.
+            'task_cantina_circle' => ['category' => 'social', 'horizon' => 'long', 'type' => 'counter', 'target' => 18, 'count' => 5, 'level' => 4, 'opening' => 'bar'],
             // Owner 2026-11-28 (spec 2026-11-28-lieferauftrag): `target` fixed packets to
             // the Nexus, at most one per `interval` Sols — the pace asks for early planning
             // of all three goods. Values unmeasured. `announced`: visible from Phase-2

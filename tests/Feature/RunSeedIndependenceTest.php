@@ -6,9 +6,11 @@ use App\Console\Commands\GameTick;
 use App\Models\Colony;
 use App\Models\User;
 use App\Services\BarService;
+use App\Services\CantinaPresenceService;
 use App\Services\ColonyTileService;
 use App\Services\MerchantService;
 use App\Services\OnboardingService;
+use App\Services\PathDepthService;
 use App\Support\RunSeed;
 use Database\Seeders\ReferenceDataSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -112,6 +114,49 @@ class RunSeedIndependenceTest extends TestCase
         $this->assertSame($this->rows('bar_encounters', $this->colonyA, ['type', 'expires_tick']), $this->rows('bar_encounters', $this->colonyB, ['type', 'expires_tick']));
         $this->assertSame($this->rows('bar_concerns', $this->colonyA, ['character_slug', 'created_tick']), $this->rows('bar_concerns', $this->colonyB, ['character_slug', 'created_tick']));
         $this->assertSame($this->rows('bar_information_encounters', $this->colonyA, ['character_slug', 'outcome_key', 'expires_tick']), $this->rows('bar_information_encounters', $this->colonyB, ['character_slug', 'outcome_key', 'expires_tick']));
+    }
+
+    /** M12/M13: the cast sorted by row ids, so equal seeds seated different figures. */
+    public function test_cantina_cast_does_not_depend_on_row_ids(): void
+    {
+        config([
+            'game.bar.encounter.spawn_chance_per_level.1' => 0.5,
+            'game.bar.concern.spawn_chance_per_level.1' => 0.5,
+            'game.bar.information_pool.spawn_chance_per_tick' => 0.5,
+            'game.bar.guests_per_sol' => ['min' => 1, 'max' => 2],
+        ]);
+        $this->buildBar($this->colonyA);
+        $this->buildBar($this->colonyB);
+        $bar = app(BarService::class);
+        $cantina = app(CantinaPresenceService::class);
+
+        for ($tick = 1; $tick <= 30; $tick++) {
+            $present = [];
+            foreach ([$this->colonyA, $this->colonyB] as $colonyId) {
+                $bar->generateOffersForColony($colonyId, $tick);
+                $fired = $bar->generateEncounterForColony($colonyId, $tick);
+                $bar->generateConcernForColony($colonyId, $tick, $fired);
+                $bar->generateInformationEncounterForColony($colonyId, $tick);
+                $present[] = $cantina->presentCharacters($colonyId, $tick);
+            }
+            $this->assertSame($present[0], $present[1], "present figures, tick {$tick}");
+        }
+    }
+
+    public function test_conversation_texts_do_not_depend_on_the_colony_id(): void
+    {
+        $service = app(PathDepthService::class);
+        foreach (['conversationName', 'lockedLineKey'] as $method) {
+            foreach (array_keys((array) config('path_depth.conversation_options')) as $option) {
+                for ($tick = 1; $tick <= 12; $tick++) {
+                    $this->assertSame(
+                        $this->invokePrivate($service, $method, $this->colonyA, 'bartender', $option, $tick),
+                        $this->invokePrivate($service, $method, $this->colonyB, 'bartender', $option, $tick),
+                        "{$method} {$option} tick {$tick}"
+                    );
+                }
+            }
+        }
     }
 
     public function test_merchant_schedule_and_stock_do_not_depend_on_the_colony_id(): void

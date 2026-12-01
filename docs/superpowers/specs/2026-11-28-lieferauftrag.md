@@ -53,7 +53,70 @@ Hypothese [A]: naiv in höchstens 1 von 4 gezogenen Runs, `focus` in mindestens 
 
 Umgesetzt: `deliver_nexus_order` (alle Profile), Rücklage von Regolith und Werkstoffen ab 4 Solen vor Termin und `import_compounds_for_delivery` (nur `focus`/`eager`), Nahrung für zwei Sole als Bedingung. **Fehlt:** Wohnraum nur bei Nahrungsüberschuss bzw. Agrardom zuerst (Punkt „Geübt“ 2); beschränkt `focus` bei Organika.
 
-## Offen
+## Messung M10: Hypothese (vor dem Lauf, 2026-11-29)
 
-- Messung.
+Batch `20261129_m10`: `utility`, Profile `aimless`/`default`/`focus`, 3 Eröffnungen, Seeds 1–16 (144 Läufe), Messmodus bis Sol 100. Geändert seit M9: Expertenstab nicht mehr im Pool (#520), Lieferauftrag neu samt Bot-Regeln (#521). Lieferauftrag gezogen in 21 von 48 Läufen je Profil (gerechnet aus der Ziehung).
 
+| Größe | Erwartung [A] |
+|---|---|
+| Lieferauftrag, `aimless`/`default` erfüllt | höchstens 5 von 21 (eher nahe 0) |
+| Lieferauftrag, `focus` erfüllt | Ziel 14 von 21, Median Sol 70–85; erwartet darunter (Organika, fehlende Nahrungsplanung) |
+| Siege je Profil gegenüber M9 (Seeds 1–8) | sinken |
+| Läufe ohne Lieferauftrag | zeigen die Wirkung der Streichung des Expertenstabs |
+| Übrige Ziele, Seeds 1–8 | ähnlich M9; Abweichungen durch geänderte Ziehung |
+
+
+## Messung M10: Ergebnis (2026-11-29)
+
+Batch `20261129_m10`, 144 von 144 Berichten, master `a4b3e576`. Alle Werte [gemessen], wenn nicht anders gekennzeichnet. Sieg = 2 von 3 Zielen.
+
+### Siege
+
+| Profil | M9, Seeds 1–8 | M10, Seeds 1–8 | M10, Seeds 1–16 | davon bis Sol 85 (1–16) |
+|---|---|---|---|---|
+| `aimless` | 14/24 | 2/24 | 8/48 | 6 |
+| `default` | 20/24 | 14/24 | 31/48 | 16 |
+| `focus` | 24/24 | 22/24 | 44/48 | 33 |
+
+Seeds 9–16 allein: `aimless` 6/24, `default` 17/24, `focus` 22/24. Gegenüber M9 wirken zwei Änderungen gemeinsam (Expertenstab gestrichen, Lieferauftrag neu, damit auch andere Ziehungen); der Rückgang ist nicht einer allein zuzuordnen.
+
+### Lieferauftrag
+
+| Profil | erfüllt | Median Sol | Erwartung | Ergebnis |
+|---|---|---|---|---|
+| `aimless` | 2/21 | 95 | höchstens 5/21 | getroffen |
+| `default` | 2/21 | 86 | höchstens 5/21 | getroffen |
+| `focus` | 15/21 | 78 | 14/21, Median 70–85; darunter erwartet | Ziel erreicht, Befürchtung nicht eingetreten |
+
+Runs mit gezogenem Lieferauftrag / ohne: `aimless` 2/21 / 6/27 Siege, `default` 9/21 / 22/27, `focus` 19/21 / 25/27 (die Gruppen unterscheiden sich auch in den übrigen Zielen).
+
+### Übrige Ziele (erfüllt/gezogen, Seeds 1–16)
+
+| Ziel | `aimless` | `default` | `focus` |
+|---|---|---|---|
+| Kreditreserve | 19/22 | 20/22 | 22/22 |
+| Handelsvolumen | 5/8 | 8/8 | 7/8 |
+| Selbstversorgung | 6/16 | 7/16 | 11/16 |
+| Ingenieursleistung | 6/20 | 15/20 | 16/20 |
+| Kolonieblüte | 5/17 | 12/17 | 12/17 |
+| Forschungsbreite | 0/9 | 9/9 | 9/9 |
+| Forschungsvorsprung | 0/7 | 7/7 | 7/7 |
+| Missionsvielfalt | 0/10 | 4/10 | 10/10 |
+| Cantina-Kreis | 0/8 | 6/8 | 8/8 |
+| Expeditionsabdeckung | 0/6 | 1/6 | 4/6 |
+
+Siege mit / ohne gezogene Kreditreserve: `aimless` 5/22 / 3/26, `default` 20/22 / 11/26, `focus` 21/22 / 23/26 [beobachtet, nicht kontrolliert: die Ziehung hängt am Eröffnungsziel].
+
+### Die sechs gescheiterten `focus`-Runs
+
+| Runs | Befund | Art |
+|---|---|---|
+| Cantina 16, Labor 16 | Kreditreserve mitgezogen (2 von 2 gescheitert): erste Lieferung genau in dem Sol, in dem die Reserve erfüllt ist (47, 67); vorher keine Werkstoff-Importe trotz hoher Credits. Erklärung: der Bot hält den Puffer der Reserve zurück | Bot-Zielkonflikt |
+| Cantina 5, Cantina 9 | Organika fehlt; bei Cantina 5 Bedarf 80 über Ernte rund 73, Hunger in Folge | fehlende Nahrungsplanung beim Wohnraumbau bestätigt |
+| Labor 13, Labor 6 | überwiegend Werkstoffe; Credits nahe der Import-Untergrenze von 1000 | Credits knapp bzw. Bot-Untergrenze [Annahme]; Labor 6 zusätzlich Organika |
+
+Messfehler im Bericht: `organics_sources.agrardom` zeigt 0, wenn der Organika-Bestand vor dem Sol-Wechsel 0 war (Ernte wird sofort verzehrt).
+
+### Folgerung
+
+Keine Mengenänderung und keine Bot-Änderung: `focus` liegt im Zielfenster. Die Nahrungsplanung betrifft höchstens 2–3 der 21 Runs. Der Konflikt mit der Kreditreserve entfällt, wenn „Nexus-Vorschuss tilgen“ sie ersetzt; dessen Bot-Regel muss denselben Konflikt vermeiden.

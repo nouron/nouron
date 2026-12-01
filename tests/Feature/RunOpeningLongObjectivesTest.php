@@ -97,10 +97,10 @@ class RunOpeningLongObjectivesTest extends TestCase
         $catalog = app(RunTaskCatalog::class);
         app()->setLocale('de');
 
-        $this->assertStringContainsString('11', $catalog->label('task_research_breadth'));
+        $this->assertStringContainsString('13', $catalog->label('task_research_breadth'));
         $this->assertStringContainsString('9', $catalog->label('task_mission_variety'));
         $label = $catalog->label('task_cantina_circle');
-        foreach (['16', '5', '4'] as $number) {
+        foreach (['18', '5', '4'] as $number) {
             $this->assertStringContainsString($number, $label);
         }
         foreach (['task_research_breadth', 'task_mission_variety', 'task_cantina_circle'] as $key) {

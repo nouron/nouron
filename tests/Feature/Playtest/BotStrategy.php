@@ -10,10 +10,12 @@ use App\Services\BarService;
 use App\Services\BuildingApCapService;
 use App\Services\BuildingCostService;
 use App\Services\CantinaPresenceService;
+use App\Services\ColonyService;
 use App\Services\ColonyTileService;
 use App\Services\HangarService;
 use App\Services\NexusDeliveryService;
 use App\Services\NexusImportService;
+use App\Services\NexusRepaymentService;
 use App\Services\PathBuildingGateService;
 use App\Services\PathDepthService;
 use App\Services\ProjectBonusService;
@@ -74,22 +76,17 @@ class BotStrategy
     private const COMPOUNDS_SCARCE_BELOW = 50;
 
     /**
-     * Whether the profile built by the last default() call is objective-focused and
-     * therefore guards task_self_sufficiency (ownHarvestRoom()). Static because the
-     * candidate helpers only receive the BotSession; every caller builds its rules
-     * via default() right before using them.
+     * Whether the profile built by the last default() call prepares for its objective
+     * cards (BotProfile::prepares()). Static because the candidate helpers only receive
+     * the BotSession; every caller builds its rules via default() right before using them.
      */
-    private static bool $objectiveFocused = false;
+    private static bool $prepares = false;
 
-    /**
-     * Whether the profile built by the last default() call prepares the delivery order
-     * (only a fully focused one; the others ship what happens to be in stock). Static
-     * for the same reason as $objectiveFocused.
-     */
-    private static bool $preparesDelivery = false;
+    /** Sols the profile of the last default() call looks ahead (BotProfile::$horizon). */
+    private static int $horizon = 1;
 
-    /** Sols before the due date from which a prepared bot keeps the packet back. */
-    private const DELIVERY_RESERVE_SOLS = 4;
+    /** BotProfile::$oneCard of the last default() call. */
+    private static bool $oneCard = false;
 
     /** savingsAggressiveness of the profile built by the last default() call (see spendableCredits()). */
     private static float $creditSavings = 0.0;
@@ -104,9 +101,10 @@ class BotStrategy
      */
     public static function default(BotProfile $profile = new BotProfile): array
     {
-        self::$objectiveFocused = $profile->objectiveFocus > 0.0;
         self::$creditSavings = $profile->savingsAggressiveness;
-        self::$preparesDelivery = $profile->objectiveFocus >= 1.0;
+        self::$prepares = $profile->prepares();
+        self::$horizon = $profile->horizon;
+        self::$oneCard = $profile->oneCard;
 
         $rules = [
             [
@@ -144,6 +142,14 @@ class BotStrategy
                 // hire_advisor (a new slot matters more than upgrading an existing one).
                 'when' => fn (BotSession $b) => self::promoteCandidate($b),
                 'do' => fn (BotSession $b, int $advisorId) => $b->act('promote_advisor', 'POST', "/advisors/{$advisorId}/promote"),
+            ],
+            [
+                // Spec 2026-11-29-vorschuss-tilgen: after hiring and promoting, so the
+                // rates don't eat the start capital first; before the Merchant (the
+                // beginner's copy moves behind him, see below).
+                'name' => 'repay_nexus_loan',
+                'when' => fn (BotSession $b) => self::repaymentCandidate($b),
+                'do' => fn (BotSession $b) => $b->act('repay_nexus_loan', 'POST', '/colony/nexus/repay'),
             ],
             [
                 'name' => 'buy_merchant_item',
@@ -496,25 +502,21 @@ class BotStrategy
             ],
         ];
 
-        if ($profile->objectiveFocus <= 0.0) {
-            return $rules;
+        // Spec 2026-11-30: the beginner shops first and pays the rate with what is left.
+        if (! self::$prepares) {
+            $at = array_search('repay_nexus_loan', array_column($rules, 'name'), true);
+            [$repay] = array_splice($rules, (int) $at, 1);
+            array_splice($rules, (int) array_search('buy_merchant_item', array_column($rules, 'name'), true) + 1, 0, [$repay]);
         }
 
-        // A45 focus profile: objective-driven rules go in right before the
-        // generic Phase-2 work (harvester relocation, exploration, building,
-        // research) — after the survival/economy rules, so they never starve
-        // Phase 1 or the colony's food and repairs. Each rule only fires while
-        // its objective is drawn and open.
-        // The strength of the dial decides on how many Sols the focus rules run
-        // (BotProfile::dialActiveOnSol, spec 2026-11-26): 0.3 = 3 of 10 Sols, 1.0 = every Sol.
-        // The wrapper sits in when(), so the utility engine's LegacyRuleSource follows it too.
-        $focus = $profile->objectiveFocus;
-        $focusRules = array_map(function (array $rule) use ($focus): array {
-            $when = $rule['when'];
-            $rule['when'] = fn (BotSession $b) => BotProfile::dialActiveOnSol($focus, $b->sol) ? $when($b) : null;
-
-            return $rule;
-        }, self::focusRules());
+        // The obvious action of each objective card, for every profile (spec 2026-11-30):
+        // right before the generic Phase-2 work, after the survival and economy rules.
+        // Each rule only fires while its objective is revealed and open. Levelling up for
+        // "Ingenieursleistung" is nothing a beginner does beyond building anyway.
+        $focusRules = array_values(array_filter(
+            self::focusRules(),
+            fn (array $rule): bool => self::$prepares || $rule['name'] !== 'focus_engineering_levelup'
+        ));
         // The expedition rule goes in front of the credit missions: they would take
         // every docked ship first.
         foreach ($focusRules as $focusRule) {
@@ -542,6 +544,7 @@ class BotStrategy
                 'do' => fn (BotSession $b, array $candidate) => $b->act('focus_expedition_mission', 'POST', "/colony/hangar/{$candidate['ship']->bay}/dispatch", [
                     'mission_key' => $candidate['mission_key'],
                     'difficulty' => $candidate['difficulty'],
+                    'target' => $candidate['target'],
                 ]),
             ],
             [
@@ -552,6 +555,7 @@ class BotStrategy
                 'do' => fn (BotSession $b, array $candidate) => $b->act('focus_mission_variety', 'POST', "/colony/hangar/{$candidate['ship']->bay}/dispatch", [
                     'mission_key' => $candidate['mission_key'],
                     'difficulty' => $candidate['difficulty'],
+                    'target' => $candidate['target'],
                 ]),
             ],
             [
@@ -565,7 +569,8 @@ class BotStrategy
             ],
             [
                 'name' => 'focus_engineering_levelup',
-                'when' => fn (BotSession $b) => self::hasActiveObjective($b, 'task_engineering_output') && self::availableAp($b) >= 1
+                'when' => fn (BotSession $b) => self::preparesFor($b, 'task_engineering_output')
+                    && self::hasActiveObjective($b, 'task_engineering_output') && self::availableAp($b) >= 1
                     ? self::engineeringLevelupCandidate($b)
                     : null,
                 'do' => fn (BotSession $b, object $row) => $b->act('focus_engineering_levelup', 'POST', '/colony/building/invest', [
@@ -616,9 +621,8 @@ class BotStrategy
 
         $counted = app(RunTaskCatalog::class)->countedDifficulties();
         $missions = collect(config('missions.catalog'))
-            ->filter(fn (array $m): bool => ($m['repeatable'] ?? false)
-                && ! isset($m['requires']['target'])
-                && ! isset($m['target_type']))
+            // Without a flight distance (salvage) the find-flight rule is in charge.
+            ->filter(fn (array $m): bool => ($m['repeatable'] ?? false) && isset($m['sol_distance']))
             ->sortBy(fn (array $m): int => (int) $m['sol_distance']);
 
         foreach ($missions as $missionKey => $mission) {
@@ -637,6 +641,11 @@ class BotStrategy
                 }
             }
 
+            $target = self::missionTarget($b, (string) $missionKey, $mission);
+            if ($target === false) {
+                continue;
+            }
+
             $navAp = app(ProjectBonusService::class)->effectiveMissionApCost($b->colonyId, (int) $mission['sol_distance']);
             if (self::availableAp($b) < $navAp || self::organics($b) < $hangar->organikaCostFor($b->colonyId, $mission)) {
                 continue;
@@ -645,7 +654,7 @@ class BotStrategy
             $shipIds = array_map(fn (string $key): int => (int) config("ships.{$key}.id"), $mission['ships']);
             $ship = $ships->first(fn (object $ship): bool => in_array((int) $ship->ship_id, $shipIds, true) && self::readyFor($ship, (int) $mission['sol_distance']));
             if ($ship !== null) {
-                return ['ship' => $ship, 'mission_key' => (string) $missionKey, 'difficulty' => $difficulty];
+                return ['ship' => $ship, 'mission_key' => (string) $missionKey, 'difficulty' => $difficulty, 'target' => $target];
             }
         }
 
@@ -666,7 +675,7 @@ class BotStrategy
             ->pluck('destination')
             ->all();
         $missions = collect(config('missions.catalog'))
-            ->reject(fn (array $m, string $key): bool => in_array($key, $done, true) || isset($m['requires']['target']) || isset($m['target_type']))
+            ->reject(fn (array $m, string $key): bool => in_array($key, $done, true) || ! isset($m['sol_distance']))
             ->sortBy(fn (array $m): int => (int) $m['sol_distance'])
             ->map(fn (array $m, string $key): array => [$key, $m['difficulties'][0]])
             ->values()
@@ -676,8 +685,8 @@ class BotStrategy
     }
 
     /**
-     * task_cantina_circle sums the closest figures, each capped: talk to the closest
-     * present figure still below the cap, with the longest option that wastes nothing
+     * task_cantina_circle sums the closest figures, each capped: talk to a present figure
+     * still below the cap — the closest first when preparing, else whoever sits there first — with the longest option that wastes nothing
      * (presence limits more than AP).
      *
      * @return array{slug: string, ap: int}|null
@@ -693,7 +702,9 @@ class BotStrategy
             app(CantinaPresenceService::class)->presentCharacters($b->colonyId, app(TickService::class)->getTickCount()),
             fn (string $slug): bool => self::relationshipLevel($b, $slug) < $cap
         );
-        usort($present, fn (string $x, string $y): int => [-self::relationshipLevel($b, $x), $x] <=> [-self::relationshipLevel($b, $y), $y]);
+        if (self::preparesFor($b, 'task_cantina_circle')) {
+            usort($present, fn (string $x, string $y): int => [-self::relationshipLevel($b, $x), $x] <=> [-self::relationshipLevel($b, $y), $y]);
+        }
         foreach ($present as $slug) {
             $ap = collect($service->conversation($b->colonyId, $slug)['options'])
                 ->filter(fn (array $o): bool => $o['available'] && ! $o['capped'] && $o['wasted'] === 0 && $o['ap'] <= self::availableAp($b))
@@ -807,28 +818,41 @@ class BotStrategy
     }
 
     /**
-     * Cheapest not-yet-sold item from the currently active Merchant visit
-     * (Corvan's curated catalog, `merchant_items`/`merchant_visits` —
-     * distinct from the anonymous bar_offers barter pool). Cheapest-first to
-     * maximize item COUNT within limited Credits, since task_trade_volume
-     * counts purchases, not value.
+     * The Merchant offer to buy now (spec 2026-11-30): every affordable offer goes, in offer
+     * order — cheapest first when preparing a "Handelspartner" card. Looking ahead, without
+     * that card a purchase leaves the advisor upkeep of the further Sols; while loan rates are open, those who prepare
+     * buy nothing but a trust boost for a visible prosperity card, above the due rate
+     * (measurement M11: shopping drained the money for the rates).
      */
     private static function merchantItemCandidate(BotSession $b): ?int
     {
         $tick = app(TickService::class)->getTickCount();
-        $credits = self::spendableCredits($b) - self::promotionReserve($b);
-
-        $itemId = DB::table('merchant_items as mi')
+        $items = DB::table('merchant_items as mi')
             ->join('merchant_visits as mv', 'mv.id', '=', 'mi.visit_id')
             ->where('mv.colony_id', $b->colonyId)
             ->where('mv.tick_start', '<=', $tick)
             ->where('mv.tick_end', '>=', $tick)
-            ->where('mi.sold', 0)
-            ->where('mi.cost_credits', '<=', $credits)
-            ->orderBy('mi.cost_credits')
-            ->value('mi.id');
+            ->orderBy('mi.id')
+            ->get(['mi.id', 'mi.item_type', 'mi.cost_credits', 'mi.sold']);
+        $credits = self::spendableCredits($b) - self::promotionReserve($b);
+        $trade = self::hasActiveObjective($b, 'task_trade_volume');
+        $due = self::repaymentReserve($b, always: true);
 
-        return $itemId !== null ? (int) $itemId : null;
+        if ($due > 0) {
+            $items = self::hasActiveObjective($b, 'task_colony_prosperity') ? $items->where('item_type', 'trust_boost') : $items->take(0);
+            $credits -= $due;
+        } elseif (! $trade) {
+            $net = app(ResourceFlowService::class)->creditsFlow($b->colonyId)['net'];
+            $credits -= max(0, -$net) * (self::$horizon - 1);
+        }
+
+        $affordable = $items->where('sold', 0)->where('cost_credits', '<=', $credits);
+        if ($trade && self::preparesFor($b, 'task_trade_volume')) {
+            $affordable = $affordable->sortBy([['cost_credits', 'asc'], ['id', 'asc']]);
+        }
+        $item = $affordable->first();
+
+        return $item !== null ? (int) $item->id : null;
     }
 
     private static function advisorService(): AdvisorService
@@ -1713,7 +1737,8 @@ class BotStrategy
         }
 
         $resourcesService = app(ResourcesService::class);
-        if (self::organics($b) + self::projectedOrganics($b, (int) $row->level) >= $resourcesService->foodNeed($b->colonyId)) {
+        // Enough for the Sols looked ahead (spec 2026-11-30; 1 = the next Sol).
+        if (self::organics($b) + self::$horizon * self::projectedOrganics($b, (int) $row->level) >= self::$horizon * $resourcesService->foodNeed($b->colonyId)) {
             return null;
         }
         if ($resourcesService->getFreeSupply($b->colonyId) < (int) $row->supply_cost) {
@@ -1909,19 +1934,75 @@ class BotStrategy
 
     /**
      * Amount of $resourceId a prepared bot keeps back for the next delivery: the packet
-     * amount from DELIVERY_RESERVE_SOLS before the due date on, otherwise 0.
+     * amount from the looked-ahead Sols before the due date on, otherwise 0.
      */
     public static function deliveryReserve(BotSession $b, int $resourceId): int
     {
-        if (! self::$preparesDelivery) {
+        if (! self::preparesFor($b, 'task_nexus_delivery')) {
             return 0;
         }
         $order = self::deliveryOrder($b);
-        if ($order === null || $order['next_tick'] - (int) DB::table('runs')->where('id', $b->runId)->value('current_tick') > self::DELIVERY_RESERVE_SOLS) {
+        if ($order === null || self::$horizon < $order['next_tick'] - (int) DB::table('runs')->where('id', $b->runId)->value('current_tick')) {
             return 0;
         }
 
         return (int) (collect($order['goods'])->firstWhere('resource_id', $resourceId)['need'] ?? 0);
+    }
+
+    /** The open loan rate as the player sees it, null without one. */
+    private static function repaymentOrder(BotSession $b): ?array
+    {
+        $run = Run::find($b->runId);
+
+        return $run === null ? null : app(NexusRepaymentService::class)->status($run);
+    }
+
+    /**
+     * Credits a prepared bot keeps back for the next loan rate: the due amount from
+     * the looked-ahead Sols before the date on ($always: as long as the objective is
+     * open, for optional shopping), otherwise 0. Hiring and promoting ignore it.
+     */
+    public static function repaymentReserve(BotSession $b, bool $always = false): int
+    {
+        if (! self::preparesFor($b, 'task_nexus_repayment')) {
+            return 0;
+        }
+        $order = self::repaymentOrder($b);
+        if ($order === null || (! $always && self::$horizon < $order['next_tick'] - (int) DB::table('runs')->where('id', $b->runId)->value('current_tick'))) {
+            return 0;
+        }
+
+        return $order['due'];
+    }
+
+    /** Advisor upkeep the next Sol's income does not cover: the repayment screen's warning. */
+    private static function upkeepGap(BotSession $b): int
+    {
+        return max(0, -app(ResourceFlowService::class)->creditsFlow($b->colonyId)['net']);
+    }
+
+    /**
+     * Whether the rate can be paid now. A prepared bot also keeps the uncovered upkeep
+     * and the price of the Werkstoffe for the delivery due soon.
+     */
+    private static function repaymentCandidate(BotSession $b): ?bool
+    {
+        $order = self::repaymentOrder($b);
+        if ($order === null || ! $order['ready'] || ! self::uplinkStanding($b) || $order['credits'] < $order['due']) {
+            return null;
+        }
+        if (self::preparesFor($b, 'task_nexus_repayment')) {
+            $keep = self::upkeepGap($b);
+            $shortfall = self::deliveryReserve($b, self::RES_COMPOUNDS) - self::compounds($b);
+            if ($shortfall > 0) {
+                $keep += app(NexusImportService::class)->totalCost($b->colonyId, self::RES_COMPOUNDS, $shortfall);
+            }
+            if ($keep > $order['credits'] - $order['due']) {
+                return null;
+            }
+        }
+
+        return true;
     }
 
     /**
@@ -1935,7 +2016,7 @@ class BotStrategy
             || collect($order['goods'])->contains(fn (array $good): bool => $good['have'] < $good['need'])) {
             return null;
         }
-        if (self::$preparesDelivery) {
+        if (self::preparesFor($b, 'task_nexus_delivery')) {
             $organics = collect($order['goods'])->firstWhere('resource_id', NexusImportService::RES_ORGANICS);
             $food = app(ResourceFlowService::class)->organicsBalance($b->colonyId);
             if (2 * $food['need'] > $organics['have'] - $organics['need'] + 2 * $food['harvest']) {
@@ -1946,7 +2027,7 @@ class BotStrategy
         return true;
     }
 
-    /** Werkstoffe a prepared bot buys for the packet due soon, above the Credits floor. */
+    /** Werkstoffe a prepared bot buys for the packet due soon, keeping the uncovered upkeep. */
     private static function deliveryImportCandidate(BotSession $b): ?int
     {
         $shortfall = self::deliveryReserve($b, self::RES_COMPOUNDS) - self::compounds($b);
@@ -1955,7 +2036,7 @@ class BotStrategy
         }
         $cost = app(NexusImportService::class)->totalCost($b->colonyId, self::RES_COMPOUNDS, $shortfall);
 
-        return self::spendableCredits($b) - $cost >= self::COMPOUNDS_IMPORT_CREDIT_FLOOR ? $shortfall : null;
+        return self::spendableCredits($b) - $cost >= self::upkeepGap($b) ? $shortfall : null;
     }
 
     /** For the utility sources, which don't go through regolithReserve(). */
@@ -1980,7 +2061,7 @@ class BotStrategy
      */
     public static function ownHarvestRoom(BotSession $b, ?bool $objectiveFocused = null): ?int
     {
-        if (! ($objectiveFocused ?? self::$objectiveFocused) || ! self::hasActiveObjective($b, 'task_self_sufficiency')) {
+        if (! ($objectiveFocused ?? self::preparesFor($b, 'task_self_sufficiency')) || ! self::hasActiveObjective($b, 'task_self_sufficiency')) {
             return null;
         }
 
@@ -2142,6 +2223,11 @@ class BotStrategy
                 }
             }
 
+            $target = self::missionTarget($b, (string) $missionKey, $mission);
+            if ($target === false) {
+                continue;
+            }
+
             $navAp = app(ProjectBonusService::class)->effectiveMissionApCost($b->colonyId, (int) $mission['sol_distance']);
             if (self::availableAp($b) < $navAp || self::organics($b) < $hangar->organikaCostFor($b->colonyId, $mission)) {
                 continue;
@@ -2150,11 +2236,46 @@ class BotStrategy
             $shipIds = array_map(fn (string $key): int => (int) config("ships.{$key}.id"), $mission['ships']);
             $ship = $ships->first(fn (object $ship): bool => in_array((int) $ship->ship_id, $shipIds, true) && self::readyFor($ship, (int) $mission['sol_distance']));
             if ($ship !== null) {
-                return ['ship' => $ship, 'mission_key' => $missionKey, 'difficulty' => $difficulty];
+                return ['ship' => $ship, 'mission_key' => $missionKey, 'difficulty' => $difficulty, 'target' => $target];
             }
         }
 
         return null;
+    }
+
+    /**
+     * The target a mission needs, as the dispatch request wants it: null when it needs
+     * none, false when none exists. Knowledge: the first one research could take now;
+     * ruin: the first scanned ruin this mission has not claimed yet.
+     *
+     * @param  array<string, mixed>  $mission
+     * @return array<string, int>|false|null
+     */
+    private static function missionTarget(BotSession $b, string $missionKey, array $mission): array|false|null
+    {
+        $type = $mission['target_type'] ?? $mission['requires']['target'] ?? null;
+        if ($type === null) {
+            return null;
+        }
+        if ($type === 'knowledge') {
+            $knowledge = self::researchableKnowledge($b)['eligible'][0] ?? null;
+
+            return $knowledge === null ? false : ['research_id' => $knowledge->id];
+        }
+        if ($type !== 'ruin_tile') {
+            return false;
+        }
+        $claimed = DB::table('colony_hangar_missions')->where('colony_id', $b->colonyId)->where('destination', $missionKey)
+            ->whereIn('state', ['active', 'completed'])->pluck('target')->all();
+        foreach (DB::table('colony_tiles')->where('colony_id', $b->colonyId)->where('is_deep_scanned', 1)
+            ->where('event_type', 'event_ruin')->orderBy('q')->orderBy('r')->get() as $tile) {
+            $target = ['q' => (int) $tile->q, 'r' => (int) $tile->r];
+            if (! in_array(json_encode($target), $claimed, true)) {
+                return $target;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -2433,6 +2554,7 @@ class BotStrategy
      */
     private static function shipToRequest(BotSession $b): ?int
     {
+        // An open loan rate does not hold ships back (M14): they earn the money for it.
         $credits = self::credits($b);
         $droneCost = (int) config('ships.drone.nexus_cost', 0);
 
@@ -2669,9 +2791,10 @@ class BotStrategy
      */
     private static function wantsCorvette(BotSession $b): bool
     {
-        return self::$objectiveFocused
+        return self::$prepares
             && self::hangarLevel($b) >= HangarBays::requiredLevel((int) config('ships.corvette.id'))
-            && (self::hasActiveObjective($b, 'task_expedition_coverage') || self::hasActiveObjective($b, 'task_mission_variety'))
+            && collect(['task_expedition_coverage', 'task_mission_variety'])
+                ->contains(fn (string $key): bool => self::preparesFor($b, $key) && self::hasActiveObjective($b, $key))
             && ! DB::table('colony_ships')->where('colony_id', $b->colonyId)
                 ->where('ship_id', (int) config('ships.corvette.id'))->exists();
     }
@@ -2740,7 +2863,7 @@ class BotStrategy
         foreach ($sites as $site) {
             $creditCost = (int) (self::buildingCosts()->placementCost($site['building_id'])[self::RES_CREDITS] ?? 0);
             $spend = $imports->totalCost($b->colonyId, self::RES_COMPOUNDS, $site['shortfall']) + $creditCost;
-            if (self::spendableCredits($b) - $spend >= self::COMPOUNDS_IMPORT_CREDIT_FLOOR) {
+            if (self::spendableCredits($b) - self::repaymentReserve($b) - $spend >= self::COMPOUNDS_IMPORT_CREDIT_FLOOR) {
                 return $site['shortfall'];
             }
         }
@@ -2840,9 +2963,27 @@ class BotStrategy
      * (RunProgressService::transitionToPhase2() → drawObjectives()) — during
      * Phase 1 this query simply finds no rows yet, no separate phase check needed.
      */
+    /** Open objective cards the player can read (the game's own rule). @return list<string> */
+    public static function visibleObjectives(BotSession $b): array
+    {
+        return app(ColonyService::class)->revealedTaskKeys($b->runId);
+    }
+
+    /** The card a one-card player prepares: the first drawn one, also once it is done. */
+    public static function firstCard(BotSession $b): ?string
+    {
+        return DB::table('run_objectives')->where('run_id', $b->runId)->orderBy('id')->value('task_key');
+    }
+
+    /** Whether the player holds things back and acquires them for this objective card. */
+    private static function preparesFor(BotSession $b, string $taskKey): bool
+    {
+        return self::$prepares && (! self::$oneCard || self::firstCard($b) === $taskKey);
+    }
+
     public static function hasActiveObjective(BotSession $b, string $taskKey): bool
     {
-        return DB::table('run_objectives')
+        return in_array($taskKey, self::visibleObjectives($b), true) && DB::table('run_objectives')
             ->where('run_id', $b->runId)
             ->where('task_key', $taskKey)
             ->whereNull('completed_at')
@@ -2882,7 +3023,7 @@ class BotStrategy
      */
     private static function promotionReserve(BotSession $b): int
     {
-        if (! self::$objectiveFocused || ! self::hasActiveObjective($b, 'task_senior_advisors')) {
+        if (! self::$prepares || ! self::hasActiveObjective($b, 'task_senior_advisors')) {
             return 0;
         }
 

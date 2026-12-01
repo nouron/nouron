@@ -445,15 +445,21 @@ class SolReportService
             'tone' => $afterSupply < ($before['supply'] ?? 0) ? 'warning' : 'neutral',
         ];
 
-        // Provisioning (Organika): make hunger visible — otherwise the escalating trust
-        // hit from food_shortage has no on-screen cause. Present colonists only (§6).
+        // Provisioning (Organika): make hunger visible — otherwise the trust hit has no
+        // on-screen cause — and warn while the harvest no longer covers the need.
         $foodNeed = $this->resourcesService->foodNeed($colonyId);
         if ($foodNeed >= 1) {
-            $hungry = (int) DB::table('glx_colonies')->where('id', $colonyId)->value('hunger_streak') > 0;
+            $food = DB::table('glx_colonies')->where('id', $colonyId)->first(['hunger_streak', 'hunger_unfed', 'hunger_need']);
+            $hungry = (int) $food->hunger_streak > 0;
+            $harvest = $this->resourceFlowService->organicsBalance($colonyId)['harvest'];
             $lines[] = [
                 'label' => __('colony.sol_report_food'),
-                'detail' => $hungry ? __('colony.sol_report_food_shortage') : __('colony.sol_report_food_ok', ['amount' => $foodNeed]),
-                'tone' => $hungry ? 'warning' : 'neutral',
+                'detail' => match (true) {
+                    $hungry => __('colony.sol_report_food_shortage', ['unfed' => $food->hunger_unfed, 'need' => $food->hunger_need]),
+                    $foodNeed > $harvest => __('colony.sol_report_food_gap', ['amount' => $foodNeed, 'harvest' => $harvest]),
+                    default => __('colony.sol_report_food_ok', ['amount' => $foodNeed]),
+                },
+                'tone' => $hungry || $foodNeed > $harvest ? 'warning' : 'neutral',
             ];
         }
 

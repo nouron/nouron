@@ -8,6 +8,8 @@ use App\Services\AdvisorService;
 use App\Services\ColonyService;
 use App\Services\NexusDeliveryService;
 use App\Services\NexusImportService;
+use App\Services\NexusRepaymentService;
+use App\Services\ResourceFlowService;
 use App\Services\ResourcesService;
 use App\Services\TickService;
 use App\Services\TradeAdvantagePresenter;
@@ -34,9 +36,11 @@ class CommandCenterController extends BaseController
         private readonly AdvisorService $advisorService,
         private readonly NexusImportService $nexusImportService,
         private readonly NexusDeliveryService $nexusDeliveryService,
+        private readonly NexusRepaymentService $nexusRepaymentService,
         private readonly TradeAdvantagePresenter $tradeAdvantagePresenter,
         private readonly TrustService $trustService,
         private readonly ResourcesService $resourcesService,
+        private readonly ResourceFlowService $resourceFlowService,
     ) {
         parent::__construct($tick);
     }
@@ -172,7 +176,18 @@ class CommandCenterController extends BaseController
             $nexusDelivery['next_sol'] = $currentSol + $nexusDelivery['next_tick'] - $run->current_tick;
         }
 
+        $nexusRepayment = $run === null ? null : $this->nexusRepaymentService->status($run);
+        if ($nexusRepayment !== null) {
+            $nexusRepayment['next_sol'] = $currentSol + $nexusRepayment['next_tick'] - $run->current_tick;
+        }
+
         $colonists = $this->resourcesService->colonistsOverview($colony->id);
+
+        // Forewarning of hunger; the trust number follows the science-lab rule (T59 F3).
+        $foodOutlook = $this->resourceFlowService->foodOutlook($colony->id);
+        if (! $trustNumbers) {
+            $foodOutlook['penalty'] = null;
+        }
 
         $data = compact(
             'colonists',
@@ -193,6 +208,8 @@ class CommandCenterController extends BaseController
             'uplinkLevel',
             'nexusImport',
             'nexusDelivery',
+            'nexusRepayment',
+            'foodOutlook',
         );
         if (! $trustNumbers) {
             unset($data['trustEventsSum'], $data['trustEventCap']);

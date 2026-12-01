@@ -38,6 +38,8 @@ final class BotContext
         public readonly int $nonCcLevel2 = 0,
         public readonly array $objectives = [],
         public readonly array $prices = [],
+        // The only card the objective weight acts on (BotProfile::$oneCard); null = every card.
+        public readonly ?string $onlyCard = null,
     ) {}
 
     /** Savings goal of this decision (S3, engine utility only). */
@@ -54,6 +56,7 @@ final class BotContext
         [$lo, $hi] = $w['scarcity_clamp'];
 
         $objectives = DB::table('run_objectives')->where('run_id', $b->runId)->whereNull('completed_at')
+            ->whereIn('task_key', BotStrategy::visibleObjectives($b))
             ->orderBy('task_key')->get(['task_key', 'current_value', 'target_value'])
             ->mapWithKeys(fn ($o) => [$o->task_key => ['current' => (int) $o->current_value, 'target' => (int) $o->target_value]])
             ->all();
@@ -63,7 +66,7 @@ final class BotContext
             ->sum(fn ($rank) => (int) ($upkeepTable[(int) $rank] ?? 0));
         $creditDemand = $upkeep * 10 + (isset($objectives['task_credit_reserve'])
             ? (int) round((int) config('game.run.tasks.task_credit_reserve.threshold', 4000) * $w['credit_reserve_factor'])
-            : 0);
+            : 0) + BotStrategy::repaymentReserve($b, always: true);
         $trustDanger = $trust - (int) config('game.run.trust_fail_threshold', 5) <= (int) $w['trust_danger_margin'];
 
         $prices = [
@@ -93,6 +96,7 @@ final class BotContext
             nonCcLevel2: DB::table('colony_buildings')->where('colony_id', $colonyId)
                 ->where('building_id', '!=', BuildingId::CommandCenter->value)->where('level', '>=', 2)->count(),
             objectives: $objectives,
+            onlyCard: $profile->oneCard ? BotStrategy::firstCard($b) : null,
             prices: $prices,
         );
 
@@ -117,6 +121,16 @@ final class BotContext
         }
 
         return max($floor, $gains === [] ? 0.0 : array_sum($gains) / count($gains));
+    }
+
+    /**
+     * The open cards the objective weight acts on: all, or the one a one-card player prepares.
+     *
+     * @return array<string, array{current:int, target:int}>
+     */
+    public function weighted(): array
+    {
+        return $this->onlyCard === null ? $this->objectives : array_intersect_key($this->objectives, [$this->onlyCard => true]);
     }
 
     public function horizon(): int

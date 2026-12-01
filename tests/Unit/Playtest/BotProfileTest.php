@@ -37,17 +37,6 @@ class BotProfileTest extends TestCase
         $this->assertFalse($profile->exploreOnlyWhenNeeded);
     }
 
-    public function test_dial_active_on_sol_spreads_the_share_evenly_without_chance(): void
-    {
-        $active = fn (float $f): array => array_values(array_filter(range(1, 10), fn (int $sol) => BotProfile::dialActiveOnSol($f, $sol)));
-
-        $this->assertCount(3, $active(0.3));
-        $this->assertSame([4, 7, 10], $active(0.3), 'evenly spread, never clustered');
-        $this->assertSame(range(1, 10), $active(1.0));
-        $this->assertSame([], $active(0.0));
-        $this->assertCount(30, array_filter(range(1, 100), fn (int $sol) => BotProfile::dialActiveOnSol(0.3, $sol)));
-    }
-
     public function test_named_thrifty_has_maximum_savings_aggressiveness(): void
     {
         $profile = BotProfile::named('thrifty');

@@ -81,6 +81,47 @@ class ResourceFlowService
     }
 
     /**
+     * Forewarning of hunger for the Kommandozentrale: what the next Sol's food step
+     * (GameTick::processFoodConsumption) will do with today's stock and harvest.
+     *
+     * @return array{status: string, sols_left: ?int, unfed: int, need: int, penalty: int}
+     */
+    public function foodOutlook(int $colonyId): array
+    {
+        $balance = $this->organicsBalance($colonyId);
+        $stock = (int) DB::table('colony_resources')
+            ->where('colony_id', $colonyId)->where('resource_id', 5)->value('amount');
+
+        return self::outlook($stock, $balance['harvest'], $balance['need']);
+    }
+
+    /**
+     * Pure rule behind foodOutlook(). `ok`: the harvest covers the need. `draining`: the
+     * stock bridges the gap for `sols_left` more fed Sols. `short`: the next Sol leaves
+     * `unfed` colonists hungry and costs `penalty` trust (TrustService::hungerPenalty).
+     *
+     * @return array{status: string, sols_left: ?int, unfed: int, need: int, penalty: int}
+     */
+    public static function outlook(int $stock, int $harvest, int $need): array
+    {
+        if ($need < 1 || $harvest >= $need) {
+            return ['status' => 'ok', 'sols_left' => null, 'unfed' => 0, 'need' => $need, 'penalty' => 0];
+        }
+
+        $unfed = max(0, $need - $stock - $harvest);
+        if ($unfed === 0) {
+            return ['status' => 'draining', 'sols_left' => intdiv($stock, $need - $harvest), 'unfed' => 0, 'need' => $need, 'penalty' => 0];
+        }
+
+        $penalty = max(
+            (int) config('game.food.hunger_base_malus', 1),
+            (int) round($unfed / $need * (int) config('game.food.hunger_share_malus', 60))
+        );
+
+        return ['status' => 'short', 'sols_left' => 0, 'unfed' => $unfed, 'need' => $need, 'penalty' => $penalty];
+    }
+
+    /**
      * Credits per Sol, mirroring GameTick::generatePassiveCredits() (Nexus subsidy +
      * Uplink relay, only with a running CC) and deductAdvisorUpkeep(). The upkeep
      * clamp at an empty purse is ignored here — the shortfall goes to the Nexus debt.

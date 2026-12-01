@@ -568,7 +568,7 @@ class ResetPlayer extends Command
      * Tick 30 — Trust crisis, 3 points above fail threshold (band riot, T59 0..100 scale).
      *
      * 15 more Sols than phase2. Trust dropped to 8 through recurring food shortfalls
-     * (hunger_streak penalties). Organika depleted to 50 (the shortage that caused it).
+     * (hunger penalties). Organika depleted to 50 (the shortage that caused it).
      * Regolith accumulated (no new buildings to spend on): +150.
      * Credits: emergency merchant purchases + low AP efficiency → 800.
      * Supply: unchanged (no new buildings).

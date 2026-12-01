@@ -18,6 +18,7 @@ return [
     'task_mission_variety' => 'Mission Range: complete :target different kinds of mission successfully',
     'task_cantina_circle' => 'Regulars: relationship levels of your :count closest contacts add up to at least :target (at most :level each)',
     'task_nexus_delivery' => 'Nexus Delivery Order: :target shipments, at most one every :interval Sols, each :packet_regolith Regolith, :packet_organics Organics and :packet_compounds Compounds',
+    'task_nexus_repayment' => 'Pay Off the Nexus Loan: :target instalments of :rate Credits, at most one every :interval Sols. The first ones repay your start loan, the rest are the Nexus share of your profits; arrears are added to the next instalment.',
     'nexus_warning_sol30' => 'Nexus Command: Checkpoint 1 of 3 missed — no concession objective at half its target. Next review in 20 Sols.',
     'nexus_warning_sol50' => 'Nexus Command: Checkpoint 2 of 3 missed — requirement (one objective at three quarters, a second at half) not met. Final review in 15 Sols.',
     'nexus_sanction_sol65' => 'Nexus Command: Checkpoint 3 of 3 missed — requirement (one objective fulfilled, a second at three quarters) not met. Sanction: one advisor is withdrawn for one Sol.',

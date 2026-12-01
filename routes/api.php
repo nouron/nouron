@@ -118,6 +118,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/nexus/import-compounds', [ColonyController::class, 'nexusImportCompounds'])->name('colony.nexus.import');
         Route::post('/nexus/import-delayed', [ColonyController::class, 'nexusImportResource'])->name('colony.nexus.import-delayed');
         Route::post('/nexus/deliver', [ColonyController::class, 'nexusDeliver'])->name('colony.nexus.deliver');
+        Route::post('/nexus/repay', [ColonyController::class, 'nexusRepay'])->name('colony.nexus.repay');
     });
 
     Route::middleware(['auth:sanctum', 'run.started'])->get('/command-center', [CommandCenterController::class, 'data'])->name('colony.command_center');

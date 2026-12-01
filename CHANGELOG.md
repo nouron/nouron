@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026-12-01
+
+- Kommandozentrale: neue Karte „Versorgung“ warnt vor Hunger, sobald die Ernte den Bedarf nicht deckt (wie viele Sole der Vorrat reicht, im nächsten Sol unversorgte Kolonisten und Vertrauensverlust; die Zahl nur mit Analytiklabor).
+- Bot-Messung M18 (48 + 24 Läufe): Mit nur einer vorbereiteten Zielkarte fällt das 3./4.-Run-Profil von 43 auf 27 Siege; Anfänger und gezieltes Profil unverändert (Spec `2026-11-30-bot-spielertypen.md`).
+
+## 2026-11-30
+
+- Test-Bot (Owner): Das Profil für den 3./4. Run bereitet nur noch die erste gezogene Zielkarte vor, die übrigen verfolgt es wie der Anfänger; Spielwerte unverändert, Wirkung ungemessen.
+- Hunger (Owner): Der Vertrauens-Malus richtet sich jetzt nach dem Anteil der unversorgten Kolonisten statt nach der Dauer (Stärke 60); der Sol-Bericht nennt die Unversorgten und warnt, wenn die Ernte den Bedarf nicht deckt. Messung `20261130_m17_hunger` (144 Runs): Siege praktisch unverändert (11 / 43 / 44 von 48), keine Vertrauens-Niederlage, Vertrauen nie unter 40; Hypothese verfehlt, Hunger kommt spät und die Fehlmengen sind meist klein.
+- Vergleichsmessung `20261130_m16_haendler` (144 Runs): Kauft der Test-Bot mehr als ein Angebot je Händlerbesuch, sinken die Siege des Anfängers von 15 auf 11 von 48; die vorausschauenden Profile bleiben bei 44 und 43. Für alle drei Profile übernommen (Owner).
+- Zielkarten (Owner): Die zweite und dritte werden jetzt im Lauf der Phase 2 aufgedeckt (spätestens nach 5 bzw. 12 Solen, früher mit Fortschritt) und bleiben offen; vorher blieb eine Karte ohne Fortschritt verdeckt und eine abgerissene Serie verdeckte sie wieder.
+- Test-Bot (Owner): drei Spielertypen mit Vorausschau 1 / 3 / 6 Sole; alle lesen nur sichtbare Zielkarten und tun das Naheliegende, nur die vorausschauenden bereiten vor. Spielwerte unverändert (Spec 2026-11-30-bot-spielertypen).
+- Test-Bot (nach M14): vorausschauende Profile halten beim Schiffskauf keine Darlehensrate mehr zurück und beim Zahlen und Zukaufen keine feste Geld-Rücklage; Spielwerte unverändert.
+- Entwurf Druckkonzept (Sturmfronten mit Vorwarnung, Hungerfolgen nach Anteil Unversorgter) und Zielquoten vom Owner festgelegt (Spec 2026-11-30-druckkonzept-ereignisse-hunger); Sturmfronten noch nicht umgesetzt.
+- Nachmessung `20261130_m15` (96 Runs): Darlehen und Siege der vorausschauenden Bots steigen (3./4. Run und gezielt je 44/48, Anfänger weiter 15/48); zwischen beiden kein Abstand.
+- Messung `20261130_m14` (144 Bot-Runs, Bot-Umbau und Aufdeckregel zusammen): Siege Anfänger 15/48, 3./4. Run 40/48, gezielt 40/48 — Schwierigkeitsziel verfehlt; die vorausschauenden Bots bremsen sich vermutlich durch eigene Geld-Rücklagen. Keine Wertänderung.
+
+## 2026-11-29
+
+- Audit der Test-Bot-Regeln durch einen unabhängigen Agenten: Anfänger- und Gelegenheits-Bot bilden ihre Rolle noch nicht sauber ab (Spec 2026-11-29-bot-audit); noch nichts umgesetzt.
+- Fehlerbehebung: Wer in der Cantina sitzt, hing an Datenbank-Nummern; gleiche Startwerte liefern jetzt unabhängig davon dieselbe Auswahl.
+- Run-Ziele verschärft (Owner): Stammrunde 16 → 18, Fächervielfalt 11 → 13, Forschungsvorsprung 16 → 18; Messung `20261129_m13`: nur die Stammrunde trennt dadurch, die Siege bleiben im Rauschen (Spec 2026-11-27 §11).
+- Messung `20261129_m11`: Ratenziel zu leicht für die ungezielten Bots, der gezielte scheitert an Händlerkäufen; Bot (gezieltes Spiel) kauft bei offenem Ratenziel nichts mehr beim Händler, Spielwerte unverändert (Spec 2026-11-29-vorschuss-tilgen). Nachmessung `20261129_m12`: gezielt Ratenziel 24/29, Siege 41/48.
+- Messung `20261129_m10` (144 Bot-Runs): Siege ignorierend 8/48, gelegentlich 31/48, gezielt 44/48; Lieferauftrag gezielt 15/21 erfüllt, sonst je 2/21. Keine Wertänderung (Spec 2026-11-28-lieferauftrag).
+- Neues Run-Ziel „Nexus-Darlehen ablösen“ ersetzt die Kreditreserve (Owner): Raten in der Kommandozentrale tilgen das Startdarlehen, danach Gewinnbeteiligung; Rückstände kommen auf die nächste Rate. Test-Bot zahlt mit. Werte ungemessen (Spec 2026-11-29-vorschuss-tilgen).
+
 ## 2026-11-28
 
 - Neues Run-Ziel „Nexus-Lieferauftrag“: sechs feste Warenpakete mit Mindestabstand, Versand in der Kommandozentrale mit Hunger-Warnung, ohne AP und Bezahlung (Spec 2026-11-28-lieferauftrag). Von Phase-2-Beginn an sichtbar; der Test-Bot liefert, der gezielte legt Waren zurück und kauft Werkstoffe zu. Werte ungemessen.

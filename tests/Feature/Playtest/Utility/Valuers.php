@@ -76,7 +76,7 @@ final class Valuers
                 $terms['food'] = $ctx->stream($food * $ctx->price('organics'), 1);
             }
         }
-        $objective = $ctx->objectives['task_engineering_output'] ?? null;
+        $objective = $ctx->weighted()['task_engineering_output'] ?? null;
         if ($objective !== null && (float) $w['w_objective'] > 0.0) {
             $terms['objective'] = (float) $w['w_objective'] / max(1, $objective['target']);
         }
@@ -162,9 +162,9 @@ final class Valuers
         // Spec 2026-11-25 §3.1/§7: "Forschungsvorsprung" is the sum of all knowledge levels,
         // so every level step is an equal share of the objective, like engineering output —
         // cheap breadth steps are worth more per AP than deep ones.
-        $objective = $ctx->objectives['task_research_lead'] ?? null;
+        $objective = $ctx->weighted()['task_research_lead'] ?? null;
         // Spec 2026-11-27: "Fächervielfalt" counts the same steps, without the excluded knowledges.
-        $breadth = $ctx->objectives['task_research_breadth'] ?? null;
+        $breadth = $ctx->weighted()['task_research_breadth'] ?? null;
         $excluded = (array) config('game.run.tasks.task_research_breadth.excluded', []);
         if ($breadth !== null && ! in_array(collect(config('knowledge'))->search($cfg), $excluded, true)) {
             $objective = $breadth;
@@ -190,8 +190,8 @@ final class Valuers
      */
     private static function missionGateObjective(BotContext $ctx, string $knowledge, int $level): ?array
     {
-        $variety = $ctx->objectives['task_mission_variety'] ?? null;
-        $objective = $variety ?? $ctx->objectives['task_expedition_coverage'] ?? null;
+        $variety = $ctx->weighted()['task_mission_variety'] ?? null;
+        $objective = $variety ?? $ctx->weighted()['task_expedition_coverage'] ?? null;
         if ($objective === null) {
             return null;
         }
@@ -216,7 +216,7 @@ final class Valuers
     private static function selfSufficiencyTerm(BotContext $ctx, array $terms, int $steps): array
     {
         $w = (float) $ctx->weights['w_objective'];
-        if ($w <= 0.0 || ! isset($ctx->objectives['task_self_sufficiency'])) {
+        if ($w <= 0.0 || ! isset($ctx->weighted()['task_self_sufficiency'])) {
             return $terms;
         }
         $terms['objective'] = ($terms['objective'] ?? 0.0) + $w / max(1, $steps) / 2;

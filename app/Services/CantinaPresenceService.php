@@ -76,14 +76,16 @@ class CantinaPresenceService
         $size = $row !== null ? (int) $row->size : $this->rollSize($colonyId, $tick);
         $cast = $row !== null ? (array) json_decode((string) $row->figures, true) : [];
 
-        $waiting = array_values(array_diff(array_keys($this->figures($colonyId, $tick)), $cast));
+        $figures = $this->figures($colonyId, $tick);
+        $waiting = array_values(array_diff(array_keys($figures), $cast));
         if ($row !== null && (count($cast) >= $size || $waiting === [])) {
             return $cast;
         }
 
         $seed = RunSeed::forColony($colonyId);
-        usort($waiting, fn (string $a, string $b) => [$a !== 'merchant', crc32("{$seed}:{$tick}:{$a}")]
-            <=> [$b !== 'merchant', crc32("{$seed}:{$tick}:{$b}")]);
+        // The cast keys carry row ids, so the draw hashes each figure's id-free key (RunSeed, R5b).
+        $rank = fn (string $key): int => crc32("{$seed}:{$tick}:{$figures[$key]['draw']}");
+        usort($waiting, fn (string $a, string $b) => [$a !== 'merchant', $rank($a)] <=> [$b !== 'merchant', $rank($b)]);
         $cast = [...$cast, ...array_slice($waiting, 0, max(0, $size - count($cast)))];
 
         DB::table('cantina_casts')->where('colony_id', $colonyId)->where('tick', '<', $tick)->delete();
@@ -125,40 +127,47 @@ class CantinaPresenceService
     /**
      * Figures that could sit in the cantina right now, before the cast is applied.
      *
-     * @return array<string, string|null> cast key => character slug (null: no character)
+     * `draw` names the figure without any row id (for the seeded draw in cast()).
+     *
+     * @return array<string, array{slug: string|null, draw: string}> keyed by cast key
      */
     private function figures(int $colonyId, int $tick): array
     {
         $figures = [];
         if (DB::table('merchant_visits')->where('colony_id', $colonyId)
             ->where('tick_start', '<=', $tick)->where('tick_end', '>=', $tick)->exists()) {
-            $figures['merchant'] = null;
+            $figures['merchant'] = ['slug' => null, 'draw' => 'merchant'];
         }
 
         $assignment = $this->characterAssignment($colonyId);
         $spots = $this->offerSpots($colonyId, $tick);
         foreach ($this->barService->getActiveOffers($colonyId, $tick) as $offer) {
             if ($offer->visit_id !== null) {
-                $figures['merchant'] = null;
+                $figures['merchant'] = ['slug' => null, 'draw' => 'merchant'];
 
                 continue;
             }
             $char = $assignment[$spots[(int) $offer->id] ?? ''] ?? null;
-            $figures["offer_{$offer->id}"] = $char !== null && ($char['game_role'] ?? null) !== 'story_hook'
-                ? (string) $char['slug'] : null;
+            $figures["offer_{$offer->id}"] = [
+                'slug' => $char !== null && ($char['game_role'] ?? null) !== 'story_hook' ? (string) $char['slug'] : null,
+                'draw' => "offer:{$offer->roll_key}",
+            ];
         }
 
         if ($encounter = $this->barService->getActiveEncounter($colonyId, $tick)) {
-            $figures["encounter_{$encounter->id}"] = self::ENCOUNTER_CHARACTERS[$encounter->type] ?? null;
+            $figures["encounter_{$encounter->id}"] = [
+                'slug' => self::ENCOUNTER_CHARACTERS[$encounter->type] ?? null,
+                'draw' => "encounter:{$encounter->expires_tick}",
+            ];
         }
         if ($story = $this->barService->pickStoryEncounter($colonyId, $tick)) {
-            $figures["story_{$story}"] = $story;
+            $figures["story_{$story}"] = ['slug' => $story, 'draw' => "story:{$story}"];
         }
         if ($concern = $this->barService->getActiveConcern($colonyId, $tick)) {
-            $figures["concern_{$concern->id}"] = $concern->character_slug;
+            $figures["concern_{$concern->id}"] = ['slug' => $concern->character_slug, 'draw' => "concern:{$concern->created_tick}"];
         }
         if ($info = $this->barService->getActiveInformationEncounter($colonyId, $tick)) {
-            $figures["information_{$info->id}"] = $info->character_slug;
+            $figures["information_{$info->id}"] = ['slug' => $info->character_slug, 'draw' => "information:{$info->created_tick}"];
         }
 
         return $figures;
@@ -195,7 +204,7 @@ class CantinaPresenceService
         $figures = $this->figures($colonyId, $tick);
         $present = ['bartender'];
         foreach ($this->cast($colonyId, $tick) as $key) {
-            $present[] = $figures[$key] ?? null;
+            $present[] = $figures[$key]['slug'] ?? null;
         }
 
         $known = (array) config('characters');

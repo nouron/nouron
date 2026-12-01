@@ -3,6 +3,7 @@
 namespace Tests\Feature\Colony;
 
 use App\Services\ResourceFlowService;
+use App\Services\ResourcesService;
 use App\Services\TickService;
 use Database\Seeders\TestSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -121,5 +122,48 @@ class ResourceFlowServiceTest extends TestCase
             (int) DB::table('user_resources')->where('user_id', $userId)->value('credits') - 1000,
             'Credits net = booked delta'
         );
+    }
+
+    // ── Food outlook (forewarning of hunger) ──────────────────────────────────
+
+    public function test_food_outlook_is_ok_while_the_harvest_covers_the_need(): void
+    {
+        $this->assertSame(['status' => 'ok', 'sols_left' => null, 'unfed' => 0, 'need' => 12, 'penalty' => 0], ResourceFlowService::outlook(200, 12, 12));
+        $this->assertSame('ok', ResourceFlowService::outlook(0, 0, 0)['status'], 'nobody to feed, nothing to warn about');
+    }
+
+    public function test_food_outlook_counts_the_fed_sols_the_stock_still_covers(): void
+    {
+        $o = ResourceFlowService::outlook(60, 5, 12); // deficit 7 per Sol, 60 / 7 = 8 fed Sols
+
+        $this->assertSame('draining', $o['status']);
+        $this->assertSame(8, $o['sols_left']);
+        $this->assertSame(0, $o['unfed']);
+    }
+
+    public function test_food_outlook_names_the_unfed_colonists_and_the_trust_penalty_of_the_next_sol(): void
+    {
+        $this->assertSame(
+            ['status' => 'short', 'sols_left' => 0, 'unfed' => 2, 'need' => 12, 'penalty' => 10],
+            ResourceFlowService::outlook(5, 5, 12) // 2 of 12 unfed → 2/12 × 60
+        );
+        $this->assertSame(60, ResourceFlowService::outlook(0, 0, 12)['penalty'], 'everybody unfed');
+        $this->assertSame(1, ResourceFlowService::outlook(199, 0, 200)['penalty'], 'never below the base malus');
+    }
+
+    public function test_food_outlook_equals_what_the_next_tick_books(): void
+    {
+        $this->placeProducers();
+        $this->setAmount(5, 0);
+        $this->setAmount(1, 0);
+        $before = app(ResourceFlowService::class)->foodOutlook(self::COLONY_ID);
+        $need = app(ResourcesService::class)->foodNeed(self::COLONY_ID);
+        $this->assertGreaterThan(0, $need);
+
+        Artisan::call('game:tick', ['--tick' => self::TICK]);
+
+        $colony = DB::table('glx_colonies')->where('id', self::COLONY_ID)->first(['hunger_unfed', 'hunger_need']);
+        $this->assertSame((int) $colony->hunger_unfed, $before['unfed'], 'announced unfed = booked unfed');
+        $this->assertSame((int) $colony->hunger_need, $before['need']);
     }
 }

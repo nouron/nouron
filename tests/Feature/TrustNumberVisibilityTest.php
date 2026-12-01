@@ -122,7 +122,7 @@ class TrustNumberVisibilityTest extends TestCase
         $this->setTrust(62);
         $before = $service->snapshot(self::COLONY_ID, self::USER_ID, (int) $run->phase);
         $this->setTrust(38);
-        DB::table('glx_colonies')->where('id', self::COLONY_ID)->update(['hunger_streak' => 2]);
+        DB::table('glx_colonies')->where('id', self::COLONY_ID)->update(['hunger_streak' => 2, 'hunger_unfed' => 3, 'hunger_need' => 30]);
 
         $report = $service->buildReport($run, $before);
         $colony = collect($report['groups'])->firstWhere('key', 'colony');
@@ -154,7 +154,7 @@ class TrustNumberVisibilityTest extends TestCase
         $this->assertSame(38, $line['to']);
         $this->assertSame('-24', $line['detail']);
         $this->assertSame('restless', $line['band_to']);
-        $this->assertStringContainsString('-2', $line['reason']);
+        $this->assertStringContainsString((string) -(int) round(3 / 30 * (int) config('game.food.hunger_share_malus')), $line['reason']);
     }
 
     public function test_plague_detail_names_band_not_number(): void

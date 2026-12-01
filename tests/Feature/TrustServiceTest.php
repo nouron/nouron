@@ -19,6 +19,7 @@ use App\Services\TrustService;
 use Database\Seeders\TestSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class TrustServiceTest extends TestCase
@@ -572,7 +573,7 @@ class TrustServiceTest extends TestCase
         DB::table('colony_buildings')->insert([
             'colony_id' => $this->colonyId, 'building_id' => 46, 'level' => 4, 'status_points' => 10, 'ap_spend' => 0,
         ]);
-        DB::table('glx_colonies')->where('id', $this->colonyId)->update(['hunger_streak' => 2]);
+        DB::table('glx_colonies')->where('id', $this->colonyId)->update(['hunger_streak' => 2, 'hunger_unfed' => 5, 'hunger_need' => 20]);
 
         $b = $this->service->breakdown($this->colonyId, $this->tick);
 
@@ -580,8 +581,32 @@ class TrustServiceTest extends TestCase
         $this->assertSame(0, $b['research']);
         $this->assertSame(0, $b['ships']);
         $this->assertSame(0, $b['events']);
-        $this->assertSame(-((int) config('game.food.hunger_base_malus') + (int) config('game.food.hunger_step')), $b['hunger']); // base + 1 step
+        $this->assertSame(-(int) round(5 / 20 * (int) config('game.food.hunger_share_malus')), $b['hunger']);
         $this->assertSame($this->service->calculateTrust($this->colonyId, $this->tick), $b['total']);
         $this->assertSame($this->base() + $b['buildings'] + $b['hunger'], $b['total']);
+    }
+
+    /** @return array<string, array{int, int, int, int}> streak, unfed, need, penalty (malus 30, floor 1) */
+    public static function hungerShares(): array
+    {
+        return [
+            'fed: stale shortfall does not count' => [0, 10, 20, 0],
+            'a quarter unfed rounds up' => [1, 8, 32, -8],
+            'half unfed' => [1, 10, 20, -15],
+            'everybody unfed' => [1, 20, 20, -30],
+            'a sliver costs the base malus' => [1, 1, 100, -1],
+            'duration alone adds nothing' => [20, 10, 20, -15],
+            'hungry without a stored need: base malus' => [3, 0, 0, -1],
+        ];
+    }
+
+    #[DataProvider('hungerShares')]
+    public function test_hunger_penalty_follows_the_share_of_unfed_colonists(int $streak, int $unfed, int $need, int $penalty): void
+    {
+        config(['game.food.hunger_share_malus' => 30, 'game.food.hunger_base_malus' => 1]);
+        DB::table('glx_colonies')->where('id', $this->colonyId)
+            ->update(['hunger_streak' => $streak, 'hunger_unfed' => $unfed, 'hunger_need' => $need]);
+
+        $this->assertSame($penalty, $this->service->hungerPenalty($this->colonyId));
     }
 }

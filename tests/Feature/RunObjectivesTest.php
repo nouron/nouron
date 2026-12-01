@@ -74,8 +74,8 @@ class RunObjectivesTest extends TestCase
         // R1 (Owner 2026-10-01)
         $this->assertSame(35, config('game.run.tasks.task_self_sufficiency.target'));
         $this->assertSame(16, config('game.run.tasks.task_trade_volume.target'));
-        $this->assertSame(16, config('game.run.tasks.task_cantina_circle.target'));
-        $this->assertSame(16, config('game.run.tasks.task_research_lead.target'));
+        $this->assertSame(18, config('game.run.tasks.task_cantina_circle.target'));
+        $this->assertSame(18, config('game.run.tasks.task_research_lead.target'));
         // Owner 2026-11-28 (spec 2026-11-28-lieferauftrag)
         $this->assertSame(
             ['category' => 'logistics', 'horizon' => 'medium', 'type' => 'counter', 'target' => 6, 'interval' => 12,
@@ -336,7 +336,12 @@ class RunObjectivesTest extends TestCase
 
     public function test_first_drawn_objective_is_revealed_from_the_start_the_others_stay_hidden(): void
     {
-        $run = $this->makeRun(['phase' => 2, 'rng_seed' => 4242]);
+        // Announced objectives are always visible; keep them out of this draw.
+        config(['game.run.task_pool' => array_values(array_filter(
+            config('game.run.task_pool'),
+            fn (string $key): bool => ! config("game.run.tasks.{$key}.announced", false)
+        ))]);
+        $run = $this->makeRun(['phase' => 2, 'rng_seed' => 4242, 'current_tick' => 21, 'phase2_start_tick' => 20]);
         $this->service->drawObjectives($run);
 
         $progress = app(ColonyService::class)->getPhaseProgress(Colony::findOrFail(self::COLONY_ID));
@@ -352,7 +357,7 @@ class RunObjectivesTest extends TestCase
 
     public function test_other_objectives_are_revealed_once_progress_is_above_zero(): void
     {
-        $run = $this->makeRun(['phase' => 2, 'rng_seed' => 4242]);
+        $run = $this->makeRun(['phase' => 2, 'rng_seed' => 4242, 'current_tick' => 21, 'phase2_start_tick' => 20]);
         $this->service->drawObjectives($run);
         $second = RunObjective::where('run_id', $run->id)->orderBy('id')->skip(1)->first();
         $second->update(['current_value' => 1]);
@@ -361,6 +366,41 @@ class RunObjectivesTest extends TestCase
 
         $this->assertTrue($progress['objectives'][1]['revealed']);
         $this->assertFalse($progress['objectives'][2]['revealed']);
+    }
+
+    /** Owner 2026-11-30: card 2 opens by Phase-2 Sol 5, card 3 by Sol 12, progress or not. */
+    public function test_the_hidden_cards_open_in_the_course_of_phase_two(): void
+    {
+        config(['game.run.task_pool' => array_values(array_filter(
+            config('game.run.task_pool'),
+            fn (string $key): bool => ! config("game.run.tasks.{$key}.announced", false)
+        ))]);
+        $run = $this->makeRun(['phase' => 2, 'rng_seed' => 4242, 'current_tick' => 20, 'phase2_start_tick' => 20]);
+        $this->service->drawObjectives($run);
+
+        foreach ([20 => [true, false, false], 24 => [true, false, false], 25 => [true, true, false],
+            31 => [true, true, false], 32 => [true, true, true]] as $tick => $expected) {
+            $run->update(['current_tick' => $tick]);
+            $this->assertSame($expected, $this->revealed(), "Sol {$tick}");
+        }
+    }
+
+    public function test_an_opened_card_stays_open_after_its_series_breaks(): void
+    {
+        $run = $this->makeRun(['phase' => 2, 'rng_seed' => 4242, 'current_tick' => 21, 'phase2_start_tick' => 20]);
+        $this->service->drawObjectives($run);
+        $third = RunObjective::where('run_id', $run->id)->orderBy('id')->skip(2)->first();
+        $third->update(['current_value' => 0, 'streak_value' => 0, 'best_streak_value' => 3]);
+
+        $this->assertTrue($this->revealed()[2]);
+    }
+
+    /** @return list<bool> */
+    private function revealed(): array
+    {
+        $progress = app(ColonyService::class)->getPhaseProgress(Colony::findOrFail(self::COLONY_ID));
+
+        return array_column($progress['objectives'], 'revealed');
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────

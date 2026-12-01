@@ -39,6 +39,12 @@ final class BotProfile
         // false = the bot explores unconditionally (today's behaviour). true = explore only
         // while a harvester relocation lacks an explored regolith target (Q19, `lean-explore`).
         public readonly bool $exploreOnlyWhenNeeded = false,
+        // Sols the player looks ahead (spec 2026-11-30): food and due dates. Above 1 the
+        // bot also prepares for its objective cards.
+        public readonly int $horizon = 1,
+        // true = prepares only the first drawn objective card, the others get the obvious
+        // action like a beginner's (Owner 2026-11-30: the run 3/4 player's mistake).
+        public readonly bool $oneCard = false,
     ) {
         if (! in_array($opening, self::OPENINGS, true)) {
             throw new \InvalidArgumentException("Unknown bot opening: {$opening}");
@@ -51,12 +57,12 @@ final class BotProfile
     /** NOTE: when adding a new dial to the constructor, copy it here and in withEngine() too. */
     public function withOpening(string $opening): self
     {
-        return new self($this->name, $this->savingsAggressiveness, $this->objectiveFocus, $opening, $this->engine, $this->exploreOnlyWhenNeeded);
+        return new self($this->name, $this->savingsAggressiveness, $this->objectiveFocus, $opening, $this->engine, $this->exploreOnlyWhenNeeded, $this->horizon, $this->oneCard);
     }
 
     public function withEngine(string $engine): self
     {
-        return new self($this->name, $this->savingsAggressiveness, $this->objectiveFocus, $this->opening, $engine, $this->exploreOnlyWhenNeeded);
+        return new self($this->name, $this->savingsAggressiveness, $this->objectiveFocus, $this->opening, $engine, $this->exploreOnlyWhenNeeded, $this->horizon, $this->oneCard);
     }
 
     /**
@@ -84,38 +90,26 @@ final class BotProfile
         return $w;
     }
 
-    /**
-     * Whether a dial with strength $f (0..1) is active on $sol: deterministic and evenly
-     * spread, f = 0.3 is active on 3 of every 10 Sols (4, 7, 10, ...), f = 1 on every Sol.
-     */
-    public static function dialActiveOnSol(float $f, int $sol): bool
+    /** Whether the player holds things back and acquires them for an objective card. */
+    public function prepares(): bool
     {
-        $f = max(0.0, min(1.0, $f));
-        // Epsilon guards against float products like 10 * 0.3 landing just below an integer.
-        $steps = fn (int $s): float => floor($s * $f + 1e-9);
-
-        return $steps($sol) > $steps($sol - 1);
+        return $this->horizon > 1;
     }
 
     public static function named(string $name): self
     {
         return match ($name) {
-            // "gelegentlich" (spec 2026-11-26): looks at the objectives now and then — the focus
-            // rules run on 3 of 10 Sols (dialActiveOnSol), no savings brake. Meaning changed
-            // 2026-11-26: batches with `default` before that date played like `aimless`.
-            'default' => new self('default', objectiveFocus: 0.3),
-            // The old `default` (until 2026-11-26): ignores the objectives entirely.
+            // The three player types (spec 2026-11-30): run 3/4 player, beginner, targeted
+            // player. Their meaning changed on 2026-11-26 and 2026-11-30 — batches before
+            // those dates are not comparable.
+            'default' => new self('default', objectiveFocus: 0.3, horizon: 3, oneCard: true),
             'aimless' => new self('aimless'),
             'thrifty' => new self('thrifty', savingsAggressiveness: 1.0),
-            'focus' => new self('focus', savingsAggressiveness: 1.0, objectiveFocus: 1.0),
-            // The one combination of the two existing dials 'default'/'thrifty'/'focus'
-            // didn't cover: targets the drawn, still-open objectives (like 'focus') but
-            // without the credit-reserve brake (like 'default') — plays fast and loose
-            // towards the goal instead of hoarding along the way.
-            'eager' => new self('eager', savingsAggressiveness: 0.0, objectiveFocus: 1.0),
-            // Q19: offshoot of 'default' (same objective focus) that explores only when a
-            // harvester relocation needs it. Without the focus until 2026-11-26.
-            'lean-explore' => new self('lean-explore', objectiveFocus: 0.3, exploreOnlyWhenNeeded: true),
+            'focus' => new self('focus', savingsAggressiveness: 1.0, objectiveFocus: 1.0, horizon: 6),
+            // Targets the objectives like 'focus' but without the credit-reserve brake.
+            'eager' => new self('eager', savingsAggressiveness: 0.0, objectiveFocus: 1.0, horizon: 6),
+            // Q19: offshoot of 'default' that explores only when a harvester relocation needs it.
+            'lean-explore' => new self('lean-explore', objectiveFocus: 0.3, exploreOnlyWhenNeeded: true, horizon: 3, oneCard: true),
             default => throw new \InvalidArgumentException("Unknown bot profile: {$name}"),
         };
     }

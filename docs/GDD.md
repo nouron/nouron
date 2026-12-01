@@ -173,7 +173,7 @@ php artisan game:tick --tick=N  # erzwingt Tick-Nummer N (nur für Tests)
 | 1. Hangar | Hangar-Lieferungen abwickeln (Schiff-Bau → docked; abgelaufene Anforderungen) |
 | 2. Decay | Gebäude- und Kenntnisverfall (SP-Abzug; Level-Down bei SP ≤ 0) |
 | 3. Ressourcen & Wohnraum | Rohstoffproduktion (Besetzungsanteil angewendet, Vertrauen wirkt nicht auf die Produktion); nach den Begegnungen Wohnraum neu berechnen; Kolonisten, Besetzungsanteil und Gate folgen sofort daraus (§6) |
-| 3a. Verpflegung | Kolonie verbraucht Organika für ihre Kolonisten (Zielregel „1 Organika versorgt 1 Kolonisten“, Umsetzungsstand siehe §4a „Organika“); Vorrat reicht → `well_fed`, sonst Hunger-Streak + eskalierender Vertrauens-Malus (§3, §14) |
+| 3a. Verpflegung | Kolonie verbraucht Organika für ihre Kolonisten (Zielregel „1 Organika versorgt 1 Kolonisten“, Umsetzungsstand siehe §4a „Organika“); Vorrat reicht → `well_fed`, sonst Hunger-Streak + Vertrauens-Malus nach Anteil der Unversorgten (§3, §14) |
 | 4. Vertrauen | Vertrauenswert neu berechnen (inkl. Hunger-Malus), `colony_resources` aktualisieren (§14) |
 | 5. Credits, Beratung & Events | Credits-Einnahmen (Nexus-Subvention, Relaisvergütung), Berater-Unterhalt, Advisor-Ticks, Bar-Angebote, Händler-Spawn, Run-Checks (Phasen, Objectives, Fail State) |
 
@@ -491,7 +491,7 @@ Organika entsteht nicht auf Tiles (biologische Materialien kommen auf Planeten n
 
 Organika wird **nicht** in Bau- oder Schiffskosten verwendet (§3 Verwendungsmatrix). Ihre Sinks (implementiert):
 
-1. **Verpflegung (laufend, eskalierend):** Zielregel (Owner-Entscheidung): **1 Organika versorgt 1 Kolonisten pro Sol**, und verpflegt werden **alle Kolonisten**, nicht nur die beschäftigten. *Umsetzungsstand:* Der Code rechnet noch mit einem Teiler und der Zahl der beschäftigten Kolonisten (`game.food.supply_per_eater`, `ResourcesService::foodNeed()`); die Angleichung samt Produktions-Abstimmung steht aus (ROADMAP T36, T43-G7). Tick-Reihenfolge: Produktion → Verpflegung → Vertrauen (Schritt 3a). Deckt der Vorrat den Bedarf → Bonus-Vertrauen, Hunger-Streak zurückgesetzt. Reicht der Vorrat nicht → verfügbarer Rest wird verbraucht, Hunger-Streak wächst, und ein **eskalierender** Trust-Malus greift (`TrustService::hungerPenalty`) — kein weicher Einmal-Tick, sondern Druck über die AP: weniger Vertrauen → tiefere Stufe → AP-Abzug → weniger Spielraum, die Versorgung zu reparieren (die Produktion selbst bleibt seit T59 unberührt). Sättigung setzt den Streak (und damit den Malus) sofort zurück. Macht den Agrardom zum Pflichtgebäude.
+1. **Verpflegung (laufend):** Zielregel (Owner-Entscheidung): **1 Organika versorgt 1 Kolonisten pro Sol**, und verpflegt werden **alle Kolonisten**, nicht nur die beschäftigten. *Umsetzungsstand:* Der Code rechnet noch mit einem Teiler und der Zahl der beschäftigten Kolonisten (`game.food.supply_per_eater`, `ResourcesService::foodNeed()`); die Angleichung samt Produktions-Abstimmung steht aus (ROADMAP T36, T43-G7). Tick-Reihenfolge: Produktion → Verpflegung → Vertrauen (Schritt 3a). Deckt der Vorrat den Bedarf → Bonus-Vertrauen, Hunger-Streak zurückgesetzt. Reicht der Vorrat nicht → verfügbarer Rest wird verbraucht, Hunger-Streak wächst, und ein Trust-Malus nach Anteil der Unversorgten greift (`TrustService::hungerPenalty`) — kein weicher Einmal-Tick, sondern Druck über die AP: weniger Vertrauen → tiefere Stufe → AP-Abzug → weniger Spielraum, die Versorgung zu reparieren (die Produktion selbst bleibt seit T59 unberührt). Sättigung setzt den Streak (und damit den Malus) sofort zurück. Macht den Agrardom zum Pflichtgebäude.
 2. **Missions-Proviant (einmalig):** Hangar-Dispatch (`HangarService::dispatchShip`) kostet beim Start Organika je Sol Distanz (Crew-Verpflegung) **und** AP je Sol Distanz; bei Mangel an beidem wird die Entsendung blockiert. (Config `config/missions.php → organika_per_sol` / `nav_ap_per_sol`.)
 3. **Handel:** Organika ist in der Cantina gegen Credits verkaufbar (`bar.base_prices`).
 
@@ -2297,7 +2297,7 @@ Der Wert wird am Ende des Sols berechnet (nach Produktion, Verpflegung und Begeg
 
 Fällt Vertrauen unter eine Grenze knapp über dem unteren Skalenende (also tief im Aufruhr), ist der Lauf verloren (§18.2 Fail State 1). Kurz davor warnt der Nexus einmal. Auch der Seuchen-Zweig (§9) hängt am Aufruhr: Erst echte Unruhe öffnet die Seuchengefahr über das Vertrauen.
 
-> ⚠️ BALANCE CONCERN: Mit den aktuellen Quellen ist die untere Hälfte praktisch unerreichbar: Die größte negative Summe aus Hunger, Zwischenfällen und Nexus-Kredit reicht nur für einen Sol Unruhig, nicht für Aufruhr oder Niederlage (gerechnet, ungemessen, Spec §2.5). Der Spieler sieht fünf Stufen, erlebt drei. Vorgesehener Hebel: eskalierender Hunger als eigener, gemessener Schritt nach der Skalenmessung (ROADMAP T59a), damit Messung Skala und Hunger trennt.
+> ⚠️ BALANCE CONCERN: Mit den aktuellen Quellen ist die untere Hälfte praktisch unerreichbar: Die größte negative Summe aus Hunger, Zwischenfällen und Nexus-Kredit reicht nur für einen Sol Unruhig, nicht für Aufruhr oder Niederlage (gerechnet, ungemessen, Spec §2.5). Der Spieler sieht fünf Stufen, erlebt drei. Hunger wirkt seit 2026-11-30 nach Anteil der Unversorgten (ROADMAP T59a); ob die unteren Stufen dadurch erreichbar werden, ist ungemessen.
 
 ### Einflussfaktoren: Gebäude
 
@@ -2386,15 +2386,15 @@ Die Wirkung folgt der Standard-Event-Logik (siehe "Einflussfaktoren: Ereignisse"
 Die Kolonie verbraucht jeden Sol Organika zur Versorgung (§3, Tick-Schritt 6). Zwei Vertrauenswirkungen:
 
 - **Gesättigt** → `well_fed`-Event (Standard-Event-Logik, 1 Sol).
-- **Hunger** (Vorrat deckt den Bedarf nicht) → **eskalierender** Malus, abhängig von `glx_colonies.hunger_streak` (aufeinanderfolgende Hunger-Sole):
+- **Hunger** (Vorrat deckt den Bedarf nicht) → Malus nach dem **Anteil der unversorgten Kolonisten**, mindestens ein kleiner Grundmalus:
 
 ```
-Vertrauens-Malus = −min(Basis-Malus + (streak−1), Malus-Deckel)
+Vertrauens-Malus = −max(Grundmalus, Unversorgte / Bedarf × Stärke)
 ```
 
-Anders als gewöhnliche Events eskaliert dieser Malus, solange der Hunger anhält, und verfällt erst beim Sättigen (Streak → 0). Er wird in `TrustService::calculateTrust` als eigener Summand addiert, nicht über die Event-Tabelle (die nicht stackt).
+Der Malus gilt, solange der Hunger anhält, richtet sich nach dem Fehlbedarf des letzten Sol-Wechsels (gespeichert an der Kolonie) und verfällt beim ersten satten Sol. Er wird in `TrustService::calculateTrust` als eigener Summand addiert, nicht über die Event-Tabelle. Die Dauer allein verschärft ihn nicht.
 
-Die Hunger-Spirale wird eskalierend bestraft — ein anhaltender Hunger führt zu einem progressiv stärkeren Vertrauens-Malus (kein Cap beim Eintreten, aber ein Deckel nach einigen Solen). Dies erzeugt einen echten Druck, die Organika-Produktion auf mindestens dem ersten Ausbaulevel zu halten. Der Feedback-Loop: leerer Agrardom → Vertrauensverfall → AP-Abzug → weniger Handlungsspielraum, um die Versorgung zu reparieren. Die Produktion selbst bleibt unberührt (keine Spirale über die Nahrung). Die Serie endet mit dem ersten satten Sol. Der Agrardom wird damit zum Pflichtgebäude. Exakte Malus-Werte: `config/game.php → food` (`hunger_base_malus`, `hunger_step`, `hunger_cap`) / `docs/game-reference.md` Abschnitt 15.
+Hunger entsteht von selbst, wenn die Kolonie ihrer Versorgung davonwächst: Jeder Arbeitsplatz bringt Bedarf, der Agrardom hat eine feste Obergrenze. Der Sol-Bericht nennt die Zahl der Unversorgten und warnt schon vorher, wenn der Bedarf die Ernte übersteigt. Die Produktion bleibt unberührt (keine Spirale über die Nahrung); Hunger führt vorerst nicht bis zur Niederlage (Owner 2026-11-30). Exakte Werte: `config/game.php → food` (`hunger_share_malus`, `hunger_base_malus`) / `docs/game-reference.md` Abschnitt 15.
 
 ### Einflussfaktoren: Ereignisse (Events)
 
@@ -2548,7 +2548,7 @@ Es gibt keinen Mindest-Sol, ab dem eine Aufgabe erst zählt. Die Varianz zwische
 
 Jede Aufgabe hat einen Zeithorizont. Er teilt den Korridor der Kalibrierregel auf, die Regel selbst bleibt:
 
-- **Mittelfristig** sind die Aufgaben, die eine **Tätigkeit oder ein Einkommen** messen. Fortschritt ist ab Phase-2-Beginn ohne spätes Tor möglich; gezielt gespielt fallen sie im vorderen Teil des Korridors. Dazu gehören die drei **Fokus-Aufgaben**, je eine für jedes Fokus-Gebäude (Labor → Forschungsvorsprung, Hangar → Expeditionen, Cantina → Handelspartner), die nur nach der passenden Eröffnung gezogen werden, und die neutrale Kreditreserve.
+- **Mittelfristig** sind die Aufgaben, die eine **Tätigkeit oder ein Einkommen** messen. Fortschritt ist ab Phase-2-Beginn ohne spätes Tor möglich; gezielt gespielt fallen sie im vorderen Teil des Korridors. Dazu gehören die drei **Fokus-Aufgaben**, je eine für jedes Fokus-Gebäude (Labor → Forschungsvorsprung, Hangar → Expeditionen, Cantina → Handelspartner), die nur nach der passenden Eröffnung gezogen werden, und die neutrale Darlehensablösung.
 - **Langfristig** sind die Aufgaben, die den **Reife- oder Ausbaugrad der ganzen Kolonie** messen. Sie brauchen späte Tore (Kommandozentrale-Stufe, Dienstzeit, volle Agrardom-Stufe, hohe Vertrauensstufe) und lange gehaltene Zustände; gezielt gespielt fallen sie im hinteren Teil des Korridors. Allgemeine langfristige Aufgaben hängen an keinem Fokus-Gebäude; dazu kommt je Eröffnung eine eigene langfristige Aufgabe.
 
 Die Zuordnung der Aufgaben zu den Zeithorizonten (Tabelle unten) und die Aufteilung des Korridors sind ein Vorschlag (Spec 2026-11-25 §1, Owner-Bestätigung offen).
@@ -2576,7 +2576,7 @@ Die Ziehung hängt am Run-Seed, an der Eröffnung und an der Config. Balance-Mes
 | Handelspartner (`task_trade_volume`) | mittelfristig (Fokus Cantina) | Wirtschaft | Einkäufe beim Reisenden Händler im laufenden Run über einer Schwelle |
 | Expeditionen (`task_expedition_coverage`) | mittelfristig (Fokus Hangar) | Exploration/Navigation | Erfolgreich abgeschlossene Außenmissionen (§8b) auf der höchsten Schwierigkeit über einer Schwelle. Leichtere Missionen und Fehlschläge zählen nicht (Owner-Entscheidung 2026-11-27; damit zählt auch der Bergungsflug nicht) |
 | Forschungsvorsprung (`task_research_lead`) | mittelfristig (Fokus Labor) | Forschung/Aufbau | Summe der Stufen aller Kenntnisse über einer Schwelle, gleich ob im Labor oder durch stille Forschung erreicht. Breite ist je Stufe billiger, Tiefe bringt stärkere Effekte: Das Ziel trägt die Abwägung aus §10. Jede Kenntnis braucht ihr eigenes Gebäude, deshalb hängt die erreichbare Summe an den übrigen Gebäuden; ohne Labor forscht jede Eröffnung mit dem Grund-Deckel, mit Labor schneller und billiger. Vorschlag (Owner-Bestätigung offen): Zielwert je Eröffnung, höher mit dem Labor zuerst |
-| Kreditreserve (`task_credit_reserve`) | mittelfristig (neutral) | Wirtschaft | Credits-Bestand über einer Schwelle für mehrere aufeinanderfolgende Sole: anhaltender Wohlstand statt eines einmaligen Peaks |
+| Nexus-Darlehen ablösen (`task_nexus_repayment`) | mittelfristig (neutral) | Wirtschaft | Feste Raten an Nexus zahlen, mit Mindestabstand, ausgelöst in der Kommandozentrale (Uplink-Station), ohne Aktionspunkte und ohne Belohnung. Die ersten Raten tilgen das Startdarlehen, die übrigen sind Gewinnbeteiligung. Schulden über dem planmäßigen Stand kommen auf die nächste Rate. Die Zahlung darf den Berater-Unterhalt gefährden; davor warnt die Anzeige |
 | Nexus-Lieferauftrag (`task_nexus_delivery`) | mittelfristig (neutral) | Logistik | Mehrere feste Warenpakete aus Regolith, Organika und Werkstoffen an Nexus schicken, mit Mindestabstand zwischen den Lieferungen. Ausgelöst in der Kommandozentrale (Uplink-Station), ohne Aktionspunkte und ohne Bezahlung. Eine Lieferung darf Hunger auslösen; davor warnt die Anzeige. Der Abstand verlangt, früh alle drei Waren zu planen |
 | Ingenieursleistung (`task_engineering_output`) | langfristig | Forschung/Aufbau | Summe der Ausbaustufen aller Gebäude der Kolonie über einer Schwelle. Jede Instanz zählt mit ihrer Ausbaustufe, so zählen Breite (mehr Instanzen) und Tiefe (höhere Stufen) gleich |
 | Selbstversorgung (`task_self_sufficiency`) | langfristig | Überleben | Die Kolonie erzeugt mehr, als sie verbraucht: Die eigene Agrardom-Ernte deckt den Verpflegungsbedarf einer Kolonie ab einer Mindestgröße, ohne Hunger, für mehrere aufeinanderfolgende Sole. Zugekaufte oder mitgebrachte Organika zählen nicht zur Ernte, Missions-Proviant nicht zum Verbrauch, der Vorrat spielt keine Rolle. Jedes neue Gebäude bringt Arbeitsplätze und damit Bedarf: Das Ziel zieht gegen Wachstum |
@@ -2589,7 +2589,7 @@ Die Ziehung hängt am Run-Seed, an der Eröffnung und an der Config. Balance-Mes
 
 > **Fokus-Aufgaben:** Je Eröffnung sind eine mittelfristige und eine langfristige eigene Aufgabe vorgesehen (Spec `docs/superpowers/specs/2026-11-27-eroeffnungsziele.md`). Beide sind umgesetzt; die Zielwerte der langfristigen sind vorläufig und ungemessen.
 
-> **Folgeschritt:** `task_credit_reserve` bleibt als Serie im Pool. Damit sie erreichbar wird, werden die Credit-Belohnungen von Außenmissionen und Ereignissen angehoben: Die Kreditreserve soll über aktives Spielen (Missionen, Ereignisse) entstehen, nicht über reines Sparen. „Nexus-Vorschuss tilgen" wird ein **zusätzliches** Ziel im Pool, sobald es eine Tilgungsmechanik für `nexus_debt` gibt (siehe Nexus-Schulden-Mechanik unten). Owner 2026-11-28: Es ersetzt dann die Kreditreserve.
+> **Abgelöst (Owner 2026-11-29):** Die Kreditreserve (`task_credit_reserve`, Credits-Bestand über mehrere Sole halten) wird nicht mehr gezogen; ihre Definition bleibt für laufende Runs.
 
 
 ---
@@ -2610,7 +2610,7 @@ Die Kontrollpunkte bilden eine **steigende Leiter**. Jeder Punkt verlangt mehr a
 
 Geprüft wird **genau am jeweiligen Phase-2-Sol**, einmal pro Run. Ein verpasster Kontrollpunkt wird nicht nachgeholt, und ein später aufgeholter Rückstand hebt eine bereits ausgesprochene Warnung nicht auf. Wer nach einer Warnung aufholt, besteht dafür den nächsten Kontrollpunkt. Die Folgen eskalieren: Warnung, Warnung, Sanktion.
 
-**Bei Serien-Aufgaben** (Kreditreserve, Selbstversorgung, Kolonieblüte) zählt als Fortschritt die längste Serie im Run bis jetzt, nicht die gerade laufende. Ein einzelner schlechter Sol kurz vor dem Kontrollpunkt löscht also nicht den Nachweis, dass die Kolonie auf das Ziel hinarbeitet. Die Schwellen je Kontrollpunkt stehen in `run.nexus_checkpoints` (aktuelle Werte in `docs/game-reference.md#18-run-struktur`).
+**Bei Serien-Aufgaben** (Selbstversorgung, Kolonieblüte, in älteren Runs die Kreditreserve) zählt als Fortschritt die längste Serie im Run bis jetzt, nicht die gerade laufende. Ein einzelner schlechter Sol kurz vor dem Kontrollpunkt löscht also nicht den Nachweis, dass die Kolonie auf das Ziel hinarbeitet. Die Schwellen je Kontrollpunkt stehen in `run.nexus_checkpoints` (aktuelle Werte in `docs/game-reference.md#18-run-struktur`).
 
 Alle Nexus-Kontrollpunkte zählen in **Phase-2-Sol** (Sole seit Phasenübergang), nicht in Gesamt-Sol. Die Tabelle steht in §18.4.
 
@@ -2687,7 +2687,7 @@ Genau vier Fail States — kanonische Definition, Warnstufen und Auslösung in *
 **Nexus-Schulden-Mechanik:**
 - Schulden akkumulieren durch: Startkapital (Vorschuss, initialer `nexus_debt`), Nexus-Deals (Schiffskauf auf Nexus-Kredit, §8b) und — Owner-Entscheidung F3 — jedes Berater-Upkeep-Defizit, das die Credits nicht mehr deckt können: Credits werden dabei auf 0 geklemmt statt negativ zu werden, das Defizit fließt stattdessen in `nexus_debt`. `nexus_debt` ist damit das alleinige Schulden-Ledger der Kolonie; Credits selbst bleiben immer nutzbares, nicht-negatives Kapital (§13.1).
 - Keine Zinsen
-- **Tilgung: gibt es derzeit nicht.** `nexus_debt` kann im laufenden Run nur wachsen. Positives Sol-Einkommen fließt vollständig in die Credits und senkt die Schuld nicht. Auch einen manuellen Rückzahlungsweg gibt es nicht. Überschüsse tilgen die Schuld nicht automatisch. Eine Tilgungsmechanik ist ein künftiger Schritt. Sie ist Voraussetzung dafür, `task_credit_reserve` in „Nexus-Vorschuss tilgen" umzubauen (Aufgabenpool oben). Ob die Tilgung automatisch oder als Spieleraktion kommt, ist offen.
+- **Tilgung nur über das Run-Ziel „Nexus-Darlehen ablösen“** (Aufgabenpool oben): Der Spieler zahlt Raten aus den Credits; nach jeder Rate steht die Schuld auf dem planmäßigen Stand und nie unter null. Rückstände (Unterhaltsdefizit, Schiff auf Nexus-Kredit) werden auf die nächste Rate aufgeschlagen. Ohne dieses Ziel kann die Schuld nur wachsen; Einkommen tilgt sie nie automatisch.
 - Schuldenlimit: fester Wert (`config/game.php`), als Balken im UI kommuniziert („Nexus-Kredit: X / Cap"), Farbwechsel bei moderaten und hohen Schwellen
 - Lose Kopplung mit Vertrauen: kein automatischer Zusammenhang, der Spieler managt beide Achsen aktiv. Ein Schiffskauf auf Kredit löst einen einmaligen kleinen Trust-Malus aus (`nexus_credit`-Event).
 
@@ -2787,7 +2787,7 @@ Jeder Run von Nouron hat ein klares, kommunizierbares Ende. Das Ende ist keine �
 
 **Entscheidung: 2 von 3 Phase-2-Objectives abgeschlossen (Kombinations-Modell)**
 
-Das Runziel ist von Anfang an Phase 2 kommunizierbar: "Schließen Sie 2 der folgenden 3 Aufgaben ab." Die Objectives werden beim Phase-2-Übergang gezogen, mindestens eines mittelfristig und eines langfristig (Ziehungsregel in §15 „Aufgabenpool"). Das erste gezogene Ziel ist von Anfang an sichtbar; die übrigen bleiben verdeckt, bis ihr Fortschritt über null liegt (gestaffelte Enthüllung via §17.1 ab Phase 4). Ausnahme: Angekündigte Aufgaben (Nexus-Lieferauftrag, Owner 2026-11-28) sind immer sichtbar, weil sie nur durch bewusstes Handeln Fortschritt bekommen. Der Übergang selbst zeigt im Sol-Bericht einen eigenen Erfolgsbildschirm („Phase 1 abgeschlossen“, mit den erreichten Grundaufbau-Punkten), danach den Phase-2-Dialog. Die Wahlfreiheit über welche zwei Objectives erfüllt werden, ist das zentrale Roguelike-Entscheidungsmoment eines Runs.
+Das Runziel ist von Anfang an Phase 2 kommunizierbar: "Schließen Sie 2 der folgenden 3 Aufgaben ab." Die Objectives werden beim Phase-2-Übergang gezogen, mindestens eines mittelfristig und eines langfristig (Ziehungsregel in §15 „Aufgabenpool"). Das erste gezogene Ziel ist von Anfang an sichtbar; die übrigen werden im Lauf der Phase 2 nacheinander aufgedeckt, spätestens zu festen Zeitpunkten (`run.objective_reveal_by_sol`), früher mit dem ersten Fortschritt (Owner 2026-11-30). Was bis dahin erreicht wurde, zählt; ein Ziel kann beim Aufdecken schon erfüllt sein. Eine aufgedeckte Karte bleibt offen. Die Enthüllung über Berater-Dialoge (§17.1) bleibt ein späterer Schritt. Ausnahme: Angekündigte Aufgaben (Nexus-Lieferauftrag, Owner 2026-11-28) sind immer sichtbar, weil sie nur durch bewusstes Handeln Fortschritt bekommen. Der Übergang selbst zeigt im Sol-Bericht einen eigenen Erfolgsbildschirm („Phase 1 abgeschlossen“, mit den erreichten Grundaufbau-Punkten), danach den Phase-2-Dialog. Die Wahlfreiheit über welche zwei Objectives erfüllt werden, ist das zentrale Roguelike-Entscheidungsmoment eines Runs.
 
 Warum kein Bau- oder Ressourcenmilestone (Optionen b/c) als Siegbedingung:
 - Objectives variieren je Run → variabler Spielverlauf → Roguelike-Charakter
@@ -2834,7 +2834,7 @@ Begründung gegen eine Streak-Mechanikverzögerung: Trust unter der Fail-Schwell
 
 Exakte Schwellwerte: `config/game.php → run.trust_fail_threshold`, `run.trust_warning.nexus_warning`, `trust.bands`.
 
-> ⚠️ BALANCE CONCERN: Mit den heutigen Quellen erreicht keine Kolonie die Fail-Schwelle — Hunger (gedeckelt) plus Zwischenfälle und Nexus-Kredit reichen nur bis Unruhig (gerechnet, Spec §2.5). Der Fail State ist damit vorerst Dekoration. Vorgesehen: eskalierender Hunger als eigener, gemessener Schritt (ROADMAP T59a); Zielbild „Niederlagen durch Vertrauen in wenigen Läufen, nur nach langer Vernachlässigung“ (Annahme).
+> ⚠️ BALANCE CONCERN: Ob eine Kolonie die Fail-Schwelle erreichen kann, ist offen: Hunger wirkt seit 2026-11-30 nach Anteil der Unversorgten (ROADMAP T59a, ungemessen) und soll vorerst nicht zur Niederlage führen (Owner). Zielbild „Niederlagen durch Vertrauen in wenigen Läufen, nur nach langer Vernachlässigung“ (Annahme).
 
 **Narrativer Ausgang:** "Die Kolonisten haben das Vertrauen verloren. Der Direktor wurde abgesetzt."
 
@@ -2856,7 +2856,7 @@ Exakte Schwellwerte: `config/game.php → run.trust_fail_threshold`, `run.trust_
 
 Exakte Schwellwerte für die UI-Warnstufen: Implementierung in `RunProgressService`, relativ zu `config('game.run.nexus_debt_fail_threshold')`.
 
-> **Implementierungsstand:** Implementiert sind die Akkumulation (Startkapital als initiale Schuld, Nexus-Kredit-Schiffskauf, Berater-Upkeep-Defizit; Owner-Entscheidung F3, §15 Nexus-Schulden-Mechanik) und die Fail-State-Prüfung. **Eine Tilgung gibt es nicht:** Die Schuld sinkt im Run nie, positives Einkommen ändert daran nichts. Der Schuldenstand ist damit eine reine Einbahnstraße zum Limit. Offen sind die Tilgungsmechanik (künftiger Schritt, §15) und die Warnmeldung kurz vor dem Limit.
+> **Implementierungsstand:** Implementiert sind die Akkumulation (Startkapital als initiale Schuld, Nexus-Kredit-Schiffskauf, Berater-Upkeep-Defizit; Owner-Entscheidung F3, §15 Nexus-Schulden-Mechanik), die Tilgung über das Run-Ziel „Nexus-Darlehen ablösen“ und die Fail-State-Prüfung. Offen ist die Warnmeldung kurz vor dem Limit.
 
 **Narrativer Ausgang:** "Nexus hat die Konzession entzogen. Der Direktor wurde zurückgerufen."
 
@@ -2995,9 +2995,9 @@ Die Countdown-Meldung gehört nicht in diese Leiter. Sie hängt allein an der Ge
 - **`task_senior_advisors`** (Expertenstab) wird seit 2026-11-28 nicht mehr gezogen (Owner): Der einzige Hebel, früh einstellen und bezahlen, gelingt auch ohne Zielspiel.
 - **`task_research_lead`** misst die Summe der Kenntnisstufen. Die frühere Fassung „Kenntnisse auf Höchstlevel" verlangte faktisch den ganzen Baum auf Höchststufe und damit Breite und Tiefe zugleich.
 - **`task_self_sufficiency`** misst, ob die eigene Ernte den Bedarf einer Kolonie ab Mindestgröße deckt. Ohne die Mindestgröße wäre sie ein Selbstläufer (kleine Kolonien sind fast immer satt). Die frühere Fassung „Vorrat über Schwelle halten" belohnte Horten und wurde durch sinnvolles Bauen schlechter.
-- **Serien-Aufgaben** (`task_self_sufficiency`, `task_credit_reserve`, `task_colony_prosperity`) sind so gesetzt, dass normales Spielen sie nicht nebenbei erfüllt. Für die Nexus-Kontrollpunkte zählt bei ihnen die beste Serie bis jetzt.
+- **Serien-Aufgaben** (`task_self_sufficiency`, `task_colony_prosperity`) sind so gesetzt, dass normales Spielen sie nicht nebenbei erfüllt. Für die Nexus-Kontrollpunkte zählt bei ihnen die beste Serie bis jetzt.
 - **Vorläufig bis zur nächsten Kalibrier-Messung (Annahme, nicht final kalibriert):** alle Zielwerte. Für die drei umgebauten Aufgaben und die neu gesetzte Ingenieursleistung gibt es nur Herleitungen aus älteren Läufen (Spec 2026-11-25). Für `task_colony_prosperity` kommt hinzu, dass die Trust-Ökonomie selbst noch nicht kalibriert ist und T61 sie verschieben wird.
-- **`task_credit_reserve`** bleibt vorerst eine Serie (Schwelle und Serienlänge in `run.tasks`). Der Folgeschritt „Nexus-Vorschuss tilgen" wartet auf die Tilgungsmechanik (§15 Nexus-Schulden-Mechanik).
+- **`task_nexus_repayment`** ersetzt die Kreditreserve (Owner 2026-11-29); Summe, Rate und Abstand liegen in `run.tasks`.
 
 **Credits-Ökonomie — Break-even-Regel:** Der Berater-Unterhalt (`advisor.upkeep`, steigend mit dem Rang) muss spätestens mit ausgebauter Uplink-Station tragbar sein, unabhängig davon, ob die Cantina gebaut wurde — die Cantina liefert kein dediziertes Dauereinkommen (§12 Kanal 1). Strukturelles Einkommen ist damit für alle drei Pfade gleich: `nexus_subsidy` (flat, bedingungslos) und die Relaisvergütung (`relay_bonus_per_uplink_level`). Herleitung mit vier Beratern (Werte `config/game.php`):
 
@@ -3016,7 +3016,7 @@ Ein Rang-2-Defizit bei niedrigem Uplink-Ausbau ist aus dem Phase-1-Reststand abs
 
 | Aufgabe | Verantwortung | Priorität |
 |---------|--------------|-----------|
-| Warnmeldung kurz vor der Schuldengrenze; Tilgungsmechanik für `nexus_debt` (automatisch oder als Aktion: Design offen, Voraussetzung für „Nexus-Vorschuss tilgen", §15) | game-developer / ui-specialist | Mittel |
+| Warnmeldung kurz vor der Schuldengrenze (§15) | game-developer / ui-specialist | Mittel |
 | Sol-90-Letzte-Warnung + Fristverkürzung (§15 Gnadenfrist) | game-developer | Mittel |
 | A45-Kalibrierung: Zielwerte in `run.tasks` und Leiter-Stufen gegen die Kalibrierregel prüfen (Bot-Batch läuft) | game-developer | Hoch |
 

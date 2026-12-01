@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Colony;
+use App\Models\Run;
 use App\Services\Concerns\ValidatesId;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -114,16 +115,13 @@ class ColonyService
 
         $taskCatalog = app(RunTaskCatalog::class);
 
+        $revealedKeys = $this->revealedTaskKeys((int) $run->id);
         $objectives = DB::table('run_objectives')
             ->where('run_id', $run->id)
             ->orderBy('id')
             ->get(['task_key', 'current_value', 'target_value', 'completed_at'])
-            ->map(function ($obj, int $index) use ($taskCatalog): array {
-                // The first drawn objective is open from the start (Owner 2026-10-25, B5),
-                // as is an `announced` one (Owner 2026-11-28); the others stay hidden
-                // until their progress is above zero.
-                $revealed = $index === 0 || (int) $obj->current_value > 0 || $obj->completed_at !== null
-                    || (bool) $taskCatalog->param($obj->task_key, 'announced', false);
+            ->map(function ($obj) use ($taskCatalog, $revealedKeys): array {
+                $revealed = in_array($obj->task_key, $revealedKeys, true);
 
                 return [
                     'revealed' => $revealed,
@@ -137,6 +135,33 @@ class ColonyService
             ->all();
 
         return ['phase' => 2, 'objectives' => $objectives];
+    }
+
+    /**
+     * Task keys of the run's objectives the player can read. Each drawn card opens by its
+     * Phase-2 Sol (run.objective_reveal_by_sol; the first one from the start), earlier
+     * with its first progress, `announced` ones from the start (Owner 2026-11-28/30). An
+     * opened card stays open: a broken series keeps its best streak.
+     *
+     * @return list<string>
+     */
+    public function revealedTaskKeys(int $runId): array
+    {
+        $taskCatalog = app(RunTaskCatalog::class);
+        $run = Run::find($runId);
+        $phase2Sol = max(0, $run?->getPhase2Sol() ?? 0);
+        $bySol = (array) config('game.run.objective_reveal_by_sol', [0]);
+
+        return DB::table('run_objectives')
+            ->where('run_id', $runId)
+            ->orderBy('id')
+            ->get(['task_key', 'current_value', 'best_streak_value', 'completed_at'])
+            ->filter(fn ($obj, int $index): bool => (isset($bySol[$index]) && $phase2Sol >= (int) $bySol[$index])
+                || (int) $obj->current_value > 0 || (int) $obj->best_streak_value > 0 || $obj->completed_at !== null
+                || (bool) $taskCatalog->param($obj->task_key, 'announced', false))
+            ->pluck('task_key')
+            ->values()
+            ->all();
     }
 
     /**

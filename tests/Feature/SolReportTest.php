@@ -23,6 +23,7 @@ namespace Tests\Feature;
  * Resource IDs: 3=Regolith, 12=Trust. Credits/supply live in user_resources columns.
  */
 
+use App\Enums\BuildingId;
 use App\Models\Run;
 use App\Models\User;
 use App\Services\ResourceFlowService;
@@ -514,14 +515,44 @@ class SolReportTest extends TestCase
         $line = $this->productionLine($this->service()->buildReport($run, $before), 'colony.sol_report_food');
 
         $this->assertNotNull($line);
+        $need = app(ResourcesService::class)->foodNeed(self::COLONY_ID);
+        $harvest = app(ResourceFlowService::class)->organicsBalance(self::COLONY_ID)['harvest'];
         $this->assertSame(
-            __('colony.sol_report_food_ok', ['amount' => app(ResourcesService::class)->foodNeed(self::COLONY_ID)]),
+            __($need > $harvest ? 'colony.sol_report_food_gap' : 'colony.sol_report_food_ok', ['amount' => $need, 'harvest' => $harvest]),
             $line['detail']
         );
         $this->assertStringContainsString((string) intdiv(
             app(ResourcesService::class)->colonistsOverview(self::COLONY_ID)['employed'],
             (int) config('game.food.supply_per_eater')
         ), $line['detail']);
+    }
+
+    public function test_food_line_names_the_unfed_colonists(): void
+    {
+        $run = $this->setRunTick(7);
+        $before = $this->snapshot($run);
+        DB::table('glx_colonies')->where('id', self::COLONY_ID)->update(['hunger_streak' => 1, 'hunger_unfed' => 7, 'hunger_need' => 12]);
+
+        $line = $this->productionLine($this->service()->buildReport($run, $before), 'colony.sol_report_food');
+
+        $this->assertSame(__('colony.sol_report_food_shortage', ['unfed' => 7, 'need' => 12]), $line['detail']);
+        $this->assertStringContainsString('7', $line['detail']);
+        $this->assertSame('warning', $line['tone']);
+    }
+
+    public function test_food_line_warns_while_the_need_exceeds_the_harvest(): void
+    {
+        $run = $this->setRunTick(7);
+        $before = $this->snapshot($run);
+        DB::table('colony_buildings')->where('colony_id', self::COLONY_ID)->where('building_id', BuildingId::BioFacility->value)->delete();
+        DB::table('colony_researches')->where('colony_id', self::COLONY_ID)->delete();
+
+        $line = $this->productionLine($this->service()->buildReport($run, $before), 'colony.sol_report_food');
+
+        $need = app(ResourcesService::class)->foodNeed(self::COLONY_ID);
+        $this->assertSame(__('colony.sol_report_food_gap', ['amount' => $need, 'harvest' => 0]), $line['detail']);
+        $this->assertStringContainsString('0', $line['detail']);
+        $this->assertSame('warning', $line['tone']);
     }
 
     public function test_production_group_has_no_staffing_line_within_the_housing(): void
@@ -720,13 +751,13 @@ class SolReportTest extends TestCase
         $this->setResource(self::RES_TRUST, 50);
         $before = $this->snapshot($run);
         $this->setResource(self::RES_TRUST, 47);
-        DB::table('glx_colonies')->where('id', self::COLONY_ID)->update(['hunger_streak' => 2]);
+        DB::table('glx_colonies')->where('id', self::COLONY_ID)->update(['hunger_streak' => 2, 'hunger_unfed' => 3, 'hunger_need' => 30]);
 
         $colony = $this->groupByKey($this->service()->buildReport($run, $before), 'colony');
         $line = collect($colony['lines'])->first(fn ($l) => ($l['from'] ?? null) === 50);
 
         $this->assertStringContainsString(__('resources.popup_trust_hunger'), $line['reason']);
-        $this->assertStringContainsString('-2', $line['reason']); // hunger penalty at streak 2 (T59: base 1 + step 1)
+        $this->assertStringContainsString((string) -(int) round(3 / 30 * (int) config('game.food.hunger_share_malus')), $line['reason']);
     }
 
     public function test_passive_credits_shows_breakdown_in_colony_group(): void

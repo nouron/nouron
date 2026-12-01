@@ -65,6 +65,9 @@ use Illuminate\Support\Facades\DB;
  */
 class GameTick extends Command
 {
+    /** Colony columns of a Sol without hunger. */
+    private const FED = ['hunger_streak' => 0, 'hunger_unfed' => 0, 'hunger_need' => 0];
+
     protected $signature = 'game:tick
                                 {--run=  : Run ID to process (omit only when exactly one run is active)}
                                 {--tick= : Override the tick number (default: from run or time-based)}';
@@ -1144,9 +1147,9 @@ class GameTick extends Command
      * food_need = ResourcesService::foodNeed() = floor(employed / supply_per_eater);
      * free colonists do not eat yet (T43-G7 changes that). Runs AFTER production (the
      * Sol's harvest is on hand) and BEFORE trust (the trust calc reads the resulting
-     * hunger_streak via TrustService::hungerPenalty). Stock covers need → well_fed
-     * event (+trust), streak reset. Stock short → consume what's left, streak grows
-     * (escalating penalty). bioFacility is thereby a must-have.
+     * shortfall via TrustService::hungerPenalty). Stock covers need → well_fed
+     * event (+trust), streak and shortfall reset. Stock short → consume what's left,
+     * streak grows, unfed colonists and need are stored. bioFacility is thereby a must-have.
      */
     private function processFoodConsumption(int $tick): int
     {
@@ -1157,7 +1160,7 @@ class GameTick extends Command
 
             if ($foodNeed < 1) {
                 // Tiny early colony — nobody to feed. Clear any streak, no bonus.
-                DB::table('glx_colonies')->where('id', $colony->id)->update(['hunger_streak' => 0]);
+                DB::table('glx_colonies')->where('id', $colony->id)->update(self::FED);
 
                 continue;
             }
@@ -1174,12 +1177,17 @@ class GameTick extends Command
 
             if ($stock >= $foodNeed) {
                 // Fed: reset streak, reward with a one-shot well_fed trust event.
-                DB::table('glx_colonies')->where('id', $colony->id)->update(['hunger_streak' => 0]);
+                DB::table('glx_colonies')->where('id', $colony->id)->update(self::FED);
                 $this->trustService->fireEvent($colony->id, 'well_fed', $tick);
             } else {
-                // Short: escalate the hunger streak (drives TrustService::hungerPenalty).
-                DB::table('glx_colonies')->where('id', $colony->id)
-                    ->update(['hunger_streak' => DB::raw('hunger_streak + 1')]);
+                // Short: the streak grows (plague, self-sufficiency), the shortfall
+                // sets the trust penalty (TrustService::hungerPenalty).
+                DB::table('glx_colonies')->where('id', $colony->id)->update([
+                    'hunger_streak' => DB::raw('hunger_streak + 1'),
+                    // one colonist per `supply_per_eater` Organika (ResourcesService::foodNeed())
+                    'hunger_unfed' => $foodNeed - $consumed,
+                    'hunger_need' => $foodNeed,
+                ]);
             }
         }
 

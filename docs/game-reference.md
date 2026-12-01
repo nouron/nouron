@@ -546,7 +546,7 @@ Kein angesparter Bestand: jeden Sol neu berechnet (`TrustService::breakdown()`),
 Berater, übrige Gebäude, Kenntnisse und Schiffe: 0.
 
 ### Hunger (`game.food`)
-Strafe = −min(`hunger_base_malus` + (Serie − 1) × `hunger_step`, `hunger_cap`) = −1, −2, −3, −4 (Deckel). Endet mit dem ersten satten Sol.
+Strafe = −max(`hunger_base_malus`, gerundet Unversorgte / Bedarf × `hunger_share_malus`): ein Viertel unversorgt −15, die Hälfte −30, alle −60. Die Dauer zählt nicht. Endet mit dem ersten satten Sol.
 
 ### Schwellen
 | Schwelle | Wert | Config |
@@ -563,7 +563,7 @@ Die Kopfzeilen-Farbe folgt der Stufe (`trust_chip_red` entfällt).
 ### Anzeige
 Chip und Popup zeigen immer Stufenwort + AP-Wirkung und die Stufenleiste. Zahlen (Summe und Beträge der Quellen) nur mit Analytik-Labor Stufe ≥ 1 (`TrustService::numbersVisible()`); ohne Labor nur die Namen der gerade wirkenden Quellen (Grundwert immer).
 
-> Erreichbarkeit (gerechnet, Spec §2.5, ungemessen): größte negative Summe aus bestehenden Quellen etwa −11, Aufruhr und Niederlage praktisch unerreichbar. Eskalierender Hunger als eigener, gemessener Schritt (ROADMAP T59a).
+> Erreichbarkeit (gerechnet, Spec §2.5, ungemessen): größte negative Summe aus bestehenden Quellen etwa −11, Aufruhr und Niederlage praktisch unerreichbar. Hunger nach Anteil ist seit 2026-11-30 umgesetzt, Wirkung ungemessen (ROADMAP T59a).
 
 ---
 
@@ -575,9 +575,8 @@ Chip und Popup zeigen immer Stufenwort + AP-Wirkung und die Stufenleiste. Zahlen
 | **Start-Organika** | 10 (`OnboardingService`, T43-G7 2026-10-31) |
 | **Agrardom-Kurve** | 16 / 20 / 30 Organika je Sol (Marginalwerte Lv1/2/3; kumulativ 16/36/66; `game.production_curve[41][5]`, T43-G7 2026-10-31) |
 | **"Gut versorgt" Bonus** | +1 Vertrauen (Ereignis `well_fed`, wenn Bestand ≥ Bedarf) |
-| **Hunger-Strafe Base** | −1 Vertrauen auf erstem hungrigen Sol (`hunger_base_malus`) |
-| **Hunger-Strafe Step** | +1 pro weiterem Sol in Serie (`hunger_step`) |
-| **Hunger-Strafe Cap** | −4 Vertrauen (`hunger_cap`) |
+| **Hunger-Strafe nach Anteil** | bis −60 Vertrauen, anteilig zu den Unversorgten (`hunger_share_malus`) |
+| **Hunger-Grundmalus** | mindestens −1 je hungrigem Sol (`hunger_base_malus`) |
 
 ---
 
@@ -697,26 +696,29 @@ Alle Parameter liegen in `run.tasks` und werden über `RunTaskCatalog` gelesen. 
 | Task | `category` | `horizon` | `type` | Messung | Parameter | Status |
 |---|---|---|---|---|---|---|
 | `task_senior_advisors` | personal | long | counter | Summe der Ränge aller Berater der Kolonie (zeitweise abgezogene zählen mit, entlassene nicht) | **`target` 11** | **seit 2026-11-28 nicht mehr im Pool** (Owner); Definition bleibt für laufende Runs |
-| `task_credit_reserve` | economy | medium | streak | Credits ≥ `threshold` | **`threshold` 6000, `target` 20 Sole** | Owner-Entscheidung 2026-10-01 (vorher 4000/10: mit Belohnungen ×2 und Sparen schon an Sol 44–45 erfüllt) |
+| `task_nexus_repayment` | economy | medium | counter | bezahlte Raten im Run (`colony.nexus_repayment`), nur voller Betrag, keine AP, Uplink-Station ab Lv1, von Phase-2-Beginn an sichtbar (`announced`); fällig = `rate` + Schuld über dem planmäßigen Stand `max(0, run.start_loan − bezahlt × rate)` | **`target` 8, `rate` 1000 Cr, `interval` 8 Sole** | Owner 2026-11-29 (Spec 2026-11-29, ersetzt die Kreditreserve); ungemessen |
+| `task_credit_reserve` (nicht mehr im Pool) | economy | medium | streak | Credits ≥ `threshold` | `threshold` 6000, `target` 20 Sole | nur noch laufende Runs (Owner 2026-11-29) |
 | `task_colony_prosperity` | diplomacy | long | streak | Vertrauensstufe ≥ `min_band` | **`min_band` content (Zufrieden, ≥ 60), `target` 12 Sole** | T59 Owner 2026-11-14 (vorher Vertrauen > 40 auf alter Skala, 8/8 @82–95); neu ungemessen |
-| `task_research_lead` | research | medium | counter | Summe der Stufen aller Kenntnisse (eigene und stille Forschung) | **`target` 16** (gleich für alle Eröffnungen) | Owner 2026-11-26 (vorher 7 Kenntnisse auf Lv ≥ 5); ungemessen |
+| `task_research_lead` | research | medium | counter | Summe der Stufen aller Kenntnisse (eigene und stille Forschung) | **`target` 18** (gleich für alle Eröffnungen) | Owner 2026-11-29 (vorher 16: gezielt wie gelegentlich um Sol 68); ungemessen |
 | `task_self_sufficiency` | survival | long | streak | eigene Ernte (Agrardom + Agronomie) ≥ Verpflegungsbedarf, Bedarf ≥ `min_fed`, kein Hunger | **`min_fed` 55, `target` 35 Sole** | Owner 2026-11-24 (vorher Regolith > 150 und Organika > 300); ungemessen |
 | `task_expedition_coverage` | exploration | medium | counter | erfolgreiche Außenmissionen mit Schwierigkeit ≥ `min_difficulty` (Reihenfolge: `missions.difficulty.order`) | **`min_difficulty` hard, `target` 10** | Owner 2026-11-27: nur schwere Missionen; Zielwert seitdem ungemessen |
 | `task_engineering_output` | research | long | counter | Summe der Ausbaustufen (`level`) aller `colony_buildings`, jede Instanz einzeln | **`target` 32** | Spec 2026-11-25 (vorher 35; M4 gezielt 32 um Sol 80); ungemessen |
 | `task_trade_volume` | economy | medium | counter | gekaufte Händler-Items im Run | **`target` 16** | Owner 2026-11-27 (vorher 8: M8 schon um Sol 37–42); ungemessen |
-| `task_research_breadth` | research | long | counter | Summe der Kenntnisstufen ohne `excluded` (Geologie, Agronomie) | **`target` 11** | 2026-11-27, **Annahme**, ungemessen |
+| `task_research_breadth` | research | long | counter | Summe der Kenntnisstufen ohne `excluded` (Geologie, Agronomie) | **`target` 13** | Owner 2026-11-29 (vorher 11), Wert **Annahme**, ungemessen |
 | `task_mission_variety` | exploration | long | counter | verschiedene Missionsarten (Katalogschlüssel) mindestens einmal erfolgreich, jede Schwierigkeit | **`target` 9** (von 12) | Owner 2026-11-27, Wert **Annahme**, ungemessen |
-| `task_cantina_circle` | social | long | counter | Beziehungsstufen der `count` engsten Figuren, je höchstens `level` | **`count` 5, `level` 4, `target` 16** | Owner 2026-11-27 (vorher 20: M8 gezielt nur 2 von 4); ungemessen |
+| `task_cantina_circle` | social | long | counter | Beziehungsstufen der `count` engsten Figuren, je höchstens `level` | **`count` 5, `level` 4, `target` 18** | Owner 2026-11-29 (vorher 16: gezielt um Sol 48); Wert **Annahme**, ungemessen |
 | `task_nexus_delivery` | logistics | medium | counter | abgeschickte Lieferpakete im Run (`colony.nexus_delivery`), nur ganze Pakete, keine AP, keine Bezahlung, Uplink-Station ab Lv1, von Phase-2-Beginn an sichtbar (`announced`) | **`target` 6, `interval` 12 Sole; Paket `packet_regolith` 60, `packet_organics` 40, `packet_compounds` 6** | Owner 2026-11-28 (Spec 2026-11-28); ungemessen |
 
 Vergleiche: `>` bzw. `≥` wie in der Spalte „Messung" (entspricht `RunProgressService`). Bei `streak`-Tasks speichert `run_objectives.best_streak_value` die beste Serie im Run. Sie zählt für die Nexus-Kontrollpunkte als Fortschritt, erfüllt wird der Task aber erst mit einer Serie der Länge `target`.
 
 Herleitung (Annahme, grob; Details in der Spec §3):
-- `task_research_lead` 16: Breite ist je Stufe billiger als Tiefe. Seit #498 hängt jede Kenntnis an ihrem eigenen Gebäude, das Labor ist kein Tor mehr; deshalb ein Wert für alle Eröffnungen, in M5 nachzueichen.
+- `task_research_lead` 18: Breite ist je Stufe billiger als Tiefe. Seit #498 hängt jede Kenntnis an ihrem eigenen Gebäude, das Labor ist kein Tor mehr; deshalb ein Wert für alle Eröffnungen, in M5 nachzueichen.
 - `task_senior_advisors` 11: Rang 2 nach 15, Rang 3 nach 45 aktiven Solen (`advisor.rank_thresholds`), höchstens 4 Berater, also höchstens 12. 11 = drei auf Rang 3, einer auf Rang 2; braucht den vierten Platz (CC Lv4).
 - `task_self_sufficiency` 55/35: Ein Agrardom liefert höchstens 66 plus Agronomie 7, also ~73 Organika je Sol. `min_fed` 55 lässt ein Band von ~18 Kolonisten.
 - `task_engineering_output` 32: M4 gezielt 32 um Sol 80, nebenbei am Ende 24–33.
 - `task_expedition_coverage` 10 (nur „schwer“, Owner 2026-11-27): Zielwert aus der früheren Zählung ab „normal“ übernommen und **ungemessen**; schwere Missionen verlangen meist eine Kenntnis oder die Korvette.
+
+**Aufdecken der Zielkarten** (`run.objective_reveal_by_sol`, Owner 2026-11-30, Werte ungemessen): Karte 1 / 2 / 3 spätestens ab Phase-2-Sol 0 / 5 / 12; früher mit Fortschritt; `announced`-Aufgaben von Anfang an; einmal offen bleibt offen.
 
 #### Nexus-Kontrollpunkte (Phase-2-Sol, nicht Gesamt-Sol)
 
@@ -732,13 +734,13 @@ Weitere Nexus-Prüfungen außerhalb der Leiter:
 
 | Auslöser | Prüfung | Folge |
 |---|---|---|
-| ab Phase-2-Sol 55 (jeder Sol) | `nexus_debt` > `nexus_debt_fail_threshold` | Fail (`nexus_debt`) |
+| jeder Sol (`checkFailStates`; zusätzlich ab Phase-2-Sol 55 in der Nexus-Prüfung) | `nexus_debt` > `nexus_debt_fail_threshold` | Fail (`nexus_debt`) |
 | Gesamt-Sol ≥ `tick_limit` − `countdown_sols_before_limit` (= 100 − 20 = Sol 80) | unabhängig vom Phase-2-Sol, einmal pro Run | Countdown-Meldung |
 
 Bei einem Phase-1-Ende um Sol 15–20 liegt Phase-2-Sol 65 bei Gesamt-Sol 80–85.
 ### Nexus-Schulden
 
-`nexus_debt` startet mit dem Vorschuss (`OnboardingService`, 3000) und wächst durch Nexus-Kredit-Schiffskäufe und Upkeep-Defizite. **Eine Tilgung gibt es nicht:** Die Schuld sinkt im Run nie. Eine Tilgungsmechanik ist ein künftiger Schritt (GDD §15).
+`nexus_debt` startet mit dem Darlehen `run.start_loan` (3000; dieselbe Zahl sind die Start-Credits, `OnboardingService`) und wächst durch Nexus-Kredit-Schiffskäufe und Upkeep-Defizite. Sie sinkt nur durch die Raten des Run-Ziels `task_nexus_repayment`, nie automatisch.
 
 ### Score Formula
 ```
