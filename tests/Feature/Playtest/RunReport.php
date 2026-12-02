@@ -186,7 +186,12 @@ class RunReport
                 $missionAmount = $this->missionRewardAmount($bot, 'organics');
                 $sources['mission'] += $missionAmount;
 
-                $hungerConsumed = min($entry['organics_before'], app(ResourcesService::class)->foodNeed($bot->colonyId));
+                // The tick eats AFTER the harvest is on hand: fed Sols eat the full need; on a hungry
+                // Sol the tick booked need and unfed colonists (glx_colonies), so eaten = need - unfed.
+                $food = DB::table('glx_colonies')->where('id', $bot->colonyId)->first(['hunger_unfed', 'hunger_need']);
+                $hungerConsumed = $food !== null && (int) $food->hunger_need > 0
+                    ? (int) $food->hunger_need - (int) $food->hunger_unfed
+                    : app(ResourcesService::class)->foodNeed($bot->colonyId);
                 $consumption['hunger_consumed'] += $hungerConsumed;
 
                 // delta = agrardom_production + mission_reward - hunger_consumed

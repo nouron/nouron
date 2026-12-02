@@ -2,6 +2,7 @@
 
 ## 2026-12-01
 
+- Bot-Bericht: An Hungertagen zählt die Organika-Bilanz jetzt, was die Kolonisten wirklich gegessen haben, und die Ernte dahinter (vorher zu niedrig).
 - Kommandozentrale: neue Karte „Versorgung“ warnt vor Hunger, sobald die Ernte den Bedarf nicht deckt (wie viele Sole der Vorrat reicht, im nächsten Sol unversorgte Kolonisten und Vertrauensverlust; die Zahl nur mit Analytiklabor).
 - Bot-Messung M18 (48 + 24 Läufe): Mit nur einer vorbereiteten Zielkarte fällt das 3./4.-Run-Profil von 43 auf 27 Siege; Anfänger und gezieltes Profil unverändert (Spec `2026-11-30-bot-spielertypen.md`).
 
