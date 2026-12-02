@@ -109,7 +109,7 @@ Muster aus §3.2 der Spec 2026-11-24: **Vorzeichen, Handlungsfenster, Ausgang.**
 
 **Kleinste erste Ausbaustufe:** nur Sturmfront mit Vorwarnung und Sichern.
 
-**Häufigkeit:** Heute sind Stürme sehr selten (`base_chance` 0,012, Deckel 0,02, Abstand 3 Sole), etwa 1 je Run [n]. Ohne höhere Häufigkeit bleibt Vorsorge folgenlos. Ziel [A]: 3–5 Fronten je Run, vor allem in der zweiten Hälfte.
+**Häufigkeit:** Vor M19 waren Stürme sehr selten (`base_chance` 0,012, Deckel 0,02, Abstand 3 Sole), etwa 1 je Run [n]; seit 2026-12-02 gilt 0,035 / 0,05 (Messung M19, unten). Ohne höhere Häufigkeit bleibt Vorsorge folgenlos. Ziel [A]: 3–5 Fronten je Run, vor allem in der zweiten Hälfte.
 
 **Spieler sieht:** Meldung im Sol-Bericht, Restzeit in der Kommandozentrale, Knopf „Sichern“ mit AP-Chip am Gebäude, Markierung gesicherter Gebäude, danach eine Sammelzeile mit Grund. Leitstelle und Verteidigung mildern weiter, Kartografie oder Raumfahrer könnten den Vorlauf verlängern [A].
 
