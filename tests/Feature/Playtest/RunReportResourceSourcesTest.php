@@ -19,6 +19,7 @@ namespace Tests\Feature\Playtest;
  *   organics_sources: agrardom  | mission | trade | event
  *   organics_consumption: hunger_consumed | mission_dispatch_consumed
  */
+use App\Services\ResourcesService;
 use App\Support\RegolithLedger;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -102,6 +103,39 @@ class RunReportResourceSourcesTest extends TestCase
 
         $this->assertSame(6, $data['sols'][0]['organics_consumption']['mission_dispatch_consumed']);
         $this->assertSame(0, $data['sols'][0]['organics_consumption']['hunger_consumed']);
+    }
+
+    public function test_a_hungry_sol_counts_what_the_colonists_actually_ate_and_the_harvest_behind_it(): void
+    {
+        $bot = BotSession::boot($this, 6);
+        $report = new RunReport(6);
+
+        // Stock 3 + harvest 4 = 7 eaten of a need of 12: 5 unfed (hunger_unfed/need as booked by the tick).
+        DB::table('glx_colonies')->where('id', $bot->colonyId)->update(['hunger_streak' => 1, 'hunger_unfed' => 5, 'hunger_need' => 12]);
+        $this->pushEntry($bot, 'sol_next', ['organics_before' => 3, 'organics_after' => 0]);
+
+        $report->snapshot($bot);
+        $sol = $report->build($bot)['sols'][0];
+
+        $this->assertSame(7, $sol['organics_consumption']['hunger_consumed']);
+        $this->assertSame(4, $sol['organics_sources']['agrardom']);
+    }
+
+    public function test_a_fed_sol_counts_the_full_need_as_eaten(): void
+    {
+        $bot = BotSession::boot($this, 7);
+        $report = new RunReport(7);
+        $need = app(ResourcesService::class)->foodNeed($bot->colonyId);
+        $this->assertGreaterThan(0, $need);
+
+        // Stock 100, harvest 10: after = 100 + 10 - need.
+        $this->pushEntry($bot, 'sol_next', ['organics_before' => 100, 'organics_after' => 110 - $need]);
+
+        $report->snapshot($bot);
+        $sol = $report->build($bot)['sols'][0];
+
+        $this->assertSame($need, $sol['organics_consumption']['hunger_consumed']);
+        $this->assertSame(10, $sol['organics_sources']['agrardom']);
     }
 
     public function test_outflows_never_count_as_a_source(): void
