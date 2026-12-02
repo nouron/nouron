@@ -9,6 +9,7 @@ use App\Http\Controllers\Colony\CommandCenterController;
 use App\Http\Controllers\Colony\HangarController;
 use App\Http\Controllers\Colony\MerchantController;
 use App\Http\Controllers\Colony\PathDepthController;
+use App\Http\Controllers\Colony\StormFrontController;
 use App\Http\Controllers\CommLog\CommLogController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\LobbyController;
@@ -95,6 +96,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/building/place', [ColonyController::class, 'placeBuilding'])->name('colony.building.place');
         Route::post('/building/invest', [ColonyController::class, 'investBuilding'])->name('colony.building.invest');
         Route::post('/building/repair', [ColonyController::class, 'repairBuilding'])->name('colony.building.repair');
+        Route::post('/building/secure', [StormFrontController::class, 'secure'])->name('colony.building.secure');
         Route::get('/building/leveldown-preview', [ColonyController::class, 'leveldownPreview'])->name('colony.building.leveldown-preview');
         Route::post('/building/leveldown', [ColonyController::class, 'leveldownBuilding'])->name('colony.building.leveldown');
         Route::post('/hangar/{bay}/dispatch', [HangarController::class, 'dispatch'])->whereNumber('bay')->name('colony.hangar.dispatch');

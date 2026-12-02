@@ -159,3 +159,21 @@ Je Messung eine Änderung, jeder Batch mit Freigabe; eine Mechanik und ihre Bot-
 „Sieg“ = erfolgreich beendeter Run. Anfänger unter 5 % (braucht sehr viel Glück), Spieler im 3./4. Run rund 30 % (verfolgt Ziele, macht noch viele Fehler), erfahrener gezielter Spieler 70–80 % (etwas Glück bei Ereignissen gehört dazu). In Läufen von 48 [A]: höchstens 2 / rund 14 / 34–38. Stand M15: 15 / 44 / 44.
 
 Der Nexus fordert nur, was er schon fordert (profitable Kolonie, Schulden, Phase-2-Ziele); keine Änderung daraus.
+
+## Messung M19: Sturmfront mit Sichern und mehr Stürmen (2026-12-02)
+
+Geändert gegenüber M18 (zwei Dinge zugleich, auf Wunsch des Owners): Sturmfront (2 Sole Vorlauf, ungesicherte Gebäude eine Stufe härter, Sichern 1 AP, höchstens 2 je Sol, Bot sichert das Gebäude mit dem niedrigsten Zustand) **und** Sturmchance je Sol 1,2 % → 3,5 % (Deckel 5 %). Ziel: 2–3 Fronten je Run (Owner). Aufbau: 3 Profile (`aimless`, `default`, `focus`) × 3 Eröffnungen × 16 Seeds, Engine `utility`, ganzer Lauf.
+
+Hypothese [A], Vergleich mit M18 (11 / 27 / 44 Siege von 48): Anfänger −2 bis −5, 3.–4. Run −3 bis −7, gezielt höchstens −4. Fronten je Run im Mittel 2–3. Widerlegt, wenn (a) die mittleren Fronten je Run unter 1,5 oder über 4 liegen, (b) gezielt und 3.–4. Run gleich bleiben (Abstand der Verluste unter 2) oder (c) niemand mehr als 2 Siege verliert. Beide Änderungen sind vermischt; ein Lauf nur mit Schritt 2 (Chance 1,2 %) trennt sie.
+
+### Ergebnis M19 (2026-12-02, `20261202_m19_sturmfront`, 144 Runs, gemessen)
+
+| Siege von 48 | M17/M18 (vorher) | M19 | Hypothese [A] | Owner-Ziel |
+|---|---|---|---|---|
+| `aimless` (Anfänger) | 11 | **6** | −2 bis −5 | höchstens 2 |
+| `default` (3./4. Run) | 27 | **15** | −3 bis −7 | rund 14 |
+| `focus` (gezielt) | 44 | **41** | höchstens −4 | 34–38 |
+
+Fronten je Run (aus den Sichern-Aktionen des Bots geschätzt, daher untere Grenze): Mittel 2,7–2,9, Streuung 0–6. Sichern-Aktionen je Run: Anfänger 5,8, 3./4. Run 11,6, gezielt 10,7. Kein Run durch Vertrauen verloren; tiefstes Vertrauen 31.
+
+Bewertung: Fronten je Run im Zielkorridor (a nicht widerlegt). Der Abstand der Verluste zwischen 3./4. Run (−12) und gezielt (−3) ist deutlich (b nicht widerlegt). Der 3./4. Run verliert **mehr** als vorhergesagt (−12 statt −3 bis −7) und trifft damit die Zielquote von rund 14; der Anfänger verliert 5 und liegt mit 6 noch über dem Ziel (höchstens 2); gezielt liegt mit 41 etwas über dem Korridor 34–38. Offen: beide Änderungen (Sturmfront, Häufigkeit) sind vermischt; Zufallsbreite bei 48 Läufen etwa ±4.

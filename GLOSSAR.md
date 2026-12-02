@@ -97,6 +97,7 @@ Eine Sache, ein Name. Die Spalte **Spielbegriff** ist der Name im UI und in alle
 | Hunger | `hunger_streak` | Organika reicht nicht; Vertrauens-Malus nach dem Anteil der unversorgten Kolonisten. |
 | Signal / Tiefenscan / Bergung | – | Verstecktes Signal auf einem Feld, Scan zeigt den Inhalt, Bergung holt ihn. |
 | Nexus | `nexus_debt` | Die Fraktion hinter Subvention, Kredit und Schulden; „Nexus-DB“ im UI ist dagegen die Enzyklopädie. |
+| Sturmfront / Sichern | `storm_warning`, `colony.building_secured` | Der Sturm kündigt sich einige Sole vorher an; gesicherte Gebäude (AP) werden nach ihrem Zustand bewertet, ungesicherte eine Stufe härter. |
 
 ## Mess- und Balancebegriffe (intern)
 

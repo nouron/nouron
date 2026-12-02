@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-02
+
+- Sturmfront (T61 Stufe 1, Owner-Go): Ein Sturm kündigt sich zwei Sole vorher an; in der Kommandozentrale kann der Spieler Gebäude für AP sichern (höchstens 2 je Sol), ungesicherte trifft der Sturm eine Ausgangsstufe härter. Test-Bot sichert (Anfänger erst am letzten Sol). Sturmchance je Sol 1,2 % → 3,5 % (Deckel 5 %), rund 2–3 Fronten je Run; der Bot sichert das Gebäude mit dem niedrigsten Zustand. Wirkung wird in M19 gemessen.
+
 ## 2026-12-01
 
 - Bot-Bericht: An Hungertagen zählt die Organika-Bilanz jetzt, was die Kolonisten wirklich gegessen haben, und die Ernte dahinter (vorher zu niedrig).

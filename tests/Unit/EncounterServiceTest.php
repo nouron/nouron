@@ -67,4 +67,35 @@ class EncounterServiceTest extends TestCase
 
         $this->assertSame('beschaedigt', $result['tier']);
     }
+
+    public function test_tier_penalty_pushes_a_sound_building_one_tier_down(): void
+    {
+        $result = (new EncounterService)->resolveOutcome(statusPoints: 20, maxStatusPoints: 20, securityHubActive: false, tierPenalty: 1);
+
+        $this->assertSame('beschaedigt', $result['tier']);
+        $this->assertSame('encounter_lost', $result['trust_event']);
+        $this->assertSame(16, $result['sp_after']);
+    }
+
+    public function test_tier_penalty_pushes_a_damaged_building_to_kritisch(): void
+    {
+        $result = (new EncounterService)->resolveOutcome(statusPoints: 10, maxStatusPoints: 20, securityHubActive: false, tierPenalty: 1);
+
+        $this->assertSame('kritisch', $result['tier']);
+        $this->assertTrue($result['forces_level_down']);
+    }
+
+    public function test_tier_penalty_never_goes_past_kritisch(): void
+    {
+        $result = (new EncounterService)->resolveOutcome(statusPoints: 2, maxStatusPoints: 20, securityHubActive: false, tierPenalty: 3);
+
+        $this->assertSame('kritisch', $result['tier']);
+    }
+
+    public function test_zero_penalty_changes_nothing(): void
+    {
+        $result = (new EncounterService)->resolveOutcome(statusPoints: 20, maxStatusPoints: 20, securityHubActive: false, tierPenalty: 0);
+
+        $this->assertSame('abgewehrt', $result['tier']);
+    }
 }

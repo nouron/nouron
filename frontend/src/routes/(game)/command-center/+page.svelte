@@ -76,6 +76,13 @@
 			need: number;
 			penalty: number | null;
 		};
+		// Storm front: lead time, AP cost per building and the buildings that can be secured.
+		stormFront: {
+			sols_left: number;
+			secure_cost: number;
+			cap_left: number;
+			buildings: { building_id: number; instance_id: number; building_key: string; label: string; secured: boolean }[];
+		} | null;
 		nexusImport: {
 			resources: Record<string, PriceRow>;
 			advantage_view: { lines: { label: string; percent_text: string }[]; hints: string[] };
@@ -183,6 +190,12 @@
 		load();
 	}
 
+	// AP is spent at once; the card reloads to show the building as secured.
+	async function secure(buildingId: number, instanceId: number) {
+		const res = await post('/colony/building/secure', { building_id: buildingId, instance_id: instanceId }, 'colony.network_error');
+		if (res) load();
+	}
+
 	function load() {
 		api<Data>('/command-center')
 			.then((r) => (d = r))
@@ -257,6 +270,35 @@
 				{#if sendable && order.hunger_risk}<p class="cc-card-hint cc-card-hint--warning">{t('colony.nexus_delivery_hunger_warning')}</p>{/if}
 				{#if !order.ready}<p class="cc-card-hint">{t('colony.nexus_delivery_next', { sol: order.next_sol })}</p>{/if}
 				<Button disabled={busy || !sendable} onclick={deliver}>{t('colony.nexus_delivery_confirm')}</Button>
+			</article>
+		{/if}
+
+		<!-- Widget 1e: storm front, only while a warning is pending -->
+		{#if d.stormFront}
+			{@const front = d.stormFront}
+			<article class="cc-card">
+				<h3 class="cc-card-title">{t('colony.storm_front_title')}</h3>
+				<p class="cc-card-hint cc-card-hint--warning">
+					{front.sols_left === 1 ? t('colony.storm_front_lead_one') : t('colony.storm_front_lead', { sols: front.sols_left })}
+				</p>
+				<p class="cc-card-hint">{t('colony.storm_front_cap', { left: front.cap_left })}</p>
+				<ul class="cc-list">
+					{#each front.buildings as b (b.building_id + '-' + b.instance_id)}
+						<li class="cc-list-item">
+							<span>
+								<EntityChip type="building" entityKey={b.building_key} label={b.label} />
+							</span>
+							{#if b.secured}
+								<span>{t('colony.storm_front_secured')}</span>
+							{:else}
+								<Button disabled={busy || front.cap_left < 1} onclick={() => secure(b.building_id, b.instance_id)}>
+									{t('colony.storm_front_secure')}
+									<span class="ap-chip ap-cost-chip" aria-hidden="true">{front.secure_cost} AP</span>
+								</Button>
+							{/if}
+						</li>
+					{/each}
+				</ul>
 			</article>
 		{/if}
 

@@ -158,7 +158,7 @@ return [
         'colony_renamed' => 'Colony renamed.',
         'instability_triggered' => 'Geological instability: harvester output disrupted for :sols Sols.',
         'plague_triggered' => 'Outbreak of disease: the colony is at risk, action points temporarily reduced.',
-        'storm_warning_colony' => 'Storm warning: a storm is gathering over the colony. Well-maintained facilities will withstand it, neglected ones will not.',
+        'storm_warning_colony' => 'Storm warning: a storm is gathering over the colony. Secure buildings in the Command Center; unsecured ones are hit harder.',
         'storm_resolved' => 'Storm over: the maintenance state of the facilities decided the outcome — :abgewehrt withstood, :beschaedigt damaged, :kritisch critical.',
     ],
 

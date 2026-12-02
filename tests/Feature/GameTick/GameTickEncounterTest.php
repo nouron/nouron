@@ -73,6 +73,9 @@ class GameTickEncounterTest extends TestCase
         $this->app->make(TestSeeder::class)->run();
         // These tests run several Sols on a starving fixture: hunger must not end the run.
         config(['game.food.hunger_share_malus' => 0]);
+        // These tests pin the condition-based tiers with a one-Sol warning; the Sturmfront rules
+        // (lead time, securing, unsecured penalty) are covered by StormFrontTest.
+        config(['game.encounter.storm.warning_sols' => 1, 'game.encounter.storm.unsecured_tier_penalty' => 0]);
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
@@ -598,6 +601,7 @@ class GameTickEncounterTest extends TestCase
     {
         config([
             'game.encounter.plague.chance_per_sol_when_emergent' => 1.0,
+            'game.encounter.storm.base_chance' => 0.0, // the storm is rolled first and would take the Sol
             'game.encounter.cooldown_sols' => 0,
             'game.encounter.phase1_ramp_sols' => 1, // this test isn't about the ramp; keep it at full strength
         ]);
@@ -636,6 +640,7 @@ class GameTickEncounterTest extends TestCase
     {
         config([
             'game.encounter.plague.chance_per_sol_when_emergent' => 1.0,
+            'game.encounter.storm.base_chance' => 0.0, // the storm is rolled first and would take the Sol
             'game.encounter.cooldown_sols' => 0,
             'game.encounter.phase1_ramp_sols' => 1,
         ]);
@@ -793,6 +798,7 @@ class GameTickEncounterTest extends TestCase
     {
         config([
             'game.encounter.plague.chance_per_sol_when_emergent' => 1.0,
+            'game.encounter.storm.base_chance' => 0.0, // the storm is rolled first and would take the Sol
             'game.encounter.cooldown_sols' => 0,
             'game.encounter.phase1_ramp_sols' => 1,
         ]);
@@ -856,6 +862,7 @@ class GameTickEncounterTest extends TestCase
     {
         config([
             'game.encounter.plague.chance_per_sol_when_emergent' => 1.0,
+            'game.encounter.storm.base_chance' => 0.0, // the storm is rolled first and would take the Sol
             'game.encounter.cooldown_sols' => 0,
             'game.encounter.phase1_ramp_sols' => 1,
         ]);
