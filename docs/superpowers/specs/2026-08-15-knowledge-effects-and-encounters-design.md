@@ -88,7 +88,7 @@ Bisher nur Design, kein Code. Wird jetzt gebaut, weil `defense`s einziger sinnvo
 - Ausgangsstufen nach SP-Anteil zum Ereigniszeitpunkt: ≥66 % Abgewehrt (`encounter_won`, +2 Trust, minimal SP-Verlust), 33–65 % Beschädigt (`encounter_lost`, −4 Trust, SP-Verlust ~20 % von `max_status_points`), <33 % Kritisch (`colony_threatened`, −5 Trust, SP-Verlust + ggf. Level-Down).
 - Drei Gefahrentypen: **Sturm** (zufällig, 1 Gebäude der Colony Zone), **Geologische Instabilität** (gekoppelt an Harvester-Tile, Chance steigt mit Solen seit Relocation, **sinkt mit `geology`**), **Seuchenausbruch** (emergent, nur bei `hunger_streak ≥ 3` oder Trust < −20).
 - `securityHub.event_mitigation_pct` (bereits in Config vorhanden, `0.25`) dämpft alle drei Ausgänge um 25 % — **muss jetzt tatsächlich angewendet werden** (aktuell nur Kommentar, keine Anwendung im Code).
-- Vorwarnung 1 Sol vorher als `colony_log`-Eintrag, Ausgang beim Sol-Wechsel protokolliert.
+- Vorwarnung 1 Sol vorher als `colony_log`-Eintrag (seit 2026-12-02 für Stürme: `game.encounter.storm.warning_sols`, derzeit 2), Ausgang beim Sol-Wechsel protokolliert.
 
 **Neuer Bestandteil dieser Spec — `defense`s Rolle:**
 `defense` senkt die **Trigger-Chance** von Sturm-Ereignissen (die einzige der drei Gefahrenarten ohne bereits zugewiesene Kenntnis-Abschwächung — Geologische Instabilität hat schon `geology`, Seuche hat `infirmary` als Gebäude-Hebel). Glockenkurve, Zielgröße ~15–20 % Risikoreduktion kumuliert bei Lv4, rechtfertigt den bestehenden Trust-Malus (`trust_per_lv = −1`) narrativ: "Wachsamkeit kostet Vertrauen der Kolonisten, schützt sie aber faktisch."
