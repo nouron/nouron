@@ -11,6 +11,7 @@ use App\Services\NexusImportService;
 use App\Services\NexusRepaymentService;
 use App\Services\ResourceFlowService;
 use App\Services\ResourcesService;
+use App\Services\StormFrontService;
 use App\Services\TickService;
 use App\Services\TradeAdvantagePresenter;
 use App\Services\TrustService;
@@ -41,6 +42,7 @@ class CommandCenterController extends BaseController
         private readonly TrustService $trustService,
         private readonly ResourcesService $resourcesService,
         private readonly ResourceFlowService $resourceFlowService,
+        private readonly StormFrontService $stormFrontService,
     ) {
         parent::__construct($tick);
     }
@@ -189,6 +191,8 @@ class CommandCenterController extends BaseController
             $foodOutlook['penalty'] = null;
         }
 
+        $stormFront = $this->stormFrontService->outlook($colony->id, $this->getTick());
+
         $data = compact(
             'colonists',
             'phaseProgress',
@@ -210,6 +214,7 @@ class CommandCenterController extends BaseController
             'nexusDelivery',
             'nexusRepayment',
             'foodOutlook',
+            'stormFront',
         );
         if (! $trustNumbers) {
             unset($data['trustEventsSum'], $data['trustEventCap']);

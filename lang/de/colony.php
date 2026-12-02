@@ -292,6 +292,17 @@ return [
     'nexus_delivery_too_early' => 'Nexus nimmt noch keine neue Lieferung an.',
     'nexus_delivery_missing_goods' => 'Für das Paket fehlen Waren.',
     'nexus_delivery_error' => 'Lieferung fehlgeschlagen.',
+    'error_no_storm_front' => 'Zurzeit zieht keine Sturmfront heran.',
+    'error_not_secure_target' => 'Dieses Gebäude lässt sich nicht sichern.',
+    'error_already_secured' => 'Dieses Gebäude ist bereits gesichert.',
+    'error_secure_cap' => 'Heute kannst du keine weiteren Gebäude sichern.',
+    'error_ap_limit' => 'Nicht genug Aktionspunkte.',
+    'storm_front_title' => 'Sturmfront im Anmarsch',
+    'storm_front_lead' => 'Der Sturm trifft in :sols Solen. Ungesicherte Gebäude trifft er härter.',
+    'storm_front_lead_one' => 'Der Sturm trifft im nächsten Sol. Ungesicherte Gebäude trifft er härter.',
+    'storm_front_cap' => 'Heute noch :left Gebäude sicherbar.',
+    'storm_front_secure' => 'Sichern',
+    'storm_front_secured' => 'gesichert',
     'food_outlook_title' => 'Versorgung',
     'food_outlook_draining' => 'Die Ernte deckt den Bedarf nicht. Der Vorrat reicht noch für :sols Sole.',
     'food_outlook_draining_one' => 'Die Ernte deckt den Bedarf nicht. Der Vorrat reicht noch für 1 Sol.',
@@ -800,7 +811,7 @@ return [
     // Sturm ist seit 2026-09-03 koloniweiter Scope (trifft alle Zone-Gebäude
     // statt eines einzelnen Ziels) — die Warnung nennt daher kein Gebäude mehr,
     // sondern verweist auf den Wartungszustand als entscheidenden Faktor.
-    'encounter_notice_storm_warning' => 'Sturmwarnung: Ein Sturm zieht über die Kolonie auf. Gepflegte Anlagen werden ihm standhalten, vernachlässigte nicht.',
+    'encounter_notice_storm_warning' => 'Sturmwarnung: Ein Sturm zieht über die Kolonie auf. Sichere Gebäude in der Kommandozentrale, ungesicherte trifft er härter.',
     'encounter_notice_storm_resolved' => 'Sturm vorüber: Der Wartungszustand der Anlagen hat entschieden — :abgewehrt abgewehrt, :beschaedigt beschädigt, :kritisch kritisch.',
 
     // Alt: einzelgebäude-bezogene Varianten, seit dem koloniweiten Sturm-Scope

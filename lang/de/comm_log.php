@@ -169,7 +169,7 @@ return [
         // für 'encounter.storm_resolved' (fällt derzeit auf den Event-Label-
         // Fallback zurück) und descStormWarning() liest weiterhin ein
         // building_id-Parameter, das im koloniweiten Event nicht mehr existiert.
-        'storm_warning_colony' => 'Sturmwarnung: Ein Sturm zieht über die Kolonie auf. Gepflegte Anlagen werden ihm standhalten, vernachlässigte nicht.',
+        'storm_warning_colony' => 'Sturmwarnung: Ein Sturm zieht über die Kolonie auf. Sichere Gebäude in der Kommandozentrale, ungesicherte trifft er härter.',
         'storm_resolved' => 'Sturm vorüber: Der Wartungszustand der Anlagen hat entschieden — :abgewehrt abgewehrt, :beschaedigt beschädigt, :kritisch kritisch.',
     ],
 

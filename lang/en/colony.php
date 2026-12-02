@@ -290,6 +290,17 @@ return [
     'nexus_delivery_too_early' => 'The Nexus is not taking another shipment yet.',
     'nexus_delivery_missing_goods' => 'Goods for the shipment are missing.',
     'nexus_delivery_error' => 'Shipment failed.',
+    'error_no_storm_front' => 'No storm front is approaching.',
+    'error_not_secure_target' => 'This building cannot be secured.',
+    'error_already_secured' => 'This building is already secured.',
+    'error_secure_cap' => 'You cannot secure more buildings today.',
+    'error_ap_limit' => 'Not enough action points.',
+    'storm_front_title' => 'Storm front approaching',
+    'storm_front_lead' => 'The storm hits in :sols Sols. Unsecured buildings are hit harder.',
+    'storm_front_lead_one' => 'The storm hits next Sol. Unsecured buildings are hit harder.',
+    'storm_front_cap' => ':left more buildings can be secured today.',
+    'storm_front_secure' => 'Secure',
+    'storm_front_secured' => 'secured',
     'food_outlook_title' => 'Provisions',
     'food_outlook_draining' => 'The harvest does not cover the need. The stock lasts :sols more Sols.',
     'food_outlook_draining_one' => 'The harvest does not cover the need. The stock lasts 1 more Sol.',
@@ -797,7 +808,7 @@ return [
     // Since 2026-09-03 the storm has colony-wide scope (hits all zone buildings
     // instead of a single target) — the warning therefore names no building,
     // but points to maintenance condition as the deciding factor.
-    'encounter_notice_storm_warning' => 'Storm warning: a storm is gathering over the colony. Well-kept installations will hold, neglected ones will not.',
+    'encounter_notice_storm_warning' => 'Storm warning: a storm is gathering over the colony. Secure buildings in the Command Center; unsecured ones are hit harder.',
     'encounter_notice_storm_resolved' => 'Storm over: the maintenance condition of the installations decided it — :abgewehrt withstood, :beschaedigt damaged, :kritisch critical.',
 
     // Old: single-building variants, no longer reachable since the colony-wide

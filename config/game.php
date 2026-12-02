@@ -392,9 +392,19 @@ return [
             // single-target rate (0.10 chance x 1 building) instead of ballooning
             // with N. Platzhalter-Größenordnung, Nachjustierung nach Playtest
             // (siehe GDD §9 BALANCE CONCERN / §18 Regolith-Reserve-Nachtrag).
-            'base_chance' => 0.012,
+            'base_chance' => 0.035,
             'chance_per_building' => 0.0,
-            'chance_cap' => 0.02,
+            'chance_cap' => 0.05,
+            // Sturmfront (Druckkonzept Teil B): Sols between warning and impact; the player
+            // may secure buildings in that window. An unsecured building is hit this many
+            // tiers harder than its condition alone (0 = old behaviour, condition only).
+            'warning_sols' => 2,
+            'unsecured_tier_penalty' => 1,
+        ],
+        // Sichern (Sturmfront): AP per building, and how many buildings per Sol.
+        'secure' => [
+            'ap_per_building' => 1,
+            'cap_per_sol' => 2,
         ],
         'instability' => [
             'chance_per_sol_since_relocation' => 0.0015,

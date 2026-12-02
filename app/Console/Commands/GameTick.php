@@ -21,6 +21,7 @@ use App\Services\OnboardingTriggerService;
 use App\Services\PathDepthService;
 use App\Services\ResourcesService;
 use App\Services\RunProgressService;
+use App\Services\StormFrontService;
 use App\Services\Techtree\KnowledgeBonusJournal;
 use App\Services\Techtree\ResearchService;
 use App\Services\TickService;
@@ -1238,7 +1239,7 @@ class GameTick extends Command
         $colonies = $this->tickColonies();
 
         foreach ($colonies as $colony) {
-            // Phase 1: resolve yesterday's storm warning, if any (not subject to
+            // Phase 1: resolve the storm warning that is due, if any (not subject to
             // the same-Sol mutual exclusion below — it's a resolution, not a roll).
             $processed += $this->resolveStormWarning($colony, $tick, $encounterService, $securityHubColonies);
 
@@ -1325,6 +1326,11 @@ class GameTick extends Command
             return 0;
         }
 
+        // A front is already on its way: no second one until it has struck.
+        if (app(StormFrontService::class)->pending($colony->id, $tick) !== null) {
+            return 0;
+        }
+
         $cfg = config('game.encounter.storm', []);
         $baseChance = (float) ($cfg['base_chance'] ?? 0.02);
         $perBuilding = (float) ($cfg['chance_per_building'] ?? 0.01);
@@ -1378,7 +1384,7 @@ class GameTick extends Command
     {
         $warning = DB::table('colony_log')
             ->where('area', 'encounter')->where('event', 'encounter.storm_warning')
-            ->where('tick', $tick - 1)
+            ->where('tick', $tick - StormFrontService::warningSols())
             ->get()
             ->first(fn ($row) => $this->encounterLogMatchesColony($row, $colony->id));
 
@@ -1400,6 +1406,11 @@ class GameTick extends Command
         $maxSPById = DB::table('buildings')->pluck('max_status_points', 'id');
         $hubActive = isset($securityHubColonies[$colony->id]);
 
+        // Sturmfront: buildings the player did not secure in the lead time are hit harder.
+        $stormFront = app(StormFrontService::class);
+        $secured = $stormFront->securedKeys($colony->id, $tick - StormFrontService::warningSols());
+        $unsecuredPenalty = max(0, (int) config('game.encounter.storm.unsecured_tier_penalty', 1));
+
         // Worst-tier precedence for the single colony-wide trust event.
         $tierRank = ['abgewehrt' => 0, 'beschaedigt' => 1, 'kritisch' => 2];
         $counts = ['abgewehrt' => 0, 'beschaedigt' => 0, 'kritisch' => 0];
@@ -1412,7 +1423,8 @@ class GameTick extends Command
 
         foreach ($targets as $cb) {
             $maxSP = (int) ($maxSPById[$cb->building_id] ?? 20) ?: 20;
-            $outcome = $service->resolveOutcome((int) $cb->status_points, $maxSP, $hubActive);
+            $penalty = $stormFront->isSecured($secured, (int) $cb->building_id, (int) $cb->instance_id) ? 0 : $unsecuredPenalty;
+            $outcome = $service->resolveOutcome((int) $cb->status_points, $maxSP, $hubActive, $penalty);
 
             DB::table('colony_buildings')
                 ->where('colony_id', $colony->id)->where('building_id', $cb->building_id)->where('instance_id', $cb->instance_id)

@@ -267,4 +267,12 @@ class CommandCenterTest extends TestCase
         $this->assertStringContainsString('foodOutlook', $page);
         $this->assertStringContainsString('colony.food_outlook_', $page);
     }
+
+    public function test_page_offers_securing_buildings_while_a_storm_front_is_pending(): void
+    {
+        $page = $this->ccPage();
+
+        $this->assertStringContainsString('d.stormFront', $page);
+        $this->assertStringContainsString('/colony/building/secure', $page);
+    }
 }

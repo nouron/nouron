@@ -22,6 +22,7 @@ use App\Services\ProjectBonusService;
 use App\Services\ResourceFlowService;
 use App\Services\ResourcesService;
 use App\Services\RunTaskCatalog;
+use App\Services\StormFrontService;
 use App\Services\Techtree\BuildingService;
 use App\Services\Techtree\ResearchService;
 use App\Services\TickService;
@@ -116,6 +117,16 @@ class BotStrategy
                     ? self::repairCandidate($b, self::REPAIR_CRITICAL_PCT, true)
                     : null,
                 'do' => fn (BotSession $b, object $row) => $b->act('repair_critical', 'POST', '/colony/building/repair', [
+                    'building_id' => $row->building_id,
+                    'instance_id' => $row->instance_id,
+                ]),
+            ],
+            [
+                // Sturmfront (spec 2026-11-30 part B): prepared profiles secure as soon as the
+                // front is announced, the beginner only on the last Sol before it hits.
+                'name' => 'secure_storm_front',
+                'when' => fn (BotSession $b) => self::secureCandidate($b),
+                'do' => fn (BotSession $b, object $row) => $b->act('secure_storm_front', 'POST', '/colony/building/secure', [
                     'building_id' => $row->building_id,
                     'instance_id' => $row->instance_id,
                 ]),
@@ -976,6 +987,30 @@ class BotStrategy
      * Available AP in the shared colony pool (GDD §13.1 — single pool, no
      * per-domain split anymore).
      */
+    /** Unsecured building closest to losing a level (lowest SP share) while a front is pending and Sol cap and AP allow it. */
+    private static function secureCandidate(BotSession $b): ?object
+    {
+        $front = app(StormFrontService::class)->outlook($b->colonyId, app(TickService::class)->getTickCount());
+        if ($front === null || $front['cap_left'] < 1 || self::availableAp($b) < $front['secure_cost']) {
+            return null;
+        }
+        if (! self::$prepares && $front['sols_left'] > 1) {
+            return null;
+        }
+
+        $open = collect($front['buildings'])->reject(fn (array $row) => $row['secured']);
+        if ($open->isEmpty()) {
+            return null;
+        }
+        $share = DB::table('colony_buildings as cb')->join('buildings as bld', 'bld.id', '=', 'cb.building_id')
+            ->where('cb.colony_id', $b->colonyId)->where('cb.level', '>', 0)
+            ->get(['cb.building_id', 'cb.instance_id', DB::raw('cb.status_points * 1.0 / bld.max_status_points as share')])
+            ->mapWithKeys(fn ($r) => [$r->building_id.':'.$r->instance_id => (float) $r->share]);
+        $first = $open->sortBy(fn (array $row) => [$share[$row['building_id'].':'.$row['instance_id']] ?? 1.0, $row['building_id'], $row['instance_id']])->first();
+
+        return (object) ['building_id' => $first['building_id'], 'instance_id' => $first['instance_id']];
+    }
+
     private static function availableAp(BotSession $b): int
     {
         return self::advisorService()->getAvailableActionPoints($b->colonyId);
