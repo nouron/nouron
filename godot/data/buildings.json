@@ -1,0 +1,189 @@
+{
+    "commandCenter": {
+        "id": 25,
+        "cc_upgrade_regolith_per_level": 30,
+        "cc_upgrade_ap_by_level": {
+            "2": 8,
+            "3": 16,
+            "4": 24,
+            "5": 32
+        },
+        "supply_cap": 10,
+        "supply_cost": 0,
+        "trust_per_lv": 0,
+        "decay_rate": 0.4,
+        "max_status_points": 20,
+        "max_level": 5
+    },
+    "housingComplex": {
+        "id": 28,
+        "build_cost": {
+            "3": 40
+        },
+        "supply_cap": 8,
+        "supply_cost": 0,
+        "trust_per_lv": 0,
+        "decay_rate": 0.4,
+        "max_status_points": 20,
+        "max_level": 3,
+        "max_instances": 6
+    },
+    "harvester": {
+        "id": 27,
+        "supply_cost": 2,
+        "trust_per_lv": 0,
+        "decay_rate": 0.8,
+        "max_status_points": 20,
+        "max_level": 1,
+        "max_instances": 1
+    },
+    "bioFacility": {
+        "id": 41,
+        "build_cost": {
+            "3": 70
+        },
+        "supply_cost": 2,
+        "trust_per_lv": 0,
+        "decay_rate": 0.6,
+        "max_status_points": 20,
+        "max_level": 3,
+        "tiers": [
+            3
+        ]
+    },
+    "sciencelab": {
+        "id": 31,
+        "build_cost": {
+            "3": 95
+        },
+        "supply_cost": 6,
+        "trust_per_lv": 0,
+        "decay_rate": 0.8,
+        "max_status_points": 20,
+        "max_level": 5,
+        "knowledge_ap_cost_reduction_per_lv": {
+            "3": 1,
+            "5": 1
+        }
+    },
+    "hangar": {
+        "id": 44,
+        "build_cost": {
+            "3": 95
+        },
+        "supply_cost": 6,
+        "trust_per_lv": 0,
+        "decay_rate": 0.6,
+        "max_status_points": 20,
+        "max_level": 3,
+        "tiers": [
+            1,
+            2,
+            3
+        ],
+        "max_instances": null
+    },
+    "infirmary": {
+        "id": 46,
+        "build_cost": {
+            "3": 60,
+            "4": 25
+        },
+        "supply_cost": 10,
+        "trust_per_lv": 3,
+        "decay_rate": 0.8,
+        "max_status_points": 20,
+        "max_level": 3,
+        "tiers": [
+            3
+        ],
+        "plague_risk_reduction_pct_per_level": 0.08,
+        "plague_risk_reduction_cap": 0.5
+    },
+    "bar": {
+        "id": 52,
+        "build_cost": {
+            "3": 95
+        },
+        "supply_cost": 6,
+        "trust_per_lv": 2,
+        "decay_rate": 0.8,
+        "max_status_points": 20,
+        "max_level": 3
+    },
+    "monument": {
+        "id": 50,
+        "build_cost": {
+            "3": 60,
+            "4": 25
+        },
+        "supply_cost": 2,
+        "trust_per_lv": 2,
+        "decay_rate": 0.4,
+        "max_status_points": 20,
+        "max_level": 1
+    },
+    "temple": {
+        "id": 32,
+        "build_cost": {
+            "3": 50,
+            "4": 15
+        },
+        "supply_cost": 4,
+        "trust_per_lv": 2,
+        "decay_rate": 1.2,
+        "max_status_points": 20,
+        "max_level": 1
+    },
+    "securityHub": {
+        "id": 53,
+        "build_cost": {
+            "3": 80,
+            "4": 25
+        },
+        "supply_cost": 8,
+        "trust_per_lv": 1,
+        "decay_rate": 0.6,
+        "max_status_points": 20,
+        "max_level": 3,
+        "tiers": [
+            3
+        ],
+        "recycle_min_level": 3,
+        "recycle_pct": 0.1,
+        "trust_event_mitigation": 1,
+        "sp_loss_mitigation_pct": 0.25
+    },
+    "uplinkStation": {
+        "id": 54,
+        "build_cost": {
+            "3": 80
+        },
+        "supply_cost": 6,
+        "trust_per_lv": 0,
+        "decay_rate": 0.6,
+        "max_status_points": 20,
+        "max_level": 3,
+        "tiers": [
+            1
+        ]
+    },
+    "tradingPost": {
+        "id": 55,
+        "build_cost": {
+            "3": 100,
+            "4": 25
+        },
+        "supply_cost": 6,
+        "trust_per_lv": 0,
+        "decay_rate": 0.6,
+        "max_status_points": 20,
+        "max_level": 3,
+        "tiers": [
+            1,
+            2,
+            3
+        ],
+        "merchant_price_bonus": 0.12
+    }
+}

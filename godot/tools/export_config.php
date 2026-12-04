@@ -1,0 +1,30 @@
+<?php
+
+/**
+ * Exports the Laravel game config to JSON for the Godot port.
+ * config/*.php stays the single source of truth — run this after every balance change:
+ *
+ *   php godot/tools/export_config.php
+ */
+if (! function_exists('env')) {
+    function env(string $key, mixed $default = null): mixed
+    {
+        return $default;
+    }
+}
+
+$root = dirname(__DIR__, 2);
+$out = $root.'/godot/data';
+
+$files = [
+    'game.json' => $root.'/config/game.php',
+    'buildings.json' => $root.'/config/buildings.php',
+    // Reference data that is not in config/ (levelup AP, prerequisites, instancing).
+    'ref_buildings.json' => $root.'/database/seeders/data/buildings.php',
+];
+
+foreach ($files as $name => $path) {
+    $data = require $path;
+    file_put_contents($out.'/'.$name, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n");
+    echo "wrote godot/data/$name\n";
+}

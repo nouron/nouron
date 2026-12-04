@@ -1,0 +1,883 @@
+{
+    "bypass": {
+        "ap_checks": false,
+        "resource_costs": false,
+        "supply_checks": false,
+        "victory": false
+    },
+    "dev_mode": false,
+    "colony_zone_expansion": [
+        6,
+        3,
+        3,
+        3,
+        0
+    ],
+    "colony": {
+        "explore_cost_per_ring": {
+            "1": 1,
+            "2": 1,
+            "3": 2
+        },
+        "explore_cost_default": 1
+    },
+    "finds": {
+        "start_pool": {
+            "find_large": 1,
+            "find_medium": 1,
+            "find_small": 3,
+            "find_false": 2
+        },
+        "types": {
+            "find_small": {
+                "rg": 4,
+                "ap": 1
+            },
+            "find_medium": {
+                "rg": 10,
+                "ap": 2
+            },
+            "find_large": {
+                "rg": 18,
+                "ap": 2
+            },
+            "find_false": {
+                "rg": 0,
+                "ap": 0
+            }
+        },
+        "scan_ap": 1,
+        "free_scan_uplink_level": 2,
+        "flight": {
+            "ap_cost": 1,
+            "organika_per_sol": 1,
+            "min_hangar_level": {
+                "find_small": 1,
+                "find_medium": 1,
+                "find_large": 2
+            }
+        }
+    },
+    "tick": {
+        "length": 24,
+        "calculation": {
+            "end": 4
+        },
+        "testcase": 14479
+    },
+    "production_curve": {
+        "27": {
+            "3": {
+                "1": 8,
+                "2": 10,
+                "3": 12,
+                "4": 12,
+                "5": 10,
+                "6": 8,
+                "7": 6,
+                "8": 4
+            }
+        },
+        "41": {
+            "5": {
+                "1": 16,
+                "2": 20,
+                "3": 30,
+                "4": 9,
+                "5": 7,
+                "6": 5,
+                "7": 3,
+                "8": 2
+            }
+        }
+    },
+    "min_discountable_cost_ap": 6,
+    "project_min_cost_ap": 2,
+    "action_min_cost_ap": 1,
+    "harvester": {
+        "fresh_yield": {
+            "regolith_y1_d1": 18,
+            "regolith_y1_d2": 18,
+            "regolith_y1_d3": 18,
+            "regolith_y2_d1": 26,
+            "regolith_y2_d2": 26,
+            "regolith_y2_d3": 26,
+            "regolith_y3_d1": 34,
+            "regolith_y3_d2": 34
+        },
+        "resource_max": {
+            "regolith_y1_d1": 240,
+            "regolith_y1_d2": 450,
+            "regolith_y1_d3": 660,
+            "regolith_y2_d1": 240,
+            "regolith_y2_d2": 450,
+            "regolith_y2_d3": 660,
+            "regolith_y3_d1": 240,
+            "regolith_y3_d2": 450
+        },
+        "relocate_ap_per_hex": 1,
+        "low_regolith_warning_pct": 0.3
+    },
+    "geology_harvester_bonus_per_level": {
+        "1": 3,
+        "2": 3,
+        "3": 2,
+        "4": 2,
+        "5": 2
+    },
+    "defense_storm_risk_reduction_per_lv": {
+        "1": 3,
+        "2": 5,
+        "3": 5,
+        "4": 4,
+        "5": 3
+    },
+    "geology_instability_risk_reduction_per_lv": {
+        "1": 3,
+        "2": 5,
+        "3": 5,
+        "4": 4,
+        "5": 3
+    },
+    "agronomy_agrardom_bonus_per_level": {
+        "1": 1,
+        "2": 2,
+        "3": 2,
+        "4": 1,
+        "5": 1
+    },
+    "health_plague_risk_reduction_per_lv": {
+        "1": 3,
+        "2": 5,
+        "3": 5,
+        "4": 4,
+        "5": 3
+    },
+    "economy": {
+        "compound_import_price": 165,
+        "delayed_import_price": {
+            "3": 35,
+            "5": 65
+        },
+        "delayed_import_delivery_ticks": {
+            "1": 5,
+            "2": 4,
+            "3": 3
+        }
+    },
+    "stipend": {
+        "tiers": {
+            "small": {
+                "cost": 100,
+                "event_key": "stipend_small"
+            },
+            "medium": {
+                "cost": 300,
+                "event_key": "stipend_medium"
+            },
+            "large": {
+                "cost": 600,
+                "event_key": "stipend_large"
+            }
+        }
+    },
+    "build": {
+        "levelup_regolith_flat": 25,
+        "ap_cap_per_sol": {
+            "base": 1
+        }
+    },
+    "knowledge_ap_cap_per_sol": {
+        "base": 1
+    },
+    "knowledge_rough_progress_bands": [
+        0.34,
+        0.67
+    ],
+    "building_cc_level_offset": 0,
+    "path_building_gate": {
+        "cc_level_offset": 1
+    },
+    "repair": {
+        "sp_per_click": 3,
+        "regolith_per_sp": 1,
+        "display_threshold": 0.7
+    },
+    "ap": {
+        "base": 4
+    },
+    "supply": {
+        "cap_max": 200
+    },
+    "ship_repair": {
+        "max_status_points": 20,
+        "sp_per_click": 6,
+        "ap_per_click": 1
+    },
+    "hangar": {
+        "nexus_credit_min_cc_level": 2,
+        "nexus_credit_trust_penalty": -3,
+        "pending_decay_ticks": 5,
+        "consul_ap_discount": {
+            "1": 150,
+            "2": 180,
+            "3": 210
+        }
+    },
+    "encounter": {
+        "cooldown_sols": 3,
+        "phase1_ramp_sols": 15,
+        "storm": {
+            "base_chance": 0.035,
+            "chance_per_building": 0,
+            "chance_cap": 0.05,
+            "warning_sols": 2,
+            "unsecured_tier_penalty": 1
+        },
+        "secure": {
+            "ap_per_building": 1,
+            "cap_per_sol": 2
+        },
+        "instability": {
+            "chance_per_sol_since_relocation": 0.0015,
+            "chance_cap": 0.05,
+            "outage_sols": 3
+        },
+        "plague": {
+            "chance_per_sol_when_emergent": 0.05,
+            "trust_below": 15,
+            "debuff_sols": 5,
+            "ap_reduction": 1
+        },
+        "damaged_threshold_pct": 0.66,
+        "critical_threshold_pct": 0.33,
+        "damaged_sp_loss_pct": 0.2
+    },
+    "advisor": {
+        "rank_thresholds": {
+            "1": 15,
+            "2": 45
+        },
+        "ap_per_rank": {
+            "1": 1,
+            "2": 1,
+            "3": 2
+        },
+        "cap_bonus_per_rank": {
+            "1": 1,
+            "2": 2,
+            "3": 2
+        },
+        "promotion_costs": {
+            "2": 150,
+            "3": 250
+        },
+        "max_slots": 4,
+        "upkeep": {
+            "1": 10,
+            "2": 25,
+            "3": 35
+        }
+    },
+    "credits": {
+        "nexus_subsidy": 50,
+        "relay_bonus_per_uplink_level": 45
+    },
+    "bar": {
+        "base_prices": {
+            "3": 25,
+            "4": 110,
+            "5": 50
+        },
+        "price_variance": 0.2,
+        "trader_discount": [
+            0,
+            0.1,
+            0.2,
+            0.3
+        ],
+        "trade_terms": {
+            "fixed_price_offers": true,
+            "silent_cap": {
+                "bar": 0.6,
+                "merchant": 0.6,
+                "nexus": 0.25
+            },
+            "negotiate_chance_max": 0.95
+        },
+        "guest_count": [
+            [
+                0,
+                1
+            ],
+            [
+                0,
+                1
+            ],
+            [
+                0,
+                2
+            ],
+            [
+                1,
+                2
+            ]
+        ],
+        "guests_per_sol": {
+            "min": 1,
+            "max": 3
+        },
+        "regolith_sell_offer_chance_pct": 12,
+        "offer_duration": 2,
+        "ap_cost_accept": 1,
+        "level_offer_duration": {
+            "1": 2,
+            "2": 3,
+            "3": 3,
+            "4": 3,
+            "5": 4
+        },
+        "level_max_concurrent": {
+            "1": 2,
+            "2": 3,
+            "3": 4,
+            "4": 5,
+            "5": 6
+        },
+        "ap_cost_negotiate": 1,
+        "negotiate_success_chance": [
+            0,
+            0.6,
+            0.65,
+            0.7
+        ],
+        "negotiate_bonus": [
+            0,
+            0.2,
+            0.2,
+            0.2
+        ],
+        "encounter": {
+            "spawn_chance_per_level": {
+                "1": 0.2,
+                "2": 0.28,
+                "3": 0.36,
+                "4": 0.44,
+                "5": 0.52
+            },
+            "offer_duration": 2,
+            "ap_cost_accept": 1,
+            "wager": {
+                "stake_resource_id": 3,
+                "stake_amount_per_level": {
+                    "1": 15,
+                    "2": 20,
+                    "3": 25,
+                    "4": 30,
+                    "5": 35
+                },
+                "win_chance": 0.45,
+                "payout_credits_per_level": {
+                    "1": 80,
+                    "2": 110,
+                    "3": 140,
+                    "4": 170,
+                    "5": 200
+                }
+            },
+            "auction": {
+                "give_resource_id": 5,
+                "give_amount_per_level": {
+                    "1": 20,
+                    "2": 30,
+                    "3": 40,
+                    "4": 50,
+                    "5": 60
+                },
+                "payout_credits_per_level": {
+                    "1": 50,
+                    "2": 76,
+                    "3": 100,
+                    "4": 126,
+                    "5": 150
+                }
+            },
+            "contract": {
+                "credits_per_tick_per_level": {
+                    "1": 16,
+                    "2": 24,
+                    "3": 32,
+                    "4": 40,
+                    "5": 48
+                },
+                "duration_ticks": 3
+            }
+        },
+        "information_pool": {
+            "spawn_chance_per_tick": 0.12,
+            "character_split": 0.5,
+            "offer_duration": 2,
+            "veteran": {
+                "drill_buffer_reduction_pct": 0.5,
+                "knowledge_boost_ap": 5,
+                "knowledge_choices": [
+                    "geology",
+                    "health"
+                ]
+            },
+            "ai_researcher": {
+                "knowledge_boost_ap": 5,
+                "knowledge_target": "cartography"
+            }
+        },
+        "story_encounter": {
+            "chance": 0.3,
+            "slugs": [
+                "preacher",
+                "founder",
+                "stranger"
+            ]
+        },
+        "concern": {
+            "spawn_chance_per_level": {
+                "1": 0.1,
+                "2": 0.14,
+                "3": 0.18,
+                "4": 0.22,
+                "5": 0.26
+            },
+            "offer_duration": 2,
+            "character_cooldown_sols": 5,
+            "character_weights": {
+                "mechanic": 3,
+                "doctor": 3,
+                "smuggler": 2,
+                "prospector": 2,
+                "mercenary": 2,
+                "founder": 2,
+                "preacher": 2,
+                "information_broker": 1,
+                "stranger": 1
+            },
+            "ap_cost": {
+                "smuggler": 2,
+                "information_broker": 1,
+                "mechanic": 1,
+                "doctor": 1,
+                "prospector": 1,
+                "mercenary": 1,
+                "founder": 1,
+                "preacher": 1,
+                "stranger": 2
+            },
+            "success_chance": {
+                "smuggler": 1,
+                "information_broker": 1,
+                "mechanic": 1,
+                "doctor": 1,
+                "prospector": 0.5,
+                "mercenary": 1,
+                "founder": 0.7,
+                "preacher": 0.65,
+                "stranger": 0.35
+            },
+            "smuggler": {
+                "ship_id": 85
+            },
+            "information_broker": {
+                "discount_ap": 2
+            },
+            "mechanic": {
+                "ap_bonus": 2
+            },
+            "doctor": {
+                "compounds_amount_per_level": {
+                    "1": 15,
+                    "2": 16,
+                    "3": 17,
+                    "4": 18,
+                    "5": 20
+                }
+            },
+            "prospector": {
+                "regolith_min": 20,
+                "regolith_max": 30
+            },
+            "mercenary": {
+                "credits_min": 60,
+                "credits_max": 100
+            },
+            "founder": {
+                "discount_ap": 1,
+                "voucher_expires_sols": 10
+            },
+            "preacher": [],
+            "stranger": {
+                "stake_min": 40,
+                "stake_max": 50,
+                "payout_min": 150,
+                "payout_max": 180
+            }
+        }
+    },
+    "character_codex": {
+        "entries_per_character": 5
+    },
+    "bartender": {
+        "ap_bonus": 1,
+        "advice_every_sols_by_relationship_level": {
+            "1": 3,
+            "2": 3,
+            "3": 2,
+            "4": 2,
+            "5": 1
+        }
+    },
+    "trust": {
+        "resource_id": 12,
+        "min": 0,
+        "max": 100,
+        "base": 50,
+        "bands": [
+            {
+                "key": "riot",
+                "min": 0,
+                "ap": -2
+            },
+            {
+                "key": "restless",
+                "min": 15,
+                "ap": -1
+            },
+            {
+                "key": "stable",
+                "min": 40,
+                "ap": 0
+            },
+            {
+                "key": "content",
+                "min": 60,
+                "ap": 1
+            },
+            {
+                "key": "euphoric",
+                "min": 80,
+                "ap": 2
+            }
+        ],
+        "ships_cap": 15,
+        "event_profiles": {
+            "instant": [
+                100
+            ],
+            "fade5": [
+                100,
+                80,
+                60,
+                40,
+                20
+            ],
+            "merchant_boost": [
+                100,
+                75,
+                63,
+                38,
+                25
+            ]
+        },
+        "event_profile": {
+            "merchant_trust_boost": "merchant_boost"
+        },
+        "event_cap": null,
+        "events": {
+            "building_level_up": 1,
+            "research_level_up": 1,
+            "trade_success": 1,
+            "treaty_signed": 2,
+            "nexus_credit": -3,
+            "well_fed": 1,
+            "encounter_won": 1,
+            "encounter_lost": -2,
+            "colony_threatened": -3,
+            "stipend_small": 1,
+            "stipend_medium": 2,
+            "stipend_large": 3,
+            "story_concern_resolved": 2,
+            "story_concern_failed": -1,
+            "merchant_trust_boost": 8
+        }
+    },
+    "food": {
+        "supply_per_eater": 1,
+        "well_fed_trust": 1,
+        "hunger_share_malus": 60,
+        "hunger_base_malus": 1
+    },
+    "knowledge_cc_level_cap": {
+        "4": 4,
+        "5": 5
+    },
+    "run": {
+        "allow_multiple": false,
+        "tick_limit": 100,
+        "trust_fail_threshold": 5,
+        "trust_warning": {
+            "nexus_warning": 10
+        },
+        "start_loan": 3000,
+        "nexus_debt_fail_threshold": 12000,
+        "phase1_deadline_sol": 20,
+        "phase1_warning_sol": 17,
+        "objective_reveal_by_sol": [
+            0,
+            5,
+            12
+        ],
+        "task_pool": [
+            "task_nexus_repayment",
+            "task_colony_prosperity",
+            "task_research_lead",
+            "task_self_sufficiency",
+            "task_expedition_coverage",
+            "task_engineering_output",
+            "task_trade_volume",
+            "task_research_breadth",
+            "task_mission_variety",
+            "task_cantina_circle",
+            "task_nexus_delivery"
+        ],
+        "tasks": {
+            "task_senior_advisors": {
+                "category": "personal",
+                "horizon": "long",
+                "type": "counter",
+                "target": 11
+            },
+            "task_credit_reserve": {
+                "category": "economy",
+                "horizon": "medium",
+                "type": "streak",
+                "target": 20,
+                "threshold": 6000
+            },
+            "task_nexus_repayment": {
+                "category": "economy",
+                "horizon": "medium",
+                "type": "counter",
+                "target": 8,
+                "rate": 1000,
+                "interval": 8,
+                "announced": true
+            },
+            "task_colony_prosperity": {
+                "category": "diplomacy",
+                "horizon": "long",
+                "type": "streak",
+                "target": 12,
+                "min_band": "content"
+            },
+            "task_research_lead": {
+                "category": "research",
+                "horizon": "medium",
+                "type": "counter",
+                "target": 18,
+                "opening": "sciencelab"
+            },
+            "task_self_sufficiency": {
+                "category": "survival",
+                "horizon": "long",
+                "type": "streak",
+                "target": 35,
+                "min_fed": 55
+            },
+            "task_expedition_coverage": {
+                "category": "exploration",
+                "horizon": "medium",
+                "type": "counter",
+                "target": 10,
+                "min_difficulty": "hard",
+                "opening": "hangar"
+            },
+            "task_engineering_output": {
+                "category": "research",
+                "horizon": "long",
+                "type": "counter",
+                "target": 32
+            },
+            "task_trade_volume": {
+                "category": "economy",
+                "horizon": "medium",
+                "type": "counter",
+                "target": 16,
+                "opening": "bar"
+            },
+            "task_research_breadth": {
+                "category": "research",
+                "horizon": "long",
+                "type": "counter",
+                "target": 13,
+                "excluded": [
+                    "geology",
+                    "agronomy"
+                ],
+                "opening": "sciencelab"
+            },
+            "task_mission_variety": {
+                "category": "exploration",
+                "horizon": "long",
+                "type": "counter",
+                "target": 9,
+                "opening": "hangar"
+            },
+            "task_cantina_circle": {
+                "category": "social",
+                "horizon": "long",
+                "type": "counter",
+                "target": 18,
+                "count": 5,
+                "level": 4,
+                "opening": "bar"
+            },
+            "task_nexus_delivery": {
+                "category": "logistics",
+                "horizon": "medium",
+                "type": "counter",
+                "target": 6,
+                "interval": 12,
+                "packet_regolith": 60,
+                "packet_organics": 40,
+                "packet_compounds": 6,
+                "announced": true
+            }
+        },
+        "nexus_checkpoints": {
+            "30": {
+                "requirements": [
+                    50
+                ],
+                "event": "run.nexus_warning_sol30"
+            },
+            "50": {
+                "requirements": [
+                    75,
+                    50
+                ],
+                "event": "run.nexus_warning_sol50"
+            },
+            "65": {
+                "requirements": [
+                    100,
+                    75
+                ],
+                "event": "run.nexus_sanction_sol65",
+                "advisor_lock_sols": 1
+            }
+        },
+        "countdown_sols_before_limit": 20,
+        "score_weights": {
+            "task_completed": 1000,
+            "ticks_saved": 10,
+            "credits_divisor": 10,
+            "trust_multiplier": 5
+        }
+    },
+    "merchant": {
+        "first_appearance_min": 15,
+        "first_appearance_max": 20,
+        "interval_min": 5,
+        "interval_max": 8,
+        "duration_ticks": 2,
+        "items_count": 3,
+        "forecast_sols": [
+            0,
+            1,
+            2,
+            3
+        ],
+        "forecast_inventory_min_rank": 3,
+        "forecast_categories": {
+            "ap_flex": "ap_package",
+            "ap_targeted": "ap_package",
+            "information": "information",
+            "repair_kit": "one_time",
+            "trust_boost": "one_time"
+        },
+        "items": {
+            "ap_flex": {
+                "label": "AP-Paket (flexibel)",
+                "cost": 800,
+                "ap_amount": 7
+            },
+            "ap_targeted": {
+                "label": "AP-Paket (Kenntnis)",
+                "cost": 500,
+                "ap_amount": 5
+            },
+            "information": {
+                "label": "Vollständige Kartierung (alle Kacheln)",
+                "cost": 1200
+            },
+            "repair_kit": {
+                "label": "Reparatur-Kit (+30 SP)",
+                "cost": 400,
+                "sp_amount": 30
+            },
+            "trust_boost": {
+                "label": "Vertrauensschub",
+                "cost": 600
+            }
+        },
+        "commodity": {
+            "sell_resource_id": 5,
+            "sell_price_per_unit": 35,
+            "sell_lot_count_min": 2,
+            "sell_lot_count_max": 3,
+            "sell_lot_size_min": 15,
+            "sell_lot_size_max": 25,
+            "sell_reserve_multiplier": 2,
+            "compounds_bias_at_rank3": 0.5
+        }
+    },
+    "onboarding": {
+        "start_regolith": 300,
+        "hint_repair_urgent_sp": 3,
+        "hint_supply_cap_threshold": 10,
+        "hint_no_knowledge_after_tick": 8,
+        "hint_trust_threshold": 40,
+        "hint_trust_min_ticks": 5,
+        "hint_no_cantina_after_tick": 1,
+        "hint_no_agrardome_after_tick": 0,
+        "hint_no_analytik_after_tick": 1,
+        "hint_no_hangar_after_tick": 1,
+        "hint_cc_upgrade_after_tick": 2,
+        "hint_explore_until_tick": 0,
+        "hint_explore_max_explored_tiles": 6
+    },
+    "missions": {
+        "difficulty": {
+            "order": [
+                "easy",
+                "normal",
+                "hard"
+            ],
+            "base_chance": {
+                "easy": 0.85,
+                "normal": 0.7,
+                "hard": 0.6
+            },
+            "reward_multiplier": {
+                "easy": 0.7,
+                "normal": 1,
+                "hard": 1.4
+            },
+            "pilot_rank_bonus_pct": 0.05,
+            "knowledge_bonus_pct_per_level": 0.03,
+            "chance_cap": 0.95,
+            "hard_fail_extra_wear": 1
+        }
+    },
+    "playtest": {
+        "database": "nouron_playtest",
+        "process_timeout": 1620
+    }
+}
