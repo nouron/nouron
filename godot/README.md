@@ -20,6 +20,8 @@ godot --path godot                                                  # Spiel star
 | Hexkarte: Ring 0–3 (Ring 3 nur 9 Felder), zwei vorerkundete Regolith-Felder mit Kontrastpaar | `OnboardingService::seedStartingTiles`, `ColonyTileService` |
 | Koloniezone je CC-Stufe, Erkunden (AP je Ring), „Bauen deckt auf“ | `ColonyTileService`, `ColonyController::placeBuilding` |
 | Bauen auf Kachel (1 AP, Kosten, Voraussetzungen, Kolonisten-Gate), Harvester verlegen (AP je Hex, 1 Sol Transit) | `ColonyController::placeBuilding` |
+| Reparatur (1 AP, 3 Zustandspunkte, 1 Regolith je Punkt; Kommandozentrale und Harvester ohne Regolith) | `ColonyController::repairBuilding` |
+| Rückbau: eine Stufe, kostenlos, keine Rückerstattung; Stufe 0 räumt das Feld, Baustelle abbrechen, Vorschau-Dialog mit Folgen | `BuildingService::leveldown`, `leveldownPreview` |
 | AP-Pool, Level-Up per AP, AP-Deckel je Gebäude und Sol | `BuildingService::invest`, `BuildingApCapService` |
 | Versorgung, Kolonisten, Beschäftigung, Besetzungsgrad | `ResourcesService` |
 | Sol-Ende: Verfall (min. Stufe 1), Harvester je Kachel mit Vorkommen, Agrardom-Kurve, Nahrung | `GameTick` |
@@ -27,7 +29,7 @@ godot --path godot                                                  # Spiel star
 | Screen: Header mit AP-Ring, Ressourcenleiste, Hexkarte mit Grafiken, Feld-Panel, Baumenü, „Sol beenden“ | `frontend/src/routes/(game)/colony` |
 | Texte aus `lang/de` (Gebäude, Fehler, Ressourcen) | `lang/de/*.php` |
 
-Nicht portiert: Trust, Begegnungen, Berater, Credits, Bar, Händler, Forschung, Funde/Sondieren, Reparatur, Rückbau, Techtree, CC-Stufen-Gate für Gebäudestufen, Pfad-Gebäude-Gate, Level-Down-Recycling.
+Nicht portiert: Trust, Begegnungen, Berater, Credits, Bar, Händler, Forschung, Funde/Sondieren, Techtree, CC-Stufen-Gate für Gebäudestufen, Pfad-Gebäude-Gate, Level-Down-Recycling.
 
 ## Annahmen im MVP (gegen Laravel prüfen)
 
@@ -35,6 +37,8 @@ Nicht portiert: Trust, Begegnungen, Berater, Credits, Bar, Händler, Forschung, 
 - Level-Up-Regolith wird beim ersten investierten AP eines Zyklus bezahlt (0→1 ist bei Platzierung vorausbezahlt).
 - Level-Up passiert automatisch, sobald der AP-Schwellwert erreicht ist (in Laravel getrennter Schritt).
 - AP-Pool = Basis (`ap.base`) pro Sol, ohne Berater.
+- Rückbau auf Stufe 0 löscht die Zeile mehrfach errichtbarer Gebäude (Laravel lässt eine leere Zeile ohne Feld stehen); Harvester und Einzelgebäude behalten ihre Zeile, ein Wiederaufbau nutzt sie wieder.
+- Der Rückbau-Dialog nutzt noch das Standard-Dialogfenster von Godot (nicht im Design-Stil).
 - Kachel-Beschriftungen („Freies Feld“ …) stehen noch inline im Code.
 
 ## Screenshots ohne Handy (Container/CI)

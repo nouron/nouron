@@ -1,5 +1,5 @@
 # Renders the main scene to a PNG (needs a display, e.g. xvfb-run + --rendering-method gl_compatibility):
-#   xvfb-run -a godot --path godot --rendering-method gl_compatibility -s res://tools/screenshot.gd -- out.png [q,r] [sheet] [move]
+#   xvfb-run -a godot --path godot --rendering-method gl_compatibility -s res://tools/screenshot.gd -- out.png [q,r] [sheet] [move] [sol] [ld:building,instance]
 extends SceneTree
 
 
@@ -14,7 +14,10 @@ func _init() -> void:
 	main.colony = NColony.create(11)
 	main._refresh()
 	for a in args.slice(1):
-		if "," in a:
+		if a.begins_with("ld:"):
+			var ids := a.substr(3).split(",")
+			main._ask_leveldown(int(ids[0]), int(ids[1]))
+		elif "," in a:
 			var p := a.split(",")
 			main._on_tile_tapped(int(p[0]), int(p[1]))
 		elif a == "sheet":

@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+- Godot-Port: Reparatur (AP + Regolith, Kommandozentrale/Harvester ohne Regolith) und Rückbau mit Folgen-Dialog, Baustelle abbrechen und Wiederaufbau; Hexkarte, Baumenü und Harvester-Verlegen aus dem vorigen Schritt.
 - Godot-Port: Kolonie-Hauptansicht mit Hexkarte (Original-Grafiken, Koloniezone, Erkunden), Ressourcenleiste, Feld-Panel und Baumenü; Bauen auf Kacheln, Harvester-Verlegen und Startzustand wie in Laravel. Texte kommen aus `lang/de`.
 
 ## 2026-12-04

@@ -25,3 +25,19 @@ func test_main_scene_instantiates_and_survives_interaction() -> void:
 	eq(node.colony.tick, 1)
 	DirAccess.remove_absolute(node.save_path)
 	node.free()
+
+
+func test_repair_and_leveldown_dialog_paths() -> void:
+	var node: Control = load("res://scenes/main.tscn").instantiate()
+	node.save_path = "user://test_smoke_save.json"
+	node._ready()
+	node.colony = NColony.create(5)
+	node._on_tile_tapped(0, 1)  # housing
+	node._refresh()
+	node._do(node.colony.repair(28, 1), "Repariert.")
+	eq(node.colony.building(28, 1)["status"], 19.0)
+	node._ask_leveldown(28, 1)
+	node._do_leveldown()
+	ok(node.colony.building(28, 1).is_empty(), "housing torn down")
+	DirAccess.remove_absolute(node.save_path)
+	node.free()

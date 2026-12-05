@@ -284,3 +284,163 @@ func test_save_roundtrip() -> void:
 	eq(d.buildings, c.buildings)
 	eq(d.tiles, c.tiles)
 	eq(d.hunger_streak, c.hunger_streak)
+
+
+# ── Reparatur (ColonyController::repairBuilding / repairStep) ─────────────────
+
+func test_repair_restores_sp_per_click_for_one_ap_and_regolith() -> void:
+	var c := _colony()
+	eq(c.repair(HOUSING, 1), "")
+	eq(c.building(HOUSING, 1)["status"], 19.0, "16 + sp_per_click 3")
+	eq(c.ap_left, 3, "1 AP per click")
+	eq(c.resources[3], 300 - 3, "1 Regolith per restored point")
+
+
+func test_repair_is_capped_at_max_and_pays_only_restored_points() -> void:
+	var c := _colony()
+	c.building(HOUSING, 1)["status"] = 19.5
+	eq(c.repair(HOUSING, 1), "")
+	eq(c.building(HOUSING, 1)["status"], 20.0)
+	eq(c.resources[3], 300 - 1, "missing 0.5 -> ceil -> 1 Regolith")
+	eq(c.repair(HOUSING, 1), "repair_full")
+
+
+func test_repair_of_cc_and_harvester_costs_no_regolith() -> void:
+	var c := _colony()
+	eq(c.repair(CC, 1), "")
+	eq(c.repair(HARVESTER, 1), "")
+	eq(c.resources[3], 300)
+	eq(c.ap_left, 2)
+
+
+func test_repair_step_preview() -> void:
+	var c := _colony()
+	eq(c.repair_step(HOUSING, 16.0), {"sp": 3.0, "rg": 3})
+	eq(c.repair_step(HOUSING, 19.0), {"sp": 1.0, "rg": 1})
+	eq(c.repair_step(CC, 10.0), {"sp": 3.0, "rg": 0})
+
+
+func test_repair_blockers() -> void:
+	var c := _colony()
+	eq(c.repair(BIO, 1), "building_not_found")
+	c.place(BIO, FREE.x, FREE.y)
+	eq(c.repair(BIO, 1), "repair_under_construction", "level 0 site")
+	c.resources[3] = 2
+	eq(c.repair(HOUSING, 1), "repair_no_regolith")
+	c.resources[3] = 300
+	c.ap_left = 0
+	eq(c.repair(HOUSING, 1), "no_ap")
+
+
+func test_repair_is_not_subject_to_the_per_building_ap_cap() -> void:
+	var c := _colony()
+	c.ap_left = 4
+	eq(c.repair(HOUSING, 1), "")
+	eq(c.repair(HOUSING, 1), "")
+	eq(c.invest(HOUSING, 1), "", "invest cap is untouched by repair")
+
+
+# ── Rückbau (BuildingService::leveldown) ──────────────────────────────────────
+
+func test_leveldown_drops_one_level_resets_status_and_ap_without_cost() -> void:
+	var c := _colony()
+	c.building(HOUSING, 1)["level"] = 2
+	c.building(HOUSING, 1)["ap_spend"] = 2
+	var regolith: int = c.resources[3]
+	eq(c.supply_cap(), 10 + 2 * 8)
+	eq(c.leveldown(HOUSING, 1), "")
+	eq(c.level_of(HOUSING), 1)
+	eq(c.building(HOUSING, 1)["status"], 20.0)
+	eq(c.building(HOUSING, 1)["ap_spend"], 0, "invested AP are forfeited")
+	eq(c.resources[3], regolith, "no refund")
+	eq(c.ap_left, 4, "Rückbau costs no AP")
+	eq(c.supply_cap(), 18, "housing loss cuts the colonists at once")
+
+
+func test_leveldown_to_zero_releases_tile_and_removes_instanced_row() -> void:
+	var c := _colony()
+	eq(c.leveldown(HOUSING, 1), "")
+	ok(c.building(HOUSING, 1).is_empty(), "instanced building is gone")
+	ok(c.building_at(0, 1).is_empty(), "tile is free again")
+	eq(c.place(HOUSING, 0, 1), "", "a rebuild is a fresh placement at full cost")
+	eq(c.resources[3], 300 - 65)
+
+
+func test_leveldown_to_zero_keeps_unplaced_row_of_single_buildings_and_replace_reuses_it() -> void:
+	var c := _colony()
+	c.place(BIO, FREE.x, FREE.y)
+	c.building(BIO, 1)["level"] = 1
+	eq(c.leveldown(BIO, 1), "")
+	var row := c.building(BIO, 1)
+	ok(not row.is_empty() and not row["placed"], "row stays, tile released")
+	eq(c.workplaces()["total"], 2, "no longer reserves workplaces")
+	c.ap_left = 4
+	eq(c.place(BIO, -1, 0), "")
+	eq(c.instances_of(BIO).size(), 1, "re-placement reuses the row")
+	eq(c.building(BIO, 1)["tile_x"], -1)
+	eq(c.building(BIO, 1)["ap_spend"], 1)
+
+
+func test_cancel_construction_site() -> void:
+	var c := _colony()
+	c.place(HOUSING, FREE.x, FREE.y)
+	var regolith: int = c.resources[3]
+	eq(c.leveldown(HOUSING, 2), "", "level 0 site may be cancelled")
+	ok(c.building(HOUSING, 2).is_empty())
+	ok(c.building_at(FREE.x, FREE.y).is_empty())
+	eq(c.resources[3], regolith, "erect cost is lost")
+
+
+func test_leveldown_blockers() -> void:
+	var c := _colony()
+	eq(c.leveldown(HOUSING, 9), "instance_not_found")
+	eq(c.leveldown(CC, 1), "min_level", "CC never below level 1")
+	c.leveldown(BIO, 1)
+	c.place(BIO, FREE.x, FREE.y)
+	c.leveldown(BIO, 1)
+	eq(c.leveldown(BIO, 1), "not_placed", "unplaced row has nothing to remove")
+
+
+func test_leveldown_cc_shrinks_colony_zone() -> void:
+	var c := _colony()
+	c.building(CC, 1)["level"] = 2
+	c.assign_zone()
+	c.leveldown(CC, 1)
+	var zone := 0
+	for k in c.tiles:
+		if c.tiles[k]["is_colony_zone"]:
+			zone += 1
+	eq(zone, 7, "back to CC + ring 1")
+
+
+func test_leveldown_harvester_clears_tile_and_transit_then_can_be_placed_on_regolith() -> void:
+	var c := _colony()
+	c.leveldown(HARVESTER, 1)
+	ok(not c.building(HARVESTER, 1)["placed"])
+	eq(c.workplaces()["total"], 0)
+	var target := _explored_regolith(c)
+	eq(c.place(HARVESTER, 1, 0), "harvester_needs_regolith")
+	eq(c.place(HARVESTER, 2, 0), "not_explored")
+	eq(c.place(HARVESTER, target.x, target.y), "")
+	eq(c.ap_left, 3, "placement costs 1 AP")
+	eq(c.resources[3], 300, "harvester is placed free of charge")
+	eq(c.building(HARVESTER, 1)["tile_x"], target.x)
+	eq(c.building(HARVESTER, 1)["level"], 0)
+
+
+func test_leveldown_preview_reports_consequences_without_changing_state() -> void:
+	var c := _colony()
+	c.place(BIO, FREE.x, FREE.y)  # reserves 2 workplaces: employed 4
+	var before := c.to_dict().duplicate(true)
+	var p := c.leveldown_preview(HOUSING, 1)
+	eq(p["current_level"], 1)
+	eq(p["new_level"], 0)
+	eq(p["colonists_lost"], 8)
+	ok(p["tile_released"])
+	eq(p["unfilled_after"], 0)
+	eq(c.to_dict(), before, "state untouched")
+	var q := c.leveldown_preview(BIO, 1)
+	ok(q["construction_cancelled"])
+	eq(q["ap_forfeited"], 1)
+	eq(q["freed_workplaces"], 2)
+	eq(c.leveldown_preview(CC, 1), {}, "blocked -> empty")

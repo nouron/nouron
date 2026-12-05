@@ -11,6 +11,7 @@ const ERROR_KEYS := {
 	"no_ap": "colony.error_ap_limit", "not_enough_resources": "colony.error_insufficient_resources",
 	"max_instances": "colony.error_building_already_placed", "max_level": "colony.error_max_level_reached",
 	"unknown_building": "colony.error_building_not_found", "locked": "colony.error_building_not_found",
+	"building_not_found": "colony.error_building_not_found", "instance_not_found": "colony.error_instance_not_found",
 }
 
 var save_path := "user://savegame.json"
@@ -25,6 +26,8 @@ var _sheet: Control
 var _selected := Vector2i(999, 999)
 var _move_mode := false
 var _confirm: ConfirmationDialog
+var _ld_confirm: ConfirmationDialog
+var _ld_target := Vector2i.ZERO  # building_id, instance_id of the pending Rückbau
 
 
 func _ready() -> void:
@@ -107,7 +110,7 @@ func _build_ui() -> void:
 
 	# tile panel
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(0, 340)
+	panel.custom_minimum_size = Vector2(0, 440)
 	root.add_child(panel)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -133,6 +136,12 @@ func _build_ui() -> void:
 	_confirm.dialog_text = "Neues Spiel starten? Der Spielstand geht verloren."
 	_confirm.confirmed.connect(_new_game)
 	add_child(_confirm)
+	_ld_confirm = ConfirmationDialog.new()
+	_ld_confirm.dialog_autowrap = true
+	_ld_confirm.min_size = Vector2i(620, 0)
+	_ld_confirm.cancel_button_text = NConfig.text("colony.cancel")
+	_ld_confirm.confirmed.connect(_do_leveldown)
+	add_child(_ld_confirm)
 
 
 # ── view refresh ──────────────────────────────────────────────────────────────
@@ -285,8 +294,61 @@ func _building_panel(t: Dictionary, b: Dictionary) -> void:
 		if due > 0:
 			label += "  (%d Regolith)" % due
 		_panel_body.add_child(_action_button(label, 1, true, func(): _do(colony.invest(id, b["instance_id"]), "AP investiert.")))
-	if id == NColony.HARVESTER and not colony.in_transit(b):
+	if level > 0:
+		var step := colony.repair_step(id, b["status"])
+		var full: bool = float(b["status"]) >= float(cfg.get("max_status_points", 20))
+		var rep_label := NConfig.text("colony.repair") + "  +%d" % int(ceil(step["sp"]))
+		if int(step["rg"]) > 0:
+			rep_label += "  (%d Regolith)" % int(step["rg"])
+		var rep := _action_button(rep_label, 1, false, func(): _do(colony.repair(id, b["instance_id"]), "Repariert."))
+		if full:
+			rep.text = NConfig.text("colony.repair")
+			rep.disabled = true
+			rep.tooltip_text = NConfig.text("colony.repair_full_tooltip")
+		_panel_body.add_child(rep)
+	if id == NColony.HARVESTER and level > 0 and not colony.in_transit(b):
 		_panel_body.add_child(_action_button(NConfig.text("colony.harvester_move"), 0, false, func(): _move_mode = true; _refresh()))
+	if colony.leveldown_blocker(id, b["instance_id"]) == "":
+		var ld_label := NConfig.text("colony.leveldown_cancel_construction") if level == 0 else NConfig.text("colony.leveldown")
+		_panel_body.add_child(_action_button(ld_label, 0, false, func(): _ask_leveldown(id, b["instance_id"])))
+
+
+# ── Rückbau dialog ────────────────────────────────────────────────────────────
+
+func _ask_leveldown(id: int, instance_id: int) -> void:
+	var p := colony.leveldown_preview(id, instance_id)
+	if p.is_empty():
+		return
+	var site: bool = p["construction_cancelled"]
+	var lines: Array[String] = []
+	if site:
+		lines.append(NConfig.text("colony.leveldown_construction_cancelled"))
+	else:
+		lines.append(NConfig.text("colony.leveldown_new_level", {"from": p["current_level"], "to": p["new_level"]}))
+		if p["tile_released"]:
+			lines.append(NConfig.text("colony.leveldown_tile_released"))
+	if int(p["ap_forfeited"]) > 0 and not site:
+		lines.append(NConfig.text("colony.leveldown_ap_forfeited", {"ap": p["ap_forfeited"]}))
+	if int(p["freed_workplaces"]) > 0:
+		lines.append(NConfig.text("colony.leveldown_freed_workplaces", {"count": p["freed_workplaces"]}))
+	if int(p["colonists_lost"]) > 0:
+		lines.append(NConfig.text("colony.leveldown_colonists_lost", {"count": p["colonists_lost"]}))
+	if int(p["unfilled_after"]) > 0:
+		lines.append(NConfig.text("colony.leveldown_unfilled", {"count": p["unfilled_after"]}))
+	lines.append("")
+	lines.append(NConfig.text("colony.leveldown_no_refund"))
+	_ld_confirm.title = NConfig.text("colony.leveldown_cancel_construction" if site else "colony.leveldown_title")
+	_ld_confirm.ok_button_text = NConfig.text("colony.leveldown_confirm_cancel_construction" if site else "colony.leveldown_confirm")
+	_ld_confirm.dialog_text = "\n".join(lines)
+	_ld_target = Vector2i(id, instance_id)
+	if is_inside_tree():
+		_ld_confirm.popup_centered()
+
+
+func _do_leveldown() -> void:
+	var was_site: bool = colony.building(_ld_target.x, _ld_target.y).get("level", 1) == 0
+	var blocker := colony.leveldown(_ld_target.x, _ld_target.y)
+	_do(blocker, NConfig.text("colony.leveldown_cancelled_done" if was_site else "colony.leveldown_done"))
 
 
 func _add_move_target_action() -> void:

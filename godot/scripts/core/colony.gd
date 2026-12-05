@@ -211,7 +211,7 @@ func place_blocker(building_id: int, q: int, r: int) -> String:
 	if cfg.is_empty() or building_id == CC:
 		return "unknown_building"
 	var ref := NConfig.ref_building(building_id)
-	var count := instances_of(building_id).size()
+	var count := instances_of(building_id).filter(func(b): return b["placed"]).size()
 	var max_inst: Variant = cfg.get("max_instances", null)
 	var instanced := int(ref.get("is_instanced", 0)) == 1
 	if (max_inst != null and count >= int(max_inst)) or (max_inst == null and not instanced and count >= 1):
@@ -219,10 +219,17 @@ func place_blocker(building_id: int, q: int, r: int) -> String:
 	var t := tile(q, r)
 	if t.is_empty():
 		return "tile_not_found"
-	if not t["is_colony_zone"]:
-		return "tile_outside_colony"
-	if not t["tile_type"].begins_with("terrain_") or t["tile_type"] == "terrain_impassable":
-		return "tile_not_buildable"
+	if building_id == HARVESTER:
+		# the Harvester stands on explored regolith, not on colony-zone ground
+		if not t["is_explored"]:
+			return "not_explored"
+		if not t["tile_type"].begins_with("regolith_"):
+			return "harvester_needs_regolith"
+	else:
+		if not t["is_colony_zone"]:
+			return "tile_outside_colony"
+		if not t["tile_type"].begins_with("terrain_") or t["tile_type"] == "terrain_impassable":
+			return "tile_not_buildable"
 	if not building_at(q, r).is_empty():
 		return "tile_occupied"
 	var req := int(ref.get("required_building_id", 0))
@@ -245,7 +252,23 @@ func place(building_id: int, q: int, r: int) -> String:
 	_pay(NBuildingCost.placement_cost(building_id))
 	ap_left -= 1
 	tile(q, r)["is_explored"] = true  # settle -> see
-	var row := _new_row(building_id, instances_of(building_id).size() + 1, 0, q, r)
+	# A single building (or the Harvester) that was torn down keeps its row: re-placing reuses it.
+	var existing := {}
+	for b in instances_of(building_id):
+		if not b["placed"]:
+			existing = b
+			break
+	if not existing.is_empty():
+		existing["placed"] = true
+		existing["tile_x"] = q
+		existing["tile_y"] = r
+		existing["pending_until_tick"] = -1
+		existing["ap_spend"] = maxi(int(existing["ap_spend"]), 1)
+		return ""
+	var next_id := 1
+	for b in instances_of(building_id):
+		next_id = maxi(next_id, int(b["instance_id"]) + 1)
+	var row := _new_row(building_id, next_id, 0, q, r)
 	row["ap_spend"] = 1  # the placement AP is the first AP of the 0 -> 1 level-up
 	buildings.append(row)
 	return ""
@@ -340,6 +363,105 @@ func invest(building_id: int, instance_id: int) -> String:
 		if building_id == CC:
 			assign_zone()
 	return ""
+
+
+## One repair click: sp_per_click points for 1 AP; Regolith per point (CC + Harvester exempt).
+## ColonyController::repairStep
+func repair_step(building_id: int, status: float) -> Dictionary:
+	var per_click := maxi(1, int(NConfig.game("repair.sp_per_click", 3)))
+	var max_sp := float(NConfig.building(building_id).get("max_status_points", 20))
+	var missing := max_sp - status
+	var sp := minf(float(per_click), missing) if missing > 0.0 else float(per_click)
+	var exempt := building_id == CC or building_id == HARVESTER
+	var rg := 0 if exempt else int(ceil(sp)) * maxi(0, int(NConfig.game("repair.regolith_per_sp", 1)))
+	return {"sp": sp, "rg": rg}
+
+
+func repair_blocker(building_id: int, instance_id: int) -> String:
+	if ap_left < 1:
+		return "no_ap"
+	var row := building(building_id, instance_id)
+	if row.is_empty() or not row["placed"]:
+		return "building_not_found"
+	if int(row["level"]) < 1:
+		return "repair_under_construction"
+	var max_sp := float(NConfig.building(building_id).get("max_status_points", 20))
+	if float(row["status"]) >= max_sp:
+		return "repair_full"
+	if int(resources[REGOLITH]) < int(repair_step(building_id, float(row["status"]))["rg"]):
+		return "repair_no_regolith"
+	return ""
+
+
+func repair(building_id: int, instance_id: int) -> String:
+	var blocker := repair_blocker(building_id, instance_id)
+	if blocker != "":
+		return blocker
+	var row := building(building_id, instance_id)
+	var max_sp := float(NConfig.building(building_id).get("max_status_points", 20))
+	var step := repair_step(building_id, float(row["status"]))
+	row["status"] = minf(float(row["status"]) + float(step["sp"]), max_sp)
+	resources[REGOLITH] = int(resources[REGOLITH]) - int(step["rg"])
+	ap_left -= 1
+	return ""
+
+
+## Rückbau: one level down for free, no refund. Level 0 releases the tile (a level-0 site is cancelled).
+func leveldown_blocker(building_id: int, instance_id: int) -> String:
+	var row := building(building_id, instance_id)
+	if row.is_empty():
+		return "instance_not_found"
+	if building_id == CC:
+		return "min_level" if int(row["level"]) <= 1 else ""
+	if not row["placed"]:
+		return "not_placed"
+	return ""
+
+
+func leveldown(building_id: int, instance_id: int) -> String:
+	var blocker := leveldown_blocker(building_id, instance_id)
+	if blocker != "":
+		return blocker
+	var row := building(building_id, instance_id)
+	var new_level := maxi(0, int(row["level"]) - 1)
+	var instanced := int(NConfig.ref_building(building_id).get("is_instanced", 0)) == 1 and building_id != HARVESTER
+	if new_level == 0 and instanced:
+		buildings.erase(row)
+	else:
+		row["level"] = new_level
+		row["status"] = float(NConfig.building(building_id).get("max_status_points", 20))
+		row["ap_spend"] = 0
+		if new_level == 0:
+			row["placed"] = false
+			row["pending_until_tick"] = -1
+	if building_id == CC:
+		assign_zone()
+	return ""
+
+
+## The numbers for the confirmation dialog, from the real leveldown on a throwaway copy
+## (BuildingService::leveldownPreview). Empty when the Rückbau is blocked.
+func leveldown_preview(building_id: int, instance_id: int) -> Dictionary:
+	if leveldown_blocker(building_id, instance_id) != "":
+		return {}
+	var before_row := building(building_id, instance_id)
+	var clone := NColony.from_dict(to_dict().duplicate(true))
+	var wp_before: int = workplaces()["total"]
+	var ov_before := colonists_overview()
+	clone.leveldown(building_id, instance_id)
+	var after_row := clone.building(building_id, instance_id)
+	var ov_after := clone.colonists_overview()
+	var new_level := int(after_row["level"]) if not after_row.is_empty() else 0
+	return {
+		"building_id": building_id, "instance_id": instance_id,
+		"current_level": int(before_row["level"]), "new_level": new_level,
+		"construction_cancelled": int(before_row["level"]) == 0,
+		"ap_forfeited": int(before_row["ap_spend"]),
+		"freed_workplaces": wp_before - int(clone.workplaces()["total"]),
+		"colonists_lost": int(ov_before["colonists"]) - int(ov_after["colonists"]),
+		"unfilled_now": ov_before["unfilled"], "unfilled_after": ov_after["unfilled"],
+		"tile_released": new_level == 0,
+	}
 
 
 func end_sol() -> void:
