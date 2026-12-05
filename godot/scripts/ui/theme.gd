@@ -45,13 +45,10 @@ static func bevel(bg: Color, border: Color = Color.TRANSPARENT, border_w: float 
 	return NBevelBox.make(bg, border, border_w, cut, pad)
 
 
-## Serif display face of the original (Libre Baskerville), wide letter spacing; falls back to a system serif.
+## Serif display face of the original (Libre Baskerville, OFL, assets/fonts) with wide letter spacing.
 static func display_font(spacing: int = 4) -> Font:
-	var sf := SystemFont.new()
-	sf.font_names = PackedStringArray(["Libre Baskerville", "Baskerville", "Georgia", "serif"])
-	sf.font_weight = 700
 	var fv := FontVariation.new()
-	fv.base_font = sf
+	fv.base_font = load("res://assets/fonts/LibreBaskerville.ttf")
 	fv.spacing_glyph = spacing
 	return fv
 

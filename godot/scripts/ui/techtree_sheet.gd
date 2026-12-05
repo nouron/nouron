@@ -33,6 +33,7 @@ func setup(c: NColony) -> void:
 	var row := HBoxContainer.new()
 	head.add_child(row)
 	var title := _label("TECHTREE", 30, NTheme.TEXT, false)
+	title.add_theme_font_override("font", NTheme.display_font(4))
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(title)
 	var close := Button.new()
