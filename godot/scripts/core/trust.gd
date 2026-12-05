@@ -27,6 +27,20 @@ static func ap_bonus(trust: int) -> int:
 	return int(band(trust)["ap"])
 
 
+const SCIENCE_LAB := 31
+
+
+## The raw number is shown only with a science lab (TrustService::numbersVisible).
+static func numbers_visible(c: NColony) -> bool:
+	return c.level_of(SCIENCE_LAB) >= 1
+
+
+## Header chip text: band name, plus the number with a lab.
+static func chip_text(c: NColony) -> String:
+	var label := NConfig.text("trust.band_" + String(band(c.trust)["key"]))
+	return "%s · %d" % [label, c.trust] if numbers_visible(c) else label
+
+
 static func hunger_penalty(c: NColony) -> int:
 	if c.hunger_streak < 1:
 		return 0

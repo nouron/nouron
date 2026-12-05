@@ -111,3 +111,15 @@ func test_clamp_and_persistence_roundtrip() -> void:
 	eq(d.hunger_need, 5)
 	eq(d.trust_events.size(), 1)
 	eq(d.trust_events[0]["tick"], 3)
+
+
+func test_chip_text_shows_band_always_and_number_only_with_lab() -> void:
+	var c := _colony()
+	c.trust = 65
+	eq(NTrust.chip_text(c), "Zufrieden", "no lab: band only")
+	eq(NTrust.numbers_visible(c), false)
+	c.buildings.append(NColony._new_row(31, 1, 1, -1, 1))
+	eq(NTrust.numbers_visible(c), true)
+	eq(NTrust.chip_text(c), "Zufrieden · 65")
+	c.trust = 10
+	eq(NTrust.chip_text(c), "Aufruhr · 10")

@@ -17,6 +17,7 @@ const ERROR_KEYS := {
 var save_path := "user://savegame.json"
 var colony: NColony
 var _map: NHexMap
+var _root_box: Control
 var _ap_ring: NApRing
 var _sol_label: Label
 var _hint: Label
@@ -48,6 +49,10 @@ func _build_ui() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_theme_constant_override("separation", 0)
 	add_child(root)
+	_root_box = root
+	if is_inside_tree():  # the smoke test builds the UI outside the tree
+		_apply_safe_area()
+		get_viewport().size_changed.connect(_apply_safe_area)
 
 	# header
 	var header := PanelContainer.new()
@@ -144,6 +149,17 @@ func _build_ui() -> void:
 	add_child(_ld_confirm)
 
 
+## Keeps the content out of notch / status bar / gesture bar (the background still fills the screen).
+func _apply_safe_area() -> void:
+	var win := DisplayServer.window_get_size()
+	var scale := float(win.x) / maxf(1.0, get_viewport_rect().size.x)
+	var v := NSafeArea.insets(DisplayServer.get_display_safe_area(), DisplayServer.screen_get_size(), scale)
+	_root_box.offset_left = v.x
+	_root_box.offset_top = v.y
+	_root_box.offset_right = -v.z
+	_root_box.offset_bottom = -v.w
+
+
 # ── view refresh ──────────────────────────────────────────────────────────────
 
 func _refresh() -> void:
@@ -176,6 +192,7 @@ func _rebuild_rail() -> void:
 	_rail.add_child(_chip("res_compounds", str(colony.resources[4]), NConfig.text("resources.res_werkstoffe"), NTheme.RES_COMPOUNDS_BG))
 	_rail.add_child(_chip("res_organics", str(colony.resources[5]), NConfig.text("resources.res_organika"), NTheme.RES_ORGANICS_BG))
 	_rail.add_child(_chip("res_colonists", "%d/%d" % [ov["employed"], ov["colonists"]], NConfig.text("resources.res_supply"), NTheme.RES_SUPPLY_BG))
+	_rail.add_child(_chip("res_trust", NTrust.chip_text(colony), "%s (%+d AP)" % [NConfig.text("resources.res_trust"), NTrust.ap_bonus(colony.trust)], NTheme.RES_TRUST_BG))
 
 
 func _chip(icon: String, value: String, tip: String, bg: Color) -> Control:

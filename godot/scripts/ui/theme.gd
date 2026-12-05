@@ -25,6 +25,7 @@ const RES_REGOLITH_BG := Color("#fdf0e0")
 const RES_ORGANICS_BG := Color("#e8f5e0")
 const RES_COMPOUNDS_BG := Color("#dceeff")
 const RES_SUPPLY_BG := Color("#f0f0f0")
+const RES_TRUST_BG := Color("#fbe9ec")
 
 
 static func box(bg: Color, border: Color = Color.TRANSPARENT, border_w: int = 0, radius: int = 4, pad: Vector4 = Vector4(14, 8, 14, 8)) -> StyleBoxFlat:

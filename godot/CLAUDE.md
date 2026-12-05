@@ -28,7 +28,7 @@ $W/platform-tools/adb.exe exec-out screencap -p > shot.png    # Screenshot
 ```
 
 Web-Export (nur Größenmessung, keine Prio): `--export-release Web` -> `godot/build/web/`.
-Fallen: Android liest `renderer/rendering_method.mobile` (ohne diesen Schlüssel läuft Vulkan trotz `gl_compatibility`); ETC2/ASTC-Import muss an sein; `stretch/aspect="expand"` verhindert schwarze Balken. Safe-Areas/Notch sind noch nicht behandelt.
+Fallen: Android liest `renderer/rendering_method.mobile` (ohne diesen Schlüssel läuft Vulkan trotz `gl_compatibility`); ETC2/ASTC-Import muss an sein; `stretch/aspect="expand"` verhindert schwarze Balken. Safe-Areas: `NSafeArea` (`scripts/ui/safe_area.gd`), nur am echten Gerät mit Notch prüfbar; der Emulator hat keinen.
 
 ## Regeln
 
