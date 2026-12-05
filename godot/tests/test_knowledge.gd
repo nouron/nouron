@@ -96,3 +96,40 @@ func test_save_roundtrip_and_old_saves_without_knowledge() -> void:
 	var old: Dictionary = c.to_dict()
 	old.erase("knowledge")
 	eq(NColony.from_dict(old).knowledge_level(CONSTRUCTION), 0)
+
+
+# ── discounts (ProjectBonusService) ───────────────────────────────────────────
+
+func test_apply_discount_never_below_floor_and_never_raises_cheap_costs() -> void:
+	eq(NProjectBonus.apply_discount(8, 1, 2), 7)
+	eq(NProjectBonus.apply_discount(8, 99, 2), 2, "floor")
+	eq(NProjectBonus.apply_discount(1, 5, 2), 1, "a base below the floor stays")
+	eq(NProjectBonus.discountable(5), false, "below min_discountable_cost_ap")
+	eq(NProjectBonus.discountable(6), true)
+
+
+func test_lab_levels_discount_knowledge_levelups() -> void:
+	var c := _colony()
+	eq(c.knowledge_cost(CONSTRUCTION), 8, "no lab")
+	c.buildings.append(NColony._new_row(31, 1, 1, -1, 1))
+	eq(c.knowledge_cost(CONSTRUCTION), 8, "lab 1: no discount yet")
+	c.building(31, 1)["level"] = 3
+	eq(c.knowledge_cost(CONSTRUCTION), 7, "lab 3: -1")
+	c.building(31, 1)["level"] = 5
+	eq(c.knowledge_cost(CONSTRUCTION), 6, "lab 5: -2 cumulative")
+
+
+func test_construction_knowledge_discounts_command_center_levelups_only() -> void:
+	var c := _colony()
+	var cc := c.building(NColony.CC, 1)
+	var base := NBuildingCost.levelup_ap(NColony.CC, 2, 4)
+	ok(base >= 6, "CC levelup is discountable")
+	eq(c.levelup_threshold(cc), base, "no knowledge")
+	c.knowledge[CONSTRUCTION] = {"level": 2, "ap_spend": 0, "cap_tick": -1, "cap_spent": 0}
+	eq(c.levelup_threshold(cc), base - 1, "construction Lv2: -1")
+	c.knowledge[CONSTRUCTION]["level"] = 4
+	eq(c.levelup_threshold(cc), base - 2, "construction Lv4: -2")
+	var housing := c.building(NColony.HOUSING, 1)
+	var hbase := int(NConfig.ref_building(NColony.HOUSING).get("ap_for_levelup", 4))
+	ok(hbase < 6, "housing levelup is below the discount threshold")
+	eq(c.levelup_threshold(housing), hbase, "cheap levelups stay untouched")

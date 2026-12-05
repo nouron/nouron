@@ -25,9 +25,10 @@ static func max_level(id: int) -> int:
 	return top
 
 
-## AP for the NEXT level (config curve), 0 beyond the top level.
+## AP for the NEXT level (config curve minus lab discount), 0 beyond the top level.
 static func cost(c: NColony, id: int) -> int:
-	return int(NConfig.knowledge(id).get("levelup_costs", {}).get(str(level(c, id) + 1), 0))
+	var raw := int(NConfig.knowledge(id).get("levelup_costs", {}).get(str(level(c, id) + 1), 0))
+	return NProjectBonus.effective_knowledge_ap(c, raw) if raw > 0 else 0
 
 
 ## Per-Sol AP cap per knowledge (null = rule off).

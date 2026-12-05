@@ -171,7 +171,7 @@ func cycle_regolith_due(row: Dictionary) -> int:
 
 func levelup_threshold(row: Dictionary) -> int:
 	var base := int(NConfig.ref_building(row["building_id"]).get("ap_for_levelup", 4))
-	return NBuildingCost.levelup_ap(row["building_id"], int(row["level"]) + 1, base)
+	return NProjectBonus.effective_building_ap(self, NBuildingCost.levelup_ap(row["building_id"], int(row["level"]) + 1, base))
 
 
 func in_transit(row: Dictionary) -> bool:

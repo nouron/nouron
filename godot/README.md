@@ -29,9 +29,10 @@ godot --path godot                                                  # Spiel star
 | Startzustand: CC, Harvester (1,0) und Wohnhabitat (0,1) auf Stufe 1, Zustand 16/20, Organika 10 | `OnboardingService` |
 | Screen: Header mit AP-Ring, Ressourcenleiste, Hexkarte mit Grafiken, Feld-Panel, Baumenü, „Sol beenden“ | `frontend/src/routes/(game)/colony` |
 | Kenntnisse (Logik ohne Screen): Voraussetzungs-Gebäude, 1 AP je Invest, Deckel pro Kenntnis und Sol, CC-Gate ab Stufe 4, Stufenaufstieg, Trust-Ereignis | `ResearchService` |
+| AP-Rabatte: Labor auf Kenntnis-Aufstiege, Konstruktion auf teure Gebäude-Aufstiege (ab Mindestkosten, mit Boden) | `ProjectBonusService` |
 | Texte aus `lang/de` (Gebäude, Fehler, Ressourcen) | `lang/de/*.php` |
 
-Nicht portiert: Trust-Anteile aus Forschung/Schiffen und Trust-Ereignisse außer Gebäudestufe/Nahrung, Begegnungen, Berater, Credits, Bar, Händler, Kenntnis-Rabatte/-Effekte/-Trust-Anteil und Techtree-Screen (Plan: Teilschritte 3–6), Funde/Sondieren, CC-Stufen-Gate für Gebäudestufen, Pfad-Gebäude-Gate, Level-Down-Recycling.
+Nicht portiert: Trust-Anteile aus Forschung/Schiffen und Trust-Ereignisse außer Gebäudestufe/Nahrung, Begegnungen, Berater, Credits, Bar, Händler, Kenntnis-Effekte/-Trust-Anteil und Techtree-Screen (Plan: Teilschritte 4–6), Cantina-Gutscheine auf Gebäude-Aufstiege, Funde/Sondieren, CC-Stufen-Gate für Gebäudestufen, Pfad-Gebäude-Gate, Level-Down-Recycling.
 
 ## Annahmen im MVP (gegen Laravel prüfen)
 
