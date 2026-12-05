@@ -151,7 +151,7 @@ func _refresh() -> void:
 	_map.selected = _selected
 	_map.targets = _compute_targets()
 	_sol_label.text = "Sol %d" % colony.tick
-	_ap_ring.set_values(colony.ap_left, colony.ap_base())
+	_ap_ring.set_values(colony.ap_left, colony.ap_total())
 	_rebuild_rail()
 	_rebuild_panel()
 	_map.queue_redraw()

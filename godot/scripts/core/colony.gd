@@ -19,6 +19,10 @@ var ap_left := 0
 var buildings: Array = []
 var tiles: Dictionary = {}  # "q,r" -> tile Dictionary (NMapGen)
 var hunger_streak := 0
+var hunger_unfed := 0
+var hunger_need := 0
+var trust := 50
+var trust_events: Array = []  # {type, tick}; tick = the Sol that processes it
 
 
 ## New run. Mirrors OnboardingService: CC + Harvester (1,0) + Housing (0,1) at level 1, 16/20 status.
@@ -27,7 +31,7 @@ static func create(map_seed: int = 0) -> NColony:
 	var c := NColony.new()
 	c.resources[REGOLITH] = int(NConfig.game("onboarding.start_regolith", 300))
 	c.resources[ORGANIKA] = 10
-	c.ap_left = c.ap_base()
+	c.ap_left = c.ap_total()
 	c.tiles = NMapGen.generate(map_seed)
 	c.buildings.append(_new_row(CC, 1, 1, 0, 0, 16.0))
 	c.buildings.append(_new_row(HARVESTER, 1, 1, 1, 0, 16.0))
@@ -48,6 +52,17 @@ static func _new_row(building_id: int, instance_id: int, level: int, q: int, r: 
 
 func ap_base() -> int:
 	return int(NConfig.game("ap.base", 4))
+
+
+## AP pool of a Sol: base + trust band (AdvisorService::getApBreakdown; no advisors/plague yet).
+func ap_total() -> int:
+	return maxi(0, ap_base() + NTrust.ap_bonus(trust))
+
+
+## Out-of-tick events (level-up) are picked up by the next Sol change.
+func fire_trust_event(type: String, at_tick: int = -1) -> void:
+	if NConfig.game("trust.events", {}).has(type):
+		trust_events.append({"type": type, "tick": tick + 1 if at_tick < 0 else at_tick})
 
 
 # ── queries ───────────────────────────────────────────────────────────────────
@@ -360,6 +375,7 @@ func invest(building_id: int, instance_id: int) -> String:
 		row["level"] = int(row["level"]) + 1
 		row["status"] = float(NConfig.building(building_id).get("max_status_points", 20))
 		row["ap_spend"] = 0
+		fire_trust_event("building_level_up")
 		if building_id == CC:
 			assign_zone()
 	return ""
@@ -473,7 +489,8 @@ func end_sol() -> void:
 func to_dict() -> Dictionary:
 	return {
 		"tick": tick, "resources": resources, "ap_left": ap_left, "buildings": buildings,
-		"tiles": tiles, "hunger_streak": hunger_streak,
+		"tiles": tiles, "hunger_streak": hunger_streak, "hunger_unfed": hunger_unfed,
+		"hunger_need": hunger_need, "trust": trust, "trust_events": trust_events,
 	}
 
 
@@ -483,6 +500,12 @@ static func from_dict(d: Dictionary) -> NColony:
 	c.tick = int(d["tick"])
 	c.ap_left = int(d["ap_left"])
 	c.hunger_streak = int(d["hunger_streak"])
+	c.hunger_unfed = int(d.get("hunger_unfed", 0))
+	c.hunger_need = int(d.get("hunger_need", 0))
+	c.trust = int(d.get("trust", 50))
+	c.trust_events = []
+	for e in d.get("trust_events", []):
+		c.trust_events.append({"type": String(e["type"]), "tick": int(e["tick"])})
 	c.resources = {}
 	for k in d["resources"]:  # JSON turns int keys into strings
 		c.resources[int(k)] = int(d["resources"][k])

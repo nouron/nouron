@@ -9,7 +9,7 @@ Laravel/Frontend bleiben unberührt; `config/*.php` ist weiter die Quelle der Wa
 php godot/tools/export_config.php                                   # config/*.php -> godot/data/*.json (nach jedem Balance-Pass)
 godot --headless --path godot --import                              # einmalig: class_name-Cache
 godot --headless --path godot -s res://tests/run_tests.gd           # Tests (Exit-Code 1 bei Fehlern)
-godot --path godot                                                  # Spiel starten (Godot 4.4.x)
+godot --path godot                                                  # Spiel starten (Godot 4.7.x)
 ```
 
 ## Stand
@@ -25,11 +25,12 @@ godot --path godot                                                  # Spiel star
 | AP-Pool, Level-Up per AP, AP-Deckel je Gebäude und Sol | `BuildingService::invest`, `BuildingApCapService` |
 | Versorgung, Kolonisten, Beschäftigung, Besetzungsgrad | `ResourcesService` |
 | Sol-Ende: Verfall (min. Stufe 1), Harvester je Kachel mit Vorkommen, Agrardom-Kurve, Nahrung | `GameTick` |
+| Vertrauen 0–100: Basis + Gebäude (`trust_per_lv`) + Ereignisse (Profile, Sicherheitszentrale) + Hungerabzug; Stufe gibt absolute AP im Sol-Pool | `TrustService`, `GameTick` 8b |
 | Startzustand: CC, Harvester (1,0) und Wohnhabitat (0,1) auf Stufe 1, Zustand 16/20, Organika 10 | `OnboardingService` |
 | Screen: Header mit AP-Ring, Ressourcenleiste, Hexkarte mit Grafiken, Feld-Panel, Baumenü, „Sol beenden“ | `frontend/src/routes/(game)/colony` |
 | Texte aus `lang/de` (Gebäude, Fehler, Ressourcen) | `lang/de/*.php` |
 
-Nicht portiert: Trust, Begegnungen, Berater, Credits, Bar, Händler, Forschung, Funde/Sondieren, Techtree, CC-Stufen-Gate für Gebäudestufen, Pfad-Gebäude-Gate, Level-Down-Recycling.
+Nicht portiert: Trust-Anteile aus Forschung/Schiffen und Trust-Ereignisse außer Gebäudestufe/Nahrung, Begegnungen, Berater, Credits, Bar, Händler, Forschung, Funde/Sondieren, Techtree, CC-Stufen-Gate für Gebäudestufen, Pfad-Gebäude-Gate, Level-Down-Recycling.
 
 ## Annahmen im MVP (gegen Laravel prüfen)
 

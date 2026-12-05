@@ -1,6 +1,6 @@
 # Port of the "Sol beenden" pipeline (App\Console\Commands\GameTick), MVP slice.
 # Order mirrors GameTick::handle(): decay -> production -> food -> (supply is computed live) -> next Sol.
-# Not ported yet: encounters, trust, credits, advisors, bar, merchant, research decay.
+# Not ported yet: encounters, credits, advisors, bar, merchant, research decay.
 class_name NSolTick
 extends RefCounted
 
@@ -10,8 +10,9 @@ static func run(c: NColony) -> void:
 	var share := c.staffing_share()
 	_produce(c, share)
 	_food(c)
+	_trust(c)
 	c.tick += 1
-	c.ap_left = c.ap_base()
+	c.ap_left = c.ap_total()
 
 
 ## GameTick::processBuildingDecay + applyLevelDown: a placed building never drops below level 1.
@@ -64,9 +65,22 @@ static func _produce(c: NColony, share: float) -> void:
 
 static func _food(c: NColony) -> void:
 	var need := c.food_need()
+	var prev_streak := c.hunger_streak
+	c.hunger_streak = 0
+	c.hunger_unfed = 0
+	c.hunger_need = 0
 	if need < 1:
-		c.hunger_streak = 0
 		return
 	var stock := int(c.resources[NColony.ORGANIKA])
 	c.resources[NColony.ORGANIKA] = stock - mini(stock, need)
-	c.hunger_streak = 0 if stock >= need else c.hunger_streak + 1
+	if stock >= need:
+		c.fire_trust_event("well_fed", c.tick + 1)
+	else:
+		c.hunger_streak = 1 + (prev_streak if prev_streak > 0 else 0)
+		c.hunger_unfed = need - stock
+		c.hunger_need = need
+
+
+## GameTick step 8b: TrustService::calculateAndStore for the Sol being processed (tick + 1).
+static func _trust(c: NColony) -> void:
+	c.trust = int(NTrust.breakdown(c, c.tick + 1)["total"])

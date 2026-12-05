@@ -1,6 +1,6 @@
 # CLAUDE.md — Godot-Port (nur für `godot/`)
 
-Offline-Mobile-Port von Nouron (Android zuerst) in Godot 4.4 / GDScript. Laravel + SvelteKit im Rest des Repos bleiben unberührt und sind die **Referenz**: Spielregeln werden 1:1 übernommen, nicht neu erfunden. Branch zum Wegwerfen: `dev/godot-port`.
+Offline-Mobile-Port von Nouron (Android zuerst) in Godot 4.7 / GDScript. Laravel + SvelteKit im Rest des Repos bleiben unberührt und sind die **Referenz**: Spielregeln werden 1:1 übernommen, nicht neu erfunden. Branch zum Wegwerfen: `dev/godot-port`.
 
 ## Befehle (aus dem Repo-Root)
 
@@ -12,6 +12,23 @@ godot --path godot -e                                      # Editor
 xvfb-run -a godot --path godot --rendering-method gl_compatibility --resolution 450x800 \
   -s res://tools/screenshot.gd -- out.png [q,r] [sheet] [move] [sol] [ld:building,instance]   # Screenshot zum Ansehen
 ```
+
+## Android-Emulator (WSL2 + Windows-Emulator)
+
+Einmalig eingerichtet: JDK 17 in `~/android/jdk-*`, Linux-SDK in `~/android/sdk`, Debug-Keystore `~/.android/debug.keystore`, Pfade in `~/.config/godot/editor_settings-4.7.tres`, Export-Templates in `~/.local/share/godot/export_templates/4.7.2.stable`. Emulator und `adb.exe` kommen aus dem Windows-SDK (Android Studio, AVD `Medium_Phone_API_37.0`).
+
+```bash
+W=/mnt/c/Users/mario/AppData/Local/Android/Sdk
+$W/emulator/emulator.exe -avd Medium_Phone_API_37.0 &       # starten, ~1 Min bis Boot
+godot --headless --path godot --export-debug Android          # -> godot/build/android/nouron.apk
+cp godot/build/android/nouron.apk /mnt/c/Users/mario/nouron.apk
+$W/platform-tools/adb.exe install -r 'C:\Users\mario\nouron.apk'
+$W/platform-tools/adb.exe shell monkey -p org.nouron.game -c android.intent.category.LAUNCHER 1
+$W/platform-tools/adb.exe exec-out screencap -p > shot.png    # Screenshot
+```
+
+Web-Export (nur Größenmessung, keine Prio): `--export-release Web` -> `godot/build/web/`.
+Fallen: Android liest `renderer/rendering_method.mobile` (ohne diesen Schlüssel läuft Vulkan trotz `gl_compatibility`); ETC2/ASTC-Import muss an sein; `stretch/aspect="expand"` verhindert schwarze Balken. Safe-Areas/Notch sind noch nicht behandelt.
 
 ## Regeln
 
@@ -25,5 +42,5 @@ xvfb-run -a godot --path godot --rendering-method gl_compatibility --resolution 
 
 ## Stand und nächste Schritte
 
-Portiert: Kosten, Hexkarte + Koloniezone + Erkunden, Bauen auf Kacheln, Harvester verlegen, AP-Investition mit Deckel, Reparatur, Rückbau, Versorgung/Kolonisten, Sol-Ende (Verfall, Produktion, Nahrung), Speichern, Kolonie-Screen.
-Offen, in dieser Reihenfolge: Trust (Hunger, Gebäudezustand, AP-Wirkung) → Techtree/Kenntnisse → Begegnungen/Stürme → Berater/Cantina/Händler → Run-Ziele und -Ende → Android-Export.
+Portiert: Kosten, Hexkarte + Koloniezone + Erkunden, Bauen auf Kacheln, Harvester verlegen, AP-Investition mit Deckel, Reparatur, Rückbau, Versorgung/Kolonisten, Sol-Ende (Verfall, Produktion, Nahrung), Vertrauen (`NTrust`: Gebäude, Ereignisse, Hunger, Stufen-AP), Speichern, Kolonie-Screen.
+Offen, in dieser Reihenfolge: Techtree/Kenntnisse → Begegnungen/Stürme → Berater/Cantina/Händler → Run-Ziele und -Ende → Android-Export.
