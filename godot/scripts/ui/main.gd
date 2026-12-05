@@ -24,6 +24,7 @@ var _hint: Label
 var _rail: VBoxContainer
 var _panel_body: VBoxContainer
 var _sheet: Control
+var _chip_prev := {}
 var _selected := Vector2i(999, 999)
 var _move_mode := false
 var _confirm: ConfirmationDialog
@@ -33,6 +34,7 @@ var _ld_target := Vector2i.ZERO  # building_id, instance_id of the pending Rück
 
 func _ready() -> void:
 	theme = NTheme.build()
+	NFx.hook_buttons(self)
 	colony = _load_or_new()
 	_build_ui()
 	_refresh()
@@ -54,7 +56,7 @@ func _build_ui() -> void:
 		_apply_safe_area()
 		get_viewport().size_changed.connect(_apply_safe_area)
 
-	# header
+	# header: serif wordmark, Sol box with the red skip button (Sol beenden), AP ring
 	var header := PanelContainer.new()
 	header.add_theme_stylebox_override("panel", NTheme.box(NTheme.BG, NTheme.BORDER, 1, 0, Vector4(18, 10, 18, 10)))
 	root.add_child(header)
@@ -63,24 +65,37 @@ func _build_ui() -> void:
 	header.add_child(hrow)
 	var brand := Label.new()
 	brand.text = "NOURON"
+	brand.add_theme_font_override("font", NTheme.display_font(5))
 	brand.add_theme_font_size_override("font_size", 28)
 	brand.add_theme_color_override("font_color", NTheme.ACCENT)
 	hrow.add_child(brand)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hrow.add_child(spacer)
+	var solbox := PanelContainer.new()
+	solbox.add_theme_stylebox_override("panel", NTheme.bevel(NTheme.BG, NTheme.BORDER_STRONG, 2, 12, Vector4(14, 4, 6, 4)))
+	hrow.add_child(solbox)
+	var srow := HBoxContainer.new()
+	srow.add_theme_constant_override("separation", 10)
+	solbox.add_child(srow)
 	_sol_label = Label.new()
-	_sol_label.add_theme_font_size_override("font_size", 28)
-	hrow.add_child(_sol_label)
+	_sol_label.add_theme_font_override("font", NTheme.display_font(2))
+	_sol_label.add_theme_font_size_override("font_size", 26)
+	srow.add_child(_sol_label)
+	var skip := Button.new()
+	skip.theme_type_variation = "Primary"
+	skip.text = "»"
+	skip.tooltip_text = "Sol beenden"
+	skip.custom_minimum_size = Vector2(64, 56)
+	skip.add_theme_font_size_override("font_size", 30)
+	skip.pressed.connect(_on_end_sol)
+	srow.add_child(skip)
 	_ap_ring = NApRing.new()
 	_ap_ring.custom_minimum_size = Vector2(72, 72)
 	hrow.add_child(_ap_ring)
-	var tt := Button.new()
-	tt.text = "Techtree"
-	tt.pressed.connect(_open_techtree)
-	hrow.add_child(tt)
 	var reset := Button.new()
 	reset.text = "Neu"
+	reset.add_theme_font_size_override("font_size", 18)
 	reset.pressed.connect(func(): _confirm.popup_centered())
 	hrow.add_child(reset)
 
@@ -129,17 +144,15 @@ func _build_ui() -> void:
 	_panel_body.add_theme_constant_override("separation", 8)
 	scroll.add_child(_panel_body)
 
-	# Sol button
-	var sol_wrap := PanelContainer.new()
-	sol_wrap.add_theme_stylebox_override("panel", NTheme.box(NTheme.BG, NTheme.BORDER, 1, 0, Vector4(16, 10, 16, 10)))
-	root.add_child(sol_wrap)
-	var end_btn := Button.new()
-	end_btn.theme_type_variation = "Primary"
-	end_btn.text = "Sol beenden"
-	end_btn.custom_minimum_size = Vector2(0, 80)
-	end_btn.add_theme_font_size_override("font_size", 30)
-	end_btn.pressed.connect(_on_end_sol)
-	sol_wrap.add_child(end_btn)
+	# bottom navigation (Kolonie, Labor = Techtree; the rest follows with its screens)
+	var nav := PanelContainer.new()
+	nav.add_theme_stylebox_override("panel", NTheme.box(NTheme.BG, NTheme.BORDER, 1, 0, Vector4(0, 0, 0, 0)))
+	root.add_child(nav)
+	var nrow := HBoxContainer.new()
+	nrow.add_theme_constant_override("separation", 0)
+	nav.add_child(nrow)
+	for item in [["nav_colony", "Kolonie", true], ["nav_techtree", "Labor", true], ["nav_cantina", "Cantina", false], ["", "Hangar", false], ["nav_group_archive", "Datenarchiv", false]]:
+		nrow.add_child(_nav_button(item[0], item[1], item[2]))
 
 	_confirm = ConfirmationDialog.new()
 	_confirm.dialog_text = "Neues Spiel starten? Der Spielstand geht verloren."
@@ -164,6 +177,25 @@ func _apply_safe_area() -> void:
 	_root_box.offset_bottom = -v.w
 
 
+func _nav_button(key: String, fallback: String, enabled: bool) -> Button:
+	var b := Button.new()
+	b.text = NConfig.text("colony." + key) if key != "" else fallback
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size = Vector2(0, 76)
+	b.add_theme_font_size_override("font_size", 19)
+	b.disabled = not enabled
+	var flat := StyleBoxFlat.new()
+	flat.bg_color = NTheme.ACCENT_WASH if b.text == NConfig.text("colony.nav_colony") else Color.TRANSPARENT
+	flat.border_width_top = 5
+	flat.border_color = NTheme.ACCENT if b.text == NConfig.text("colony.nav_colony") else Color.TRANSPARENT
+	for st in ["normal", "hover", "pressed", "disabled", "focus"]:
+		b.add_theme_stylebox_override(st, flat)
+	b.add_theme_color_override("font_disabled_color", NTheme.LOCKED_FG)
+	if key == "nav_techtree":
+		b.pressed.connect(_open_techtree)
+	return b
+
+
 func _open_techtree() -> void:
 	var sheet := NTechtreeSheet.new()
 	sheet.setup(colony)
@@ -172,6 +204,7 @@ func _open_techtree() -> void:
 		_refresh())
 	sheet.closed.connect(func(): sheet.queue_free())
 	add_child(sheet)
+	NFx.fade_in(sheet)
 
 
 # ── view refresh ──────────────────────────────────────────────────────────────
@@ -180,7 +213,7 @@ func _refresh() -> void:
 	_map.set_colony(colony)
 	_map.selected = _selected
 	_map.targets = _compute_targets()
-	_sol_label.text = "Sol %d" % colony.tick
+	_sol_label.text = "SOL %d" % colony.tick
 	_ap_ring.set_values(colony.ap_left, colony.ap_total())
 	_rebuild_rail()
 	_rebuild_panel()
@@ -212,8 +245,11 @@ func _rebuild_rail() -> void:
 func _chip(icon: String, value: String, tip: String, bg: Color) -> Control:
 	var pc := PanelContainer.new()
 	pc.tooltip_text = tip
-	pc.add_theme_stylebox_override("panel", NTheme.box(Color(bg, 0.92), Color(0, 0, 0, 0.08), 1, 4, Vector4(8, 4, 12, 4)))
+	pc.add_theme_stylebox_override("panel", NTheme.bevel(Color(bg, 0.92), Color(0, 0, 0, 0.08), 1, 10, Vector4(8, 4, 16, 4)))
 	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if _chip_prev.get(icon, value) != value:
+		NFx.flash.call_deferred(pc)
+	_chip_prev[icon] = value
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	pc.add_child(row)
@@ -406,6 +442,7 @@ func _open_sheet() -> void:
 	_sheet = Control.new()
 	_sheet.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_sheet)
+	NFx.fade_in(_sheet)
 	var scrim := ColorRect.new()
 	scrim.color = Color(0.055, 0.055, 0.1, 0.55)
 	scrim.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -535,6 +572,7 @@ func _do_move(q: int, r: int) -> void:
 func _on_tile_tapped(q: int, r: int) -> void:
 	_selected = Vector2i(q, r)
 	_refresh()
+	NFx.fade_in(_panel_body, 0.15)
 
 
 func _on_end_sol() -> void:

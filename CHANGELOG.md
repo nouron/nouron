@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+- Godot-Port: Kolonie-Screen ans Original angeglichen (abgeschrägte Buttons, Serif-Wortmarke, Sol-Kasten, untere Navigation) plus Mikrointeraktionen (Druck-Feedback, Einblenden, Aufblitzen).
 - Godot-Port: Renderer auf `gl_compatibility`; Vertrauen portiert (Gebäude, Ereignisse, Hunger, Stufen-AP im Sol-Pool). Android-Debug-Export und Web-Export eingerichtet, Test im Android-Emulator (GL-Renderer, volle Bildschirmhöhe). Safe-Area-Abstände (Notch, Statusleiste) und Vertrauens-Chip (Stufe, Zahl nur mit Labor). Kenntnisse (Kern ohne Screen): Daten-Export, Invest mit Voraussetzungs-Gebäude, Sol-Deckel und CC-Gate, Stufenaufstieg. AP-Rabatte (Labor auf Kenntnisse, Konstruktion auf Kommandozentrale). Kenntnis-Effekte: Trust-Anteil, Geologie, Agronomie, Gratis-Erkundung. Techtree-Screen für Kenntnisse (Karten im Original-Look), Gestaltungsnotizen zum Original unter `godot/docs/original-ui/`.
 - Godot-Port: Reparatur (AP + Regolith, Kommandozentrale/Harvester ohne Regolith) und Rückbau mit Folgen-Dialog, Baustelle abbrechen und Wiederaufbau; Hexkarte, Baumenü und Harvester-Verlegen aus dem vorigen Schritt.
 - Godot-Port: Kolonie-Hauptansicht mit Hexkarte (Original-Grafiken, Koloniezone, Erkunden), Ressourcenleiste, Feld-Panel und Baumenü; Bauen auf Kacheln, Harvester-Verlegen und Startzustand wie in Laravel. Texte kommen aus `lang/de`.

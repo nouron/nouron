@@ -19,4 +19,4 @@ Neu aufnehmen: Ablauf in `tools/uicheck/example.js` (Run in der Lobby starten, d
 - **Detail** (Handy): Vollbild-Sheet, Serif-Titel in Großbuchstaben, roter Strich + Typfarbstreifen unter dem Kopf, Typ-Chip („GEBÄUDE"), „STUFE 1 / 5", Bild, Beschreibung, Abschnitte („AUF DER KARTE" …). Kenntnisse: AP-Button mit Chip, Deckel-Hinweis.
 
 ## Abweichungen im Godot-Port (Stand 2026-12-05)
-Kolonie-Screen ohne untere Navigation, ohne abgeschrägte Ecken (StyleBox kann das nicht, eigenes `_draw`-Control nötig), ohne Serif-Wortmarke. Der Techtree-Screen soll diese Merkmale aufgreifen.
+Kolonie-Screen angeglichen: Serif-Wortmarke, abgeschrägte Buttons/Chips (`NBevelBox`), Sol-Kasten mit rotem Überspringen-Knopf, untere Navigation (Kolonie, Labor aktiv; Cantina, Hangar, Datenarchiv gesperrt bis zu ihren Screens). Mikrointeraktionen in `NFx`: Druck-Squash an Buttons, Einblenden von Panel/Sheets, Aufblitzen geänderter Ressourcen. Offen: Libre Baskerville als Datei (aktuell Systemserif), abgeschrägte Panels/Sheets.

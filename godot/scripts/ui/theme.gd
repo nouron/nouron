@@ -1,5 +1,5 @@
 # Design tokens from docs/design-system/tokens/*.css as Godot colors + a Theme built in code.
-# (Cut "bevel" corners are not available as a StyleBox; small rounded corners stand in.)
+# Cut corners come from NBevelBox (buttons); panels stay flat.
 class_name NTheme
 extends RefCounted
 
@@ -41,27 +41,42 @@ static func box(bg: Color, border: Color = Color.TRANSPARENT, border_w: int = 0,
 	return sb
 
 
+static func bevel(bg: Color, border: Color = Color.TRANSPARENT, border_w: float = 1.0, cut: float = 14.0, pad: Vector4 = Vector4(14, 8, 14, 8)) -> NBevelBox:
+	return NBevelBox.make(bg, border, border_w, cut, pad)
+
+
+## Serif display face of the original (Libre Baskerville), wide letter spacing; falls back to a system serif.
+static func display_font(spacing: int = 4) -> Font:
+	var sf := SystemFont.new()
+	sf.font_names = PackedStringArray(["Libre Baskerville", "Baskerville", "Georgia", "serif"])
+	sf.font_weight = 700
+	var fv := FontVariation.new()
+	fv.base_font = sf
+	fv.spacing_glyph = spacing
+	return fv
+
+
 static func build() -> Theme:
 	var th := Theme.new()
 	th.default_font_size = 22
 	th.set_color("font_color", "Label", TEXT)
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 		pass
-	th.set_stylebox("normal", "Button", box(BG, ANTHRACITE, 1))
-	th.set_stylebox("hover", "Button", box(SURFACE, ANTHRACITE, 1))
-	th.set_stylebox("pressed", "Button", box(BORDER, ANTHRACITE, 1))
-	th.set_stylebox("disabled", "Button", box(LOCKED, BORDER, 1))
-	th.set_stylebox("focus", "Button", box(Color.TRANSPARENT, ACCENT, 2))
+	th.set_stylebox("normal", "Button", bevel(BG, ANTHRACITE, 2))
+	th.set_stylebox("hover", "Button", bevel(SURFACE, ANTHRACITE, 2))
+	th.set_stylebox("pressed", "Button", bevel(BORDER, ANTHRACITE, 2))
+	th.set_stylebox("disabled", "Button", bevel(LOCKED, BORDER, 2))
+	th.set_stylebox("focus", "Button", bevel(Color.TRANSPARENT, ACCENT, 3))
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		th.set_color(c, "Button", TEXT)
 	th.set_color("font_disabled_color", "Button", LOCKED_FG)
 	th.set_font_size("font_size", "Button", 22)
 	# primary action (accent): used through theme type variation "Primary"
 	th.set_type_variation("Primary", "Button")
-	th.set_stylebox("normal", "Primary", box(ACCENT, ACCENT, 1))
-	th.set_stylebox("hover", "Primary", box(ACCENT_HOVER, ACCENT_HOVER, 1))
-	th.set_stylebox("pressed", "Primary", box(ACCENT_HOVER, ACCENT_HOVER, 1))
-	th.set_stylebox("disabled", "Primary", box(LOCKED, BORDER, 1))
+	th.set_stylebox("normal", "Primary", bevel(ACCENT, ACCENT, 2))
+	th.set_stylebox("hover", "Primary", bevel(ACCENT_HOVER, ACCENT_HOVER, 2))
+	th.set_stylebox("pressed", "Primary", bevel(ACCENT_HOVER, ACCENT_HOVER, 2))
+	th.set_stylebox("disabled", "Primary", bevel(LOCKED, BORDER, 2))
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		th.set_color(c, "Primary", Color.WHITE)
 	th.set_stylebox("panel", "PanelContainer", box(BG, BORDER, 1, 0, Vector4(16, 12, 16, 12)))
