@@ -6,6 +6,7 @@ extends RefCounted
 static var _game: Dictionary = {}
 static var _buildings: Dictionary = {}
 static var _ref: Array = []
+static var _lang: Dictionary = {}
 
 
 static func ensure_loaded() -> void:
@@ -14,6 +15,7 @@ static func ensure_loaded() -> void:
 	_game = _read("res://data/game.json")
 	_buildings = _read("res://data/buildings.json")
 	_ref = _read("res://data/ref_buildings.json")
+	_lang = _read("res://data/lang_de.json")
 
 
 static func _read(path: String) -> Variant:
@@ -41,6 +43,41 @@ static func building(id: int) -> Dictionary:
 		if int(_buildings[key].get("id", -1)) == id:
 			return _buildings[key]
 	return {}
+
+
+## config/buildings.php key of a building id ("housingComplex"), "" if unknown.
+static func building_key(id: int) -> String:
+	ensure_loaded()
+	for key in _buildings:
+		if int(_buildings[key].get("id", -1)) == id:
+			return key
+	return ""
+
+
+## All building ids of config/buildings.php, in file order.
+static func building_ids() -> Array:
+	ensure_loaded()
+	var ids: Array = []
+	for key in _buildings:
+		ids.append(int(_buildings[key]["id"]))
+	return ids
+
+
+## German UI string from lang/de ("colony.build"), with :placeholders replaced. Falls back to the key.
+static func text(path: String, params: Dictionary = {}) -> String:
+	ensure_loaded()
+	var cur: Variant = _lang
+	for part in path.split("."):
+		if cur is Dictionary and cur.has(part):
+			cur = cur[part]
+		else:
+			return path
+	if not cur is String:
+		return path
+	var out: String = cur
+	for k in params:
+		out = out.replace(":" + str(k), str(params[k]))
+	return out
 
 
 ## Seeder reference row (ap_for_levelup, required_building_id, is_instanced, ...).

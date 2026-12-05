@@ -17,21 +17,32 @@ godot --path godot                                                  # Spiel star
 | Portiert | Quelle in Laravel |
 |---|---|
 | Kosten (Errichtung, Level-Up, Platzierung) | `BuildingCostService` |
+| Hexkarte: Ring 0–3 (Ring 3 nur 9 Felder), zwei vorerkundete Regolith-Felder mit Kontrastpaar | `OnboardingService::seedStartingTiles`, `ColonyTileService` |
+| Koloniezone je CC-Stufe, Erkunden (AP je Ring), „Bauen deckt auf“ | `ColonyTileService`, `ColonyController::placeBuilding` |
+| Bauen auf Kachel (1 AP, Kosten, Voraussetzungen, Kolonisten-Gate), Harvester verlegen (AP je Hex, 1 Sol Transit) | `ColonyController::placeBuilding` |
 | AP-Pool, Level-Up per AP, AP-Deckel je Gebäude und Sol | `BuildingService::invest`, `BuildingApCapService` |
 | Versorgung, Kolonisten, Beschäftigung, Besetzungsgrad | `ResourcesService` |
-| Sol-Ende: Verfall, Harvester (konstant, Vorkommen), Bioanlage-Kurve, Nahrung | `GameTick` |
-| Speichern/Laden (JSON, `user://savegame.json`) | — (neu) |
+| Sol-Ende: Verfall (min. Stufe 1), Harvester je Kachel mit Vorkommen, Agrardom-Kurve, Nahrung | `GameTick` |
+| Startzustand: CC, Harvester (1,0) und Wohnhabitat (0,1) auf Stufe 1, Zustand 16/20, Organika 10 | `OnboardingService` |
+| Screen: Header mit AP-Ring, Ressourcenleiste, Hexkarte mit Grafiken, Feld-Panel, Baumenü, „Sol beenden“ | `frontend/src/routes/(game)/colony` |
+| Texte aus `lang/de` (Gebäude, Fehler, Ressourcen) | `lang/de/*.php` |
 
-Nicht portiert: Trust, Begegnungen, Berater, Credits, Bar, Händler, Forschung, Hexfeld, Techtree, Übersetzungen.
+Nicht portiert: Trust, Begegnungen, Berater, Credits, Bar, Händler, Forschung, Funde/Sondieren, Reparatur, Rückbau, Techtree, CC-Stufen-Gate für Gebäudestufen, Pfad-Gebäude-Gate, Level-Down-Recycling.
 
 ## Annahmen im MVP (gegen Laravel prüfen)
 
-- Organika-Startbestand 20 (steht in keiner Config).
+- Die Zufallsfolge der Karte ist die von Godot: gleiche Verteilung wie in Laravel, aber derselbe Seed ergibt nicht dieselbe Karte wie dort.
 - Level-Up-Regolith wird beim ersten investierten AP eines Zyklus bezahlt (0→1 ist bei Platzierung vorausbezahlt).
 - Level-Up passiert automatisch, sobald der AP-Schwellwert erreicht ist (in Laravel getrennter Schritt).
 - AP-Pool = Basis (`ap.base`) pro Sol, ohne Berater.
-- Ein fester Harvester-Platz (`regolith_y1_d1`, 240 Regolith), keine Kachelkarte.
-- UI-Texte inline Deutsch; echte Übersetzungen später aus `lang/de/*.php`.
+- Kachel-Beschriftungen („Freies Feld“ …) stehen noch inline im Code.
+
+## Screenshots ohne Handy (Container/CI)
+
+```bash
+xvfb-run -a godot --path godot --rendering-method gl_compatibility --resolution 720x1280 \
+  -s res://tools/screenshot.gd -- out.png -1,1 sheet     # Feld wählen, Baumenü öffnen (Optionen: q,r | sheet | move | sol)
+```
 
 ## Offen für Android
 

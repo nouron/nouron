@@ -23,6 +23,14 @@ $files = [
     'ref_buildings.json' => $root.'/database/seeders/data/buildings.php',
 ];
 
+// German UI strings (lang/de/*.php stays the source). Only the files the Godot screens use.
+$lang = [];
+foreach (['colony', 'techtree', 'resources'] as $group) {
+    $lang[$group] = require $root.'/lang/de/'.$group.'.php';
+}
+file_put_contents($out.'/lang_de.json', json_encode($lang, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n");
+echo "wrote godot/data/lang_de.json\n";
+
 foreach ($files as $name => $path) {
     $data = require $path;
     file_put_contents($out.'/'.$name, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n");

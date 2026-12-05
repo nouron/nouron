@@ -1,128 +1,480 @@
-# MVP screen: resource bar, building list (place / invest AP), "Sol beenden", local save.
-# UI is built in code to keep the spike small. User-facing strings are inline German for now —
-# the real port moves them to Godot translations generated from lang/de/*.php.
+# Colony main screen: header (wordmark, AP ring, Sol), resource rail over the hex map, tile panel
+# with actions, build menu sheet, "Sol beenden". Port of frontend/src/routes/(game)/colony.
+# Texts come from lang/de via NConfig.text(); tile-type labels are inline for now.
 extends Control
 
-const SAVE_PATH := "user://savegame.json"
-const NAMES := {25: "Kommandozentrale", 27: "Harvester", 28: "Wohnhabitat", 41: "Bioanlage"}
-const RES_NAMES := {3: "Regolith", 4: "Werkstoffe", 5: "Organika"}
-const MVP_BUILDINGS := [27, 28, 41]
+const TILE_LABELS := {
+	"terrain_empty": "Freies Feld", "terrain_hazard": "Gefahrenzone", "terrain_impassable": "Unpassierbar",
+	"regolith_poor": "Regolith (karg)", "regolith_normal": "Regolith (normal)", "regolith_rich": "Regolith (reich)",
+}
+const ERROR_KEYS := {
+	"no_ap": "colony.error_ap_limit", "not_enough_resources": "colony.error_insufficient_resources",
+	"max_instances": "colony.error_building_already_placed", "max_level": "colony.error_max_level_reached",
+	"unknown_building": "colony.error_building_not_found", "locked": "colony.error_building_not_found",
+}
 
+var save_path := "user://savegame.json"
 var colony: NColony
-var _header: Label
-var _list: VBoxContainer
-var _log: Label
+var _map: NHexMap
+var _ap_ring: NApRing
+var _sol_label: Label
+var _hint: Label
+var _rail: VBoxContainer
+var _panel_body: VBoxContainer
+var _sheet: Control
+var _selected := Vector2i(999, 999)
+var _move_mode := false
+var _confirm: ConfirmationDialog
 
 
 func _ready() -> void:
+	theme = NTheme.build()
 	colony = _load_or_new()
-	var margin := MarginContainer.new()
-	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 16)
-	add_child(margin)
+	_build_ui()
+	_refresh()
+
+
+# ── layout ────────────────────────────────────────────────────────────────────
+
+func _build_ui() -> void:
+	var bg := ColorRect.new()
+	bg.color = NTheme.BG
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(bg)
 	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation", 12)
-	margin.add_child(root)
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_theme_constant_override("separation", 0)
+	add_child(root)
 
-	_header = Label.new()
-	_header.add_theme_font_size_override("font_size", 26)
-	root.add_child(_header)
+	# header
+	var header := PanelContainer.new()
+	header.add_theme_stylebox_override("panel", NTheme.box(NTheme.BG, NTheme.BORDER, 1, 0, Vector4(18, 10, 18, 10)))
+	root.add_child(header)
+	var hrow := HBoxContainer.new()
+	hrow.add_theme_constant_override("separation", 14)
+	header.add_child(hrow)
+	var brand := Label.new()
+	brand.text = "NOURON"
+	brand.add_theme_font_size_override("font_size", 28)
+	brand.add_theme_color_override("font_color", NTheme.ACCENT)
+	hrow.add_child(brand)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hrow.add_child(spacer)
+	_sol_label = Label.new()
+	_sol_label.add_theme_font_size_override("font_size", 28)
+	hrow.add_child(_sol_label)
+	_ap_ring = NApRing.new()
+	_ap_ring.custom_minimum_size = Vector2(72, 72)
+	hrow.add_child(_ap_ring)
+	var reset := Button.new()
+	reset.text = "Neu"
+	reset.pressed.connect(func(): _confirm.popup_centered())
+	hrow.add_child(reset)
 
+	# hint bar
+	var hint_panel := PanelContainer.new()
+	hint_panel.add_theme_stylebox_override("panel", NTheme.box(NTheme.ACCENT_WASH, Color.TRANSPARENT, 0, 0, Vector4(18, 8, 18, 8)))
+	root.add_child(hint_panel)
+	_hint = Label.new()
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint.add_theme_font_size_override("font_size", 20)
+	hint_panel.add_child(_hint)
+	hint_panel.visible = false
+
+	# map + rail overlay
+	var map_wrap := Control.new()
+	map_wrap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	map_wrap.custom_minimum_size = Vector2(0, 500)
+	map_wrap.clip_contents = true
+	root.add_child(map_wrap)
+	var ground := TextureRect.new()
+	ground.texture = load("res://assets/img/tiles/ground_background.webp")
+	ground.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ground.stretch_mode = TextureRect.STRETCH_SCALE
+	ground.modulate = Color(1, 1, 1, 0.35)
+	ground.set_anchors_preset(Control.PRESET_FULL_RECT)
+	map_wrap.add_child(ground)
+	_map = NHexMap.new()
+	_map.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_map.tile_tapped.connect(_on_tile_tapped)
+	map_wrap.add_child(_map)
+	_rail = VBoxContainer.new()
+	_rail.position = Vector2(10, 10)
+	_rail.add_theme_constant_override("separation", 6)
+	_rail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	map_wrap.add_child(_rail)
+
+	# tile panel
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(0, 340)
+	root.add_child(panel)
 	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(scroll)
-	_list = VBoxContainer.new()
-	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_list.add_theme_constant_override("separation", 10)
-	scroll.add_child(_list)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
+	_panel_body = VBoxContainer.new()
+	_panel_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_panel_body.add_theme_constant_override("separation", 8)
+	scroll.add_child(_panel_body)
 
-	_log = Label.new()
-	_log.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	root.add_child(_log)
-
+	# Sol button
+	var sol_wrap := PanelContainer.new()
+	sol_wrap.add_theme_stylebox_override("panel", NTheme.box(NTheme.BG, NTheme.BORDER, 1, 0, Vector4(16, 10, 16, 10)))
+	root.add_child(sol_wrap)
 	var end_btn := Button.new()
+	end_btn.theme_type_variation = "Primary"
 	end_btn.text = "Sol beenden"
-	end_btn.custom_minimum_size = Vector2(0, 90)
+	end_btn.custom_minimum_size = Vector2(0, 80)
 	end_btn.add_theme_font_size_override("font_size", 30)
 	end_btn.pressed.connect(_on_end_sol)
-	root.add_child(end_btn)
+	sol_wrap.add_child(end_btn)
 
+	_confirm = ConfirmationDialog.new()
+	_confirm.dialog_text = "Neues Spiel starten? Der Spielstand geht verloren."
+	_confirm.confirmed.connect(_new_game)
+	add_child(_confirm)
+
+
+# ── view refresh ──────────────────────────────────────────────────────────────
+
+func _refresh() -> void:
+	_map.set_colony(colony)
+	_map.selected = _selected
+	_map.targets = _compute_targets()
+	_sol_label.text = "Sol %d" % colony.tick
+	_ap_ring.set_values(colony.ap_left, colony.ap_base())
+	_rebuild_rail()
+	_rebuild_panel()
+	_map.queue_redraw()
+
+
+func _compute_targets() -> Dictionary:
+	var out := {}
+	if not _move_mode:
+		return out
+	for k in colony.tiles:
+		var t: Dictionary = colony.tiles[k]
+		if t["is_explored"] and t["tile_type"].begins_with("regolith_") and colony.building_at(t["q"], t["r"]).is_empty():
+			out[k] = NHexMap.HARVESTER_TARGET
+	return out
+
+
+func _rebuild_rail() -> void:
+	for ch in _rail.get_children():
+		ch.queue_free()
+	var ov := colony.colonists_overview()
+	_rail.add_child(_chip("res_regolith", str(colony.resources[3]), NConfig.text("resources.res_regolith"), NTheme.RES_REGOLITH_BG))
+	_rail.add_child(_chip("res_compounds", str(colony.resources[4]), NConfig.text("resources.res_werkstoffe"), NTheme.RES_COMPOUNDS_BG))
+	_rail.add_child(_chip("res_organics", str(colony.resources[5]), NConfig.text("resources.res_organika"), NTheme.RES_ORGANICS_BG))
+	_rail.add_child(_chip("res_colonists", "%d/%d" % [ov["employed"], ov["colonists"]], NConfig.text("resources.res_supply"), NTheme.RES_SUPPLY_BG))
+
+
+func _chip(icon: String, value: String, tip: String, bg: Color) -> Control:
+	var pc := PanelContainer.new()
+	pc.tooltip_text = tip
+	pc.add_theme_stylebox_override("panel", NTheme.box(Color(bg, 0.92), Color(0, 0, 0, 0.08), 1, 4, Vector4(8, 4, 12, 4)))
+	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	pc.add_child(row)
+	var tr := TextureRect.new()
+	tr.texture = load("res://assets/img/icons/%s.webp" % icon)
+	tr.custom_minimum_size = Vector2(30, 30)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(tr)
+	var l := Label.new()
+	l.text = value
+	l.add_theme_font_size_override("font_size", 24)
+	row.add_child(l)
+	return pc
+
+
+func _label(text: String, size: int = 22, color: Color = NTheme.TEXT) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	return l
+
+
+func _action_button(text: String, ap: int, primary: bool, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text + (("   %d AP" % ap) if ap > 0 else "")
+	b.custom_minimum_size = Vector2(0, 68)
+	if primary:
+		b.theme_type_variation = "Primary"
+	b.pressed.connect(cb)
+	return b
+
+
+func _tile_title(t: Dictionary) -> String:
+	if not t["is_explored"]:
+		return NConfig.text("colony.tile_unknown")
+	var tt: String = t["tile_type"]
+	if tt.begins_with("regolith_"):
+		return TILE_LABELS[NHexMap.REGOLITH_BY_YIELD[NMapGen.combo_tiers(tt).x]]
+	return TILE_LABELS.get(tt, tt)
+
+
+func _rebuild_panel() -> void:
+	for ch in _panel_body.get_children():
+		ch.queue_free()
+	if _move_mode:
+		_panel_body.add_child(_label(NConfig.text("colony.harvester_move"), 28))
+		_panel_body.add_child(_label("Freies, erkundetes Regolith-Feld wählen (hellblau markiert). Die Verlegung kostet AP je Feld Distanz; der Harvester produziert erst im nächsten Sol wieder.", 20, NTheme.TEXT_2))
+		_panel_body.add_child(_action_button(NConfig.text("colony.cancel"), 0, false, func(): _move_mode = false; _refresh()))
+		if _selected.x != 999:
+			_add_move_target_action()
+		return
+	var t := colony.tile(_selected.x, _selected.y)
+	if t.is_empty():
+		_panel_body.add_child(_label(NConfig.text("colony.tile_info"), 28))
+		_panel_body.add_child(_label("Feld auf der Karte antippen.", 22, NTheme.TEXT_2))
+		return
+	var b := colony.building_at(_selected.x, _selected.y)
+	if b.is_empty() and _selected == Vector2i.ZERO:
+		b = colony.building(NColony.CC, 1)
+	if not b.is_empty():
+		_building_panel(t, b)
+	else:
+		_tile_panel(t)
+
+
+func _tile_panel(t: Dictionary) -> void:
+	_panel_body.add_child(_label(_tile_title(t), 28))
+	var sub := "Ring %d" % t["ring"]
+	if t["is_colony_zone"]:
+		sub += "  ·  Koloniezone"
+	_panel_body.add_child(_label(sub, 20, NTheme.TEXT_2))
+	if t["is_explored"] and t["resource_max"] > 0:
+		_panel_body.add_child(_label("Vorkommen: %d / %d Regolith" % [t["resource_amount"], t["resource_max"]], 22))
+	if not t["is_explored"]:
+		var cost := colony.explore_cost(t["q"], t["r"])
+		_panel_body.add_child(_action_button(NConfig.text("colony.explore"), cost, false, func(): _do(colony.explore(t["q"], t["r"]), "Erkundet.")))
+	if t["is_colony_zone"] and t["tile_type"].begins_with("terrain_") and t["tile_type"] != "terrain_impassable":
+		_panel_body.add_child(_action_button(NConfig.text("colony.build"), 1, true, _open_sheet))
+	elif t["tile_type"] == "terrain_hazard" and t["is_explored"]:
+		_panel_body.add_child(_label(NConfig.text("colony.hint_hazard"), 20, NTheme.TEXT_2))
+
+
+func _building_panel(t: Dictionary, b: Dictionary) -> void:
+	var id: int = b["building_id"]
+	var key := NConfig.building_key(id)
+	_panel_body.add_child(_label(NConfig.text("techtree.building_" + key), 28))
+	var cfg := NConfig.building(id)
+	var max_level: Variant = cfg.get("max_level", null)
+	var level: int = b["level"]
+	var info := "Stufe %d" % level
+	if max_level != null:
+		info += " / %d" % int(max_level)
+	info += "   ·   Zustand %d / %d" % [int(round(b["status"])), int(cfg.get("max_status_points", 20))]
+	_panel_body.add_child(_label(info, 22))
+	if colony.in_transit(b):
+		_panel_body.add_child(_label(NConfig.text("colony.harvester_in_transit"), 20, NTheme.TEXT_2))
+	var maxed: bool = max_level != null and level >= int(max_level)
+	if not maxed:
+		var need := colony.levelup_threshold(b)
+		_panel_body.add_child(_label("Bau/Ausbau: %d / %d AP" % [b["ap_spend"], need], 22))
+		var cap_left := colony.ap_cap_remaining(b)
+		if cap_left == 0:
+			_panel_body.add_child(_label(NConfig.text("colony.error_building_ap_cap", {"cap": colony.ap_cap_per_sol()}), 20, NTheme.TEXT_2))
+		var due := colony.cycle_regolith_due(b)
+		var label := NConfig.text("colony.build") if level == 0 else "Ausbauen"
+		if due > 0:
+			label += "  (%d Regolith)" % due
+		_panel_body.add_child(_action_button(label, 1, true, func(): _do(colony.invest(id, b["instance_id"]), "AP investiert.")))
+	if id == NColony.HARVESTER and not colony.in_transit(b):
+		_panel_body.add_child(_action_button(NConfig.text("colony.harvester_move"), 0, false, func(): _move_mode = true; _refresh()))
+
+
+func _add_move_target_action() -> void:
+	var q := _selected.x
+	var r := _selected.y
+	var blocker := colony.move_blocker(q, r)
+	var t := colony.tile(q, r)
+	if t.is_empty():
+		return
+	_panel_body.add_child(_label(_tile_title(t), 24))
+	if blocker == "" or blocker == "no_ap":
+		_panel_body.add_child(_action_button("Harvester hierher", colony.move_cost(q, r), true, func(): _do_move(q, r)))
+	else:
+		_panel_body.add_child(_label(_error_text(blocker), 20, NTheme.DANGER))
+
+
+# ── build sheet ───────────────────────────────────────────────────────────────
+
+func _open_sheet() -> void:
+	if _sheet != null:
+		_sheet.queue_free()
+	var q := _selected.x
+	var r := _selected.y
+	_sheet = Control.new()
+	_sheet.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_sheet)
+	var scrim := ColorRect.new()
+	scrim.color = Color(0.055, 0.055, 0.1, 0.55)
+	scrim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	scrim.gui_input.connect(func(e): if e is InputEventMouseButton and not e.pressed: _close_sheet())
+	_sheet.add_child(scrim)
+	var panel := PanelContainer.new()
+	panel.anchor_left = 0.0
+	panel.anchor_right = 1.0
+	panel.anchor_top = 0.18
+	panel.anchor_bottom = 1.0
+	_sheet.add_child(panel)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 10)
+	panel.add_child(vb)
+	var title_row := HBoxContainer.new()
+	vb.add_child(title_row)
+	var title := _label(NConfig.text("colony.build_mode_title"), 30)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_row.add_child(title)
+	var close := Button.new()
+	close.text = "Schließen"
+	close.pressed.connect(_close_sheet)
+	title_row.add_child(close)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	vb.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 10)
+	scroll.add_child(list)
+	for id in NConfig.building_ids():
+		if id == NColony.CC or colony.place_blocker(id, q, r) == "max_instances":
+			continue  # the build menu only lists what can still be erected
+		list.add_child(_sheet_row(id, q, r))
+
+
+func _sheet_row(id: int, q: int, r: int) -> Control:
+	var key := NConfig.building_key(id)
+	var cfg := NConfig.building(id)
+	var ref := NConfig.ref_building(id)
+	var blocker := colony.place_blocker(id, q, r)
+	var hard_locked := blocker in ["locked", "max_instances"]
+	var pc := PanelContainer.new()
+	pc.add_theme_stylebox_override("panel", NTheme.box(NTheme.LOCKED if hard_locked else NTheme.SURFACE, NTheme.BORDER, 1, 4, Vector4(12, 10, 12, 10)))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	pc.add_child(row)
+	var slug := "cantina" if key == "bar" else NHexMap._kebab(key)
+	var img := TextureRect.new()
+	img.texture = load("res://assets/img/buildings/%s.webp" % slug)
+	img.custom_minimum_size = Vector2(84, 84)
+	img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	if hard_locked:
+		img.modulate = Color(1, 1, 1, 0.5)
+	row.add_child(img)
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(col)
+	col.add_child(_label(NConfig.text("techtree.building_" + key), 24))
+	var parts: Array[String] = []
+	var cost := NBuildingCost.placement_cost(id)
+	for rid in cost:
+		parts.append("%d %s" % [cost[rid], NConfig.text("resources.res_" + ("regolith" if rid == 3 else ("werkstoffe" if rid == 4 else "organika")))])
+	parts.append("%d AP" % int(ref.get("ap_for_levelup", 4)))
+	if int(cfg.get("supply_cost", 0)) > 0:
+		parts.append("%d Kolonisten" % int(cfg["supply_cost"]))
+	col.add_child(_label(" · ".join(parts), 19, NTheme.TEXT_2))
+	if blocker == "locked":
+		var need_id := int(ref.get("required_building_id", 0))
+		col.add_child(_label("Braucht %s Stufe %d" % [NConfig.text("techtree.building_" + NConfig.building_key(need_id)), int(ref.get("required_building_level", 1))], 19, NTheme.DANGER))
+	elif blocker != "" and blocker != "no_ap" and blocker != "not_enough_resources":
+		col.add_child(_label(_error_text(blocker), 19, NTheme.DANGER))
+	var btn := Button.new()
+	btn.text = NConfig.text("colony.build")
+	btn.theme_type_variation = "Primary"
+	btn.custom_minimum_size = Vector2(130, 64)
+	btn.disabled = hard_locked or blocker in ["tile_occupied", "tile_outside_colony", "tile_not_buildable", "tile_not_found", "supply_limit"]
+	btn.pressed.connect(func():
+		_close_sheet()
+		_do(colony.place(id, q, r), "Gebäude platziert."))
+	row.add_child(btn)
+	return pc
+
+
+func _close_sheet() -> void:
+	if _sheet != null:
+		_sheet.queue_free()
+		_sheet = null
+
+
+# ── actions ───────────────────────────────────────────────────────────────────
+
+func _error_text(blocker: String) -> String:
+	var key: String = ERROR_KEYS.get(blocker, "colony.error_" + blocker)
+	var txt := NConfig.text(key, {"cap": colony.ap_cap_per_sol(), "level": 1})
+	return blocker if txt == key else txt
+
+
+func _say(text: String, error: bool = false) -> void:
+	_hint.text = text
+	_hint.get_parent().visible = text != ""
+	_hint.add_theme_color_override("font_color", NTheme.DANGER if error else NTheme.ACCENT)
+
+
+func _do(blocker: String, ok_text: String) -> void:
+	if blocker == "":
+		_say(ok_text)
+	else:
+		_say(_error_text(blocker), true)
+	_save()
+	_refresh()
+
+
+func _do_move(q: int, r: int) -> void:
+	var blocker := colony.move_harvester(q, r)
+	if blocker == "":
+		_move_mode = false
+		_say("Harvester ist unterwegs — erst im nächsten Sol wieder produktiv.")
+	else:
+		_say(_error_text(blocker), true)
+	_save()
+	_refresh()
+
+
+func _on_tile_tapped(q: int, r: int) -> void:
+	_selected = Vector2i(q, r)
 	_refresh()
 
 
 func _on_end_sol() -> void:
 	var before := colony.resources.duplicate()
 	colony.end_sol()
-	_log.text = "Sol %d: Regolith %+d, Organika %+d" % [colony.tick, colony.resources[3] - before[3], colony.resources[5] - before[5]]
+	var txt := "Sol %d: Regolith %+d, Organika %+d" % [colony.tick, colony.resources[3] - before[3], colony.resources[5] - before[5]]
 	if colony.hunger_streak > 0:
-		_log.text += "  — Hunger seit %d Sol(en)!" % colony.hunger_streak
+		txt += "  — Hunger seit %d Sol(en)!" % colony.hunger_streak
+	_say(txt, colony.hunger_streak > 0)
+	_move_mode = false
 	_save()
 	_refresh()
 
 
-func _act(blocker: String, ok_text: String) -> void:
-	_log.text = ok_text if blocker == "" else "Nicht möglich: " + blocker
-	_save()
-	_refresh()
-
-
-func _refresh() -> void:
-	var ov := colony.colonists_overview()
-	_header.text = "Sol %d   AP %d/%d\nRegolith %d   Organika %d   Kolonisten %d (%d beschäftigt)" % [
-		colony.tick, colony.ap_left, colony.ap_base(), colony.resources[3], colony.resources[5], ov["colonists"], ov["employed"]]
-	for child in _list.get_children():
-		child.queue_free()
-	for row in colony.buildings:
-		_list.add_child(_building_row(row))
-	for id in MVP_BUILDINGS:
-		if colony.instances_of(id).is_empty() or _can_add_instance(id):
-			_list.add_child(_place_row(id))
-
-
-func _can_add_instance(id: int) -> bool:
-	var max_inst: Variant = NConfig.building(id).get("max_instances", null)
-	return max_inst != null and colony.instances_of(id).size() < int(max_inst)
-
-
-func _building_row(row: Dictionary) -> Control:
-	var id: int = row["building_id"]
-	var box := HBoxContainer.new()
-	var lbl := Label.new()
-	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var max_level: Variant = NConfig.building(id).get("max_level", "?")
-	lbl.text = "%s #%d  Lv %d/%s\nZustand %.1f/20   AP %d/%d" % [
-		NAMES.get(id, str(id)), row["instance_id"], row["level"], str(max_level), row["status"], row["ap_spend"], colony.levelup_threshold(row)]
-	box.add_child(lbl)
-	var btn := Button.new()
-	btn.text = "+1 AP"
-	btn.custom_minimum_size = Vector2(150, 80)
-	btn.pressed.connect(func(): _act(colony.invest(id, row["instance_id"]), "AP investiert."))
-	box.add_child(btn)
-	return box
-
-
-func _place_row(id: int) -> Control:
-	var cost := NBuildingCost.placement_cost(id)
-	var parts: Array[String] = []
-	for rid in cost:
-		parts.append("%d %s" % [cost[rid], RES_NAMES[rid]])
-	var btn := Button.new()
-	btn.text = "%s bauen (%s)" % [NAMES.get(id, str(id)), ", ".join(parts) if not parts.is_empty() else "kostenlos"]
-	btn.custom_minimum_size = Vector2(0, 80)
-	btn.pressed.connect(func(): _act(colony.place(id), "Platziert."))
-	return btn
-
+# ── persistence ───────────────────────────────────────────────────────────────
 
 func _save() -> void:
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var f := FileAccess.open(save_path, FileAccess.WRITE)
 	f.store_string(JSON.stringify(colony.to_dict()))
 
 
 func _load_or_new() -> NColony:
-	if FileAccess.file_exists(SAVE_PATH):
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
-		if parsed is Dictionary:
+	if FileAccess.file_exists(save_path):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+		if parsed is Dictionary and parsed.has("tiles"):
 			return NColony.from_dict(parsed)
-	return NColony.create()
+	return NColony.create(randi())
+
+
+func _new_game() -> void:
+	colony = NColony.create(randi())
+	_selected = Vector2i(999, 999)
+	_move_mode = false
+	_say("Neues Spiel gestartet.")
+	_save()
+	_refresh()

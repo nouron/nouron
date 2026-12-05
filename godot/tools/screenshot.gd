@@ -1,0 +1,31 @@
+# Renders the main scene to a PNG (needs a display, e.g. xvfb-run + --rendering-method gl_compatibility):
+#   xvfb-run -a godot --path godot --rendering-method gl_compatibility -s res://tools/screenshot.gd -- out.png [q,r] [sheet] [move]
+extends SceneTree
+
+
+func _init() -> void:
+	var args := OS.get_cmdline_user_args()
+	var out: String = args[0] if args.size() > 0 else "/tmp/nouron.png"
+	root.size = Vector2i(720, 1280)
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	main.save_path = "user://screenshot_save.json"
+	root.add_child(main)
+	await process_frame
+	main.colony = NColony.create(11)
+	main._refresh()
+	for a in args.slice(1):
+		if "," in a:
+			var p := a.split(",")
+			main._on_tile_tapped(int(p[0]), int(p[1]))
+		elif a == "sheet":
+			main._open_sheet()
+		elif a == "move":
+			main._move_mode = true
+			main._refresh()
+		elif a == "sol":
+			main._on_end_sol()
+	for i in 4:
+		await process_frame
+	root.get_texture().get_image().save_png(out)
+	DirAccess.remove_absolute("user://screenshot_save.json")
+	quit()

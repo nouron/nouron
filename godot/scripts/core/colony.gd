@@ -1,5 +1,6 @@
-# Colony state + player actions (place, invest) and the supply model.
-# Port of ResourcesService / BuildingService / BuildingApCapService (MVP slice).
+# Colony state + player actions on the hex map and the supply model.
+# Port of ColonyController::placeBuilding / ColonyTileService (explore, colony zone) /
+# BuildingService::invest / BuildingApCapService / ResourcesService (MVP slice).
 # State lives in plain Dictionaries so it saves as JSON without ceremony.
 class_name NColony
 extends RefCounted
@@ -12,31 +13,36 @@ const REGOLITH := 3
 const COMPOUNDS := 4
 const ORGANIKA := 5
 
-var tick := 1
+var tick := 0
 var resources: Dictionary = {REGOLITH: 0, COMPOUNDS: 0, ORGANIKA: 0}
 var ap_left := 0
 var buildings: Array = []
-var tile_remaining := 0  # regolith left on the (single) harvester tile — MVP: one fixed tile
+var tiles: Dictionary = {}  # "q,r" -> tile Dictionary (NMapGen)
 var hunger_streak := 0
 
 
-static func create() -> NColony:
+## New run. Mirrors OnboardingService: CC + Harvester (1,0) + Housing (0,1) at level 1, 16/20 status.
+static func create(map_seed: int = 0) -> NColony:
 	NConfig.ensure_loaded()
 	var c := NColony.new()
 	c.resources[REGOLITH] = int(NConfig.game("onboarding.start_regolith", 300))
-	# ASSUMPTION (not in config): a small Organika start stock so Sol 1-2 are not an instant famine.
-	c.resources[ORGANIKA] = 20
+	c.resources[ORGANIKA] = 10
 	c.ap_left = c.ap_base()
-	c.tile_remaining = int(NConfig.game("harvester.resource_max.regolith_y1_d1", 240))
-	c.buildings.append(_new_row(CC, 1, 1, true))
+	c.tiles = NMapGen.generate(map_seed)
+	c.buildings.append(_new_row(CC, 1, 1, 0, 0, 16.0))
+	c.buildings.append(_new_row(HARVESTER, 1, 1, 1, 0, 16.0))
+	c.buildings.append(_new_row(HOUSING, 1, 1, 0, 1, 16.0))
+	c.assign_zone()
 	return c
 
 
-static func _new_row(building_id: int, instance_id: int, level: int, placed: bool) -> Dictionary:
+static func _new_row(building_id: int, instance_id: int, level: int, q: int, r: int, status: float = -1.0) -> Dictionary:
+	var max_sp := float(NConfig.building(building_id).get("max_status_points", 20))
 	return {
 		"building_id": building_id, "instance_id": instance_id, "level": level,
-		"status": float(NConfig.building(building_id).get("max_status_points", 20)),
-		"ap_spend": 0, "placed": placed, "ap_cap_tick": -1, "ap_cap_spent": 0,
+		"status": max_sp if status < 0.0 else status,
+		"ap_spend": 0, "placed": true, "tile_x": q, "tile_y": r,
+		"pending_until_tick": -1, "ap_cap_tick": -1, "ap_cap_spent": 0,
 	}
 
 
@@ -46,9 +52,20 @@ func ap_base() -> int:
 
 # ── queries ───────────────────────────────────────────────────────────────────
 
+func tile(q: int, r: int) -> Dictionary:
+	return tiles.get(NMapGen.key(q, r), {})
+
+
 func building(building_id: int, instance_id: int) -> Dictionary:
 	for b in buildings:
 		if b["building_id"] == building_id and b["instance_id"] == instance_id:
+			return b
+	return {}
+
+
+func building_at(q: int, r: int) -> Dictionary:
+	for b in buildings:
+		if b["placed"] and b["tile_x"] == q and b["tile_y"] == r:
 			return b
 	return {}
 
@@ -92,6 +109,10 @@ func workplaces() -> Dictionary:
 	return {"total": built + reserved, "reserved": reserved}
 
 
+func free_supply() -> int:
+	return supply_cap() - int(workplaces()["total"])
+
+
 func colonists_overview() -> Dictionary:
 	var colonists := maxi(0, supply_cap())
 	var wp: int = workplaces()["total"]
@@ -116,18 +137,58 @@ func ap_cap_per_sol() -> Variant:
 	return NConfig.game("build.ap_cap_per_sol.base", null)
 
 
-## Resource costs due when the next invest of this row starts a level-up cycle.
+## AP of this row's building still allowed this Sol (-1 = no cap rule).
+func ap_cap_remaining(row: Dictionary) -> int:
+	var cap: Variant = ap_cap_per_sol()
+	if cap == null:
+		return -1
+	var spent := int(row["ap_cap_spent"]) if int(row["ap_cap_tick"]) == tick else 0
+	return maxi(0, int(cap) - spent)
+
+
+## Regolith due when the next invest of this row starts a level-up cycle.
 func cycle_regolith_due(row: Dictionary) -> int:
 	if int(row["ap_spend"]) > 0:
-		return 0  # cycle already running
-	if int(row["level"]) == 0 and row["placed"]:
-		return 0  # 0 -> 1 was prepaid on placement
+		return 0  # cycle already running (a fresh placement counts as its first AP, 0 -> 1 is prepaid)
 	return NBuildingCost.levelup_regolith(row["building_id"], int(row["level"]) + 1)
 
 
 func levelup_threshold(row: Dictionary) -> int:
 	var base := int(NConfig.ref_building(row["building_id"]).get("ap_for_levelup", 4))
 	return NBuildingCost.levelup_ap(row["building_id"], int(row["level"]) + 1, base)
+
+
+func in_transit(row: Dictionary) -> bool:
+	return int(row["pending_until_tick"]) >= tick and int(row["pending_until_tick"]) >= 0
+
+
+# ── colony zone (ColonyTileService::assignColonyZone / computeColonyZoneCoords) ─
+
+func assign_zone() -> void:
+	for k in tiles:
+		tiles[k]["is_colony_zone"] = false
+	var expansion: Array = NConfig.game("colony_zone_expansion", [6, 3, 3, 3, 0])
+	var cc_level := level_of(CC)
+	var target := 0
+	for i in mini(cc_level, expansion.size()):
+		target += int(expansion[i])
+	var max_ring := 0
+	for k in tiles:
+		max_ring = maxi(max_ring, int(tiles[k]["ring"]))
+	if not tiles.is_empty():
+		tiles[NMapGen.key(0, 0)]["is_colony_zone"] = true
+	var counted := 0
+	var ring := 1
+	while ring <= max_ring and counted < target:
+		for c in NMapGen.ring_coords(ring):
+			if counted >= target:
+				break
+			var t: Dictionary = tile(c.x, c.y)
+			if t.is_empty() or t["tile_type"] == "terrain_impassable" or t["tile_type"].begins_with("regolith_"):
+				continue
+			t["is_colony_zone"] = true
+			counted += 1
+		ring += 1
 
 
 # ── actions (return "" on success, otherwise the blocker key) ─────────────────
@@ -144,24 +205,110 @@ func _pay(cost: Dictionary) -> void:
 		resources[rid] = int(resources[rid]) - int(cost[rid])
 
 
-func place(building_id: int) -> String:
+## Why placing `building_id` on (q, r) is not possible right now ("" = possible).
+func place_blocker(building_id: int, q: int, r: int) -> String:
 	var cfg := NConfig.building(building_id)
 	if cfg.is_empty() or building_id == CC:
 		return "unknown_building"
 	var ref := NConfig.ref_building(building_id)
-	var req := int(ref.get("required_building_id", 0))
-	if req > 0 and level_of(req) < int(ref.get("required_building_level", 1)):
-		return "locked"
 	var count := instances_of(building_id).size()
 	var max_inst: Variant = cfg.get("max_instances", null)
 	var instanced := int(ref.get("is_instanced", 0)) == 1
 	if (max_inst != null and count >= int(max_inst)) or (max_inst == null and not instanced and count >= 1):
 		return "max_instances"
-	var cost := NBuildingCost.placement_cost(building_id)
-	if not can_afford(cost):
+	var t := tile(q, r)
+	if t.is_empty():
+		return "tile_not_found"
+	if not t["is_colony_zone"]:
+		return "tile_outside_colony"
+	if not t["tile_type"].begins_with("terrain_") or t["tile_type"] == "terrain_impassable":
+		return "tile_not_buildable"
+	if not building_at(q, r).is_empty():
+		return "tile_occupied"
+	var req := int(ref.get("required_building_id", 0))
+	if req > 0 and level_of(req) < int(ref.get("required_building_level", 1)):
+		return "locked"
+	if ap_left < 1:
+		return "no_ap"
+	if not can_afford(NBuildingCost.placement_cost(building_id)):
 		return "not_enough_resources"
-	_pay(cost)
-	buildings.append(_new_row(building_id, count + 1, 0, true))
+	var supply_cost := int(cfg.get("supply_cost", 0))
+	if supply_cost > 0 and free_supply() < supply_cost:
+		return "supply_limit"
+	return ""
+
+
+func place(building_id: int, q: int, r: int) -> String:
+	var blocker := place_blocker(building_id, q, r)
+	if blocker != "":
+		return blocker
+	_pay(NBuildingCost.placement_cost(building_id))
+	ap_left -= 1
+	tile(q, r)["is_explored"] = true  # settle -> see
+	var row := _new_row(building_id, instances_of(building_id).size() + 1, 0, q, r)
+	row["ap_spend"] = 1  # the placement AP is the first AP of the 0 -> 1 level-up
+	buildings.append(row)
+	return ""
+
+
+## Why the Harvester cannot move to (q, r) ("" = possible). Needs an explored regolith tile.
+func move_blocker(q: int, r: int) -> String:
+	var hv := building(HARVESTER, 1)
+	if hv.is_empty():
+		return "unknown_building"
+	if in_transit(hv):
+		return "harvester_in_transit"
+	var t := tile(q, r)
+	if t.is_empty():
+		return "tile_not_found"
+	if q == 0 and r == 0:
+		return "tile_occupied"
+	if not t["is_explored"]:
+		return "not_explored"
+	if not t["tile_type"].begins_with("regolith_"):
+		return "harvester_needs_regolith"
+	if not building_at(q, r).is_empty():
+		return "tile_occupied"
+	if ap_left < move_cost(q, r):
+		return "no_ap"
+	return ""
+
+
+func move_cost(q: int, r: int) -> int:
+	var hv := building(HARVESTER, 1)
+	var dist := NMapGen.distance(Vector2i(hv["tile_x"], hv["tile_y"]), Vector2i(q, r))
+	return maxi(1, dist * int(NConfig.game("harvester.relocate_ap_per_hex", 2)))
+
+
+func move_harvester(q: int, r: int) -> String:
+	var blocker := move_blocker(q, r)
+	if blocker != "":
+		return blocker
+	var hv := building(HARVESTER, 1)
+	ap_left -= move_cost(q, r)
+	hv["tile_x"] = q
+	hv["tile_y"] = r
+	hv["pending_until_tick"] = tick  # relocation takes one Sol: no production until arrival
+	return ""
+
+
+func explore_cost(q: int, r: int) -> int:
+	var ring := int(tile(q, r).get("ring", 0))
+	var per_ring: Dictionary = NConfig.game("colony.explore_cost_per_ring", {})
+	return int(per_ring.get(str(ring), NConfig.game("colony.explore_cost_default", 1)))
+
+
+func explore(q: int, r: int) -> String:
+	var t := tile(q, r)
+	if t.is_empty():
+		return "tile_not_found"
+	if t["is_explored"]:
+		return "already_explored"
+	var cost := explore_cost(q, r)
+	if ap_left < cost:
+		return "no_ap"
+	ap_left -= cost
+	t["is_explored"] = true
 	return ""
 
 
@@ -175,11 +322,8 @@ func invest(building_id: int, instance_id: int) -> String:
 		return "max_level"
 	if ap_left < 1:
 		return "no_ap"
-	var cap: Variant = ap_cap_per_sol()
-	if cap != null:
-		var spent := int(row["ap_cap_spent"]) if int(row["ap_cap_tick"]) == tick else 0
-		if int(cap) - spent < 1:
-			return "building_ap_cap"
+	if ap_cap_remaining(row) == 0:
+		return "building_ap_cap"
 	var due := cycle_regolith_due(row)
 	if due > 0:
 		if int(resources[REGOLITH]) < due:
@@ -193,6 +337,8 @@ func invest(building_id: int, instance_id: int) -> String:
 		row["level"] = int(row["level"]) + 1
 		row["status"] = float(NConfig.building(building_id).get("max_status_points", 20))
 		row["ap_spend"] = 0
+		if building_id == CC:
+			assign_zone()
 	return ""
 
 
@@ -205,7 +351,7 @@ func end_sol() -> void:
 func to_dict() -> Dictionary:
 	return {
 		"tick": tick, "resources": resources, "ap_left": ap_left, "buildings": buildings,
-		"tile_remaining": tile_remaining, "hunger_streak": hunger_streak,
+		"tiles": tiles, "hunger_streak": hunger_streak,
 	}
 
 
@@ -214,7 +360,6 @@ static func from_dict(d: Dictionary) -> NColony:
 	var c := NColony.new()
 	c.tick = int(d["tick"])
 	c.ap_left = int(d["ap_left"])
-	c.tile_remaining = int(d["tile_remaining"])
 	c.hunger_streak = int(d["hunger_streak"])
 	c.resources = {}
 	for k in d["resources"]:  # JSON turns int keys into strings
@@ -224,6 +369,16 @@ static func from_dict(d: Dictionary) -> NColony:
 		c.buildings.append({
 			"building_id": int(b["building_id"]), "instance_id": int(b["instance_id"]),
 			"level": int(b["level"]), "status": float(b["status"]), "ap_spend": int(b["ap_spend"]),
-			"placed": bool(b["placed"]), "ap_cap_tick": int(b["ap_cap_tick"]), "ap_cap_spent": int(b["ap_cap_spent"]),
+			"placed": bool(b["placed"]), "tile_x": int(b["tile_x"]), "tile_y": int(b["tile_y"]),
+			"pending_until_tick": int(b["pending_until_tick"]),
+			"ap_cap_tick": int(b["ap_cap_tick"]), "ap_cap_spent": int(b["ap_cap_spent"]),
 		})
+	c.tiles = {}
+	for k in d["tiles"]:
+		var t: Dictionary = d["tiles"][k]
+		c.tiles[k] = {
+			"q": int(t["q"]), "r": int(t["r"]), "ring": int(t["ring"]), "tile_type": String(t["tile_type"]),
+			"is_explored": bool(t["is_explored"]), "is_colony_zone": bool(t["is_colony_zone"]),
+			"resource_amount": int(t["resource_amount"]), "resource_max": int(t["resource_max"]),
+		}
 	return c

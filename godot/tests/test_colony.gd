@@ -1,4 +1,6 @@
-# Port of the colony rules: placement, AP invest + per-Sol cap, supply/colonists, Sol end.
+# Port of the colony rules: placement on hex tiles, explore, harvester move, AP invest + per-Sol
+# cap, supply/colonists, Sol end. Mirrors ColonyController::placeBuilding, ColonyTileService,
+# BuildingService::invest, GameTick.
 extends "res://tests/test_base.gd"
 
 const CC := 25
@@ -8,168 +10,260 @@ const BIO := 41
 
 
 func _colony() -> NColony:
-	return NColony.create()
+	return NColony.create(11)
 
 
-func test_new_colony_start_state() -> void:
+# a free colony-zone tile next to the CC (ring 1, not (1,0)/(0,1) which hold the start buildings)
+const FREE := Vector2i(-1, 1)
+
+
+func _explored_regolith(c: NColony) -> Vector2i:
+	for k in c.tiles:
+		var t: Dictionary = c.tiles[k]
+		if t["tile_type"].begins_with("regolith_") and t["is_explored"]:
+			return Vector2i(t["q"], t["r"])
+	return Vector2i(99, 99)
+
+
+func test_start_state_matches_onboarding_seed() -> void:
 	var c := _colony()
-	eq(c.tick, 1)
+	eq(c.tick, 0, "run starts at current_tick 0")
 	eq(c.resources[3], 300, "start_regolith")
+	eq(c.resources[5], 10, "organika start 10")
 	eq(c.ap_left, 4, "game.ap.base")
 	eq(c.level_of(CC), 1)
-	eq(c.supply_cap(), 10, "CC flat cap")
+	eq(c.level_of(HARVESTER), 1)
+	eq(c.level_of(HOUSING), 1)
+	eq(c.building(CC, 1)["status"], 16.0, "start buildings at 16/20")
+	eq(c.building(HARVESTER, 1)["tile_x"], 1)
+	eq(c.building(HOUSING, 1)["tile_y"], 1)
+	eq(c.supply_cap(), 18, "CC 10 + housing lv1 * 8")
 
 
-func test_place_harvester_is_free_and_reserves_workplaces() -> void:
+func test_colony_zone_cc_level_1_is_ring_1() -> void:
 	var c := _colony()
-	eq(c.place(HARVESTER), "")
-	eq(c.resources[3], 300)
-	eq(c.level_of(HARVESTER), 0)
-	eq(c.workplaces()["total"], 2, "level-0 reserve")
-	eq(c.workplaces()["reserved"], 2)
+	var zone := 0
+	for k in c.tiles:
+		if c.tiles[k]["is_colony_zone"]:
+			zone += 1
+	eq(zone, 1 + 6, "CC tile + 6 (colony_zone_expansion[0])")
+	ok(c.tile(0, 0)["is_colony_zone"])
+	ok(c.tile(1, 0)["is_colony_zone"])
+	ok(not c.tile(2, 0)["is_colony_zone"])
 
 
-func test_place_charges_full_placement_cost() -> void:
+func test_colony_zone_grows_with_cc_level_and_skips_impassable_regolith() -> void:
 	var c := _colony()
-	eq(c.place(HOUSING), "")
-	eq(c.resources[3], 300 - 65)
+	c.building(CC, 1)["level"] = 2
+	c.assign_zone()
+	var zone := 0
+	for k in c.tiles:
+		if c.tiles[k]["is_colony_zone"]:
+			zone += 1
+	eq(zone, 1 + 6 + 3, "expansion 6 + 3 at CC level 2")
+	for k in c.tiles:
+		var t: Dictionary = c.tiles[k]
+		if t["is_colony_zone"]:
+			ok(t["tile_type"] != "terrain_impassable" and not t["tile_type"].begins_with("regolith_"))
+
+
+func test_place_costs_one_ap_prepays_and_invests_first_ap() -> void:
+	var c := _colony()
+	eq(c.place(HOUSING, FREE.x, FREE.y), "")
+	eq(c.ap_left, 3, "placement costs 1 AP")
+	eq(c.resources[3], 300 - 65, "erect + first level regolith")
+	var row := c.building(HOUSING, 2)
+	eq(row["level"], 0)
+	eq(row["ap_spend"], 1, "placement counts as the first invested AP")
+	eq(row["tile_x"], FREE.x)
+	ok(c.building_at(FREE.x, FREE.y) != {}, "tile is occupied")
+
+
+func test_place_reveals_fogged_colony_zone_tile() -> void:
+	var c := _colony()
+	c.tile(FREE.x, FREE.y)["is_explored"] = false
+	c.place(HOUSING, FREE.x, FREE.y)
+	ok(c.tile(FREE.x, FREE.y)["is_explored"], "settle -> see")
 
 
 func test_place_blockers() -> void:
 	var c := _colony()
-	eq(c.place(999), "unknown_building")
-	eq(c.place(BIO), "locked", "needs harvester lv1")
-	c.place(HARVESTER)
-	eq(c.place(HARVESTER), "max_instances")
+	eq(c.place(999, FREE.x, FREE.y), "unknown_building")
+	eq(c.place(HOUSING, 50, 50), "tile_not_found")
+	eq(c.place(HOUSING, 2, 0), "tile_outside_colony")
+	eq(c.place(HOUSING, 1, 0), "tile_occupied", "harvester stands there")
+	eq(c.place(HOUSING, 0, 0), "tile_occupied", "CC centre")
+	eq(c.place(BIO, FREE.x, FREE.y), "", "bio needs harvester lv1 — it stands")
+	eq(c.place(HARVESTER, -1, 0), "max_instances")
+	c.tile(0, -1)["tile_type"] = "terrain_impassable"
+	eq(c.place(HOUSING, 0, -1), "tile_not_buildable")
 	c.resources[3] = 10
-	eq(c.place(HOUSING), "not_enough_resources")
-
-
-func test_invest_requires_placed_building() -> void:
-	var c := _colony()
-	eq(c.invest(HOUSING, 1), "not_placed")
-
-
-func test_invest_levels_up_after_threshold_and_respects_ap_cap() -> void:
-	var c := _colony()
-	c.place(HARVESTER)
-	# threshold 4 AP, cap 1 AP per building and Sol
-	eq(c.invest(HARVESTER, 1), "")
-	eq(c.invest(HARVESTER, 1), "building_ap_cap")
-	eq(c.ap_left, 3)
-	for i in 3:
-		c.end_sol()
-		eq(c.invest(HARVESTER, 1), "", "sol %d" % (i + 2))
-	eq(c.level_of(HARVESTER), 1, "4th AP completes the level")
-	eq(c.building(HARVESTER, 1)["ap_spend"], 0)
-	eq(c.building(HARVESTER, 1)["status"], 20.0)
-
-
-func test_invest_blocked_without_ap() -> void:
-	var c := _colony()
-	c.place(HARVESTER)
-	c.place(HOUSING)
+	eq(c.place(HOUSING, 1, -1), "not_enough_resources")
+	c.resources[3] = 300
 	c.ap_left = 0
-	eq(c.invest(HARVESTER, 1), "no_ap")
+	eq(c.place(HOUSING, 1, -1), "no_ap")
 
 
-func test_levelup_cycle_regolith_paid_at_cycle_start_not_for_prepaid_first_level() -> void:
+func test_place_supply_gate() -> void:
 	var c := _colony()
-	c.place(HOUSING)
-	var after_place: int = c.resources[3]
-	c.invest(HOUSING, 1)
-	eq(c.resources[3], after_place, "0 -> 1 is prepaid on placement")
-	_finish_level(c, HOUSING)
-	eq(c.level_of(HOUSING), 1)
-	c.end_sol()  # new Sol: the per-building AP cap is open again
-	eq(c.invest(HOUSING, 1), "")
-	eq(c.resources[3], after_place - 25, "1 -> 2 pays the flat 25 when the cycle starts")
+	c.building(CC, 1)["level"] = 2  # unlocks hangar (needs CC 2)
+	c.building(HOUSING, 1)["level"] = 0  # cap falls to 10
+	c.buildings.append({"building_id": 31, "instance_id": 1, "level": 1, "status": 20.0, "ap_spend": 0, "placed": true, "tile_x": 5, "tile_y": 5, "pending_until_tick": -1, "ap_cap_tick": -1, "ap_cap_spent": 0})
+	# used: harvester 2 + lab 6 = 8 of 10 -> 2 free
+	eq(c.place(BIO, FREE.x, FREE.y), "", "supply_cost 2 fits exactly")
+	eq(c.place(44, 1, -1), "supply_limit", "hangar needs 6, 0 free (the new site reserves its workplaces)")
 
 
-func test_max_level_blocks_invest() -> void:
+func test_explore_cost_per_ring_and_blockers() -> void:
 	var c := _colony()
-	c.place(HARVESTER)
-	_finish_level(c, HARVESTER)
-	eq(c.invest(HARVESTER, 1), "max_level", "harvester max_level 1")
+	eq(c.explore(2, 0), "")
+	eq(c.ap_left, 3, "ring 2 costs 1 AP")
+	ok(c.tile(2, 0)["is_explored"])
+	eq(c.explore(2, 0), "already_explored")
+	eq(c.explore(99, 99), "tile_not_found")
+	var ring3: Vector2i = Vector2i.ZERO
+	for k in c.tiles:
+		if c.tiles[k]["ring"] == 3 and not c.tiles[k]["is_explored"]:
+			ring3 = Vector2i(c.tiles[k]["q"], c.tiles[k]["r"])
+			break
+	c.ap_left = 1
+	eq(c.explore(ring3.x, ring3.y), "no_ap", "ring 3 costs 2 AP")
+	c.ap_left = 2
+	eq(c.explore(ring3.x, ring3.y), "")
+	eq(c.ap_left, 0)
 
 
-func test_supply_cap_cc_plus_housing_levels() -> void:
+func test_move_harvester_cost_blockers_and_transit() -> void:
 	var c := _colony()
-	c.place(HOUSING)
-	eq(c.supply_cap(), 10, "level-0 housing adds nothing")
-	_finish_level(c, HOUSING)
-	eq(c.supply_cap(), 18, "10 + 1 * 8")
+	var target := _explored_regolith(c)
+	ok(target != Vector2i(99, 99), "map seeds two explored regolith tiles")
+	eq(c.move_harvester(0, 0), "tile_occupied", "CC centre")
+	eq(c.move_harvester(2, 0), "not_explored")
+	eq(c.move_harvester(0, 1), "harvester_needs_regolith")
+	eq(c.move_harvester(-1, 0), "harvester_needs_regolith")
+	var dist := NMapGen.distance(Vector2i(1, 0), target)
+	c.ap_left = dist - 1
+	eq(c.move_harvester(target.x, target.y), "no_ap")
+	c.ap_left = 4
+	eq(c.move_harvester(target.x, target.y), "")
+	eq(c.ap_left, 4 - maxi(1, dist), "relocate_ap_per_hex * distance")
+	eq(c.building(HARVESTER, 1)["tile_x"], target.x)
+	eq(c.building(HARVESTER, 1)["pending_until_tick"], c.tick)
+	eq(c.move_harvester(target.x, target.y), "harvester_in_transit")
 
 
-func test_staffing_share_and_food_need() -> void:
+func test_harvester_on_plain_ground_produces_nothing() -> void:
 	var c := _colony()
-	eq(c.food_need(), 0, "no workplaces, nobody to feed")
-	c.place(HARVESTER)
-	eq(c.food_need(), 2, "employed colonists eat 1 Organika each")
-	eq(c.staffing_share(), 1.0)
-	# more workplaces than the 10 colonists: 6 harvesters' worth is not possible, so force it
-	c.buildings.append({"building_id": BIO, "instance_id": 1, "level": 3, "status": 20.0, "ap_spend": 0, "placed": true, "ap_cap_tick": -1, "ap_cap_spent": 0})
-	eq(c.workplaces()["total"], 2 + 6)
-	eq(c.staffing_share(), 1.0, "8 workplaces <= 10 colonists")
-
-
-func test_end_sol_advances_tick_and_refills_ap() -> void:
-	var c := _colony()
-	c.place(HARVESTER)
-	c.invest(HARVESTER, 1)
-	eq(c.ap_left, 3)
-	c.end_sol()
-	eq(c.tick, 2)
-	eq(c.ap_left, 4)
-
-
-func test_end_sol_decay_reduces_status_and_levels_down() -> void:
-	var c := _colony()
-	c.place(HARVESTER)
-	_finish_level(c, HARVESTER)
-	c.end_sol()
-	eq(c.building(HARVESTER, 1)["status"], 20.0 - 0.8, "decay_rate 0.8")
-	c.building(HARVESTER, 1)["status"] = 0.5
-	c.end_sol()
-	eq(c.level_of(HARVESTER), 0, "status hit 0 -> level down")
-	eq(c.building(HARVESTER, 1)["status"], 20.0, "status reset to max")
-
-
-func test_end_sol_harvester_produces_regolith_and_depletes_tile() -> void:
-	var c := _colony()
-	c.place(HARVESTER)
-	_finish_level(c, HARVESTER)
 	var before: int = c.resources[3]
 	c.end_sol()
-	eq(c.resources[3], before + 18, "fresh_yield regolith_y1_d1")
-	eq(c.tile_remaining, 240 - 18)
+	eq(c.resources[3], before, "start harvester stands on terrain_empty")
 
 
-func test_end_sol_harvester_stops_when_tile_exhausted() -> void:
+func test_harvester_transit_sol_then_yield_and_depletion() -> void:
 	var c := _colony()
-	c.place(HARVESTER)
-	_finish_level(c, HARVESTER)
-	c.tile_remaining = 0
+	var target := _explored_regolith(c)
+	c.ap_left = 10
+	c.move_harvester(target.x, target.y)
+	var tile := c.tile(target.x, target.y)
+	var fresh: int = int(NConfig.game("harvester.fresh_yield." + tile["tile_type"], 0))
+	var before: int = c.resources[3]
+	c.end_sol()
+	eq(c.resources[3], before, "relocation Sol: no production")
+	c.end_sol()
+	eq(c.resources[3], before + fresh, "next Sol produces the tile's fresh yield")
+	eq(tile["resource_amount"], tile["resource_max"] - fresh)
+
+
+func test_harvester_stops_when_tile_exhausted() -> void:
+	var c := _colony()
+	var target := _explored_regolith(c)
+	c.ap_left = 10
+	c.move_harvester(target.x, target.y)
+	c.end_sol()
+	c.tile(target.x, target.y)["resource_amount"] = 0
 	var before: int = c.resources[3]
 	c.end_sol()
 	eq(c.resources[3], before)
 
 
-func test_end_sol_bio_facility_cumulative_curve() -> void:
+func test_invest_requires_placed_and_levels_up_with_cap() -> void:
 	var c := _colony()
-	c.place(HARVESTER)
-	_finish_level(c, HARVESTER)
-	c.buildings.append({"building_id": BIO, "instance_id": 1, "level": 2, "status": 20.0, "ap_spend": 0, "placed": true, "ap_cap_tick": -1, "ap_cap_spent": 0})
+	eq(c.invest(BIO, 1), "not_placed")
+	c.place(BIO, FREE.x, FREE.y)  # ap_spend 1 of 4
+	eq(c.invest(BIO, 1), "", "first invest of the Sol is allowed (placement is not capped)")
+	eq(c.invest(BIO, 1), "building_ap_cap", "cap 1 per building and Sol")
+	for i in 2:
+		c.end_sol()
+		eq(c.invest(BIO, 1), "")
+	eq(c.level_of(BIO), 1, "1 + 3 invested AP completes lv1")
+	eq(c.building(BIO, 1)["ap_spend"], 0)
+	eq(c.building(BIO, 1)["status"], 20.0)
+
+
+func test_invest_blocked_without_ap() -> void:
+	var c := _colony()
+	c.ap_left = 0
+	eq(c.invest(HOUSING, 1), "no_ap")
+
+
+func test_levelup_cycle_regolith_paid_at_cycle_start() -> void:
+	var c := _colony()
+	var before: int = c.resources[3]
+	eq(c.invest(HOUSING, 1), "", "lv1 -> lv2")
+	eq(c.resources[3], before - 25, "flat 25 when the cycle starts")
+	c.end_sol()
+	var mid: int = c.resources[3]
+	c.invest(HOUSING, 1)
+	eq(c.resources[3], mid, "no second payment while the cycle runs")
+
+
+func test_max_level_blocks_invest() -> void:
+	var c := _colony()
+	eq(c.invest(HARVESTER, 1), "max_level", "harvester max_level 1")
+
+
+func test_supply_cap_and_staffing() -> void:
+	var c := _colony()
+	eq(c.supply_cap(), 18)
+	eq(c.staffing_share(), 1.0)
+	eq(c.food_need(), 2, "2 employed colonists eat 1 Organika each")
+	c.building(HOUSING, 1)["level"] = 0
+	eq(c.supply_cap(), 10)
+
+
+func test_end_sol_advances_tick_and_refills_ap() -> void:
+	var c := _colony()
+	c.ap_left = 1
+	c.end_sol()
+	eq(c.tick, 1)
+	eq(c.ap_left, 4)
+
+
+func test_decay_floors_at_level_1() -> void:
+	var c := _colony()
+	c.end_sol()
+	eq(c.building(HARVESTER, 1)["status"], 16.0 - 0.8, "decay_rate 0.8")
+	c.building(HARVESTER, 1)["status"] = 0.5
+	c.end_sol()
+	eq(c.level_of(HARVESTER), 1, "a placed building never drops below level 1")
+	eq(c.building(HARVESTER, 1)["status"], 20.0, "status reset to max")
+	c.building(HOUSING, 1)["level"] = 2
+	c.building(HOUSING, 1)["status"] = 0.1
+	c.end_sol()
+	eq(c.level_of(HOUSING), 1)
+
+
+func test_bio_facility_cumulative_curve_and_food() -> void:
+	var c := _colony()
+	c.buildings.append({"building_id": BIO, "instance_id": 1, "level": 2, "status": 20.0, "ap_spend": 0, "placed": true, "tile_x": -1, "tile_y": 1, "pending_until_tick": -1, "ap_cap_tick": -1, "ap_cap_spent": 0})
 	c.resources[5] = 0
 	c.end_sol()
-	# curve lv1 16 + lv2 20 = 36; consumption: employed = min(10, 2 + 4) = 6
+	# curve lv1 16 + lv2 20 = 36; employed = min(18, harvester 2 + bio 2*2) = 6
 	eq(c.resources[5], 36 - 6)
 
 
-func test_end_sol_hunger_streak() -> void:
+func test_hunger_streak() -> void:
 	var c := _colony()
-	c.place(HARVESTER)
-	_finish_level(c, HARVESTER)
 	c.resources[5] = 0
 	c.end_sol()
 	eq(c.hunger_streak, 1)
@@ -181,26 +275,12 @@ func test_end_sol_hunger_streak() -> void:
 
 func test_save_roundtrip() -> void:
 	var c := _colony()
-	c.place(HARVESTER)
-	c.place(HOUSING)
-	c.invest(HARVESTER, 1)
+	c.place(HOUSING, FREE.x, FREE.y)
+	c.explore(2, 0)
 	c.end_sol()
 	var d := NColony.from_dict(JSON.parse_string(JSON.stringify(c.to_dict())))
 	eq(d.tick, c.tick)
 	eq(d.resources, c.resources)
 	eq(d.buildings, c.buildings)
-	eq(d.tile_remaining, c.tile_remaining)
-
-
-# helper: push a building through one full level-up cycle (ignoring the daily AP caps)
-func _finish_level(c: NColony, id: int) -> void:
-	var target := c.level_of(id) + 1
-	var base: int = int(NConfig.ref_building(id)["ap_for_levelup"])
-	var need: int = NBuildingCost.levelup_ap(id, target, base) - int(c.building(id, 1)["ap_spend"])
-	for i in need:
-		c.ap_left = 4
-		c.building(id, 1)["ap_cap_tick"] = -1
-		var r: String = c.invest(id, 1)
-		if r != "":
-			push_error("finish_level: " + r)
-			return
+	eq(d.tiles, c.tiles)
+	eq(d.hunger_streak, c.hunger_streak)

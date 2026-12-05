@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-05
+
+- Godot-Port: Kolonie-Hauptansicht mit Hexkarte (Original-Grafiken, Koloniezone, Erkunden), Ressourcenleiste, Feld-Panel und Baumenü; Bauen auf Kacheln, Harvester-Verlegen und Startzustand wie in Laravel. Texte kommen aus `lang/de`.
+
 ## 2026-12-04
 
 - Godot-Port als Wegwerf-Spike (`godot/`, Android-first, offline): Konfig-Export nach JSON, Kernschleife (Kosten, AP-Deckel, Versorgung, Sol-Ende) mit eigenen Tests und ein Ein-Screen-UI. Laravel und Frontend unverändert.
