@@ -11,6 +11,8 @@ config/features=PackedStringArray("4.4", "Mobile")
 
 window/size/viewport_width=720
 window/size/viewport_height=1280
+window/size/window_width_override=450
+window/size/window_height_override=800
 window/stretch/mode="canvas_items"
 window/handheld/orientation=1
 
