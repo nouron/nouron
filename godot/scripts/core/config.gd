@@ -7,6 +7,8 @@ static var _game: Dictionary = {}
 static var _buildings: Dictionary = {}
 static var _ref: Array = []
 static var _lang: Dictionary = {}
+static var _knowledge: Dictionary = {}
+static var _ref_res: Array = []
 
 
 static func ensure_loaded() -> void:
@@ -16,6 +18,8 @@ static func ensure_loaded() -> void:
 	_buildings = _read("res://data/buildings.json")
 	_ref = _read("res://data/ref_buildings.json")
 	_lang = _read("res://data/lang_de.json")
+	_knowledge = _read("res://data/knowledge.json")
+	_ref_res = _read("res://data/ref_researches.json")
 
 
 static func _read(path: String) -> Variant:
@@ -98,3 +102,31 @@ static func cumulative(curve: Dictionary, level: int) -> int:
 	for i in range(1, mini(level, top) + 1):
 		total += int(curve.get(str(i), 0))
 	return total
+
+
+## config/knowledge.php entry by knowledge id ({} if unknown).
+static func knowledge(id: int) -> Dictionary:
+	ensure_loaded()
+	for key in _knowledge:
+		if int(_knowledge[key].get("id", -1)) == id:
+			return _knowledge[key]
+	return {}
+
+
+## All knowledge ids, ascending.
+static func knowledge_ids() -> Array:
+	ensure_loaded()
+	var ids: Array = []
+	for key in _knowledge:
+		ids.append(int(_knowledge[key]["id"]))
+	ids.sort()
+	return ids
+
+
+## Seeder reference row of a knowledge (required_building_id, ...).
+static func ref_research(id: int) -> Dictionary:
+	ensure_loaded()
+	for row in _ref_res:
+		if int(row["id"]) == id:
+			return row
+	return {}

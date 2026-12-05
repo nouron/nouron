@@ -19,6 +19,7 @@ var ap_left := 0
 var buildings: Array = []
 var tiles: Dictionary = {}  # "q,r" -> tile Dictionary (NMapGen)
 var hunger_streak := 0
+var knowledge: Dictionary = {}  # id -> {level, ap_spend, cap_tick, cap_spent}
 var hunger_unfed := 0
 var hunger_need := 0
 var trust := 50
@@ -480,6 +481,28 @@ func leveldown_preview(building_id: int, instance_id: int) -> Dictionary:
 	}
 
 
+# ── knowledge (Techtree) ──────────────────────────────────────────────────────
+
+func knowledge_level(id: int) -> int:
+	return NKnowledge.level(self, id)
+
+
+func knowledge_ap_spend(id: int) -> int:
+	return NKnowledge.ap_spend(self, id)
+
+
+func knowledge_cost(id: int) -> int:
+	return NKnowledge.cost(self, id)
+
+
+func invest_knowledge(id: int) -> String:
+	return NKnowledge.invest(self, id)
+
+
+func knowledge_levelup(id: int) -> String:
+	return NKnowledge.levelup(self, id)
+
+
 func end_sol() -> void:
 	NSolTick.run(self)
 
@@ -490,7 +513,7 @@ func to_dict() -> Dictionary:
 	return {
 		"tick": tick, "resources": resources, "ap_left": ap_left, "buildings": buildings,
 		"tiles": tiles, "hunger_streak": hunger_streak, "hunger_unfed": hunger_unfed,
-		"hunger_need": hunger_need, "trust": trust, "trust_events": trust_events,
+		"hunger_need": hunger_need, "knowledge": knowledge, "trust": trust, "trust_events": trust_events,
 	}
 
 
@@ -503,6 +526,13 @@ static func from_dict(d: Dictionary) -> NColony:
 	c.hunger_unfed = int(d.get("hunger_unfed", 0))
 	c.hunger_need = int(d.get("hunger_need", 0))
 	c.trust = int(d.get("trust", 50))
+	c.knowledge = {}
+	for k in d.get("knowledge", {}):
+		var r: Dictionary = d["knowledge"][k]
+		c.knowledge[int(k)] = {
+			"level": int(r["level"]), "ap_spend": int(r["ap_spend"]),
+			"cap_tick": int(r["cap_tick"]), "cap_spent": int(r["cap_spent"]),
+		}
 	c.trust_events = []
 	for e in d.get("trust_events", []):
 		c.trust_events.append({"type": String(e["type"]), "tick": int(e["tick"])})

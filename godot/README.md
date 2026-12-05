@@ -28,9 +28,10 @@ godot --path godot                                                  # Spiel star
 | Vertrauen 0–100: Basis + Gebäude (`trust_per_lv`) + Ereignisse (Profile, Sicherheitszentrale) + Hungerabzug; Stufe gibt absolute AP im Sol-Pool | `TrustService`, `GameTick` 8b |
 | Startzustand: CC, Harvester (1,0) und Wohnhabitat (0,1) auf Stufe 1, Zustand 16/20, Organika 10 | `OnboardingService` |
 | Screen: Header mit AP-Ring, Ressourcenleiste, Hexkarte mit Grafiken, Feld-Panel, Baumenü, „Sol beenden“ | `frontend/src/routes/(game)/colony` |
+| Kenntnisse (Logik ohne Screen): Voraussetzungs-Gebäude, 1 AP je Invest, Deckel pro Kenntnis und Sol, CC-Gate ab Stufe 4, Stufenaufstieg, Trust-Ereignis | `ResearchService` |
 | Texte aus `lang/de` (Gebäude, Fehler, Ressourcen) | `lang/de/*.php` |
 
-Nicht portiert: Trust-Anteile aus Forschung/Schiffen und Trust-Ereignisse außer Gebäudestufe/Nahrung, Begegnungen, Berater, Credits, Bar, Händler, Forschung, Funde/Sondieren, Techtree, CC-Stufen-Gate für Gebäudestufen, Pfad-Gebäude-Gate, Level-Down-Recycling.
+Nicht portiert: Trust-Anteile aus Forschung/Schiffen und Trust-Ereignisse außer Gebäudestufe/Nahrung, Begegnungen, Berater, Credits, Bar, Händler, Kenntnis-Rabatte/-Effekte/-Trust-Anteil und Techtree-Screen (Plan: Teilschritte 3–6), Funde/Sondieren, CC-Stufen-Gate für Gebäudestufen, Pfad-Gebäude-Gate, Level-Down-Recycling.
 
 ## Annahmen im MVP (gegen Laravel prüfen)
 
@@ -38,6 +39,8 @@ Nicht portiert: Trust-Anteile aus Forschung/Schiffen und Trust-Ereignisse außer
 - Level-Up-Regolith wird beim ersten investierten AP eines Zyklus bezahlt (0→1 ist bei Platzierung vorausbezahlt).
 - Level-Up passiert automatisch, sobald der AP-Schwellwert erreicht ist (in Laravel getrennter Schritt).
 - AP-Pool = Basis (`ap.base`) pro Sol, ohne Berater.
+- Kenntnisse: Deckel pro Sol bleibt beim Config-Basiswert (ohne Analytiker-Bonus); keine stille Forschung/`investBonus`; das veraltete `ap_for_levelup` der Seeder-Daten wird ignoriert (Kosten aus `config/knowledge.php`).
+- Kenntnisse: Ist die Schwelle erreicht, aber das CC-Gate hält die Stufe, nimmt ein weiterer Invest laut Laravel AP und bleibt wirkungslos; im Port bleibt die Stufe ebenso stehen (`knowledge_levelup` löst sie nach dem CC-Ausbau).
 - Rückbau auf Stufe 0 löscht die Zeile mehrfach errichtbarer Gebäude (Laravel lässt eine leere Zeile ohne Feld stehen); Harvester und Einzelgebäude behalten ihre Zeile, ein Wiederaufbau nutzt sie wieder.
 - Der Rückbau-Dialog nutzt noch das Standard-Dialogfenster von Godot (nicht im Design-Stil).
 - Kachel-Beschriftungen („Freies Feld“ …) stehen noch inline im Code.

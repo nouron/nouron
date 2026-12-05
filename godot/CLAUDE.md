@@ -43,4 +43,4 @@ Fallen: Android liest `renderer/rendering_method.mobile` (ohne diesen Schlüssel
 ## Stand und nächste Schritte
 
 Portiert: Kosten, Hexkarte + Koloniezone + Erkunden, Bauen auf Kacheln, Harvester verlegen, AP-Investition mit Deckel, Reparatur, Rückbau, Versorgung/Kolonisten, Sol-Ende (Verfall, Produktion, Nahrung), Vertrauen (`NTrust`: Gebäude, Ereignisse, Hunger, Stufen-AP), Speichern, Kolonie-Screen.
-Offen, in dieser Reihenfolge: Techtree/Kenntnisse → Begegnungen/Stürme → Berater/Cantina/Händler → Run-Ziele und -Ende → Android-Export.
+Kenntnisse: Kern portiert (`NKnowledge`: Invest, Deckel, Gates, Aufstieg). Offen, in dieser Reihenfolge: Techtree/Kenntnisse Teilschritte 3 Rabatte (Labor, Konstruktion), 4 Trust-Anteil, 5 Sol-Effekte (Geologie, Agronomie, Gratis-Erkundung), 6 Techtree-Screen (Liste, später ggf. Graph) → Begegnungen/Stürme → Berater/Cantina/Händler → Run-Ziele und -Ende → Android-Export.

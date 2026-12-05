@@ -1,0 +1,109 @@
+# Port of App\Services\Techtree\ResearchService (Kenntnisse): invest, per-Sol cap, level-up gates.
+# Not ported: advisor cap bonus (cap stays at the config base), silent research / investBonus.
+class_name NKnowledge
+extends RefCounted
+
+
+static func _row(c: NColony, id: int) -> Dictionary:
+	if not c.knowledge.has(id):
+		c.knowledge[id] = {"level": 0, "ap_spend": 0, "cap_tick": -1, "cap_spent": 0}
+	return c.knowledge[id]
+
+
+static func level(c: NColony, id: int) -> int:
+	return int(c.knowledge.get(id, {}).get("level", 0))
+
+
+static func ap_spend(c: NColony, id: int) -> int:
+	return int(c.knowledge.get(id, {}).get("ap_spend", 0))
+
+
+static func max_level(id: int) -> int:
+	var top := 0
+	for k in NConfig.knowledge(id).get("levelup_costs", {}):
+		top = maxi(top, int(k))
+	return top
+
+
+## AP for the NEXT level (config curve), 0 beyond the top level.
+static func cost(c: NColony, id: int) -> int:
+	return int(NConfig.knowledge(id).get("levelup_costs", {}).get(str(level(c, id) + 1), 0))
+
+
+## Per-Sol AP cap per knowledge (null = rule off).
+static func cap() -> Variant:
+	return NConfig.game("knowledge_ap_cap_per_sol.base", null)
+
+
+static func cap_remaining(c: NColony, id: int) -> int:
+	var limit: Variant = cap()
+	if limit == null:
+		return -1
+	var row: Dictionary = c.knowledge.get(id, {})
+	var spent := int(row.get("cap_spent", 0)) if int(row.get("cap_tick", -1)) == c.tick else 0
+	return maxi(0, int(limit) - spent)
+
+
+static func building_met(c: NColony, id: int) -> bool:
+	var ref := NConfig.ref_research(id)
+	var need := int(ref.get("required_building_id", 0))
+	return need <= 0 or c.level_of(need) >= int(ref.get("required_building_level", 1))
+
+
+static func cc_gate_blocks(c: NColony, target_level: int) -> bool:
+	var caps: Dictionary = NConfig.game("knowledge_cc_level_cap", {})
+	return caps.has(str(target_level)) and c.level_of(NColony.CC) < int(caps[str(target_level)])
+
+
+## "" when 1 AP may go into the knowledge (ResearchService::investBlocker order).
+static func invest_blocker(c: NColony, id: int) -> String:
+	if NConfig.knowledge(id).is_empty():
+		return "unknown_knowledge"
+	if level(c, id) >= max_level(id):
+		return "max_level"
+	if not building_met(c, id):
+		return "requires_building"
+	if cap_remaining(c, id) == 0:
+		return "knowledge_ap_cap"
+	if c.ap_left < 1:
+		return "no_ap"
+	return ""
+
+
+static func levelup_blocker(c: NColony, id: int) -> String:
+	if level(c, id) >= max_level(id):
+		return "max_level"
+	if cc_gate_blocks(c, level(c, id) + 1):
+		return "knowledge_cc_gate"
+	if not building_met(c, id):
+		return "requires_building"
+	if ap_spend(c, id) < cost(c, id):
+		return "insufficient_ap_invested"
+	return ""
+
+
+## Level-up once the threshold is paid (free; the AP went in via invest). Returns the blocker or "".
+static func levelup(c: NColony, id: int) -> String:
+	var blocker := levelup_blocker(c, id)
+	if blocker != "":
+		return blocker
+	var row := _row(c, id)
+	row["level"] = int(row["level"]) + 1
+	row["ap_spend"] = 0
+	c.fire_trust_event("research_level_up")
+	return ""
+
+
+## 1 AP into a knowledge; levels up automatically when the threshold is reached and no gate holds
+## (a held level keeps the AP, like the Laravel "levelup_blocked_reason" case).
+static func invest(c: NColony, id: int) -> String:
+	var blocker := invest_blocker(c, id)
+	if blocker != "":
+		return blocker
+	var row := _row(c, id)
+	c.ap_left -= 1
+	row["ap_spend"] = mini(int(row["ap_spend"]) + 1, cost(c, id))
+	row["cap_spent"] = (int(row["cap_spent"]) if int(row["cap_tick"]) == c.tick else 0) + 1
+	row["cap_tick"] = c.tick
+	levelup(c, id)
+	return ""

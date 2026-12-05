@@ -21,6 +21,8 @@ $files = [
     'buildings.json' => $root.'/config/buildings.php',
     // Reference data that is not in config/ (levelup AP, prerequisites, instancing).
     'ref_buildings.json' => $root.'/database/seeders/data/buildings.php',
+    'knowledge.json' => $root.'/config/knowledge.php',
+    'ref_researches.json' => $root.'/database/seeders/data/researches.php',
 ];
 
 // German UI strings (lang/de/*.php stays the source). Only the files the Godot screens use.
