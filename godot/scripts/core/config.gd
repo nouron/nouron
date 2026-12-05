@@ -130,3 +130,12 @@ static func ref_research(id: int) -> Dictionary:
 		if int(row["id"]) == id:
 			return row
 	return {}
+
+
+## config/knowledge.php key of a knowledge id ("construction"), "" if unknown.
+static func knowledge_key(id: int) -> String:
+	ensure_loaded()
+	for key in _knowledge:
+		if int(_knowledge[key].get("id", -1)) == id:
+			return key
+	return ""

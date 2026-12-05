@@ -1,5 +1,5 @@
 # Renders the main scene to a PNG (needs a display, e.g. xvfb-run + --rendering-method gl_compatibility):
-#   xvfb-run -a godot --path godot --rendering-method gl_compatibility -s res://tools/screenshot.gd -- out.png [q,r] [sheet] [move] [sol] [ld:building,instance]
+#   xvfb-run -a godot --path godot --rendering-method gl_compatibility -s res://tools/screenshot.gd -- out.png [q,r] [sheet] [move] [sol] [ld:building,instance] [tt] [tt:knowledgeId]
 extends SceneTree
 
 
@@ -25,6 +25,10 @@ func _init() -> void:
 		elif a == "move":
 			main._move_mode = true
 			main._refresh()
+		elif a == "tt" or a.begins_with("tt:"):
+			main._open_techtree()
+			if a.begins_with("tt:"):
+				main.get_child(main.get_child_count() - 1)._open(int(a.substr(3)))
 		elif a == "sol":
 			main._on_end_sol()
 	for i in 4:

@@ -41,3 +41,20 @@ func test_repair_and_leveldown_dialog_paths() -> void:
 	ok(node.colony.building(28, 1).is_empty(), "housing torn down")
 	DirAccess.remove_absolute(node.save_path)
 	node.free()
+
+
+func test_techtree_sheet_lists_knowledge_and_invests() -> void:
+	var sheet := NTechtreeSheet.new()
+	sheet.setup(NColony.create(5))
+	var changed := [0]
+	sheet.changed.connect(func(): changed[0] += 1)
+	sheet._open(90)
+	sheet._invest(90)
+	eq(sheet.colony.knowledge_ap_spend(90), 1)
+	eq(changed[0], 1)
+	sheet._invest(90)  # today's cap
+	ok(sheet._message.visible, "blocker is shown")
+	sheet._open(91)  # locked: renders the "needs" line
+	sheet._on_close()
+	eq(sheet._selected, -1)
+	sheet.free()

@@ -30,10 +30,11 @@ godot --path godot                                                  # Spiel star
 | Screen: Header mit AP-Ring, Ressourcenleiste, Hexkarte mit Grafiken, Feld-Panel, Baumenü, „Sol beenden“ | `frontend/src/routes/(game)/colony` |
 | Kenntnisse (Logik ohne Screen): Voraussetzungs-Gebäude, 1 AP je Invest, Deckel pro Kenntnis und Sol, CC-Gate ab Stufe 4, Stufenaufstieg, Trust-Ereignis | `ResearchService` |
 | Kenntnis-Effekte: Trust-Anteil, Geologie (Harvester-Ertrag, einmal je Kolonie), Agronomie (Organika, nur mit Agrardom), Kartografie (erste Erkundung je Sol gratis ab Stufe 4) | `TrustService`, `GameTick`, `ColonyTileService` |
+| Techtree-Screen (nur Kenntnisse): Knoten-Karten im Look des Originals, Detail mit AP-Knopf, Sperr-Gründe | `frontend/src/routes/(game)/techtree` |
 | AP-Rabatte: Labor auf Kenntnis-Aufstiege, Konstruktion auf teure Gebäude-Aufstiege (ab Mindestkosten, mit Boden) | `ProjectBonusService` |
 | Texte aus `lang/de` (Gebäude, Fehler, Ressourcen) | `lang/de/*.php` |
 
-Nicht portiert: Trust-Anteile aus Forschung/Schiffen und Trust-Ereignisse außer Gebäudestufe/Nahrung, Begegnungen, Berater, Credits, Bar, Händler, Techtree-Screen (Plan: Teilschritt 6), Kenntnis-Effekte von Kartografie-Missionsrabatt, Handel, Gesundheit, Verteidigung, Geologie-Instabilität (brauchen Begegnungen/Missionen), Cantina-Gutscheine auf Gebäude-Aufstiege, Funde/Sondieren, CC-Stufen-Gate für Gebäudestufen, Pfad-Gebäude-Gate, Level-Down-Recycling.
+Nicht portiert: Trust-Anteile aus Forschung/Schiffen und Trust-Ereignisse außer Gebäudestufe/Nahrung, Begegnungen, Berater, Credits, Bar, Händler, Techtree-Graph (Gebäude, Schiffe, Berater; Vorlage in `godot/docs/original-ui/`), Kenntnis-Effekte von Kartografie-Missionsrabatt, Handel, Gesundheit, Verteidigung, Geologie-Instabilität (brauchen Begegnungen/Missionen), Cantina-Gutscheine auf Gebäude-Aufstiege, Funde/Sondieren, CC-Stufen-Gate für Gebäudestufen, Pfad-Gebäude-Gate, Level-Down-Recycling.
 
 ## Annahmen im MVP (gegen Laravel prüfen)
 

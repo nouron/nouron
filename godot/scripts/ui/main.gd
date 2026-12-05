@@ -75,6 +75,10 @@ func _build_ui() -> void:
 	_ap_ring = NApRing.new()
 	_ap_ring.custom_minimum_size = Vector2(72, 72)
 	hrow.add_child(_ap_ring)
+	var tt := Button.new()
+	tt.text = "Techtree"
+	tt.pressed.connect(_open_techtree)
+	hrow.add_child(tt)
 	var reset := Button.new()
 	reset.text = "Neu"
 	reset.pressed.connect(func(): _confirm.popup_centered())
@@ -158,6 +162,16 @@ func _apply_safe_area() -> void:
 	_root_box.offset_top = v.y
 	_root_box.offset_right = -v.z
 	_root_box.offset_bottom = -v.w
+
+
+func _open_techtree() -> void:
+	var sheet := NTechtreeSheet.new()
+	sheet.setup(colony)
+	sheet.changed.connect(func():
+		_save()
+		_refresh())
+	sheet.closed.connect(func(): sheet.queue_free())
+	add_child(sheet)
 
 
 # ── view refresh ──────────────────────────────────────────────────────────────

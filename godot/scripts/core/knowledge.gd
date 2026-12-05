@@ -112,3 +112,27 @@ static func invest(c: NColony, id: int) -> String:
 	row["cap_tick"] = c.tick
 	levelup(c, id)
 	return ""
+
+
+## Card state for the Techtree screen: "max", "locked" (building missing), "gate" (paid, CC too low),
+## "cap" (today's AP cap used up), otherwise "open".
+static func status(c: NColony, id: int) -> String:
+	if level(c, id) >= max_level(id):
+		return "max"
+	if not building_met(c, id):
+		return "locked"
+	if ap_spend(c, id) >= cost(c, id) and cc_gate_blocks(c, level(c, id) + 1):
+		return "gate"
+	if cap_remaining(c, id) == 0:
+		return "cap"
+	return "open"
+
+
+## Player-facing text of an invest/levelup blocker (lang/de/techtree.php).
+static func error_text(blocker: String) -> String:
+	var key: String = {
+		"no_ap": "error_insufficient_ap", "requires_building": "error_requires_building",
+		"max_level": "error_max_level", "knowledge_ap_cap": "error_knowledge_ap_cap",
+		"knowledge_cc_gate": "error_knowledge_cc_gate",
+	}.get(blocker, "error_" + blocker)
+	return NConfig.text("techtree." + key, {"cap": int(cap()) if cap() != null else 0})

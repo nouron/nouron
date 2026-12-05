@@ -223,3 +223,25 @@ func test_cartography_level_four_makes_first_exploration_of_a_sol_free() -> void
 	ok(c.explore_cost(b.x, b.y) > 0, "second exploration of the Sol costs")
 	_next_sol(c)
 	eq(c.explore_cost(b.x, b.y), 0, "free again next Sol")
+
+
+# ── card status for the Techtree screen ───────────────────────────────────────
+
+func test_status_for_the_techtree_cards() -> void:
+	var c := _colony()
+	eq(NKnowledge.status(c, CONSTRUCTION), "open")
+	eq(NKnowledge.status(c, CARTOGRAPHY), "locked", "no hangar")
+	c.invest_knowledge(CONSTRUCTION)
+	eq(NKnowledge.status(c, CONSTRUCTION), "cap", "today's cap is used up")
+	_next_sol(c)
+	eq(NKnowledge.status(c, CONSTRUCTION), "open")
+	c.knowledge[CONSTRUCTION] = {"level": 3, "ap_spend": 18, "cap_tick": -1, "cap_spent": 0}
+	eq(NKnowledge.status(c, CONSTRUCTION), "gate", "paid, but the CC is too low")
+	c.knowledge[CONSTRUCTION] = {"level": 5, "ap_spend": 0, "cap_tick": -1, "cap_spent": 0}
+	eq(NKnowledge.status(c, CONSTRUCTION), "max")
+
+
+func test_error_text_keys_map_to_lang() -> void:
+	for blocker in ["requires_building", "max_level", "knowledge_ap_cap", "knowledge_cc_gate", "no_ap"]:
+		ok(NKnowledge.error_text(blocker) != "techtree.error_" + blocker, "text for " + blocker)
+	ok(NKnowledge.error_text("knowledge_ap_cap").contains("1"), "cap number is filled in")
