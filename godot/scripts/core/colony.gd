@@ -19,6 +19,7 @@ var ap_left := 0
 var buildings: Array = []
 var tiles: Dictionary = {}  # "q,r" -> tile Dictionary (NMapGen)
 var hunger_streak := 0
+var free_explore_tick := -1  # Sol of the last free (cartography) exploration
 var knowledge: Dictionary = {}  # id -> {level, ap_spend, cap_tick, cap_spent}
 var hunger_unfed := 0
 var hunger_need := 0
@@ -331,7 +332,15 @@ func move_harvester(q: int, r: int) -> String:
 	return ""
 
 
+## Cartography grants the first exploration of a Sol for free (ColonyTileService::hasFreeExploreToday).
+func has_free_explore_today() -> bool:
+	var from: Variant = NConfig.knowledge(NKnowledge.CARTOGRAPHY).get("free_explore_from_level", null)
+	return from != null and knowledge_level(NKnowledge.CARTOGRAPHY) >= int(from) and free_explore_tick != tick
+
+
 func explore_cost(q: int, r: int) -> int:
+	if has_free_explore_today():
+		return 0
 	var ring := int(tile(q, r).get("ring", 0))
 	var per_ring: Dictionary = NConfig.game("colony.explore_cost_per_ring", {})
 	return int(per_ring.get(str(ring), NConfig.game("colony.explore_cost_default", 1)))
@@ -346,6 +355,8 @@ func explore(q: int, r: int) -> String:
 	var cost := explore_cost(q, r)
 	if ap_left < cost:
 		return "no_ap"
+	if has_free_explore_today():
+		free_explore_tick = tick
 	ap_left -= cost
 	t["is_explored"] = true
 	return ""
@@ -513,7 +524,7 @@ func to_dict() -> Dictionary:
 	return {
 		"tick": tick, "resources": resources, "ap_left": ap_left, "buildings": buildings,
 		"tiles": tiles, "hunger_streak": hunger_streak, "hunger_unfed": hunger_unfed,
-		"hunger_need": hunger_need, "knowledge": knowledge, "trust": trust, "trust_events": trust_events,
+		"hunger_need": hunger_need, "knowledge": knowledge, "free_explore_tick": free_explore_tick, "trust": trust, "trust_events": trust_events,
 	}
 
 
@@ -526,6 +537,7 @@ static func from_dict(d: Dictionary) -> NColony:
 	c.hunger_unfed = int(d.get("hunger_unfed", 0))
 	c.hunger_need = int(d.get("hunger_need", 0))
 	c.trust = int(d.get("trust", 50))
+	c.free_explore_tick = int(d.get("free_explore_tick", -1))
 	c.knowledge = {}
 	for k in d.get("knowledge", {}):
 		var r: Dictionary = d["knowledge"][k]

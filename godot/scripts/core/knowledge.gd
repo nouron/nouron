@@ -3,6 +3,10 @@
 class_name NKnowledge
 extends RefCounted
 
+const CARTOGRAPHY := 91
+const GEOLOGY := 92
+const AGRONOMY := 93
+
 
 static func _row(c: NColony, id: int) -> Dictionary:
 	if not c.knowledge.has(id):

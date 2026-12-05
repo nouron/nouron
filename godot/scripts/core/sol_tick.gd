@@ -32,6 +32,9 @@ static func _decay(c: NColony) -> void:
 
 
 static func _produce(c: NColony, share: float) -> void:
+	# Geology adds its curve ONCE per colony, to the first harvester that actually yields.
+	var geology := NConfig.cumulative(NConfig.game("geology_harvester_bonus_per_level", {}), c.knowledge_level(NKnowledge.GEOLOGY))
+	var geology_applied := false
 	# Harvester: constant fresh yield of its tile until the deposit is empty (harvesterYield, no geology yet).
 	for b in c.instances_of(NColony.HARVESTER):
 		if int(b["level"]) <= 0 or c.in_transit(b):
@@ -46,9 +49,15 @@ static func _produce(c: NColony, share: float) -> void:
 		var fresh := int(NConfig.game("harvester.fresh_yield." + t["tile_type"], 0))
 		if remaining <= 0 or fresh <= 0:
 			continue
-		var credited := int(roundf(fresh * share))
+		var base := fresh + (0 if geology_applied else geology)
+		geology_applied = true
+		var credited := int(roundf(base * share))
 		c.resources[NColony.REGOLITH] = int(c.resources[NColony.REGOLITH]) + credited
 		t["resource_amount"] = maxi(0, remaining - credited)
+	# Agronomy: flat Organika bonus, only while a bio facility stands (GameTick::generateAgronomyBonus).
+	if c.level_of(NColony.BIO) > 0:
+		var bonus := NConfig.cumulative(NConfig.game("agronomy_agrardom_bonus_per_level", {}), c.knowledge_level(NKnowledge.AGRONOMY))
+		c.resources[NColony.ORGANIKA] = int(c.resources[NColony.ORGANIKA]) + int(roundf(bonus * share))
 	# Other buildings: cumulative production_curve (bioFacility -> Organika).
 	var curves: Dictionary = NConfig.game("production_curve", {})
 	for bid in curves:

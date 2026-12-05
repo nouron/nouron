@@ -1,5 +1,5 @@
 # Port of App\Services\TrustService (calculation + bands). Trust is recomputed every Sol, never a balance.
-# Not ported yet: research and ship contributions (no techtree / ships in the port).
+# Not ported yet: ship contribution (no ships in the port).
 class_name NTrust
 extends RefCounted
 
@@ -57,6 +57,14 @@ static func _buildings(c: NColony) -> int:
 	return sum
 
 
+## Σ trust_per_lv × level over all knowledges (a missing building does not remove the level).
+static func _research(c: NColony) -> int:
+	var sum := 0
+	for id in NConfig.knowledge_ids():
+		sum += int(NConfig.knowledge(id).get("trust_per_lv", 0)) * c.knowledge_level(id)
+	return sum
+
+
 ## One line per (type, fired Sol): strongest delta wins, then the aftereffect profile by age.
 static func event_value(c: NColony, tick: int) -> int:
 	var cfg: Dictionary = NConfig.game("trust.events", {})
@@ -89,7 +97,7 @@ static func event_value(c: NColony, tick: int) -> int:
 ## Parts by source plus the clamped total.
 static func breakdown(c: NColony, tick: int) -> Dictionary:
 	var parts := {
-		"base": int(NConfig.game("trust.base", 50)), "buildings": _buildings(c),
+		"base": int(NConfig.game("trust.base", 50)), "buildings": _buildings(c), "research": _research(c),
 		"events": event_value(c, tick), "hunger": hunger_penalty(c),
 	}
 	var sum := 0

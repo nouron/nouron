@@ -133,3 +133,93 @@ func test_construction_knowledge_discounts_command_center_levelups_only() -> voi
 	var hbase := int(NConfig.ref_building(NColony.HOUSING).get("ap_for_levelup", 4))
 	ok(hbase < 6, "housing levelup is below the discount threshold")
 	eq(c.levelup_threshold(housing), hbase, "cheap levelups stay untouched")
+
+
+# ── trust share (TrustService::researchContribution) ──────────────────────────
+
+func test_knowledge_levels_add_trust_per_level() -> void:
+	var c := _colony()
+	eq(NTrust.breakdown(c, 1)["research"], 0)
+	c.knowledge[94] = {"level": 2, "ap_spend": 0, "cap_tick": -1, "cap_spent": 0}  # health, 2 per level
+	c.knowledge[93] = {"level": 3, "ap_spend": 0, "cap_tick": -1, "cap_spent": 0}  # agronomy, 1 per level
+	c.knowledge[CONSTRUCTION] = {"level": 5, "ap_spend": 0, "cap_tick": -1, "cap_spent": 0}  # 0 per level
+	eq(NTrust.breakdown(c, 1)["research"], 2 * 2 + 3 * 1)
+	eq(NTrust.breakdown(c, 1)["total"], 50 + 7)
+
+
+# ── sol effects ───────────────────────────────────────────────────────────────
+
+## Harvester onto a regolith tile (the start harvester stands on an empty field).
+func _on_regolith(c: NColony) -> Dictionary:
+	for k in c.tiles:
+		var t: Dictionary = c.tiles[k]
+		if String(t["tile_type"]).begins_with("regolith_"):
+			t["is_explored"] = true
+			var h := c.building(NColony.HARVESTER, 1)
+			h["tile_x"] = t["q"]
+			h["tile_y"] = t["r"]
+			return t
+	return {}
+
+
+func _regolith_after_sol(geology_level: int) -> int:
+	var c := _colony()
+	_on_regolith(c)
+	c.knowledge[GEOLOGY] = {"level": geology_level, "ap_spend": 0, "cap_tick": -1, "cap_spent": 0}
+	c.resources[NColony.ORGANIKA] = 100
+	var before: int = c.resources[NColony.REGOLITH]
+	c.end_sol()
+	return int(c.resources[NColony.REGOLITH]) - before
+
+
+func test_geology_adds_its_curve_once_to_the_harvester_yield() -> void:
+	var c := _colony()
+	var share := c.staffing_share()
+	var tile := _on_regolith(c)
+	var fresh := int(NConfig.game("harvester.fresh_yield." + String(tile["tile_type"]), 0))
+	ok(fresh > 0, "start harvester stands on a regolith tile")
+	eq(_regolith_after_sol(0), int(roundf(fresh * share)))
+	eq(_regolith_after_sol(2), int(roundf((fresh + 6) * share)), "geology Lv2: +3 +3")
+
+
+func test_agronomy_adds_flat_organika_only_with_bio_facility() -> void:
+	var with_bio := _colony()
+	with_bio.buildings.append(NColony._new_row(41, 1, 1, -1, 1))
+	with_bio.resources[NColony.ORGANIKA] = 100
+	var plain := _colony()
+	plain.resources[NColony.ORGANIKA] = 100
+	for c in [with_bio, plain]:
+		c.knowledge[93] = {"level": 3, "ap_spend": 0, "cap_tick": -1, "cap_spent": 0}
+	var control := _colony()
+	control.buildings.append(NColony._new_row(41, 1, 1, -1, 1))
+	control.resources[NColony.ORGANIKA] = 100
+	with_bio.end_sol()
+	plain.end_sol()
+	control.end_sol()
+	var share := with_bio.staffing_share()
+	eq(int(with_bio.resources[NColony.ORGANIKA]) - int(control.resources[NColony.ORGANIKA]), int(roundf(5 * share)), "Lv3: 1+2+2")
+	ok(int(plain.resources[NColony.ORGANIKA]) <= 100, "no bio facility, no bonus")
+
+
+func test_cartography_level_four_makes_first_exploration_of_a_sol_free() -> void:
+	var c := _colony()
+	var targets: Array = []
+	for k in c.tiles:
+		var t: Dictionary = c.tiles[k]
+		if not t["is_explored"]:
+			targets.append(Vector2i(t["q"], t["r"]))
+	var a: Vector2i = targets[0]
+	var b: Vector2i = targets[1]
+	var normal := c.explore_cost(a.x, a.y)
+	ok(normal > 0)
+	c.knowledge[CARTOGRAPHY] = {"level": 3, "ap_spend": 0, "cap_tick": -1, "cap_spent": 0}
+	eq(c.explore_cost(a.x, a.y), normal, "Lv3: not yet free")
+	c.knowledge[CARTOGRAPHY]["level"] = 4
+	eq(c.explore_cost(a.x, a.y), 0, "Lv4: first one is free")
+	var ap := c.ap_left
+	eq(c.explore(a.x, a.y), "")
+	eq(c.ap_left, ap, "no AP spent")
+	eq(c.explore_cost(b.x, b.y), c.explore_cost(b.x, b.y))
+	ok(c.explore_cost(b.x, b.y) > 0, "second exploration of the Sol costs")
+	_next_sol(c)
+	eq(c.explore_cost(b.x, b.y), 0, "free again next Sol")
