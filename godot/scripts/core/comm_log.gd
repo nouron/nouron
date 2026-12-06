@@ -75,6 +75,19 @@ static func describe(e: Dictionary) -> String:
 		"techtree.advisor_hired":
 			var n := NConfig.text("advisors." + str(e.get("advisor", "")))
 			return "%s eingestellt. Kosten: -%d CR." % [n, int(e.get("cost", 0))] if int(e.get("cost", 0)) > 0 else "%s eingestellt." % n
+		"encounter.instability_triggered":
+			return NConfig.text("comm_log.desc.instability_triggered", {"sols": int(e.get("sols", 3))})
+		"encounter.plague_triggered":
+			return NConfig.text("comm_log.desc.plague_triggered")
+		"encounter.storm_warning":
+			return NConfig.text("comm_log.desc.storm_warning_colony")
+		"encounter.storm_resolved":
+			var k: Dictionary = e.get("counts", {})
+			return NConfig.text("comm_log.desc.storm_resolved", {"abgewehrt": int(k.get("abgewehrt", 0)), "beschaedigt": int(k.get("beschaedigt", 0)), "kritisch": int(k.get("kritisch", 0))})
+		"trade.bar_accepted":
+			return NConfig.text("comm_log.desc.bar_accepted")
+		"trade.merchant_purchase":
+			return NConfig.text("comm_log.desc.merchant_purchase")
 	var key := "comm_log.events." + str(e["event"])
 	var txt := NConfig.text(key)
 	return txt if txt != key else str(e["event"])

@@ -129,6 +129,7 @@ static func buy(c: NColony, id: int) -> String:
 	c.credits -= price
 	_apply(c, it)
 	it["sold"] = true
+	NCommLog.add(c, "trade.merchant_purchase")
 	return ""
 
 

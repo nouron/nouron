@@ -194,6 +194,7 @@ static func accept(c: NColony, id: int) -> String:
 	_add(c, t["get_resource"], int(t["get_amount"]))
 	o["accepted"] = true
 	c.ap_left -= ap
+	NCommLog.add(c, "trade.bar_accepted")
 	if guest is String:  # codex only for the bar_trade figures, every guest counts as met
 		if NConfig.characters()[guest].get("game_role", "") == "bar_trade":
 			NCodex.record_progress(guest)

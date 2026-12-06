@@ -169,6 +169,7 @@ static func _trigger_instability(c: NColony, t: int) -> void:
 	hv["instability_outage_until"] = t + outage
 	c.last_encounter_tick = t
 	c.sol_events.append({"type": "instability", "sols_since": since})
+	NCommLog.add(c, "encounter.instability_triggered", {"sols": outage})
 
 
 # ── Plague (rollPlague): emergent only, AP malus for a few Sols ──────────────
@@ -203,6 +204,7 @@ static func _trigger_plague(c: NColony, t: int) -> void:
 	c.plague_until = t + debuff
 	c.fire_trust_event("colony_threatened", t)
 	c.last_encounter_tick = t
+	NCommLog.add(c, "encounter.plague_triggered")
 	c.sol_events.append({"type": "plague", "reason": "hunger" if c.hunger_streak >= 3 else "trust", "streak": c.hunger_streak, "trust_band": NTrust.band(c.trust)["key"]})
 
 
@@ -218,6 +220,7 @@ static func process(c: NColony) -> void:
 		c.storm_warning_tick = t
 		c.secured = []
 		c.sol_events.append({"type": "storm_warning"})
+		NCommLog.add(c, "encounter.storm_warning")
 	elif instability_roll(c, t):
 		_trigger_instability(c, t)
 	elif plague_roll(c, t):
@@ -255,4 +258,5 @@ static func _resolve_storm(c: NColony, t: int) -> void:
 			c.forced_level_down(b)
 	c.fire_trust_event(worst_event, t)
 	c.last_encounter_tick = t
+	NCommLog.add(c, "encounter.storm_resolved", {"counts": counts})
 	c.sol_events.append({"type": "storm_resolved", "counts": counts, "trust_event": worst_event, "warning_tick": warning})

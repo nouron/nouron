@@ -53,3 +53,17 @@ func test_descriptions_carry_names_and_amounts() -> void:
 	eq(NCommLog.describe(NCommLog.entries(c)[0]), "Baumeister eingestellt. Kosten: -300 CR.")
 	c.comm_log.append({"tick": 0, "event": "colony.tile_deep_scanned"})
 	eq(NCommLog.describe(NCommLog.entries(c)[0]), "Tiefen-Scan eines Sektors durchgeführt.")
+
+
+func test_encounters_and_trade_are_logged() -> void:
+	var c := NColony.create(4)
+	c.run_status = "off"
+	NEncounter._trigger_instability(c, 1)
+	eq(c.comm_log.back()["event"], "encounter.instability_triggered")
+	NEncounter._trigger_plague(c, 1)
+	eq(c.comm_log.back()["event"], "encounter.plague_triggered")
+	c.tick = 0
+	c.storm_warning_tick = 1
+	NEncounter._resolve_storm(c, 3)
+	eq(c.comm_log.back()["event"], "encounter.storm_resolved")
+	eq(NCommLog.describe(c.comm_log[0]), "Geologische Instabilität: Harvester-Ertrag für 3 Sole gestört.")
