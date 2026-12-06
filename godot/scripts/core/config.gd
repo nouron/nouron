@@ -13,6 +13,7 @@ static var _advisors: Dictionary = {}
 static var _ref_ships: Array = []
 static var _path_depth: Dictionary = {}
 static var _characters: Dictionary = {}
+static var _hotspots: Dictionary = {}
 static var _ref_personell: Array = []
 static var _missions: Dictionary = {}
 static var _ships: Dictionary = {}
@@ -31,6 +32,7 @@ static func ensure_loaded() -> void:
 	_ref_ships = _read("res://data/ref_ships.json")
 	_path_depth = _read("res://data/path_depth.json")
 	_characters = _read("res://data/characters.json")
+	_hotspots = _read("res://data/cantina_hotspots.json")
 	_ref_personell = _read("res://data/ref_personell.json")
 	_missions = _read("res://data/missions.json")
 	_ships = _read("res://data/ships.json")
@@ -210,3 +212,8 @@ static func path_depth(path: String, default: Variant = null) -> Variant:
 static func characters() -> Dictionary:
 	ensure_loaded()
 	return _characters
+
+
+static func hotspots() -> Dictionary:
+	ensure_loaded()
+	return _hotspots

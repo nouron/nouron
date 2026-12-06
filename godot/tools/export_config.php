@@ -45,3 +45,6 @@ foreach ($files as $name => $path) {
     file_put_contents($out.'/'.$name, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n");
     echo "wrote godot/data/$name\n";
 }
+
+copy($root.'/data/cantina_hotspots.json', $out.'/cantina_hotspots.json');
+echo "wrote godot/data/cantina_hotspots.json\n";

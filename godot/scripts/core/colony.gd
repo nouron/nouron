@@ -39,6 +39,7 @@ var merchant_visits: Array = []  # NMerchant visits {id, tick_start, tick_end, w
 var next_visit_id := 1
 var bar_encounter: Dictionary = {}  # NBarEncounter
 var next_encounter_id := 1
+var cantina_cast: Dictionary = {}  # NPresence: {tick, size, figures}
 var path_levels: Dictionary = {}  # "kind|key" -> {level, ap_spend} (NPathDepth)
 var daily_caps: Dictionary = {}  # cap key -> {tick, spent}
 var ships: Array = []  # NHangar ships {id, ship_id, bay (-1 none), state, sp, ap_spend, deliver_at, pending_until}
@@ -684,7 +685,7 @@ func to_dict() -> Dictionary:
 		"tiles": tiles, "hunger_streak": hunger_streak, "hunger_unfed": hunger_unfed,
 		"hunger_need": hunger_need, "knowledge": knowledge, "free_scan_tick": free_scan_tick, "free_explore_tick": free_explore_tick, "trust": trust, "trust_events": trust_events,
 		"rng_seed": rng_seed, "storm_warning_tick": storm_warning_tick, "secured": secured,
-		"last_encounter_tick": last_encounter_tick, "credits": credits, "bar_offers": bar_offers, "next_offer_id": next_offer_id, "merchant_visits": merchant_visits, "next_visit_id": next_visit_id, "bar_encounter": bar_encounter, "next_encounter_id": next_encounter_id, "path_levels": path_levels, "daily_caps": daily_caps, "ships": ships, "next_ship_id": next_ship_id, "missions": missions, "next_mission_id": next_mission_id, "bar_concern": bar_concern, "next_concern_id": next_concern_id, "bar_info": bar_info, "next_info_id": next_info_id, "info_used": info_used, "concern_last": concern_last, "vouchers": vouchers, "next_item_id": next_item_id, "nexus_debt": nexus_debt, "run_phase": run_phase, "run_status": run_status, "fail_reason": fail_reason, "run_score": run_score, "phase2_start": phase2_start, "objectives": objectives, "run_log": run_log, "repayments": repayments, "deliveries": deliveries, "advisors": advisors, "fired": fired, "plague_until": plague_until, "plague_ap": plague_ap, "sol_events": sol_events,
+		"last_encounter_tick": last_encounter_tick, "credits": credits, "bar_offers": bar_offers, "next_offer_id": next_offer_id, "merchant_visits": merchant_visits, "next_visit_id": next_visit_id, "bar_encounter": bar_encounter, "next_encounter_id": next_encounter_id, "cantina_cast": cantina_cast, "path_levels": path_levels, "daily_caps": daily_caps, "ships": ships, "next_ship_id": next_ship_id, "missions": missions, "next_mission_id": next_mission_id, "bar_concern": bar_concern, "next_concern_id": next_concern_id, "bar_info": bar_info, "next_info_id": next_info_id, "info_used": info_used, "concern_last": concern_last, "vouchers": vouchers, "next_item_id": next_item_id, "nexus_debt": nexus_debt, "run_phase": run_phase, "run_status": run_status, "fail_reason": fail_reason, "run_score": run_score, "phase2_start": phase2_start, "objectives": objectives, "run_log": run_log, "repayments": repayments, "deliveries": deliveries, "advisors": advisors, "fired": fired, "plague_until": plague_until, "plague_ap": plague_ap, "sol_events": sol_events,
 	}
 
 
@@ -720,6 +721,7 @@ static func from_dict(d: Dictionary) -> NColony:
 	c.next_ship_id = int(d.get("next_ship_id", 1))
 	c.next_mission_id = int(d.get("next_mission_id", 1))
 	c.ships = d.get("ships", [])
+	c.cantina_cast = d.get("cantina_cast", {})
 	c.path_levels = d.get("path_levels", {})
 	c.daily_caps = d.get("daily_caps", {})
 	c.missions = d.get("missions", [])

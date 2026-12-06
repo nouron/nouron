@@ -69,7 +69,7 @@ func rebuild() -> void:
 	_concern_block()
 	_info_block()
 	_story_block()
-	var offers := NBar.active_offers(colony).filter(func(o): return int(o["visit"]) < 0)
+	var offers := NBar.active_offers(colony).filter(func(o): return int(o["visit"]) < 0 and NPresence.in_cast(colony, "offer_%d" % int(o["id"])))
 	if offers.is_empty():
 		_body.add_child(_margin(_label(NConfig.text("colony.bar_no_offers"), 22, NTheme.TEXT_2)))
 	for o in offers:
@@ -78,6 +78,8 @@ func rebuild() -> void:
 
 func _merchant_block() -> void:
 	var visit := NMerchant.active_visit(colony)
+	if not visit.is_empty() and not NPresence.in_cast(colony, "merchant"):
+		visit = {}
 	if visit.is_empty():
 		var f := NMerchant.forecast(colony)
 		if not f.is_empty():
@@ -115,7 +117,7 @@ func _merchant_block() -> void:
 
 func _encounter_block() -> void:
 	var e := colony.bar_encounter
-	if e.is_empty() or e["accepted"] or int(e["expires_tick"]) <= colony.tick:
+	if e.is_empty() or e["accepted"] or int(e["expires_tick"]) <= colony.tick or not NPresence.in_cast(colony, "encounter_%d" % int(e["id"])):
 		return
 	var type: String = e["type"]
 	var card := PanelContainer.new()
@@ -149,7 +151,7 @@ func _encounter_block() -> void:
 
 func _concern_block() -> void:
 	var k := colony.bar_concern
-	if not NBarConcern.is_open(k, colony.tick):
+	if not NBarConcern.is_open(k, colony.tick) or not NPresence.in_cast(colony, "concern_%d" % int(k["id"])):
 		return
 	var slug: String = k["slug"]
 	var card := PanelContainer.new()
@@ -182,7 +184,7 @@ func _concern_block() -> void:
 
 func _info_block() -> void:
 	var e := colony.bar_info
-	if not NBarInfo.is_open(e, colony.tick):
+	if not NBarInfo.is_open(e, colony.tick) or not NPresence.in_cast(colony, "information_%d" % int(e["id"])):
 		return
 	var card := PanelContainer.new()
 	card.add_theme_stylebox_override("panel", NTheme.bevel(NTheme.SURFACE, NTheme.ACCENT, 2, 22, Vector4(18, 14, 26, 14)))
@@ -220,7 +222,7 @@ func _resolve_info(id: int, choice: int) -> void:
 
 func _story_block() -> void:
 	var slug := NBarInfo.story(colony, colony.tick)
-	if slug == "":
+	if slug == "" or not NPresence.in_cast(colony, "story_" + slug):
 		return
 	var card := PanelContainer.new()
 	card.add_theme_stylebox_override("panel", NTheme.bevel(NTheme.SURFACE, NTheme.BORDER_STRONG, 2, 22, Vector4(18, 14, 26, 14)))

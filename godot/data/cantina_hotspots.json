@@ -1,0 +1,41 @@
+{
+    "spot_1": {
+        "characters": [
+            "mechanic",
+            "gambler",
+            "corporate_rep",
+            "doctor",
+            "founder",
+            "mercenary",
+            "veteran"
+        ]
+    },
+    "spot_2": {
+        "characters": [
+            "preacher"
+        ]
+    },
+    "spot_3": {
+        "characters": [
+            "gambler",
+            "ai_researcher",
+            "scrap_dealer",
+            "prospector"
+        ]
+    },
+    "spot_4": {
+        "characters": [
+            "gambler",
+            "ai_researcher",
+            "prospector",
+            "scrap_dealer"
+        ]
+    },
+    "spot_5": {
+        "characters": [
+            "information_broker",
+            "smuggler",
+            "stranger"
+        ]
+    }
+}
