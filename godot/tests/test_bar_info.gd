@@ -34,11 +34,12 @@ func test_generation_rate_and_slugs() -> void:
 	ok(d.bar_info.is_empty(), "no Cantina")
 
 
-func test_outcomes_exclude_unported_effects() -> void:
+func test_outcomes_and_nav_discount() -> void:
 	var c := _colony()
 	for slug in ["veteran", "ai_researcher"]:
 		var o := NBarInfo.outcomes(c, slug)
-		ok(not o.has("drill_buffer") and not o.has("nav_discount"), "waits for drill buffer / hangar")
+		ok(not o.has("drill_buffer"), "waits for the drill buffer")
+		eq(o.has("nav_discount"), slug == "ai_researcher")
 		ok(o.has("knowledge_boost") and o.has("narrative_1") and o.has("narrative_2"))
 	c.info_used["deva_knowledge"] = true
 	ok(not NBarInfo.outcomes(c, "veteran").has("knowledge_boost"), "one-shot")
@@ -103,3 +104,20 @@ func test_state_is_saved() -> void:
 	for k in ["bar_info", "info_used", "next_info_id"]:
 		old.erase(k)
 	ok(NColony.from_dict(JSON.parse_string(JSON.stringify(old))).info_used.is_empty())
+
+
+func test_nav_discount_makes_one_exploration_free() -> void:
+	var c := _colony()
+	c.bar_info = {"id": 1, "slug": "ai_researcher", "outcome_key": "nav_discount", "created_tick": c.tick, "expires_tick": c.tick + 2, "resolved": false}
+	eq(NBarInfo.resolve(c, 1, -1), "")
+	ok(not NBarInfo.outcomes(c, "ai_researcher").has("nav_discount"), "one-shot")
+	c.free_explore_tick = c.tick  # today's free exploration is already used
+	var hidden := []
+	for k in c.tiles:
+		if not c.tiles[k]["is_explored"]:
+			hidden.append(c.tiles[k])
+	c.ap_left = 3
+	eq(c.explore(hidden[0]["q"], hidden[0]["r"]), "")
+	eq(c.ap_left, 3)
+	c.explore(hidden[1]["q"], hidden[1]["r"])
+	ok(c.ap_left < 3, "voucher used up")

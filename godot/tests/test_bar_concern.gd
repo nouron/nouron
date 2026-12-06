@@ -41,7 +41,6 @@ func test_rate_cooldown_and_no_ship_outcomes() -> void:
 				seen[c.bar_concern["slug"]] = true
 				c.bar_concern["resolved"] = true
 	ok(hits > 30 * 40 * 0.1 and hits < 30 * 40 * 0.2, "level 3 ~18%%: %d" % hits)
-	ok(not seen.has("smuggler"), "ship reward waits for the hangar")
 	ok(seen.size() >= 6, "most characters show up: %d" % seen.size())
 
 
@@ -180,3 +179,13 @@ func test_state_is_saved() -> void:
 	for k in ["bar_concern", "vouchers", "concern_last", "next_concern_id"]:
 		old.erase(k)
 	ok(NColony.from_dict(JSON.parse_string(JSON.stringify(old))).vouchers.is_empty())
+
+
+func test_smuggler_grants_a_ship() -> void:
+	var c := _colony()
+	c.buildings.append(NColony._new_row(44, 1, 1, 0, 2))
+	c.ap_left = 4
+	NBarConcern.create(c, "smuggler", c.tick)
+	eq(NBarConcern.resolve(c, c.bar_concern["id"], -1), "")
+	eq(c.ships.size(), 1)
+	eq(c.ships[0]["ship_id"], 85)

@@ -1,10 +1,8 @@
 # Port of BarService concerns (Charakter-Anliegen): one open at a time, 9 characters.
-# The smuggler (free ship) stays out of the pool until the hangar exists.
 class_name NBarConcern
 extends RefCounted
 
 const SLUGS := ["smuggler", "information_broker", "mechanic", "doctor", "prospector", "mercenary", "founder", "preacher", "stranger"]
-const NOT_YET := ["smuggler"]
 
 
 static func _cfg(path: String, fallback: Variant = null) -> Variant:
@@ -36,7 +34,7 @@ static func eligible(c: NColony, t: int) -> Array:
 	var weights: Dictionary = _cfg("character_weights", {})
 	for slug in SLUGS:
 		var w := int(weights.get(slug, 0))
-		if w <= 0 or NOT_YET.has(slug):
+		if w <= 0:
 			continue
 		if slug == "mechanic" and knowledge_options(c).is_empty():
 			continue
@@ -102,6 +100,10 @@ static func _outcome(c: NColony, slug: String, success: bool, seed_value: int, k
 	var raw: Variant = _cfg(slug, {})
 	var cfg: Dictionary = raw if raw is Dictionary else {}  # PHP exports an empty array for "no settings"
 	match slug:
+		"smuggler":
+			var ship_id := int(cfg.get("ship_id", 85))
+			NHangar.grant_free_ship(c, ship_id)
+			return {"ship_id": ship_id}
 		"information_broker":
 			_grant_voucher(c, int(cfg["discount_ap"]), -1)
 			return {"discount_ap": int(cfg["discount_ap"])}

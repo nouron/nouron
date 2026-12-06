@@ -386,7 +386,7 @@ func has_free_explore_today() -> bool:
 
 
 func explore_cost(q: int, r: int) -> int:
-	if has_free_explore_today():
+	if has_free_explore_today() or info_used.get("nav_voucher", false):
 		return 0
 	var ring := int(tile(q, r).get("ring", 0))
 	var per_ring: Dictionary = NConfig.game("colony.explore_cost_per_ring", {})
@@ -404,6 +404,8 @@ func explore(q: int, r: int) -> String:
 		return "no_ap"
 	if has_free_explore_today():
 		free_explore_tick = tick
+	elif info_used.get("nav_voucher", false):
+		info_used["nav_voucher"] = false  # Lenn's navigation discount: one free exploration
 	ap_left -= cost
 	t["is_explored"] = true
 	return ""
