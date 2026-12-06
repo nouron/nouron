@@ -706,6 +706,7 @@ func forced_level_down(row: Dictionary) -> void:
 	var id := int(row["building_id"])
 	row["level"] = maxi(1, int(row["level"]) - 1)
 	sol_events.append({"type": "level_down", "building_id": id, "new_level": int(row["level"])})
+	NCommLog.add(self, "techtree.level_down", {"entity_type": "building", "tech_id": id, "new_level": int(row["level"])})
 	row["status"] = float(NConfig.building(id).get("max_status_points", 20))
 	var hub: Dictionary = NConfig.building(NTrust.SECURITY_HUB)
 	if level_of(NTrust.SECURITY_HUB) >= int(hub.get("recycle_min_level", 3)):

@@ -369,7 +369,7 @@ static func pay_reward(c: NColony, reward: Dictionary, m: Dictionary, mult: floa
 		elif type == "reveal_tiles":
 			value = _reveal(c, int(value))
 		elif type == "research_ap":
-			NKnowledge.invest_bonus(c, int(m["target"].get("research_id", 0)), int(value))
+			NKnowledge.invest_bonus(c, int(m["target"].get("research_id", 0)), int(value), str(m.get("key", "")))
 		elif type == "find_salvage":
 			var fd := complete_find_flight(c, m)
 			details.merge(fd)

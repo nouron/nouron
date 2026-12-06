@@ -175,6 +175,7 @@ static func invest(c: NColony, kind: String, key: String, points: int = 1, prese
 	if kind == FAMILY:
 		record(c, training_key(key), points)
 	c.path_levels[kind + "|" + key] = {"level": level, "ap_spend": ap_spend}
+	NCommLog.add(c, "colony.pathdepth_invested", {"kind": kind, "key": key, "ap_spend": points, "level": level, "leveled_up": leveled})
 	return {"error": "", "level": level, "ap_spend": ap_spend, "leveled_up": leveled, "points": points, "wasted": wasted}
 
 

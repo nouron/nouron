@@ -161,9 +161,19 @@ static func bonus_target_blocker(c: NColony, id: int) -> String:
 
 
 ## Bonus AP straight into a knowledge (no AP cost, no cap), levelling silently on the way (investBonus).
-static func invest_bonus(c: NColony, id: int, points: int) -> void:
-	if bonus_target_blocker(c, id) != "":
+static func invest_bonus(c: NColony, id: int, points: int, source: String = "") -> void:
+	var blocker := bonus_target_blocker(c, id)
+	if blocker != "":
+		if points > 0:
+			NCommLog.add(c, "knowledge.bonus_lapsed", {"knowledge_key": NConfig.knowledge_key(id), "source": source, "ap_forfeited": points, "block_reason": blocker})
 		return
+	var lvl_before := level(c, id)
+	_invest_bonus_inner(c, id, points)
+	var up := level(c, id) > lvl_before
+	NCommLog.add(c, "knowledge.bonus_breakthrough" if up else "knowledge.bonus_progress", {"knowledge_key": NConfig.knowledge_key(id), "source": source, "ap_invested": points, "leveled_up": up, "level": level(c, id)})
+
+
+static func _invest_bonus_inner(c: NColony, id: int, points: int) -> void:
 	var row := _row(c, id)
 	var remaining := maxi(0, points)
 	while remaining > 0:

@@ -83,7 +83,7 @@ static func resolve(c: NColony, id: int, choice: int) -> String:
 		var b := NKnowledge.bonus_target_blocker(c, target)
 		if b != "":
 			return b
-		NKnowledge.invest_bonus(c, target, int(_cfg(("veteran" if veteran else "ai_researcher") + ".knowledge_boost_ap", 0)))
+		NKnowledge.invest_bonus(c, target, int(_cfg(("veteran" if veteran else "ai_researcher") + ".knowledge_boost_ap", 0)), str(e["slug"]))
 		c.info_used["deva_knowledge" if veteran else "lenn_knowledge"] = true
 	elif e["outcome_key"] == "drill_buffer":
 		c.info_used["drill_buffer_active"] = true

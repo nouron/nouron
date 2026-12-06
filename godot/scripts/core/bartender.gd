@@ -43,5 +43,5 @@ static func talk(c: NColony, knowledge_id: int) -> Dictionary:
 	if b != "":
 		return {"error": b}
 	c.bartender = {"count": int(c.bartender.get("count", 0)) + 1, "last_tick": c.tick, "today": {"knowledge_id": knowledge_id, "ap_added": added}}
-	NKnowledge.invest_bonus(c, knowledge_id, added)
+	NKnowledge.invest_bonus(c, knowledge_id, added, "bartender")
 	return {"error": "", "ap_added": added}

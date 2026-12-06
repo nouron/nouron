@@ -111,7 +111,7 @@ static func _outcome(c: NColony, slug: String, success: bool, seed_value: int, k
 			_grant_voucher(c, int(cfg["discount_ap"]), -1)
 			return {"discount_ap": int(cfg["discount_ap"])}
 		"mechanic":
-			NKnowledge.invest_bonus(c, knowledge_id, int(cfg.get("ap_bonus", 0)))
+			NKnowledge.invest_bonus(c, knowledge_id, int(cfg.get("ap_bonus", 0)), slug)
 			return {"ap_bonus": int(cfg.get("ap_bonus", 0)), "knowledge_id": knowledge_id}
 		"doctor":
 			var amount := int(cfg.get("compounds_amount_per_level", {}).get(str(maxi(1, c.level_of(NBar.BAR))), 0))

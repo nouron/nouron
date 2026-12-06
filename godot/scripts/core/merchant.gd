@@ -67,6 +67,7 @@ static func spawn(c: NColony, t: int) -> void:
 			"cost": int(def.get("cost", 0)), "payload": payload, "sold": false})
 		c.next_item_id += 1
 	c.merchant_visits.append(visit)
+	NCommLog.add(c, "merchant.visit", {"visit_id": int(visit["id"])})
 	_commodity(c, visit, t, end + 1)
 
 

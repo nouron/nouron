@@ -67,3 +67,39 @@ func test_encounters_and_trade_are_logged() -> void:
 	NEncounter._resolve_storm(c, 3)
 	eq(c.comm_log.back()["event"], "encounter.storm_resolved")
 	eq(NCommLog.describe(c.comm_log[0]), "Geologische Instabilität: Harvester-Ertrag für 3 Sole gestört.")
+
+
+func test_remaining_original_events_are_logged() -> void:
+	var c := NColony.create(4)
+	c.run_status = "off"
+	c.ap_left = 4
+	c.credits = 500
+	NStipend.buy(c, "small")
+	eq(c.comm_log.back()["event"], "colony.stipend_purchased")
+	ok(NCommLog.describe(c.comm_log.back()).contains("100"), "cost in the line")
+	var n := c.comm_log.size()
+	NSolTick._credits(c)
+	eq(c.comm_log.back()["event"], "colony.passive_credits")
+	ok(NCommLog.describe(c.comm_log.back()).contains("erhalten"))
+	NMerchant.spawn(c, 3)
+	eq(c.comm_log.back()["event"], "merchant.visit")
+	ok(NCommLog.describe(c.comm_log.back()).contains("Händler"))
+	c.forced_level_down(c.buildings[0])
+	eq(c.comm_log.back()["event"], "techtree.level_down")
+	ok(NCommLog.describe(c.comm_log.back()).contains("gesunken"))
+	c.buildings.append(NColony._new_row(44, 1, 2, 0, 2))
+	var r := NPathDepth.invest(c, "mission_family", "exploration", 1)
+	eq(r["error"], "")
+	eq(c.comm_log.back()["event"], "colony.pathdepth_invested")
+	ok(NCommLog.describe(c.comm_log.back()).contains("Training"))
+	ok(n > 0)
+
+
+func test_knowledge_bonus_is_logged_or_lapses() -> void:
+	var c := NColony.create(4)
+	c.run_status = "off"
+	var id := NBarInfo.knowledge_id("construction")
+	NKnowledge.invest_bonus(c, id, 1, "mechanic")
+	var e: Dictionary = c.comm_log.back()
+	ok(e["event"] in ["knowledge.bonus_progress", "knowledge.bonus_breakthrough", "knowledge.bonus_lapsed"])
+	ok(NCommLog.describe(e) != "")

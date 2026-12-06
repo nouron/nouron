@@ -115,7 +115,10 @@ static func _food(c: NColony) -> void:
 static func _credits(c: NColony) -> void:
 	if c.level_of(NColony.CC) <= 0:
 		return
-	c.credits += int(NConfig.game("credits.nexus_subsidy", 30)) + c.level_of(54) * int(NConfig.game("credits.relay_bonus_per_uplink_level", 20))
+	var total := int(NConfig.game("credits.nexus_subsidy", 30)) + c.level_of(54) * int(NConfig.game("credits.relay_bonus_per_uplink_level", 20))
+	c.credits += total
+	if total > 0:
+		NCommLog.add(c, "colony.passive_credits", {"total": total})
 
 
 ## GameTick step 8b: TrustService::calculateAndStore for the Sol being processed (tick + 1).

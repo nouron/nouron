@@ -6,6 +6,9 @@ const NEXUS_KEYS := ["onboarding.nexus_briefing", "run.nexus_warning_sol30", "ru
 const COLLAPSE := ["colony.building_invested", "colony.tile_explored"]
 
 
+const SILENT := ["colony.compounds_imported", "colony.nexus_import_requested", "colony.nexus_import_delivered"]
+
+
 static func add(c: NColony, event: String, params: Dictionary = {}) -> void:
 	var e := {"tick": c.tick, "event": event}
 	e.merge(params)
@@ -18,6 +21,9 @@ static func entries(c: NColony) -> Array:
 	var i := c.comm_log.size() - 1
 	while i >= 0:
 		var e: Dictionary = c.comm_log[i]
+		if SILENT.has(e["event"]):  # the original has no line text for these: its rows would be blank
+			i -= 1
+			continue
 		var n := 1
 		var ap := int(e.get("ap", 0))
 		while COLLAPSE.has(e["event"]) and i - n >= 0 and c.comm_log[i - n]["event"] == e["event"] and c.comm_log[i - n]["tick"] == e["tick"]:
@@ -47,6 +53,15 @@ static func unread(c: NColony) -> int:
 
 static func mark_read(c: NColony) -> void:
 	c.nexus_read = nexus(c).size()
+
+
+static func _bonus_source(src: String) -> String:
+	var ch: Dictionary = NConfig.characters().get(src, {})
+	if not ch.is_empty():
+		return str(ch.get("name", ch.get("role", src)))
+	var k := "missions.mission_%s_name" % src
+	var t := NConfig.text(k)
+	return src if t == k else t
 
 
 static func _building(id: int) -> String:
@@ -86,6 +101,26 @@ static func describe(e: Dictionary) -> String:
 			return NConfig.text("comm_log.desc.storm_resolved", {"abgewehrt": int(k.get("abgewehrt", 0)), "beschaedigt": int(k.get("beschaedigt", 0)), "kritisch": int(k.get("kritisch", 0))})
 		"trade.bar_accepted":
 			return NConfig.text("comm_log.desc.bar_accepted")
+		"colony.pathdepth_invested":
+			var chr: bool = e.get("kind", "") == "character"
+			var nm: String = str(NConfig.characters().get(str(e.get("key", "")), {}).get("name", e.get("key", ""))) if chr else NConfig.text("pathdepth.family_" + str(e.get("key", "")))
+			var sfx := "_levelup" if e.get("leveled_up", false) else ""
+			return "%d AP %s" % [int(e.get("ap_spend", 1)), NConfig.text("comm_log.desc.pathdepth_" + ("character" if chr else "family") + sfx, {"name": nm, "level": int(e.get("level", 0))})]
+		"knowledge.bonus_progress", "knowledge.bonus_breakthrough":
+			var txt := NConfig.text("comm_log.desc.knowledge_bonus" + ("_breakthrough" if e.get("leveled_up", false) else ""), {"name": _bonus_source(str(e.get("source", ""))), "knowledge": NConfig.text("knowledge." + str(e.get("knowledge_key", ""))), "level": int(e.get("level", 0))})
+			return "%d AP %s" % [int(e.get("ap_invested", 0)), txt]
+		"knowledge.bonus_lapsed":
+			return NConfig.text("comm_log.desc.knowledge_bonus_lapsed", {"ap": int(e.get("ap_forfeited", 0)), "name": _bonus_source(str(e.get("source", ""))), "knowledge": NConfig.text("knowledge." + str(e.get("knowledge_key", ""))), "reason": NConfig.text("knowledge.bonus_wait_" + str(e.get("block_reason", "order_failed")))})
+		"techtree.level_down":
+			return "Stufe für %s mangels Wartung auf %d gesunken." % [_building(int(e.get("tech_id", 0))), int(e.get("new_level", 1))]
+		"merchant.visit":
+			return NConfig.text("comm_log.desc.merchant_visit")
+		"colony.passive_credits":
+			return "%s: %d CR erhalten." % [NConfig.text("colony.sol_report_passive_credits"), int(e.get("total", 0))]
+		"colony.stipend_purchased":
+			return "%s (%s): -%d CR ausgeschüttet." % [NConfig.text("colony.stipend_button"), NConfig.text("colony.stipend_tier_" + str(e.get("tier", ""))), int(e.get("cost", 0))]
+		"colony.compounds_imported", "colony.nexus_import_requested", "colony.nexus_import_delivered":
+			return ""
 		"trade.merchant_purchase":
 			return NConfig.text("comm_log.desc.merchant_purchase")
 	var key := "comm_log.events." + str(e["event"])

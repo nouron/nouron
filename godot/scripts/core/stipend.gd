@@ -26,6 +26,7 @@ static func buy(c: NColony, tier: String) -> String:
 		return "stipend_no_credits"
 	c.credits -= int(t["cost"])
 	c.fire_trust_event(str(t["event_key"]))
+	NCommLog.add(c, "colony.stipend_purchased", {"tier": tier, "cost": int(t["cost"])})
 	c.sol_extra.append({"type": "stipend", "tier": tier, "cost": int(t["cost"]), "trust": int(t["trust"])})
 	return ""
 
