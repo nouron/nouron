@@ -207,3 +207,27 @@ func test_archive_sheet_tabs_build() -> void:
 	sheet._toggle("x")
 	sheet.free()
 	NCodex.reset()
+
+
+func test_sol_report_view_walks_through_its_screens() -> void:
+	var c := NColony.create(5)
+	c.run_status = "off"
+	var before := NSolReport.snapshot(c)
+	c.end_sol()
+	var rep := NSolReport.build(c, before)
+	var v := NSolReportView.new()
+	v.instant = true
+	v.setup(rep)
+	for s in ["report", "goals", "launch"]:
+		v.screen = s
+		v._build()
+	var fired := [false]
+	v.done.connect(func(): fired[0] = true)
+	v.done.emit()
+	ok(fired[0])
+	v.free()
+	c.run_status = "completed"
+	var f := NSolReportView.new()
+	f.instant = true
+	f.setup(NSolReport.build(c, before))
+	f.free()

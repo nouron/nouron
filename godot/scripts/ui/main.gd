@@ -29,6 +29,7 @@ var _nav: NNavBar
 var _selected := Vector2i(999, 999)
 var _move_mode := false
 var _confirm: ConfirmationDialog
+var _sol_confirm: ConfirmationDialog
 var _ld_confirm: ConfirmationDialog
 var _ld_target := Vector2i.ZERO  # building_id, instance_id of the pending Rückbau
 
@@ -156,6 +157,14 @@ func _build_ui() -> void:
 	_confirm.dialog_text = "Neues Spiel starten? Der Spielstand geht verloren."
 	_confirm.confirmed.connect(_new_game)
 	add_child(_confirm)
+	_sol_confirm = ConfirmationDialog.new()
+	_sol_confirm.title = NConfig.text("colony.sol_confirm_title")
+	_sol_confirm.dialog_autowrap = true
+	_sol_confirm.min_size = Vector2i(620, 0)
+	_sol_confirm.ok_button_text = NConfig.text("colony.sol_confirm_end_anyway")
+	_sol_confirm.cancel_button_text = NConfig.text("colony.sol_confirm_keep_playing")
+	_sol_confirm.confirmed.connect(_do_end_sol)
+	add_child(_sol_confirm)
 	_ld_confirm = ConfirmationDialog.new()
 	_ld_confirm.dialog_autowrap = true
 	_ld_confirm.min_size = Vector2i(620, 0)
@@ -700,20 +709,31 @@ func _on_tile_tapped(q: int, r: int) -> void:
 	NFx.fade_in(_panel_body, 0.15)
 
 
+## "Sol beenden": asks first while AP are left (like the original), then shows the Sol report.
 func _on_end_sol() -> void:
-	var before := colony.resources.duplicate()
-	var logged := colony.run_log.size()
+	if colony.ap_left > 0 and is_inside_tree():
+		_sol_confirm.dialog_text = "%s\n%s" % [NConfig.text("colony.sol_confirm_body", {"ap": colony.ap_left}), NConfig.text("colony.sol_confirm_expire")]
+		_sol_confirm.popup_centered()
+		return
+	_do_end_sol()
+
+
+func _do_end_sol() -> void:
+	var before := NSolReport.snapshot(colony)
 	colony.end_sol()
-	var txt := "Sol %d: Regolith %+d, Organika %+d" % [colony.tick, colony.resources[3] - before[3], colony.resources[5] - before[5]]
-	if colony.hunger_streak > 0:
-		txt += "  — Hunger seit %d Sol(en)!" % colony.hunger_streak
-	var ev := _sol_event_text()
-	_say(txt + ev, colony.hunger_streak > 0 or ev != "")
-	if colony.run_status == "completed" or colony.run_status == "failed" or colony.run_log.size() > logged:
-		_open_run()
 	_move_mode = false
 	_save()
 	_refresh()
+	if not is_inside_tree():
+		return
+	var view := NSolReportView.new()
+	view.setup(NSolReport.build(colony, before))
+	view.done.connect(func(): view.queue_free())
+	view.open_result.connect(func():
+		view.queue_free()
+		_open_run())
+	add_child(view)
+	NFx.fade_in(view)
 
 
 # ── persistence ───────────────────────────────────────────────────────────────

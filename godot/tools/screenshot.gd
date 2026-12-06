@@ -83,6 +83,16 @@ func _init() -> void:
 			main._refresh()
 		elif a == "sol":
 			main._on_end_sol()
+		elif a == "report" or a == "report2" or a == "report3":
+			var rb := NSolReport.snapshot(main.colony)
+			main.colony.ap_left = 0
+			main.colony.end_sol()
+			var v := NSolReportView.new()
+			v.instant = true
+			v.setup(NSolReport.build(main.colony, rb))
+			v.screen = {"report": "report", "report2": "goals", "report3": "launch"}[a]
+			v._build()
+			main.add_child(v)
 	for i in 4:
 		await process_frame
 	root.get_texture().get_image().save_png(out)
