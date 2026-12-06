@@ -63,11 +63,54 @@ func rebuild() -> void:
 	if float(adv["total"]) > 0.0:
 		_body.add_child(_margin(_label("%s: +%d %%" % [NConfig.text("colony.bar_offer_advantage_label"), int(roundf(float(adv["total"]) * 100))], 20, NTheme.TEXT_2, false)))
 	_body.add_child(_margin(_label(NConfig.text("colony.bar_offer_heading"), 26, NTheme.TEXT, false)))
-	var offers := NBar.active_offers(colony)
+	_merchant_block()
+	var offers := NBar.active_offers(colony).filter(func(o): return int(o["visit"]) < 0)
 	if offers.is_empty():
 		_body.add_child(_margin(_label(NConfig.text("colony.bar_no_offers"), 22, NTheme.TEXT_2)))
 	for o in offers:
 		_body.add_child(_margin(_offer_card(o)))
+
+
+func _merchant_block() -> void:
+	var visit := NMerchant.active_visit(colony)
+	if visit.is_empty():
+		var f := NMerchant.forecast(colony)
+		if not f.is_empty():
+			var txt := NConfig.text("colony.merchant_forecast_tomorrow") if int(f["sols"]) == 1 else NConfig.text("colony.merchant_forecast_in_sols", {"sols": f["sols"]})
+			if not f["categories"].is_empty():
+				var names := []
+				for cat in f["categories"]:
+					names.append(NConfig.text("colony.merchant_category_" + cat))
+				txt += "  " + NConfig.text("colony.merchant_forecast_inventory", {"categories": ", ".join(names)})
+			_body.add_child(_margin(_label(txt, 20, NTheme.TEXT_2)))
+		return
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", NTheme.bevel(NTheme.ACCENT_WASH, NTheme.ACCENT, 2, 22, Vector4(18, 14, 26, 14)))
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	card.add_child(col)
+	col.add_child(_label("%s — %s %d" % [NConfig.text("colony.merchant_title"), NConfig.text("colony.merchant_until_sol"), int(visit["tick_end"])], 24, NTheme.TEXT, false))
+	col.add_child(_label(NConfig.text("colony.merchant_section_wares"), 20, NTheme.TEXT_2, false))
+	for it in visit["items"]:
+		var id := int(it["id"])
+		var b := Button.new()
+		b.theme_type_variation = "Primary"
+		b.disabled = it["sold"]
+		b.custom_minimum_size = Vector2(0, 64)
+		b.text = "%s   %d CR" % [it["label"], NMerchant.item_price(colony, int(it["cost"]))] if not it["sold"] else NConfig.text("colony.merchant_sold")
+		b.pressed.connect(func(): _buy(id))
+		col.add_child(b)
+	var lots := NBar.active_offers(colony).filter(func(o): return int(o["visit"]) == int(visit["id"]))
+	if not lots.is_empty():
+		col.add_child(_label(NConfig.text("colony.merchant_section_trades"), 20, NTheme.TEXT_2, false))
+		for o in lots:
+			col.add_child(_offer_card(o))
+	_body.add_child(_margin(card))
+
+
+func _buy(id: int) -> void:
+	var err := NMerchant.buy(colony, id)
+	_act(err, NConfig.text("colony.merchant_buy_success"))
 
 
 func _res_row(res: int, amount: int, caption: String) -> Control:
@@ -129,9 +172,12 @@ func _act(blocker: String, text: String, bad: bool = false) -> void:
 		_message.text = text
 		_message.add_theme_color_override("font_color", NTheme.DANGER if bad else NTheme.SUCCESS)
 	else:
-		var key := "colony." + blocker
-		var txt := NConfig.text(key)
-		_message.text = blocker if txt == key else txt
+		var txt := blocker
+		for key in ["colony." + blocker, "colony.merchant_error_" + blocker.trim_prefix("merchant_"), "colony.error_" + blocker]:
+			if NConfig.text(key) != key:
+				txt = NConfig.text(key)
+				break
+		_message.text = txt
 		_message.add_theme_color_override("font_color", NTheme.DANGER)
 	changed.emit()
 	rebuild()

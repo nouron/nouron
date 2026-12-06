@@ -34,9 +34,11 @@ func _init() -> void:
 			col.buildings.append(NColony._new_row(52, 1, 1, 0, 2))
 			col.advisors.append({"key": "trader", "rank": 2, "active_ticks": 0})
 			col.tick = 20
+			col.credits = 2000
 			for t in range(21, 40):
 				NBar.generate(col, t)
 				col.tick = t
+			NMerchant.spawn(col, col.tick)
 			main._refresh()
 			main._open_cantina()
 		elif a == "adv":

@@ -3,6 +3,7 @@
 ## 2026-12-05
 
 - Godot-Port: Kolonie-Screen ans Original angeglichen (abgeschrägte Buttons, Serif-Wortmarke, Sol-Kasten, untere Navigation) plus Mikrointeraktionen (Druck-Feedback, Einblenden, Aufblitzen).
+- Godot-Port: Reisender Händler (Besuche, Sonderwaren, Alltagsgeschäft-Lose, Marktbericht) im Cantina-Screen.
 - Godot-Port: Cantina-Gäste (Tauschangebote, Handelsvorteil, Annehmen, Verhandeln) mit Cantina-Screen; Navigation schaltet Cantina frei, sobald sie gebaut ist.
 - Godot-Port: Credits (Start-Darlehen, Zuschuss, Nexus-Schuld) und Berater (Anwerben, Rang, Unterhalt, AP und Fach-Deckel) mit Berater-Screen und Credits-Chip.
 - Godot-Port: Begegnungen portiert (`NEncounter`): Sturmfront mit Vorwarnung und Sichern, Geologische Instabilität, Krankheitswelle; Sol-Bericht und Sturm-Hinweis im Kolonie-Screen; Leitstellen-Recycling auch bei Zerfall.

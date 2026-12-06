@@ -16,6 +16,8 @@ static func run(c: NColony) -> void:
 	_credits(c)
 	NAdvisor.process_sol(c)
 	NBar.generate(c, c.tick + 1)
+	if NMerchant.should_spawn(c, c.tick + 1):
+		NMerchant.spawn(c, c.tick + 1)
 	c.tick += 1
 	c.ap_left = c.ap_total()
 

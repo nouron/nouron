@@ -228,3 +228,22 @@ static func negotiate(c: NColony, id: int) -> Dictionary:
 	else:
 		c.bar_offers.erase(o)
 	return {"error": "", "success": success}
+
+
+## Corvan's buy lot (buildCorvanBuyOffer): [give Credits, price, get resource, amount] or [] when too pricey for the Credits.
+static func corvan_buy_offer(seed_value: int, rank: int, credits: int) -> Array:
+	var prices: Dictionary = _cfg("base_prices", {})
+	var variance := float(_cfg("price_variance", 0.2))
+	var get_res: int
+	if rank >= 3 and _pr(seed_value + 10, 0, 99) < int(float(NConfig.game("merchant.commodity.compounds_bias_at_rank3", 0.5)) * 100):
+		get_res = 4
+	else:
+		get_res = TRADEABLE[_pr(seed_value + 1, 0, TRADEABLE.size() - 1)]
+	var amount := _pr(seed_value + 2, 1, 5) * 10
+	var raw := float(prices.get(str(get_res), 40)) * (1.0 + (_pr(seed_value + 3, -10, 10) / 100.0) * (variance / 0.2))
+	var unit := maxf(0.01, raw)
+	var cap := maxi(10, int(floorf(credits * 0.35)))
+	if unit > cap:
+		return []
+	amount = mini(amount, maxi(1, int(floorf(cap / unit))))
+	return [CREDITS, maxi(1, int(roundf(unit * amount))), get_res, amount]
