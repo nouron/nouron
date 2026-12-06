@@ -1,0 +1,76 @@
+{
+    "max_level": 5,
+    "levelup_ap": {
+        "mission_family": {
+            "1": 3,
+            "2": 5,
+            "3": 6,
+            "4": 8,
+            "5": 10
+        },
+        "character": {
+            "1": 1,
+            "2": 3,
+            "3": 3,
+            "4": 3,
+            "5": 3
+        }
+    },
+    "building_gate": {
+        "1": 1,
+        "2": 1,
+        "3": 2,
+        "4": 2,
+        "5": 3
+    },
+    "buildings": {
+        "mission_family": 44,
+        "character": 52
+    },
+    "training_ap_cap_per_sol": {
+        "base": 1
+    },
+    "family_unlock_hangar_level": {
+        "exploration": 1,
+        "salvage": 1,
+        "supply": 2,
+        "trade": 2,
+        "protection": 3
+    },
+    "yield_per_level": 0.05,
+    "families": {
+        "exploration": [
+            "mission_recon_flight",
+            "mission_data_sweep",
+            "mission_long_range_expedition"
+        ],
+        "salvage": [
+            "mission_find_salvage",
+            "mission_salvage_sweep",
+            "mission_ruin_expedition"
+        ],
+        "supply": [
+            "mission_supply_run",
+            "mission_aid_transport"
+        ],
+        "trade": [
+            "mission_courier_run",
+            "mission_trade_convoy"
+        ],
+        "protection": [
+            "mission_escort_convoy",
+            "mission_perimeter_patrol"
+        ]
+    },
+    "conversation_options": {
+        "short": 1,
+        "long": 2
+    },
+    "conversation_option_cantina_level": {
+        "short": 1,
+        "long": 3
+    },
+    "conversation_ap_cap_per_sol": {
+        "base": 2
+    }
+}

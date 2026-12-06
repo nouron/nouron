@@ -359,7 +359,7 @@ static func pay_reward(c: NColony, reward: Dictionary, m: Dictionary, mult: floa
 		if value is Array and value.size() == 2:
 			value = NBar._pr(seed_value + NRun._crc32(type), int(value[0]), int(value[1]))
 		if ["credits", "regolith", "compounds", "organics", "research_ap", "reveal_tiles"].has(type):
-			value = int(roundf(int(value) * mult))
+			value = int(roundf(int(value) * mult * NPathDepth.yield_factor(c, str(m.get("key", "")))))
 		if type == "credits":
 			c.credits += int(value)
 		elif res_ids.has(type):

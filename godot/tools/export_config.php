@@ -25,6 +25,8 @@ $files = [
     'missions.json' => $root.'/config/missions.php',
     'ships.json' => $root.'/config/ships.php',
     'knowledge.json' => $root.'/config/knowledge.php',
+    'path_depth.json' => $root.'/config/path_depth.php',
+    'characters.json' => $root.'/config/characters.php',
     'ref_ships.json' => $root.'/database/seeders/data/ships.php',
     'ref_personell.json' => $root.'/database/seeders/data/personell.php',
     'ref_researches.json' => $root.'/database/seeders/data/researches.php',
@@ -32,7 +34,7 @@ $files = [
 
 // German UI strings (lang/de/*.php stays the source). Only the files the Godot screens use.
 $lang = [];
-foreach (['colony', 'techtree', 'resources', 'trust', 'knowledge', 'advisors', 'run', 'missions', 'ships'] as $group) {
+foreach (['colony', 'techtree', 'resources', 'trust', 'knowledge', 'advisors', 'run', 'missions', 'ships', 'pathdepth'] as $group) {
     $lang[$group] = require $root.'/lang/de/'.$group.'.php';
 }
 file_put_contents($out.'/lang_de.json', json_encode($lang, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n");

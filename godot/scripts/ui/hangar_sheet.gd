@@ -14,6 +14,7 @@ var _order_open := false
 var _nexus_credit := false
 var _consul_ap := 0
 var _sweep_target := 0
+var _tab := "bays"
 
 
 func setup(c: NColony) -> void:
@@ -66,6 +67,10 @@ func rebuild() -> void:
 	if lvl < 1:
 		_body.add_child(_margin(_label(NConfig.text("colony.hangar_none_built"), 22, NTheme.TEXT_2)))
 		return
+	_body.add_child(_margin(_tabs()))
+	if _tab == "training":
+		_training(lvl)
+		return
 	var total := NHangar.MAX_BAY
 	var free := 0
 	for b in range(1, total + 1):
@@ -80,6 +85,83 @@ func rebuild() -> void:
 		for s in pend:
 			_body.add_child(_margin(_pending_card(s, lvl)))
 	_body.add_child(_margin(_order_block(lvl)))
+
+
+func _tabs() -> Control:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	var open := 0
+	for f in NPathDepth.families():
+		var st := NPathDepth.state(colony, NPathDepth.FAMILY, f)
+		if int(st["locked_until"]) < 0 and int(st["ap_for_levelup"]) > 0 and not (not st["ap_cap"].is_empty() and int(st["ap_cap"]["remaining"]) <= 0):
+			open += 1
+	for item in [["bays", NConfig.text("colony.hangar_tab_bays")], ["training", NConfig.text("pathdepth.ui_training_title") + ((" · " + NConfig.text("colony.hangar_tab_open", {"n": open})) if open > 0 else "")]]:
+		var b := Button.new()
+		b.text = item[0 if false else 1]
+		b.toggle_mode = true
+		b.button_pressed = _tab == item[0]
+		var key: String = item[0]
+		b.pressed.connect(func():
+			_tab = key
+			rebuild())
+		h.add_child(b)
+	return h
+
+
+func _training(lvl: int) -> void:
+	var pct := int(roundf(float(NConfig.path_depth("yield_per_level", 0.0)) * 100))
+	_body.add_child(_margin(_label("%s · %s" % [NConfig.text("pathdepth.ui_experience_label"), NConfig.text("pathdepth.ui_training_effect", {"pct": pct})], 20, NTheme.TEXT_2)))
+	for f in NPathDepth.families():
+		_body.add_child(_margin(_family_card(f, pct)))
+
+
+func _family_card(f: String, pct: int) -> Control:
+	var st := NPathDepth.state(colony, NPathDepth.FAMILY, f)
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", NTheme.box(NTheme.SURFACE, NTheme.BORDER, 1, 0, Vector4(16, 12, 16, 12)))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	card.add_child(v)
+	var maxl := NPathDepth.max_level()
+	v.add_child(_label("%s — %s" % [NConfig.text("pathdepth.family_" + f), NConfig.text("pathdepth.ui_level", {"level": st["level"], "max": maxl})], 22, NTheme.TEXT))
+	var now := int(st["level"]) * pct
+	var nxt := (int(st["level"]) + 1) * pct
+	var eff := NConfig.text("pathdepth.ui_training_effect_max", {"now": now}) if int(st["level"]) >= maxl else (NConfig.text("pathdepth.ui_training_effect_current", {"now": now}) if int(st["level"]) >= int(st["level_cap"]) else NConfig.text("pathdepth.ui_training_effect_now", {"now": now, "next": nxt}))
+	v.add_child(_label(eff, 18, NTheme.TEXT_2))
+	var names: Array[String] = []
+	for mk in NConfig.path_depth("families." + f, []):
+		names.append(NConfig.text("missions." + mk + "_name"))
+	v.add_child(_label(" · ".join(names), 18, NTheme.TEXT_2))
+	if int(st["locked_until"]) >= 0:
+		v.add_child(_label(NConfig.text("pathdepth.ui_locked_building", {"building": NConfig.text("techtree.building_hangar"), "level": st["locked_until"]}), 18, NTheme.DANGER))
+	elif int(st["level"]) >= maxl:
+		v.add_child(_label(NConfig.text("pathdepth.ui_level_max"), 18, NTheme.TEXT_2))
+	else:
+		var b := Button.new()
+		b.text = "%s  %s · 1 AP" % [NConfig.text("pathdepth.ui_train"), NConfig.text("pathdepth.ui_invest_progress", {"spent": st["ap_spend"], "needed": st["ap_for_levelup"]})]
+		b.pressed.connect(func(): _train(f))
+		v.add_child(b)
+		if int(st["level"]) >= int(st["level_cap"]):
+			var req: Variant = NConfig.path_depth("building_gate." + str(int(st["level"]) + 1), null)
+			if req != null:
+				v.add_child(_label(NConfig.text("pathdepth.ui_locked_building", {"building": NConfig.text("techtree.building_hangar"), "level": req}), 18, NTheme.DANGER))
+		if not st["ap_cap"].is_empty():
+			v.add_child(_label(NConfig.text("pathdepth.ui_training_ap_today_short", {"spent": st["ap_cap"]["spent"], "cap": st["ap_cap"]["cap"]}), 18, NTheme.TEXT_2))
+	return card
+
+
+func _train(f: String) -> void:
+	var r := NPathDepth.invest(colony, NPathDepth.FAMILY, f, 1)
+	var err: String = r["error"]
+	_message.visible = true
+	if err == "":
+		_message.text = ""
+		_message.visible = false
+	else:
+		_message.text = NConfig.text("pathdepth.error_" + err, {"cap": r.get("cap", 0), "level": r.get("level", 0)})
+		_message.add_theme_color_override("font_color", NTheme.DANGER)
+	changed.emit()
+	rebuild()
 
 
 func _ship_name(ship_id: int) -> String:
@@ -167,7 +249,10 @@ func _mission_card(bay: int, key: String, m: Dictionary, s: Dictionary) -> Contr
 	var rolled := NHangar.rolls(m)
 	v.add_child(_label(NConfig.text("missions." + key + "_name"), 22, NTheme.TEXT))
 	v.add_child(_label(NConfig.text("missions." + key + "_desc"), 18, NTheme.TEXT_2))
-	v.add_child(_label("%s: %s" % [NConfig.text("missions.reward_label"), NHangar.reward_label(m["reward"])], 18, NTheme.TEXT))
+	var fam := NPathDepth.family_of(key)
+	if fam != "":
+		v.add_child(_label("%s · %s" % [NConfig.text("pathdepth.family_" + fam), NConfig.text("pathdepth.ui_level", {"level": NPathDepth.state(colony, NPathDepth.FAMILY, fam)["level"], "max": NPathDepth.max_level()})], 18, NTheme.TEXT_2))
+	v.add_child(_label("%s: %s" % [NConfig.text("missions.reward_label"), NHangar.reward_label(m["reward"], NPathDepth.yield_factor(colony, key))], 18, NTheme.TEXT))
 	var ap := NHangar.mission_ap(colony, dist)
 	var org := NHangar.organika_cost(colony, m, dist)
 	v.add_child(_label("%s · %d AP · %d Organika · %s" % [NConfig.text("missions.chip_duration", {"sols": 2 * dist}), ap, org, NConfig.text("missions.return_label", {"sol": colony.tick + 2 * dist})], 18, NTheme.TEXT_2))

@@ -158,3 +158,19 @@ func test_hangar_sheet_dispatches_and_orders() -> void:
 	sheet._act(NHangar.request_ship(c, 47, false, 0), "ok")
 	eq(c.ships.size(), 2)
 	sheet.free()
+
+
+func test_hangar_training_tab() -> void:
+	var c := NColony.create(5)
+	c.run_status = "off"
+	c.buildings.append(NColony._new_row(44, 1, 2, 0, 2))
+	c.ap_left = 4
+	var sheet := NHangarSheet.new()
+	sheet.setup(c)
+	sheet._tab = "training"
+	sheet.rebuild()
+	sheet._train("exploration")
+	eq(NPathDepth.state(c, "mission_family", "exploration")["ap_spend"], 1)
+	sheet._train("exploration")
+	ok(sheet._message.visible, "daily cap shown")
+	sheet.free()
