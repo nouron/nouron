@@ -25,9 +25,7 @@ var _rail: VBoxContainer
 var _panel_body: VBoxContainer
 var _sheet: Control
 var _chip_prev := {}
-var _nav_sub: HBoxContainer
-var _nav_cantina: Button
-var _nav_hangar: Button
+var _nav: NNavBar
 var _selected := Vector2i(999, 999)
 var _move_mode := false
 var _confirm: ConfirmationDialog
@@ -149,27 +147,10 @@ func _build_ui() -> void:
 	_panel_body.add_theme_constant_override("separation", 8)
 	scroll.add_child(_panel_body)
 
-	# bottom navigation (Kolonie, Labor = Techtree; the rest follows with its screens)
-	_nav_sub = HBoxContainer.new()
-	_nav_sub.visible = false
-	_nav_sub.add_theme_constant_override("separation", 0)
-	for item in [["nav_map", _toggle_nav_sub], ["nav_advisors", _open_advisors], ["sol_report_screen2_title", _open_run]]:
-		var sb := Button.new()
-		sb.text = NConfig.text("colony." + item[0])
-		sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		sb.custom_minimum_size = Vector2(0, 64)
-		sb.add_theme_font_size_override("font_size", 19)
-		sb.pressed.connect(item[1])
-		_nav_sub.add_child(sb)
-	root.add_child(_nav_sub)
-	var nav := PanelContainer.new()
-	nav.add_theme_stylebox_override("panel", NTheme.box(NTheme.BG, NTheme.BORDER, 1, 0, Vector4(0, 0, 0, 0)))
-	root.add_child(nav)
-	var nrow := HBoxContainer.new()
-	nrow.add_theme_constant_override("separation", 0)
-	nav.add_child(nrow)
-	for item in [["nav_colony", "Kolonie", true], ["nav_techtree", "Labor", true], ["nav_cantina", "Cantina", true], ["nav_hangar", "Hangar", true], ["nav_group_archive", "Datenarchiv", true]]:
-		nrow.add_child(_nav_button(item[0], item[1], item[2]))
+	_nav = NNavBar.new()
+	_nav.chosen.connect(_on_nav)
+	root.add_child(_nav)
+	_nav.rebuild()
 
 	_confirm = ConfirmationDialog.new()
 	_confirm.dialog_text = "Neues Spiel starten? Der Spielstand geht verloren."
@@ -194,37 +175,24 @@ func _apply_safe_area() -> void:
 	_root_box.offset_bottom = -v.w
 
 
-func _toggle_nav_sub() -> void:
-	_nav_sub.visible = not _nav_sub.visible
-
-
-func _nav_button(key: String, fallback: String, enabled: bool) -> Button:
-	var b := Button.new()
-	b.text = NConfig.text("colony." + key) if key != "" else fallback
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.custom_minimum_size = Vector2(0, 76)
-	b.add_theme_font_size_override("font_size", 19)
-	b.disabled = not enabled
-	var flat := StyleBoxFlat.new()
-	flat.bg_color = NTheme.ACCENT_WASH if b.text == NConfig.text("colony.nav_colony") else Color.TRANSPARENT
-	flat.border_width_top = 5
-	flat.border_color = NTheme.ACCENT if b.text == NConfig.text("colony.nav_colony") else Color.TRANSPARENT
-	for st in ["normal", "hover", "pressed", "disabled", "focus"]:
-		b.add_theme_stylebox_override(st, flat)
-	b.add_theme_color_override("font_disabled_color", NTheme.LOCKED_FG)
-	if key == "nav_techtree":
-		b.pressed.connect(_open_techtree)
-	elif key == "nav_colony":
-		b.pressed.connect(_toggle_nav_sub)
-	elif key == "nav_hangar":
-		_nav_hangar = b
-		b.pressed.connect(_open_hangar)
-	elif key == "nav_group_archive":
-		b.pressed.connect(_open_archive)
-	elif key == "nav_cantina":
-		_nav_cantina = b
-		b.pressed.connect(_open_cantina)
-	return b
+func _on_nav(key: String) -> void:
+	match key:
+		"map":
+			pass
+		"cc":
+			_open_run()
+		"advisors":
+			_open_advisors()
+		"techtree":
+			_open_techtree()
+		"cantina":
+			_open_cantina()
+		"hangar":
+			_open_hangar()
+		"nexusdb":
+			_open_archive("concepts")
+		"codex":
+			_open_archive("codex")
 
 
 func _open_cantina() -> void:
@@ -238,9 +206,11 @@ func _open_cantina() -> void:
 	NFx.fade_in(sheet)
 
 
-func _open_archive() -> void:
+func _open_archive(tab: String = "codex") -> void:
 	var sheet := NArchiveSheet.new()
 	sheet.setup(colony)
+	sheet._tab = tab
+	sheet.rebuild()
 	sheet.closed.connect(func(): sheet.queue_free())
 	add_child(sheet)
 	NFx.fade_in(sheet)
@@ -303,9 +273,8 @@ func _refresh() -> void:
 	_ap_ring.set_values(colony.ap_left, colony.ap_total())
 	_rebuild_rail()
 	_rebuild_panel()
-	_nav_cantina.disabled = colony.level_of(NBar.BAR) < 1
-	_nav_cantina.tooltip_text = NConfig.text("colony.nav_cantina_locked") if _nav_cantina.disabled else ""
-	_nav_hangar.disabled = colony.level_of(NHangar.HANGAR) < 1
+	_nav.locked = {"cantina": colony.level_of(NBar.BAR) < 1, "hangar": colony.level_of(NHangar.HANGAR) < 1}
+	_nav.rebuild()
 	var storm := NEncounter.outlook(colony)
 	if not storm.is_empty() and _hint.text == "":
 		_say(_storm_lead(storm), true)

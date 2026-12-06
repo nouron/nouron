@@ -1,4 +1,4 @@
-# StyleBox with the cut top-right corner of the original (clip-path polygon). Works as theme stylebox.
+# StyleBox with the cut corners of the original: top right (panels) or top right + bottom left (buttons, `both`).
 class_name NBevelBox
 extends StyleBox
 
@@ -6,10 +6,12 @@ var bg := Color.WHITE
 var border := Color.TRANSPARENT
 var border_w := 1.0
 var cut := 14.0
+var both := false
 
 
-static func make(bg_c: Color, border_c: Color = Color.TRANSPARENT, border_width: float = 1.0, cut_size: float = 14.0, pad: Vector4 = Vector4(14, 8, 14, 8)) -> NBevelBox:
+static func make(bg_c: Color, border_c: Color = Color.TRANSPARENT, border_width: float = 1.0, cut_size: float = 14.0, pad: Vector4 = Vector4(14, 8, 14, 8), cut_both: bool = false) -> NBevelBox:
 	var b := NBevelBox.new()
+	b.both = cut_both
 	b.bg = bg_c
 	b.border = border_c
 	b.border_w = border_width
@@ -27,6 +29,8 @@ func _draw(canvas: RID, rect: Rect2) -> void:
 	var w := rect.size.x
 	var h := rect.size.y
 	var pts := PackedVector2Array([o, o + Vector2(w - c, 0), o + Vector2(w, c), o + Vector2(w, h), o + Vector2(0, h)])
+	if both:
+		pts = PackedVector2Array([o, o + Vector2(w - c, 0), o + Vector2(w, c), o + Vector2(w, h), o + Vector2(c, h), o + Vector2(0, h - c)])
 	if bg.a > 0.0:
 		RenderingServer.canvas_item_add_polygon(canvas, pts, PackedColorArray([bg]))
 	if border.a > 0.0 and border_w > 0.0:

@@ -42,8 +42,8 @@ static func box(bg: Color, border: Color = Color.TRANSPARENT, border_w: int = 0,
 	return sb
 
 
-static func bevel(bg: Color, border: Color = Color.TRANSPARENT, border_w: float = 1.0, cut: float = 14.0, pad: Vector4 = Vector4(14, 8, 14, 8)) -> NBevelBox:
-	return NBevelBox.make(bg, border, border_w, cut, pad)
+static func bevel(bg: Color, border: Color = Color.TRANSPARENT, border_w: float = 1.0, cut: float = 14.0, pad: Vector4 = Vector4(14, 8, 14, 8), both: bool = false) -> NBevelBox:
+	return NBevelBox.make(bg, border, border_w, cut, pad, both)
 
 
 ## Serif display face of the original (Libre Baskerville, OFL, assets/fonts) with wide letter spacing.
@@ -60,21 +60,21 @@ static func build() -> Theme:
 	th.set_color("font_color", "Label", TEXT)
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 		pass
-	th.set_stylebox("normal", "Button", bevel(BG, ANTHRACITE, 2))
-	th.set_stylebox("hover", "Button", bevel(SURFACE, ANTHRACITE, 2))
-	th.set_stylebox("pressed", "Button", bevel(BORDER, ANTHRACITE, 2))
-	th.set_stylebox("disabled", "Button", bevel(LOCKED, BORDER, 2))
-	th.set_stylebox("focus", "Button", bevel(Color.TRANSPARENT, ACCENT, 3))
+	th.set_stylebox("normal", "Button", bevel(BG, ANTHRACITE, 2, 12.0, Vector4(14, 8, 14, 8), true))
+	th.set_stylebox("hover", "Button", bevel(SURFACE, ANTHRACITE, 2, 12.0, Vector4(14, 8, 14, 8), true))
+	th.set_stylebox("pressed", "Button", bevel(BORDER, ANTHRACITE, 2, 12.0, Vector4(14, 8, 14, 8), true))
+	th.set_stylebox("disabled", "Button", bevel(LOCKED, BORDER, 2, 12.0, Vector4(14, 8, 14, 8), true))
+	th.set_stylebox("focus", "Button", bevel(Color.TRANSPARENT, ACCENT, 3, 12.0, Vector4(14, 8, 14, 8), true))
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		th.set_color(c, "Button", TEXT)
 	th.set_color("font_disabled_color", "Button", LOCKED_FG)
 	th.set_font_size("font_size", "Button", 22)
 	# primary action (accent): used through theme type variation "Primary"
 	th.set_type_variation("Primary", "Button")
-	th.set_stylebox("normal", "Primary", bevel(ACCENT, ACCENT, 2))
-	th.set_stylebox("hover", "Primary", bevel(ACCENT_HOVER, ACCENT_HOVER, 2))
-	th.set_stylebox("pressed", "Primary", bevel(ACCENT_HOVER, ACCENT_HOVER, 2))
-	th.set_stylebox("disabled", "Primary", bevel(LOCKED, BORDER, 2))
+	th.set_stylebox("normal", "Primary", bevel(ACCENT, ACCENT, 2, 12.0, Vector4(14, 8, 14, 8), true))
+	th.set_stylebox("hover", "Primary", bevel(ACCENT_HOVER, ACCENT_HOVER, 2, 12.0, Vector4(14, 8, 14, 8), true))
+	th.set_stylebox("pressed", "Primary", bevel(ACCENT_HOVER, ACCENT_HOVER, 2, 12.0, Vector4(14, 8, 14, 8), true))
+	th.set_stylebox("disabled", "Primary", bevel(LOCKED, BORDER, 2, 12.0, Vector4(14, 8, 14, 8), true))
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		th.set_color(c, "Primary", Color.WHITE)
 	th.set_stylebox("panel", "PanelContainer", box(BG, BORDER, 1, 0, Vector4(16, 12, 16, 12)))
