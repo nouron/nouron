@@ -58,14 +58,7 @@ func setup(c: NColony) -> void:
 
 
 func task_label(key: String, target: int) -> String:
-	var t := NRun.task(key)
-	var params := {"target": target}
-	for k in t:
-		if t[k] is float or t[k] is int:
-			params[k] = int(t[k])
-	if t.has("min_band"):
-		params["min_band"] = NConfig.text("trust.band_" + str(t["min_band"]))
-	return NConfig.text("run." + key, params)
+	return NRun.task_text(key, target)
 
 
 func rebuild() -> void:

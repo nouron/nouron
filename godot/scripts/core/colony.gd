@@ -192,6 +192,22 @@ func staffing_share() -> float:
 	return minf(1.0, float(maxi(0, supply_cap())) / float(wp))
 
 
+## ResourceFlowService::organicsBalance()['harvest']: Organika the colony brings in per Sol.
+func organics_harvest() -> int:
+	var share := staffing_share()
+	var total := 0
+	if level_of(BIO) > 0:
+		total += int(roundf(NConfig.cumulative(NConfig.game("agronomy_agrardom_bonus_per_level", {}), knowledge_level(NKnowledge.AGRONOMY)) * share))
+	var curves: Dictionary = NConfig.game("production_curve", {})
+	for bid in curves:
+		if not curves[bid].has(str(ORGANIKA)):
+			continue
+		for b in instances_of(int(bid)):
+			if int(b["level"]) > 0 and not in_transit(b):
+				total += int(roundf(NConfig.cumulative(curves[bid][str(ORGANIKA)], int(b["level"])) * share))
+	return total
+
+
 func food_need() -> int:
 	var per_eater := maxi(1, int(NConfig.game("food.supply_per_eater", 1)))
 	return int(colonists_overview()["employed"]) / per_eater
@@ -664,6 +680,7 @@ func secure_building(building_id: int, instance_id: int) -> String:
 func forced_level_down(row: Dictionary) -> void:
 	var id := int(row["building_id"])
 	row["level"] = maxi(1, int(row["level"]) - 1)
+	sol_events.append({"type": "level_down", "building_id": id, "new_level": int(row["level"])})
 	row["status"] = float(NConfig.building(id).get("max_status_points", 20))
 	var hub: Dictionary = NConfig.building(NTrust.SECURITY_HUB)
 	if level_of(NTrust.SECURITY_HUB) >= int(hub.get("recycle_min_level", 3)):

@@ -415,3 +415,15 @@ static func deliver(c: NColony) -> String:
 		c.resources[g["resource"]] = int(c.resources[g["resource"]]) - int(g["need"])
 	c.deliveries.append(c.tick)
 	return ""
+
+
+## Objective label with its numbers filled in (shown on the report and the run screen).
+static func task_text(key: String, target: int) -> String:
+	var t := task(key)
+	var params := {"target": target}
+	for k in t:
+		if t[k] is float or t[k] is int:
+			params[k] = int(t[k])
+	if t.has("min_band"):
+		params["min_band"] = NConfig.text("trust.band_" + str(t["min_band"]))
+	return NConfig.text("run." + key, params)

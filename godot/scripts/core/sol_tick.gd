@@ -20,6 +20,7 @@ static func run(c: NColony) -> void:
 	NBar.generate(c, c.tick + 1)
 	if NMerchant.should_spawn(c, c.tick + 1):
 		NMerchant.spawn(c, c.tick + 1)
+		c.sol_events.append({"type": "merchant"})
 	var fired := NBarEncounter.generate(c, c.tick + 1)
 	NBarConcern.generate(c, c.tick + 1, fired)
 	NBarInfo.generate(c, c.tick + 1)
