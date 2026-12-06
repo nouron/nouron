@@ -18,7 +18,7 @@ static func _pr(seed_value: int, lo: int, hi: int) -> int:
 	if hi <= lo:
 		return lo
 	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_value
+	rng.seed = hash(seed_value)  # small neighbouring seeds would otherwise give correlated first draws
 	return rng.randi_range(lo, hi)
 
 

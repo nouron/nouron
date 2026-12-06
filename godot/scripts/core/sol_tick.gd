@@ -7,6 +7,8 @@ extends RefCounted
 
 static func run(c: NColony) -> void:
 	c.sol_events = []
+	NHangar.process_deliveries(c, c.tick + 1)
+	NHangar.process_missions(c, c.tick + 1)
 	_decay(c)
 	var share := c.staffing_share()
 	_produce(c, share)

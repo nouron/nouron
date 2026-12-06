@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+- Godot-Port: Hangar (Buchten, Geschenk-Drohne, Schiffsbestellung, Reparatur, Missionen mit Verschleiß/Erfolgschance/Belohnung), Hangar-Screen, Vertrauen aus Schiffen, Expeditions- und Missionsvielfalt-Ziele.
 - Godot-Port: Kolonie-Screen ans Original angeglichen (abgeschrägte Buttons, Serif-Wortmarke, Sol-Kasten, untere Navigation) plus Mikrointeraktionen (Druck-Feedback, Einblenden, Aufblitzen).
 - Godot-Port: Cantina im Android-Emulator geprüft (Händler, Einsatz, Anliegen); Scroll-Toleranz für Touch in allen Listen.
 - Godot-Port: Run-Ziele und -Ende (Phasen, Ziele, Nexus-Rate/Lieferung, Kontrollpunkte, Fail-States, Score) mit Ziele-Screen.

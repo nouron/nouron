@@ -55,6 +55,18 @@ func _init() -> void:
 			rc.objectives.append({"key": "task_nexus_repayment", "target": 8, "current": 0, "streak": 0, "best": 0, "done_at": -1})
 			main._refresh()
 			main._open_run()
+		elif a == "hang":
+			var hc: NColony = main.colony
+			hc.buildings.append(NColony._new_row(44, 1, 3, 0, 2))
+			NHangar.ensure_gift_drone(hc)
+			NHangar.request_ship(hc, 47, false, 0)
+			hc.credits = 3000
+			hc.resources[NColony.ORGANIKA] = 100
+			hc.ap_left = 4
+			main._refresh()
+			main._open_hangar()
+			main.get_child(main.get_child_count() - 1)._open_bay = 0
+			main.get_child(main.get_child_count() - 1).rebuild()
 		elif a == "adv":
 			main._open_advisors()
 			NAdvisor.hire(main.colony, "engineer")

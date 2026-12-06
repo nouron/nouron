@@ -10,6 +10,8 @@ static var _lang: Dictionary = {}
 static var _knowledge: Dictionary = {}
 static var _ref_res: Array = []
 static var _advisors: Dictionary = {}
+static var _missions: Dictionary = {}
+static var _ships: Dictionary = {}
 
 
 static func ensure_loaded() -> void:
@@ -22,6 +24,8 @@ static func ensure_loaded() -> void:
 	_knowledge = _read("res://data/knowledge.json")
 	_ref_res = _read("res://data/ref_researches.json")
 	_advisors = _read("res://data/advisors.json")
+	_missions = _read("res://data/missions.json")
+	_ships = _read("res://data/ships.json")
 
 
 static func _read(path: String) -> Variant:
@@ -146,4 +150,25 @@ static func knowledge_key(id: int) -> String:
 	for key in _knowledge:
 		if int(_knowledge[key].get("id", -1)) == id:
 			return key
+	return ""
+
+
+## config/missions.php (ap_by_distance, organika costs, catalog).
+static func missions() -> Dictionary:
+	ensure_loaded()
+	return _missions
+
+
+## config/ships.php entry by key ("drone"), {} if unknown.
+static func ship(key: String) -> Dictionary:
+	ensure_loaded()
+	return _ships.get(key, {})
+
+
+## config/ships.php key of a ship id (85 -> "drone"), "" if unknown.
+static func ship_key(ship_id: int) -> String:
+	ensure_loaded()
+	for k in _ships:
+		if int(_ships[k]["id"]) == ship_id:
+			return k
 	return ""

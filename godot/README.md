@@ -33,6 +33,7 @@ godot --path godot                                                  # Spiel star
 | Cantina-Gäste (Block 2): Tauschangebote nach Cantina-Stufe und Konsul-Rang, Handelsvorteil (Konsul, Handelsposten, Kenntnis Handel, stiller Deckel), Annehmen, Verhandeln mit verdeckter Chance; Cantina-Screen als Liste | `BarService`, `TradeAdvantageService` |
 | Reisender Händler (Block 4): Besuche ab Sol 15–20, danach alle 5–8 Sole, 2 Sole Aufenthalt, Sonderwaren für Credits (Handelsposten-Rabatt), Alltagsgeschäft-Lose, Marktbericht nach Konsul-Rang | `MerchantService` |
 | Cantina-Begegnungen (Block 3a): Einsatz, Auktion, Kontrakt; Anliegen (3b): 8 Figuren (Schmuggler fehlt bis zum Hangar), Gutscheine auf Bau-AP; Informationen (3c, Deva/Lenn: Kenntnis-Schub und Erzählung; Drill-Puffer und Nav-Rabatt fehlen), Geschichten (3d) | `BarService` |
+| Hangar (`NHangar`, `NHangarSheet`): Buchten nach Ausbaustufe, Geschenk-Drohne, Schiff bestellen (Credits, Nexus-Kredit, Konsul-AP), wartende Schiffe mit Verfall, Reparatur, Missionen (Kosten, Erfolgschance, Verschleiß, Rückruf, Abbruch, Belohnungen, Schwierigkeit), Vertrauen aus Schiffen. Fehlen: Bergungsflug und Ruinen-Expedition (brauchen Fund-Scans) | `HangarService`, `GameTick` |
 | Run-Ziele und -Ende (R0–R5): Phase 1 (7 Kriterien, Frist Sol 20), Phase 2 mit 3 gezogenen Zielen, Nexus-Darlehen und -Lieferung, Kontrollpunkte, Schuldenlimit, Vertrauenskollaps, Zeitlimit Sol 100, Score; Ziele-Screen mit Ergebnis | `RunProgressService`, `Nexus*Service` |
 | Begegnungen: Sturmfront (Vorwarnung 2 Sole, Sichern 1 AP/Gebäude, Ausgang je Gebäude, Rückbau bei kritisch, Vertrauen einmal), Geologische Instabilität (Harvester 3 Sole aus), Krankheitswelle (nur bei Hunger/Unruhe, −1 AP für 5 Sole) | `GameTick::processEncounters`, `EncounterService`, `StormFrontService` |
 | Kenntnis-Effekte: Trust-Anteil, Geologie (Harvester-Ertrag, einmal je Kolonie), Agronomie (Organika, nur mit Agrardom), Kartografie (erste Erkundung je Sol gratis ab Stufe 4) | `TrustService`, `GameTick`, `ColonyTileService` |
@@ -44,7 +45,7 @@ Nicht portiert: Trust-Anteile aus Forschung/Schiffen und Trust-Ereignisse außer
 
 ## Annahmen
 
-- Run: Ziele für Expeditionen, Missionsvielfalt und Stammrunde (Hangar, Beziehungen) sind noch nicht im Pool; die Sanktion bei Sol 65 sperrt keinen Berater (Berater-Ausfall fehlt). Start-Nexus-Schuld = Startdarlehen.
+- Run: Ziel Stammrunde (Beziehungen) ist noch nicht im Pool; Expeditions-/Missionsvielfalt-Ziele zählen erfolgreiche Missionen; die Sanktion bei Sol 65 sperrt keinen Berater (Berater-Ausfall fehlt). Start-Nexus-Schuld = Startdarlehen.
 - Barkeeper Tomas (3d): braucht die Beziehungsstufe aus der Pfadtiefe (`PathDepthService`) und kommt mit dem Datenarchiv/den Beziehungen. im MVP (gegen Laravel prüfen)
 
 - Die Zufallsfolge der Karte ist die von Godot: gleiche Verteilung wie in Laravel, aber derselbe Seed ergibt nicht dieselbe Karte wie dort.
@@ -71,3 +72,5 @@ xvfb-run -a godot --path godot --rendering-method gl_compatibility --resolution 
 
 Export-Preset und APK-Build brauchen Android SDK/JDK + Export-Templates (im Container nicht vorhanden) — auf dem Entwicklungsrechner einrichten.
 GUT (Test-Addon) war im Container nicht erreichbar; `tests/run_tests.gd` ist ein minimaler Ersatz.
+
+- Hangar: Bergungsflug (`mission_find_salvage`) und Ruinen-Expedition fehlen bis Fund-/Ruinen-Scans portiert sind; Zufall der Missionen nutzt `NBar._pr` mit Seed `rng_seed + Missions-ID` (Zahlen weichen von PHP ab); Kenntnis-Auswahl des Datensammelflugs kommt aus den Kenntnissen der Config.

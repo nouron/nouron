@@ -4,7 +4,7 @@ class_name NRun
 extends RefCounted
 
 const PATH_BUILDINGS := {31: "sciencelab", 44: "hangar", 52: "bar"}
-const NOT_YET := ["task_expedition_coverage", "task_mission_variety", "task_cantina_circle"]
+const NOT_YET := ["task_cantina_circle"]
 const UPLINK := 54
 
 
@@ -219,6 +219,19 @@ static func _update(c: NColony) -> void:
 				for key in t.get("excluded", []):
 					ex.append(NBarInfo.knowledge_id(key))
 				_counter(c, o, _knowledge_sum(c, ex))
+			"task_expedition_coverage":
+				var order: Array = NConfig.game("missions.difficulty.order", ["easy", "normal", "hard"])
+				var counted := order.slice(maxi(0, order.find(t.get("min_difficulty", "normal"))))
+				var n := 0
+				for m in c.missions:
+					n += 1 if m["state"] == "completed" and m["succeeded"] and counted.has(m["difficulty"]) else 0
+				_counter(c, o, n)
+			"task_mission_variety":
+				var kinds := {}
+				for m in c.missions:
+					if m["state"] == "completed" and m["succeeded"]:
+						kinds[m["key"]] = true
+				_counter(c, o, kinds.size())
 			"task_nexus_repayment":
 				_counter(c, o, c.repayments.size())
 			"task_nexus_delivery":

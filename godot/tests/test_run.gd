@@ -54,7 +54,7 @@ func test_transition_draws_three_objectives_one_economy_and_opening() -> void:
 		keys.append(o["key"])
 	ok(keys.has("task_research_lead") or keys.has("task_research_breadth"), "lab opening brings its own goal")
 	for k in keys:
-		ok(not ["task_expedition_coverage", "task_mission_variety", "task_cantina_circle"].has(k), "needs the hangar / relationships")
+		ok(k != "task_cantina_circle", "needs relationships")
 	eq(NRun.select(c.rng_seed, "sciencelab"), NRun.select(c.rng_seed, "sciencelab"), "deterministic")
 
 
@@ -211,3 +211,14 @@ func test_state_is_saved() -> void:
 		old.erase(k)
 	var e := NColony.from_dict(JSON.parse_string(JSON.stringify(old)))
 	eq([e.run_phase, e.run_status], [1, "active"])
+
+
+func test_hangar_goals_count_successful_missions() -> void:
+	var c := _phase2(["task_expedition_coverage", "task_mission_variety"])
+	for i in 3:
+		c.missions.append({"id": i, "bay": 0, "ship_id": 85, "key": "mission_courier_run" if i < 2 else "mission_recon_flight", "sol_distance": 1,
+			"target": {}, "difficulty": "hard" if i != 1 else "normal", "dispatch_tick": 1, "state": "completed", "succeeded": i != 2})
+	c.tick += 1
+	NRun.process(c)
+	eq(c.objectives[0]["current"], 1, "only hard counts, only successes")
+	eq(c.objectives[1]["current"], 1, "distinct kinds among successes")

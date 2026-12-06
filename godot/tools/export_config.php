@@ -22,13 +22,15 @@ $files = [
     // Reference data that is not in config/ (levelup AP, prerequisites, instancing).
     'ref_buildings.json' => $root.'/database/seeders/data/buildings.php',
     'advisors.json' => $root.'/config/advisors.php',
+    'missions.json' => $root.'/config/missions.php',
+    'ships.json' => $root.'/config/ships.php',
     'knowledge.json' => $root.'/config/knowledge.php',
     'ref_researches.json' => $root.'/database/seeders/data/researches.php',
 ];
 
 // German UI strings (lang/de/*.php stays the source). Only the files the Godot screens use.
 $lang = [];
-foreach (['colony', 'techtree', 'resources', 'trust', 'knowledge', 'advisors', 'run'] as $group) {
+foreach (['colony', 'techtree', 'resources', 'trust', 'knowledge', 'advisors', 'run', 'missions', 'ships'] as $group) {
     $lang[$group] = require $root.'/lang/de/'.$group.'.php';
 }
 file_put_contents($out.'/lang_de.json', json_encode($lang, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n");

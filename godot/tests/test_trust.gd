@@ -125,3 +125,11 @@ func test_chip_text_shows_band_always_and_number_only_with_lab() -> void:
 	eq(NTrust.chip_text(c), "Zufrieden · 65")
 	c.trust = 10
 	eq(NTrust.chip_text(c), "Aufruhr · 10")
+
+
+func test_freighter_adds_trust() -> void:
+	var c := _colony()
+	var before: int = NTrust.breakdown(c, c.tick)["total"]
+	c.ships.append({"id": 1, "ship_id": 47, "bay": 1, "state": "docked", "sp": 20.0, "ap_spend": 0, "deliver_at": -1, "pending_until": -1})
+	eq(NTrust.breakdown(c, c.tick)["ships"], 1)
+	eq(NTrust.breakdown(c, c.tick)["total"], before + 1)

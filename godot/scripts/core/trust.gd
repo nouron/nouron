@@ -1,5 +1,4 @@
 # Port of App\Services\TrustService (calculation + bands). Trust is recomputed every Sol, never a balance.
-# Not ported yet: ship contribution (no ships in the port).
 class_name NTrust
 extends RefCounted
 
@@ -94,10 +93,19 @@ static func event_value(c: NColony, tick: int) -> int:
 	return sum
 
 
+## Ships (trust_per_unit, level 1 each, any state), capped like Laravel.
+static func _ships(c: NColony) -> int:
+	var sum := 0
+	for s in c.ships:
+		sum += int(NConfig.ship(NConfig.ship_key(int(s["ship_id"]))).get("trust_per_unit", 0))
+	var cap := int(NConfig.game("trust.ships_cap", 15))
+	return clampi(sum, -cap, cap)
+
+
 ## Parts by source plus the clamped total.
 static func breakdown(c: NColony, tick: int) -> Dictionary:
 	var parts := {
-		"base": int(NConfig.game("trust.base", 50)), "buildings": _buildings(c), "research": _research(c),
+		"base": int(NConfig.game("trust.base", 50)), "buildings": _buildings(c), "research": _research(c), "ships": _ships(c),
 		"events": event_value(c, tick), "hunger": hunger_penalty(c),
 	}
 	var sum := 0
