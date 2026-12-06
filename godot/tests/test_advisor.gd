@@ -170,3 +170,35 @@ func test_state_survives_save_and_load() -> void:
 	for k in ["credits", "nexus_debt", "advisors", "fired"]:
 		old.erase(k)
 	eq(NColony.from_dict(JSON.parse_string(JSON.stringify(old))).credits, 3000, "old save gets the start loan")
+
+
+# ── Nexus sanction: one advisor unavailable ───────────────────────────────────
+
+func test_sanction_locks_one_advisor_and_removes_its_effects() -> void:
+	var c := _colony()
+	c.run_status = "off"
+	c.advisors.append({"key": "engineer", "rank": 2, "active_ticks": 0})
+	var ap := NAdvisor.ap_bonus(c)
+	c.tick = 80
+	ok(NAdvisor.lock_random(c, 1), "one locked")
+	eq(int(c.advisors[0]["unavailable_until"]), 81)
+	eq(NAdvisor.ap_bonus(c), 0, "no AP while locked")
+	eq(NAdvisor.cap_bonus(c, "engineer"), 0)
+	NAdvisor.process_sol(c)
+	eq(int(c.advisors[0]["active_ticks"]), 0, "no active tick while locked")
+	ok(NAdvisor.is_unavailable(c.advisors[0], 81))
+	c.tick = 82
+	eq(NAdvisor.ap_bonus(c), ap, "back after the lock")
+	ok(not NAdvisor.lock_random(_colony(), 1), "nobody to lock")
+
+
+func test_sanction_fires_with_the_sol65_checkpoint() -> void:
+	var c := _colony()
+	c.advisors.append({"key": "engineer", "rank": 1, "active_ticks": 0})
+	c.run_phase = 2
+	c.phase2_start = 10
+	c.tick = 75
+	c.objectives = [{"key": "task_nexus_repayment", "target": 8, "current": 0, "streak": 0, "best": 0, "done_at": -1}]
+	NRun._interventions(c)
+	ok(NRun.fired(c, "run.nexus_sanction_sol65"))
+	ok(NAdvisor.is_unavailable(c.advisors[0], 76))

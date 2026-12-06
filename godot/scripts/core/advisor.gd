@@ -20,6 +20,25 @@ static func get_advisor(c: NColony, key: String) -> Dictionary:
 	return {}
 
 
+static func is_unavailable(a: Dictionary, tick: int) -> bool:
+	return int(a.get("unavailable_until", -1)) >= tick
+
+
+## Advisor that is hired and not locked by a Nexus sanction ({} otherwise): source of every effect.
+static func active(c: NColony, key: String) -> Dictionary:
+	var a := get_advisor(c, key)
+	return {} if a.is_empty() or is_unavailable(a, c.tick) else a
+
+
+## Nexus sanction (RunProgressService::lockRandomAdvisor): one available advisor out for `sols` Sols.
+static func lock_random(c: NColony, sols: int) -> bool:
+	var pool := c.advisors.filter(func(a): return not is_unavailable(a, c.tick))
+	if pool.is_empty():
+		return false
+	pool[NBar._pr(c.rng_seed + 7907 + c.tick * 337, 0, pool.size() - 1)]["unavailable_until"] = c.tick + sols
+	return true
+
+
 static func ap_per_rank(rank: int) -> int:
 	return int(_cfg("ap_per_rank." + str(rank), 1))
 
@@ -28,13 +47,14 @@ static func ap_per_rank(rank: int) -> int:
 static func ap_bonus(c: NColony) -> int:
 	var n := 0
 	for a in c.advisors:
-		n += ap_per_rank(int(a["rank"]))
+		if not is_unavailable(a, c.tick):
+			n += ap_per_rank(int(a["rank"]))
 	return n
 
 
 ## Field cap bonus per rank (engineer -> building cap, scientist -> knowledge cap, pilot -> training).
 static func cap_bonus(c: NColony, key: String) -> int:
-	var a := get_advisor(c, key)
+	var a := active(c, key)
 	return 0 if a.is_empty() else int(_cfg("cap_bonus_per_rank." + str(a["rank"]), 0))
 
 
@@ -125,7 +145,8 @@ static func process_sol(c: NColony) -> void:
 	c.credits -= pay
 	c.nexus_debt += total - pay
 	for a in c.advisors:
-		a["active_ticks"] = int(a["active_ticks"]) + 1
+		if not is_unavailable(a, c.tick):
+			a["active_ticks"] = int(a["active_ticks"]) + 1
 
 
 ## AdvisorController::buildSlots: slot 1 = engineer, 2-4 = path advisors in placement order.

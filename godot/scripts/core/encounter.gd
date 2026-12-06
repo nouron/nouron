@@ -152,10 +152,21 @@ static func instability_roll(c: NColony, t: int) -> bool:
 	return roll(c.rng_seed + 15485863 + t * 32452843) < instability_chance(c, t)
 
 
+## Deva's drill buffer: armed by the information outcome, consumed by the next instability or plague.
+static func consume_drill_buffer(c: NColony) -> bool:
+	if not c.info_used.get("drill_buffer_active", false):
+		return false
+	c.info_used["drill_buffer_active"] = false
+	return true
+
+
 static func _trigger_instability(c: NColony, t: int) -> void:
 	var hv := c.building(NColony.HARVESTER, 1)
 	var since := maxi(0, t - int(hv["placed_at_tick"]))
-	hv["instability_outage_until"] = t + int(_cfg("instability.outage_sols", 3))
+	var outage := int(_cfg("instability.outage_sols", 3))
+	if consume_drill_buffer(c):
+		outage = maxi(1, ceili(outage * (1.0 - float(NConfig.game("bar.information_pool.veteran.drill_buffer_reduction_pct", 0.5)))))
+	hv["instability_outage_until"] = t + outage
 	c.last_encounter_tick = t
 	c.sol_events.append({"type": "instability", "sols_since": since})
 
@@ -184,8 +195,12 @@ static func plague_roll(c: NColony, t: int) -> bool:
 
 
 static func _trigger_plague(c: NColony, t: int) -> void:
-	c.plague_until = t + int(_cfg("plague.debuff_sols", 5))
+	var debuff := int(_cfg("plague.debuff_sols", 5))
 	c.plague_ap = int(_cfg("plague.ap_reduction", 1))
+	if consume_drill_buffer(c):
+		c.plague_ap = 0
+		debuff = maxi(1, debuff - 1)
+	c.plague_until = t + debuff
 	c.fire_trust_event("colony_threatened", t)
 	c.last_encounter_tick = t
 	c.sol_events.append({"type": "plague", "reason": "hunger" if c.hunger_streak >= 3 else "trust", "streak": c.hunger_streak, "trust_band": NTrust.band(c.trust)["key"]})

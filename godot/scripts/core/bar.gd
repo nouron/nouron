@@ -23,7 +23,7 @@ static func _pr(seed_value: int, lo: int, hi: int) -> int:
 
 
 static func trader_rank(c: NColony) -> int:
-	var a := NAdvisor.get_advisor(c, "trader")
+	var a := NAdvisor.active(c, "trader")
 	return 0 if a.is_empty() else int(a["rank"])
 
 

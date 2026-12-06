@@ -1,5 +1,4 @@
 # Port of BarService information encounters (Deva / Lenn) and story encounters.
-# The drill buffer outcome is left out until the buffer exists.
 class_name NBarInfo
 extends RefCounted
 
@@ -37,6 +36,8 @@ static func outcomes(c: NColony, slug: String) -> Array:
 	var out := []
 	var used := "deva_knowledge" if slug == "veteran" else "lenn_knowledge"
 	var targets := deva_choices() if slug == "veteran" else [lenn_target()]
+	if slug == "veteran" and not c.info_used.get("deva_buff", false):
+		out.append("drill_buffer")
 	if slug == "ai_researcher" and not c.info_used.get("lenn_nav", false):
 		out.append("nav_discount")
 	if not c.info_used.get(used, false) and _any_selectable(c, targets):
@@ -84,6 +85,9 @@ static func resolve(c: NColony, id: int, choice: int) -> String:
 			return b
 		NKnowledge.invest_bonus(c, target, int(_cfg(("veteran" if veteran else "ai_researcher") + ".knowledge_boost_ap", 0)))
 		c.info_used["deva_knowledge" if veteran else "lenn_knowledge"] = true
+	elif e["outcome_key"] == "drill_buffer":
+		c.info_used["drill_buffer_active"] = true
+		c.info_used["deva_buff"] = true
 	elif e["outcome_key"] == "nav_discount":
 		c.info_used["nav_voucher"] = true
 		c.info_used["lenn_nav"] = true

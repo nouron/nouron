@@ -229,7 +229,7 @@ static func organika_cost(c: NColony, m: Dictionary, distance: int) -> int:
 
 static func success_chance(c: NColony, m: Dictionary, difficulty: String) -> float:
 	var d: Dictionary = NConfig.game("missions.difficulty", {})
-	var pilot := NAdvisor.get_advisor(c, "pilot")
+	var pilot := NAdvisor.active(c, "pilot")
 	var chance := float(d["base_chance"].get(difficulty, 0.7)) + (0 if pilot.is_empty() else int(pilot["rank"])) * float(d.get("pilot_rank_bonus_pct", 0.05))
 	var gate := _gate(m)
 	if not gate.is_empty():

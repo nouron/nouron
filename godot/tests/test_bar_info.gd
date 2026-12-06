@@ -38,7 +38,7 @@ func test_outcomes_and_nav_discount() -> void:
 	var c := _colony()
 	for slug in ["veteran", "ai_researcher"]:
 		var o := NBarInfo.outcomes(c, slug)
-		ok(not o.has("drill_buffer"), "waits for the drill buffer")
+		eq(o.has("drill_buffer"), slug == "veteran", "Deva only")
 		eq(o.has("nav_discount"), slug == "ai_researcher")
 		ok(o.has("knowledge_boost") and o.has("narrative_1") and o.has("narrative_2"))
 	c.info_used["deva_knowledge"] = true
@@ -121,3 +121,13 @@ func test_nav_discount_makes_one_exploration_free() -> void:
 	eq(c.ap_left, 3)
 	c.explore(hidden[1]["q"], hidden[1]["r"])
 	ok(c.ap_left < 3, "voucher used up")
+
+
+func test_drill_buffer_arms_once_and_is_consumed() -> void:
+	var c := _colony()
+	_info(c, "veteran", "drill_buffer")
+	eq(NBarInfo.resolve(c, 1, -1), "")
+	ok(c.info_used["drill_buffer_active"] and c.info_used["deva_buff"])
+	ok(not NBarInfo.outcomes(c, "veteran").has("drill_buffer"), "once per run")
+	ok(NEncounter.consume_drill_buffer(c))
+	ok(not NEncounter.consume_drill_buffer(c), "consumed")

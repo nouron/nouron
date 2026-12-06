@@ -275,6 +275,8 @@ static func _interventions(c: NColony) -> void:
 		var cp: Dictionary = cps[str(sol)]
 		if not fired(c, cp["event"]) and not _ladder_met(c, cp["requirements"]):
 			_log(c, cp["event"])
+			if int(cp.get("advisor_lock_sols", 0)) > 0:
+				NAdvisor.lock_random(c, int(cp["advisor_lock_sols"]))
 	if c.tick >= tick_limit() - int(_cfg("countdown_sols_before_limit", 20)):
 		_fire_once(c, "run.nexus_countdown_sol80")
 

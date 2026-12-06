@@ -353,3 +353,16 @@ func test_storm_wins_the_sol_before_other_dangers() -> void:
 	c.end_sol()
 	eq(c.storm_warning_tick, 21)
 	eq(c.plague_until, -1, "one danger per Sol")
+
+
+func test_drill_buffer_halves_outage_and_cancels_plague_malus() -> void:
+	var c := _colony()
+	c.tick = 60
+	_row(c, NColony.HARVESTER)["placed_at_tick"] = 0
+	c.info_used["drill_buffer_active"] = true
+	NEncounter._trigger_instability(c, 61)
+	eq(int(_row(c, NColony.HARVESTER)["instability_outage_until"]), 63, "ceil(3 * 0.5) = 2 Sols")
+	ok(not c.info_used["drill_buffer_active"])
+	c.info_used["drill_buffer_active"] = true
+	NEncounter._trigger_plague(c, 61)
+	eq([c.plague_ap, c.plague_until], [0, 65], "no malus, 5 - 1 Sols")

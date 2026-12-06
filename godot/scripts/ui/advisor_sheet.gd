@@ -103,7 +103,8 @@ func _slot_card(s: Dictionary) -> Control:
 		col.add_child(hire)
 		return card
 	var rank := int(a["rank"])
-	col.add_child(_label("%s · %s" % [NAdvisor.RANK_NAMES[rank], NConfig.text("advisors.ui_active")], 22, NTheme.SUCCESS))
+	var out := NAdvisor.is_unavailable(a, colony.tick)
+	col.add_child(_label("%s · %s" % [NAdvisor.RANK_NAMES[rank], NConfig.text("advisors.ui_inactive_until", {"tick": int(a["unavailable_until"])}) if out else NConfig.text("advisors.ui_active")], 22, NTheme.DANGER if out else NTheme.SUCCESS))
 	var next: Variant = NConfig.game("advisor.rank_thresholds." + str(rank), null)
 	var prog := "%s: %d" % [NConfig.text("advisors.ui_ticks"), a["active_ticks"]]
 	prog += (" / %d" % int(next)) if next != null else "  (%s)" % NConfig.text("advisors.ui_max")

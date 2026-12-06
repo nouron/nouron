@@ -749,7 +749,7 @@ static func from_dict(d: Dictionary) -> NColony:
 		})
 	c.advisors = []
 	for a in d.get("advisors", []):
-		c.advisors.append({"key": String(a["key"]), "rank": int(a["rank"]), "active_ticks": int(a["active_ticks"])})
+		c.advisors.append({"key": String(a["key"]), "rank": int(a["rank"]), "active_ticks": int(a["active_ticks"]), "unavailable_until": int(a.get("unavailable_until", -1))})
 	c.fired = {}
 	for k in d.get("fired", {}):
 		c.fired[String(k)] = int(d["fired"][k])

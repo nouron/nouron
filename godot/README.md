@@ -48,6 +48,8 @@ Nicht portiert: Trust-Anteile aus Forschung/Schiffen und Trust-Ereignisse außer
 
 ## Annahmen
 
+- Sanktion (Sol 65): gesperrter Berater liefert nur während der Sperre keine AP/Deckel/Effekte. Laravel filtert `whereNull('unavailable_until_tick')` und löscht den Wert nie, der Berater bliebe dort dauerhaft ohne Wirkung; das ist hier bewusst nicht übernommen.
+
 - Run: Ziel Stammrunde (Beziehungen) ist noch nicht im Pool; Expeditions-/Missionsvielfalt-Ziele zählen erfolgreiche Missionen; die Sanktion bei Sol 65 sperrt keinen Berater (Berater-Ausfall fehlt). Start-Nexus-Schuld = Startdarlehen.
 - Barkeeper Tomas (3d): braucht die Beziehungsstufe aus der Pfadtiefe (`PathDepthService`) und kommt mit dem Datenarchiv/den Beziehungen. im MVP (gegen Laravel prüfen)
 
