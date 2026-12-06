@@ -12,6 +12,9 @@ func _init() -> void:
 	root.add_child(main)
 	await process_frame
 	main.colony = NColony.create(11)
+	if not "lobby" in args:
+		main.colony.run_started = true
+		main._close_lobby()
 	main._refresh()
 	for a in args.slice(1):
 		if a.begins_with("ld:"):
@@ -20,6 +23,10 @@ func _init() -> void:
 		elif "," in a:
 			var p := a.split(",")
 			main._on_tile_tapped(int(p[0]), int(p[1]))
+		elif a == "lobby":
+			main._close_lobby()
+			NHistory.reset()
+			main._show_lobby()
 		elif a == "sheet":
 			main._open_sheet()
 		elif a == "move":

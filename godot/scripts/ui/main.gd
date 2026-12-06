@@ -28,7 +28,7 @@ var _chip_prev := {}
 var _nav: NNavBar
 var _selected := Vector2i(999, 999)
 var _move_mode := false
-var _confirm: ConfirmationDialog
+var _lobby: NLobbyView
 var _sol_confirm: ConfirmationDialog
 var _ld_confirm: ConfirmationDialog
 var _ld_target := Vector2i.ZERO  # building_id, instance_id of the pending Rückbau
@@ -36,11 +36,14 @@ var _ld_target := Vector2i.ZERO  # building_id, instance_id of the pending Rück
 
 func _ready() -> void:
 	NCodex.persist = true
+	NHistory.persist = true
 	theme = NTheme.build()
 	NFx.hook_buttons(self)
 	colony = _load_or_new()
 	_build_ui()
 	_refresh()
+	if is_inside_tree() and not _run_active():
+		_show_lobby()
 
 
 # ── layout ────────────────────────────────────────────────────────────────────
@@ -96,11 +99,16 @@ func _build_ui() -> void:
 	_ap_ring = NApRing.new()
 	_ap_ring.custom_minimum_size = Vector2(72, 72)
 	hrow.add_child(_ap_ring)
-	var reset := Button.new()
-	reset.text = "Neu"
-	reset.add_theme_font_size_override("font_size", 18)
-	reset.pressed.connect(func(): _confirm.popup_centered())
-	hrow.add_child(reset)
+	var profile := Button.new()
+	profile.flat = true
+	profile.custom_minimum_size = Vector2(64, 64)
+	profile.tooltip_text = NConfig.text("lobby.page_title")
+	var pi := NIcon.label("person-circle", 44, NTheme.TEXT)
+	pi.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pi.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	profile.add_child(pi)
+	profile.pressed.connect(_show_lobby)
+	hrow.add_child(profile)
 
 	# hint bar
 	var hint_panel := PanelContainer.new()
@@ -153,10 +161,6 @@ func _build_ui() -> void:
 	root.add_child(_nav)
 	_nav.rebuild()
 
-	_confirm = ConfirmationDialog.new()
-	_confirm.dialog_text = "Neues Spiel starten? Der Spielstand geht verloren."
-	_confirm.confirmed.connect(_new_game)
-	add_child(_confirm)
 	_sol_confirm = ConfirmationDialog.new()
 	_sol_confirm.title = NConfig.text("colony.sol_confirm_title")
 	_sol_confirm.dialog_autowrap = true
@@ -245,7 +249,8 @@ func _open_run() -> void:
 	sheet.closed.connect(func(): sheet.queue_free())
 	sheet.new_run.connect(func():
 		sheet.queue_free()
-		_new_game())
+		_new_game()
+		_show_lobby())
 	add_child(sheet)
 	NFx.fade_in(sheet)
 
@@ -722,6 +727,9 @@ func _do_end_sol() -> void:
 	var before := NSolReport.snapshot(colony)
 	colony.end_sol()
 	_move_mode = false
+	if (colony.run_status == "completed" or colony.run_status == "failed") and not colony.history_recorded:
+		NHistory.record(colony)
+		colony.history_recorded = true
 	_save()
 	_refresh()
 	if not is_inside_tree():
@@ -755,6 +763,44 @@ func _new_game() -> void:
 	colony = NColony.create(randi())
 	_selected = Vector2i(999, 999)
 	_move_mode = false
-	_say("Neues Spiel gestartet.")
 	_save()
+	_refresh()
+
+
+func _run_active() -> bool:
+	return colony.run_started and colony.run_status != "completed" and colony.run_status != "failed"
+
+
+## Mission Control: continue the running run or start the waiting one.
+func _show_lobby() -> void:
+	if _lobby != null:
+		return
+	_lobby = NLobbyView.new()
+	_lobby.setup(colony, _run_active())
+	_lobby.start.connect(func():
+		if colony.run_status == "completed" or colony.run_status == "failed":
+			_new_game()
+		colony.run_started = true
+		_save()
+		_close_lobby())
+	_lobby.resume.connect(_close_lobby)
+	_lobby.colony_renamed.connect(func(_n): _save())
+	_lobby.abandon.connect(func():
+		colony.run_status = "failed"
+		colony.fail_reason = "abandoned"
+		colony.run_score = 0
+		NHistory.record(colony)
+		colony.history_recorded = true
+		_new_game()
+		_lobby.queue_free()
+		_lobby = null
+		_show_lobby())
+	add_child(_lobby)
+	NFx.fade_in(_lobby)
+
+
+func _close_lobby() -> void:
+	if _lobby != null:
+		_lobby.queue_free()
+		_lobby = null
 	_refresh()

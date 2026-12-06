@@ -77,5 +77,9 @@ static func build() -> Theme:
 	th.set_stylebox("disabled", "Primary", bevel(LOCKED, BORDER, 2, 12.0, Vector4(14, 8, 14, 8), true))
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		th.set_color(c, "Primary", Color.WHITE)
+	th.set_stylebox("normal", "LineEdit", bevel(Color("#fafafa"), BORDER_STRONG, 2, 10.0, Vector4(16, 10, 16, 10), true))
+	th.set_stylebox("focus", "LineEdit", bevel(Color("#fafafa"), ACCENT, 2, 10.0, Vector4(16, 10, 16, 10), true))
+	th.set_color("font_color", "LineEdit", TEXT)
+	th.set_color("caret_color", "LineEdit", ACCENT)
 	th.set_stylebox("panel", "PanelContainer", box(BG, BORDER, 1, 0, Vector4(16, 12, 16, 12)))
 	return th
