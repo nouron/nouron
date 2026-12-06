@@ -71,9 +71,11 @@ func rebuild() -> void:
 	else:
 		_goals_block()
 	if colony.run_status != "completed" and colony.run_status != "failed":
+		_storm_block()
 		_food_block()
 		_stipend_block()
 		_overview_blocks()
+		_import_blocks()
 	_log_block()
 
 
@@ -314,6 +316,8 @@ func _act(blocker: String) -> void:
 	_message.visible = blocker != ""
 	if blocker != "":
 		var key := "colony.error_" + blocker
+		if blocker == "uplink_required" or blocker == "credit_limit":
+			key = "colony.nexus_import_" + ("uplink_required" if blocker == "uplink_required" else "no_credits")
 		_message.text = NConfig.text(key) if NConfig.text(key) != key else blocker
 	changed.emit()
 	rebuild()
@@ -335,3 +339,112 @@ func _label(text: String, size: int = 22, color: Color = NTheme.TEXT, wrap: bool
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
 	return l
+
+
+func _storm_block() -> void:
+	var o := NEncounter.outlook(colony)
+	if o.is_empty():
+		return
+	var col := _card(NTheme.DANGER)
+	col.add_child(_label(NConfig.text("colony.storm_front_title"), 24, NTheme.TEXT, false))
+	var n := int(o["sols_left"])
+	col.add_child(_label(NConfig.text("colony.storm_front_lead_one" if n == 1 else "colony.storm_front_lead", {"sols": n}), 20, NTheme.DANGER))
+	col.add_child(_label(NConfig.text("colony.storm_front_cap", {"left": o["cap_left"]}), 20, NTheme.TEXT_2))
+	for b in o["buildings"]:
+		var id := int(b["building_id"])
+		var inst := int(b["instance_id"])
+		var name := NConfig.text("techtree.building_" + NConfig.building_key(id))
+		if b["secured"]:
+			col.add_child(_label("%s   ✓ %s" % [name, NConfig.text("colony.storm_front_secured")], 20, NTheme.SUCCESS, false))
+			continue
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(0, 60)
+		btn.text = "%s   %s   %d AP" % [NConfig.text("colony.storm_front_secure"), name, o["secure_cost"]]
+		btn.disabled = int(o["cap_left"]) < 1
+		btn.pressed.connect(func(): _secure(id, inst))
+		col.add_child(btn)
+
+
+func _secure(id: int, inst: int) -> void:
+	_act(colony.secure_building(id, inst))
+
+
+var _imp_now := 10
+var _imp_later := 10
+var _imp_res := NColony.REGOLITH
+
+
+func _import_blocks() -> void:
+	var locked := colony.level_of(NNexusImport.UPLINK) < 1
+	var adv := NNexusImport.advantage(colony)
+	var now := _card()
+	now.add_child(_label(NConfig.text("colony.nexus_import_title"), 24, NTheme.TEXT, false))
+	now.add_child(_label(NConfig.text("colony.nexus_import_hint"), 20, NTheme.TEXT_2))
+	if locked:
+		now.add_child(_label(NConfig.text("colony.nexus_import_uplink_required"), 20, NTheme.DANGER))
+	now.add_child(_label(NConfig.text("colony.nexus_import_price_each", {"price": NNexusImport.unit_price(colony, NColony.COMPOUNDS)}), 22, NTheme.TEXT, false))
+	if float(adv["total"]) > 0.0:
+		now.add_child(_label(NConfig.text("colony.nexus_import_price_sources", {"sources": "%d %%" % int(roundf(float(adv["total"]) * 100))}), 18, NTheme.TEXT_2))
+	var amount := _amount_row(now, NConfig.text("colony.nexus_import_amount"), _imp_now, func(v): _imp_now = int(v))
+	var go := Button.new()
+	go.theme_type_variation = "Primary"
+	go.custom_minimum_size = Vector2(0, 60)
+	go.text = "%s   %d CR" % [NConfig.text("colony.nexus_import_confirm"), int(amount.value) * NNexusImport.unit_price(colony, NColony.COMPOUNDS)]
+	go.disabled = locked
+	go.pressed.connect(func(): _import_now(int(amount.value)))
+	now.add_child(go)
+	amount.value_changed.connect(func(v): go.text = "%s   %d CR" % [NConfig.text("colony.nexus_import_confirm"), int(v) * NNexusImport.unit_price(colony, NColony.COMPOUNDS)])
+
+	var later := _card()
+	later.add_child(_label(NConfig.text("colony.nexus_import_delayed_title"), 24, NTheme.TEXT, false))
+	later.add_child(_label(NConfig.text("colony.nexus_import_delayed_hint"), 20, NTheme.TEXT_2))
+	if locked:
+		later.add_child(_label(NConfig.text("colony.nexus_import_uplink_required"), 20, NTheme.DANGER))
+	for i in colony.nexus_imports:
+		later.add_child(_label("%d %s — Sol %d" % [i["amount"], NConfig.text("resources." + GOOD_NAMES[int(i["resource_id"])]), i["deliver_at_tick"]], 18, NTheme.TEXT_2, false))
+	var opt := OptionButton.new()
+	for r in [NColony.REGOLITH, NColony.ORGANIKA]:
+		opt.add_item("%s   %s" % [NConfig.text("resources." + GOOD_NAMES[r]), NConfig.text("colony.nexus_import_price_each", {"price": NNexusImport.unit_price(colony, r)})], r)
+	opt.select(opt.get_item_index(_imp_res))
+	later.add_child(opt)
+	var amt2 := _amount_row(later, NConfig.text("colony.nexus_import_delayed_amount"), _imp_later, func(v): _imp_later = int(v))
+	var go2 := Button.new()
+	go2.theme_type_variation = "Primary"
+	go2.custom_minimum_size = Vector2(0, 60)
+	go2.text = NConfig.text("colony.nexus_import_delayed_confirm")
+	go2.disabled = locked
+	go2.pressed.connect(func(): _import_later(opt.get_selected_id(), int(amt2.value)))
+	opt.item_selected.connect(func(i): _imp_res = opt.get_item_id(i))
+	later.add_child(go2)
+
+
+func _amount_row(col: VBoxContainer, caption: String, start: int, on_change: Callable) -> SpinBox:
+	var row := HBoxContainer.new()
+	row.add_child(_label(caption, 20, NTheme.TEXT_2, false))
+	var sp := SpinBox.new()
+	sp.min_value = 1
+	sp.max_value = 9999
+	sp.value = start
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sp.value_changed.connect(on_change)
+	row.add_child(sp)
+	col.add_child(row)
+	return sp
+
+
+func _import_now(amount: int) -> void:
+	var before := colony.credits
+	var err := NNexusImport.import_compounds(colony, amount)
+	_act(err)
+	if err == "":
+		_message.visible = true
+		_message.text = NConfig.text("colony.nexus_import_success", {"amount": amount, "cost": before - colony.credits})
+
+
+func _import_later(res: int, amount: int) -> void:
+	var before := colony.credits
+	var err := NNexusImport.import_resource(colony, res, amount)
+	_act(err)
+	if err == "":
+		_message.visible = true
+		_message.text = NConfig.text("colony.nexus_import_delayed_success", {"amount": amount, "ticks": NNexusImport.delivery_sols(colony), "cost": before - colony.credits})

@@ -73,6 +73,7 @@ var objectives: Array = []  # {key, target, current, streak, best, done_at}
 var run_log: Array = []  # Nexus messages {event, tick}
 var repayments: Array = []  # Sols of paid instalments
 var deliveries: Array = []  # Sols of Nexus deliveries
+var nexus_imports: Array = []  # delayed Uplink imports {resource_id, amount, deliver_at_tick}
 var advisors: Array = []  # {key, rank, active_ticks}
 var fired: Dictionary = {}  # advisor key -> Sol of the dismissal (same-Sol re-hire guard)
 var sol_events: Array = []  # what happened in the last Sol change, for the report
@@ -730,7 +731,7 @@ func to_dict() -> Dictionary:
 		"tiles": tiles, "hunger_streak": hunger_streak, "hunger_unfed": hunger_unfed,
 		"hunger_need": hunger_need, "knowledge": knowledge, "free_scan_tick": free_scan_tick, "free_explore_tick": free_explore_tick, "trust": trust, "trust_events": trust_events,
 		"rng_seed": rng_seed, "storm_warning_tick": storm_warning_tick, "secured": secured,
-		"last_encounter_tick": last_encounter_tick, "credits": credits, "bar_offers": bar_offers, "next_offer_id": next_offer_id, "merchant_visits": merchant_visits, "next_visit_id": next_visit_id, "bar_encounter": bar_encounter, "next_encounter_id": next_encounter_id, "bartender": bartender, "cantina_cast": cantina_cast, "path_levels": path_levels, "daily_caps": daily_caps, "ships": ships, "next_ship_id": next_ship_id, "missions": missions, "next_mission_id": next_mission_id, "bar_concern": bar_concern, "next_concern_id": next_concern_id, "bar_info": bar_info, "next_info_id": next_info_id, "info_used": info_used, "concern_last": concern_last, "vouchers": vouchers, "next_item_id": next_item_id, "nexus_debt": nexus_debt, "run_phase": run_phase, "run_status": run_status, "fail_reason": fail_reason, "run_score": run_score, "phase2_start": phase2_start, "objectives": objectives, "run_log": run_log, "repayments": repayments, "deliveries": deliveries, "advisors": advisors, "fired": fired, "plague_until": plague_until, "plague_ap": plague_ap, "sol_events": sol_events, "sol_extra": sol_extra, "visits_seen": visits_seen, "comm_log": comm_log, "nexus_read": nexus_read, "last_deltas": last_deltas, "colony_name": colony_name, "history_recorded": history_recorded, "run_started": run_started,
+		"last_encounter_tick": last_encounter_tick, "credits": credits, "bar_offers": bar_offers, "next_offer_id": next_offer_id, "merchant_visits": merchant_visits, "next_visit_id": next_visit_id, "bar_encounter": bar_encounter, "next_encounter_id": next_encounter_id, "bartender": bartender, "cantina_cast": cantina_cast, "path_levels": path_levels, "daily_caps": daily_caps, "ships": ships, "next_ship_id": next_ship_id, "missions": missions, "next_mission_id": next_mission_id, "bar_concern": bar_concern, "next_concern_id": next_concern_id, "bar_info": bar_info, "next_info_id": next_info_id, "info_used": info_used, "concern_last": concern_last, "vouchers": vouchers, "next_item_id": next_item_id, "nexus_debt": nexus_debt, "run_phase": run_phase, "run_status": run_status, "fail_reason": fail_reason, "run_score": run_score, "phase2_start": phase2_start, "objectives": objectives, "run_log": run_log, "repayments": repayments, "deliveries": deliveries, "nexus_imports": nexus_imports, "advisors": advisors, "fired": fired, "plague_until": plague_until, "plague_ap": plague_ap, "sol_events": sol_events, "sol_extra": sol_extra, "visits_seen": visits_seen, "comm_log": comm_log, "nexus_read": nexus_read, "last_deltas": last_deltas, "colony_name": colony_name, "history_recorded": history_recorded, "run_started": run_started,
 	}
 
 
@@ -768,6 +769,7 @@ static func from_dict(d: Dictionary) -> NColony:
 	c.run_log = d.get("run_log", [])
 	c.repayments = d.get("repayments", [])
 	c.deliveries = d.get("deliveries", [])
+	c.nexus_imports = d.get("nexus_imports", [])
 	c.next_offer_id = int(d.get("next_offer_id", 1))
 	c.next_visit_id = int(d.get("next_visit_id", 1))
 	c.next_encounter_id = int(d.get("next_encounter_id", 1))

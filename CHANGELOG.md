@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+- Godot-Port: Nexus-Import (Werkstoffe sofort, Regolith/Organika verzögert, Handelsvorteil-Preis) mit Karten Nexus-Import und Sturmfront in der Kommandozentrale.
 - Godot-Port: Protokoll auch für Sturm, Instabilität, Seuche, Händler-Einkauf und Cantina-Annahme.
 - Godot-Port: Protokoll-Zeilen mit Gebäudenamen, AP-Summen und Kosten (als Text, ohne Entity-Chips).
 - Godot-Port: Berater-Screen als Karussell (eine Karte pro Seite, Punkte, Wischen).

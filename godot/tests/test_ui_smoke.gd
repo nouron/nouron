@@ -253,3 +253,25 @@ func test_comm_log_sheet_tabs() -> void:
 	eq(NCommLog.unread(c), 0)
 	sheet._select("log")
 	sheet.free()
+
+
+func test_run_sheet_storm_front_and_nexus_import_cards() -> void:
+	var c := NColony.create(5)
+	c.run_status = "off"
+	c.credits = 3000
+	c.ap_left = 4
+	c.buildings.append(NColony._new_row(54, 1, 1, 0, 2))
+	c.storm_warning_tick = c.tick
+	var sheet := NRunSheet.new()
+	sheet.setup(c)
+	sheet.rebuild()
+	sheet._secure(NColony.CC, 1)
+	ok(NEncounter.is_secured(c, NColony.CC, 1), "secured from the card")
+	sheet._import_now(3)
+	eq(c.resources[NColony.COMPOUNDS], 3)
+	sheet._import_later(NColony.REGOLITH, 5)
+	eq(c.nexus_imports.size(), 1)
+	c.buildings.clear()
+	sheet._import_now(1)
+	ok(sheet._message.visible, "uplink blocker shown")
+	sheet.free()

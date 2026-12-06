@@ -36,6 +36,7 @@ godot --path godot                                                  # Spiel star
 | Cantina-Besetzung (`NPresence`), Beziehungen (`NPathDepth`), Tomas (`NBartender`), Kodex-Fortschritt (`NCodex`), Missionsfamilien-Training | `CantinaPresenceService`, `PathDepthService`, `CharacterCodexService` |
 | Mission Control (`NLobbyView`, `NHistory`), Sol-Bericht (`NSolReport`, `NSolReportView`), Icon-Navigation (`NNavBar`, `NIcon`) | `lobby`, `SolReportService`, `BottomNav` |
 | Kolonieprotokoll (`NCommLog`, `NCommLogSheet`) | `CommLogController` (Zeilentext ohne Entity-Chips und Links) |
+| Nexus-Import (`NNexusImport`) + Sturmfront-Karte in der Kommandozentrale (`NRunSheet`) | `NexusImportService`, `ColonyController::nexusImport*`, `GameTick::processNexusImportDeliveries` |
 | Datenarchiv (`NArchiveSheet`): Kodex + Nexus-DB | `codex`, `nexus-db` Seiten |
 | Techtree-Graph (`NTechGraph`, `NTechGraphView`): Gebäude, Kenntnisse, Schiffe, Berater in Phasen-Bändern mit Pfeilen, Detail je Typ, Labor-Vorschau (Fortschritt in Worten ohne Labor) | `TechtreeGraph`, `TechtreeController` |
 | Hangar (`NHangar`, `NHangarSheet`): Buchten nach Ausbaustufe, Geschenk-Drohne, Schiff bestellen (Credits, Nexus-Kredit, Konsul-AP), wartende Schiffe mit Verfall, Reparatur, Missionen (Kosten, Erfolgschance, Verschleiß, Rückruf, Abbruch, Belohnungen, Schwierigkeit), Vertrauen aus Schiffen. Funde: Verteilung bei Kartenstart, Tiefenscan, Selbstbergung ohne Hangar, Bergungsflug. Ruinen-Expedition fehlt (Laravel erzeugt nirgends Ruinenfelder) | `HangarService`, `GameTick` |
