@@ -102,6 +102,9 @@ func _fill_for(t: Dictionary) -> Color:
 	return FILL.get(tt, Color("#c8cdd6"))
 
 
+const ACCENT_SIGNAL := Color("#c07a10")
+
+
 func _draw() -> void:
 	if colony == null:
 		return
@@ -145,6 +148,9 @@ func _draw() -> void:
 		if not explored:
 			var glyph := "+" if t["is_colony_zone"] else "?"
 			draw_string(font, c + Vector2(-6, 8), glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(1, 1, 1, 0.85))
+		if explored and str(t.get("event_type", "")) != "":
+			var sig := "◆" if t.get("is_deep_scanned", false) and t["event_type"] != "find_false" else ("✕" if t.get("is_deep_scanned", false) else "!")
+			draw_string(font, c + Vector2(-9, 9), sig, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, ACCENT_SIGNAL)
 		var b := colony.building_at(t["q"], t["r"])
 		var is_cc: bool = t["q"] == 0 and t["r"] == 0
 		if is_cc and b.is_empty():

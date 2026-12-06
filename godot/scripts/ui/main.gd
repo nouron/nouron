@@ -411,10 +411,34 @@ func _tile_panel(t: Dictionary) -> void:
 	if not t["is_explored"]:
 		var cost := colony.explore_cost(t["q"], t["r"])
 		_panel_body.add_child(_action_button(NConfig.text("colony.explore"), cost, false, func(): _do(colony.explore(t["q"], t["r"]), "Erkundet.")))
+	if t["is_explored"] and str(t.get("event_type", "")) != "":
+		_find_block(t)
 	if t["is_colony_zone"] and t["tile_type"].begins_with("terrain_") and t["tile_type"] != "terrain_impassable":
 		_panel_body.add_child(_action_button(NConfig.text("colony.build"), 1, true, _open_sheet))
 	elif t["tile_type"] == "terrain_hazard" and t["is_explored"]:
 		_panel_body.add_child(_label(NConfig.text("colony.hint_hazard"), 20, NTheme.TEXT_2))
+
+
+func _find_block(t: Dictionary) -> void:
+	var q: int = t["q"]
+	var r: int = t["r"]
+	var a := colony.find_action(q, r)
+	if a["reason"] == "unscanned":
+		_panel_body.add_child(_label(NConfig.text("colony.find_reason_unscanned"), 20, NTheme.TEXT_2))
+		_panel_body.add_child(_action_button(NConfig.text("colony.deep_scan"), colony.scan_cost(), false, func(): _do(colony.deep_scan(q, r), "")))
+		return
+	_panel_body.add_child(_label(NConfig.text("colony." + t["event_type"]), 22))
+	match a["reason"]:
+		"false":
+			_panel_body.add_child(_label(NConfig.text("colony.find_reason_false"), 20, NTheme.TEXT_2))
+		"in_flight":
+			_panel_body.add_child(_label(NConfig.text("colony.find_reason_in_flight", {"sol": a["return_sol"]}), 20, NTheme.TEXT_2))
+		"self":
+			var ap := int(NConfig.game("finds.types." + t["event_type"] + ".ap", 1))
+			_panel_body.add_child(_label(NConfig.text("colony.find_reason_self"), 20, NTheme.TEXT_2))
+			_panel_body.add_child(_action_button(NConfig.text("colony.find_salvage"), ap, true, func(): _do(colony.salvage_find(q, r), NConfig.text("colony.find_salvaged", {"rg": int(NConfig.game("finds.types." + t["event_type"] + ".rg", 0))}))))
+		_:
+			_panel_body.add_child(_label(NConfig.text("colony.onboarding_hint_find_flight"), 20, NTheme.TEXT_2))
 
 
 func _building_panel(t: Dictionary, b: Dictionary) -> void:

@@ -161,6 +161,8 @@ func _mission_card(bay: int, key: String, m: Dictionary, s: Dictionary) -> Contr
 	p.add_theme_stylebox_override("panel", NTheme.box(NTheme.BG, NTheme.BORDER_STRONG, 1, 0, Vector4(12, 8, 12, 8)))
 	var v := VBoxContainer.new()
 	p.add_child(v)
+	if m.get("target_type", "") == "find_tile":
+		return _find_card(bay, key, m, s, p, v)
 	var dist := int(m["sol_distance"])
 	var rolled := NHangar.rolls(m)
 	v.add_child(_label(NConfig.text("missions." + key + "_name"), 22, NTheme.TEXT))
@@ -200,6 +202,29 @@ func _mission_card(bay: int, key: String, m: Dictionary, s: Dictionary) -> Contr
 	return p
 
 
+func _find_card(bay: int, key: String, m: Dictionary, s: Dictionary, p: PanelContainer, v: VBoxContainer) -> Control:
+	v.add_child(_label(NConfig.text("missions." + key + "_name"), 22, NTheme.TEXT))
+	v.add_child(_label(NConfig.text("missions." + key + "_desc"), 18, NTheme.TEXT_2))
+	var ship_key := NConfig.ship_key(int(s["ship_id"]))
+	var any := false
+	for t in NHangar.find_targets(colony):
+		any = true
+		var c := NHangar.find_costs(int(t["ring"]))
+		var carry := NHangar.can_carry(ship_key, t["event_type"])
+		var rg := int(NConfig.game("finds.types." + t["event_type"] + ".rg", 0))
+		var b := Button.new()
+		b.text = "%s · %d RG · %d AP · %d OR · %s" % [NConfig.text("colony." + t["event_type"]), rg, c["ap_cost"], c["organika"], NConfig.text("missions.return_label", {"sol": colony.tick + c["duration"]})]
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.disabled = not carry
+		var tq: int = t["q"]
+		var tr: int = t["r"]
+		b.pressed.connect(func(): _dispatch(bay, key, {"q": tq, "r": tr}, "normal"))
+		v.add_child(b)
+	if not any:
+		v.add_child(_label(NConfig.text("missions.gate_target_hint"), 18, NTheme.LOCKED_FG))
+	return p
+
+
 func _target_now(m: Dictionary, target: Dictionary) -> Dictionary:
 	return {"research_id": _sweep_target} if m.get("target_type", "") == "knowledge" else target
 
@@ -218,7 +243,7 @@ func _dispatch(bay: int, key: String, target: Dictionary, difficulty: String) ->
 		_open_bay = -1
 	var params := {}
 	if blocker == "ship_too_worn" and not s.is_empty():
-		var r := NHangar.readiness(int(s["ship_id"]), float(s["sp"]), int(NHangar.mission(key)["sol_distance"]))
+		var r := NHangar.readiness(int(s["ship_id"]), float(s["sp"]), int(NHangar.mission(key).get("sol_distance", 1)))
 		params = {"current": s["sp"], "wear": r["wear"], "ap": r["repair_ap"]}
 	_act(blocker, "", false, params)
 

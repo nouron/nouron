@@ -123,4 +123,34 @@ static func generate(seed_value: int) -> Dictionary:
 	for i in rows.size():
 		var c: Vector2i = rows[i]["c"]
 		tiles[key(c.x, c.y)] = _tile(c.x, c.y, 3, rows[i]["type"], i == idx1 or i == idx2)
+	_assign_finds(tiles, rng)
 	return tiles
+
+
+## FindPoolService::assign — the start pool lands on empty ring 2/3 tiles, at least one on ring 3.
+static func _assign_finds(tiles: Dictionary, rng: RandomNumberGenerator) -> void:
+	var types: Array = []
+	var pool: Dictionary = NConfig.game("finds.start_pool", {})
+	for type in ["find_large", "find_medium", "find_small", "find_false"]:
+		for i in int(pool.get(type, 0)):
+			types.append(type)
+	var cand: Array = []
+	for k in tiles:
+		var t: Dictionary = tiles[k]
+		if t["tile_type"] == "terrain_empty" and (t["ring"] == 2 or t["ring"] == 3):
+			cand.append(k)
+	cand.sort()
+	for i in range(cand.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var tmp = cand[i]
+		cand[i] = cand[j]
+		cand[j] = tmp
+	for pos in cand.size():
+		if tiles[cand[pos]]["ring"] == 3:
+			var k = cand[pos]
+			cand.remove_at(pos)
+			cand.push_front(k)
+			break
+	for i in mini(types.size(), cand.size()):
+		tiles[cand[i]]["event_type"] = types[i]
+		tiles[cand[i]]["is_deep_scanned"] = false

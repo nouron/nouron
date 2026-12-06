@@ -8,7 +8,7 @@ const APRON := 0
 const MAX_BAY := 3
 const REQUIRED_LEVEL := {85: 1, 47: 2, 37: 3}
 const ORDERABLE := [37, 47, 85]
-const NOT_YET := ["mission_find_salvage", "mission_ruin_expedition"]
+const NOT_YET := ["mission_ruin_expedition"]  # no ruin tiles are ever generated
 
 
 static func mission(key: String) -> Dictionary:
@@ -260,15 +260,27 @@ static func dispatch(c: NColony, bay: int, key: String, target: Dictionary, diff
 	if not gate.is_empty() and c.knowledge_level(gate[0]) < gate[1]:
 		return "knowledge_gate"
 	var distance := int(m.get("sol_distance", 0))
+	var ap_override := -1
+	var org_override := -1
+	if m.get("target_type", "") == "find_tile":
+		var ft := c.tile(int(target.get("q", -9999)), int(target.get("r", -9999)))
+		var fb := find_blocker(c, ft, NConfig.ship_key(int(s["ship_id"])))
+		if fb != "":
+			return fb
+		var costs := find_costs(int(ft["ring"]))
+		distance = costs["sol_distance"]
+		ap_override = costs["ap_cost"]
+		org_override = costs["organika"]
+		target = {"q": int(ft["q"]), "r": int(ft["r"])}
 	if m.get("target_type", "") == "knowledge":
 		if NConfig.knowledge(int(target.get("research_id", 0))).is_empty():
 			return "invalid_target"
 	if not readiness(int(s["ship_id"]), float(s["sp"]), distance)["ready"]:
 		return "ship_too_worn"
-	var ap := mission_ap(c, distance)
+	var ap := mission_ap(c, distance) if ap_override < 0 else ap_override
 	if c.ap_left < ap:
 		return "no_nav_ap"
-	var org := organika_cost(c, m, distance)
+	var org := organika_cost(c, m, distance) if org_override < 0 else org_override
 	if int(c.resources[NColony.ORGANIKA]) < org:
 		return "no_organika"
 	s["state"] = "dispatched"
@@ -325,6 +337,8 @@ static func _complete(c: NColony, m: Dictionary, s: Dictionary, t: int) -> void:
 			mult = float(NConfig.game("missions.difficulty.reward_multiplier." + str(m["difficulty"]), 1.0))
 		if ok_run:
 			details = pay_reward(c, cat["reward"], m, mult, t)
+			if details.get("find_missing", false):
+				ok_run = false
 		elif m["difficulty"] == "hard":
 			s["sp"] = maxf(0.0, float(s["sp"]) - float(NConfig.game("missions.difficulty.hard_fail_extra_wear", 1.0)))
 	s["state"] = "docked"
@@ -357,6 +371,8 @@ static func pay_reward(c: NColony, reward: Dictionary, m: Dictionary, mult: floa
 		elif type == "research_ap":
 			NKnowledge.invest_bonus(c, int(m["target"].get("research_id", 0)), int(value))
 		elif type == "find_salvage":
+			var fd := complete_find_flight(c, m)
+			details.merge(fd)
 			continue
 		details[type] = value
 	return details
@@ -393,3 +409,64 @@ static func reward_label(reward: Dictionary, factor: float = 1.0) -> String:
 	if reward.has("trust_event"):
 		parts.append(NConfig.text("missions.reward_trust"))
 	return " + ".join(parts)
+
+
+# ── find flights ──────────────────────────────────────────────────────────────
+
+static func find_distance(ring: int) -> int:
+	var by_ring: Dictionary = mission("mission_find_salvage").get("sol_distance_by_ring", {})
+	return int(by_ring.get(str(ring), maxi(1, ring - 1)))
+
+
+static func find_costs(ring: int) -> Dictionary:
+	var d := find_distance(ring)
+	return {"sol_distance": d, "ap_cost": int(NConfig.game("finds.flight.ap_cost", 1)), "organika": d * int(NConfig.game("finds.flight.organika_per_sol", 1)), "duration": 2 * d}
+
+
+static func can_carry(ship_key: String, find_type: String) -> bool:
+	return NConfig.ship(ship_key).get("find_carry", []).has(find_type)
+
+
+## Return Sol of the active salvage flight to this tile, -1 if none.
+static func find_flight_return(c: NColony, q: int, r: int) -> int:
+	for m in c.missions:
+		if m["key"] == "mission_find_salvage" and m["state"] == "active" and int(m["target"].get("q", -999)) == q and int(m["target"].get("r", -999)) == r:
+			return int(m["dispatch_tick"]) + 2 * int(m["sol_distance"])
+	return -1
+
+
+static func find_blocker(c: NColony, t: Dictionary, ship_key: String) -> String:
+	var ev: String = t.get("event_type", "") if not t.is_empty() else ""
+	if t.is_empty() or ev == "":
+		return "invalid_target"
+	if not t.get("is_deep_scanned", false):
+		return "find_not_scanned"
+	if not ev.begins_with("find_") or ev == "find_false":
+		return "invalid_target"
+	if find_flight_return(c, int(t["q"]), int(t["r"])) >= 0:
+		return "find_in_flight"
+	if not can_carry(ship_key, ev):
+		return "find_too_large"
+	return ""
+
+
+static func complete_find_flight(c: NColony, m: Dictionary) -> Dictionary:
+	var t := c.tile(int(m["target"].get("q", -999)), int(m["target"].get("r", -999)))
+	var ev: String = t.get("event_type", "") if not t.is_empty() else ""
+	if t.is_empty() or not t.get("is_deep_scanned", false) or not ev.begins_with("find_") or not can_carry(NConfig.ship_key(int(m["ship_id"])), ev):
+		return {"find_missing": true}
+	var rg := int(NConfig.game("finds.types." + ev + ".rg", 0))
+	c.complete_find(t, rg)
+	return {"find_type": ev, "find_regolith": rg}
+
+
+## Pickable scanned finds for the dispatch dialog, nearest first.
+static func find_targets(c: NColony) -> Array:
+	var out := []
+	for k in c.tiles:
+		var t: Dictionary = c.tiles[k]
+		var ev: String = t.get("event_type", "")
+		if t.get("is_deep_scanned", false) and ["find_small", "find_medium", "find_large"].has(ev) and find_flight_return(c, int(t["q"]), int(t["r"])) < 0:
+			out.append(t)
+	out.sort_custom(func(a, b): return [a["ring"], a["q"], a["r"]] < [b["ring"], b["q"], b["r"]])
+	return out

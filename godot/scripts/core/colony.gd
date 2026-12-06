@@ -19,6 +19,7 @@ var ap_left := 0
 var buildings: Array = []
 var tiles: Dictionary = {}  # "q,r" -> tile Dictionary (NMapGen)
 var hunger_streak := 0
+var free_scan_tick := -1  # Sol of the last free (uplink) deep scan
 var free_explore_tick := -1  # Sol of the last free (cartography) exploration
 var knowledge: Dictionary = {}  # id -> {level, ap_spend, cap_tick, cap_spent}
 var hunger_unfed := 0
@@ -279,6 +280,9 @@ func place_blocker(building_id: int, q: int, r: int) -> String:
 	var t := tile(q, r)
 	if t.is_empty():
 		return "tile_not_found"
+	var ev: String = t.get("event_type", "")
+	if ev.begins_with("find_") and not (t.get("is_deep_scanned", false) and ev == "find_false"):
+		return "tile_has_find"
 	if building_id == HARVESTER:
 		# the Harvester stands on explored regolith, not on colony-zone ground
 		if not t["is_explored"]:
@@ -383,6 +387,83 @@ func move_harvester(q: int, r: int) -> String:
 func has_free_explore_today() -> bool:
 	var from: Variant = NConfig.knowledge(NKnowledge.CARTOGRAPHY).get("free_explore_from_level", null)
 	return from != null and knowledge_level(NKnowledge.CARTOGRAPHY) >= int(from) and free_explore_tick != tick
+
+
+func scan_cost() -> int:
+	var from: Variant = NConfig.game("finds.free_scan_uplink_level", null)
+	if from != null and level_of(54) >= int(from) and free_scan_tick != tick:
+		return 0
+	return int(NConfig.game("finds.scan_ap", 1))
+
+
+func deep_scan(q: int, r: int) -> String:
+	var t := tile(q, r)
+	if t.is_empty():
+		return "tile_not_found"
+	if not t["is_explored"]:
+		return "not_explored"
+	if str(t.get("event_type", "")) == "":
+		return "no_signal"
+	if t.get("is_deep_scanned", false):
+		return "already_scanned"
+	var cost := scan_cost()
+	if ap_left < cost:
+		return "no_ap"
+	if cost == 0:
+		free_scan_tick = tick
+	ap_left -= cost
+	t["is_deep_scanned"] = true
+	return ""
+
+
+## What a scanned find allows right now (ColonyTileService::findAction, reduced to the reasons the UI shows).
+func find_action(q: int, r: int) -> Dictionary:
+	var t := tile(q, r)
+	var ev: String = t.get("event_type", "")
+	if not t.get("is_deep_scanned", false):
+		return {"action": "scan", "reason": "unscanned"}
+	if not ev.begins_with("find_") or ev == "find_false":
+		return {"action": "none", "reason": "false"}
+	var back := NHangar.find_flight_return(self, q, r)
+	if back >= 0:
+		return {"action": "none", "reason": "in_flight", "return_sol": back}
+	if NHangar.level(self) < 1:
+		return {"action": "self_salvage", "reason": "self"}
+	return {"action": "flight", "reason": "flight"}
+
+
+## Instant salvage without a hangar: flat AP per find size, Regolith at once, tile freed.
+func salvage_find(q: int, r: int) -> String:
+	var t := tile(q, r)
+	if t.is_empty():
+		return "tile_not_found"
+	var ev: String = t.get("event_type", "")
+	if not t.get("is_deep_scanned", false):
+		return "not_scanned"
+	if not ev.begins_with("find_"):
+		return "no_find"
+	if ev == "find_false":
+		return "find_false"
+	var action := find_action(q, r)
+	if action["reason"] == "in_flight":
+		return "find_in_flight"
+	if action["action"] != "self_salvage":
+		return "salvage_by_flight"
+	var def: Dictionary = NConfig.game("finds.types." + ev, {})
+	var ap := int(def.get("ap", 0))
+	if ap <= 0:
+		return "no_find"
+	if ap_left < ap:
+		return "no_ap"
+	ap_left -= ap
+	complete_find(t, int(def.get("rg", 0)))
+	return ""
+
+
+func complete_find(t: Dictionary, rg: int) -> void:
+	resources[REGOLITH] = int(resources[REGOLITH]) + rg
+	t["event_type"] = ""
+	t["is_deep_scanned"] = false
 
 
 func explore_cost(q: int, r: int) -> int:
@@ -599,7 +680,7 @@ func to_dict() -> Dictionary:
 	return {
 		"tick": tick, "resources": resources, "ap_left": ap_left, "buildings": buildings,
 		"tiles": tiles, "hunger_streak": hunger_streak, "hunger_unfed": hunger_unfed,
-		"hunger_need": hunger_need, "knowledge": knowledge, "free_explore_tick": free_explore_tick, "trust": trust, "trust_events": trust_events,
+		"hunger_need": hunger_need, "knowledge": knowledge, "free_scan_tick": free_scan_tick, "free_explore_tick": free_explore_tick, "trust": trust, "trust_events": trust_events,
 		"rng_seed": rng_seed, "storm_warning_tick": storm_warning_tick, "secured": secured,
 		"last_encounter_tick": last_encounter_tick, "credits": credits, "bar_offers": bar_offers, "next_offer_id": next_offer_id, "merchant_visits": merchant_visits, "next_visit_id": next_visit_id, "bar_encounter": bar_encounter, "next_encounter_id": next_encounter_id, "ships": ships, "next_ship_id": next_ship_id, "missions": missions, "next_mission_id": next_mission_id, "bar_concern": bar_concern, "next_concern_id": next_concern_id, "bar_info": bar_info, "next_info_id": next_info_id, "info_used": info_used, "concern_last": concern_last, "vouchers": vouchers, "next_item_id": next_item_id, "nexus_debt": nexus_debt, "run_phase": run_phase, "run_status": run_status, "fail_reason": fail_reason, "run_score": run_score, "phase2_start": phase2_start, "objectives": objectives, "run_log": run_log, "repayments": repayments, "deliveries": deliveries, "advisors": advisors, "fired": fired, "plague_until": plague_until, "plague_ap": plague_ap, "sol_events": sol_events,
 	}
@@ -615,6 +696,7 @@ static func from_dict(d: Dictionary) -> NColony:
 	c.hunger_need = int(d.get("hunger_need", 0))
 	c.trust = int(d.get("trust", 50))
 	c.free_explore_tick = int(d.get("free_explore_tick", -1))
+	c.free_scan_tick = int(d.get("free_scan_tick", -1))
 	c.rng_seed = int(d.get("rng_seed", 0))
 	c.storm_warning_tick = int(d.get("storm_warning_tick", -1))
 	c.last_encounter_tick = int(d.get("last_encounter_tick", -1))
@@ -696,4 +778,7 @@ static func from_dict(d: Dictionary) -> NColony:
 			"is_explored": bool(t["is_explored"]), "is_colony_zone": bool(t["is_colony_zone"]),
 			"resource_amount": int(t["resource_amount"]), "resource_max": int(t["resource_max"]),
 		}
+		if t.has("event_type"):
+			c.tiles[k]["event_type"] = String(t["event_type"])
+			c.tiles[k]["is_deep_scanned"] = bool(t.get("is_deep_scanned", false))
 	return c

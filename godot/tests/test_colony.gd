@@ -12,6 +12,9 @@ const BIO := 41
 func _colony() -> NColony:
 	var c := NColony.create(11)
 	c.run_status = "off"
+	for k in c.tiles:  # finds are tested in test_finds.gd; keep them off the tiles these tests use
+		c.tiles[k].erase("event_type")
+		c.tiles[k].erase("is_deep_scanned")
 	return c
 
 
