@@ -168,7 +168,7 @@ func _build_ui() -> void:
 	var nrow := HBoxContainer.new()
 	nrow.add_theme_constant_override("separation", 0)
 	nav.add_child(nrow)
-	for item in [["nav_colony", "Kolonie", true], ["nav_techtree", "Labor", true], ["nav_cantina", "Cantina", true], ["nav_hangar", "Hangar", true], ["nav_group_archive", "Datenarchiv", false]]:
+	for item in [["nav_colony", "Kolonie", true], ["nav_techtree", "Labor", true], ["nav_cantina", "Cantina", true], ["nav_hangar", "Hangar", true], ["nav_group_archive", "Datenarchiv", true]]:
 		nrow.add_child(_nav_button(item[0], item[1], item[2]))
 
 	_confirm = ConfirmationDialog.new()
@@ -219,6 +219,8 @@ func _nav_button(key: String, fallback: String, enabled: bool) -> Button:
 	elif key == "nav_hangar":
 		_nav_hangar = b
 		b.pressed.connect(_open_hangar)
+	elif key == "nav_group_archive":
+		b.pressed.connect(_open_archive)
 	elif key == "nav_cantina":
 		_nav_cantina = b
 		b.pressed.connect(_open_cantina)
@@ -231,6 +233,14 @@ func _open_cantina() -> void:
 	sheet.changed.connect(func():
 		_save()
 		_refresh())
+	sheet.closed.connect(func(): sheet.queue_free())
+	add_child(sheet)
+	NFx.fade_in(sheet)
+
+
+func _open_archive() -> void:
+	var sheet := NArchiveSheet.new()
+	sheet.setup(colony)
 	sheet.closed.connect(func(): sheet.queue_free())
 	add_child(sheet)
 	NFx.fade_in(sheet)

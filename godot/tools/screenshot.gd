@@ -67,6 +67,13 @@ func _init() -> void:
 			main._open_hangar()
 			main.get_child(main.get_child_count() - 1)._open_bay = 0
 			main.get_child(main.get_child_count() - 1).rebuild()
+		elif a == "arch":
+			NCodex.record_progress("smuggler")
+			main._open_archive()
+			var sh = main.get_child(main.get_child_count() - 1)
+			sh._tab = "buildings"
+			sh._open["b_building_commandCenter"] = true
+			sh.rebuild()
 		elif a == "adv":
 			main._open_advisors()
 			NAdvisor.hire(main.colony, "engineer")

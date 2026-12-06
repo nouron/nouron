@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+- Godot-Port: Datenarchiv-Screen (Charakter-Kodex + Nexus-DB: Konzepte, Gebäude, Kenntnisse, Schiffe, Berater).
 - Godot-Port: Cantina-Besetzung je Sol (Cast), Beziehungen zu Figuren (Gespräche, Stufen), Tomas' Rat, Kodex-Fortschritt; Training der Missionsfamilien im Hangar.
 - Godot-Port: Techtree als Graph über alle vier Typen (Phasen-Bänder, Pfeile, Detail je Typ, Labor-Vorschau).
 - Godot-Port: Funde (Signale auf der Karte, Tiefenscan, Selbstbergung, Bergungsflug mit Zielwahl im Hangar).

@@ -1,0 +1,245 @@
+# Datenarchiv: Charakter-Kodex + Nexus-DB (Konzepte, Gebäude, Kenntnisse, Schiffe, Berater).
+# Original: frontend/src/routes/(infra)/codex and (game)/nexus-db.
+class_name NArchiveSheet
+extends Control
+
+signal closed
+
+const TABS := ["codex", "concepts", "buildings", "knowledge", "ships", "advisors"]
+const CONCEPTS := ["supply", "trust", "sol", "ap", "decay", "repair", "nexus", "colonists", "focus"]
+
+var colony: NColony
+var _tab := "codex"
+var _open := {}
+var _body: VBoxContainer
+var _tabs: HBoxContainer
+
+
+func setup(c: NColony) -> void:
+	colony = c
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	var bg := ColorRect.new()
+	bg.color = NTheme.BG
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(bg)
+	var root := VBoxContainer.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_theme_constant_override("separation", 0)
+	add_child(root)
+	var head := PanelContainer.new()
+	head.add_theme_stylebox_override("panel", NTheme.box(NTheme.BG, NTheme.ACCENT, 0, 0, Vector4(18, 12, 18, 12)))
+	root.add_child(head)
+	var row := HBoxContainer.new()
+	head.add_child(row)
+	var title := _label(NConfig.text("colony.nav_group_archive").to_upper(), 30, NTheme.TEXT, false)
+	title.add_theme_font_override("font", NTheme.display_font(4))
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(title)
+	var close := Button.new()
+	close.text = NConfig.text("techtree.detail_close")
+	close.pressed.connect(func(): closed.emit())
+	row.add_child(close)
+	var line := ColorRect.new()
+	line.color = NTheme.ACCENT
+	line.custom_minimum_size = Vector2(0, 4)
+	root.add_child(line)
+	var tscroll := ScrollContainer.new()
+	tscroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	tscroll.custom_minimum_size = Vector2(0, 76)
+	root.add_child(tscroll)
+	_tabs = HBoxContainer.new()
+	tscroll.add_child(_tabs)
+	var scroll := ScrollContainer.new()
+	scroll.scroll_deadzone = 16
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	root.add_child(scroll)
+	_body = VBoxContainer.new()
+	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body.add_theme_constant_override("separation", 8)
+	scroll.add_child(_body)
+	rebuild()
+
+
+func _tab_name(t: String) -> String:
+	return NConfig.text("colony.nav_codex") if t == "codex" else NConfig.text("nexusdb.tab_" + t)
+
+
+func rebuild() -> void:
+	for ch in _tabs.get_children():
+		ch.queue_free()
+	for t in TABS:
+		var b := Button.new()
+		b.text = _tab_name(t)
+		b.toggle_mode = true
+		b.button_pressed = t == _tab
+		var t_c: String = t
+		b.pressed.connect(func():
+			_tab = t_c
+			rebuild())
+		_tabs.add_child(b)
+	for ch in _body.get_children():
+		ch.queue_free()
+	match _tab:
+		"codex":
+			_codex()
+		"concepts":
+			_intro()
+			for c in CONCEPTS:
+				_entry("c_" + c, NConfig.text("nexusdb.concept_%s_title" % c), [NConfig.text("nexusdb.concept_%s_body" % c)])
+		"buildings":
+			_intro()
+			for r in NConfig.ref_rows("building"):
+				_building(r)
+		"knowledge":
+			_intro()
+			for r in NConfig.ref_rows("research"):
+				_knowledge(r)
+		"ships":
+			_intro()
+			for r in NConfig.ref_rows("ship"):
+				_ship(r)
+		"advisors":
+			_intro()
+			for r in NConfig.ref_rows("personell"):
+				if r["name"] != "techs_strategist":
+					_advisor(r)
+
+
+func _toggle(key: String) -> void:
+	_open[key] = not _open.get(key, false)
+	rebuild()
+
+
+func _intro() -> void:
+	_body.add_child(_margin(_label(NConfig.text("nexusdb.page_subtitle"), 20, NTheme.TEXT_2)))
+
+
+## Accordion entry: title button, lines when open.
+func _entry(key: String, title: String, lines: Array) -> void:
+	var b := Button.new()
+	b.text = ("▾ " if _open.get(key, false) else "▸ ") + title
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size = Vector2(0, 64)
+	b.pressed.connect(func(): _toggle(key))
+	_body.add_child(_margin(b))
+	if _open.get(key, false):
+		for l in lines:
+			_body.add_child(_margin(_label(str(l), 20, NTheme.TEXT_2)))
+
+
+func _requires(r: Dictionary) -> String:
+	var out := []
+	for n in ["", "2"]:
+		var id: Variant = r.get("required_building%s_id" % n, null)
+		if id != null:
+			var nm: String = NConfig.text("techtree." + str(NConfig.ref_building(int(id)).get("name", "")))
+			out.append(NConfig.text("nexusdb.building_requires_building", {"name": nm, "level": int(r.get("required_building%s_level" % n, 1))}))
+	return ", ".join(out) if not out.is_empty() else NConfig.text("nexusdb.building_requires_none")
+
+
+func _building(r: Dictionary) -> void:
+	var id := int(r["id"])
+	var key := str(r["name"])
+	var camel := key.trim_prefix("building_")
+	var lines := [NConfig.text("buildings.%s_desc" % camel)]
+	if NAdvisor.PATH_BUILDINGS.has(id):
+		lines.append(NConfig.text("nexusdb.building_focus_note"))
+	lines.append("%s: %s" % [NConfig.text("nexusdb.building_requires"), _requires(r)])
+	var maxl := int(r.get("max_level", 1) if r.get("max_level", 1) != null else 1)
+	lines.append("%s: %d" % [NConfig.text("nexusdb.building_max_level"), maxl])
+	var pc := []
+	var cost := NBuildingCost.placement_cost(id)
+	for res in cost:
+		pc.append("%d %s" % [cost[res], "Rg" if int(res) == 3 else "Wk"])
+	lines.append("%s: %s" % [NConfig.text("nexusdb.building_cost_place"), " + ".join(pc) if not pc.is_empty() else NConfig.text("nexusdb.building_cost_free")])
+	lines.append(NConfig.text("nexusdb.building_levels") + " (" + NConfig.text("nexusdb.building_col_level") + " · AP · Rg):")
+	for lvl in range(1, maxl + 1):
+		lines.append("%d · %d · %d" % [lvl, NBuildingCost.levelup_ap(id, lvl, int(r.get("ap_for_levelup", 0))), NBuildingCost.levelup_regolith(id, lvl)])
+	lines.append("%s: %d" % [NConfig.text("nexusdb.building_colonists"), int(r.get("supply_cost", 0))])
+	_entry("b_" + key, NConfig.text("techtree." + key), lines)
+
+
+func _knowledge(r: Dictionary) -> void:
+	var key := str(r["name"])
+	var k := key.trim_prefix("knowledge_")
+	var cfg: Dictionary = NConfig.knowledge_all().get(k, {})
+	var lines := [NConfig.text("knowledge.%s_desc" % k), "%s: %s" % [NConfig.text("nexusdb.building_requires"), _requires(r)]]
+	var costs: Dictionary = cfg.get("levelup_costs", {})
+	var trust := int(cfg.get("trust_per_lv", 0))
+	lines.append("%s: %d" % [NConfig.text("nexusdb.building_max_level"), costs.size()])
+	for lvl in costs:
+		var fx := NTechGraph.knowledge_effects(k, int(lvl))
+		if trust != 0:
+			fx.append(NConfig.text("nexusdb.effect_trust", {"n": ("+" if trust > 0 else "") + str(trust)}))
+		lines.append("%s %s · %d AP · %s" % [NConfig.text("nexusdb.building_col_level"), lvl, int(costs[lvl]), ", ".join(fx) if not fx.is_empty() else NConfig.text("nexusdb.knowledge_effect_none")])
+	_entry("k_" + key, NConfig.text("techtree." + key), lines)
+
+
+func _ship(r: Dictionary) -> void:
+	var k := str(r["name"]).trim_prefix("ship_")
+	var cfg := NConfig.ship(k)
+	_entry("s_" + k, NConfig.text("ships." + k), [NConfig.text("ships.%s_desc" % k), "%s: %s" % [NConfig.text("nexusdb.building_requires"), _requires(r)],
+		"%s: %d Cr" % [NConfig.text("nexusdb.asset_nexus_cost"), int(cfg.get("nexus_cost", 0))],
+		"%s: %s" % [NConfig.text("nexusdb.asset_delivery"), NConfig.text("nexusdb.asset_delivery_value", {"count": int(cfg.get("nexus_delivery_ticks", 0))})]])
+
+
+func _advisor(r: Dictionary) -> void:
+	var k := str(r["name"]).trim_prefix("techs_")
+	var focus := {"scientist": "building_sciencelab", "pilot": "building_hangar", "trader": "building_bar"}
+	var lines := [NConfig.text("advisors.%s_desc" % k), "%s: %s" % [NConfig.text("nexusdb.building_requires"), _requires(r)]]
+	if focus.has(k):
+		lines.append("%s: %s" % [NConfig.text("nexusdb.advisor_focus"), NConfig.text("techtree." + focus[k])])
+	var hire := int(NConfig.advisor(k).get("credits", 0))
+	for rank in range(1, 4):
+		var cost := hire if rank == 1 else int(NConfig.game("advisor.promotion_costs." + str(rank), 0))
+		var bonus := [NConfig.text("nexusdb.bonus_ap", {"n": NAdvisor.ap_per_rank(rank)})]
+		var capb := int(NConfig.game("advisor.cap_bonus_per_rank." + str(rank), 0))
+		match k:
+			"engineer":
+				bonus.append(NConfig.text("nexusdb.bonus_ap_cap", {"n": int(NConfig.game("build.ap_cap_per_sol.base", 0)) + capb}))
+			"scientist":
+				bonus.append(NConfig.text("nexusdb.bonus_ap_cap_lab", {"n": int(NConfig.game("knowledge_ap_cap_per_sol.base", 0)) + capb}))
+			"pilot":
+				bonus.append(NConfig.text("nexusdb.bonus_ap_cap_training", {"n": int(NConfig.path_depth("training_ap_cap_per_sol.base", 0)) + capb}))
+				bonus.append(NConfig.text("nexusdb.bonus_mission_chance", {"n": int(roundf(rank * float(NConfig.game("missions.difficulty.pilot_rank_bonus_pct", 0)) * 100))}))
+			"trader":
+				bonus.append(NConfig.text("nexusdb.bonus_ship_discount", {"n": int(NConfig.game("hangar.consul_ap_discount." + str(rank), 0))}))
+				bonus.append(NConfig.text("nexusdb.bonus_merchant_forecast", {"n": int(NConfig.game("merchant.forecast_sols." + str(rank), 0))}))
+		lines.append("%s %d · %d Cr · %d Cr/Sol · %s" % [NConfig.text("nexusdb.advisor_col_rank"), rank, cost, NAdvisor.upkeep(rank), ", ".join(bonus)])
+	_entry("a_" + k, NConfig.text("advisors." + k), lines)
+
+
+func _codex() -> void:
+	_body.add_child(_margin(_label(NConfig.text("colony.codex_page_intro"), 20, NTheme.TEXT_2)))
+	for c in NCodex.roster():
+		var slug: String = c["slug"]
+		var role := NConfig.text("characters.role_" + slug)
+		if role == "characters.role_" + slug:
+			role = str(c["role"])
+		var name: String = c["name"] if c["name"] != null else NConfig.text("colony.codex_locked_entry")
+		var lines := []
+		if c["unlocked"].is_empty():
+			lines.append(NConfig.text("colony.codex_no_entries_yet"))
+		else:
+			for n in range(1, int(c["max_entries"]) + 1):
+				lines.append(NConfig.text("colony.codex_entry_%s_%d" % [slug, n]) if c["unlocked"].has(n) else NConfig.text("colony.codex_locked_entry"))
+		_entry("x_" + slug, "%s — %s   %d / %d" % [name, role, c["unlocked"].size(), c["max_entries"]], lines)
+
+
+func _margin(c: Control) -> MarginContainer:
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", 16)
+	m.add_theme_constant_override("margin_right", 16)
+	m.add_theme_constant_override("margin_top", 2)
+	m.add_child(c)
+	return m
+
+
+func _label(text: String, size: int = 22, color: Color = NTheme.TEXT, wrap: bool = true) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	return l

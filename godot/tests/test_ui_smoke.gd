@@ -191,3 +191,19 @@ func test_cantina_sheet_bartender_and_relationship() -> void:
 	sheet._talk_bartender(NBarInfo.knowledge_id("construction"))
 	eq(NKnowledge.ap_spend(c, NBarInfo.knowledge_id("construction")), 1)
 	sheet.free()
+
+
+func test_archive_sheet_tabs_build() -> void:
+	NCodex.reset()
+	NCodex.record_progress("smuggler")
+	var sheet := NArchiveSheet.new()
+	sheet.setup(NColony.create(5))
+	for tab in NArchiveSheet.TABS:
+		sheet._tab = tab
+		sheet.rebuild()
+		ok(sheet._body.get_child_count() > 0, tab)
+	for i in sheet._body.get_child_count():
+		pass
+	sheet._toggle("x")
+	sheet.free()
+	NCodex.reset()
