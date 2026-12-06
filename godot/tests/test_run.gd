@@ -53,8 +53,6 @@ func test_transition_draws_three_objectives_one_economy_and_opening() -> void:
 	for o in c.objectives:
 		keys.append(o["key"])
 	ok(keys.has("task_research_lead") or keys.has("task_research_breadth"), "lab opening brings its own goal")
-	for k in keys:
-		ok(k != "task_cantina_circle", "needs relationships")
 	eq(NRun.select(c.rng_seed, "sciencelab"), NRun.select(c.rng_seed, "sciencelab"), "deterministic")
 
 
@@ -222,3 +220,15 @@ func test_hangar_goals_count_successful_missions() -> void:
 	NRun.process(c)
 	eq(c.objectives[0]["current"], 1, "only hard counts, only successes")
 	eq(c.objectives[1]["current"], 1, "distinct kinds among successes")
+
+
+func test_cantina_circle_sums_the_five_closest_relationships_capped() -> void:
+	var c := NColony.create(5)
+	c.run_status = "off"
+	c.objectives = [{"key": "task_cantina_circle", "target": 18, "current": 0, "streak": 0, "best": 0, "done_at": -1}]
+	for i in 6:
+		c.path_levels["character|f%d" % i] = {"level": 5 if i < 2 else 3, "ap_spend": 0}
+	c.path_levels["mission_family|exploration"] = {"level": 5, "ap_spend": 0}
+	NRun._update(c)
+	eq(int(c.objectives[0]["current"]), 4 + 4 + 3 + 3 + 3, "top five, each capped at 4")
+	ok(NRun.pool().has("task_cantina_circle"))

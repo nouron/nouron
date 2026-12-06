@@ -1,10 +1,10 @@
 # Port of RunProgressService + RunTaskCatalog + NexusRepayment/DeliveryService: phases, objectives,
-# Nexus checkpoints, fail states, score. Hangar / relationship goals stay out of the pool for now.
+# Nexus checkpoints, fail states, score. 
 class_name NRun
 extends RefCounted
 
 const PATH_BUILDINGS := {31: "sciencelab", 44: "hangar", 52: "bar"}
-const NOT_YET := ["task_cantina_circle"]
+const NOT_YET := []
 const UPLINK := 54
 
 
@@ -232,6 +232,17 @@ static func _update(c: NColony) -> void:
 					if m["state"] == "completed" and m["succeeded"]:
 						kinds[m["key"]] = true
 				_counter(c, o, kinds.size())
+			"task_cantina_circle":
+				var levels := []
+				for k in c.path_levels:
+					if str(k).begins_with("character|"):
+						levels.append(mini(int(c.path_levels[k]["level"]), int(t.get("level", 4))))
+				levels.sort()
+				levels.reverse()
+				var sum := 0
+				for l in levels.slice(0, int(t.get("count", 5))):
+					sum += int(l)
+				_counter(c, o, sum)
 			"task_nexus_repayment":
 				_counter(c, o, c.repayments.size())
 			"task_nexus_delivery":
