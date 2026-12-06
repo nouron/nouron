@@ -3,7 +3,9 @@ extends "res://tests/test_base.gd"
 
 
 func _colony() -> NColony:
-	return NColony.create(11)
+	var c := NColony.create(11)
+	c.run_status = "off"
+	return c
 
 
 func _building_with_trust() -> int:

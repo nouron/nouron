@@ -6,6 +6,7 @@ extends "res://tests/test_base.gd"
 func _colony() -> NColony:
 	var c := NColony.create(11)
 	c.tick = 20
+	c.run_status = "off"
 	return c
 
 

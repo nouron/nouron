@@ -23,7 +23,7 @@ func _place(c: NColony, id: int, at: int) -> void:
 func test_start_credits_are_the_nexus_loan_and_income_flows_each_sol() -> void:
 	var c := _colony()
 	eq(c.credits, 3000)
-	eq(c.nexus_debt, 0)
+	eq(c.nexus_debt, 3000)
 	c.end_sol()
 	eq(c.credits, 3050, "nexus subsidy 50")
 	c.buildings.append(NColony._new_row(54, 1, 2, 0, 2))
@@ -88,12 +88,12 @@ func test_sol_end_pays_upkeep_counts_ticks_and_shortfall_becomes_debt() -> void:
 	c.credits = 0
 	c.end_sol()
 	eq(c.credits, 50 - 10, "income covers it, no debt")
-	eq(c.nexus_debt, 0)
+	eq(c.nexus_debt, 3000)
 	c.credits = 0
 	c.building(NColony.CC, 1)["level"] = 0  # no CC, no subsidy
 	c.end_sol()
 	eq(c.credits, 0)
-	eq(c.nexus_debt, 10, "shortfall goes to the Nexus debt")
+	eq(c.nexus_debt, 3010, "shortfall goes to the Nexus debt")
 
 
 func test_promotion_needs_ticks_and_credits() -> void:

@@ -10,7 +10,9 @@ const BIO := 41
 
 
 func _colony() -> NColony:
-	return NColony.create(11)
+	var c := NColony.create(11)
+	c.run_status = "off"
+	return c
 
 
 # a free colony-zone tile next to the CC (ring 1, not (1,0)/(0,1) which hold the start buildings)

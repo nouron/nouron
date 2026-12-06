@@ -150,7 +150,7 @@ func _build_ui() -> void:
 	_nav_sub = HBoxContainer.new()
 	_nav_sub.visible = false
 	_nav_sub.add_theme_constant_override("separation", 0)
-	for item in [["nav_map", _toggle_nav_sub], ["nav_advisors", _open_advisors]]:
+	for item in [["nav_map", _toggle_nav_sub], ["nav_advisors", _open_advisors], ["sol_report_screen2_title", _open_run]]:
 		var sb := Button.new()
 		sb.text = NConfig.text("colony." + item[0])
 		sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -226,6 +226,20 @@ func _open_cantina() -> void:
 		_save()
 		_refresh())
 	sheet.closed.connect(func(): sheet.queue_free())
+	add_child(sheet)
+	NFx.fade_in(sheet)
+
+
+func _open_run() -> void:
+	var sheet := NRunSheet.new()
+	sheet.setup(colony)
+	sheet.changed.connect(func():
+		_save()
+		_refresh())
+	sheet.closed.connect(func(): sheet.queue_free())
+	sheet.new_run.connect(func():
+		sheet.queue_free()
+		_new_game())
 	add_child(sheet)
 	NFx.fade_in(sheet)
 
@@ -666,12 +680,15 @@ func _on_tile_tapped(q: int, r: int) -> void:
 
 func _on_end_sol() -> void:
 	var before := colony.resources.duplicate()
+	var logged := colony.run_log.size()
 	colony.end_sol()
 	var txt := "Sol %d: Regolith %+d, Organika %+d" % [colony.tick, colony.resources[3] - before[3], colony.resources[5] - before[5]]
 	if colony.hunger_streak > 0:
 		txt += "  — Hunger seit %d Sol(en)!" % colony.hunger_streak
 	var ev := _sol_event_text()
 	_say(txt + ev, colony.hunger_streak > 0 or ev != "")
+	if colony.run_status == "completed" or colony.run_status == "failed" or colony.run_log.size() > logged:
+		_open_run()
 	_move_mode = false
 	_save()
 	_refresh()

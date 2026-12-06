@@ -43,6 +43,18 @@ func _init() -> void:
 			NBarConcern.create(col, "mechanic", col.tick)
 			main._refresh()
 			main._open_cantina()
+		elif a == "run":
+			var rc: NColony = main.colony
+			rc.run_phase = 2
+			rc.phase2_start = 0
+			rc.tick = 8
+			rc.buildings.append(NColony._new_row(54, 1, 1, 0, 2))
+			rc.objectives = []
+			for k in NRun.select(rc.rng_seed, "sciencelab"):
+				rc.objectives.append({"key": k, "target": int(NRun.task(k)["target"]), "current": 3, "streak": 0, "best": 0, "done_at": -1})
+			rc.objectives.append({"key": "task_nexus_repayment", "target": 8, "current": 0, "streak": 0, "best": 0, "done_at": -1})
+			main._refresh()
+			main._open_run()
 		elif a == "adv":
 			main._open_advisors()
 			NAdvisor.hire(main.colony, "engineer")

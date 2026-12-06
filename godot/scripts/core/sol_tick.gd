@@ -24,6 +24,7 @@ static func run(c: NColony) -> void:
 	NBarEncounter.pay_contract(c, c.tick + 1)
 	c.tick += 1
 	c.ap_left = c.ap_total()
+	NRun.process(c)
 
 
 ## GameTick::processBuildingDecay + applyLevelDown: a placed building never drops below level 1.

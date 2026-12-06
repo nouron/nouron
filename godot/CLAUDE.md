@@ -10,7 +10,7 @@ godot --headless --path godot --import                     # einmalig/nach neuen
 godot --headless --path godot -s res://tests/run_tests.gd  # alle Tests, Exit-Code 1 bei Fehlern
 godot --path godot -e                                      # Editor
 xvfb-run -a godot --path godot --rendering-method gl_compatibility --resolution 450x800 \
-  -s res://tools/screenshot.gd -- out.png [q,r] [sheet] [move] [sol] [ld:building,instance] [tt] [tt:id] [storm] [adv] [cant]   # Screenshot zum Ansehen (xvfb-run braucht --audio-driver Dummy, sonst hängt das Beenden)
+  -s res://tools/screenshot.gd -- out.png [q,r] [sheet] [move] [sol] [ld:building,instance] [tt] [tt:id] [storm] [adv] [cant] [run]   # Screenshot zum Ansehen (xvfb-run braucht --audio-driver Dummy, sonst hängt das Beenden)
 ```
 
 ## Android-Emulator (WSL2 + Windows-Emulator)
@@ -43,6 +43,6 @@ Fallen: Android liest `renderer/rendering_method.mobile` (ohne diesen Schlüssel
 ## Stand und nächste Schritte
 
 Portiert: Kosten, Hexkarte + Koloniezone + Erkunden, Bauen auf Kacheln, Harvester verlegen, AP-Investition mit Deckel, Reparatur, Rückbau, Versorgung/Kolonisten, Sol-Ende (Verfall, Produktion, Nahrung), Vertrauen (`NTrust`: Gebäude, Ereignisse, Hunger, Stufen-AP), Speichern, Kolonie-Screen.
-Kenntnisse: Kern portiert (`NKnowledge`: Invest, Deckel, Gates, Aufstieg). Offen, in dieser Reihenfolge: Techtree/Kenntnisse Teilschritte (3 Rabatte, 4 Trust-Anteil, 5 Sol-Effekte sind erledigt) 6 Techtree-Screen für Kenntnisse ist erledigt (`NTechtreeSheet`, Knoten-Look `NNodeCard`) → Begegnungen/Stürme (erledigt: Sturmfront, Instabilität, Krankheitswelle) → Berater/Cantina/Händler (Plan `docs/plan-berater-cantina-haendler.md`; Block 0 Credits, 1 Berater, 2 Cantina-Gäste, 4 Händler erledigt, 3a–3c und Geschichten erledigt; Barkeeper wartet auf Beziehungen/Pfadtiefe) → Techtree-Graph (Gebäude, Schiffe, Kenntnisse, Berater; Vorlage Svelte-Techtree) → Run-Ziele und -Ende → Android-Export.
+Kenntnisse: Kern portiert (`NKnowledge`: Invest, Deckel, Gates, Aufstieg). Offen, in dieser Reihenfolge: Techtree/Kenntnisse Teilschritte (3 Rabatte, 4 Trust-Anteil, 5 Sol-Effekte sind erledigt) 6 Techtree-Screen für Kenntnisse ist erledigt (`NTechtreeSheet`, Knoten-Look `NNodeCard`) → Begegnungen/Stürme (erledigt: Sturmfront, Instabilität, Krankheitswelle) → Berater/Cantina/Händler (Plan `docs/plan-berater-cantina-haendler.md`; Block 0 Credits, 1 Berater, 2 Cantina-Gäste, 4 Händler erledigt, 3a–3c und Geschichten erledigt; Barkeeper wartet auf Beziehungen/Pfadtiefe → Run-Ziele und -Ende erledigt (Plan `docs/plan-run-ziele.md`)) → Techtree-Graph (Gebäude, Schiffe, Kenntnisse, Berater; Vorlage Svelte-Techtree) → Android-Export.
 
 Design des Originals (SvelteKit) als Vorlage: `godot/docs/original-ui/README.md`. Live ansehen mit `tools/uicheck/uicheck start fresh` + Vite (Port 5173) + Playwright; dafür braucht der Worktree eine `.env` (Kopie aus dem Haupt-Checkout) und einen `frontend/node_modules`-Symlink dorthin.

@@ -116,3 +116,24 @@ func test_cantina_sheet_resolves_information() -> void:
 	sheet._resolve_info(1, -1)
 	ok(c.bar_info["resolved"])
 	sheet.free()
+
+
+func test_run_sheet_shows_phases_result_and_repays() -> void:
+	var c := NColony.create(5)
+	var sheet := NRunSheet.new()
+	sheet.setup(c)
+	c.run_phase = 2
+	c.phase2_start = 0
+	c.tick = 12
+	c.buildings.append(NColony._new_row(54, 1, 1, 0, 2))
+	c.objectives = [{"key": "task_nexus_repayment", "target": 8, "current": 0, "streak": 0, "best": 0, "done_at": -1}]
+	sheet.rebuild()
+	sheet._act(NRun.repay(c))
+	eq(c.repayments.size(), 1)
+	c.run_status = "failed"
+	c.fail_reason = "trust_collapse"
+	sheet.rebuild()
+	var fired := [false]
+	sheet.new_run.connect(func(): fired[0] = true)
+	ok(sheet.task_label("task_nexus_repayment", 8).contains("8"))
+	sheet.free()

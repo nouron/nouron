@@ -47,6 +47,15 @@ var concern_last: Dictionary = {}  # slug -> created tick
 var vouchers: Array = []  # building AP vouchers {discount, expires_tick (-1 none), consumed}
 var next_item_id := 1
 var nexus_debt := 0
+var run_phase := 1  # NRun: 1 = Grundaufbau, 2 = Ziele
+var run_status := "active"  # active / completed / failed ("off" = no run rules, for tests)
+var fail_reason := ""
+var run_score := 0
+var phase2_start := -1
+var objectives: Array = []  # {key, target, current, streak, best, done_at}
+var run_log: Array = []  # Nexus messages {event, tick}
+var repayments: Array = []  # Sols of paid instalments
+var deliveries: Array = []  # Sols of Nexus deliveries
 var advisors: Array = []  # {key, rank, active_ticks}
 var fired: Dictionary = {}  # advisor key -> Sol of the dismissal (same-Sol re-hire guard)
 var sol_events: Array = []  # what happened in the last Sol change, for the report
@@ -61,6 +70,7 @@ static func create(map_seed: int = 0) -> NColony:
 	c.ap_left = c.ap_total()
 	c.rng_seed = map_seed
 	c.credits = int(NConfig.game("run.start_loan", 3000))
+	c.nexus_debt = c.credits
 	c.tiles = NMapGen.generate(map_seed)
 	c.buildings.append(_new_row(CC, 1, 1, 0, 0, 16.0))
 	c.buildings.append(_new_row(HARVESTER, 1, 1, 1, 0, 16.0))
@@ -570,6 +580,8 @@ func forced_level_down(row: Dictionary) -> void:
 
 
 func end_sol() -> void:
+	if run_status == "completed" or run_status == "failed":
+		return
 	NSolTick.run(self)
 
 
@@ -581,7 +593,7 @@ func to_dict() -> Dictionary:
 		"tiles": tiles, "hunger_streak": hunger_streak, "hunger_unfed": hunger_unfed,
 		"hunger_need": hunger_need, "knowledge": knowledge, "free_explore_tick": free_explore_tick, "trust": trust, "trust_events": trust_events,
 		"rng_seed": rng_seed, "storm_warning_tick": storm_warning_tick, "secured": secured,
-		"last_encounter_tick": last_encounter_tick, "credits": credits, "bar_offers": bar_offers, "next_offer_id": next_offer_id, "merchant_visits": merchant_visits, "next_visit_id": next_visit_id, "bar_encounter": bar_encounter, "next_encounter_id": next_encounter_id, "bar_concern": bar_concern, "next_concern_id": next_concern_id, "bar_info": bar_info, "next_info_id": next_info_id, "info_used": info_used, "concern_last": concern_last, "vouchers": vouchers, "next_item_id": next_item_id, "nexus_debt": nexus_debt, "advisors": advisors, "fired": fired, "plague_until": plague_until, "plague_ap": plague_ap, "sol_events": sol_events,
+		"last_encounter_tick": last_encounter_tick, "credits": credits, "bar_offers": bar_offers, "next_offer_id": next_offer_id, "merchant_visits": merchant_visits, "next_visit_id": next_visit_id, "bar_encounter": bar_encounter, "next_encounter_id": next_encounter_id, "bar_concern": bar_concern, "next_concern_id": next_concern_id, "bar_info": bar_info, "next_info_id": next_info_id, "info_used": info_used, "concern_last": concern_last, "vouchers": vouchers, "next_item_id": next_item_id, "nexus_debt": nexus_debt, "run_phase": run_phase, "run_status": run_status, "fail_reason": fail_reason, "run_score": run_score, "phase2_start": phase2_start, "objectives": objectives, "run_log": run_log, "repayments": repayments, "deliveries": deliveries, "advisors": advisors, "fired": fired, "plague_until": plague_until, "plague_ap": plague_ap, "sol_events": sol_events,
 	}
 
 
@@ -601,6 +613,15 @@ static func from_dict(d: Dictionary) -> NColony:
 	c.plague_until = int(d.get("plague_until", -1))
 	c.credits = int(d.get("credits", NConfig.game("run.start_loan", 3000)))
 	c.nexus_debt = int(d.get("nexus_debt", 0))
+	c.run_phase = int(d.get("run_phase", 1))
+	c.run_status = str(d.get("run_status", "active"))
+	c.fail_reason = str(d.get("fail_reason", ""))
+	c.run_score = int(d.get("run_score", 0))
+	c.phase2_start = int(d.get("phase2_start", -1))
+	c.objectives = d.get("objectives", [])
+	c.run_log = d.get("run_log", [])
+	c.repayments = d.get("repayments", [])
+	c.deliveries = d.get("deliveries", [])
 	c.next_offer_id = int(d.get("next_offer_id", 1))
 	c.next_visit_id = int(d.get("next_visit_id", 1))
 	c.next_encounter_id = int(d.get("next_encounter_id", 1))
