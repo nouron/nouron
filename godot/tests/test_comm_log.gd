@@ -37,3 +37,19 @@ func test_nexus_funk_unread_and_read() -> void:
 	c.run_log.append({"event": "run.phase1_complete", "tick": 5})
 	eq(NCommLog.unread(c), 1)
 	eq(NCommLog.nexus(c)[0]["event"], "run.phase1_complete", "newest first")
+
+
+func test_descriptions_carry_names_and_amounts() -> void:
+	var c := NColony.create(4)
+	c.run_status = "off"
+	c.ap_left = 4
+	c.invest(NColony.CC, 1)
+	c.comm_log.append(c.comm_log[0].duplicate())  # second investment of the same Sol (the AP cap would block a real one)
+	var e: Dictionary = NCommLog.entries(c)[0]
+	eq(NCommLog.describe(e), "2 AP in Kommandozentrale investiert.", "merged investments sum their AP")
+	c.repair(NColony.CC, 1)
+	ok(NCommLog.describe(NCommLog.entries(c)[0]).begins_with("Kommandozentrale repariert ("))
+	c.comm_log.append({"tick": 0, "event": "techtree.advisor_hired", "advisor": "engineer", "cost": 300})
+	eq(NCommLog.describe(NCommLog.entries(c)[0]), "Baumeister eingestellt. Kosten: -300 CR.")
+	c.comm_log.append({"tick": 0, "event": "colony.tile_deep_scanned"})
+	eq(NCommLog.describe(NCommLog.entries(c)[0]), "Tiefen-Scan eines Sektors durchgeführt.")

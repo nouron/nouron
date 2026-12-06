@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+- Godot-Port: Protokoll-Zeilen mit Gebäudenamen, AP-Summen und Kosten (als Text, ohne Entity-Chips).
 - Godot-Port: Berater-Screen als Karussell (eine Karte pro Seite, Punkte, Wischen).
 - Godot-Port: Kolonieprotokoll (Protokoll + Nexus-Funk, Ungelesen-Badge in der Navigation).
 - Godot-Port: Erstbesuch-Hinweis je Screen (Cantina, Hangar, Labor, Nexus-DB) und Berater-Porträts.

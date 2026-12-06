@@ -6,8 +6,10 @@ const NEXUS_KEYS := ["onboarding.nexus_briefing", "run.nexus_warning_sol30", "ru
 const COLLAPSE := ["colony.building_invested", "colony.tile_explored"]
 
 
-static func add(c: NColony, event: String) -> void:
-	c.comm_log.append({"tick": c.tick, "event": event})
+static func add(c: NColony, event: String, params: Dictionary = {}) -> void:
+	var e := {"tick": c.tick, "event": event}
+	e.merge(params)
+	c.comm_log.append(e)
 
 
 ## Newest first; consecutive same-type entries of one Sol collapse (investments merge, explorations count).
@@ -17,9 +19,14 @@ static func entries(c: NColony) -> Array:
 	while i >= 0:
 		var e: Dictionary = c.comm_log[i]
 		var n := 1
+		var ap := int(e.get("ap", 0))
 		while COLLAPSE.has(e["event"]) and i - n >= 0 and c.comm_log[i - n]["event"] == e["event"] and c.comm_log[i - n]["tick"] == e["tick"]:
+			ap += int(c.comm_log[i - n].get("ap", 0))
 			n += 1
-		out.append({"tick": e["tick"], "event": e["event"], "collapsed": n if n > 1 and e["event"] != "colony.building_invested" else 0})
+		var row: Dictionary = e.duplicate()
+		row["collapsed"] = n if n > 1 and e["event"] != "colony.building_invested" else 0
+		row["ap"] = ap
+		out.append(row)
 		i -= n
 	return out
 
@@ -40,3 +47,34 @@ static func unread(c: NColony) -> int:
 
 static func mark_read(c: NColony) -> void:
 	c.nexus_read = nexus(c).size()
+
+
+static func _building(id: int) -> String:
+	return NConfig.text("techtree.building_" + NConfig.building_key(id))
+
+
+## Plain-text version of CommLogController::buildDescription (no entity chips / links).
+static func describe(e: Dictionary) -> String:
+	match str(e["event"]):
+		"colony.building_placed":
+			return NConfig.text("comm_log.desc.building_placed", {"name": _building(int(e.get("building_id", 0)))})
+		"colony.building_invested":
+			var s := "%d AP in %s investiert." % [maxi(1, int(e.get("ap", 1))), _building(int(e.get("building_id", 0)))]
+			return s.trim_suffix(".") + (". Bau abgeschlossen — Stufe %d erreicht." % int(e["new_level"]) if e.get("level_up", false) else ".")
+		"colony.building_repaired":
+			return NConfig.text("comm_log.desc.building_repaired", {"name": _building(int(e.get("building_id", 0))), "current": int(e.get("status", 0)), "max": int(e.get("max", 20))})
+		"colony.tile_explored":
+			return NConfig.text("comm_log.desc.tile_explored")
+		"colony.tile_deep_scanned":
+			return NConfig.text("comm_log.desc.tile_deep_scanned")
+		"colony.tile_salvaged":
+			return NConfig.text("comm_log.desc.tile_salvaged_done")
+		"techtree.level_up_finished":
+			var name := NConfig.text("techtree.knowledge_" + NConfig.knowledge_key(int(e.get("knowledge_id", 0))))
+			return "Kenntnis %s auf Stufe %d gestiegen." % [name, int(e.get("new_level", 0))]
+		"techtree.advisor_hired":
+			var n := NConfig.text("advisors." + str(e.get("advisor", "")))
+			return "%s eingestellt. Kosten: -%d CR." % [n, int(e.get("cost", 0))] if int(e.get("cost", 0)) > 0 else "%s eingestellt." % n
+	var key := "comm_log.events." + str(e["event"])
+	var txt := NConfig.text(key)
+	return txt if txt != key else str(e["event"])

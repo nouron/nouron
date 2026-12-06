@@ -99,9 +99,7 @@ func _log_list() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
 		row.add_child(NIcon.label(icon, 26, NTheme.ACCENT))
-		var key := "comm_log.events." + str(e["event"])
-		var txt := NConfig.text(key)
-		var l := _label(txt if txt != key else str(e["event"]), 21)
+		var l := _label(NCommLog.describe(e), 21)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(l)
 		if int(e["collapsed"]) > 1:

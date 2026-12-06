@@ -365,7 +365,7 @@ func place(building_id: int, q: int, r: int) -> String:
 		existing["pending_until_tick"] = -1
 		existing["placed_at_tick"] = tick
 		existing["ap_spend"] = maxi(int(existing["ap_spend"]), 1)
-		NCommLog.add(self, "colony.building_placed")
+		NCommLog.add(self, "colony.building_placed", {"building_id": building_id})
 		return ""
 	var next_id := 1
 	for b in instances_of(building_id):
@@ -374,7 +374,7 @@ func place(building_id: int, q: int, r: int) -> String:
 	row["placed_at_tick"] = tick
 	row["ap_spend"] = 1  # the placement AP is the first AP of the 0 -> 1 level-up
 	buildings.append(row)
-	NCommLog.add(self, "colony.building_placed")
+	NCommLog.add(self, "colony.building_placed", {"building_id": building_id})
 	return ""
 
 
@@ -554,8 +554,9 @@ func invest(building_id: int, instance_id: int) -> String:
 	row["ap_spend"] = int(row["ap_spend"]) + 1
 	row["ap_cap_spent"] = (int(row["ap_cap_spent"]) if int(row["ap_cap_tick"]) == tick else 0) + 1
 	row["ap_cap_tick"] = tick
-	NCommLog.add(self, "colony.building_invested")
-	if int(row["ap_spend"]) >= levelup_threshold(row):
+	var leveled := int(row["ap_spend"]) >= levelup_threshold(row)
+	NCommLog.add(self, "colony.building_invested", {"building_id": building_id, "ap": 1, "level_up": leveled, "new_level": int(row["level"]) + 1})
+	if leveled:
 		row["level"] = int(row["level"]) + 1
 		row["status"] = float(NConfig.building(building_id).get("max_status_points", 20))
 		row["ap_spend"] = 0
@@ -609,7 +610,7 @@ func repair(building_id: int, instance_id: int) -> String:
 	row["status"] = minf(float(row["status"]) + float(step["sp"]), max_sp)
 	resources[REGOLITH] = int(resources[REGOLITH]) - int(step["rg"])
 	ap_left -= 1
-	NCommLog.add(self, "colony.building_repaired")
+	NCommLog.add(self, "colony.building_repaired", {"building_id": building_id, "status": row["status"], "max": max_sp})
 	return ""
 
 
