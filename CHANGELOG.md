@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+- Godot-Port: Techtree als Graph über alle vier Typen (Phasen-Bänder, Pfeile, Detail je Typ, Labor-Vorschau).
 - Godot-Port: Funde (Signale auf der Karte, Tiefenscan, Selbstbergung, Bergungsflug mit Zielwahl im Hangar).
 - Godot-Port: Schmuggler-Anliegen (Gratis-Schiff) und Lenns Nav-Rabatt (eine kostenlose Erkundung).
 - Godot-Port: Hangar (Buchten, Geschenk-Drohne, Schiffsbestellung, Reparatur, Missionen mit Verschleiß/Erfolgschance/Belohnung), Hangar-Screen, Vertrauen aus Schiffen, Expeditions- und Missionsvielfalt-Ziele.

@@ -48,15 +48,17 @@ func test_techtree_sheet_lists_knowledge_and_invests() -> void:
 	sheet.setup(NColony.create(5))
 	var changed := [0]
 	sheet.changed.connect(func(): changed[0] += 1)
-	sheet._open(90)
+	sheet._on_select("research-90")
 	sheet._invest(90)
 	eq(sheet.colony.knowledge_ap_spend(90), 1)
 	eq(changed[0], 1)
 	sheet._invest(90)  # today's cap
 	ok(sheet._message.visible, "blocker is shown")
-	sheet._open(91)  # locked: renders the "needs" line
+	sheet._on_select("research-91")  # locked: renders the "needs" line
+	for key in ["building-25", "building-31", "ship-85", "personell-35", "personell-36"]:
+		sheet._on_select(key)
 	sheet._on_close()
-	eq(sheet._selected, -1)
+	eq(sheet._selected, "")
 	sheet.free()
 
 

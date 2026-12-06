@@ -28,7 +28,7 @@ func _init() -> void:
 		elif a == "tt" or a.begins_with("tt:"):
 			main._open_techtree()
 			if a.begins_with("tt:"):
-				main.get_child(main.get_child_count() - 1)._open(int(a.substr(3)))
+				main.get_child(main.get_child_count() - 1)._on_select(a.substr(3))
 		elif a == "cant":
 			var col: NColony = main.colony
 			col.buildings.append(NColony._new_row(52, 1, 1, 0, 2))

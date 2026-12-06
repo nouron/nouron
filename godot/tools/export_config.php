@@ -25,6 +25,8 @@ $files = [
     'missions.json' => $root.'/config/missions.php',
     'ships.json' => $root.'/config/ships.php',
     'knowledge.json' => $root.'/config/knowledge.php',
+    'ref_ships.json' => $root.'/database/seeders/data/ships.php',
+    'ref_personell.json' => $root.'/database/seeders/data/personell.php',
     'ref_researches.json' => $root.'/database/seeders/data/researches.php',
 ];
 
