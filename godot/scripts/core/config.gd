@@ -217,3 +217,15 @@ static func characters() -> Dictionary:
 static func hotspots() -> Dictionary:
 	ensure_loaded()
 	return _hotspots
+
+
+## Raw lang node (String, Array or Dictionary) at a dotted path, null if missing.
+static func lang(path: String) -> Variant:
+	ensure_loaded()
+	var cur: Variant = _lang
+	for part in path.split("."):
+		if cur is Dictionary and cur.has(part):
+			cur = cur[part]
+		else:
+			return null
+	return cur

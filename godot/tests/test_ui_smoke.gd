@@ -174,3 +174,20 @@ func test_hangar_training_tab() -> void:
 	sheet._train("exploration")
 	ok(sheet._message.visible, "daily cap shown")
 	sheet.free()
+
+
+func test_cantina_sheet_bartender_and_relationship() -> void:
+	var c := NColony.create(5)
+	c.run_status = "off"
+	c.buildings.append(NColony._new_row(52, 1, 3, 0, 2))
+	c.buildings.append(NColony._new_row(44, 1, 1, 0, 3))
+	c.ap_left = 4
+	var sheet := NCantinaSheet.new()
+	sheet.setup(c)
+	sheet._converse("bartender", 1)
+	eq(NBartender.level(c), 1)
+	sheet._converse("bartender", 1)
+	ok(sheet._message.visible and sheet._message.text != "", "second talk today is refused")
+	sheet._talk_bartender(NBarInfo.knowledge_id("construction"))
+	eq(NKnowledge.ap_spend(c, NBarInfo.knowledge_id("construction")), 1)
+	sheet.free()

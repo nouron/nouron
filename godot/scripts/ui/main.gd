@@ -36,6 +36,7 @@ var _ld_target := Vector2i.ZERO  # building_id, instance_id of the pending Rück
 
 
 func _ready() -> void:
+	NCodex.persist = true
 	theme = NTheme.build()
 	NFx.hook_buttons(self)
 	colony = _load_or_new()

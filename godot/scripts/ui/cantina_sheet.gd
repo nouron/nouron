@@ -64,6 +64,7 @@ func rebuild() -> void:
 	if float(adv["total"]) > 0.0:
 		_body.add_child(_margin(_label("%s: +%d %%" % [NConfig.text("colony.bar_offer_advantage_label"), int(roundf(float(adv["total"]) * 100))], 20, NTheme.TEXT_2, false)))
 	_body.add_child(_margin(_label(NConfig.text("colony.bar_offer_heading"), 26, NTheme.TEXT, false)))
+	_bartender_block()
 	_merchant_block()
 	_encounter_block()
 	_concern_block()
@@ -74,6 +75,118 @@ func rebuild() -> void:
 		_body.add_child(_margin(_label(NConfig.text("colony.bar_no_offers"), 22, NTheme.TEXT_2)))
 	for o in offers:
 		_body.add_child(_margin(_offer_card(o)))
+	_relationships_block()
+
+
+func _bartender_block() -> void:
+	var lvl := NBartender.level(colony)
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", NTheme.bevel(NTheme.SURFACE, NTheme.BORDER_STRONG, 2, 22, Vector4(18, 14, 26, 14)))
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	card.add_child(col)
+	col.add_child(_label("%s — %s" % [NConfig.characters()["bartender"]["name"], NConfig.text("colony.bartender_counter_role")], 24, NTheme.TEXT, false))
+	var every := NBartender.advice_every(colony)
+	if every > 0:
+		col.add_child(_label(NConfig.text("pathdepth.bartender_advice_daily") if every <= 1 else NConfig.text("pathdepth.bartender_advice_every", {"n": every}), 18, NTheme.TEXT_2, false))
+	if NBartender.talked_today(colony):
+		var today: Dictionary = colony.bartender.get("today", {})
+		col.add_child(_label(NConfig.text("colony.bartender_dialog_tier_%d" % mini(3, int(ceil(lvl / 2.0)))), 20, NTheme.TEXT_2))
+		if not today.is_empty():
+			col.add_child(_label("+%d AP · %s" % [today["ap_added"], NConfig.text("techtree.knowledge_" + NConfig.knowledge_key(int(today["knowledge_id"])))], 20, NTheme.SUCCESS))
+		col.add_child(_label(NConfig.text("colony.bartender_done_today"), 18, NTheme.TEXT_2))
+	elif every < 0:
+		col.add_child(_label(NConfig.text("colony.bartender_relationship_too_low"), 20, NTheme.TEXT_2))
+	elif NBartender.advice_open(colony):
+		col.add_child(_label(NConfig.text("colony.bartender_advice_open"), 20, NTheme.ACCENT))
+		col.add_child(_label(NConfig.text("colony.bartender_knowledge_label"), 18, NTheme.TEXT_2))
+		var ids := NBarConcern.knowledge_options(colony)
+		if ids.is_empty():
+			col.add_child(_label(NConfig.text("colony.bartender_no_selectable"), 18, NTheme.TEXT_2))
+		for kid in ids:
+			var b := Button.new()
+			b.theme_type_variation = "Primary"
+			b.custom_minimum_size = Vector2(0, 60)
+			b.text = "%s  (+%d AP)" % [NConfig.text("techtree.knowledge_" + NConfig.knowledge_key(kid)), NBartender.ap_bonus(colony)]
+			var kid_c: int = kid
+			b.pressed.connect(func(): _talk_bartender(kid_c))
+			col.add_child(b)
+	else:
+		col.add_child(_label(NConfig.text("pathdepth.bartender_advice_next", {"n": maxi(1, NBartender.advice_in_sols(colony, colony.tick))}), 18, NTheme.TEXT_2))
+	_body.add_child(_margin(card))
+
+
+func _talk_bartender(kid: int) -> void:
+	var r := NBartender.talk(colony, kid)
+	var err: String = r["error"]
+	if err == "":
+		_act("", "")
+		return
+	var key := "colony.bartender_error_cooldown" if err == "cooldown_active" else ("colony.bartender_relationship_too_low" if err == "relationship_too_low" else "")
+	_act(err, "") if key == "" else _say_error(NConfig.text(key))
+
+
+func _say_error(txt: String) -> void:
+	_message.visible = true
+	_message.text = txt
+	_message.add_theme_color_override("font_color", NTheme.DANGER)
+	changed.emit()
+	rebuild()
+
+
+func _relationships_block() -> void:
+	var rels := NPathDepth.relationships(colony)
+	if rels.is_empty():
+		return
+	_body.add_child(_margin(_label(NConfig.text("pathdepth.ui_relationship_title"), 26, NTheme.TEXT, false)))
+	_body.add_child(_margin(_label(NConfig.text("pathdepth.ui_relationship_run_hint"), 18, NTheme.TEXT_2)))
+	for r in rels:
+		_body.add_child(_margin(_relation_card(r)))
+
+
+func _relation_card(r: Dictionary) -> Control:
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", NTheme.box(NTheme.SURFACE, NTheme.BORDER, 1, 0, Vector4(16, 12, 16, 12)))
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 6)
+	card.add_child(col)
+	var maxl := NPathDepth.max_level()
+	var pips := "●".repeat(int(r["level"])) + "○".repeat(maxl - int(r["level"]))
+	col.add_child(_label("%s — %s  %s" % [r["name"], NConfig.text("pathdepth.relationship_level_%d" % int(r["level"])), pips], 22, NTheme.TEXT))
+	if not r["present"]:
+		return card
+	var conv: Dictionary = r["conversation"]
+	if int(r["ap_for_levelup"]) <= 0:
+		col.add_child(_label(NConfig.text("pathdepth.ui_level_max"), 18, NTheme.TEXT_2))
+		return card
+	col.add_child(_label(NConfig.text("pathdepth.ui_invest_progress", {"spent": r["ap_spend"], "needed": r["ap_for_levelup"]}), 18, NTheme.TEXT_2))
+	if conv["talked_today"]:
+		col.add_child(_label(NConfig.text("pathdepth.conversation_done_today"), 18, NTheme.TEXT_2))
+		return card
+	col.add_child(_label(NConfig.text("pathdepth.ui_get_to_know"), 18, NTheme.TEXT_2))
+	var slug: String = r["key"]
+	for opt in conv["options"]:
+		var b := Button.new()
+		var wasted: bool = int(opt["wasted"]) > 0 and opt["available"]
+		b.text = ("%s   %s" % [opt["name"], NConfig.text("pathdepth.conversation_wasted_chip", {"ap": opt["ap"], "n": opt["wasted"]}) if wasted else "%d AP" % int(opt["ap"])])
+		b.disabled = not opt["available"] or opt["capped"]
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var ap_c: int = opt["ap"]
+		b.pressed.connect(func(): _converse(slug, ap_c))
+		col.add_child(b)
+		if not opt["available"]:
+			col.add_child(_label(opt["locked_line"], 18, NTheme.TEXT_2))
+	return card
+
+
+func _converse(slug: String, points: int) -> void:
+	var present := NPresence.is_present(colony, slug, colony.tick)
+	var r := NPathDepth.invest(colony, NPathDepth.CHARACTER, slug, points, present)
+	if r["error"] != "":
+		_say_error(NConfig.text("pathdepth.error_" + str(r["error"]), {"cap": r.get("cap", 0), "level": r.get("level", 0)}))
+		return
+	var txt := NConfig.text("pathdepth.conversation_wasted_result", {"n": r["wasted"]}) if int(r["wasted"]) > 0 else ""
+	_act("", txt)
 
 
 func _merchant_block() -> void:

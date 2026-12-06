@@ -202,3 +202,62 @@ static func required_cantina_level(points: int) -> int:
 			chosen = k
 			break
 	return 1 if chosen == "" else option_cantina_level(chosen)
+
+
+static func _pool(group: String, key: String) -> Array:
+	var raw: Variant = NConfig.lang("pathdepth." + group + "." + key)
+	return raw.values() if raw is Dictionary else (raw if raw is Array else [])
+
+
+static func _pool_dict(group: String, key: String) -> Dictionary:
+	var raw: Variant = NConfig.lang("pathdepth." + group + "." + key)
+	return raw if raw is Dictionary else {}
+
+
+static func _conversation_name(c: NColony, slug: String, option: String) -> String:
+	var pool := _pool("conversation_names", option)
+	if pool.is_empty():
+		return option
+	return str(pool[(NRun._crc32("%d|%s|%s" % [c.rng_seed, slug, option]) + c.tick) % pool.size()])
+
+
+static func _locked_line(c: NColony, slug: String, option: String, level: int) -> String:
+	var pool_key := slug if not _pool_dict("option_locked_lines", slug).is_empty() else "default"
+	var d := _pool_dict("option_locked_lines", pool_key)
+	var keys := d.keys()
+	if keys.is_empty():
+		return NConfig.text("pathdepth.error_conversation_option_locked", {"level": level})
+	var pick: String = keys[(NRun._crc32("%d|%s|%s|locked" % [c.rng_seed, slug, option]) + c.tick) % keys.size()]
+	return str(d[pick]).replace(":level", str(level))
+
+
+static func conversation(c: NColony, slug: String) -> Dictionary:
+	var st := state(c, CHARACTER, slug)
+	var cap := cap_state(c, conversation_key(slug), conversation_cap())
+	var talked := talked_today(c, slug)
+	var to_next := maxi(0, int(st["ap_for_levelup"]) - int(st["ap_spend"]))
+	var options := []
+	if to_next > 0:
+		var cost_map: Dictionary = _cfg("conversation_options", {})
+		for opt in cost_map:
+			var cost := int(cost_map[opt])
+			var need := option_cantina_level(opt)
+			var avail := cantina_level(c) >= need
+			options.append({"key": opt, "name": _conversation_name(c, slug, opt), "ap": cost, "wasted": maxi(0, cost - to_next),
+				"capped": talked or (not cap.is_empty() and int(cap["remaining"]) < cost), "available": avail,
+				"requires_cantina_level": need, "locked_line": "" if avail else _locked_line(c, slug, opt, need)})
+	return {"cap": cap, "talked_today": talked, "to_next_level": to_next, "options": options}
+
+
+## Characters met this run (Tomas always) or sitting in the cantina today.
+static func relationships(c: NColony) -> Array:
+	var present := NPresence.present(c, c.tick)
+	var out := []
+	for slug in NConfig.characters():
+		var st := state(c, CHARACTER, slug)
+		var here := present.has(slug)
+		if not st["met"] and not here:
+			continue
+		out.append(st.merged({"present": here, "conversation": conversation(c, slug), "key": slug,
+			"name": NConfig.characters()[slug].get("name", null) if NConfig.characters()[slug].get("name", null) != null else NConfig.characters()[slug].get("role", slug)}))
+	return out

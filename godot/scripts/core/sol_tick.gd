@@ -23,6 +23,10 @@ static func run(c: NColony) -> void:
 	var fired := NBarEncounter.generate(c, c.tick + 1)
 	NBarConcern.generate(c, c.tick + 1, fired)
 	NBarInfo.generate(c, c.tick + 1)
+	var story := NBarInfo.story(c, c.tick + 1)
+	if story != "":
+		NCodex.record_progress(story)
+		NPathDepth.mark_met(c, story)
 	NBarEncounter.pay_contract(c, c.tick + 1)
 	c.tick += 1
 	c.ap_left = c.ap_total()

@@ -189,10 +189,15 @@ static func accept(c: NColony, id: int) -> String:
 	var t := effective_terms(o, c)
 	if balance(c, t["give_resource"]) < int(t["give_amount"]):
 		return "bar_offer_insufficient_resources"
+	var guest: Variant = NPresence.figures(c, c.tick).get("offer_%d" % id, {}).get("slug", null)
 	_add(c, t["give_resource"], -int(t["give_amount"]))
 	_add(c, t["get_resource"], int(t["get_amount"]))
 	o["accepted"] = true
 	c.ap_left -= ap
+	if guest is String:  # codex only for the bar_trade figures, every guest counts as met
+		if NConfig.characters()[guest].get("game_role", "") == "bar_trade":
+			NCodex.record_progress(guest)
+		NPathDepth.mark_met(c, guest)
 	return ""
 
 

@@ -88,6 +88,8 @@ static func resolve(c: NColony, id: int, choice: int) -> String:
 		c.info_used["nav_voucher"] = true
 		c.info_used["lenn_nav"] = true
 	e["resolved"] = true
+	NCodex.record_progress(e["slug"])
+	NPathDepth.mark_met(c, e["slug"])
 	return ""
 
 

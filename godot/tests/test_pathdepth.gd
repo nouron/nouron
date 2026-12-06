@@ -96,3 +96,70 @@ func test_state_is_saved() -> void:
 
 func near(a: float, b: float, msg := "") -> void:
 	ok(absf(a - b) < 0.0001, "%s: %f vs %f" % [msg, a, b])
+
+
+# ── characters / relationships ────────────────────────────────────────────────
+
+func _bar_colony(level: int = 3) -> NColony:
+	var c := _colony(0)
+	c.buildings.append(NColony._new_row(52, 1, level, 0, 2))
+	return c
+
+
+func test_met_state() -> void:
+	var c := _bar_colony()
+	ok(NPathDepth.state(c, "character", "bartender")["met"], "Tomas is always known")
+	ok(not NPathDepth.state(c, "character", "doctor")["met"])
+	NPathDepth.mark_met(c, "doctor")
+	ok(NPathDepth.state(c, "character", "doctor")["met"])
+	NPathDepth.mark_met(c, "nobody")
+	ok(not c.path_levels.has("character|nobody"))
+
+
+func test_conversation_levels_a_character_and_blocks_a_second_talk_today() -> void:
+	var c := _bar_colony()
+	var r := NPathDepth.invest(c, "character", "bartender", 1, true)
+	eq([r["error"], r["leveled_up"], r["level"]], ["", true, 1], "level 1 costs 1 AP")
+	eq(NPathDepth.invest(c, "character", "bartender", 1, true)["error"], "conversation_done_today")
+	c.tick += 1
+	eq(NPathDepth.invest(c, "character", "bartender", 2, true)["error"], "")
+	eq(NPathDepth.state(c, "character", "bartender")["ap_spend"], 2)
+
+
+func test_unmet_absent_character_cannot_be_talked_to() -> void:
+	var c := _bar_colony()
+	eq(NPathDepth.invest(c, "character", "doctor", 1, false)["error"], "not_met")
+	eq(NPathDepth.invest(c, "character", "doctor", 1, true)["error"], "")
+
+
+func test_long_conversation_needs_cantina_level_three() -> void:
+	var c := _bar_colony(1)
+	var r := NPathDepth.invest(c, "character", "bartender", 2, true)
+	eq([r["error"], r["level"]], ["conversation_option_locked", 3])
+	eq(NPathDepth.invest(_bar_colony(3), "character", "bartender", 2, true)["error"], "")
+
+
+func test_conversation_options_and_names() -> void:
+	var c := _bar_colony(2)
+	var opts := NPathDepth.conversation(c, "bartender")
+	eq(opts["options"].size(), 2)
+	eq([opts["options"][0]["key"], opts["options"][0]["ap"], opts["options"][0]["available"]], ["short", 1, true])
+	eq([opts["options"][1]["key"], opts["options"][1]["available"], opts["options"][1]["requires_cantina_level"]], ["long", false, 3])
+	ok(opts["options"][0]["name"] != "short")
+	ok(opts["options"][1]["locked_line"] != "")
+	NPathDepth.invest(c, "character", "bartender", 1, true)
+	ok(NPathDepth.conversation(c, "bartender")["talked_today"])
+
+
+func test_relationship_list_shows_met_or_present() -> void:
+	var c := _bar_colony()
+	var keys := []
+	for r in NPathDepth.relationships(c):
+		keys.append(r["key"])
+	ok(keys.has("bartender"))
+	NPathDepth.mark_met(c, "mechanic")
+	keys = []
+	for r in NPathDepth.relationships(c):
+		keys.append(r["key"])
+	ok(keys.has("mechanic"))
+	ok(not keys.has("corporate_rep") or NPresence.is_present(c, "corporate_rep", c.tick))

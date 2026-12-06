@@ -93,6 +93,9 @@ static func resolve(c: NColony, id: int, knowledge_id: int) -> String:
 	k["outcome"] = _outcome(c, slug, success, seed_value, knowledge_id, stake)
 	k["success"] = success
 	k["resolved"] = true
+	if ["founder", "preacher", "stranger"].has(slug):
+		NCodex.record_progress(slug)
+	NPathDepth.mark_met(c, slug)
 	return ""
 
 

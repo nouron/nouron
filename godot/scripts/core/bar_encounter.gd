@@ -83,9 +83,13 @@ static func accept(c: NColony, id: int) -> String:
 			if e["won"]:
 				c.credits += int(e["credits"])
 			e["resolved"] = true
+			NCodex.record_progress("gambler")
+			NPathDepth.mark_met(c, "gambler")
 		"auction":
 			c.credits += int(e["credits"])
 			e["resolved"] = true
+			NCodex.record_progress("scrap_dealer")
+			NPathDepth.mark_met(c, "scrap_dealer")
 		_:
 			e["ends_tick"] = c.tick + int(e["duration"])
 	return ""
