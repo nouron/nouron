@@ -40,6 +40,9 @@ var bar_encounter: Dictionary = {}  # NBarEncounter
 var next_encounter_id := 1
 var bar_concern: Dictionary = {}  # NBarConcern
 var next_concern_id := 1
+var bar_info: Dictionary = {}  # NBarInfo
+var next_info_id := 1
+var info_used: Dictionary = {}  # deva_knowledge / lenn_knowledge one-shots
 var concern_last: Dictionary = {}  # slug -> created tick
 var vouchers: Array = []  # building AP vouchers {discount, expires_tick (-1 none), consumed}
 var next_item_id := 1
@@ -578,7 +581,7 @@ func to_dict() -> Dictionary:
 		"tiles": tiles, "hunger_streak": hunger_streak, "hunger_unfed": hunger_unfed,
 		"hunger_need": hunger_need, "knowledge": knowledge, "free_explore_tick": free_explore_tick, "trust": trust, "trust_events": trust_events,
 		"rng_seed": rng_seed, "storm_warning_tick": storm_warning_tick, "secured": secured,
-		"last_encounter_tick": last_encounter_tick, "credits": credits, "bar_offers": bar_offers, "next_offer_id": next_offer_id, "merchant_visits": merchant_visits, "next_visit_id": next_visit_id, "bar_encounter": bar_encounter, "next_encounter_id": next_encounter_id, "bar_concern": bar_concern, "next_concern_id": next_concern_id, "concern_last": concern_last, "vouchers": vouchers, "next_item_id": next_item_id, "nexus_debt": nexus_debt, "advisors": advisors, "fired": fired, "plague_until": plague_until, "plague_ap": plague_ap, "sol_events": sol_events,
+		"last_encounter_tick": last_encounter_tick, "credits": credits, "bar_offers": bar_offers, "next_offer_id": next_offer_id, "merchant_visits": merchant_visits, "next_visit_id": next_visit_id, "bar_encounter": bar_encounter, "next_encounter_id": next_encounter_id, "bar_concern": bar_concern, "next_concern_id": next_concern_id, "bar_info": bar_info, "next_info_id": next_info_id, "info_used": info_used, "concern_last": concern_last, "vouchers": vouchers, "next_item_id": next_item_id, "nexus_debt": nexus_debt, "advisors": advisors, "fired": fired, "plague_until": plague_until, "plague_ap": plague_ap, "sol_events": sol_events,
 	}
 
 
@@ -602,6 +605,9 @@ static func from_dict(d: Dictionary) -> NColony:
 	c.next_visit_id = int(d.get("next_visit_id", 1))
 	c.next_encounter_id = int(d.get("next_encounter_id", 1))
 	c.next_concern_id = int(d.get("next_concern_id", 1))
+	c.next_info_id = int(d.get("next_info_id", 1))
+	c.bar_info = d.get("bar_info", {})
+	c.info_used = d.get("info_used", {})
 	c.bar_concern = d.get("bar_concern", {})
 	c.concern_last = d.get("concern_last", {})
 	c.vouchers = d.get("vouchers", [])

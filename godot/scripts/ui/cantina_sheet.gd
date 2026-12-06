@@ -66,6 +66,8 @@ func rebuild() -> void:
 	_merchant_block()
 	_encounter_block()
 	_concern_block()
+	_info_block()
+	_story_block()
 	var offers := NBar.active_offers(colony).filter(func(o): return int(o["visit"]) < 0)
 	if offers.is_empty():
 		_body.add_child(_margin(_label(NConfig.text("colony.bar_no_offers"), 22, NTheme.TEXT_2)))
@@ -174,6 +176,54 @@ func _concern_block() -> void:
 		b.text = "%s   %d AP" % [NConfig.text("colony.bar_concern_resolve"), ap]
 		b.pressed.connect(func(): _resolve_concern(id, -1))
 		col.add_child(b)
+	_body.add_child(_margin(card))
+
+
+func _info_block() -> void:
+	var e := colony.bar_info
+	if not NBarInfo.is_open(e, colony.tick):
+		return
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", NTheme.bevel(NTheme.SURFACE, NTheme.ACCENT, 2, 22, Vector4(18, 14, 26, 14)))
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	card.add_child(col)
+	col.add_child(_label(NConfig.text("colony.bar_information_heading"), 24, NTheme.TEXT, false))
+	var line_key := "colony.bar_information_%s_%s" % [e["slug"], e["outcome_key"]]
+	col.add_child(_label(NConfig.text(line_key), 20, NTheme.TEXT_2))
+	var id: int = e["id"]
+	if e["outcome_key"] == "knowledge_boost" and e["slug"] == "veteran":
+		col.add_child(_label(NConfig.text("colony.bar_information_knowledge_label"), 20, NTheme.TEXT_2, false))
+		for kid in NBarInfo.deva_choices():
+			var kb := Button.new()
+			kb.theme_type_variation = "Primary"
+			kb.custom_minimum_size = Vector2(0, 64)
+			kb.text = NConfig.text("techtree.knowledge_" + NConfig.knowledge_key(kid))
+			var kid_c: int = kid
+			kb.pressed.connect(func(): _resolve_info(id, kid_c))
+			col.add_child(kb)
+	else:
+		var b := Button.new()
+		b.theme_type_variation = "Primary"
+		b.custom_minimum_size = Vector2(0, 64)
+		b.text = NConfig.text("colony.bar_information_resolve")
+		b.pressed.connect(func(): _resolve_info(id, -1))
+		col.add_child(b)
+	_body.add_child(_margin(card))
+
+
+func _resolve_info(id: int, choice: int) -> void:
+	var err := NBarInfo.resolve(colony, id, choice)
+	_act(err, "" if err != "" else NConfig.text("colony.bar_information_done") if NConfig.text("colony.bar_information_done") != "colony.bar_information_done" else "✓")
+
+
+func _story_block() -> void:
+	var slug := NBarInfo.story(colony, colony.tick)
+	if slug == "":
+		return
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", NTheme.bevel(NTheme.SURFACE, NTheme.BORDER_STRONG, 2, 22, Vector4(18, 14, 26, 14)))
+	card.add_child(_label(NConfig.text("colony.story_encounter_" + slug), 20, NTheme.TEXT_2))
 	_body.add_child(_margin(card))
 
 

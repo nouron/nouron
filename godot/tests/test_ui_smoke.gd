@@ -105,3 +105,14 @@ func test_cantina_sheet_resolves_a_concern() -> void:
 	ok(c.bar_concern["resolved"])
 	ok(sheet._message.text != "")
 	sheet.free()
+
+
+func test_cantina_sheet_resolves_information() -> void:
+	var c := NColony.create(5)
+	c.tick = 3
+	c.bar_info = {"id": 1, "slug": "veteran", "outcome_key": "narrative_1", "created_tick": 3, "expires_tick": 5, "resolved": false}
+	var sheet := NCantinaSheet.new()
+	sheet.setup(c)
+	sheet._resolve_info(1, -1)
+	ok(c.bar_info["resolved"])
+	sheet.free()

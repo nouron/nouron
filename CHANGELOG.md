@@ -3,6 +3,7 @@
 ## 2026-12-05
 
 - Godot-Port: Kolonie-Screen ans Original angeglichen (abgeschrägte Buttons, Serif-Wortmarke, Sol-Kasten, untere Navigation) plus Mikrointeraktionen (Druck-Feedback, Einblenden, Aufblitzen).
+- Godot-Port: Cantina-Informationen (Deva/Lenn) und Geschichten-Begegnungen.
 - Godot-Port: Cantina-Anliegen (8 Figuren, Gutscheine auf Bau-AP).
 - Godot-Port: Cantina-Begegnungen Einsatz, Auktion, Kontrakt.
 - Godot-Port: Reisender Händler (Besuche, Sonderwaren, Alltagsgeschäft-Lose, Marktbericht) im Cantina-Screen.

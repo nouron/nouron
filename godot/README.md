@@ -32,7 +32,7 @@ godot --path godot                                                  # Spiel star
 | Credits (Start 3000 = Nexus-Darlehen, Zuschuss + Uplink-Relais je Sol, Nexus-Schuld) und Berater (4 Typen, Plätze nach CC-Stufe, Pfad-Gebäude-Gate, Anwerben/Entlassen/Befördern, Unterhalt, Pool-AP und Fach-Deckel nach Rang), Berater-Screen | `AdvisorService`, `AdvisorController`, `GameTick` 8c/8d/9 |
 | Cantina-Gäste (Block 2): Tauschangebote nach Cantina-Stufe und Konsul-Rang, Handelsvorteil (Konsul, Handelsposten, Kenntnis Handel, stiller Deckel), Annehmen, Verhandeln mit verdeckter Chance; Cantina-Screen als Liste | `BarService`, `TradeAdvantageService` |
 | Reisender Händler (Block 4): Besuche ab Sol 15–20, danach alle 5–8 Sole, 2 Sole Aufenthalt, Sonderwaren für Credits (Handelsposten-Rabatt), Alltagsgeschäft-Lose, Marktbericht nach Konsul-Rang | `MerchantService` |
-| Cantina-Begegnungen (Block 3a): Einsatz, Auktion, Kontrakt; Anliegen (3b): 8 Figuren (Schmuggler fehlt bis zum Hangar), Gutscheine auf Bau-AP | `BarService` |
+| Cantina-Begegnungen (Block 3a): Einsatz, Auktion, Kontrakt; Anliegen (3b): 8 Figuren (Schmuggler fehlt bis zum Hangar), Gutscheine auf Bau-AP; Informationen (3c, Deva/Lenn: Kenntnis-Schub und Erzählung; Drill-Puffer und Nav-Rabatt fehlen), Geschichten (3d) | `BarService` |
 | Begegnungen: Sturmfront (Vorwarnung 2 Sole, Sichern 1 AP/Gebäude, Ausgang je Gebäude, Rückbau bei kritisch, Vertrauen einmal), Geologische Instabilität (Harvester 3 Sole aus), Krankheitswelle (nur bei Hunger/Unruhe, −1 AP für 5 Sole) | `GameTick::processEncounters`, `EncounterService`, `StormFrontService` |
 | Kenntnis-Effekte: Trust-Anteil, Geologie (Harvester-Ertrag, einmal je Kolonie), Agronomie (Organika, nur mit Agrardom), Kartografie (erste Erkundung je Sol gratis ab Stufe 4) | `TrustService`, `GameTick`, `ColonyTileService` |
 | Techtree-Screen (nur Kenntnisse): Knoten-Karten im Look des Originals, Detail mit AP-Knopf, Sperr-Gründe | `frontend/src/routes/(game)/techtree` |
@@ -41,7 +41,9 @@ godot --path godot                                                  # Spiel star
 
 Nicht portiert: Trust-Anteile aus Forschung/Schiffen und Trust-Ereignisse außer Gebäudestufe/Nahrung, Cantina-Begegnungen (Einsatz/Auktion/Auftrag, Anliegen, Informationen, Geschichten, Barkeeper), Händler, Techtree-Graph (Gebäude, Schiffe, Berater; Vorlage in `godot/docs/original-ui/`), Kenntnis-Effekte von Kartografie-Missionsrabatt, Handel, Gesundheit, Verteidigung, Missionen, Cantina-Gutscheine auf Gebäude-Aufstiege, Funde/Sondieren, CC-Stufen-Gate für Gebäudestufen, Pfad-Gebäude-Gate.
 
-## Annahmen im MVP (gegen Laravel prüfen)
+## Annahmen
+
+- Barkeeper Tomas (3d): braucht die Beziehungsstufe aus der Pfadtiefe (`PathDepthService`) und kommt mit dem Datenarchiv/den Beziehungen. im MVP (gegen Laravel prüfen)
 
 - Die Zufallsfolge der Karte ist die von Godot: gleiche Verteilung wie in Laravel, aber derselbe Seed ergibt nicht dieselbe Karte wie dort.
 - Level-Up-Regolith wird beim ersten investierten AP eines Zyklus bezahlt (0→1 ist bei Platzierung vorausbezahlt).
