@@ -131,6 +131,8 @@ func test_run_sheet_shows_phases_result_and_repays() -> void:
 	c.objectives = [{"key": "task_nexus_repayment", "target": 8, "current": 0, "streak": 0, "best": 0, "done_at": -1}]
 	sheet.rebuild()
 	sheet._act(NRun.repay(c))
+	sheet._act(NStipend.buy(c, "small"))
+	eq(c.trust_events.back()["type"], "stipend_small")
 	eq(c.repayments.size(), 1)
 	c.run_status = "failed"
 	c.fail_reason = "trust_collapse"

@@ -31,6 +31,8 @@ var _legend: AcceptDialog
 var _sheet: Control
 var _chip_prev := {}
 var _nav: NNavBar
+var _current_sheet: Control
+var _map_wrap: Control
 var _selected := Vector2i(999, 999)
 var _move_mode := false
 var _lobby: NLobbyView
@@ -176,6 +178,7 @@ func _build_ui() -> void:
 
 	# map + rail overlay
 	var map_wrap := Control.new()
+	_map_wrap = map_wrap
 	map_wrap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	map_wrap.custom_minimum_size = Vector2(0, 500)
 	map_wrap.clip_contents = true
@@ -266,7 +269,7 @@ func _apply_safe_area() -> void:
 func _on_nav(key: String) -> void:
 	match key:
 		"map":
-			pass
+			_dismiss_sheet()
 		"cc":
 			_open_run()
 		"advisors":
@@ -283,15 +286,36 @@ func _on_nav(key: String) -> void:
 			_open_archive("codex")
 
 
+## Shows a screen between header and navigation (like the original's routes), one at a time.
+func _present(sheet: Control, key: String) -> void:
+	_dismiss_sheet()
+	_current_sheet = sheet
+	if is_inside_tree() and _map_wrap.is_inside_tree():
+		sheet.offset_top = _map_wrap.get_global_rect().position.y
+		sheet.offset_bottom = -(size.y - _nav.get_global_rect().position.y)
+	add_child(sheet)
+	NFx.fade_in(sheet)
+	_nav.active = key
+	_nav.rebuild()
+
+
+func _dismiss_sheet() -> void:
+	if _current_sheet != null and is_instance_valid(_current_sheet):
+		_current_sheet.queue_free()
+	_current_sheet = null
+	if _nav != null:
+		_nav.active = "map"
+		_nav.rebuild()
+
+
 func _open_cantina() -> void:
 	var sheet := NCantinaSheet.new()
 	sheet.setup(colony)
 	sheet.changed.connect(func():
 		_save()
 		_refresh())
-	sheet.closed.connect(func(): sheet.queue_free())
-	add_child(sheet)
-	NFx.fade_in(sheet)
+	sheet.closed.connect(_dismiss_sheet)
+	_present(sheet, "cantina")
 
 
 func _open_archive(tab: String = "codex") -> void:
@@ -299,9 +323,8 @@ func _open_archive(tab: String = "codex") -> void:
 	sheet.setup(colony)
 	sheet._tab = tab
 	sheet.rebuild()
-	sheet.closed.connect(func(): sheet.queue_free())
-	add_child(sheet)
-	NFx.fade_in(sheet)
+	sheet.closed.connect(_dismiss_sheet)
+	_present(sheet, "codex" if tab == "codex" else "nexusdb")
 
 
 func _open_hangar() -> void:
@@ -310,9 +333,8 @@ func _open_hangar() -> void:
 	sheet.changed.connect(func():
 		_save()
 		_refresh())
-	sheet.closed.connect(func(): sheet.queue_free())
-	add_child(sheet)
-	NFx.fade_in(sheet)
+	sheet.closed.connect(_dismiss_sheet)
+	_present(sheet, "hangar")
 
 
 func _open_run() -> void:
@@ -321,13 +343,12 @@ func _open_run() -> void:
 	sheet.changed.connect(func():
 		_save()
 		_refresh())
-	sheet.closed.connect(func(): sheet.queue_free())
+	sheet.closed.connect(_dismiss_sheet)
 	sheet.new_run.connect(func():
 		sheet.queue_free()
 		_new_game()
 		_show_lobby())
-	add_child(sheet)
-	NFx.fade_in(sheet)
+	_present(sheet, "cc")
 
 
 func _open_advisors() -> void:
@@ -336,9 +357,8 @@ func _open_advisors() -> void:
 	sheet.changed.connect(func():
 		_save()
 		_refresh())
-	sheet.closed.connect(func(): sheet.queue_free())
-	add_child(sheet)
-	NFx.fade_in(sheet)
+	sheet.closed.connect(_dismiss_sheet)
+	_present(sheet, "advisors")
 
 
 func _open_techtree() -> void:
@@ -347,9 +367,8 @@ func _open_techtree() -> void:
 	sheet.changed.connect(func():
 		_save()
 		_refresh())
-	sheet.closed.connect(func(): sheet.queue_free())
-	add_child(sheet)
-	NFx.fade_in(sheet)
+	sheet.closed.connect(_dismiss_sheet)
+	_present(sheet, "techtree")
 
 
 # ── view refresh ──────────────────────────────────────────────────────────────

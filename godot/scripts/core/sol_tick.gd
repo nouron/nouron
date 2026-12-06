@@ -32,6 +32,8 @@ static func run(c: NColony) -> void:
 	c.tick += 1
 	c.ap_left = c.ap_total()
 	NRun.process(c)
+	c.sol_events.append_array(c.sol_extra)
+	c.sol_extra = []
 
 
 ## GameTick::processBuildingDecay + applyLevelDown: a placed building never drops below level 1.

@@ -68,6 +68,8 @@ static func _events(c: NColony) -> Dictionary:
 		match e["type"]:
 			"merchant":
 				lines.append(_line(NConfig.text("colony.sol_report_event_merchant"), "good"))
+			"stipend":
+				lines.append({"label": NConfig.text("colony.sol_report_stipend"), "detail": NConfig.text("colony.sol_report_stipend_detail", {"cost": e["cost"], "trust": e["trust"]}), "tone": "good"})
 			"mission_completed":
 				lines.append({"label": NConfig.text("missions.sol_report_completed"), "detail": NConfig.text("missions.%s_name" % e["key"]), "tone": "good"})
 			"mission_aborted":

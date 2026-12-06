@@ -30,7 +30,7 @@ func setup(c: NColony) -> void:
 	root.add_child(head)
 	var row := HBoxContainer.new()
 	head.add_child(row)
-	var title := _label("NEXUS", 30, NTheme.TEXT, false)
+	var title := _label(NConfig.text("command_center.nav_label").to_upper(), 30, NTheme.TEXT, false)
 	title.add_theme_font_override("font", NTheme.display_font(4))
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(title)
@@ -70,12 +70,15 @@ func rebuild() -> void:
 		_phase1_block()
 	else:
 		_goals_block()
+	if colony.run_status != "completed" and colony.run_status != "failed":
+		_food_block()
+		_stipend_block()
 	_log_block()
 
 
-func _card(border: Color = NTheme.BORDER_STRONG) -> VBoxContainer:
+func _card(border: Color = NTheme.BORDER) -> VBoxContainer:
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", NTheme.bevel(NTheme.SURFACE, border, 2, 22, Vector4(18, 14, 26, 14)))
+	card.add_theme_stylebox_override("panel", NTheme.bevel(NTheme.BG, border, 1, 22, Vector4(18, 14, 26, 14)))
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
 	card.add_child(col)
@@ -170,6 +173,33 @@ func _delivery_panel(col: VBoxContainer) -> void:
 	b.disabled = not st["ready"]
 	b.pressed.connect(func(): _act(NRun.deliver(colony)))
 	col.add_child(b)
+
+
+func _food_block() -> void:
+	var o := NStipend.food_outlook(colony)
+	if o["status"] == "ok":
+		return
+	var col := _card()
+	col.add_child(_label(NConfig.text("colony.food_outlook_title"), 24, NTheme.TEXT, false))
+	if o["status"] == "draining":
+		var n := int(o["sols_left"])
+		col.add_child(_label(NConfig.text("colony.food_outlook_draining_one" if n == 1 else "colony.food_outlook_draining", {"sols": n}), 20, NTheme.TEXT_2))
+	else:
+		col.add_child(_label(NConfig.text("colony.food_outlook_short", {"unfed": o["unfed"], "need": o["need"]}), 20, NTheme.DANGER))
+	col.add_child(_label(NConfig.text("colony.food_outlook_hint"), 20, NTheme.TEXT_2))
+
+
+func _stipend_block() -> void:
+	var col := _card()
+	col.add_child(_label(NConfig.text("colony.stipend_dialog_title"), 24, NTheme.TEXT, false))
+	col.add_child(_label(NConfig.text("colony.stipend_dialog_hint"), 20, NTheme.TEXT_2))
+	for t in NStipend.tiers():
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(0, 60)
+		b.text = "%s   %d CR   +%d %s" % [NConfig.text("colony.stipend_tier_" + t["key"]), t["cost"], t["trust"], NConfig.text("resources.res_trust")]
+		var key: String = t["key"]
+		b.pressed.connect(func(): _act(NStipend.buy(colony, key)))
+		col.add_child(b)
 
 
 func _log_block() -> void:

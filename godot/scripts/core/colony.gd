@@ -27,6 +27,7 @@ var hunger_need := 0
 var trust := 50
 var trust_events: Array = []  # {type, tick}; tick = the Sol that processes it
 var rng_seed := 0
+var sol_extra: Array = []  # player actions of this Sol that the next Sol report mentions (stipend, hired advisor)
 var colony_name := "Kolonie"
 var history_recorded := false
 var run_started := false  # false while the colony waits in Mission Control
@@ -709,7 +710,7 @@ func to_dict() -> Dictionary:
 		"tiles": tiles, "hunger_streak": hunger_streak, "hunger_unfed": hunger_unfed,
 		"hunger_need": hunger_need, "knowledge": knowledge, "free_scan_tick": free_scan_tick, "free_explore_tick": free_explore_tick, "trust": trust, "trust_events": trust_events,
 		"rng_seed": rng_seed, "storm_warning_tick": storm_warning_tick, "secured": secured,
-		"last_encounter_tick": last_encounter_tick, "credits": credits, "bar_offers": bar_offers, "next_offer_id": next_offer_id, "merchant_visits": merchant_visits, "next_visit_id": next_visit_id, "bar_encounter": bar_encounter, "next_encounter_id": next_encounter_id, "bartender": bartender, "cantina_cast": cantina_cast, "path_levels": path_levels, "daily_caps": daily_caps, "ships": ships, "next_ship_id": next_ship_id, "missions": missions, "next_mission_id": next_mission_id, "bar_concern": bar_concern, "next_concern_id": next_concern_id, "bar_info": bar_info, "next_info_id": next_info_id, "info_used": info_used, "concern_last": concern_last, "vouchers": vouchers, "next_item_id": next_item_id, "nexus_debt": nexus_debt, "run_phase": run_phase, "run_status": run_status, "fail_reason": fail_reason, "run_score": run_score, "phase2_start": phase2_start, "objectives": objectives, "run_log": run_log, "repayments": repayments, "deliveries": deliveries, "advisors": advisors, "fired": fired, "plague_until": plague_until, "plague_ap": plague_ap, "sol_events": sol_events, "colony_name": colony_name, "history_recorded": history_recorded, "run_started": run_started,
+		"last_encounter_tick": last_encounter_tick, "credits": credits, "bar_offers": bar_offers, "next_offer_id": next_offer_id, "merchant_visits": merchant_visits, "next_visit_id": next_visit_id, "bar_encounter": bar_encounter, "next_encounter_id": next_encounter_id, "bartender": bartender, "cantina_cast": cantina_cast, "path_levels": path_levels, "daily_caps": daily_caps, "ships": ships, "next_ship_id": next_ship_id, "missions": missions, "next_mission_id": next_mission_id, "bar_concern": bar_concern, "next_concern_id": next_concern_id, "bar_info": bar_info, "next_info_id": next_info_id, "info_used": info_used, "concern_last": concern_last, "vouchers": vouchers, "next_item_id": next_item_id, "nexus_debt": nexus_debt, "run_phase": run_phase, "run_status": run_status, "fail_reason": fail_reason, "run_score": run_score, "phase2_start": phase2_start, "objectives": objectives, "run_log": run_log, "repayments": repayments, "deliveries": deliveries, "advisors": advisors, "fired": fired, "plague_until": plague_until, "plague_ap": plague_ap, "sol_events": sol_events, "sol_extra": sol_extra, "colony_name": colony_name, "history_recorded": history_recorded, "run_started": run_started,
 	}
 
 
@@ -726,6 +727,7 @@ static func from_dict(d: Dictionary) -> NColony:
 	c.free_scan_tick = int(d.get("free_scan_tick", -1))
 	c.rng_seed = int(d.get("rng_seed", 0))
 	c.colony_name = str(d.get("colony_name", "Kolonie"))
+	c.sol_extra = d.get("sol_extra", [])
 	c.history_recorded = bool(d.get("history_recorded", false))
 	c.run_started = bool(d.get("run_started", true))
 	c.storm_warning_tick = int(d.get("storm_warning_tick", -1))
