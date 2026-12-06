@@ -11,6 +11,18 @@ static func snapshot(c: NColony) -> Dictionary:
 	return {"resources": c.resources.duplicate(), "credits": c.credits, "trust": c.trust, "buildings": b, "phase": c.run_phase, "supply": c.supply_cap()}
 
 
+## Net change of the last Sol (Kommandozentrale "Netto-Sol-Bilanz").
+static func deltas(c: NColony, before: Dictionary) -> Dictionary:
+	var r: Dictionary = before["resources"]
+	return {
+		"regolith": c.resources[NColony.REGOLITH] - int(r[NColony.REGOLITH]),
+		"werkstoffe": c.resources[NColony.COMPOUNDS] - int(r[NColony.COMPOUNDS]),
+		"organika": c.resources[NColony.ORGANIKA] - int(r[NColony.ORGANIKA]),
+		"credits": c.credits - int(before["credits"]),
+		"trust": c.trust - int(before["trust"]),
+	}
+
+
 static func _line(label: String, tone: String, detail: String = "") -> Dictionary:
 	return {"label": label, "detail": detail, "tone": tone}
 

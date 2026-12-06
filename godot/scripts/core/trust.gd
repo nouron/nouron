@@ -64,8 +64,9 @@ static func _research(c: NColony) -> int:
 	return sum
 
 
-## One line per (type, fired Sol): strongest delta wins, then the aftereffect profile by age.
-static func event_value(c: NColony, tick: int) -> int:
+## TrustService::eventLines: one line per (type, fired Sol), strongest delta wins, aftereffect profile by age.
+## {type, tick, age, value, following[]}; every line rounded on its own so lines and sum agree.
+static func event_lines(c: NColony, tick: int) -> Array:
 	var cfg: Dictionary = NConfig.game("trust.events", {})
 	var profiles: Dictionary = NConfig.game("trust.event_profiles", {"instant": [100]})
 	var assigned: Dictionary = NConfig.game("trust.event_profile", {})
@@ -77,7 +78,7 @@ static func event_value(c: NColony, tick: int) -> int:
 			best[key] = {"type": e["type"], "tick": int(e["tick"]), "delta": delta}
 	var mitigation := int(NConfig.building(SECURITY_HUB).get("trust_event_mitigation", 0))
 	var mitigate := mitigation > 0 and c.level_of(SECURITY_HUB) > 0
-	var sum := 0
+	var lines := []
 	for k in best:
 		var delta: int = best[k]["delta"]
 		if mitigate and delta < 0:
@@ -86,7 +87,23 @@ static func event_value(c: NColony, tick: int) -> int:
 		var age := tick - int(best[k]["tick"])
 		if age < 0 or age >= profile.size():
 			continue
-		sum += int(roundf(delta * float(profile[age]) / 100.0))
+		var value := int(roundf(delta * float(profile[age]) / 100.0))
+		var following := []
+		var fsum := 0
+		for i in range(age + 1, profile.size()):
+			var v := int(roundf(delta * float(profile[i]) / 100.0))
+			following.append(v)
+			fsum += v
+		if value == 0 and fsum == 0:
+			continue
+		lines.append({"type": best[k]["type"], "tick": best[k]["tick"], "age": age, "value": value, "following": following})
+	return lines
+
+
+static func event_value(c: NColony, tick: int) -> int:
+	var sum := 0
+	for l in event_lines(c, tick):
+		sum += int(l["value"])
 	var cap: Variant = NConfig.game("trust.event_cap", null)
 	if cap != null:
 		sum = clampi(sum, -int(cap), int(cap))

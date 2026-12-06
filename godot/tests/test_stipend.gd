@@ -41,3 +41,21 @@ func test_food_outlook() -> void:
 	eq([d["status"], d["sols_left"]], ["draining", 10])
 	var s := NStipend.outlook(0, 0, 4)
 	eq([s["status"], s["unfed"], s["penalty"]], ["short", 4, 60])
+
+
+func test_trust_event_lines_and_sum() -> void:
+	var c := _colony()
+	NStipend.buy(c, "medium")
+	var lines := NTrust.event_lines(c, c.tick + 1)
+	eq(lines.size(), 1)
+	eq([lines[0]["type"], lines[0]["value"]], ["stipend_medium", 2])
+	eq(NTrust.event_value(c, c.tick + 1), 2)
+
+
+func test_sol_deltas() -> void:
+	var c := _colony()
+	var before := NSolReport.snapshot(c)
+	c.credits += 7
+	c.resources[NColony.ORGANIKA] -= 2
+	var d := NSolReport.deltas(c, before)
+	eq([d["credits"], d["organika"], d["regolith"]], [7, -2, 0])

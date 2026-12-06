@@ -73,6 +73,7 @@ func rebuild() -> void:
 	if colony.run_status != "completed" and colony.run_status != "failed":
 		_food_block()
 		_stipend_block()
+		_overview_blocks()
 	_log_block()
 
 
@@ -200,6 +201,104 @@ func _stipend_block() -> void:
 		var key: String = t["key"]
 		b.pressed.connect(func(): _act(NStipend.buy(colony, key)))
 		col.add_child(b)
+
+
+func _t(k: String, p: Dictionary = {}) -> String:
+	return NConfig.text("command_center." + k, p)
+
+
+func _signed(n: int) -> String:
+	return ("+" if n > 0 else "") + str(n)
+
+
+## Kommandozentrale cards: colonists, run progress, maintenance, net balance, advisors, trust events.
+func _overview_blocks() -> void:
+	var ov := colony.colonists_overview()
+	var col := _card()
+	col.add_child(_label(_t("widget_colonists_title"), 24, NTheme.TEXT, false))
+	col.add_child(_label(_t("widget_colonists_line", {"colonists": ov["colonists"], "employed": ov["employed"]}), 22))
+	var free_txt := _t("widget_colonists_free", {"free": ov["free"]})
+	if int(ov.get("unfilled", 0)) > 0:
+		free_txt += " · " + _t("widget_colonists_unfilled", {"count": ov["unfilled"]})
+	col.add_child(_label(free_txt, 20, NTheme.TEXT_2))
+
+	col = _card()
+	var limit := NRun.tick_limit()
+	var max_debt := int(NConfig.game("run.nexus_debt_fail_threshold", 12000))
+	col.add_child(_label(_t("widget_run_title"), 24, NTheme.TEXT, false))
+	col.add_child(_label(_t("widget_run_sol", {"current": colony.tick + 1, "limit": limit}), 22))
+	col.add_child(_label(_t("widget_run_remaining", {"count": maxi(0, limit - colony.tick - 1)}), 20, NTheme.TEXT_2))
+	col.add_child(_label("%s   %d / %d CR" % [_t("widget_run_nexus_debt"), colony.nexus_debt, max_debt], 20))
+	var pct := float(colony.nexus_debt) / max_debt * 100.0 if max_debt > 0 else 0.0
+	var bar := _bar(colony.nexus_debt, max_debt, false)
+	bar.modulate = NTheme.DANGER if pct >= 95 else (Color("#e08a00") if pct >= 80 else NTheme.ACCENT)
+	col.add_child(bar)
+
+	col = _card()
+	col.add_child(_label(_t("widget_maintenance_title"), 24, NTheme.TEXT, false))
+	var urgent := int(NConfig.game("onboarding.hint_repair_urgent_sp", 3))
+	var damaged := []
+	var total := 0
+	for row in colony.buildings:
+		if int(row["level"]) < 1:
+			continue
+		total += 1
+		if float(row["status"]) <= urgent:
+			damaged.append(row)
+	if damaged.is_empty():
+		col.add_child(_label(_t("widget_maintenance_none"), 20, NTheme.TEXT_2))
+	else:
+		col.add_child(_label(_t("widget_maintenance_count", {"count": damaged.size(), "total": total}), 22))
+		for row in damaged:
+			var id := int(row["building_id"])
+			col.add_child(_label("%s (%s, %s)   %s" % [NConfig.text("techtree.building_" + NConfig.building_key(id)), row["tile_x"], row["tile_y"], _t("widget_maintenance_status", {"sp": int(row["status"]), "max": int(NConfig.building(id).get("max_status_points", 20))})], 20, NTheme.DANGER))
+
+	col = _card()
+	col.add_child(_label(_t("widget_balance_title"), 24, NTheme.TEXT, false))
+	if colony.last_deltas.is_empty():
+		col.add_child(_label(_t("widget_balance_none"), 20, NTheme.TEXT_2))
+	else:
+		col.add_child(_label(_t("widget_balance_intro"), 20, NTheme.TEXT_2))
+		for k in [["regolith", "res_regolith"], ["werkstoffe", "res_werkstoffe"], ["organika", "res_organika"], ["credits", "res_credits"], ["trust", "res_trust"]]:
+			if k[0] == "trust" and not NTrust.numbers_visible(colony):
+				continue
+			var d := int(colony.last_deltas.get(k[0], 0))
+			col.add_child(_label("%s   %s" % [NConfig.text("resources." + k[1]), _signed(d)], 20, NTheme.SUCCESS if d > 0 else (NTheme.DANGER if d < 0 else NTheme.TEXT)))
+
+	col = _card()
+	col.add_child(_label(_t("widget_advisors_title"), 24, NTheme.TEXT, false))
+	if colony.advisors.is_empty():
+		col.add_child(_label(_t("widget_advisors_none"), 20, NTheme.TEXT_2))
+	else:
+		col.add_child(_label(_t("widget_advisors_count", {"count": colony.advisors.size()}), 22))
+		for a in colony.advisors:
+			col.add_child(_label("%s (%s)   +%d AP" % [NConfig.text("advisors." + str(a["key"])), ["Junior", "Senior", "Experte"][clampi(int(a["rank"]) - 1, 0, 2)], NAdvisor.ap_per_rank(int(a["rank"]))], 20))
+
+	col = _card()
+	col.add_child(_label(_t("widget_trust_events_title"), 24, NTheme.TEXT, false))
+	var lines := NTrust.event_lines(colony, colony.tick + 1).filter(func(l): return l["value"] != 0 or not l["following"].is_empty())
+	lines.sort_custom(func(a, b): return a["tick"] > b["tick"])
+	var numbers := NTrust.numbers_visible(colony)
+	if lines.is_empty():
+		col.add_child(_label(_t("widget_trust_events_none"), 20, NTheme.TEXT_2))
+	else:
+		var sum := 0
+		for l in lines:
+			sum += int(l["value"])
+			var txt := "%s — %s" % [_t("widget_trust_events_sol", {"sol": int(l["tick"]) + 1}), NConfig.text("trust.event_" + str(l["type"]))]
+			if numbers:
+				txt += "   " + _signed(int(l["value"]))
+				if not l["following"].is_empty():
+					txt += "  (" + _t("widget_trust_events_following", {"values": ", ".join(l["following"].map(func(v): return _signed(int(v))))}) + ")"
+			col.add_child(_label(txt, 20))
+		if numbers:
+			var cap: Variant = NConfig.game("trust.event_cap", null)
+			var tot := "%s   %s" % [_t("widget_trust_events_sum"), _signed(sum)]
+			if cap != null and absi(sum) >= int(cap):
+				tot += "  " + _t("widget_trust_events_capped", {"cap": cap})
+			col.add_child(_label(tot, 20))
+		else:
+			col.add_child(_label(NConfig.text("resources.popup_trust_numbers_locked"), 18, NTheme.TEXT_2))
 
 
 func _log_block() -> void:

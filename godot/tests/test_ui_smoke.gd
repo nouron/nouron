@@ -132,6 +132,10 @@ func test_run_sheet_shows_phases_result_and_repays() -> void:
 	sheet.rebuild()
 	sheet._act(NRun.repay(c))
 	sheet._act(NStipend.buy(c, "small"))
+	c.advisors.append({"key": "engineer", "rank": 2, "active_ticks": 0})
+	c.last_deltas = {"credits": 5, "trust": -1}
+	c.buildings[0]["status"] = 2.0
+	sheet.rebuild()
 	eq(c.trust_events.back()["type"], "stipend_small")
 	eq(c.repayments.size(), 1)
 	c.run_status = "failed"

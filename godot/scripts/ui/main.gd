@@ -834,6 +834,7 @@ func _on_end_sol() -> void:
 func _do_end_sol() -> void:
 	var before := NSolReport.snapshot(colony)
 	colony.end_sol()
+	colony.last_deltas = NSolReport.deltas(colony, before)
 	_move_mode = false
 	if (colony.run_status == "completed" or colony.run_status == "failed") and not colony.history_recorded:
 		NHistory.record(colony)
