@@ -43,3 +43,17 @@ Block 0: klein. Block 1: mittel (Logik + Screen). Block 2: mittel. Block 3: gro�
 - **E5 Pilot:** Anwerben geht erst, wenn ein Hangar steht (so ist es in Laravel); sein Fach-Deckel wirkt erst mit Training. Okay?
 - **E6 Navigation:** Berater, Cantina (und später Hangar, Datenarchiv) gehören in die untere Navigation (dort stehen sie schon, grau). Beim Fertigstellen jeweils freischalten. Richtig?
 - **E7 Texte/Charaktere:** Namen, Dialoge und Charakterbeschreibungen kommen aus `lang/de` (Export erweitern) und die Bilder aus `public/img/characters` als WebP-Kopien. Passt, auch wenn das Dutzende Dateien sind?
+
+
+## Block 3 – Cantina-Begegnungen (Feinplan, 2026-12-06)
+
+Reihenfolge in `processBarEncounters`: Begegnung (Einsatz/Auktion/Kontrakt) → Anliegen (nur wenn keine Begegnung feuerte) → Informations-Begegnung (immer eigener Kanal) → Geschichte → Kontrakt-Auszahlung. Zufall wie bei Gästen: eigener Seed, nicht PHP-gleich.
+
+| Schritt | Inhalt | Quelle |
+|---|---|---|
+| 3a | Begegnung: 1 offene gleichzeitig, Chance je Cantina-Stufe, Typ gleichverteilt (Einsatz 45 %-Wette um Credits, Auktion Organika→Credits, Kontrakt Credits je Sol für 3 Sole), 1 AP, Frist 2 Sole | `generateEncounterForColony`, `acceptEncounter` |
+| 3b | Anliegen: 9 Figuren (Gewichte, Cooldown, Erfolgschance, AP je Figur), Ausgänge je Figur. Schiffs-/Missions-Ausgänge (Schmuggler, Nav-Rabatt) bleiben draußen, bis der Hangar existiert | `generateConcernForColony`, `resolveConcern` |
+| 3c | Informations-Begegnung (Deva/Lenn, Vier-Ausgänge-Pool) | `generateInformationEncounterForColony` |
+| 3d | Geschichten-Begegnungen (nur Text) und Barkeeper Tomas (AP-Rat, Beziehungsstufe) | `pickStoryEncounter`, `talkToBartender` |
+
+Nicht übernommen: Charakter-Kodex/Pfadtiefe (Datenarchiv kommt später), Figuren-Szene (E2: erst Kartenliste).

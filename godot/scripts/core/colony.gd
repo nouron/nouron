@@ -36,6 +36,8 @@ var bar_offers: Array = []  # Cantina guests (NBar)
 var next_offer_id := 1
 var merchant_visits: Array = []  # NMerchant visits {id, tick_start, tick_end, was_visited, items[]}
 var next_visit_id := 1
+var bar_encounter: Dictionary = {}  # NBarEncounter
+var next_encounter_id := 1
 var next_item_id := 1
 var nexus_debt := 0
 var advisors: Array = []  # {key, rank, active_ticks}
@@ -571,7 +573,7 @@ func to_dict() -> Dictionary:
 		"tiles": tiles, "hunger_streak": hunger_streak, "hunger_unfed": hunger_unfed,
 		"hunger_need": hunger_need, "knowledge": knowledge, "free_explore_tick": free_explore_tick, "trust": trust, "trust_events": trust_events,
 		"rng_seed": rng_seed, "storm_warning_tick": storm_warning_tick, "secured": secured,
-		"last_encounter_tick": last_encounter_tick, "credits": credits, "bar_offers": bar_offers, "next_offer_id": next_offer_id, "merchant_visits": merchant_visits, "next_visit_id": next_visit_id, "next_item_id": next_item_id, "nexus_debt": nexus_debt, "advisors": advisors, "fired": fired, "plague_until": plague_until, "plague_ap": plague_ap, "sol_events": sol_events,
+		"last_encounter_tick": last_encounter_tick, "credits": credits, "bar_offers": bar_offers, "next_offer_id": next_offer_id, "merchant_visits": merchant_visits, "next_visit_id": next_visit_id, "bar_encounter": bar_encounter, "next_encounter_id": next_encounter_id, "next_item_id": next_item_id, "nexus_debt": nexus_debt, "advisors": advisors, "fired": fired, "plague_until": plague_until, "plague_ap": plague_ap, "sol_events": sol_events,
 	}
 
 
@@ -593,6 +595,8 @@ static func from_dict(d: Dictionary) -> NColony:
 	c.nexus_debt = int(d.get("nexus_debt", 0))
 	c.next_offer_id = int(d.get("next_offer_id", 1))
 	c.next_visit_id = int(d.get("next_visit_id", 1))
+	c.next_encounter_id = int(d.get("next_encounter_id", 1))
+	c.bar_encounter = d.get("bar_encounter", {})
 	c.next_item_id = int(d.get("next_item_id", 1))
 	c.merchant_visits = d.get("merchant_visits", [])
 	c.bar_offers = []

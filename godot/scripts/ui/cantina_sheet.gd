@@ -64,6 +64,7 @@ func rebuild() -> void:
 		_body.add_child(_margin(_label("%s: +%d %%" % [NConfig.text("colony.bar_offer_advantage_label"), int(roundf(float(adv["total"]) * 100))], 20, NTheme.TEXT_2, false)))
 	_body.add_child(_margin(_label(NConfig.text("colony.bar_offer_heading"), 26, NTheme.TEXT, false)))
 	_merchant_block()
+	_encounter_block()
 	var offers := NBar.active_offers(colony).filter(func(o): return int(o["visit"]) < 0)
 	if offers.is_empty():
 		_body.add_child(_margin(_label(NConfig.text("colony.bar_no_offers"), 22, NTheme.TEXT_2)))
@@ -105,6 +106,40 @@ func _merchant_block() -> void:
 		col.add_child(_label(NConfig.text("colony.merchant_section_trades"), 20, NTheme.TEXT_2, false))
 		for o in lots:
 			col.add_child(_offer_card(o))
+	_body.add_child(_margin(card))
+
+
+func _encounter_block() -> void:
+	var e := colony.bar_encounter
+	if e.is_empty() or e["accepted"] or int(e["expires_tick"]) <= colony.tick:
+		return
+	var type: String = e["type"]
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", NTheme.bevel(NTheme.SURFACE, NTheme.ACCENT, 2, 22, Vector4(18, 14, 26, 14)))
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	card.add_child(col)
+	col.add_child(_label(NConfig.text("colony.bar_encounter_%s_heading" % type), 24, NTheme.TEXT, false))
+	col.add_child(_label(NConfig.text("colony.bar_encounter_%s_body" % type), 20, NTheme.TEXT_2))
+	if int(e["give_resource"]) >= 0:
+		col.add_child(_res_row(int(e["give_resource"]), int(e["give_amount"]), NConfig.text("colony.bar_offer_give")))
+	col.add_child(_res_row(1, int(e["credits"]), NConfig.text("colony.bar_offer_get")))
+	var id: int = e["id"]
+	var b := Button.new()
+	b.theme_type_variation = "Primary"
+	b.custom_minimum_size = Vector2(0, 64)
+	b.text = "%s   %d AP" % [NConfig.text("colony.bar_encounter_accept"), int(NConfig.game("bar.encounter.ap_cost_accept", 0))]
+	b.pressed.connect(func():
+		var err := NBarEncounter.accept(colony, id)
+		var done := colony.bar_encounter
+		var msg := ""
+		if err == "":
+			if type == "wager":
+				msg = NConfig.text("colony.bar_encounter_wager_won" if done["won"] else "colony.bar_encounter_wager_lost")
+			_act("", msg, type == "wager" and not done["won"])
+		else:
+			_act(err, ""))
+	col.add_child(b)
 	_body.add_child(_margin(card))
 
 
