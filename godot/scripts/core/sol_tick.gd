@@ -13,6 +13,8 @@ static func run(c: NColony) -> void:
 	_food(c)
 	NEncounter.process(c)
 	_trust(c)
+	_credits(c)
+	NAdvisor.process_sol(c)
 	c.tick += 1
 	c.ap_left = c.ap_total()
 
@@ -89,6 +91,13 @@ static func _food(c: NColony) -> void:
 		c.hunger_streak = 1 + (prev_streak if prev_streak > 0 else 0)
 		c.hunger_unfed = need - stock
 		c.hunger_need = need
+
+
+## GameTick::generatePassiveCredits: Nexus subsidy + Uplink relay bonus while a Command Center stands.
+static func _credits(c: NColony) -> void:
+	if c.level_of(NColony.CC) <= 0:
+		return
+	c.credits += int(NConfig.game("credits.nexus_subsidy", 30)) + c.level_of(54) * int(NConfig.game("credits.relay_bonus_per_uplink_level", 20))
 
 
 ## GameTick step 8b: TrustService::calculateAndStore for the Sol being processed (tick + 1).

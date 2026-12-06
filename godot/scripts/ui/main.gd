@@ -25,6 +25,7 @@ var _rail: VBoxContainer
 var _panel_body: VBoxContainer
 var _sheet: Control
 var _chip_prev := {}
+var _nav_sub: HBoxContainer
 var _selected := Vector2i(999, 999)
 var _move_mode := false
 var _confirm: ConfirmationDialog
@@ -145,6 +146,18 @@ func _build_ui() -> void:
 	scroll.add_child(_panel_body)
 
 	# bottom navigation (Kolonie, Labor = Techtree; the rest follows with its screens)
+	_nav_sub = HBoxContainer.new()
+	_nav_sub.visible = false
+	_nav_sub.add_theme_constant_override("separation", 0)
+	for item in [["nav_map", _toggle_nav_sub], ["nav_advisors", _open_advisors]]:
+		var sb := Button.new()
+		sb.text = NConfig.text("colony." + item[0])
+		sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sb.custom_minimum_size = Vector2(0, 64)
+		sb.add_theme_font_size_override("font_size", 19)
+		sb.pressed.connect(item[1])
+		_nav_sub.add_child(sb)
+	root.add_child(_nav_sub)
 	var nav := PanelContainer.new()
 	nav.add_theme_stylebox_override("panel", NTheme.box(NTheme.BG, NTheme.BORDER, 1, 0, Vector4(0, 0, 0, 0)))
 	root.add_child(nav)
@@ -177,6 +190,10 @@ func _apply_safe_area() -> void:
 	_root_box.offset_bottom = -v.w
 
 
+func _toggle_nav_sub() -> void:
+	_nav_sub.visible = not _nav_sub.visible
+
+
 func _nav_button(key: String, fallback: String, enabled: bool) -> Button:
 	var b := Button.new()
 	b.text = NConfig.text("colony." + key) if key != "" else fallback
@@ -193,7 +210,20 @@ func _nav_button(key: String, fallback: String, enabled: bool) -> Button:
 	b.add_theme_color_override("font_disabled_color", NTheme.LOCKED_FG)
 	if key == "nav_techtree":
 		b.pressed.connect(_open_techtree)
+	elif key == "nav_colony":
+		b.pressed.connect(_toggle_nav_sub)
 	return b
+
+
+func _open_advisors() -> void:
+	var sheet := NAdvisorSheet.new()
+	sheet.setup(colony)
+	sheet.changed.connect(func():
+		_save()
+		_refresh())
+	sheet.closed.connect(func(): sheet.queue_free())
+	add_child(sheet)
+	NFx.fade_in(sheet)
 
 
 func _open_techtree() -> void:
@@ -238,6 +268,7 @@ func _rebuild_rail() -> void:
 	for ch in _rail.get_children():
 		ch.queue_free()
 	var ov := colony.colonists_overview()
+	_rail.add_child(_chip("res_credits", str(colony.credits), NConfig.text("resources.res_credits"), NTheme.RES_CREDITS_BG))
 	_rail.add_child(_chip("res_regolith", str(colony.resources[3]), NConfig.text("resources.res_regolith"), NTheme.RES_REGOLITH_BG))
 	_rail.add_child(_chip("res_compounds", str(colony.resources[4]), NConfig.text("resources.res_werkstoffe"), NTheme.RES_COMPOUNDS_BG))
 	_rail.add_child(_chip("res_organics", str(colony.resources[5]), NConfig.text("resources.res_organika"), NTheme.RES_ORGANICS_BG))

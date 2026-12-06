@@ -1,0 +1,169 @@
+# Advisors screen (Berater): four slots, hire / promote / fire. Logic lives in NAdvisor; this only draws.
+# Original: frontend/src/routes/(game)/advisors.
+class_name NAdvisorSheet
+extends Control
+
+signal changed
+signal closed
+
+var colony: NColony
+var _body: VBoxContainer
+var _message: Label
+var _confirm: ConfirmationDialog
+var _fire_key := ""
+
+
+func setup(c: NColony) -> void:
+	colony = c
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	var bg := ColorRect.new()
+	bg.color = NTheme.BG
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(bg)
+	var root := VBoxContainer.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_theme_constant_override("separation", 0)
+	add_child(root)
+	var head := PanelContainer.new()
+	head.add_theme_stylebox_override("panel", NTheme.box(NTheme.BG, NTheme.ACCENT, 0, 0, Vector4(18, 12, 18, 12)))
+	root.add_child(head)
+	var row := HBoxContainer.new()
+	head.add_child(row)
+	var title := _label(NConfig.text("advisors.ui_title").to_upper(), 30, NTheme.TEXT, false)
+	title.add_theme_font_override("font", NTheme.display_font(4))
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(title)
+	var close := Button.new()
+	close.text = NConfig.text("techtree.detail_close")
+	close.pressed.connect(func(): closed.emit())
+	row.add_child(close)
+	var line := ColorRect.new()
+	line.color = NTheme.ACCENT
+	line.custom_minimum_size = Vector2(0, 4)
+	root.add_child(line)
+	_message = _label("", 20, NTheme.DANGER)
+	_message.visible = false
+	root.add_child(_margin(_message))
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	root.add_child(scroll)
+	_body = VBoxContainer.new()
+	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body.add_theme_constant_override("separation", 12)
+	scroll.add_child(_body)
+	_confirm = ConfirmationDialog.new()
+	_confirm.dialog_autowrap = true
+	_confirm.min_size = Vector2i(620, 0)
+	_confirm.ok_button_text = NConfig.text("advisors.dialog_fire")
+	_confirm.cancel_button_text = NConfig.text("advisors.dialog_cancel")
+	_confirm.confirmed.connect(_do_fire)
+	add_child(_confirm)
+	rebuild()
+
+
+func rebuild() -> void:
+	for ch in _body.get_children():
+		ch.queue_free()
+	var info := NAdvisor.slot_info(colony)
+	_body.add_child(_margin(_label("%s %d / %d   ·   %s %d" % [NConfig.text("advisors.ui_slots"), info["used"], info["max"], NConfig.text("resources.res_credits"), colony.credits], 22, NTheme.TEXT_2, false)))
+	for s in NAdvisor.slots(colony):
+		_body.add_child(_margin(_slot_card(s)))
+
+
+func _slot_card(s: Dictionary) -> Control:
+	var card := PanelContainer.new()
+	var locked: bool = s["state"] == "locked"
+	card.add_theme_stylebox_override("panel", NTheme.bevel(NTheme.LOCKED if locked else NTheme.SURFACE, NTheme.BORDER_STRONG if locked else NTheme.ACCENT, 2, 22, Vector4(18, 14, 26, 14)))
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	card.add_child(col)
+	if s["path_open"]:
+		col.add_child(_label(NConfig.text("advisors.ui_path_pending"), 26, NTheme.LOCKED_FG if locked else NTheme.TEXT))
+		col.add_child(_label(NConfig.text("advisors.desc_path_open"), 20, NTheme.TEXT_2))
+		if locked:
+			col.add_child(_label(NConfig.text("advisors.ui_cc_required", {"level": s["cc_required"]}), 20, NTheme.LOCKED_FG))
+		return card
+	var key: String = s["key"]
+	col.add_child(_label(NConfig.text("advisors." + key), 28, NTheme.LOCKED_FG if locked else NTheme.TEXT))
+	col.add_child(_label(NConfig.text("advisors." + key + "_desc"), 20, NTheme.TEXT_2))
+	col.add_child(_label(NConfig.text("advisors.effects_" + key), 20, NTheme.TEXT_2))
+	if locked:
+		col.add_child(_label(NConfig.text("advisors.ui_cc_required", {"level": s["cc_required"]}), 20, NTheme.LOCKED_FG))
+		return card
+	var a: Dictionary = s["advisor"]
+	if a.is_empty():
+		col.add_child(_label("%s: %d Cr %s   ·   +%d AP" % [NConfig.text("advisors.dialog_upkeep"), NAdvisor.upkeep(1), NConfig.text("advisors.ui_terms_per_sol"), NAdvisor.ap_per_rank(1)], 20, NTheme.TEXT_2))
+		var hire := Button.new()
+		hire.theme_type_variation = "Primary"
+		hire.text = "%s   %d Cr" % [NConfig.text("advisors.dialog_hire"), NAdvisor.hire_cost(key)]
+		hire.custom_minimum_size = Vector2(0, 64)
+		hire.pressed.connect(func(): _act(NAdvisor.hire(colony, key), "advisors.hired"))
+		col.add_child(hire)
+		return card
+	var rank := int(a["rank"])
+	col.add_child(_label("%s · %s" % [NAdvisor.RANK_NAMES[rank], NConfig.text("advisors.ui_active")], 22, NTheme.SUCCESS))
+	var next: Variant = NConfig.game("advisor.rank_thresholds." + str(rank), null)
+	var prog := "%s: %d" % [NConfig.text("advisors.ui_ticks"), a["active_ticks"]]
+	prog += (" / %d" % int(next)) if next != null else "  (%s)" % NConfig.text("advisors.ui_max")
+	col.add_child(_label(prog, 20, NTheme.TEXT))
+	col.add_child(_label("+%d AP   ·   %s %d Cr %s" % [NAdvisor.ap_per_rank(rank), NConfig.text("advisors.dialog_upkeep"), NAdvisor.upkeep(rank), NConfig.text("advisors.ui_terms_per_sol")], 20, NTheme.TEXT_2))
+	if rank < 3:
+		var cost := int(NConfig.game("advisor.promotion_costs." + str(rank + 1), 0))
+		var pb := Button.new()
+		pb.text = "%s   %d Cr" % [NConfig.text("advisors.ui_promote"), cost]
+		pb.custom_minimum_size = Vector2(0, 64)
+		pb.disabled = next == null or int(a["active_ticks"]) < int(next)
+		pb.pressed.connect(func(): _act(NAdvisor.promote(colony, key), "advisors.promoted"))
+		col.add_child(pb)
+	var fb := Button.new()
+	fb.text = NConfig.text("advisors.dialog_fire")
+	fb.custom_minimum_size = Vector2(0, 64)
+	fb.pressed.connect(func():
+		_fire_key = key
+		_confirm.title = NConfig.text("advisors.dialog_fire_title")
+		_confirm.dialog_text = "%s %s" % [NConfig.text("advisors." + key), NConfig.text("advisors.dialog_fire_confirm")]
+		_confirm.popup_centered())
+	col.add_child(fb)
+	return card
+
+
+func _do_fire() -> void:
+	NAdvisor.fire(colony, _fire_key)
+	_act("", "advisors.fired")
+
+
+func _act(blocker: String, ok_key: String) -> void:
+	_message.visible = true
+	if blocker == "":
+		_message.text = NConfig.text(ok_key)
+		_message.add_theme_color_override("font_color", NTheme.SUCCESS)
+	else:
+		var key := "advisors.error_" + blocker
+		var txt := NConfig.text(key)
+		if txt == key:
+			txt = NConfig.text("advisors.error_promotion_" + blocker)
+		if txt.begins_with("advisors."):
+			txt = NConfig.text("advisors.error_generic")
+		_message.text = txt
+		_message.add_theme_color_override("font_color", NTheme.DANGER)
+	changed.emit()
+	rebuild()
+
+
+func _margin(c: Control) -> MarginContainer:
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", 16)
+	m.add_theme_constant_override("margin_right", 16)
+	m.add_theme_constant_override("margin_top", 4)
+	m.add_child(c)
+	return m
+
+
+func _label(text: String, size: int = 22, color: Color = NTheme.TEXT, wrap: bool = true) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	return l

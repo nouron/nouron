@@ -1,0 +1,22 @@
+{
+    "engineer": {
+        "id": 35,
+        "trust_per_unit": 0,
+        "credits": 300
+    },
+    "scientist": {
+        "id": 36,
+        "trust_per_unit": 0,
+        "credits": 400
+    },
+    "pilot": {
+        "id": 89,
+        "trust_per_unit": 0,
+        "credits": 500
+    },
+    "trader": {
+        "id": 92,
+        "trust_per_unit": 0,
+        "credits": 350
+    }
+}

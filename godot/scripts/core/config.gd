@@ -9,6 +9,7 @@ static var _ref: Array = []
 static var _lang: Dictionary = {}
 static var _knowledge: Dictionary = {}
 static var _ref_res: Array = []
+static var _advisors: Dictionary = {}
 
 
 static func ensure_loaded() -> void:
@@ -20,6 +21,7 @@ static func ensure_loaded() -> void:
 	_lang = _read("res://data/lang_de.json")
 	_knowledge = _read("res://data/knowledge.json")
 	_ref_res = _read("res://data/ref_researches.json")
+	_advisors = _read("res://data/advisors.json")
 
 
 static func _read(path: String) -> Variant:
@@ -102,6 +104,12 @@ static func cumulative(curve: Dictionary, level: int) -> int:
 	for i in range(1, mini(level, top) + 1):
 		total += int(curve.get(str(i), 0))
 	return total
+
+
+## config/advisors.php entry by key ("engineer"), {} if unknown.
+static func advisor(key: String) -> Dictionary:
+	ensure_loaded()
+	return _advisors.get(key, {})
 
 
 ## config/knowledge.php entry by knowledge id ({} if unknown).

@@ -1,5 +1,5 @@
 # Port of App\Services\Techtree\ResearchService (Kenntnisse): invest, per-Sol cap, level-up gates.
-# Not ported: advisor cap bonus (cap stays at the config base), silent research / investBonus.
+# Not ported: silent research / investBonus.
 class_name NKnowledge
 extends RefCounted
 
@@ -42,8 +42,14 @@ static func cap() -> Variant:
 	return NConfig.game("knowledge_ap_cap_per_sol.base", null)
 
 
+## Cap incl. the scientist's field bonus (ResearchService).
+static func cap_for(c: NColony) -> Variant:
+	var base: Variant = cap()
+	return null if base == null else int(base) + NAdvisor.cap_bonus(c, "scientist")
+
+
 static func cap_remaining(c: NColony, id: int) -> int:
-	var limit: Variant = cap()
+	var limit: Variant = cap_for(c)
 	if limit == null:
 		return -1
 	var row: Dictionary = c.knowledge.get(id, {})

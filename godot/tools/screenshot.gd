@@ -1,5 +1,5 @@
 # Renders the main scene to a PNG (needs a display, e.g. xvfb-run + --rendering-method gl_compatibility):
-#   xvfb-run -a godot --path godot --rendering-method gl_compatibility -s res://tools/screenshot.gd -- out.png [q,r] [sheet] [move] [sol] [ld:building,instance] [tt] [tt:knowledgeId] [storm]
+#   xvfb-run -a godot --path godot --rendering-method gl_compatibility -s res://tools/screenshot.gd -- out.png [q,r] [sheet] [move] [sol] [ld:building,instance] [tt] [tt:knowledgeId] [storm] [adv]
 extends SceneTree
 
 
@@ -29,6 +29,10 @@ func _init() -> void:
 			main._open_techtree()
 			if a.begins_with("tt:"):
 				main.get_child(main.get_child_count() - 1)._open(int(a.substr(3)))
+		elif a == "adv":
+			main._open_advisors()
+			NAdvisor.hire(main.colony, "engineer")
+			main.get_child(main.get_child_count() - 1).rebuild()
 		elif a == "storm":
 			main.colony.storm_warning_tick = main.colony.tick
 			main._refresh()

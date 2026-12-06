@@ -31,6 +31,10 @@ var secured: Array = []  # {key "building:instance", tick} for the current front
 var last_encounter_tick := -1  # last resolved encounter (cooldown)
 var plague_until := -1  # AP malus while tick <= this
 var plague_ap := 0
+var credits := 0
+var nexus_debt := 0
+var advisors: Array = []  # {key, rank, active_ticks}
+var fired: Dictionary = {}  # advisor key -> Sol of the dismissal (same-Sol re-hire guard)
 var sol_events: Array = []  # what happened in the last Sol change, for the report
 
 
@@ -42,6 +46,7 @@ static func create(map_seed: int = 0) -> NColony:
 	c.resources[ORGANIKA] = 10
 	c.ap_left = c.ap_total()
 	c.rng_seed = map_seed
+	c.credits = int(NConfig.game("run.start_loan", 3000))
 	c.tiles = NMapGen.generate(map_seed)
 	c.buildings.append(_new_row(CC, 1, 1, 0, 0, 16.0))
 	c.buildings.append(_new_row(HARVESTER, 1, 1, 1, 0, 16.0))
@@ -67,7 +72,7 @@ func ap_base() -> int:
 
 ## AP pool of a Sol: base + trust band (AdvisorService::getApBreakdown; no advisors/plague yet).
 func ap_total() -> int:
-	return maxi(0, ap_base() + NTrust.ap_bonus(trust) - (plague_ap if plague_until >= tick else 0))
+	return maxi(0, ap_base() + NAdvisor.ap_bonus(self) + NTrust.ap_bonus(trust) - (plague_ap if plague_until >= tick else 0))
 
 
 ## Out-of-tick events (level-up) are picked up by the next Sol change.
@@ -160,7 +165,8 @@ func food_need() -> int:
 
 
 func ap_cap_per_sol() -> Variant:
-	return NConfig.game("build.ap_cap_per_sol.base", null)
+	var base: Variant = NConfig.game("build.ap_cap_per_sol.base", null)
+	return null if base == null else int(base) + NAdvisor.cap_bonus(self, "engineer")
 
 
 ## AP of this row's building still allowed this Sol (-1 = no cap rule).
@@ -289,12 +295,14 @@ func place(building_id: int, q: int, r: int) -> String:
 		existing["tile_x"] = q
 		existing["tile_y"] = r
 		existing["pending_until_tick"] = -1
+		existing["placed_at_tick"] = tick
 		existing["ap_spend"] = maxi(int(existing["ap_spend"]), 1)
 		return ""
 	var next_id := 1
 	for b in instances_of(building_id):
 		next_id = maxi(next_id, int(b["instance_id"]) + 1)
 	var row := _new_row(building_id, next_id, 0, q, r)
+	row["placed_at_tick"] = tick
 	row["ap_spend"] = 1  # the placement AP is the first AP of the 0 -> 1 level-up
 	buildings.append(row)
 	return ""
@@ -558,7 +566,7 @@ func to_dict() -> Dictionary:
 		"tiles": tiles, "hunger_streak": hunger_streak, "hunger_unfed": hunger_unfed,
 		"hunger_need": hunger_need, "knowledge": knowledge, "free_explore_tick": free_explore_tick, "trust": trust, "trust_events": trust_events,
 		"rng_seed": rng_seed, "storm_warning_tick": storm_warning_tick, "secured": secured,
-		"last_encounter_tick": last_encounter_tick, "plague_until": plague_until, "plague_ap": plague_ap, "sol_events": sol_events,
+		"last_encounter_tick": last_encounter_tick, "credits": credits, "nexus_debt": nexus_debt, "advisors": advisors, "fired": fired, "plague_until": plague_until, "plague_ap": plague_ap, "sol_events": sol_events,
 	}
 
 
@@ -576,6 +584,14 @@ static func from_dict(d: Dictionary) -> NColony:
 	c.storm_warning_tick = int(d.get("storm_warning_tick", -1))
 	c.last_encounter_tick = int(d.get("last_encounter_tick", -1))
 	c.plague_until = int(d.get("plague_until", -1))
+	c.credits = int(d.get("credits", NConfig.game("run.start_loan", 3000)))
+	c.nexus_debt = int(d.get("nexus_debt", 0))
+	c.advisors = []
+	for a in d.get("advisors", []):
+		c.advisors.append({"key": String(a["key"]), "rank": int(a["rank"]), "active_ticks": int(a["active_ticks"])})
+	c.fired = {}
+	for k in d.get("fired", {}):
+		c.fired[String(k)] = int(d["fired"][k])
 	c.plague_ap = int(d.get("plague_ap", 0))
 	c.secured = []
 	for x in d.get("secured", []):

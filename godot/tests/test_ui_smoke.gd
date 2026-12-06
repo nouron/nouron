@@ -58,3 +58,19 @@ func test_techtree_sheet_lists_knowledge_and_invests() -> void:
 	sheet._on_close()
 	eq(sheet._selected, -1)
 	sheet.free()
+
+
+func test_advisor_sheet_hires_promotes_and_fires() -> void:
+	var sheet := NAdvisorSheet.new()
+	sheet.setup(NColony.create(5))
+	var changed := [0]
+	sheet.changed.connect(func(): changed[0] += 1)
+	sheet._act(NAdvisor.hire(sheet.colony, "engineer"), "advisors.hired")
+	eq(changed[0], 1)
+	ok(not NAdvisor.get_advisor(sheet.colony, "engineer").is_empty())
+	sheet._act(NAdvisor.promote(sheet.colony, "engineer"), "advisors.promoted")
+	ok(sheet._message.visible and sheet._message.text != "", "promotion blocker is shown")
+	sheet._fire_key = "engineer"
+	sheet._do_fire()
+	ok(NAdvisor.get_advisor(sheet.colony, "engineer").is_empty())
+	sheet.free()
