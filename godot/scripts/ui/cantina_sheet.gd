@@ -1,0 +1,155 @@
+# Cantina screen (guests and their trade offers). Logic lives in NBar; this only draws.
+# Original: frontend/src/routes/(game)/cantina. Encounters / characters follow in a later block.
+class_name NCantinaSheet
+extends Control
+
+signal changed
+signal closed
+
+const ICONS := {1: "res_credits", 3: "res_regolith", 4: "res_compounds", 5: "res_organics"}
+const NAMES := {1: "res_credits", 3: "res_regolith", 4: "res_werkstoffe", 5: "res_organika"}
+
+var colony: NColony
+var _body: VBoxContainer
+var _message: Label
+
+
+func setup(c: NColony) -> void:
+	colony = c
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	var bg := ColorRect.new()
+	bg.color = NTheme.BG
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(bg)
+	var root := VBoxContainer.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_theme_constant_override("separation", 0)
+	add_child(root)
+	var head := PanelContainer.new()
+	head.add_theme_stylebox_override("panel", NTheme.box(NTheme.BG, NTheme.ACCENT, 0, 0, Vector4(18, 12, 18, 12)))
+	root.add_child(head)
+	var row := HBoxContainer.new()
+	head.add_child(row)
+	var title := _label(NConfig.text("colony.bar_title").to_upper(), 30, NTheme.TEXT, false)
+	title.add_theme_font_override("font", NTheme.display_font(4))
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(title)
+	var close := Button.new()
+	close.text = NConfig.text("techtree.detail_close")
+	close.pressed.connect(func(): closed.emit())
+	row.add_child(close)
+	var line := ColorRect.new()
+	line.color = NTheme.ACCENT
+	line.custom_minimum_size = Vector2(0, 4)
+	root.add_child(line)
+	_message = _label("", 20, NTheme.DANGER)
+	_message.visible = false
+	root.add_child(_margin(_message))
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	root.add_child(scroll)
+	_body = VBoxContainer.new()
+	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body.add_theme_constant_override("separation", 12)
+	scroll.add_child(_body)
+	rebuild()
+
+
+func rebuild() -> void:
+	for ch in _body.get_children():
+		ch.queue_free()
+	var adv := NBar.advantage(colony)
+	if float(adv["total"]) > 0.0:
+		_body.add_child(_margin(_label("%s: +%d %%" % [NConfig.text("colony.bar_offer_advantage_label"), int(roundf(float(adv["total"]) * 100))], 20, NTheme.TEXT_2, false)))
+	_body.add_child(_margin(_label(NConfig.text("colony.bar_offer_heading"), 26, NTheme.TEXT, false)))
+	var offers := NBar.active_offers(colony)
+	if offers.is_empty():
+		_body.add_child(_margin(_label(NConfig.text("colony.bar_no_offers"), 22, NTheme.TEXT_2)))
+	for o in offers:
+		_body.add_child(_margin(_offer_card(o)))
+
+
+func _res_row(res: int, amount: int, caption: String) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	row.add_child(_label(caption, 20, NTheme.TEXT_2, false))
+	var tr := TextureRect.new()
+	tr.texture = load("res://assets/img/icons/%s.webp" % ICONS[res])
+	tr.custom_minimum_size = Vector2(30, 30)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(tr)
+	row.add_child(_label("%d %s" % [amount, NConfig.text("resources." + NAMES[res])], 24, NTheme.TEXT, false))
+	return row
+
+
+func _offer_card(o: Dictionary) -> Control:
+	var t := NBar.effective_terms(o, colony)
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", NTheme.bevel(NTheme.SURFACE, NTheme.ACCENT if o["negotiated"] else NTheme.BORDER_STRONG, 2, 22, Vector4(18, 14, 26, 14)))
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	card.add_child(col)
+	col.add_child(_res_row(t["give_resource"], t["give_amount"], NConfig.text("colony.bar_offer_give")))
+	col.add_child(_res_row(t["get_resource"], t["get_amount"], NConfig.text("colony.bar_offer_get")))
+	if o["negotiated"]:
+		col.add_child(_label(NConfig.text("colony.bar_offer_negotiated_label").trim_suffix(":"), 20, NTheme.SUCCESS))
+	col.add_child(_label("%s %d" % [NConfig.text("colony.bar_offer_expires"), o["expires_tick"]], 20, NTheme.TEXT_2, false))
+	var id: int = o["id"]
+	var accept := Button.new()
+	accept.theme_type_variation = "Primary"
+	var ap := 0 if o["negotiated"] else int(NConfig.game("bar.ap_cost_accept", 1))
+	accept.text = NConfig.text("colony.bar_offer_accept") + (("   %d AP" % ap) if ap > 0 else "")
+	accept.custom_minimum_size = Vector2(0, 64)
+	accept.pressed.connect(func(): _act(NBar.accept(colony, id), ""))
+	col.add_child(accept)
+	if not o["negotiated"] and not t["fixed_price"] and NBar.trader_rank(colony) >= 1:
+		var ch := NBar.negotiate_chance(colony)
+		var neg := Button.new()
+		neg.text = "%s  (%d %%)   %d AP" % [NConfig.text("colony.bar_offer_negotiate"), ch["total_percent"], int(NConfig.game("bar.ap_cost_negotiate", 2))]
+		neg.custom_minimum_size = Vector2(0, 64)
+		neg.pressed.connect(func():
+			var give_res := int(o["give_resource"])
+			var r := NBar.negotiate(colony, id)
+			if r["error"] == "":
+				if r["success"]:
+					_act("", "")
+				else:
+					_act("", NConfig.text("colony.bar_offer_negotiate_failed", {"name": NConfig.text("colony.bar_title"), "resource": NConfig.text("resources." + NAMES[give_res]), "ap": NConfig.game("bar.ap_cost_negotiate", 2)}), true)
+			else:
+				_act(r["error"], ""))
+		col.add_child(neg)
+	return card
+
+
+func _act(blocker: String, text: String, bad: bool = false) -> void:
+	_message.visible = true
+	if blocker == "":
+		_message.text = text
+		_message.add_theme_color_override("font_color", NTheme.DANGER if bad else NTheme.SUCCESS)
+	else:
+		var key := "colony." + blocker
+		var txt := NConfig.text(key)
+		_message.text = blocker if txt == key else txt
+		_message.add_theme_color_override("font_color", NTheme.DANGER)
+	changed.emit()
+	rebuild()
+
+
+func _margin(c: Control) -> MarginContainer:
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", 16)
+	m.add_theme_constant_override("margin_right", 16)
+	m.add_theme_constant_override("margin_top", 4)
+	m.add_child(c)
+	return m
+
+
+func _label(text: String, size: int = 22, color: Color = NTheme.TEXT, wrap: bool = true) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	return l

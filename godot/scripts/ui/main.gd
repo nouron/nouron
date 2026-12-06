@@ -26,6 +26,7 @@ var _panel_body: VBoxContainer
 var _sheet: Control
 var _chip_prev := {}
 var _nav_sub: HBoxContainer
+var _nav_cantina: Button
 var _selected := Vector2i(999, 999)
 var _move_mode := false
 var _confirm: ConfirmationDialog
@@ -164,7 +165,7 @@ func _build_ui() -> void:
 	var nrow := HBoxContainer.new()
 	nrow.add_theme_constant_override("separation", 0)
 	nav.add_child(nrow)
-	for item in [["nav_colony", "Kolonie", true], ["nav_techtree", "Labor", true], ["nav_cantina", "Cantina", false], ["", "Hangar", false], ["nav_group_archive", "Datenarchiv", false]]:
+	for item in [["nav_colony", "Kolonie", true], ["nav_techtree", "Labor", true], ["nav_cantina", "Cantina", true], ["", "Hangar", false], ["nav_group_archive", "Datenarchiv", false]]:
 		nrow.add_child(_nav_button(item[0], item[1], item[2]))
 
 	_confirm = ConfirmationDialog.new()
@@ -212,7 +213,21 @@ func _nav_button(key: String, fallback: String, enabled: bool) -> Button:
 		b.pressed.connect(_open_techtree)
 	elif key == "nav_colony":
 		b.pressed.connect(_toggle_nav_sub)
+	elif key == "nav_cantina":
+		_nav_cantina = b
+		b.pressed.connect(_open_cantina)
 	return b
+
+
+func _open_cantina() -> void:
+	var sheet := NCantinaSheet.new()
+	sheet.setup(colony)
+	sheet.changed.connect(func():
+		_save()
+		_refresh())
+	sheet.closed.connect(func(): sheet.queue_free())
+	add_child(sheet)
+	NFx.fade_in(sheet)
 
 
 func _open_advisors() -> void:
@@ -247,6 +262,8 @@ func _refresh() -> void:
 	_ap_ring.set_values(colony.ap_left, colony.ap_total())
 	_rebuild_rail()
 	_rebuild_panel()
+	_nav_cantina.disabled = colony.level_of(NBar.BAR) < 1
+	_nav_cantina.tooltip_text = NConfig.text("colony.nav_cantina_locked") if _nav_cantina.disabled else ""
 	var storm := NEncounter.outlook(colony)
 	if not storm.is_empty() and _hint.text == "":
 		_say(_storm_lead(storm), true)

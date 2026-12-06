@@ -74,3 +74,22 @@ func test_advisor_sheet_hires_promotes_and_fires() -> void:
 	sheet._do_fire()
 	ok(NAdvisor.get_advisor(sheet.colony, "engineer").is_empty())
 	sheet.free()
+
+
+func test_cantina_sheet_accepts_and_negotiates() -> void:
+	var c := NColony.create(5)
+	c.advisors.append({"key": "trader", "rank": 3, "active_ticks": 0})
+	c.bar_offers = [
+		{"id": 1, "give_resource": 3, "give_amount": 10, "get_resource": 5, "get_amount": 6, "expires_tick": 5, "accepted": false, "negotiated": false, "roll_key": 100, "visit": -1},
+		{"id": 2, "give_resource": 3, "give_amount": 10, "get_resource": 1, "get_amount": 200, "expires_tick": 5, "accepted": false, "negotiated": false, "roll_key": 101, "visit": -1},
+	]
+	var sheet := NCantinaSheet.new()
+	sheet.setup(c)
+	var changed := [0]
+	sheet.changed.connect(func(): changed[0] += 1)
+	sheet._act(NBar.accept(c, 1), "ok")
+	eq(changed[0], 1)
+	ok(c.bar_offers[0]["accepted"])
+	sheet._act(NBar.accept(c, 1), "")
+	ok(sheet._message.text != "", "blocker is shown")
+	sheet.free()

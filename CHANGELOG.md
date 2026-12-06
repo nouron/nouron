@@ -3,6 +3,7 @@
 ## 2026-12-05
 
 - Godot-Port: Kolonie-Screen ans Original angeglichen (abgeschrägte Buttons, Serif-Wortmarke, Sol-Kasten, untere Navigation) plus Mikrointeraktionen (Druck-Feedback, Einblenden, Aufblitzen).
+- Godot-Port: Cantina-Gäste (Tauschangebote, Handelsvorteil, Annehmen, Verhandeln) mit Cantina-Screen; Navigation schaltet Cantina frei, sobald sie gebaut ist.
 - Godot-Port: Credits (Start-Darlehen, Zuschuss, Nexus-Schuld) und Berater (Anwerben, Rang, Unterhalt, AP und Fach-Deckel) mit Berater-Screen und Credits-Chip.
 - Godot-Port: Begegnungen portiert (`NEncounter`): Sturmfront mit Vorwarnung und Sichern, Geologische Instabilität, Krankheitswelle; Sol-Bericht und Sturm-Hinweis im Kolonie-Screen; Leitstellen-Recycling auch bei Zerfall.
 - Godot-Port: Renderer auf `gl_compatibility`; Vertrauen portiert (Gebäude, Ereignisse, Hunger, Stufen-AP im Sol-Pool). Android-Debug-Export und Web-Export eingerichtet, Test im Android-Emulator (GL-Renderer, volle Bildschirmhöhe). Safe-Area-Abstände (Notch, Statusleiste) und Vertrauens-Chip (Stufe, Zahl nur mit Labor). Kenntnisse (Kern ohne Screen): Daten-Export, Invest mit Voraussetzungs-Gebäude, Sol-Deckel und CC-Gate, Stufenaufstieg. AP-Rabatte (Labor auf Kenntnisse, Konstruktion auf Kommandozentrale). Kenntnis-Effekte: Trust-Anteil, Geologie, Agronomie, Gratis-Erkundung. Techtree-Screen für Kenntnisse (Karten im Original-Look), Gestaltungsnotizen zum Original unter `godot/docs/original-ui/`.

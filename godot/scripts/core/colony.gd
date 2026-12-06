@@ -32,6 +32,8 @@ var last_encounter_tick := -1  # last resolved encounter (cooldown)
 var plague_until := -1  # AP malus while tick <= this
 var plague_ap := 0
 var credits := 0
+var bar_offers: Array = []  # Cantina guests (NBar)
+var next_offer_id := 1
 var nexus_debt := 0
 var advisors: Array = []  # {key, rank, active_ticks}
 var fired: Dictionary = {}  # advisor key -> Sol of the dismissal (same-Sol re-hire guard)
@@ -566,7 +568,7 @@ func to_dict() -> Dictionary:
 		"tiles": tiles, "hunger_streak": hunger_streak, "hunger_unfed": hunger_unfed,
 		"hunger_need": hunger_need, "knowledge": knowledge, "free_explore_tick": free_explore_tick, "trust": trust, "trust_events": trust_events,
 		"rng_seed": rng_seed, "storm_warning_tick": storm_warning_tick, "secured": secured,
-		"last_encounter_tick": last_encounter_tick, "credits": credits, "nexus_debt": nexus_debt, "advisors": advisors, "fired": fired, "plague_until": plague_until, "plague_ap": plague_ap, "sol_events": sol_events,
+		"last_encounter_tick": last_encounter_tick, "credits": credits, "bar_offers": bar_offers, "next_offer_id": next_offer_id, "nexus_debt": nexus_debt, "advisors": advisors, "fired": fired, "plague_until": plague_until, "plague_ap": plague_ap, "sol_events": sol_events,
 	}
 
 
@@ -586,6 +588,14 @@ static func from_dict(d: Dictionary) -> NColony:
 	c.plague_until = int(d.get("plague_until", -1))
 	c.credits = int(d.get("credits", NConfig.game("run.start_loan", 3000)))
 	c.nexus_debt = int(d.get("nexus_debt", 0))
+	c.next_offer_id = int(d.get("next_offer_id", 1))
+	c.bar_offers = []
+	for o in d.get("bar_offers", []):
+		c.bar_offers.append({
+			"id": int(o["id"]), "give_resource": int(o["give_resource"]), "give_amount": int(o["give_amount"]),
+			"get_resource": int(o["get_resource"]), "get_amount": int(o["get_amount"]), "expires_tick": int(o["expires_tick"]),
+			"accepted": bool(o["accepted"]), "negotiated": bool(o["negotiated"]), "roll_key": int(o["roll_key"]), "visit": int(o["visit"]),
+		})
 	c.advisors = []
 	for a in d.get("advisors", []):
 		c.advisors.append({"key": String(a["key"]), "rank": int(a["rank"]), "active_ticks": int(a["active_ticks"])})

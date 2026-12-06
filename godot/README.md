@@ -30,13 +30,14 @@ godot --path godot                                                  # Spiel star
 | Screen: Header mit AP-Ring, Ressourcenleiste, Hexkarte mit Grafiken, Feld-Panel, Baumenü, „Sol beenden“ | `frontend/src/routes/(game)/colony` |
 | Kenntnisse (Logik ohne Screen): Voraussetzungs-Gebäude, 1 AP je Invest, Deckel pro Kenntnis und Sol, CC-Gate ab Stufe 4, Stufenaufstieg, Trust-Ereignis | `ResearchService` |
 | Credits (Start 3000 = Nexus-Darlehen, Zuschuss + Uplink-Relais je Sol, Nexus-Schuld) und Berater (4 Typen, Plätze nach CC-Stufe, Pfad-Gebäude-Gate, Anwerben/Entlassen/Befördern, Unterhalt, Pool-AP und Fach-Deckel nach Rang), Berater-Screen | `AdvisorService`, `AdvisorController`, `GameTick` 8c/8d/9 |
+| Cantina-Gäste (Block 2): Tauschangebote nach Cantina-Stufe und Konsul-Rang, Handelsvorteil (Konsul, Handelsposten, Kenntnis Handel, stiller Deckel), Annehmen, Verhandeln mit verdeckter Chance; Cantina-Screen als Liste | `BarService`, `TradeAdvantageService` |
 | Begegnungen: Sturmfront (Vorwarnung 2 Sole, Sichern 1 AP/Gebäude, Ausgang je Gebäude, Rückbau bei kritisch, Vertrauen einmal), Geologische Instabilität (Harvester 3 Sole aus), Krankheitswelle (nur bei Hunger/Unruhe, −1 AP für 5 Sole) | `GameTick::processEncounters`, `EncounterService`, `StormFrontService` |
 | Kenntnis-Effekte: Trust-Anteil, Geologie (Harvester-Ertrag, einmal je Kolonie), Agronomie (Organika, nur mit Agrardom), Kartografie (erste Erkundung je Sol gratis ab Stufe 4) | `TrustService`, `GameTick`, `ColonyTileService` |
 | Techtree-Screen (nur Kenntnisse): Knoten-Karten im Look des Originals, Detail mit AP-Knopf, Sperr-Gründe | `frontend/src/routes/(game)/techtree` |
 | AP-Rabatte: Labor auf Kenntnis-Aufstiege, Konstruktion auf teure Gebäude-Aufstiege (ab Mindestkosten, mit Boden) | `ProjectBonusService` |
 | Texte aus `lang/de` (Gebäude, Fehler, Ressourcen) | `lang/de/*.php` |
 
-Nicht portiert: Trust-Anteile aus Forschung/Schiffen und Trust-Ereignisse außer Gebäudestufe/Nahrung, Cantina-Begegnungen, Bar, Händler, Techtree-Graph (Gebäude, Schiffe, Berater; Vorlage in `godot/docs/original-ui/`), Kenntnis-Effekte von Kartografie-Missionsrabatt, Handel, Gesundheit, Verteidigung, Missionen, Cantina-Gutscheine auf Gebäude-Aufstiege, Funde/Sondieren, CC-Stufen-Gate für Gebäudestufen, Pfad-Gebäude-Gate.
+Nicht portiert: Trust-Anteile aus Forschung/Schiffen und Trust-Ereignisse außer Gebäudestufe/Nahrung, Cantina-Begegnungen (Einsatz/Auktion/Auftrag, Anliegen, Informationen, Geschichten, Barkeeper), Händler, Techtree-Graph (Gebäude, Schiffe, Berater; Vorlage in `godot/docs/original-ui/`), Kenntnis-Effekte von Kartografie-Missionsrabatt, Handel, Gesundheit, Verteidigung, Missionen, Cantina-Gutscheine auf Gebäude-Aufstiege, Funde/Sondieren, CC-Stufen-Gate für Gebäudestufen, Pfad-Gebäude-Gate.
 
 ## Annahmen im MVP (gegen Laravel prüfen)
 
