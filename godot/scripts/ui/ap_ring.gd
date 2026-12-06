@@ -24,4 +24,6 @@ func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	var txt := str(left)
 	var w := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
-	draw_string(font, c + Vector2(-w / 2.0, 9), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, NTheme.TEXT)
+	draw_string(font, c + Vector2(-w / 2.0, 2), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, NTheme.TEXT)
+	var uw := font.get_string_size("AP", HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+	draw_string(font, c + Vector2(-uw / 2.0, 22), "AP", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, NTheme.ACCENT)

@@ -20,9 +20,14 @@ var _map: NHexMap
 var _root_box: Control
 var _ap_ring: NApRing
 var _sol_label: Label
+var _trust_label: Label
 var _hint: Label
+var _hint_panel: Control
 var _rail: VBoxContainer
 var _panel_body: VBoxContainer
+var _panel: PanelContainer
+var _finds_label: Label
+var _legend: AcceptDialog
 var _sheet: Control
 var _chip_prev := {}
 var _nav: NNavBar
@@ -78,27 +83,53 @@ func _build_ui() -> void:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hrow.add_child(spacer)
-	var solbox := PanelContainer.new()
-	solbox.add_theme_stylebox_override("panel", NTheme.bevel(NTheme.BG, NTheme.BORDER_STRONG, 2, 12, Vector4(14, 4, 6, 4)))
-	hrow.add_child(solbox)
-	var srow := HBoxContainer.new()
-	srow.add_theme_constant_override("separation", 10)
-	solbox.add_child(srow)
+	# trust chip: icon + "Vertrauen" over the band word
+	var tchip := PanelContainer.new()
+	tchip.add_theme_stylebox_override("panel", NTheme.bevel(NTheme.BG, NTheme.BORDER, 1, 10, Vector4(12, 6, 14, 6), true))
+	var tcol := VBoxContainer.new()
+	tcol.add_theme_constant_override("separation", 0)
+	var trow := HBoxContainer.new()
+	trow.add_theme_constant_override("separation", 6)
+	var ticon := TextureRect.new()
+	ticon.texture = load("res://assets/img/icons/res_trust.webp")
+	ticon.custom_minimum_size = Vector2(26, 26)
+	ticon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ticon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	trow.add_child(ticon)
+	var tname := Label.new()
+	tname.text = NConfig.text("resources.res_trust")
+	tname.add_theme_font_size_override("font_size", 17)
+	tname.add_theme_color_override("font_color", NTheme.TEXT_2)
+	trow.add_child(tname)
+	tcol.add_child(trow)
+	_trust_label = Label.new()
+	_trust_label.add_theme_font_size_override("font_size", 22)
+	tcol.add_child(_trust_label)
+	tchip.add_child(tcol)
+	tchip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hrow.add_child(tchip)
+	_ap_ring = NApRing.new()
+	_ap_ring.custom_minimum_size = Vector2(78, 78)
+	hrow.add_child(_ap_ring)
+	# Sol block: label on the box edge, red skip button below it
+	var sol := VBoxContainer.new()
+	sol.add_theme_constant_override("separation", 2)
 	_sol_label = Label.new()
 	_sol_label.add_theme_font_override("font", NTheme.display_font(2))
-	_sol_label.add_theme_font_size_override("font_size", 26)
-	srow.add_child(_sol_label)
+	_sol_label.add_theme_font_size_override("font_size", 20)
+	_sol_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sol.add_child(_sol_label)
 	var skip := Button.new()
 	skip.theme_type_variation = "Primary"
-	skip.text = "»"
-	skip.tooltip_text = "Sol beenden"
-	skip.custom_minimum_size = Vector2(64, 56)
-	skip.add_theme_font_size_override("font_size", 30)
+	skip.tooltip_text = NConfig.text("colony.next_sol_button")
+	skip.custom_minimum_size = Vector2(110, 56)
+	var sk := NIcon.label("skip-forward-fill", 30, Color.WHITE)
+	sk.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sk.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	skip.add_child(sk)
 	skip.pressed.connect(_on_end_sol)
-	srow.add_child(skip)
-	_ap_ring = NApRing.new()
-	_ap_ring.custom_minimum_size = Vector2(72, 72)
-	hrow.add_child(_ap_ring)
+	sol.add_child(skip)
+	hrow.add_child(sol)
 	var profile := Button.new()
 	profile.flat = true
 	profile.custom_minimum_size = Vector2(64, 64)
@@ -110,14 +141,37 @@ func _build_ui() -> void:
 	profile.pressed.connect(_show_lobby)
 	hrow.add_child(profile)
 
-	# hint bar
+	# hint bar: yellow strip, orange "!" badge, close cross
 	var hint_panel := PanelContainer.new()
-	hint_panel.add_theme_stylebox_override("panel", NTheme.box(NTheme.ACCENT_WASH, Color.TRANSPARENT, 0, 0, Vector4(18, 8, 18, 8)))
+	hint_panel.add_theme_stylebox_override("panel", NTheme.box(Color("#fdf3c7"), Color("#f0e1a0"), 1, 0, Vector4(18, 8, 12, 8)))
 	root.add_child(hint_panel)
+	var hrow2 := HBoxContainer.new()
+	hrow2.add_theme_constant_override("separation", 12)
+	hint_panel.add_child(hrow2)
+	var badge := PanelContainer.new()
+	badge.add_theme_stylebox_override("panel", NTheme.box(Color("#e08a00"), Color.TRANSPARENT, 0, 20, Vector4(14, 0, 14, 0)))
+	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var bl := Label.new()
+	bl.text = "!"
+	bl.add_theme_font_size_override("font_size", 22)
+	bl.add_theme_color_override("font_color", Color.WHITE)
+	badge.add_child(bl)
+	hrow2.add_child(badge)
 	_hint = Label.new()
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_hint.add_theme_font_size_override("font_size", 20)
-	hint_panel.add_child(_hint)
+	hrow2.add_child(_hint)
+	var x := Button.new()
+	x.flat = true
+	x.custom_minimum_size = Vector2(52, 52)
+	var xi := NIcon.label("x-lg", 28, Color("#7a4a00"))
+	xi.set_anchors_preset(Control.PRESET_FULL_RECT)
+	xi.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	x.add_child(xi)
+	x.pressed.connect(func(): _say(""))
+	hrow2.add_child(x)
+	_hint_panel = hint_panel
 	hint_panel.visible = false
 
 	# map + rail overlay
@@ -143,14 +197,35 @@ func _build_ui() -> void:
 	_rail.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	map_wrap.add_child(_rail)
 
-	# tile panel
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(0, 440)
-	root.add_child(panel)
+	# info bar under the map: find counters + legend
+	var info := PanelContainer.new()
+	info.add_theme_stylebox_override("panel", NTheme.box(Color("#f7f7f5"), NTheme.BORDER, 1, 0, Vector4(18, 8, 18, 8)))
+	root.add_child(info)
+	var irow := HBoxContainer.new()
+	info.add_child(irow)
+	_finds_label = Label.new()
+	_finds_label.add_theme_font_size_override("font_size", 19)
+	_finds_label.add_theme_color_override("font_color", NTheme.TEXT_2)
+	_finds_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	irow.add_child(_finds_label)
+	var legend := Button.new()
+	legend.text = NConfig.text("colony.legend_title") + "  ›"
+	legend.add_theme_font_size_override("font_size", 19)
+	legend.pressed.connect(_show_legend)
+	irow.add_child(legend)
+
+	# tile panel: bottom sheet over the map, only while a tile is selected
+	_panel = PanelContainer.new()
+	_panel.add_theme_stylebox_override("panel", NTheme.bevel(NTheme.BG, NTheme.BORDER_STRONG, 2, 26, Vector4(18, 14, 18, 14)))
+	_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_panel.custom_minimum_size = Vector2(0, 420)
+	_panel.visible = false
+	map_wrap.add_child(_panel)
 	var scroll := ScrollContainer.new()
 	scroll.scroll_deadzone = 16  # lets a drag that starts on a button scroll (touch)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	panel.add_child(scroll)
+	_panel.add_child(scroll)
 	_panel_body = VBoxContainer.new()
 	_panel_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_panel_body.add_theme_constant_override("separation", 8)
@@ -283,7 +358,8 @@ func _refresh() -> void:
 	_map.set_colony(colony)
 	_map.selected = _selected
 	_map.targets = _compute_targets()
-	_sol_label.text = "SOL %d" % colony.tick
+	_sol_label.text = "SOL  %d" % colony.tick
+	_trust_label.text = NTrust.chip_text(colony)
 	_ap_ring.set_values(colony.ap_left, colony.ap_total())
 	_rebuild_rail()
 	_rebuild_panel()
@@ -310,18 +386,22 @@ func _rebuild_rail() -> void:
 	for ch in _rail.get_children():
 		ch.queue_free()
 	var ov := colony.colonists_overview()
-	_rail.add_child(_chip("res_credits", str(colony.credits), NConfig.text("resources.res_credits"), NTheme.RES_CREDITS_BG))
-	_rail.add_child(_chip("res_regolith", str(colony.resources[3]), NConfig.text("resources.res_regolith"), NTheme.RES_REGOLITH_BG))
-	_rail.add_child(_chip("res_compounds", str(colony.resources[4]), NConfig.text("resources.res_werkstoffe"), NTheme.RES_COMPOUNDS_BG))
-	_rail.add_child(_chip("res_organics", str(colony.resources[5]), NConfig.text("resources.res_organika"), NTheme.RES_ORGANICS_BG))
-	_rail.add_child(_chip("res_colonists", "%d/%d" % [ov["employed"], ov["colonists"]], NConfig.text("resources.res_supply"), NTheme.RES_SUPPLY_BG))
-	_rail.add_child(_chip("res_trust", NTrust.chip_text(colony), "%s (%+d AP)" % [NConfig.text("resources.res_trust"), NTrust.ap_bonus(colony.trust)], NTheme.RES_TRUST_BG))
+	_rail.add_child(_chip("res_credits", "CR", NConfig.text("resources.res_credits"), str(colony.credits), NTheme.RES_CREDITS_BG))
+	_rail.add_child(_chip("res_colonists", "KOL", NConfig.text("resources.res_supply"), "%d/%d" % [ov["employed"], ov["colonists"]], NTheme.RES_SUPPLY_BG))
+	var sep := ColorRect.new()
+	sep.color = NTheme.BORDER_STRONG
+	sep.custom_minimum_size = Vector2(0, 2)
+	_rail.add_child(sep)
+	_rail.add_child(_chip("res_regolith", "RG", NConfig.text("resources.res_regolith"), str(colony.resources[3]), NTheme.RES_REGOLITH_BG))
+	_rail.add_child(_chip("res_organics", "OR", NConfig.text("resources.res_organika"), str(colony.resources[5]), NTheme.RES_ORGANICS_BG))
+	_rail.add_child(_chip("res_compounds", "CO", NConfig.text("resources.res_werkstoffe"), str(colony.resources[4]), NTheme.RES_COMPOUNDS_BG))
 
 
-func _chip(icon: String, value: String, tip: String, bg: Color) -> Control:
+func _chip(icon: String, abbr: String, tip: String, value: String, bg: Color) -> Control:
 	var pc := PanelContainer.new()
 	pc.tooltip_text = tip
-	pc.add_theme_stylebox_override("panel", NTheme.bevel(Color(bg, 0.92), Color(0, 0, 0, 0.08), 1, 10, Vector4(8, 4, 16, 4)))
+	pc.custom_minimum_size = Vector2(176, 0)
+	pc.add_theme_stylebox_override("panel", NTheme.bevel(Color(1, 1, 1, 0.9), Color(0, 0, 0, 0.1), 1, 10, Vector4(8, 6, 14, 6)))
 	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if _chip_prev.get(icon, value) != value:
 		NFx.flash.call_deferred(pc)
@@ -331,13 +411,20 @@ func _chip(icon: String, value: String, tip: String, bg: Color) -> Control:
 	pc.add_child(row)
 	var tr := TextureRect.new()
 	tr.texture = load("res://assets/img/icons/%s.webp" % icon)
-	tr.custom_minimum_size = Vector2(30, 30)
+	tr.custom_minimum_size = Vector2(32, 32)
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	row.add_child(tr)
+	var a := Label.new()
+	a.text = abbr
+	a.add_theme_font_size_override("font_size", 19)
+	a.add_theme_color_override("font_color", NTheme.TEXT_2)
+	row.add_child(a)
 	var l := Label.new()
 	l.text = value
-	l.add_theme_font_size_override("font_size", 24)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	l.add_theme_font_size_override("font_size", 25)
 	row.add_child(l)
 	return pc
 
@@ -373,6 +460,8 @@ func _tile_title(t: Dictionary) -> String:
 func _rebuild_panel() -> void:
 	for ch in _panel_body.get_children():
 		ch.queue_free()
+	_panel.visible = _move_mode or not colony.tile(_selected.x, _selected.y).is_empty()
+	_update_finds()
 	if _move_mode:
 		_panel_body.add_child(_label(NConfig.text("colony.harvester_move"), 28))
 		_panel_body.add_child(_label("Freies, erkundetes Regolith-Feld wählen (hellblau markiert). Die Verlegung kostet AP je Feld Distanz; der Harvester produziert erst im nächsten Sol wieder.", 20, NTheme.TEXT_2))
@@ -684,8 +773,8 @@ func _error_text(blocker: String) -> String:
 
 func _say(text: String, error: bool = false) -> void:
 	_hint.text = text
-	_hint.get_parent().visible = text != ""
-	_hint.add_theme_color_override("font_color", NTheme.DANGER if error else NTheme.ACCENT)
+	_hint_panel.visible = text != ""
+	_hint.add_theme_color_override("font_color", NTheme.ACCENT if error else Color("#7a4a00"))
 
 
 func _do(blocker: String, ok_text: String) -> void:
@@ -804,3 +893,36 @@ func _close_lobby() -> void:
 		_lobby.queue_free()
 		_lobby = null
 	_refresh()
+
+
+## "Signale: n · gescannt: n · offen: n RG" (colony page's find counters).
+func _update_finds() -> void:
+	var signals := 0
+	var scanned := 0
+	var open := 0
+	for k in colony.tiles:
+		var t: Dictionary = colony.tiles[k]
+		var ev: String = t.get("event_type", "")
+		if ev.begins_with("find_"):
+			signals += 1
+			if t.get("is_deep_scanned", false):
+				scanned += 1
+				open += int(NConfig.game("finds.types." + ev + ".rg", 0))
+	_finds_label.text = NConfig.text("colony.find_header", {"signals": signals, "scanned": scanned, "open": open})
+
+
+func _show_legend() -> void:
+	if _legend == null:
+		_legend = AcceptDialog.new()
+		_legend.title = NConfig.text("colony.legend_title")
+		_legend.dialog_autowrap = true
+		_legend.min_size = Vector2i(620, 0)
+		add_child(_legend)
+	var total := 0
+	for n in NConfig.game("finds.start_pool", {}).values():
+		total += int(n)
+	var lines := []
+	for k in ["buildable", "soon_buildable", "zone_fog", "explore_fog", "regolith", "cc", "hazard", "impassable", "event"]:
+		lines.append("• " + NConfig.text("colony.legend_" + k))
+	_legend.dialog_text = "\n".join(lines) + "\n\n" + NConfig.text("colony.find_help", {"total": total})
+	_legend.popup_centered()
