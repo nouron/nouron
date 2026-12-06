@@ -395,7 +395,7 @@ func _storm_block(b: Dictionary) -> void:
 		_panel_body.add_child(_label("✓ " + NConfig.text("colony.storm_front_secured"), 22, NTheme.SUCCESS))
 	else:
 		_panel_body.add_child(_label(NConfig.text("colony.storm_front_cap", {"left": o["cap_left"]}), 20, NTheme.TEXT_2))
-		_panel_body.add_child(_action_button(NConfig.text("colony.storm_front_secure"), int(o["secure_cost"]), true, func(): _do(colony.secure_building(id, inst), NConfig.text("colony.storm_front_secured") + ".")))
+		_panel_body.add_child(_action_button(NConfig.text("colony.storm_front_secure"), int(o["secure_cost"]), true, func(): _do(colony.secure_building(id, inst), NConfig.text("techtree.building_" + NConfig.building_key(id)) + " " + NConfig.text("colony.storm_front_secured") + ".")))
 
 
 func _storm_lead(o: Dictionary) -> String:
