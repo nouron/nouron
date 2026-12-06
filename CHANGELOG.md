@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+- Godot-Port: Kolonieprotokoll (Protokoll + Nexus-Funk, Ungelesen-Badge in der Navigation).
 - Godot-Port: Erstbesuch-Hinweis je Screen (Cantina, Hangar, Labor, Nexus-DB) und Berater-Porträts.
 - Godot-Port: Kommandozentrale komplett (Kolonisten, Run-Fortschritt, Wartungsstau, Netto-Sol-Bilanz, Berater, Vertrauens-Ereignisse).
 - Godot-Port: Kommandozentrale mit Versorgungs-Ausblick und Kolonisten-Zulage (im Sol-Bericht); Screens liegen zwischen Kopfzeile und Navigation.

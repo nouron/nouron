@@ -1,0 +1,39 @@
+# Kolonieprotokoll (CommLogController): Protokoll entries, collapse per Sol, Nexus-Funk from the run log + unread count.
+extends "res://tests/test_base.gd"
+
+
+func test_player_actions_are_logged() -> void:
+	var c := NColony.create(4)
+	c.run_status = "off"
+	c.ap_left = 4
+	eq(c.place(NColony.CC + 0, 99, 99) != "", true)  # blocked placement logs nothing
+	eq(c.comm_log.size(), 0)
+	eq(c.invest(NColony.CC, 1), "")
+	eq(c.comm_log.back()["event"], "colony.building_invested")
+	c.repair(NColony.CC, 1)
+	eq(c.comm_log.back()["event"], "colony.building_repaired")
+
+
+func test_entries_collapse_investments_of_one_sol() -> void:
+	var c := NColony.create(4)
+	c.run_status = "off"
+	c.ap_left = 4
+	c.invest(NColony.CC, 1)
+	c.invest(NColony.CC, 1)
+	var e := NCommLog.entries(c)
+	eq(e.size(), 1)
+	eq(e[0]["collapsed"], 0, "investments merge into one line, no counter")
+	c.comm_log.append({"tick": c.tick, "event": "colony.tile_explored"})
+	c.comm_log.append({"tick": c.tick, "event": "colony.tile_explored"})
+	eq(NCommLog.entries(c)[0]["collapsed"], 2)
+
+
+func test_nexus_funk_unread_and_read() -> void:
+	var c := NColony.create(4)
+	eq(NCommLog.nexus(c).size(), 1, "briefing at the start")
+	eq(NCommLog.unread(c), 1)
+	NCommLog.mark_read(c)
+	eq(NCommLog.unread(c), 0)
+	c.run_log.append({"event": "run.phase1_complete", "tick": 5})
+	eq(NCommLog.unread(c), 1)
+	eq(NCommLog.nexus(c)[0]["event"], "run.phase1_complete", "newest first")

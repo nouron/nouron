@@ -14,11 +14,13 @@ const GROUPS := [
 	{"key": "cantina", "icon": "cup-hot", "label": "colony.nav_cantina", "locked": "colony.nav_cantina_locked"},
 	{"key": "hangar", "icon": "rocket", "label": "colony.nav_hangar", "locked": "colony.nav_hangar_locked"},
 	{"key": "archive", "icon": "archive", "label": "colony.nav_group_archive", "children": [
+		{"key": "log", "icon": "journal-text", "label": "colony.nav_log"},
 		{"key": "nexusdb", "icon": "database", "label": "colony.nav_nexusdb"},
 		{"key": "codex", "icon": "journal-bookmark", "label": "colony.nav_codex"}]},
 ]
 
 var active := "map"  # key of the screen shown (highlights its tile or its group)
+var badges := {}  # key -> unread count shown as a red badge
 var locked := {}  # key -> true while the building is missing
 var _open := ""
 var _sub: HBoxContainer
@@ -114,5 +116,16 @@ func _tile(item: Dictionary, on: bool, is_locked: bool, caret: bool, flipped: bo
 	col.add_child(line)
 	if is_locked:
 		col.modulate = Color(1, 1, 1, 0.45)
+	var n := int(badges.get(item["key"], 0))
+	if n > 0:
+		var bl := Label.new()
+		bl.text = str(n)
+		bl.add_theme_font_size_override("font_size", 16)
+		bl.add_theme_color_override("font_color", Color.WHITE)
+		bl.add_theme_stylebox_override("normal", NTheme.box(Color("#c0392b"), Color.TRANSPARENT, 0, 12, Vector4(8, 0, 8, 0)))
+		bl.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		bl.position = Vector2(26, 6)
+		bl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(bl)
 	b.pressed.connect(cb)
 	return b

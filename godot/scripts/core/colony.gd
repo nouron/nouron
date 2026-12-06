@@ -28,6 +28,8 @@ var trust := 50
 var trust_events: Array = []  # {type, tick}; tick = the Sol that processes it
 var rng_seed := 0
 var last_deltas: Dictionary = {}  # net change of the last Sol (empty before the first)
+var comm_log: Array = []  # Protokoll entries {tick, event}
+var nexus_read := 0  # Nexus-Funk messages already read
 var visits_seen: Array = []  # screens whose first-visit intro was shown
 var sol_extra: Array = []  # player actions of this Sol that the next Sol report mentions (stipend, hired advisor)
 var colony_name := "Kolonie"
@@ -363,6 +365,7 @@ func place(building_id: int, q: int, r: int) -> String:
 		existing["pending_until_tick"] = -1
 		existing["placed_at_tick"] = tick
 		existing["ap_spend"] = maxi(int(existing["ap_spend"]), 1)
+		NCommLog.add(self, "colony.building_placed")
 		return ""
 	var next_id := 1
 	for b in instances_of(building_id):
@@ -371,6 +374,7 @@ func place(building_id: int, q: int, r: int) -> String:
 	row["placed_at_tick"] = tick
 	row["ap_spend"] = 1  # the placement AP is the first AP of the 0 -> 1 level-up
 	buildings.append(row)
+	NCommLog.add(self, "colony.building_placed")
 	return ""
 
 
@@ -447,6 +451,7 @@ func deep_scan(q: int, r: int) -> String:
 		free_scan_tick = tick
 	ap_left -= cost
 	t["is_deep_scanned"] = true
+	NCommLog.add(self, "colony.tile_deep_scanned")
 	return ""
 
 
@@ -491,6 +496,7 @@ func salvage_find(q: int, r: int) -> String:
 		return "no_ap"
 	ap_left -= ap
 	complete_find(t, int(def.get("rg", 0)))
+	NCommLog.add(self, "colony.tile_salvaged")
 	return ""
 
 
@@ -523,6 +529,7 @@ func explore(q: int, r: int) -> String:
 		info_used["nav_voucher"] = false  # Lenn's navigation discount: one free exploration
 	ap_left -= cost
 	t["is_explored"] = true
+	NCommLog.add(self, "colony.tile_explored")
 	return ""
 
 
@@ -547,6 +554,7 @@ func invest(building_id: int, instance_id: int) -> String:
 	row["ap_spend"] = int(row["ap_spend"]) + 1
 	row["ap_cap_spent"] = (int(row["ap_cap_spent"]) if int(row["ap_cap_tick"]) == tick else 0) + 1
 	row["ap_cap_tick"] = tick
+	NCommLog.add(self, "colony.building_invested")
 	if int(row["ap_spend"]) >= levelup_threshold(row):
 		row["level"] = int(row["level"]) + 1
 		row["status"] = float(NConfig.building(building_id).get("max_status_points", 20))
@@ -601,6 +609,7 @@ func repair(building_id: int, instance_id: int) -> String:
 	row["status"] = minf(float(row["status"]) + float(step["sp"]), max_sp)
 	resources[REGOLITH] = int(resources[REGOLITH]) - int(step["rg"])
 	ap_left -= 1
+	NCommLog.add(self, "colony.building_repaired")
 	return ""
 
 
@@ -720,7 +729,7 @@ func to_dict() -> Dictionary:
 		"tiles": tiles, "hunger_streak": hunger_streak, "hunger_unfed": hunger_unfed,
 		"hunger_need": hunger_need, "knowledge": knowledge, "free_scan_tick": free_scan_tick, "free_explore_tick": free_explore_tick, "trust": trust, "trust_events": trust_events,
 		"rng_seed": rng_seed, "storm_warning_tick": storm_warning_tick, "secured": secured,
-		"last_encounter_tick": last_encounter_tick, "credits": credits, "bar_offers": bar_offers, "next_offer_id": next_offer_id, "merchant_visits": merchant_visits, "next_visit_id": next_visit_id, "bar_encounter": bar_encounter, "next_encounter_id": next_encounter_id, "bartender": bartender, "cantina_cast": cantina_cast, "path_levels": path_levels, "daily_caps": daily_caps, "ships": ships, "next_ship_id": next_ship_id, "missions": missions, "next_mission_id": next_mission_id, "bar_concern": bar_concern, "next_concern_id": next_concern_id, "bar_info": bar_info, "next_info_id": next_info_id, "info_used": info_used, "concern_last": concern_last, "vouchers": vouchers, "next_item_id": next_item_id, "nexus_debt": nexus_debt, "run_phase": run_phase, "run_status": run_status, "fail_reason": fail_reason, "run_score": run_score, "phase2_start": phase2_start, "objectives": objectives, "run_log": run_log, "repayments": repayments, "deliveries": deliveries, "advisors": advisors, "fired": fired, "plague_until": plague_until, "plague_ap": plague_ap, "sol_events": sol_events, "sol_extra": sol_extra, "visits_seen": visits_seen, "last_deltas": last_deltas, "colony_name": colony_name, "history_recorded": history_recorded, "run_started": run_started,
+		"last_encounter_tick": last_encounter_tick, "credits": credits, "bar_offers": bar_offers, "next_offer_id": next_offer_id, "merchant_visits": merchant_visits, "next_visit_id": next_visit_id, "bar_encounter": bar_encounter, "next_encounter_id": next_encounter_id, "bartender": bartender, "cantina_cast": cantina_cast, "path_levels": path_levels, "daily_caps": daily_caps, "ships": ships, "next_ship_id": next_ship_id, "missions": missions, "next_mission_id": next_mission_id, "bar_concern": bar_concern, "next_concern_id": next_concern_id, "bar_info": bar_info, "next_info_id": next_info_id, "info_used": info_used, "concern_last": concern_last, "vouchers": vouchers, "next_item_id": next_item_id, "nexus_debt": nexus_debt, "run_phase": run_phase, "run_status": run_status, "fail_reason": fail_reason, "run_score": run_score, "phase2_start": phase2_start, "objectives": objectives, "run_log": run_log, "repayments": repayments, "deliveries": deliveries, "advisors": advisors, "fired": fired, "plague_until": plague_until, "plague_ap": plague_ap, "sol_events": sol_events, "sol_extra": sol_extra, "visits_seen": visits_seen, "comm_log": comm_log, "nexus_read": nexus_read, "last_deltas": last_deltas, "colony_name": colony_name, "history_recorded": history_recorded, "run_started": run_started,
 	}
 
 
@@ -739,6 +748,8 @@ static func from_dict(d: Dictionary) -> NColony:
 	c.colony_name = str(d.get("colony_name", "Kolonie"))
 	c.sol_extra = d.get("sol_extra", [])
 	c.visits_seen = d.get("visits_seen", [])
+	c.comm_log = d.get("comm_log", [])
+	c.nexus_read = int(d.get("nexus_read", 0))
 	c.last_deltas = d.get("last_deltas", {})
 	c.history_recorded = bool(d.get("history_recorded", false))
 	c.run_started = bool(d.get("run_started", true))

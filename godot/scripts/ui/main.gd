@@ -280,6 +280,8 @@ func _on_nav(key: String) -> void:
 			_open_cantina()
 		"hangar":
 			_open_hangar()
+		"log":
+			_open_log()
 		"nexusdb":
 			_open_archive("concepts")
 		"codex":
@@ -340,6 +342,22 @@ func _open_cantina() -> void:
 		_refresh())
 	sheet.closed.connect(_dismiss_sheet)
 	_present(sheet, "cantina")
+
+
+func _open_log() -> void:
+	var sheet := NCommLogSheet.new()
+	sheet.setup(colony)
+	sheet.read.connect(func():
+		_save()
+		_update_nav_badges())
+	sheet.closed.connect(_dismiss_sheet)
+	_present(sheet, "log")
+
+
+func _update_nav_badges() -> void:
+	var n := NCommLog.unread(colony)
+	_nav.badges = {"archive": n, "log": n}
+	_nav.rebuild()
 
 
 func _open_archive(tab: String = "codex") -> void:
@@ -407,6 +425,8 @@ func _refresh() -> void:
 	_rebuild_rail()
 	_rebuild_panel()
 	_nav.locked = {"cantina": colony.level_of(NBar.BAR) < 1, "hangar": colony.level_of(NHangar.HANGAR) < 1}
+	var unread := NCommLog.unread(colony)
+	_nav.badges = {"archive": unread, "log": unread}
 	_nav.rebuild()
 	var storm := NEncounter.outlook(colony)
 	if not storm.is_empty() and _hint.text == "":

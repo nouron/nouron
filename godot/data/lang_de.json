@@ -1522,5 +1522,172 @@
         "rename_label": "Kolonienname",
         "rename_button": "Umbenennen",
         "rename_success": "Kolonienname wurde aktualisiert."
+    },
+    "comm_log": {
+        "page_title": "Kolonieprotokoll",
+        "tab_log": "Protokoll",
+        "tab_nexus": "Nexus-Funk",
+        "empty_log": "Noch keine Ereignisse protokolliert.",
+        "empty_nexus": "Keine Nexus-Nachrichten empfangen.",
+        "sol_label": "Sol :sol",
+        "events": {
+            "colony": {
+                "building_placed": "Gebäude platziert",
+                "building_invested": "Gebäude ausgebaut",
+                "building_repaired": "Gebäude repariert",
+                "pathdepth_invested": "Training / Beziehung vertieft",
+                "renamed": "Kolonie umbenannt",
+                "tile_explored": "Sektor erkundet",
+                "tile_deep_scanned": "Tiefen-Scan durchgeführt",
+                "tile_salvaged": "Fund geborgen"
+            },
+            "knowledge": {
+                "bonus_progress": "Stille Forschung",
+                "bonus_breakthrough": "Stille Forschung: Durchbruch",
+                "bonus_lapsed": "Stille Forschung: verfallen"
+            },
+            "merchant": {
+                "visit": "Reisender Händler angekündigt"
+            },
+            "techtree": {
+                "level_up_finished": "Forschung abgeschlossen",
+                "level_down": "Forschungsrückschritt (Verfall)",
+                "advisor_hired": "Berater eingestellt"
+            },
+            "trade": {
+                "bar_accepted": "Cantina-Angebot angenommen",
+                "merchant_purchase": "Beim Händler eingekauft"
+            },
+            "galaxy": {
+                "fleet_arrived": "Flotte angekommen",
+                "trade": "Handelsroute abgeschlossen",
+                "encounter": "Begegnung im All"
+            },
+            "hangar": {
+                "mission_completed": "Mission abgeschlossen",
+                "mission_aborted": "Mission abgebrochen",
+                "mission_failed": "Mission fehlgeschlagen",
+                "gift_drone": "Geschenk-Drohne gelandet"
+            },
+            "encounter_won": "Begegnung gewonnen",
+            "encounter_lost": "Begegnung verloren",
+            "encounter": {
+                "storm_warning": "Sturmwarnung",
+                "storm_resolved": "Sturm — Ausgang entschieden",
+                "storm_abgewehrt": "Sturm abgewehrt",
+                "storm_beschaedigt": "Sturmschaden",
+                "storm_kritisch": "Sturm — kritischer Schaden",
+                "instability_triggered": "Geologische Instabilität",
+                "plague_triggered": "Seuchenausbruch"
+            }
+        },
+        "nexus_events": {
+            "onboarding": {
+                "nexus_briefing": {
+                    "title": "Nexus-Erstkontakt",
+                    "body": "Verbindung zur Nexus-Zentrale hergestellt. Ihre Konzession ist registriert. Wir überwachen Ihre Kolonie. Stellen Sie sicher, dass Sie die vereinbarten Missionsziele erreichen. Phase 1 Ihrer Konzession muss bis Sol 30 abgeschlossen sein — bei Fristbruch wird die Konzession beendet.",
+                    "badge": "Erstkontakt"
+                }
+            },
+            "run": {
+                "phase1_complete": {
+                    "title": "Phase 1 abgeschlossen",
+                    "body": "Nexus bestätigt: Ihre Kolonie hat Phase 1 erfolgreich abgeschlossen. Phase 2 beginnt. Weitere Anforderungen wurden übermittelt.",
+                    "badge": "Phase abgeschlossen"
+                },
+                "nexus_warning_sol30": {
+                    "title": "Nexus-Warnung",
+                    "body": "Nexus-Protokoll §12.4, Kontrollpunkt 1 von 3: Kein Konzessionsziel hat die Hälfte seines Solls erreicht. Nächste Prüfung in 20 Solen — verlangt wird ein Ziel zu mindestens drei Vierteln, ein zweites mindestens zur Hälfte. Schlussprüfung 15 Sole später: ein Ziel erfüllt, ein zweites zu drei Vierteln, andernfalls wird ein Berater abgezogen. Bei Serienzielen zählt die längste bisher erreichte Serie.",
+                    "badge": "Warnung"
+                },
+                "nexus_warning_sol50": {
+                    "title": "Nexus-Warnung (kritisch)",
+                    "body": "Letzte Mahnung, Kontrollpunkt 2 von 3: Vorgabe verfehlt — verlangt waren ein Ziel zu drei Vierteln und ein zweites zur Hälfte. Schlussprüfung in 15 Solen: ein Ziel vollständig erfüllt, ein zweites zu mindestens drei Vierteln. Bei Verfehlen wird ein Berater abgezogen.",
+                    "badge": "Kritische Warnung"
+                },
+                "nexus_trust_critical": {
+                    "title": "Nexus-Warnung: Vertrauen kritisch",
+                    "body": "Direktor, die Lage ist kritisch. Das Vertrauen der Kolonisten steht kurz vor dem Zusammenbruch. Sofortige Maßnahmen erforderlich.",
+                    "badge": "Kritische Warnung"
+                },
+                "nexus_sanction_sol65": {
+                    "title": "Nexus-Sanktion verhängt",
+                    "body": "Gemäß Konzessionsvertrag §7, Kontrollpunkt 3 von 3: Vorgabe verfehlt — verlangt waren ein erfülltes Ziel und ein zweites zu drei Vierteln. Sanktion vollzogen: Ein Berater wurde für einen Sol abgezogen. Die Konzessionsziele bleiben bis Fristablauf verbindlich.",
+                    "badge": "Sanktion"
+                },
+                "nexus_countdown_sol80": {
+                    "title": "Mission-Countdown",
+                    "body": "Sol 80 erreicht. Die verbleibende Zeit für Ihre Mission nähert sich dem Ende. Nexus erwartet einen abschließenden Missionsbericht.",
+                    "badge": "Countdown"
+                },
+                "run_completed": {
+                    "title": "Mission erfolgreich abgeschlossen",
+                    "body": "Nexus bestätigt: Alle Missionsziele wurden erfüllt. Ihre Konzession wird positiv bewertet. Abschlussprotokoll wurde übermittelt.",
+                    "badge": "Erfolg"
+                },
+                "run_failed_trust": {
+                    "title": "Auftrag gescheitert — Vertrauensverlust",
+                    "body": "Nexus-Protokoll §3.1: Das Vertrauen der Kolonisten ist kritisch unter den Mindestwert gefallen. Die Konzession wird beendet.",
+                    "badge": "Gescheitert"
+                },
+                "run_failed_nexus_debt": {
+                    "title": "Auftrag gescheitert — Schulden-Protokoll",
+                    "body": "Nexus-Protokoll §15.2: Nexus-Schulden haben die Konzessionsgrenze überschritten. Die Mission wird zwangsbeendet.",
+                    "badge": "Gescheitert"
+                },
+                "run_failed_time": {
+                    "title": "Auftrag gescheitert — Zeitlimit",
+                    "body": "Das Sol-Limit wurde erreicht ohne die erforderlichen Ziele abzuschließen. Nexus beendet die Konzession.",
+                    "badge": "Gescheitert"
+                },
+                "nexus_phase1_warning": {
+                    "title": "Nexus-Warnung — Phase 1",
+                    "body": "Nexus-Protokoll §4.2: Der Grundaufbau (Phase 1) ist noch nicht abgeschlossen. Beschleunigen Sie den Fortschritt — bei Fristbruch wird die Konzession beendet.",
+                    "badge": "Warnung"
+                },
+                "run_failed_phase1_deadline": {
+                    "title": "Auftrag gescheitert — Fristbruch Phase 1",
+                    "body": "Nexus-Protokoll §4.3: Der Grundaufbau (Phase 1) wurde nicht innerhalb der Frist abgeschlossen. Die Konzession wird zwangsbeendet.",
+                    "badge": "Gescheitert"
+                }
+            }
+        },
+        "desc": {
+            "building_placed": ":name platziert.",
+            "building_repaired": ":name repariert (:current / :max Zustand).",
+            "pathdepth_family": "in Training :name investiert.",
+            "pathdepth_family_levelup": "in Training :name investiert. Stufe :level erreicht.",
+            "pathdepth_character": "in Beziehung zu :name investiert.",
+            "knowledge_bonus": "von :name flossen still in :knowledge.",
+            "knowledge_bonus_breakthrough": "von :name flossen still in :knowledge. Durchbruch: Stufe :level erreicht.",
+            "knowledge_bonus_forfeited": "Die übrigen :ap AP verfallen — die Kenntnis wartet auf :reason.",
+            "knowledge_bonus_lapsed": ":ap AP von :name für :knowledge verfallen — die Kenntnis wartet auf :reason.",
+            "pathdepth_character_levelup": "in Beziehung zu :name investiert. Stufe :level erreicht.",
+            "bar_accepted": "Cantina-Angebot angenommen.",
+            "merchant_purchase": "Beim Reisenden Händler eingekauft.",
+            "merchant_visit": "Reisender Händler in der Nähe angekündigt.",
+            "tile_explored": "Neuen Sektor erkundet.",
+            "tile_deep_scanned": "Tiefen-Scan eines Sektors durchgeführt.",
+            "tile_deep_scanned_coords": "Tiefen-Scan eines Sektors durchgeführt.",
+            "tile_salvaged": "Bergungsarbeiten an einem Fund vorangetrieben.",
+            "tile_salvaged_done": "Fund vollständig geborgen.",
+            "colony_renamed": "Kolonie umbenannt.",
+            "instability_triggered": "Geologische Instabilität: Harvester-Ertrag für :sols Sole gestört.",
+            "plague_triggered": "Seuchenausbruch: Kolonie bedroht, Aktionspunkte vorübergehend reduziert.",
+            "storm_warning_colony": "Sturmwarnung: Ein Sturm zieht über die Kolonie auf. Sichere Gebäude in der Kommandozentrale, ungesicherte trifft er härter.",
+            "storm_resolved": "Sturm vorüber: Der Wartungszustand der Anlagen hat entschieden — :abgewehrt abgewehrt, :beschaedigt beschädigt, :kritisch kritisch."
+        },
+        "area_icons": {
+            "colony": "bi-hexagon",
+            "techtree": "bi-diagram-3",
+            "trade": "bi-shop",
+            "galaxy": "bi-stars",
+            "run": "bi-flag",
+            "nexus": "bi-broadcast-pin",
+            "merchant": "bi-bag",
+            "encounter": "bi-exclamation-triangle",
+            "knowledge": "bi-lightbulb",
+            "default": "bi-journal-text"
+        }
     }
 }

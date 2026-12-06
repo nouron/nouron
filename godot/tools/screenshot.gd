@@ -23,6 +23,9 @@ func _init() -> void:
 		elif "," in a:
 			var p := a.split(",")
 			main._on_tile_tapped(int(p[0]), int(p[1]))
+		elif a == "log":
+			main.colony.invest(NColony.CC, 1)
+			main._open_log()
 		elif a == "lobby":
 			main._close_lobby()
 			NHistory.reset()

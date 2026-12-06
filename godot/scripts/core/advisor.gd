@@ -98,6 +98,7 @@ static func hire(c: NColony, key: String) -> String:
 	c.credits -= cost
 	c.advisors.append({"key": key, "rank": 1, "active_ticks": 0})
 	c.ap_left += ap_per_rank(1)
+	NCommLog.add(c, "techtree.advisor_hired")
 	return ""
 
 

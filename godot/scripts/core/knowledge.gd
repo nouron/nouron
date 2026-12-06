@@ -104,6 +104,7 @@ static func levelup(c: NColony, id: int) -> String:
 	row["level"] = int(row["level"]) + 1
 	row["ap_spend"] = 0
 	c.fire_trust_event("research_level_up")
+	NCommLog.add(c, "techtree.level_up_finished")
 	return ""
 
 

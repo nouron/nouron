@@ -237,3 +237,16 @@ func test_sol_report_view_walks_through_its_screens() -> void:
 	f.instant = true
 	f.setup(NSolReport.build(c, before))
 	f.free()
+
+
+func test_comm_log_sheet_tabs() -> void:
+	var c := NColony.create(5)
+	c.run_status = "off"
+	c.ap_left = 4
+	c.invest(NColony.CC, 1)
+	var sheet := NCommLogSheet.new()
+	sheet.setup(c)
+	sheet._select("nexus")
+	eq(NCommLog.unread(c), 0)
+	sheet._select("log")
+	sheet.free()
