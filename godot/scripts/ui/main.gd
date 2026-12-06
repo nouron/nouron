@@ -297,6 +297,30 @@ func _present(sheet: Control, key: String) -> void:
 	NFx.fade_in(sheet)
 	_nav.active = key
 	_nav.rebuild()
+	if colony.first_visit("nexusdb" if key == "nexusdb" else key):
+		_save()
+		sheet.add_child(_first_visit_popup(key))
+
+
+## One-time intro card per screen (first-visit-popup): info badge, title, text, "Verstanden".
+func _first_visit_popup(screen: String) -> Control:
+	var pc := PanelContainer.new()
+	pc.add_theme_stylebox_override("panel", NTheme.bevel(NTheme.BG, NTheme.TEXT, 2, 22, Vector4(18, 16, 18, 16)))
+	pc.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	pc.offset_left = 16
+	pc.offset_right = -16
+	pc.offset_top = 16
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	pc.add_child(col)
+	col.add_child(_label(NConfig.text("colony.first_visit_%s_title" % screen), 28))
+	col.add_child(_label(NConfig.text("colony.first_visit_%s_text" % screen), 21, NTheme.TEXT_2))
+	var b := Button.new()
+	b.text = NConfig.text("colony.first_visit_dismiss")
+	b.size_flags_horizontal = Control.SIZE_SHRINK_END
+	b.pressed.connect(pc.queue_free)
+	col.add_child(b)
+	return pc
 
 
 func _dismiss_sheet() -> void:

@@ -86,6 +86,14 @@ func _slot_card(s: Dictionary) -> Control:
 			col.add_child(_label(NConfig.text("advisors.ui_cc_required", {"level": s["cc_required"]}), 20, NTheme.LOCKED_FG))
 		return card
 	var key: String = s["key"]
+	var portrait: String = {"engineer": "construction_master_male", "scientist": "analyst_female", "pilot": "pilot_male", "trader": "trader_female"}.get(key, "")
+	if portrait != "" and not locked:
+		var tr := TextureRect.new()
+		tr.texture = load("res://assets/img/advisors/%s.webp" % portrait)
+		tr.custom_minimum_size = Vector2(0, 340)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		col.add_child(tr)
 	col.add_child(_label(NConfig.text("advisors." + key), 28, NTheme.LOCKED_FG if locked else NTheme.TEXT))
 	col.add_child(_label(NConfig.text("advisors." + key + "_desc"), 20, NTheme.TEXT_2))
 	col.add_child(_label(NConfig.text("advisors.effects_" + key), 20, NTheme.TEXT_2))

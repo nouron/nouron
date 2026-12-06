@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+- Godot-Port: Erstbesuch-Hinweis je Screen (Cantina, Hangar, Labor, Nexus-DB) und Berater-Porträts.
 - Godot-Port: Kommandozentrale komplett (Kolonisten, Run-Fortschritt, Wartungsstau, Netto-Sol-Bilanz, Berater, Vertrauens-Ereignisse).
 - Godot-Port: Kommandozentrale mit Versorgungs-Ausblick und Kolonisten-Zulage (im Sol-Bericht); Screens liegen zwischen Kopfzeile und Navigation.
 - Godot-Port: UI-Angleichung ans Original: Mission Control (Lobby) mit Run-Historie, Sol-Bericht (Gruppen, Zielvereinbarungen, Sol-Start, Finale), Icon-Navigation mit Untermenüs, Buttons mit zwei Schrägen, Kopfzeile mit Vertrauen/AP/Sol, Ressourcenleiste mit Kürzeln, Feld-Info als Sheet, Info-Leiste mit Legende, gelbe Hinweisleiste.

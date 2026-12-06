@@ -59,3 +59,12 @@ func test_sol_deltas() -> void:
 	c.resources[NColony.ORGANIKA] -= 2
 	var d := NSolReport.deltas(c, before)
 	eq([d["credits"], d["organika"], d["regolith"]], [7, -2, 0])
+
+
+func test_first_visit_fires_once_per_screen() -> void:
+	var c := _colony()
+	ok(c.first_visit("cantina"))
+	ok(not c.first_visit("cantina"))
+	ok(c.first_visit("hangar"))
+	ok(not c.first_visit("cc"), "no intro text for the command center")
+	eq(NColony.from_dict(c.to_dict()).visits_seen.size(), 2)
