@@ -29,12 +29,13 @@ godot --path godot                                                  # Spiel star
 | Startzustand: CC, Harvester (1,0) und Wohnhabitat (0,1) auf Stufe 1, Zustand 16/20, Organika 10 | `OnboardingService` |
 | Screen: Header mit AP-Ring, Ressourcenleiste, Hexkarte mit Grafiken, Feld-Panel, Baumenü, „Sol beenden“ | `frontend/src/routes/(game)/colony` |
 | Kenntnisse (Logik ohne Screen): Voraussetzungs-Gebäude, 1 AP je Invest, Deckel pro Kenntnis und Sol, CC-Gate ab Stufe 4, Stufenaufstieg, Trust-Ereignis | `ResearchService` |
+| Begegnungen: Sturmfront (Vorwarnung 2 Sole, Sichern 1 AP/Gebäude, Ausgang je Gebäude, Rückbau bei kritisch, Vertrauen einmal), Geologische Instabilität (Harvester 3 Sole aus), Krankheitswelle (nur bei Hunger/Unruhe, −1 AP für 5 Sole) | `GameTick::processEncounters`, `EncounterService`, `StormFrontService` |
 | Kenntnis-Effekte: Trust-Anteil, Geologie (Harvester-Ertrag, einmal je Kolonie), Agronomie (Organika, nur mit Agrardom), Kartografie (erste Erkundung je Sol gratis ab Stufe 4) | `TrustService`, `GameTick`, `ColonyTileService` |
 | Techtree-Screen (nur Kenntnisse): Knoten-Karten im Look des Originals, Detail mit AP-Knopf, Sperr-Gründe | `frontend/src/routes/(game)/techtree` |
 | AP-Rabatte: Labor auf Kenntnis-Aufstiege, Konstruktion auf teure Gebäude-Aufstiege (ab Mindestkosten, mit Boden) | `ProjectBonusService` |
 | Texte aus `lang/de` (Gebäude, Fehler, Ressourcen) | `lang/de/*.php` |
 
-Nicht portiert: Trust-Anteile aus Forschung/Schiffen und Trust-Ereignisse außer Gebäudestufe/Nahrung, Begegnungen, Berater, Credits, Bar, Händler, Techtree-Graph (Gebäude, Schiffe, Berater; Vorlage in `godot/docs/original-ui/`), Kenntnis-Effekte von Kartografie-Missionsrabatt, Handel, Gesundheit, Verteidigung, Geologie-Instabilität (brauchen Begegnungen/Missionen), Cantina-Gutscheine auf Gebäude-Aufstiege, Funde/Sondieren, CC-Stufen-Gate für Gebäudestufen, Pfad-Gebäude-Gate, Level-Down-Recycling.
+Nicht portiert: Trust-Anteile aus Forschung/Schiffen und Trust-Ereignisse außer Gebäudestufe/Nahrung, Cantina-Begegnungen, Berater, Credits, Bar, Händler, Techtree-Graph (Gebäude, Schiffe, Berater; Vorlage in `godot/docs/original-ui/`), Kenntnis-Effekte von Kartografie-Missionsrabatt, Handel, Gesundheit, Verteidigung, Missionen, Cantina-Gutscheine auf Gebäude-Aufstiege, Funde/Sondieren, CC-Stufen-Gate für Gebäudestufen, Pfad-Gebäude-Gate.
 
 ## Annahmen im MVP (gegen Laravel prüfen)
 
@@ -45,6 +46,8 @@ Nicht portiert: Trust-Anteile aus Forschung/Schiffen und Trust-Ereignisse außer
 - Kenntnisse: Deckel pro Sol bleibt beim Config-Basiswert (ohne Analytiker-Bonus); keine stille Forschung/`investBonus`; das veraltete `ap_for_levelup` der Seeder-Daten wird ignoriert (Kosten aus `config/knowledge.php`).
 - Kenntnisse: Ist die Schwelle erreicht, aber das CC-Gate hält die Stufe, nimmt ein weiterer Invest laut Laravel AP und bleibt wirkungslos; im Port bleibt die Stufe ebenso stehen (`knowledge_levelup` löst sie nach dem CC-Ausbau).
 - Rückbau auf Stufe 0 löscht die Zeile mehrfach errichtbarer Gebäude (Laravel lässt eine leere Zeile ohne Feld stehen); Harvester und Einzelgebäude behalten ihre Zeile, ein Wiederaufbau nutzt sie wieder.
+- Begegnungen: eigene Zufallsfolge (gleicher Seed = gleiche Ereignisse, nicht dieselben wie in PHP); der Anlauf der Chance (0 → voll über 15 Sole) gilt für die ersten 15 Sole des Spiels, da der Port keine Phasen kennt; Drill-Reaktionspuffer (Cantina) fehlt; Chancen bleiben verborgen. „Seuchenausbruch“ heißt im Port „Krankheitswelle“.
+- Zerfall und Stürme teilen sich die Rückbau-Folge inkl. Recycling der Leitstelle ab Stufe 3 (`forced_level_down`).
 - Der Rückbau-Dialog nutzt noch das Standard-Dialogfenster von Godot (nicht im Design-Stil).
 - Kachel-Beschriftungen („Freies Feld“ …) stehen noch inline im Code.
 

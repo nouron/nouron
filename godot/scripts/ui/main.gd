@@ -217,6 +217,9 @@ func _refresh() -> void:
 	_ap_ring.set_values(colony.ap_left, colony.ap_total())
 	_rebuild_rail()
 	_rebuild_panel()
+	var storm := NEncounter.outlook(colony)
+	if not storm.is_empty() and _hint.text == "":
+		_say(_storm_lead(storm), true)
 	_map.queue_redraw()
 
 
@@ -349,6 +352,7 @@ func _building_panel(t: Dictionary, b: Dictionary) -> void:
 	_panel_body.add_child(_label(info, 22))
 	if colony.in_transit(b):
 		_panel_body.add_child(_label(NConfig.text("colony.harvester_in_transit"), 20, NTheme.TEXT_2))
+	_storm_block(b)
 	var maxed: bool = max_level != null and level >= int(max_level)
 	if not maxed:
 		var need := colony.levelup_threshold(b)
@@ -378,6 +382,43 @@ func _building_panel(t: Dictionary, b: Dictionary) -> void:
 	if colony.leveldown_blocker(id, b["instance_id"]) == "":
 		var ld_label := NConfig.text("colony.leveldown_cancel_construction") if level == 0 else NConfig.text("colony.leveldown")
 		_panel_body.add_child(_action_button(ld_label, 0, false, func(): _ask_leveldown(id, b["instance_id"])))
+
+
+## Storm front: warning line and the Sichern button for this building (not the Harvester).
+func _storm_block(b: Dictionary) -> void:
+	var o := NEncounter.outlook(colony)
+	if o.is_empty() or int(b["building_id"]) == NColony.HARVESTER or int(b["level"]) <= 0:
+		return
+	var id: int = b["building_id"]
+	var inst: int = b["instance_id"]
+	if NEncounter.is_secured(colony, id, inst):
+		_panel_body.add_child(_label("✓ " + NConfig.text("colony.storm_front_secured"), 22, NTheme.SUCCESS))
+	else:
+		_panel_body.add_child(_label(NConfig.text("colony.storm_front_cap", {"left": o["cap_left"]}), 20, NTheme.TEXT_2))
+		_panel_body.add_child(_action_button(NConfig.text("colony.storm_front_secure"), int(o["secure_cost"]), true, func(): _do(colony.secure_building(id, inst), NConfig.text("colony.storm_front_secured") + ".")))
+
+
+func _storm_lead(o: Dictionary) -> String:
+	var key := "colony.storm_front_lead_one" if int(o["sols_left"]) <= 1 else "colony.storm_front_lead"
+	return NConfig.text("colony.storm_front_title") + ": " + NConfig.text(key, {"sols": o["sols_left"]})
+
+
+## Report lines for the Sol that just ended (SolReportService, storm part).
+func _sol_event_text() -> String:
+	var out := ""
+	for e in colony.sol_events:
+		match e["type"]:
+			"storm_warning":
+				out += "\n" + NConfig.text("colony.encounter_notice_storm_warning")
+			"storm_resolved":
+				var n: Dictionary = e["counts"]
+				out += "\n" + NConfig.text("colony.encounter_notice_storm_resolved", {"abgewehrt": n["abgewehrt"], "beschaedigt": n["beschaedigt"], "kritisch": n["kritisch"]})
+			"instability":
+				out += "\n" + NConfig.text("colony.sol_report_event_instability") + ": " + NConfig.text("colony.sol_report_instability_detail", {"sols": e["sols_since"]})
+			"plague":
+				var detail := NConfig.text("colony.sol_report_plague_detail_hunger", {"streak": e["streak"]}) if e["reason"] == "hunger" else NConfig.text("colony.sol_report_plague_detail_trust", {"trust": NConfig.text("trust.band_" + e["trust_band"])})
+				out += "\nKrankheitswelle: " + detail
+	return out
 
 
 # ── Rückbau dialog ────────────────────────────────────────────────────────────
@@ -581,7 +622,8 @@ func _on_end_sol() -> void:
 	var txt := "Sol %d: Regolith %+d, Organika %+d" % [colony.tick, colony.resources[3] - before[3], colony.resources[5] - before[5]]
 	if colony.hunger_streak > 0:
 		txt += "  — Hunger seit %d Sol(en)!" % colony.hunger_streak
-	_say(txt, colony.hunger_streak > 0)
+	var ev := _sol_event_text()
+	_say(txt + ev, colony.hunger_streak > 0 or ev != "")
 	_move_mode = false
 	_save()
 	_refresh()

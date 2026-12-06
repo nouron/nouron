@@ -6,10 +6,12 @@ extends RefCounted
 
 
 static func run(c: NColony) -> void:
+	c.sol_events = []
 	_decay(c)
 	var share := c.staffing_share()
 	_produce(c, share)
 	_food(c)
+	NEncounter.process(c)
 	_trust(c)
 	c.tick += 1
 	c.ap_left = c.ap_total()
@@ -24,8 +26,7 @@ static func _decay(c: NColony) -> void:
 		var cfg := NConfig.building(b["building_id"])
 		var new_status := float(b["status"]) - float(cfg.get("decay_rate", fallback))
 		if new_status <= 0.0:
-			b["level"] = maxi(1, int(b["level"]) - 1)
-			b["status"] = float(cfg.get("max_status_points", 20))
+			c.forced_level_down(b)
 		else:
 			b["status"] = new_status
 	c.assign_zone()
@@ -37,7 +38,7 @@ static func _produce(c: NColony, share: float) -> void:
 	var geology_applied := false
 	# Harvester: constant fresh yield of its tile until the deposit is empty (harvesterYield, no geology yet).
 	for b in c.instances_of(NColony.HARVESTER):
-		if int(b["level"]) <= 0 or c.in_transit(b):
+		if int(b["level"]) <= 0 or c.in_transit(b) or int(b["instability_outage_until"]) >= c.tick + 1:
 			continue
 		var t := c.tile(b["tile_x"], b["tile_y"])
 		if t.is_empty():

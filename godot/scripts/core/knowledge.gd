@@ -6,6 +6,8 @@ extends RefCounted
 const CARTOGRAPHY := 91
 const GEOLOGY := 92
 const AGRONOMY := 93
+const HEALTH := 94
+const DEFENSE := 96
 
 
 static func _row(c: NColony, id: int) -> Dictionary:

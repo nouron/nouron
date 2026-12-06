@@ -25,6 +25,13 @@ var hunger_unfed := 0
 var hunger_need := 0
 var trust := 50
 var trust_events: Array = []  # {type, tick}; tick = the Sol that processes it
+var rng_seed := 0
+var storm_warning_tick := -1  # Sol the current storm front was announced (-1 = none)
+var secured: Array = []  # {key "building:instance", tick} for the current front
+var last_encounter_tick := -1  # last resolved encounter (cooldown)
+var plague_until := -1  # AP malus while tick <= this
+var plague_ap := 0
+var sol_events: Array = []  # what happened in the last Sol change, for the report
 
 
 ## New run. Mirrors OnboardingService: CC + Harvester (1,0) + Housing (0,1) at level 1, 16/20 status.
@@ -34,6 +41,7 @@ static func create(map_seed: int = 0) -> NColony:
 	c.resources[REGOLITH] = int(NConfig.game("onboarding.start_regolith", 300))
 	c.resources[ORGANIKA] = 10
 	c.ap_left = c.ap_total()
+	c.rng_seed = map_seed
 	c.tiles = NMapGen.generate(map_seed)
 	c.buildings.append(_new_row(CC, 1, 1, 0, 0, 16.0))
 	c.buildings.append(_new_row(HARVESTER, 1, 1, 1, 0, 16.0))
@@ -49,6 +57,7 @@ static func _new_row(building_id: int, instance_id: int, level: int, q: int, r: 
 		"status": max_sp if status < 0.0 else status,
 		"ap_spend": 0, "placed": true, "tile_x": q, "tile_y": r,
 		"pending_until_tick": -1, "ap_cap_tick": -1, "ap_cap_spent": 0,
+		"placed_at_tick": 0, "instability_outage_until": -1,
 	}
 
 
@@ -58,7 +67,7 @@ func ap_base() -> int:
 
 ## AP pool of a Sol: base + trust band (AdvisorService::getApBreakdown; no advisors/plague yet).
 func ap_total() -> int:
-	return maxi(0, ap_base() + NTrust.ap_bonus(trust))
+	return maxi(0, ap_base() + NTrust.ap_bonus(trust) - (plague_ap if plague_until >= tick else 0))
 
 
 ## Out-of-tick events (level-up) are picked up by the next Sol change.
@@ -328,6 +337,8 @@ func move_harvester(q: int, r: int) -> String:
 	ap_left -= move_cost(q, r)
 	hv["tile_x"] = q
 	hv["tile_y"] = r
+	hv["placed_at_tick"] = tick
+	hv["instability_outage_until"] = -1
 	hv["pending_until_tick"] = tick  # relocation takes one Sol: no production until arrival
 	return ""
 
@@ -514,6 +525,27 @@ func knowledge_levelup(id: int) -> String:
 	return NKnowledge.levelup(self, id)
 
 
+## Sichern during a storm front warning (StormFrontService::secure).
+func secure_building(building_id: int, instance_id: int) -> String:
+	return NEncounter.secure(self, building_id, instance_id)
+
+
+## Decay or encounter pushes a building one level down (floor 1), refills its status;
+## a Leitstelle at recycle level returns a share of the build cost (GameTick::applyLevelDown).
+func forced_level_down(row: Dictionary) -> void:
+	var id := int(row["building_id"])
+	row["level"] = maxi(1, int(row["level"]) - 1)
+	row["status"] = float(NConfig.building(id).get("max_status_points", 20))
+	var hub: Dictionary = NConfig.building(NTrust.SECURITY_HUB)
+	if level_of(NTrust.SECURITY_HUB) >= int(hub.get("recycle_min_level", 3)):
+		var cost: Dictionary = NConfig.building(id).get("build_cost", {})
+		for rid in cost:
+			if int(rid) in [REGOLITH, COMPOUNDS, ORGANIKA]:
+				resources[int(rid)] = int(resources.get(int(rid), 0)) + maxi(1, floori(float(cost[rid]) * float(hub.get("recycle_pct", 0.1))))
+	if id == CC:
+		assign_zone()
+
+
 func end_sol() -> void:
 	NSolTick.run(self)
 
@@ -525,6 +557,8 @@ func to_dict() -> Dictionary:
 		"tick": tick, "resources": resources, "ap_left": ap_left, "buildings": buildings,
 		"tiles": tiles, "hunger_streak": hunger_streak, "hunger_unfed": hunger_unfed,
 		"hunger_need": hunger_need, "knowledge": knowledge, "free_explore_tick": free_explore_tick, "trust": trust, "trust_events": trust_events,
+		"rng_seed": rng_seed, "storm_warning_tick": storm_warning_tick, "secured": secured,
+		"last_encounter_tick": last_encounter_tick, "plague_until": plague_until, "plague_ap": plague_ap, "sol_events": sol_events,
 	}
 
 
@@ -538,6 +572,15 @@ static func from_dict(d: Dictionary) -> NColony:
 	c.hunger_need = int(d.get("hunger_need", 0))
 	c.trust = int(d.get("trust", 50))
 	c.free_explore_tick = int(d.get("free_explore_tick", -1))
+	c.rng_seed = int(d.get("rng_seed", 0))
+	c.storm_warning_tick = int(d.get("storm_warning_tick", -1))
+	c.last_encounter_tick = int(d.get("last_encounter_tick", -1))
+	c.plague_until = int(d.get("plague_until", -1))
+	c.plague_ap = int(d.get("plague_ap", 0))
+	c.secured = []
+	for x in d.get("secured", []):
+		c.secured.append({"key": String(x["key"]), "tick": int(x["tick"])})
+	c.sol_events = d.get("sol_events", [])
 	c.knowledge = {}
 	for k in d.get("knowledge", {}):
 		var r: Dictionary = d["knowledge"][k]
@@ -559,6 +602,7 @@ static func from_dict(d: Dictionary) -> NColony:
 			"placed": bool(b["placed"]), "tile_x": int(b["tile_x"]), "tile_y": int(b["tile_y"]),
 			"pending_until_tick": int(b["pending_until_tick"]),
 			"ap_cap_tick": int(b["ap_cap_tick"]), "ap_cap_spent": int(b["ap_cap_spent"]),
+			"placed_at_tick": int(b.get("placed_at_tick", 0)), "instability_outage_until": int(b.get("instability_outage_until", -1)),
 		})
 	c.tiles = {}
 	for k in d["tiles"]:

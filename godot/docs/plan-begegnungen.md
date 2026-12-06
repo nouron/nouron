@@ -14,7 +14,7 @@ Neue Kernklasse `NEncounter` (ohne UI) + Zustand in `NColony`: `rng_seed`, `stor
 
 UI: Hinweisleiste „Sturmfront in n Solen“, Knopf „Sichern“ im Gebäude-Panel (AP-Chip), Sol-Bericht-Zeile nach dem Ergebnis, Harvester-Ausfall und Seuche als Hinweis.
 
-## Teilschritte (jeweils TDD)
+## Teilschritte (jeweils TDD) — 1–7 erledigt am 2026-12-06 (`NEncounter`, `tests/test_encounter.gd`); Entscheidungen E1–E6 wie vorgeschlagen
 1. **Zufall + Zustand:** `rng_seed` je Spiel, `NEncounter.roll(seed, tick, salt)` deterministisch (gleicher Seed = gleicher Lauf). Speichern/Laden mit Defaults.
 2. **Ausgang bestimmen:** `NEncounter.outcome(sp, max_sp, hub_active, penalty)` wie `resolveOutcome`; reine Funktion, Tests mit den Schwellen.
 3. **Sturm:** Wurf, Warnung, Auflösung mit Rückbau-Folge und Vertrauensereignis; Abklingzeit, Phase-1-Anlauf, Verteidigungs-Kurve.
