@@ -11,6 +11,8 @@ var _body: VBoxContainer
 var _message: Label
 var _confirm: ConfirmationDialog
 var _fire_key := ""
+var _index := 0  # carousel position (one slot per page)
+var _drag_from := -1.0
 
 
 func setup(c: NColony) -> void:
@@ -68,8 +70,45 @@ func rebuild() -> void:
 		ch.queue_free()
 	var info := NAdvisor.slot_info(colony)
 	_body.add_child(_margin(_label("%s %d / %d   ·   %s %d" % [NConfig.text("advisors.ui_slots"), info["used"], info["max"], NConfig.text("resources.res_credits"), colony.credits], 22, NTheme.TEXT_2, false)))
-	for s in NAdvisor.slots(colony):
-		_body.add_child(_margin(_slot_card(s)))
+	var slots := NAdvisor.slots(colony)
+	_index = clampi(_index, 0, maxi(0, slots.size() - 1))
+	if not slots.is_empty():
+		_body.add_child(_margin(_slot_card(slots[_index])))
+	var dots := HBoxContainer.new()
+	dots.alignment = BoxContainer.ALIGNMENT_CENTER
+	dots.add_theme_constant_override("separation", 14)
+	for i in slots.size():
+		var d := Button.new()
+		d.flat = true
+		d.custom_minimum_size = Vector2(40, 40)
+		d.add_child(NIcon.label("circle-fill", 16 if i == _index else 12, NTheme.ACCENT if i == _index else NTheme.BORDER_STRONG))
+		d.get_child(0).set_anchors_preset(Control.PRESET_FULL_RECT)
+		d.get_child(0).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		d.get_child(0).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		d.get_child(0).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var idx := i
+		d.pressed.connect(func(): go_to(idx))
+		dots.add_child(d)
+	_body.add_child(dots)
+
+
+func go_to(i: int) -> void:
+	_index = i
+	rebuild()
+
+
+## Horizontal swipe flips the page.
+func _input(e: InputEvent) -> void:
+	if not is_visible_in_tree():
+		return
+	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+		if e.pressed:
+			_drag_from = e.position.x
+		elif _drag_from >= 0.0:
+			var dx: float = e.position.x - _drag_from
+			_drag_from = -1.0
+			if absf(dx) > 120.0:
+				go_to(clampi(_index + (-1 if dx > 0 else 1), 0, NAdvisor.slots(colony).size() - 1))
 
 
 func _slot_card(s: Dictionary) -> Control:
@@ -90,7 +129,7 @@ func _slot_card(s: Dictionary) -> Control:
 	if portrait != "" and not locked:
 		var tr := TextureRect.new()
 		tr.texture = load("res://assets/img/advisors/%s.webp" % portrait)
-		tr.custom_minimum_size = Vector2(0, 340)
+		tr.custom_minimum_size = Vector2(0, 460)
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		col.add_child(tr)

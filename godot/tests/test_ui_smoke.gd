@@ -67,6 +67,9 @@ func test_advisor_sheet_hires_promotes_and_fires() -> void:
 	sheet.setup(NColony.create(5))
 	var changed := [0]
 	sheet.changed.connect(func(): changed[0] += 1)
+	sheet.go_to(1)
+	eq(sheet._index, 1)
+	sheet.go_to(0)
 	sheet._act(NAdvisor.hire(sheet.colony, "engineer"), "advisors.hired")
 	eq(changed[0], 1)
 	ok(not NAdvisor.get_advisor(sheet.colony, "engineer").is_empty())
