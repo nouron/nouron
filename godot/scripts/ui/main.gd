@@ -23,7 +23,12 @@ var _sol_label: Label
 var _trust_label: Label
 var _hint: Label
 var _hint_panel: Control
+var _hint_more: Button
+var _hint_open := false
 var _rail: VBoxContainer
+var _rail_chips: VBoxContainer
+var _rail_handle: Button
+var _rail_auto_done := false
 var _panel_body: VBoxContainer
 var _panel: PanelContainer
 var _finds_label: Label
@@ -160,10 +165,17 @@ func _build_ui() -> void:
 	badge.add_child(bl)
 	hrow2.add_child(badge)
 	_hint = Label.new()
-	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_hint.add_theme_font_size_override("font_size", 20)
 	hrow2.add_child(_hint)
+	_hint_more = Button.new()
+	_hint_more.flat = true
+	_hint_more.custom_minimum_size = Vector2(52, 52)
+	_hint_more.text = "⌄"
+	_hint_more.add_theme_font_size_override("font_size", 28)
+	_hint_more.pressed.connect(func(): _set_hint_open(not _hint_open))
+	hrow2.add_child(_hint_more)
 	var x := Button.new()
 	x.flat = true
 	x.custom_minimum_size = Vector2(52, 52)
@@ -174,6 +186,7 @@ func _build_ui() -> void:
 	x.pressed.connect(func(): _say(""))
 	hrow2.add_child(x)
 	_hint_panel = hint_panel
+	_set_hint_open(false)
 	hint_panel.visible = false
 
 	# map + rail overlay
@@ -199,6 +212,16 @@ func _build_ui() -> void:
 	_rail.add_theme_constant_override("separation", 6)
 	_rail.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	map_wrap.add_child(_rail)
+	_rail_handle = Button.new()
+	_rail_handle.custom_minimum_size = Vector2(56, 44)
+	_rail_handle.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_rail_handle.pressed.connect(func(): _set_rail_open(not _rail_chips.visible))
+	_rail.add_child(_rail_handle)
+	_rail_chips = VBoxContainer.new()
+	_rail_chips.add_theme_constant_override("separation", 6)
+	_rail_chips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rail.add_child(_rail_chips)
+	_set_rail_open(true)
 
 	# info bar under the map: find counters + legend
 	var info := PanelContainer.new()
@@ -445,19 +468,25 @@ func _compute_targets() -> Dictionary:
 	return out
 
 
+## ResourceRail: an overlay, so folding it never moves the map. Folded = only the handle.
+func _set_rail_open(open: bool) -> void:
+	_rail_chips.visible = open
+	_rail_handle.text = "‹" if open else "›"
+
+
 func _rebuild_rail() -> void:
-	for ch in _rail.get_children():
+	for ch in _rail_chips.get_children():
 		ch.queue_free()
 	var ov := colony.colonists_overview()
-	_rail.add_child(_chip("res_credits", "CR", NConfig.text("resources.res_credits"), str(colony.credits), NTheme.RES_CREDITS_BG))
-	_rail.add_child(_chip("res_colonists", "KOL", NConfig.text("resources.res_supply"), "%d/%d" % [ov["employed"], ov["colonists"]], NTheme.RES_SUPPLY_BG))
+	_rail_chips.add_child(_chip("res_credits", "CR", NConfig.text("resources.res_credits"), str(colony.credits), NTheme.RES_CREDITS_BG))
+	_rail_chips.add_child(_chip("res_colonists", "KOL", NConfig.text("resources.res_supply"), "%d/%d" % [ov["employed"], ov["colonists"]], NTheme.RES_SUPPLY_BG))
 	var sep := ColorRect.new()
 	sep.color = NTheme.BORDER_STRONG
 	sep.custom_minimum_size = Vector2(0, 2)
-	_rail.add_child(sep)
-	_rail.add_child(_chip("res_regolith", "RG", NConfig.text("resources.res_regolith"), str(colony.resources[3]), NTheme.RES_REGOLITH_BG))
-	_rail.add_child(_chip("res_organics", "OR", NConfig.text("resources.res_organika"), str(colony.resources[5]), NTheme.RES_ORGANICS_BG))
-	_rail.add_child(_chip("res_compounds", "CO", NConfig.text("resources.res_werkstoffe"), str(colony.resources[4]), NTheme.RES_COMPOUNDS_BG))
+	_rail_chips.add_child(sep)
+	_rail_chips.add_child(_chip("res_regolith", "RG", NConfig.text("resources.res_regolith"), str(colony.resources[3]), NTheme.RES_REGOLITH_BG))
+	_rail_chips.add_child(_chip("res_organics", "OR", NConfig.text("resources.res_organika"), str(colony.resources[5]), NTheme.RES_ORGANICS_BG))
+	_rail_chips.add_child(_chip("res_compounds", "CO", NConfig.text("resources.res_werkstoffe"), str(colony.resources[4]), NTheme.RES_COMPOUNDS_BG))
 
 
 func _chip(icon: String, abbr: String, tip: String, value: String, bg: Color) -> Control:
@@ -834,7 +863,17 @@ func _error_text(blocker: String) -> String:
 	return blocker if txt == key else txt
 
 
+## Collapsed: one line, cut with "…"; opened by the chevron: full wrapped text (HintBar's expand).
+func _set_hint_open(open: bool) -> void:
+	_hint_open = open
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if open else TextServer.AUTOWRAP_OFF
+	_hint.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING if open else TextServer.OVERRUN_TRIM_ELLIPSIS
+	_hint.custom_minimum_size.x = 0 if open else 10
+	_hint_more.text = "⌃" if open else "⌄"
+
+
 func _say(text: String, error: bool = false) -> void:
+	_set_hint_open(false)
 	_hint.text = text
 	_hint_panel.visible = text != ""
 	_hint.add_theme_color_override("font_color", NTheme.ACCENT if error else Color("#7a4a00"))
@@ -861,6 +900,9 @@ func _do_move(q: int, r: int) -> void:
 
 
 func _on_tile_tapped(q: int, r: int) -> void:
+	if not _rail_auto_done:  # phones: the first tile tap folds the rail in, once
+		_rail_auto_done = true
+		_set_rail_open(false)
 	_selected = Vector2i(q, r)
 	_refresh()
 	NFx.fade_in(_panel_body, 0.15)

@@ -16,6 +16,12 @@ func test_main_scene_instantiates_and_survives_interaction() -> void:
 		var t: Dictionary = node.colony.tiles[k]
 		node._on_tile_tapped(t["q"], t["r"])
 	node._on_tile_tapped(-1, 1)
+	ok(not node._rail_chips.visible, "first tile tap folds the resource rail")
+	node._set_rail_open(true)
+	ok(node._rail_chips.visible)
+	node._say("Ein sehr langer Hinweistext, der eingeklappt in einer Zeile endet.")
+	node._set_hint_open(true)
+	ok(node._hint.autowrap_mode != TextServer.AUTOWRAP_OFF, "chevron opens the full text")
 	node._open_sheet()
 	node._close_sheet()
 	node._on_tile_tapped(1, 0)

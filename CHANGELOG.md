@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+- Godot-Port: Ressourcenleiste einklappbar (erster Kachel-Tipp klappt sie ein), Hinweisleiste einzeilig mit Aufklapp-Pfeil.
 - Godot-Port: Protokoll auch für Zulage, Passiv-Credits, Händler-Ankündigung, Training/Beziehung, Stille Forschung und Verfall-Rückschritt.
 - Godot-Port: Nexus-Import (Werkstoffe sofort, Regolith/Organika verzögert, Handelsvorteil-Preis) mit Karten Nexus-Import und Sturmfront in der Kommandozentrale.
 - Godot-Port: Protokoll auch für Sturm, Instabilität, Seuche, Händler-Einkauf und Cantina-Annahme.
