@@ -1,5 +1,4 @@
 # Port of App\Services\ProjectBonusService (permanent AP discounts, absolute AP).
-# Not ported: Cantina vouchers (no Cantina yet).
 class_name NProjectBonus
 extends RefCounted
 
@@ -35,7 +34,8 @@ static func knowledge_discount(c: NColony) -> int:
 
 
 static func effective_building_ap(c: NColony, base: int) -> int:
-	return apply_discount(base, building_discount(c) if discountable(base) else 0, _floor())
+	var voucher := NBarConcern.voucher_ap(c)
+	return apply_discount(base, (building_discount(c) if discountable(base) else 0) + voucher, _floor())
 
 
 static func effective_knowledge_ap(c: NColony, base: int) -> int:

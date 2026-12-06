@@ -144,3 +144,42 @@ static func error_text(blocker: String) -> String:
 		"knowledge_cc_gate": "error_knowledge_cc_gate",
 	}.get(blocker, "error_" + blocker)
 	return NConfig.text("techtree." + key, {"cap": int(cap()) if cap() != null else 0})
+
+
+## Why a knowledge may not receive bonus AP ("" = fine); ResearchService::bonusTargetBlocker.
+static func bonus_target_blocker(c: NColony, id: int) -> String:
+	if NConfig.knowledge(id).is_empty():
+		return "entity_not_found"
+	if level(c, id) >= max_level(id):
+		return "max_level"
+	if cc_gate_blocks(c, level(c, id) + 1):
+		return "knowledge_cc_gate"
+	if not building_met(c, id):
+		return "requires_building"
+	return ""
+
+
+## Bonus AP straight into a knowledge (no AP cost, no cap), levelling silently on the way (investBonus).
+static func invest_bonus(c: NColony, id: int, points: int) -> void:
+	if bonus_target_blocker(c, id) != "":
+		return
+	var row := _row(c, id)
+	var remaining := maxi(0, points)
+	while remaining > 0:
+		var threshold := cost(c, id)
+		var spend := int(row["ap_spend"])
+		if spend > threshold:
+			remaining += spend - threshold
+			spend = threshold
+		var need := threshold - spend
+		if need > remaining:
+			row["ap_spend"] = spend + remaining
+			return
+		row["ap_spend"] = threshold
+		remaining -= need
+		if levelup_blocker(c, id) != "":
+			return
+		row["level"] = int(row["level"]) + 1
+		row["ap_spend"] = 0
+		if remaining > 0 and bonus_target_blocker(c, id) != "":
+			return

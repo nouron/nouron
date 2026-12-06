@@ -65,6 +65,7 @@ func rebuild() -> void:
 	_body.add_child(_margin(_label(NConfig.text("colony.bar_offer_heading"), 26, NTheme.TEXT, false)))
 	_merchant_block()
 	_encounter_block()
+	_concern_block()
 	var offers := NBar.active_offers(colony).filter(func(o): return int(o["visit"]) < 0)
 	if offers.is_empty():
 		_body.add_child(_margin(_label(NConfig.text("colony.bar_no_offers"), 22, NTheme.TEXT_2)))
@@ -141,6 +142,53 @@ func _encounter_block() -> void:
 			_act(err, ""))
 	col.add_child(b)
 	_body.add_child(_margin(card))
+
+
+func _concern_block() -> void:
+	var k := colony.bar_concern
+	if not NBarConcern.is_open(k, colony.tick):
+		return
+	var slug: String = k["slug"]
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", NTheme.bevel(NTheme.SURFACE, NTheme.ACCENT, 2, 22, Vector4(18, 14, 26, 14)))
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	card.add_child(col)
+	col.add_child(_label(NConfig.text("colony.bar_concern_heading"), 24, NTheme.TEXT, false))
+	col.add_child(_label(NConfig.text("colony.bar_concern_%s_intro" % slug), 20, NTheme.TEXT_2))
+	var id: int = k["id"]
+	var ap := int(NConfig.game("bar.concern.ap_cost." + slug, 0))
+	if slug == "mechanic":
+		for kid in NBarConcern.knowledge_options(colony):
+			var kb := Button.new()
+			kb.theme_type_variation = "Primary"
+			kb.custom_minimum_size = Vector2(0, 64)
+			kb.text = "%s   %d AP" % [NConfig.text("techtree.knowledge_" + NConfig.knowledge_key(kid)), ap]
+			var kid_c: int = kid
+			kb.pressed.connect(func(): _resolve_concern(id, kid_c))
+			col.add_child(kb)
+	else:
+		var b := Button.new()
+		b.theme_type_variation = "Primary"
+		b.custom_minimum_size = Vector2(0, 64)
+		b.text = "%s   %d AP" % [NConfig.text("colony.bar_concern_resolve"), ap]
+		b.pressed.connect(func(): _resolve_concern(id, -1))
+		col.add_child(b)
+	_body.add_child(_margin(card))
+
+
+func _resolve_concern(id: int, knowledge_id: int) -> void:
+	var slug: String = colony.bar_concern.get("slug", "")
+	var err := NBarConcern.resolve(colony, id, knowledge_id)
+	if err != "":
+		_act(err, "")
+		return
+	var ok_run: bool = colony.bar_concern["success"]
+	var key := "colony.bar_concern_%s_%s" % [slug, "success" if ok_run else "failure"]
+	var txt := NConfig.text(key)
+	if txt == key:
+		txt = NConfig.text("colony.bar_concern_%s_success" % slug)
+	_act("", txt, not ok_run)
 
 
 func _buy(id: int) -> void:

@@ -93,3 +93,15 @@ func test_cantina_sheet_accepts_and_negotiates() -> void:
 	sheet._act(NBar.accept(c, 1), "")
 	ok(sheet._message.text != "", "blocker is shown")
 	sheet.free()
+
+
+func test_cantina_sheet_resolves_a_concern() -> void:
+	var c := NColony.create(5)
+	c.tick = 3
+	NBarConcern.create(c, "doctor", 3)
+	var sheet := NCantinaSheet.new()
+	sheet.setup(c)
+	sheet._resolve_concern(c.bar_concern["id"], -1)
+	ok(c.bar_concern["resolved"])
+	ok(sheet._message.text != "")
+	sheet.free()

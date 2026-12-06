@@ -39,6 +39,8 @@ func _init() -> void:
 				NBar.generate(col, t)
 				col.tick = t
 			NMerchant.spawn(col, col.tick)
+			col.buildings.append(NColony._new_row(31, 1, 1, 0, 3))
+			NBarConcern.create(col, "mechanic", col.tick)
 			main._refresh()
 			main._open_cantina()
 		elif a == "adv":

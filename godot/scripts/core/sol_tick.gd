@@ -18,7 +18,8 @@ static func run(c: NColony) -> void:
 	NBar.generate(c, c.tick + 1)
 	if NMerchant.should_spawn(c, c.tick + 1):
 		NMerchant.spawn(c, c.tick + 1)
-	NBarEncounter.generate(c, c.tick + 1)
+	var fired := NBarEncounter.generate(c, c.tick + 1)
+	NBarConcern.generate(c, c.tick + 1, fired)
 	NBarEncounter.pay_contract(c, c.tick + 1)
 	c.tick += 1
 	c.ap_left = c.ap_total()
