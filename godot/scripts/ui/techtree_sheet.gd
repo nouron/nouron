@@ -45,6 +45,7 @@ func setup(c: NColony) -> void:
 	_message.visible = false
 	root.add_child(_margin(_message))
 	var scroll := ScrollContainer.new()
+	scroll.scroll_deadzone = 16  # lets a drag that starts on a button scroll (touch)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	root.add_child(scroll)

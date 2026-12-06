@@ -139,6 +139,7 @@ func _build_ui() -> void:
 	panel.custom_minimum_size = Vector2(0, 440)
 	root.add_child(panel)
 	var scroll := ScrollContainer.new()
+	scroll.scroll_deadzone = 16  # lets a drag that starts on a button scroll (touch)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	panel.add_child(scroll)
 	_panel_body = VBoxContainer.new()
@@ -570,6 +571,7 @@ func _open_sheet() -> void:
 	close.pressed.connect(_close_sheet)
 	title_row.add_child(close)
 	var scroll := ScrollContainer.new()
+	scroll.scroll_deadzone = 16  # lets a drag that starts on a button scroll (touch)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	vb.add_child(scroll)
