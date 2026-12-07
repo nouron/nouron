@@ -12,7 +12,9 @@ var colony: NColony
 var _tab := "codex"
 var _open := {}
 var _body: VBoxContainer
-var _tabs: HBoxContainer
+var _tabs: HFlowContainer
+var _title: Label
+var _tabs_wrap: Control
 
 
 func setup(c: NColony) -> void:
@@ -31,10 +33,10 @@ func setup(c: NColony) -> void:
 	root.add_child(head)
 	var row := HBoxContainer.new()
 	head.add_child(row)
-	var title := _label(NConfig.text("colony.nav_group_archive").to_upper(), 30, NTheme.TEXT, false)
-	title.add_theme_font_override("font", NTheme.display_font(4))
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(title)
+	_title = _label("", 30, NTheme.TEXT, false)
+	_title.add_theme_font_override("font", NTheme.display_font(4))
+	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(_title)
 	var close := Button.new()
 	close.text = NConfig.text("techtree.detail_close")
 	close.pressed.connect(func(): closed.emit())
@@ -43,12 +45,17 @@ func setup(c: NColony) -> void:
 	line.color = NTheme.ACCENT
 	line.custom_minimum_size = Vector2(0, 4)
 	root.add_child(line)
-	var tscroll := ScrollContainer.new()
-	tscroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	tscroll.custom_minimum_size = Vector2(0, 76)
-	root.add_child(tscroll)
-	_tabs = HBoxContainer.new()
-	tscroll.add_child(_tabs)
+	_tabs = HFlowContainer.new()
+	_tabs.add_theme_constant_override("h_separation", 8)
+	_tabs.add_theme_constant_override("v_separation", 8)
+	var tab_margin := MarginContainer.new()
+	tab_margin.add_theme_constant_override("margin_left", 16)
+	tab_margin.add_theme_constant_override("margin_right", 16)
+	tab_margin.add_theme_constant_override("margin_top", 12)
+	tab_margin.add_theme_constant_override("margin_bottom", 8)
+	tab_margin.add_child(_tabs)
+	_tabs_wrap = tab_margin
+	root.add_child(tab_margin)
 	var scroll := ScrollContainer.new()
 	scroll.scroll_deadzone = 16
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -66,10 +73,17 @@ func _tab_name(t: String) -> String:
 
 
 func rebuild() -> void:
+	_title.text = (NConfig.text("colony.nav_codex") if _tab == "codex" else NConfig.text("colony.nav_nexusdb")).to_upper()
+	_tabs.visible = _tab != "codex"
+	_tabs_wrap.visible = _tabs.visible
 	for ch in _tabs.get_children():
+		_tabs.remove_child(ch)
 		ch.queue_free()
 	for t in TABS:
+		if t == "codex":
+			continue
 		var b := Button.new()
+		b.theme_type_variation = "Pill"
 		b.text = _tab_name(t)
 		b.toggle_mode = true
 		b.button_pressed = t == _tab
@@ -118,10 +132,17 @@ func _intro() -> void:
 ## Accordion entry: title button, lines when open.
 func _entry(key: String, title: String, lines: Array) -> void:
 	var b := Button.new()
-	b.text = ("▾ " if _open.get(key, false) else "▸ ") + title
+	b.text = title.to_upper()
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.custom_minimum_size = Vector2(0, 64)
 	b.pressed.connect(func(): _toggle(key))
+	var chev := NIcon.label("chevron-up" if _open.get(key, false) else "chevron-down", 22, NTheme.TEXT_2)
+	chev.set_anchors_preset(Control.PRESET_FULL_RECT)
+	chev.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	chev.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	chev.offset_right = -18
+	chev.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(chev)
 	_body.add_child(_margin(b))
 	if _open.get(key, false):
 		for l in lines:

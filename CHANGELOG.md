@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+- Godot-Port: Nexus-DB im Look des Originals (Pillen-Tabs, Chevron-Zeilen), Kodex als eigener Eintrag ohne Tabs.
 - Godot-Port: Protokoll mit Entity-Chips für Gebäude und Kenntnisse (ohne Nexus-DB-Link); Hinweisleiste auf zwei Zeilen wie im Original.
 - Godot-Port: Berater-Karussell mit vollflächigem Porträt, Gebäude-Voraussetzung oben rechts und Kosten-Chip im Einstellen-Knopf.
 - Godot-Port: Ressourcenleiste einklappbar (erster Kachel-Tipp klappt sie ein), Hinweisleiste einzeilig mit Aufklapp-Pfeil.

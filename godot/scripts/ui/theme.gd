@@ -77,6 +77,17 @@ static func build() -> Theme:
 	th.set_stylebox("disabled", "Primary", bevel(LOCKED, BORDER, 2, 12.0, Vector4(14, 8, 14, 8), true))
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		th.set_color(c, "Primary", Color.WHITE)
+	# tab pill (NexusDB / Protokoll tabs): outline, accent when selected
+	th.set_type_variation("Pill", "Button")
+	th.set_stylebox("normal", "Pill", bevel(Color.TRANSPARENT, BORDER_STRONG, 1, 10.0, Vector4(16, 6, 16, 6)))
+	th.set_stylebox("hover", "Pill", bevel(SURFACE, BORDER_STRONG, 1, 10.0, Vector4(16, 6, 16, 6)))
+	th.set_stylebox("pressed", "Pill", bevel(ACCENT, ACCENT, 1, 10.0, Vector4(16, 6, 16, 6)))
+	th.set_stylebox("hover_pressed", "Pill", bevel(ACCENT, ACCENT, 1, 10.0, Vector4(16, 6, 16, 6)))
+	for c in ["font_color", "font_hover_color", "font_focus_color"]:
+		th.set_color(c, "Pill", TEXT_2)
+	for c in ["font_pressed_color", "font_hover_pressed_color"]:
+		th.set_color(c, "Pill", Color.WHITE)
+	th.set_font_size("font_size", "Pill", 20)
 	th.set_stylebox("normal", "LineEdit", bevel(Color("#fafafa"), BORDER_STRONG, 2, 10.0, Vector4(16, 10, 16, 10), true))
 	th.set_stylebox("focus", "LineEdit", bevel(Color("#fafafa"), ACCENT, 2, 10.0, Vector4(16, 10, 16, 10), true))
 	th.set_color("font_color", "LineEdit", TEXT)
