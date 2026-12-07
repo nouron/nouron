@@ -54,10 +54,19 @@ func _init() -> void:
 			main._refresh()
 			col.first_visit("cantina")
 			main._open_cantina()
-		elif a == "cantp" or a == "cantd":
+		elif a == "cantp" or a == "cantd" or a == "cantoffer" or a.begins_with("cantk:"):
 			var cs = main.get_child(main.get_child_count() - 1)
 			if a == "cantp":
 				cs.go_to(1)
+			elif a == "cantoffer":
+				var oc: NColony = main.colony
+				oc.bar_offers.append({"id": 999, "give_resource": 1, "give_amount": 800, "get_resource": 4, "get_amount": 50, "expires_tick": oc.tick + 3, "accepted": false, "negotiated": false, "roll_key": 7, "visit": -1})
+				cs.open_figure("offer_999")
+			elif a.begins_with("cantk:"):
+				for k in cs._figure_buttons:
+					if str(k).begins_with(a.trim_prefix("cantk:")):
+						cs.open_figure(k)
+						break
 			else:
 				cs.open_figure("bartender")
 		elif a == "run":

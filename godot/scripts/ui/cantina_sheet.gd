@@ -17,6 +17,8 @@ var _wrap: Control  # the picture, 4 screens wide
 var _figure_buttons := {}
 var _modal: PanelContainer
 var _modal_title: Label
+var _modal_role: Label
+var _modal_thumb: TextureRect
 var _modal_key := ""
 var _dots: HBoxContainer
 var _strip: Label
@@ -102,9 +104,19 @@ func setup(c: NColony) -> void:
 	var mh := HBoxContainer.new()
 	mh.add_theme_constant_override("separation", 8)
 	mv.add_child(_margin(mh))
-	_modal_title = _label("", 26, NTheme.TEXT, false)
-	_modal_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	mh.add_child(_modal_title)
+	_modal_thumb = TextureRect.new()
+	_modal_thumb.custom_minimum_size = Vector2(110, 110)
+	_modal_thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_modal_thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	mh.add_child(_modal_thumb)
+	var names := VBoxContainer.new()
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	names.alignment = BoxContainer.ALIGNMENT_CENTER
+	_modal_title = _label("", 30, NTheme.TEXT, false)
+	_modal_role = _label("", 22, NTheme.TEXT_2, false)
+	names.add_child(_modal_title)
+	names.add_child(_modal_role)
+	mh.add_child(names)
 	var mc := Button.new()
 	mc.text = "×"
 	mc.custom_minimum_size = Vector2(56, 52)
@@ -121,16 +133,8 @@ func setup(c: NColony) -> void:
 	_body.add_theme_constant_override("separation", 12)
 	scroll.add_child(_body)
 	# strip under the scene: trade advantage + relationships
-	var strip_row := HBoxContainer.new()
-	strip_row.add_theme_constant_override("separation", 12)
 	_strip = _label("", 18, NTheme.TEXT_2, false)
-	_strip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	strip_row.add_child(_strip)
-	var rel := Button.new()
-	rel.text = NConfig.text("pathdepth.ui_relationship_title")
-	rel.pressed.connect(func(): open_figure("relationships"))
-	strip_row.add_child(rel)
-	root.add_child(_margin(strip_row))
+	root.add_child(_margin(_strip))
 	rebuild()
 
 
@@ -152,8 +156,6 @@ func _fill_modal() -> void:
 		_bartender_block()
 	elif k == "merchant":
 		_merchant_block()
-	elif k == "relationships":
-		_relationships_block()
 	elif k.begins_with("offer_"):
 		var id := int(k.trim_prefix("offer_"))
 		for o in NBar.active_offers(colony):
@@ -169,11 +171,28 @@ func _fill_modal() -> void:
 		_story_block()
 	if _body.get_child_count() == 0:
 		_body.add_child(_margin(_label(NConfig.text("colony.bar_no_offers"), 22, NTheme.TEXT_2)))
+	# the guest's relationship is part of their own dialog
+	var slug := _slug_of(k)
+	for r in NPathDepth.relationships(colony):
+		if r["key"] == slug:
+			_body.add_child(_margin(_relation_card(r)))
+
+
+func _slug_of(key: String) -> String:
+	for f in _figures():
+		if f["key"] == key:
+			return f["slug"]
+	return ""
 
 
 func open_figure(key: String) -> void:
 	_modal_key = key
+	var slug := _slug_of(key)
 	_modal_title.text = _figure_name(key)
+	var role: String = NConfig.text("characters.role_" + slug)
+	_modal_role.text = "" if role == "characters.role_" + slug else role
+	if ResourceLoader.exists("res://assets/img/characters/%s.webp" % slug):
+		_modal_thumb.texture = load("res://assets/img/characters/%s.webp" % slug)
 	_message.visible = false
 	rebuild()
 
@@ -206,8 +225,6 @@ func _figures() -> Array:
 
 
 func _figure_name(key: String) -> String:
-	if key == "relationships":
-		return NConfig.text("pathdepth.ui_relationship_title")
 	if key == "merchant":
 		return NConfig.text("colony.merchant_title")
 	for f in _figures():
@@ -329,7 +346,7 @@ func _bartender_block() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
 	card.add_child(col)
-	col.add_child(_label("%s — %s" % [NConfig.characters()["bartender"]["name"], NConfig.text("colony.bartender_counter_role")], 24, NTheme.TEXT, false))
+	_body.add_child(_margin(_label(NConfig.text("colony.bartender_dialog_intro"), 22, NTheme.TEXT)))
 	var every := NBartender.advice_every(colony)
 	if every > 0:
 		col.add_child(_label(NConfig.text("pathdepth.bartender_advice_daily") if every <= 1 else NConfig.text("pathdepth.bartender_advice_every", {"n": every}), 18, NTheme.TEXT_2, false))
@@ -341,6 +358,12 @@ func _bartender_block() -> void:
 		col.add_child(_label(NConfig.text("colony.bartender_done_today"), 18, NTheme.TEXT_2))
 	elif every < 0:
 		col.add_child(_label(NConfig.text("colony.bartender_relationship_too_low"), 20, NTheme.TEXT_2))
+		var talk := Button.new()
+		talk.theme_type_variation = "Primary"
+		talk.text = NConfig.text("colony.bartender_talk_button")
+		talk.disabled = true
+		talk.custom_minimum_size = Vector2(0, 60)
+		col.add_child(talk)
 	elif NBartender.advice_open(colony):
 		col.add_child(_label(NConfig.text("colony.bartender_advice_open"), 20, NTheme.ACCENT))
 		col.add_child(_label(NConfig.text("colony.bartender_knowledge_label"), 18, NTheme.TEXT_2))
@@ -396,7 +419,12 @@ func _relation_card(r: Dictionary) -> Control:
 	card.add_child(col)
 	var maxl := NPathDepth.max_level()
 	var pips := "●".repeat(int(r["level"])) + "○".repeat(maxl - int(r["level"]))
-	col.add_child(_label("%s — %s  %s" % [r["name"], NConfig.text("pathdepth.relationship_level_%d" % int(r["level"])), pips], 22, NTheme.TEXT))
+	var head := HBoxContainer.new()
+	var lvl_l := _label(NConfig.text("pathdepth.relationship_level_%d" % int(r["level"])), 22, NTheme.TEXT, false)
+	lvl_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(lvl_l)
+	head.add_child(_label(pips, 22, NTheme.ACCENT, false))
+	col.add_child(head)
 	if not r["present"]:
 		return card
 	var conv: Dictionary = r["conversation"]
@@ -412,9 +440,23 @@ func _relation_card(r: Dictionary) -> Control:
 	for opt in conv["options"]:
 		var b := Button.new()
 		var wasted: bool = int(opt["wasted"]) > 0 and opt["available"]
-		b.text = ("%s   %s" % [opt["name"], NConfig.text("pathdepth.conversation_wasted_chip", {"ap": opt["ap"], "n": opt["wasted"]}) if wasted else "%d AP" % int(opt["ap"])])
+		b.text = opt["name"]
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.custom_minimum_size = Vector2(0, 60)
+		b.theme_type_variation = "Primary" if opt["available"] and not opt["capped"] else ""
 		b.disabled = not opt["available"] or opt["capped"]
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var chip_box := HBoxContainer.new()
+		chip_box.set_anchors_preset(Control.PRESET_FULL_RECT)
+		chip_box.alignment = BoxContainer.ALIGNMENT_END
+		chip_box.offset_right = -14
+		chip_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if wasted:
+			var wl := _label(NConfig.text("pathdepth.conversation_wasted_chip", {"ap": opt["ap"], "n": opt["wasted"]}), 18, NTheme.TEXT, false)
+			wl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			chip_box.add_child(wl)
+		else:
+			chip_box.add_child(_ap_chip(int(opt["ap"])))
+		b.add_child(chip_box)
 		var ap_c: int = opt["ap"]
 		b.pressed.connect(func(): _converse(slug, ap_c))
 		col.add_child(b)
@@ -620,15 +662,101 @@ func _res_row(res: int, amount: int, caption: String) -> Control:
 	return row
 
 
+func _chip(res: int, amount: int, short: bool = false) -> Control:
+	var pc := PanelContainer.new()
+	pc.add_theme_stylebox_override("panel", NTheme.box(Color("#fdf3f3") if short else NTheme.SURFACE, NTheme.DANGER if short else NTheme.BORDER_STRONG, 1, 10, Vector4(8, 2, 8, 2)))
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 6)
+	var tr := TextureRect.new()
+	tr.texture = load("res://assets/img/icons/%s.webp" % ICONS[res])
+	tr.custom_minimum_size = Vector2(28, 28)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	h.add_child(tr)
+	h.add_child(_label("%d" % amount, 20, NTheme.DANGER if short else NTheme.TEXT, false))
+	pc.add_child(h)
+	return pc
+
+
+func _ap_chip(ap: int, short: bool = false) -> Control:
+	var pc := PanelContainer.new()
+	pc.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pc.add_theme_stylebox_override("panel", NTheme.box(Color("#fdf3f3") if short else Color("#fff6dd"), NTheme.DANGER if short else Color("#e0b84a"), 1, 10, Vector4(8, 2, 8, 2)))
+	pc.add_child(_label("%d AP" % ap, 18, NTheme.DANGER if short else Color("#7a4a00"), false))
+	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return pc
+
+
+func _terms_row(caption: String, value: Control, bold: bool = false) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	var cl := _label(caption, 20, NTheme.TEXT if bold else NTheme.TEXT_2, false)
+	cl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(cl)
+	row.add_child(value)
+	return row
+
+
+func _txt(text: String, size: int = 20, color: Color = NTheme.TEXT) -> Label:
+	return _label(text, size, color, false)
+
+
+## BarOfferDialogPresenter: base offer, trade advantage with its sources, what you receive, hints.
+func _offer_terms(o: Dictionary, t: Dictionary) -> Control:
+	var box := PanelContainer.new()
+	box.add_theme_stylebox_override("panel", NTheme.bevel(NTheme.SURFACE, NTheme.BORDER, 1, 14, Vector4(16, 10, 16, 10)))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	box.add_child(v)
+	var give := int(o["give_resource"])
+	var get := int(o["get_resource"])
+	var gname := NConfig.text("resources." + NAMES[give])
+	var tname := NConfig.text("resources." + NAMES[get])
+	if t["fixed_price"]:
+		var swap := HBoxContainer.new()
+		swap.add_theme_constant_override("separation", 10)
+		swap.add_child(_chip(give, int(t["give_amount"])))
+		swap.add_child(_txt("→", 22, NTheme.TEXT_2))
+		swap.add_child(_chip(get, int(t["get_amount"])))
+		v.add_child(swap)
+		v.add_child(_label(NConfig.text("colony.bar_offer_fixed_price_note", {"amount": t["give_amount"], "resource": gname, "credits": t["get_amount"]}), 18, NTheme.TEXT_2))
+		return box
+	var credits_give := give == NBar.CREDITS
+	var base_text := NConfig.text("colony.bar_offer_base_credits", {"amount": t["base_get_amount"], "resource": tname, "price": t["give_amount"]}) if credits_give else "%d %s → %d %s" % [t["give_amount"], gname, t["base_get_amount"], tname]
+	v.add_child(_terms_row(NConfig.text("colony.bar_offer_base_label_credits" if credits_give else "colony.bar_offer_base_label"), _txt(base_text, 20, NTheme.TEXT), true))
+	var adv: Dictionary = t["advantage"]
+	if float(adv["total"]) != 0.0:
+		v.add_child(_terms_row(NConfig.text("colony.bar_offer_advantage_label"), _txt("+%d %%" % int(roundf(float(adv["total"]) * 100)), 20, NTheme.SUCCESS)))
+		for src in [["consul", "colony.trade_source_consul"], ["trading_post", "colony.trade_source_trading_post"], ["knowledge", "colony.trade_source_trade_knowledge"]]:
+			if float(adv[src[0]]) > 0.0:
+				v.add_child(_terms_row(NConfig.text(src[1]), _txt("+%d %%" % int(roundf(float(adv[src[0]]) * 100)), 18, NTheme.TEXT_2)))
+	var shown: int = int(t["get_amount"])
+	var plus := shown - int(t["base_get_amount"])
+	var recv := HBoxContainer.new()
+	recv.add_theme_constant_override("separation", 10)
+	recv.add_child(_chip(get, shown))
+	if plus > 0:
+		recv.add_child(_txt(NConfig.text("colony.bar_offer_plus_vs_base", {"plus": "+%d" % plus}), 18, NTheme.TEXT_2))
+	v.add_child(_terms_row(NConfig.text("colony.bar_offer_receive_label"), recv, true))
+	if credits_give:
+		v.add_child(_label(NConfig.text("colony.bar_offer_price_stays", {"price": t["give_amount"]}), 18, NTheme.TEXT_2))
+	if NBar.trader_rank(colony) == 0:
+		v.add_child(_label(NConfig.text("colony.trade_hint_no_consul", {"rank": NConfig.text("advisors.dialog_rank_junior"), "percent": int(roundf(float((NBar._cfg("trader_discount", []) as Array)[1]) * 100))}), 18, NTheme.TEXT_2))
+	if float(adv["trading_post"]) <= 0.0:
+		var cc := int(NConfig.building(NBar.TRADING_POST).get("required_building_level", 0))
+		if cc > 0:
+			v.add_child(_label(NConfig.text("colony.trade_hint_trading_post_bar", {"cc": cc, "percent": int(roundf(float(NConfig.building(NBar.TRADING_POST).get("merchant_price_bonus", 0.0)) * 100))}), 18, NTheme.TEXT_2))
+	return box
+
+
 func _offer_card(o: Dictionary) -> Control:
 	var t := NBar.effective_terms(o, colony)
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", NTheme.bevel(NTheme.SURFACE, NTheme.ACCENT if o["negotiated"] else NTheme.BORDER_STRONG, 2, 22, Vector4(18, 14, 26, 14)))
+	card.add_theme_stylebox_override("panel", NTheme.box(Color.TRANSPARENT, Color.TRANSPARENT, 0, 0, Vector4(0, 0, 0, 0)))
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
 	card.add_child(col)
-	col.add_child(_res_row(t["give_resource"], t["give_amount"], NConfig.text("colony.bar_offer_give")))
-	col.add_child(_res_row(t["get_resource"], t["get_amount"], NConfig.text("colony.bar_offer_get")))
+	col.add_child(_offer_terms(o, t))
 	if o["negotiated"]:
 		col.add_child(_label(NConfig.text("colony.bar_offer_negotiated_label").trim_suffix(":"), 20, NTheme.SUCCESS))
 	col.add_child(_label("%s %d" % [NConfig.text("colony.bar_offer_expires"), o["expires_tick"]], 20, NTheme.TEXT_2, false))
@@ -636,8 +764,21 @@ func _offer_card(o: Dictionary) -> Control:
 	var accept := Button.new()
 	accept.theme_type_variation = "Primary"
 	var ap := 0 if o["negotiated"] else int(NConfig.game("bar.ap_cost_accept", 1))
-	accept.text = NConfig.text("colony.bar_offer_accept") + (("   %d AP" % ap) if ap > 0 else "")
+	accept.text = NConfig.text("colony.bar_offer_accept")
+	accept.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	accept.custom_minimum_size = Vector2(0, 64)
+	var give_short: bool = int(colony.credits if int(t["give_resource"]) == NBar.CREDITS else colony.resources.get(int(t["give_resource"]), 0)) < int(t["give_amount"])
+	var ap_short := colony.ap_left < ap
+	accept.disabled = give_short or ap_short
+	var costs := HBoxContainer.new()
+	costs.add_theme_constant_override("separation", 6)
+	costs.set_anchors_preset(Control.PRESET_FULL_RECT)
+	costs.alignment = BoxContainer.ALIGNMENT_END
+	costs.offset_right = -14
+	costs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	costs.add_child(_chip(int(t["give_resource"]), int(t["give_amount"]), give_short))
+	costs.add_child(_ap_chip(ap, ap_short))
+	accept.add_child(costs)
 	accept.pressed.connect(func(): _act(NBar.accept(colony, id), ""))
 	col.add_child(accept)
 	if not o["negotiated"] and not t["fixed_price"] and NBar.trader_rank(colony) >= 1:

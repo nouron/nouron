@@ -351,6 +351,8 @@ func test_cantina_scene_seats_figures_and_opens_a_dialog() -> void:
 	ok(not sheet._modal.visible)
 	sheet.open_figure("bartender")
 	ok(sheet._modal.visible)
+	eq(sheet._modal_role.text, NConfig.text("characters.role_bartender"), "header shows name and role")
+	ok(sheet._body.get_child_count() >= 2, "the bartender's relationship sits in his own dialog")
 	sheet.close_figure()
 	ok(not sheet._modal.visible)
 	sheet.free()
