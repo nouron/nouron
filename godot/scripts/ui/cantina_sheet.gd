@@ -443,6 +443,8 @@ func _relation_card(r: Dictionary) -> Control:
 		return card
 	col.add_child(_label(NConfig.text("pathdepth.ui_get_to_know"), 18, NTheme.TEXT_2))
 	var slug: String = r["key"]
+	var quote := ""
+	var quote_lvl := 0
 	for opt in conv["options"]:
 		var b := Button.new()
 		var wasted: bool = int(opt["wasted"]) > 0 and opt["available"]
@@ -466,8 +468,11 @@ func _relation_card(r: Dictionary) -> Control:
 		var ap_c: int = opt["ap"]
 		b.pressed.connect(func(): _converse(slug, ap_c))
 		col.add_child(b)
-		if not opt["available"]:
-			col.add_child(_label(opt["locked_line"], 18, NTheme.TEXT_2))
+		if not opt["available"] and opt["locked_line"] != "" and (quote.is_empty() or int(opt["requires_cantina_level"]) < quote_lvl):
+			quote = opt["locked_line"]
+			quote_lvl = int(opt["requires_cantina_level"])
+	if quote != "":
+		col.add_child(_label(quote, 18, NTheme.TEXT_2))
 	return card
 
 
