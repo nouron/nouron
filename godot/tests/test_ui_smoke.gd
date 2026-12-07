@@ -108,6 +108,34 @@ func test_cantina_sheet_accepts_and_negotiates() -> void:
 	sheet.free()
 
 
+func _texts(n: Node, out: Array) -> Array:
+	if n is Label:
+		out.append(n.text)
+	elif n is Button:
+		out.append(n.text)
+	for ch in n.get_children():
+		_texts(ch, out)
+	return out
+
+
+func test_cantina_offer_previews_accept_and_negotiate_outcomes() -> void:
+	var c := NColony.create(5)
+	c.run_status = "off"
+	c.buildings.append(NColony._new_row(52, 1, 3, 0, 2))
+	c.tick = 3
+	c.advisors.append({"key": "trader", "rank": 2, "active_ticks": 0})
+	c.bar_offers = [{"id": 1, "give_resource": 3, "give_amount": 10, "get_resource": 5, "get_amount": 6, "expires_tick": 6, "accepted": false, "negotiated": false, "roll_key": 100, "visit": -1}]
+	var sheet := NCantinaSheet.new()
+	sheet.setup(c)
+	sheet.open_figure("offer_1")
+	var all := "\n".join(_texts(sheet._body, []))
+	var ch := NBar.negotiate_chance(c)
+	ok(all.contains("sicher:"), "accept shows its safe outcome")
+	ok(all.contains("%d %%:" % ch["total_percent"]), "negotiate shows win chance and amount")
+	ok(all.contains(NConfig.text("colony.bar_offer_chance_base_only", {"total": ch["total_percent"], "rank": ch["rank"]})), "chance breakdown")
+	sheet.free()
+
+
 func test_cantina_sheet_resolves_a_concern() -> void:
 	var c := NColony.create(5)
 	c.tick = 3

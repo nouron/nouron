@@ -432,6 +432,12 @@ func _relation_card(r: Dictionary) -> Control:
 		col.add_child(_label(NConfig.text("pathdepth.ui_level_max"), 18, NTheme.TEXT_2))
 		return card
 	col.add_child(_label(NConfig.text("pathdepth.ui_invest_progress", {"spent": r["ap_spend"], "needed": r["ap_for_levelup"]}), 18, NTheme.TEXT_2))
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(0, 8)
+	bar.max_value = float(r["ap_for_levelup"])
+	bar.value = float(r["ap_spend"])
+	col.add_child(bar)
 	if conv["talked_today"]:
 		col.add_child(_label(NConfig.text("pathdepth.conversation_done_today"), 18, NTheme.TEXT_2))
 		return card
@@ -781,11 +787,26 @@ func _offer_card(o: Dictionary) -> Control:
 	accept.add_child(costs)
 	accept.pressed.connect(func(): _act(NBar.accept(colony, id), ""))
 	col.add_child(accept)
+	var tname := NConfig.text("resources." + NAMES[int(t["get_resource"])])
+	var gname := NConfig.text("resources." + NAMES[int(t["give_resource"])])
+	var safe_amt := int(t["get_amount"])
+	var plus_safe := safe_amt - int(t["base_get_amount"])
+	if not t["fixed_price"] and not o["negotiated"] and plus_safe > 0:
+		col.add_child(_label(NConfig.text("colony.bar_offer_accept_safe", {"amount": safe_amt, "resource": tname, "plus": "+%d" % plus_safe}), 18, NTheme.TEXT_2))
 	if not o["negotiated"] and not t["fixed_price"] and NBar.trader_rank(colony) >= 1:
 		var ch := NBar.negotiate_chance(colony)
 		var neg := Button.new()
-		neg.text = "%s  (%d %%)   %d AP" % [NConfig.text("colony.bar_offer_negotiate"), ch["total_percent"], int(NConfig.game("bar.ap_cost_negotiate", 2))]
+		var neg_ap := int(NConfig.game("bar.ap_cost_negotiate", 2))
+		neg.text = NConfig.text("colony.bar_offer_negotiate")
+		neg.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		neg.custom_minimum_size = Vector2(0, 64)
+		var neg_costs := HBoxContainer.new()
+		neg_costs.set_anchors_preset(Control.PRESET_FULL_RECT)
+		neg_costs.alignment = BoxContainer.ALIGNMENT_END
+		neg_costs.offset_right = -14
+		neg_costs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		neg_costs.add_child(_ap_chip(neg_ap, colony.ap_left < neg_ap))
+		neg.add_child(neg_costs)
 		neg.pressed.connect(func():
 			var give_res := int(o["give_resource"])
 			var r := NBar.negotiate(colony, id)
@@ -797,6 +818,14 @@ func _offer_card(o: Dictionary) -> Control:
 			else:
 				_act(r["error"], ""))
 		col.add_child(neg)
+		var bonus_amt := int(t["get_amount_if_negotiated"])
+		col.add_child(_label(NConfig.text("colony.bar_offer_negotiate_win", {"chance": ch["total_percent"], "amount": bonus_amt, "resource": tname, "plus": "+%d" % (bonus_amt - int(t["base_get_amount"]))}), 18, NTheme.SUCCESS))
+		if int(ch["total_percent"]) < 100:
+			col.add_child(_label(NConfig.text("colony.bar_offer_negotiate_lose", {"chance": 100 - int(ch["total_percent"]), "resource": gname, "ap": neg_ap}), 18, NTheme.DANGER))
+		var bkey := "colony.bar_offer_chance_total_only" if ch["capped"] else ("colony.bar_offer_chance_breakdown" if int(ch["knowledge_percent"]) > 0 else "colony.bar_offer_chance_base_only")
+		col.add_child(_label(NConfig.text(bkey, {"total": ch["total_percent"], "rank": ch["rank"], "base": ch["base_percent"], "bonus": ch["knowledge_percent"]}), 16, NTheme.TEXT_2))
+		var pct := int(roundf(float(t["negotiation_bonus_offered"]) * 100))
+		col.add_child(_label(NConfig.text("colony.bar_offer_negotiation_sum", {"percent": pct, "base": t["base_get_amount"], "advantage": safe_amt - int(t["base_get_amount"]), "bonus": bonus_amt - safe_amt, "total": bonus_amt, "resource": tname}), 16, NTheme.TEXT_2))
 	return card
 
 
