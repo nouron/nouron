@@ -332,3 +332,25 @@ func test_hangar_sheet_shows_one_bay_at_a_time_with_header_status() -> void:
 	sheet.go_to(99)
 	eq(sheet._index, NHangar.MAX_BAY, "clamped to the last bay (apron + 3)")
 	sheet.free()
+
+
+func test_cantina_scene_seats_figures_and_opens_a_dialog() -> void:
+	var c := NColony.create(5)
+	c.run_status = "off"
+	c.buildings.append(NColony._new_row(52, 1, 3, 0, 2))
+	c.tick = 3
+	c.bar_offers = [{"id": 1, "give_resource": 3, "give_amount": 10, "get_resource": 5, "get_amount": 6, "expires_tick": 6, "accepted": false, "negotiated": false, "roll_key": 100, "visit": -1}]
+	var sheet := NCantinaSheet.new()
+	sheet.setup(c)
+	ok(sheet._figure_buttons.has("bartender"), "the bartender is always behind the counter")
+	ok(sheet._figure_buttons.size() >= 2, "the guest with an offer stands in the scene")
+	sheet.go_to(3)
+	eq(sheet._index, 3)
+	sheet.go_to(9)
+	eq(sheet._index, NCantinaSeats.PAGES - 1)
+	ok(not sheet._modal.visible)
+	sheet.open_figure("bartender")
+	ok(sheet._modal.visible)
+	sheet.close_figure()
+	ok(not sheet._modal.visible)
+	sheet.free()

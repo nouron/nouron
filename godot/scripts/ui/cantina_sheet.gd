@@ -12,6 +12,18 @@ const NAMES := {1: "res_credits", 3: "res_regolith", 4: "res_werkstoffe", 5: "re
 var colony: NColony
 var _body: VBoxContainer
 var _message: Label
+var _vp: Control  # the scene viewport (clips the 4-screen-wide picture)
+var _wrap: Control  # the picture, 4 screens wide
+var _figure_buttons := {}
+var _modal: PanelContainer
+var _modal_title: Label
+var _modal_key := ""
+var _dots: HBoxContainer
+var _strip: Label
+var _index := 0
+var _arrows: Array = []
+var _drag_from := -1.0
+const CARD_W := 220.0  # the original's 140 px on a 450 px phone, in the 720 px design width
 
 
 func setup(c: NColony) -> void:
@@ -45,37 +57,269 @@ func setup(c: NColony) -> void:
 	_message = _label("", 20, NTheme.DANGER)
 	_message.visible = false
 	root.add_child(_margin(_message))
+	_vp = Control.new()
+	_vp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_vp.clip_contents = true
+	_vp.resized.connect(_layout)
+	root.add_child(_vp)
+	_wrap = Control.new()
+	_vp.add_child(_wrap)
+	var pic := TextureRect.new()
+	pic.texture = load("res://assets/img/cantina/cantina-interior.webp")
+	pic.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_SCALE
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_wrap.add_child(pic)
+	for side in [-1, 1]:
+		var arrow := Button.new()
+		arrow.text = "‹" if side < 0 else "›"
+		arrow.custom_minimum_size = Vector2(52, 52)
+		arrow.add_theme_font_size_override("font_size", 32)
+		arrow.set_anchors_preset(Control.PRESET_CENTER_LEFT if side < 0 else Control.PRESET_CENTER_RIGHT)
+		arrow.grow_horizontal = Control.GROW_DIRECTION_END if side < 0 else Control.GROW_DIRECTION_BEGIN
+		arrow.offset_left = 8 if side < 0 else -60
+		arrow.offset_right = 60 if side < 0 else -8
+		var dir: int = side
+		_arrows.append(arrow)
+		arrow.pressed.connect(func(): go_to(_index + dir))
+		_vp.add_child(arrow)
+	_dots = HBoxContainer.new()
+	_dots.alignment = BoxContainer.ALIGNMENT_CENTER
+	_dots.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_dots.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_dots.add_theme_constant_override("separation", 14)
+	_vp.add_child(_dots)
+	# dialog drawer over the lower part of the scene
+	_modal = PanelContainer.new()
+	_modal.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_modal.anchor_top = 0.22
+	_modal.add_theme_stylebox_override("panel", NTheme.bevel(Color(1, 1, 1, 0.97), NTheme.ACCENT, 2, 22, Vector4(0, 8, 0, 8)))
+	_modal.visible = false
+	_vp.add_child(_modal)
+	var mv := VBoxContainer.new()
+	_modal.add_child(mv)
+	var mh := HBoxContainer.new()
+	mh.add_theme_constant_override("separation", 8)
+	mv.add_child(_margin(mh))
+	_modal_title = _label("", 26, NTheme.TEXT, false)
+	_modal_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mh.add_child(_modal_title)
+	var mc := Button.new()
+	mc.text = "×"
+	mc.custom_minimum_size = Vector2(56, 52)
+	mc.add_theme_font_size_override("font_size", 30)
+	mc.pressed.connect(close_figure)
+	mh.add_child(mc)
 	var scroll := ScrollContainer.new()
 	scroll.scroll_deadzone = 16  # lets a drag that starts on a button scroll (touch)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	root.add_child(scroll)
-	_body = VBoxContainer.new()
+	mv.add_child(scroll)
+	_body = VBoxContainer.new()  # the open dialog's content; the blocks below draw into it
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body.add_theme_constant_override("separation", 12)
 	scroll.add_child(_body)
+	# strip under the scene: trade advantage + relationships
+	var strip_row := HBoxContainer.new()
+	strip_row.add_theme_constant_override("separation", 12)
+	_strip = _label("", 18, NTheme.TEXT_2, false)
+	_strip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	strip_row.add_child(_strip)
+	var rel := Button.new()
+	rel.text = NConfig.text("pathdepth.ui_relationship_title")
+	rel.pressed.connect(func(): open_figure("relationships"))
+	strip_row.add_child(rel)
+	root.add_child(_margin(strip_row))
 	rebuild()
 
 
 func rebuild() -> void:
+	_rebuild_scene()
 	for ch in _body.get_children():
+		_body.remove_child(ch)
 		ch.queue_free()
-	var adv := NBar.advantage(colony)
-	if float(adv["total"]) > 0.0:
-		_body.add_child(_margin(_label("%s: +%d %%" % [NConfig.text("colony.bar_offer_advantage_label"), int(roundf(float(adv["total"]) * 100))], 20, NTheme.TEXT_2, false)))
-	_body.add_child(_margin(_label(NConfig.text("colony.bar_offer_heading"), 26, NTheme.TEXT, false)))
-	_bartender_block()
-	_merchant_block()
-	_encounter_block()
-	_concern_block()
-	_info_block()
-	_story_block()
-	var offers := NBar.active_offers(colony).filter(func(o): return int(o["visit"]) < 0 and NPresence.in_cast(colony, "offer_%d" % int(o["id"])))
-	if offers.is_empty():
+	if _modal_key == "":
+		_modal.visible = false
+		return
+	_modal.visible = true
+	_fill_modal()
+
+
+func _fill_modal() -> void:
+	var k := _modal_key
+	if k == "bartender":
+		_bartender_block()
+	elif k == "merchant":
+		_merchant_block()
+	elif k == "relationships":
+		_relationships_block()
+	elif k.begins_with("offer_"):
+		var id := int(k.trim_prefix("offer_"))
+		for o in NBar.active_offers(colony):
+			if int(o["id"]) == id:
+				_body.add_child(_margin(_offer_card(o)))
+	elif k.begins_with("encounter_"):
+		_encounter_block()
+	elif k.begins_with("concern_"):
+		_concern_block()
+	elif k.begins_with("information_"):
+		_info_block()
+	elif k.begins_with("story_"):
+		_story_block()
+	if _body.get_child_count() == 0:
 		_body.add_child(_margin(_label(NConfig.text("colony.bar_no_offers"), 22, NTheme.TEXT_2)))
-	for o in offers:
-		_body.add_child(_margin(_offer_card(o)))
-	_relationships_block()
+
+
+func open_figure(key: String) -> void:
+	_modal_key = key
+	_modal_title.text = _figure_name(key)
+	_message.visible = false
+	rebuild()
+
+
+func close_figure() -> void:
+	_modal_key = ""
+	rebuild()
+
+
+func go_to(i: int) -> void:
+	_index = clampi(i, 0, NCantinaSeats.PAGES - 1)
+	_layout()
+	_rebuild_dots()
+
+
+## Cast of the day as figures {key, slug, met}; the bartender is always there.
+func _figures() -> Array:
+	var out := [{"key": "bartender", "slug": "bartender", "met": true}]
+	if colony.level_of(NBar.BAR) < 1:
+		return out
+	var figs := NPresence.figures(colony, colony.tick)
+	for k in NPresence.cast(colony, colony.tick):
+		var slug := "merchant" if k == "merchant" else "stranger"
+		var s: Variant = figs.get(k, {}).get("slug", null)
+		if s is String and ResourceLoader.exists("res://assets/img/characters/%s.webp" % s):
+			slug = s
+		var met: bool = k == "merchant" or NPathDepth.state(colony, NPathDepth.CHARACTER, slug)["met"]
+		out.append({"key": k, "slug": slug, "met": met})
+	return out
+
+
+func _figure_name(key: String) -> String:
+	if key == "relationships":
+		return NConfig.text("pathdepth.ui_relationship_title")
+	if key == "merchant":
+		return NConfig.text("colony.merchant_title")
+	for f in _figures():
+		if f["key"] == key:
+			var ch: Dictionary = NConfig.characters().get(f["slug"], {})
+			return str(ch.get("name", "???")) if ch.get("name", null) != null else "???"
+	return ""
+
+
+func _rebuild_scene() -> void:
+	for k in _figure_buttons:
+		_figure_buttons[k].queue_free()
+	_figure_buttons.clear()
+	var adv := NBar.advantage(colony)
+	_strip.text = "%s: +%d %%" % [NConfig.text("colony.bar_offer_advantage_label"), int(roundf(float(adv["total"]) * 100))] if float(adv["total"]) > 0.0 else ""
+	if colony.level_of(NBar.BAR) < 1:
+		_strip.text = NConfig.text("colony.bar_no_building")
+	var figs := _figures()
+	var seats := NCantinaSeats.assign(figs)
+	for f in figs:
+		if not seats.has(f["key"]):
+			continue
+		var b := _figure_button(f)
+		var key: String = f["key"]
+		b.set_meta("seat", seats[key])
+		b.pressed.connect(func(): open_figure(key))
+		_wrap.add_child(b)
+		_figure_buttons[key] = b
+	_layout()
+	_rebuild_dots()
+
+
+func _figure_button(f: Dictionary) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(CARD_W, CARD_W * 11.0 / 8.0)
+	b.size = b.custom_minimum_size
+	b.clip_contents = true
+	for st in ["normal", "hover", "pressed", "focus"]:
+		b.add_theme_stylebox_override(st, NTheme.box(NTheme.SURFACE, NTheme.ACCENT, 3, 0, Vector4(0, 0, 0, 0)))
+	var tr := TextureRect.new()
+	tr.texture = load("res://assets/img/characters/%s.webp" % f["slug"])
+	tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tr.offset_left = 3
+	tr.offset_top = 3
+	tr.offset_right = -3
+	tr.offset_bottom = -3
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(tr)
+	var badge := ""
+	if f["slug"] == "merchant":
+		badge = "exclamation-lg"
+	elif f["slug"] == "bartender" and NBartender.advice_open(colony):
+		badge = "lightbulb"
+	if badge != "":
+		var bl := NIcon.label(badge, 22, Color.WHITE)
+		bl.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		bl.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		bl.offset_top = 6
+		bl.offset_right = -6
+		bl.add_theme_stylebox_override("normal", NTheme.box(NTheme.ACCENT, Color.TRANSPARENT, 0, 14, Vector4(5, 2, 5, 2)))
+		b.add_child(bl)
+	return b
+
+
+## The picture is 4 screens wide at 16:9, bottom 8% hanging below the edge (as in the original's phone layout).
+func _layout() -> void:
+	var vw := _vp.size.x if _vp.size.x > 1.0 else 450.0
+	var vh := _vp.size.y if _vp.size.y > 1.0 else 560.0
+	var ww := vw * NCantinaSeats.PAGES
+	var wh := ww * 9.0 / 16.0
+	_wrap.size = Vector2(ww, wh)
+	_wrap.position = Vector2(-_index * vw, vh - wh + 0.08 * wh)
+	for k in _figure_buttons:
+		var seat: Dictionary = _figure_buttons[k].get_meta("seat")
+		var b: Button = _figure_buttons[k]
+		b.position = Vector2(float(seat["x"]) / 100.0 * ww - CARD_W / 2.0, float(seat["y"]) / 100.0 * wh - CARD_W * 11.0 / 16.0)
+
+
+func _rebuild_dots() -> void:
+	if _arrows.size() == 2:
+		_arrows[0].disabled = _index == 0
+		_arrows[1].disabled = _index >= NCantinaSeats.PAGES - 1
+	for ch in _dots.get_children():
+		_dots.remove_child(ch)
+		ch.queue_free()
+	for i in NCantinaSeats.PAGES:
+		var d := Button.new()
+		d.flat = true
+		d.custom_minimum_size = Vector2(40, 40)
+		var ic := NIcon.label("circle-fill", 16 if i == _index else 12, NTheme.ACCENT if i == _index else Color.WHITE)
+		ic.set_anchors_preset(Control.PRESET_FULL_RECT)
+		ic.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		d.add_child(ic)
+		var idx := i
+		d.pressed.connect(func(): go_to(idx))
+		_dots.add_child(d)
+
+
+## Horizontal swipe pages through the picture.
+func _input(e: InputEvent) -> void:
+	if not is_visible_in_tree() or _modal.visible:
+		return
+	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+		if e.pressed:
+			_drag_from = e.position.x
+		elif _drag_from >= 0.0:
+			var dx: float = e.position.x - _drag_from
+			_drag_from = -1.0
+			if absf(dx) > 80.0:
+				go_to(_index + (-1 if dx > 0 else 1))
 
 
 func _bartender_block() -> void:

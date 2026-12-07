@@ -48,3 +48,6 @@ foreach ($files as $name => $path) {
 
 copy($root.'/data/cantina_hotspots.json', $out.'/cantina_hotspots.json');
 echo "wrote godot/data/cantina_hotspots.json\n";
+
+copy($root.'/frontend/src/lib/cantina-seats.json', $out.'/cantina_seats.json');
+echo "wrote godot/data/cantina_seats.json\n";

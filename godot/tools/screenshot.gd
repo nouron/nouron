@@ -52,7 +52,14 @@ func _init() -> void:
 			col.buildings.append(NColony._new_row(31, 1, 1, 0, 3))
 			NBarConcern.create(col, "mechanic", col.tick)
 			main._refresh()
+			col.first_visit("cantina")
 			main._open_cantina()
+		elif a == "cantp" or a == "cantd":
+			var cs = main.get_child(main.get_child_count() - 1)
+			if a == "cantp":
+				cs.go_to(1)
+			else:
+				cs.open_figure("bartender")
 		elif a == "run":
 			var rc: NColony = main.colony
 			rc.run_phase = 2

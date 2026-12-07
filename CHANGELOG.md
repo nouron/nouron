@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+- Godot-Port: Cantina als Szene wie im Original (Bild vier Bildschirme breit, Figuren auf festen Plätzen, Dialog beim Antippen, Wischen/Pfeile/Punkte).
 - Godot-Port: Hangar als Buchten-Karussell mit Schiffsbild, Zustandsbalken, Statuszeile (Raumfahrer bereit, freie Buchten) wie im Original.
 - Godot-Port: Nexus-DB im Look des Originals (Pillen-Tabs, Chevron-Zeilen), Kodex als eigener Eintrag ohne Tabs.
 - Godot-Port: Protokoll mit Entity-Chips für Gebäude und Kenntnisse (ohne Nexus-DB-Link); Hinweisleiste auf zwei Zeilen wie im Original.
