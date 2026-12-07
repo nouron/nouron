@@ -863,12 +863,12 @@ func _error_text(blocker: String) -> String:
 	return blocker if txt == key else txt
 
 
-## Collapsed: one line, cut with "…"; opened by the chevron: full wrapped text (HintBar's expand).
+## Phone HintBar: two lines, the chevron opens the rest.
 func _set_hint_open(open: bool) -> void:
 	_hint_open = open
-	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if open else TextServer.AUTOWRAP_OFF
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint.max_lines_visible = -1 if open else 2
 	_hint.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING if open else TextServer.OVERRUN_TRIM_ELLIPSIS
-	_hint.custom_minimum_size.x = 0 if open else 10
 	_hint_more.text = "⌃" if open else "⌄"
 
 

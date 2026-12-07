@@ -55,6 +55,37 @@ static func mark_read(c: NColony) -> void:
 	c.nexus_read = nexus(c).size()
 
 
+## The line split into text and entity-chip segments ({type: text|building|knowledge, text}).
+## Chips come from the one building / knowledge an entry names (the original links them to Nexus-DB).
+static func segments(e: Dictionary) -> Array:
+	var line := describe(e)
+	var chip := ""
+	var type := ""
+	match str(e["event"]):
+		"colony.building_placed", "colony.building_invested", "colony.building_repaired":
+			type = "building"
+			chip = _building(int(e.get("building_id", 0)))
+		"techtree.level_down":
+			type = "building"
+			chip = _building(int(e.get("tech_id", 0)))
+		"techtree.level_up_finished":
+			type = "knowledge"
+			chip = NConfig.text("techtree.knowledge_" + NConfig.knowledge_key(int(e.get("knowledge_id", 0))))
+		"knowledge.bonus_progress", "knowledge.bonus_breakthrough", "knowledge.bonus_lapsed":
+			type = "knowledge"
+			chip = NConfig.text("knowledge." + str(e.get("knowledge_key", "")))
+	var at := line.find(chip) if chip != "" else -1
+	if at < 0:
+		return [{"type": "text", "text": line}]
+	var out := []
+	if at > 0:
+		out.append({"type": "text", "text": line.substr(0, at)})
+	out.append({"type": type, "text": chip})
+	if at + chip.length() < line.length():
+		out.append({"type": "text", "text": line.substr(at + chip.length())})
+	return out
+
+
 static func _bonus_source(src: String) -> String:
 	var ch: Dictionary = NConfig.characters().get(src, {})
 	if not ch.is_empty():

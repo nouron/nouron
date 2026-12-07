@@ -99,9 +99,7 @@ func _log_list() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
 		row.add_child(NIcon.label(icon, 26, NTheme.ACCENT))
-		var l := _label(NCommLog.describe(e), 21)
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(l)
+		row.add_child(_line(NCommLog.segments(e)))
 		if int(e["collapsed"]) > 1:
 			row.add_child(_label("×%d" % e["collapsed"], 20, NTheme.TEXT_2, false))
 		_body.add_child(_pad(row))
@@ -134,6 +132,32 @@ func _nexus_list() -> void:
 		if body != base + ".body":
 			col.add_child(_label(body, 20, NTheme.TEXT_2))
 		_body.add_child(_pad(card))
+
+
+## Text segments flow; entity chips are small pills with an icon (building / knowledge).
+func _line(segs: Array) -> Control:
+	if segs.size() == 1:
+		var l := _label(segs[0]["text"], 21)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		return l
+	var flow := HFlowContainer.new()
+	flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	flow.add_theme_constant_override("h_separation", 0)
+	for sg in segs:
+		if sg["type"] == "text":
+			for w in str(sg["text"]).split(" ", false):
+				flow.add_child(_label(w + " ", 21, NTheme.TEXT, false))
+		else:
+			var pill := PanelContainer.new()
+			pill.add_theme_stylebox_override("panel", NTheme.box(NTheme.SURFACE, NTheme.BORDER_STRONG, 1, 12, Vector4(8, 1, 8, 1)))
+			var h := HBoxContainer.new()
+			h.add_theme_constant_override("separation", 6)
+			h.add_child(NIcon.label("hexagon" if sg["type"] == "building" else "book", 18, NTheme.ACCENT))
+			h.add_child(_label(sg["text"], 20, NTheme.TEXT, false))
+			pill.add_child(h)
+			flow.add_child(pill)
+			flow.add_child(_label(" ", 21, NTheme.TEXT, false))
+	return flow
 
 
 func _pad(c: Control) -> MarginContainer:

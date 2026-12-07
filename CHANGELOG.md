@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+- Godot-Port: Protokoll mit Entity-Chips für Gebäude und Kenntnisse (ohne Nexus-DB-Link); Hinweisleiste auf zwei Zeilen wie im Original.
 - Godot-Port: Berater-Karussell mit vollflächigem Porträt, Gebäude-Voraussetzung oben rechts und Kosten-Chip im Einstellen-Knopf.
 - Godot-Port: Ressourcenleiste einklappbar (erster Kachel-Tipp klappt sie ein), Hinweisleiste einzeilig mit Aufklapp-Pfeil.
 - Godot-Port: Protokoll auch für Zulage, Passiv-Credits, Händler-Ankündigung, Training/Beziehung, Stille Forschung und Verfall-Rückschritt.

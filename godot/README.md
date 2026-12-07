@@ -35,7 +35,7 @@ godot --path godot                                                  # Spiel star
 | Cantina-Begegnungen (Block 3a): Einsatz, Auktion, Kontrakt; Anliegen (3b): 9 Figuren (Schmuggler schenkt ein Schiff), Gutscheine auf Bau-AP; Informationen (3c, Deva/Lenn: Kenntnis-Schub und Erzählung; Nav-Rabatt = eine kostenlose Erkundung; Drill-Puffer fehlt), Geschichten (3d) | `BarService` |
 | Cantina-Besetzung (`NPresence`), Beziehungen (`NPathDepth`), Tomas (`NBartender`), Kodex-Fortschritt (`NCodex`), Missionsfamilien-Training | `CantinaPresenceService`, `PathDepthService`, `CharacterCodexService` |
 | Mission Control (`NLobbyView`, `NHistory`), Sol-Bericht (`NSolReport`, `NSolReportView`), Icon-Navigation (`NNavBar`, `NIcon`) | `lobby`, `SolReportService`, `BottomNav` |
-| Kolonieprotokoll (`NCommLog`, `NCommLogSheet`) | `CommLogController` (Zeilentext ohne Entity-Chips und Links) |
+| Kolonieprotokoll (`NCommLog`, `NCommLogSheet`) | `CommLogController` (Entity-Chips für Gebäude und Kenntnisse, ohne Tooltip und Nexus-DB-Link) |
 | Nexus-Import (`NNexusImport`) + Sturmfront-Karte in der Kommandozentrale (`NRunSheet`) | `NexusImportService`, `ColonyController::nexusImport*`, `GameTick::processNexusImportDeliveries` |
 | Datenarchiv (`NArchiveSheet`): Kodex + Nexus-DB | `codex`, `nexus-db` Seiten |
 | Techtree-Graph (`NTechGraph`, `NTechGraphView`): Gebäude, Kenntnisse, Schiffe, Berater in Phasen-Bändern mit Pfeilen, Detail je Typ, Labor-Vorschau (Fortschritt in Worten ohne Labor) | `TechtreeGraph`, `TechtreeController` |

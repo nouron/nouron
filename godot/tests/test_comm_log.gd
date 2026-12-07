@@ -103,3 +103,18 @@ func test_knowledge_bonus_is_logged_or_lapses() -> void:
 	var e: Dictionary = c.comm_log.back()
 	ok(e["event"] in ["knowledge.bonus_progress", "knowledge.bonus_breakthrough", "knowledge.bonus_lapsed"])
 	ok(NCommLog.describe(e) != "")
+
+
+func test_segments_split_out_entity_chips() -> void:
+	var c := NColony.create(4)
+	c.run_status = "off"
+	c.ap_left = 4
+	c.invest(NColony.CC, 1)
+	var segs := NCommLog.segments(c.comm_log.back())
+	var chips := segs.filter(func(s): return s["type"] == "building")
+	eq(chips.size(), 1)
+	var joined := ""
+	for s in segs:
+		joined += s["text"]
+	eq(joined, NCommLog.describe(c.comm_log.back()), "segments rebuild the line")
+	eq(NCommLog.segments({"tick": 0, "event": "merchant.visit"}).size(), 1, "no chip: one text segment")
