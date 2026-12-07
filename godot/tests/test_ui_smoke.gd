@@ -312,3 +312,23 @@ func test_archive_sheet_is_nexus_db_with_pill_tabs_and_codex_without() -> void:
 	eq(sheet._title.text, NConfig.text("colony.nav_codex").to_upper())
 	ok(not sheet._tabs.visible)
 	sheet.free()
+
+
+func test_hangar_sheet_shows_one_bay_at_a_time_with_header_status() -> void:
+	var c := NColony.create(5)
+	c.run_status = "off"
+	c.buildings.append(NColony._new_row(44, 1, 3, 0, 2))
+	NHangar.ensure_gift_drone(c)
+	var sheet := NHangarSheet.new()
+	sheet.setup(c)
+	eq(sheet._cards_built, 1, "carousel: one bay card")
+	ok(not sheet._pilot_chip.visible, "no pilot advisor yet")
+	c.advisors.append({"key": "pilot", "rank": 1, "active_ticks": 0})
+	sheet.rebuild()
+	ok(sheet._pilot_chip.visible)
+	sheet.go_to(2)
+	eq(sheet._index, 2)
+	eq(sheet._cards_built, 1)
+	sheet.go_to(99)
+	eq(sheet._index, NHangar.MAX_BAY, "clamped to the last bay (apron + 3)")
+	sheet.free()

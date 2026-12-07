@@ -15,6 +15,11 @@ var _nexus_credit := false
 var _consul_ap := 0
 var _sweep_target := 0
 var _tab := "bays"
+var _index := 0  # carousel: apron (0) + bays
+var _cards_built := 0
+var _pilot_chip: Label
+var _bays_label: Label
+var _drag_from := -1.0
 
 
 func setup(c: NColony) -> void:
@@ -45,6 +50,15 @@ func setup(c: NColony) -> void:
 	line.color = NTheme.ACCENT
 	line.custom_minimum_size = Vector2(0, 4)
 	root.add_child(line)
+	var status := HBoxContainer.new()
+	status.alignment = BoxContainer.ALIGNMENT_END
+	status.add_theme_constant_override("separation", 10)
+	_pilot_chip = _nw(_label(NConfig.text("colony.hangar_pilot_ready").to_upper(), 16, NTheme.SUCCESS))
+	_pilot_chip.add_theme_stylebox_override("normal", NTheme.box(Color("#eaf6ec"), NTheme.SUCCESS, 1, 10, Vector4(10, 2, 10, 2)))
+	_bays_label = _nw(_label("", 20, NTheme.TEXT_2))
+	status.add_child(_pilot_chip)
+	status.add_child(_bays_label)
+	root.add_child(_margin(status))
 	_message = _label("", 20, NTheme.DANGER)
 	_message.visible = false
 	root.add_child(_margin(_message))
@@ -64,6 +78,9 @@ func rebuild() -> void:
 	for ch in _body.get_children():
 		ch.queue_free()
 	var lvl := NHangar.level(colony)
+	var has_pilot := not NAdvisor.get_advisor(colony, "pilot").is_empty()
+	_pilot_chip.visible = has_pilot and lvl >= 1
+	_bays_label.visible = lvl >= 1
 	if lvl < 1:
 		_body.add_child(_margin(_label(NConfig.text("colony.hangar_none_built"), 22, NTheme.TEXT_2)))
 		return
@@ -76,15 +93,55 @@ func rebuild() -> void:
 	for b in range(1, total + 1):
 		if NHangar.bay_open(b, lvl) and NHangar.ship_in_bay(colony, b).is_empty():
 			free += 1
-	_body.add_child(_margin(_label(NConfig.text("colony.hangar_bays_free", {"free": free, "total": mini(lvl, total)}), 20, NTheme.TEXT_2)))
-	for b in range(0, total + 1):
-		_body.add_child(_margin(_bay_card(b, lvl)))
+	_bays_label.text = NConfig.text("colony.hangar_bays_free", {"free": free, "total": mini(lvl, total)})
+	_index = clampi(_index, 0, total)
+	_cards_built = 1
+	_body.add_child(_margin(_bay_card(_index, lvl)))
+	_body.add_child(_dots(total + 1))
 	var pend := colony.ships.filter(func(s): return s["state"] == "pending")
 	if not pend.is_empty():
 		_body.add_child(_margin(_label(NConfig.text("colony.hangar_pending_section"), 24, NTheme.TEXT)))
 		for s in pend:
 			_body.add_child(_margin(_pending_card(s, lvl)))
 	_body.add_child(_margin(_order_block(lvl)))
+
+
+func go_to(i: int) -> void:
+	_index = clampi(i, 0, NHangar.MAX_BAY)
+	_open_bay = -1
+	rebuild()
+
+
+func _dots(n: int) -> Control:
+	var dots := HBoxContainer.new()
+	dots.alignment = BoxContainer.ALIGNMENT_CENTER
+	dots.add_theme_constant_override("separation", 14)
+	for i in n:
+		var d := Button.new()
+		d.flat = true
+		d.custom_minimum_size = Vector2(40, 40)
+		var ic := NIcon.label("circle-fill", 16 if i == _index else 12, NTheme.ACCENT if i == _index else NTheme.BORDER_STRONG)
+		ic.set_anchors_preset(Control.PRESET_FULL_RECT)
+		ic.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		d.add_child(ic)
+		var idx := i
+		d.pressed.connect(func(): go_to(idx))
+		dots.add_child(d)
+	return dots
+
+
+## Horizontal swipe flips the bay.
+func _input(e: InputEvent) -> void:
+	if not is_visible_in_tree() or _tab != "bays":
+		return
+	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+		if e.pressed:
+			_drag_from = e.position.x
+		elif _drag_from >= 0.0:
+			var dx: float = e.position.x - _drag_from
+			_drag_from = -1.0
+			if absf(dx) > 120.0:
+				go_to(_index + (-1 if dx > 0 else 1))
 
 
 func _tabs() -> Control:
@@ -170,51 +227,102 @@ func _ship_name(ship_id: int) -> String:
 
 func _bay_card(bay: int, lvl: int) -> Control:
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", NTheme.box(NTheme.SURFACE, NTheme.BORDER, 1, 0, Vector4(16, 12, 16, 12)))
+	card.add_theme_stylebox_override("panel", NTheme.bevel(NTheme.BG, NTheme.BORDER, 1, 14, Vector4(0, 0, 0, 14)))
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 6)
+	v.add_theme_constant_override("separation", 8)
 	card.add_child(v)
+	var s := NHangar.ship_in_bay(colony, bay) if (bay == 0 or NHangar.bay_open(bay, lvl)) else {}
 	var name := NConfig.text("colony.hangar_apron") if bay == 0 else NConfig.text("colony.hangar_bay", {"n": bay})
-	v.add_child(_label(name, 22, NTheme.TEXT))
+	var art := Control.new()
+	art.custom_minimum_size = Vector2(0, 260)
+	v.add_child(art)
+	var key := NConfig.ship_key(int(s["ship_id"])) if not s.is_empty() else ""
+	if key != "" and ResourceLoader.exists("res://assets/img/ships/%s.webp" % key):
+		var tr := TextureRect.new()
+		tr.texture = load("res://assets/img/ships/%s.webp" % key)
+		tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		art.add_child(tr)
+	var tag := _nw(_label(name.to_upper(), 16, NTheme.TEXT_2))
+	tag.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	tag.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	tag.offset_top = 10
+	tag.offset_right = -14
+	art.add_child(tag)
+	var info := VBoxContainer.new()
+	info.add_theme_constant_override("separation", 8)
+	v.add_child(_margin(info))
 	if bay > 0 and not NHangar.bay_open(bay, lvl):
-		v.add_child(_label(NConfig.text("colony.hangar_bay_locked", {"level": bay}), 20, NTheme.LOCKED_FG))
+		info.add_child(_label(NConfig.text("colony.hangar_bay_locked", {"level": bay}), 20, NTheme.LOCKED_FG))
 		return card
-	var s := NHangar.ship_in_bay(colony, bay)
 	if s.is_empty():
-		v.add_child(_label(NConfig.text("colony.hangar_empty"), 20, NTheme.TEXT_2))
+		info.add_child(_label("—", 26, NTheme.TEXT))
+		info.add_child(_label(NConfig.text("colony.hangar_empty"), 20, NTheme.TEXT_2))
+		if bay == 0:
+			info.add_child(_label(NConfig.text("colony.hangar_apron_reserved"), 20, NTheme.TEXT_2))
 		return card
 	var sid := int(s["ship_id"])
-	v.add_child(_label("%s — %s %.0f/%.0f" % [_ship_name(sid), NConfig.text("colony.hangar_status"), float(s["sp"]), NHangar.max_status()], 20, NTheme.TEXT))
+	info.add_child(_label(_ship_name(sid).to_upper(), 26, NTheme.TEXT))
 	if NHangar.inactive(sid, lvl, bay):
-		v.add_child(_label(NConfig.text("colony.hangar_ship_inactive", {"level": maxi(NHangar.required_level(sid), bay)}), 18, NTheme.DANGER))
+		info.add_child(_label(NConfig.text("colony.hangar_ship_inactive", {"level": maxi(NHangar.required_level(sid), bay)}), 18, NTheme.DANGER))
 	match s["state"]:
 		"building":
-			v.add_child(_label("%s · %s" % [NConfig.text("colony.hangar_in_construction"), NConfig.text("colony.hangar_arrival", {"tick": s["deliver_at"]})], 20, NTheme.TEXT_2))
+			info.add_child(_label("%s · %s" % [NConfig.text("colony.hangar_in_construction"), NConfig.text("colony.hangar_arrival", {"tick": s["deliver_at"]})], 20, NTheme.TEXT_2))
 		"dispatched":
 			var m := _active_mission(bay)
 			if not m.is_empty():
-				v.add_child(_label("%s: %s · %s" % [NConfig.text("colony.hangar_in_transit"), NConfig.text("missions." + m["key"] + "_name"), NConfig.text("missions.return_label", {"sol": int(m["dispatch_tick"]) + 2 * int(m["sol_distance"])})], 20, NTheme.TEXT_2))
+				info.add_child(_label("%s\n%s" % [NConfig.text("missions." + m["key"] + "_name"), NConfig.text("missions.return_label", {"sol": int(m["dispatch_tick"]) + 2 * int(m["sol_distance"])})], 20, NTheme.TEXT))
+			info.add_child(_label(NConfig.text("colony.hangar_in_transit"), 20, NTheme.TEXT_2))
 			var rb := Button.new()
 			rb.text = NConfig.text("colony.hangar_recall")
+			rb.custom_minimum_size = Vector2(0, 60)
 			rb.pressed.connect(func(): _act(NHangar.recall(colony, bay), ""))
-			v.add_child(rb)
+			info.add_child(rb)
 		"docked":
-			var h := HBoxContainer.new()
-			v.add_child(h)
-			if float(s["sp"]) < NHangar.max_status():
-				var rep := Button.new()
-				rep.text = NConfig.text("colony.hangar_repair") + "  · 1 AP"
-				rep.pressed.connect(func(): _act(NHangar.repair(colony, bay), ""))
-				h.add_child(rep)
+			var sp := float(s["sp"])
+			var mx := NHangar.max_status()
+			var track := ColorRect.new()
+			track.color = NTheme.BORDER
+			track.custom_minimum_size = Vector2(0, 8)
+			var fill := ColorRect.new()
+			fill.color = NTheme.ACCENT
+			fill.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+			fill.anchor_right = clampf(sp / mx, 0.0, 1.0)
+			track.add_child(fill)
+			info.add_child(track)
+			var cond := HBoxContainer.new()
+			var cl := _nw(_label(NConfig.text("colony.condition_label"), 18, NTheme.TEXT_2))
+			cl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			cond.add_child(cl)
+			cond.add_child(_nw(_label("%d/%d" % [int(sp), int(mx)], 18, NTheme.TEXT)))
+			info.add_child(cond)
+			var rep := Button.new()
+			rep.text = NConfig.text("colony.hangar_repair")
+			rep.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			rep.custom_minimum_size = Vector2(0, 60)
+			rep.disabled = sp >= mx
+			rep.pressed.connect(func(): _act(NHangar.repair(colony, bay), ""))
+			var chip := _nw(_label("1 AP", 18, NTheme.TEXT_2))
+			chip.set_anchors_preset(Control.PRESET_FULL_RECT)
+			chip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			chip.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			chip.offset_right = -16
+			chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			rep.add_child(chip)
+			info.add_child(rep)
 			if not NHangar.inactive(sid, lvl, bay):
 				var d := Button.new()
+				d.theme_type_variation = "Primary"
 				d.text = NConfig.text("colony.hangar_dispatch")
+				d.alignment = HORIZONTAL_ALIGNMENT_LEFT
+				d.custom_minimum_size = Vector2(0, 64)
 				d.pressed.connect(func():
 					_open_bay = -1 if _open_bay == bay else bay
 					rebuild())
-				h.add_child(d)
+				info.add_child(d)
 				if _open_bay == bay:
-					_mission_list(v, bay, s)
+					_mission_list(info, bay, s)
 	return card
 
 
@@ -421,6 +529,11 @@ func _margin(c: Control) -> MarginContainer:
 	m.add_theme_constant_override("margin_top", 4)
 	m.add_child(c)
 	return m
+
+
+func _nw(l: Label) -> Label:
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	return l
 
 
 func _label(text: String, size: int, color: Color) -> Label:
