@@ -111,43 +111,78 @@ func _input(e: InputEvent) -> void:
 				go_to(clampi(_index + (-1 if dx > 0 else 1), 0, NAdvisor.slots(colony).size() - 1))
 
 
+const PREREQ := {"scientist": ["sciencelab", "techtree.building_sciencelab"], "pilot": ["hangar", "techtree.building_hangar"], "trader": ["cantina", "techtree.building_bar"]}
+var _hire_btn: Button
+var _hire_cost: Label
+
+
+## Phone layout of the original: portrait fills the card, the building prerequisite is a tag top right,
+## name/effects/actions sit on a glass panel over the lower part.
 func _slot_card(s: Dictionary) -> Control:
-	var card := PanelContainer.new()
 	var locked: bool = s["state"] == "locked"
-	card.add_theme_stylebox_override("panel", NTheme.bevel(NTheme.LOCKED if locked else NTheme.SURFACE, NTheme.BORDER_STRONG if locked else NTheme.ACCENT, 2, 22, Vector4(18, 14, 26, 14)))
+	_hire_btn = null
+	_hire_cost = null
+	var card := Control.new()
+	card.custom_minimum_size = Vector2(0, 760)
+	card.clip_contents = true
+	var base := PanelContainer.new()
+	base.set_anchors_preset(Control.PRESET_FULL_RECT)
+	base.add_theme_stylebox_override("panel", NTheme.bevel(NTheme.LOCKED if locked else NTheme.SURFACE, NTheme.BORDER_STRONG if locked else NTheme.ACCENT, 2, 22, Vector4(0, 0, 0, 0)))
+	card.add_child(base)
+	var key: String = s["key"]
+	var portrait: String = {"engineer": "construction_master_male", "scientist": "analyst_female", "pilot": "pilot_male", "trader": "trader_female"}.get(key, "")
+	if portrait != "" and not s["path_open"]:
+		var tr := TextureRect.new()
+		tr.texture = load("res://assets/img/advisors/%s.webp" % portrait)
+		tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tr.modulate = Color(1, 1, 1, 0.38) if locked else Color.WHITE
+		card.add_child(tr)
+	if not s["path_open"]:
+		card.add_child(_prereq_tag(key, int(s["cc_required"])))
+	var glass := PanelContainer.new()
+	glass.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	glass.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	glass.add_theme_stylebox_override("panel", NTheme.box(Color(1, 1, 1, 0.94), Color.TRANSPARENT, 0, 0, Vector4(20, 16, 20, 40)))
+	card.add_child(glass)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
-	card.add_child(col)
+	glass.add_child(col)
 	if s["path_open"]:
 		col.add_child(_label(NConfig.text("advisors.ui_path_pending"), 26, NTheme.LOCKED_FG if locked else NTheme.TEXT))
 		col.add_child(_label(NConfig.text("advisors.desc_path_open"), 20, NTheme.TEXT_2))
 		if locked:
 			col.add_child(_label(NConfig.text("advisors.ui_cc_required", {"level": s["cc_required"]}), 20, NTheme.LOCKED_FG))
 		return card
-	var key: String = s["key"]
-	var portrait: String = {"engineer": "construction_master_male", "scientist": "analyst_female", "pilot": "pilot_male", "trader": "trader_female"}.get(key, "")
-	if portrait != "" and not locked:
-		var tr := TextureRect.new()
-		tr.texture = load("res://assets/img/advisors/%s.webp" % portrait)
-		tr.custom_minimum_size = Vector2(0, 460)
-		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		col.add_child(tr)
 	col.add_child(_label(NConfig.text("advisors." + key), 28, NTheme.LOCKED_FG if locked else NTheme.TEXT))
-	col.add_child(_label(NConfig.text("advisors." + key + "_desc"), 20, NTheme.TEXT_2))
 	col.add_child(_label(NConfig.text("advisors.effects_" + key), 20, NTheme.TEXT_2))
 	if locked:
 		col.add_child(_label(NConfig.text("advisors.ui_cc_required", {"level": s["cc_required"]}), 20, NTheme.LOCKED_FG))
 		return card
 	var a: Dictionary = s["advisor"]
 	if a.is_empty():
+		col.add_child(_label(NConfig.text("advisors." + key + "_desc"), 20, NTheme.TEXT_2))
 		col.add_child(_label("%s: %d Cr %s   ·   +%d AP" % [NConfig.text("advisors.dialog_upkeep"), NAdvisor.upkeep(1), NConfig.text("advisors.ui_terms_per_sol"), NAdvisor.ap_per_rank(1)], 20, NTheme.TEXT_2))
+		var cost := NAdvisor.hire_cost(key)
+		var short := colony.credits < cost
 		var hire := Button.new()
 		hire.theme_type_variation = "Primary"
-		hire.text = "%s   %d Cr" % [NConfig.text("advisors.dialog_hire"), NAdvisor.hire_cost(key)]
+		hire.text = NConfig.text("advisors.dialog_hire")
+		hire.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		hire.custom_minimum_size = Vector2(0, 64)
+		hire.disabled = short
 		hire.pressed.connect(func(): _act(NAdvisor.hire(colony, key), "advisors.hired"))
+		var chip := _label("%d CR" % cost, 22, NTheme.DANGER if short else Color.WHITE, false)
+		chip.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+		chip.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		chip.offset_right = -20
+		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hire.add_child(chip)
 		col.add_child(hire)
+		_hire_btn = hire
+		_hire_cost = chip
 		return card
 	var rank := int(a["rank"])
 	var out := NAdvisor.is_unavailable(a, colony.tick)
@@ -175,6 +210,40 @@ func _slot_card(s: Dictionary) -> Control:
 		_confirm.popup_centered())
 	col.add_child(fb)
 	return card
+
+
+
+
+func _prereq_tag(key: String, cc_level: int) -> Control:
+	var tag := PanelContainer.new()
+	tag.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	tag.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	tag.offset_top = 12
+	tag.offset_right = -12
+	tag.add_theme_stylebox_override("panel", NTheme.box(Color(1, 1, 1, 0.85), Color.TRANSPARENT, 0, 10, Vector4(8, 6, 8, 6)))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	tag.add_child(row)
+	row.add_child(_prereq_icon("command-center", "KZ %d" % cc_level))
+	if PREREQ.has(key):
+		row.add_child(_label("+", 20, NTheme.TEXT_2, false))
+		row.add_child(_prereq_icon(PREREQ[key][0], NConfig.text(PREREQ[key][1])))
+	return tag
+
+
+func _prereq_icon(slug: String, caption: String) -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	var t := TextureRect.new()
+	t.texture = load("res://assets/img/buildings/%s.webp" % slug)
+	t.custom_minimum_size = Vector2(52, 52)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	v.add_child(t)
+	var l := _label(caption, 14, NTheme.TEXT_2, false)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(l)
+	return v
 
 
 func _do_fire() -> void:

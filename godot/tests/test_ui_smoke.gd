@@ -281,3 +281,17 @@ func test_run_sheet_storm_front_and_nexus_import_cards() -> void:
 	sheet._import_now(1)
 	ok(sheet._message.visible, "uplink blocker shown")
 	sheet.free()
+
+
+func test_advisor_card_hire_button_carries_cost_and_disables_when_short() -> void:
+	var c := NColony.create(5)
+	c.credits = 0
+	var sheet := NAdvisorSheet.new()
+	sheet.setup(c)
+	ok(sheet._hire_btn != null, "vacant engineer card has a hire button")
+	ok(sheet._hire_btn.disabled, "too few credits: disabled, no message")
+	eq(sheet._hire_cost.text, "%d CR" % NAdvisor.hire_cost("engineer"))
+	c.credits = 5000
+	sheet.rebuild()
+	ok(not sheet._hire_btn.disabled)
+	sheet.free()
