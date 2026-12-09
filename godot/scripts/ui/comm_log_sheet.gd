@@ -61,6 +61,7 @@ func setup(c: NColony) -> void:
 	_tip_link = Button.new()
 	_tip_link.flat = true
 	_tip_link.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_tip_link.custom_minimum_size = Vector2(0, 56)  # thumb-sized target
 	_tip_link.add_theme_font_size_override("font_size", 18)
 	_tip_link.add_theme_color_override("font_color", NTheme.ACCENT)
 	tv.add_child(_tip_link)
@@ -186,6 +187,12 @@ func _line(segs: Array) -> Control:
 			flow.add_child(pill)
 			flow.add_child(_label(" ", 21, NTheme.TEXT, false))
 	return flow
+
+
+## Tap anywhere outside the tooltip closes it (no hover on phones).
+func _input(event: InputEvent) -> void:
+	if _tip != null and _tip.visible and event is InputEventMouseButton and event.pressed and not _tip.get_global_rect().has_point(event.position):
+		_tip.visible = false
 
 
 func _show_tip(pill: Control, sg: Dictionary) -> void:
