@@ -281,7 +281,11 @@ func _overview_blocks() -> void:
 	else:
 		col.add_child(_label(_t("widget_advisors_count", {"count": colony.advisors.size()}), 22))
 		for a in colony.advisors:
-			col.add_child(_label("%s (%s)   +%d AP" % [NConfig.text("advisors." + str(a["key"])), ["Junior", "Senior", "Experte"][clampi(int(a["rank"]) - 1, 0, 2)], NAdvisor.ap_per_rank(int(a["rank"]))], 20))
+			var line := HBoxContainer.new()
+			line.add_theme_constant_override("separation", 8)
+			line.add_child(NEntityChip.make(NConfig.text("advisors." + str(a["key"])), NConfig.text("advisors.%s_desc" % a["key"])))
+			line.add_child(_label("(%s)   +%d AP" % [["Junior", "Senior", "Experte"][clampi(int(a["rank"]) - 1, 0, 2)], NAdvisor.ap_per_rank(int(a["rank"]))], 20, NTheme.TEXT, false))
+			col.add_child(line)
 
 	col = _card()
 	col.add_child(_label(_t("widget_trust_events_title"), 24, NTheme.TEXT, false))

@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+- Godot-Port: Berater in der Kommandozentrale als Chip mit Tooltip.
 - Godot-Port: README-Stand bereinigt (Sanktion/Berater-Ausfall, Drill-Puffer, Stammrunde sind längst portiert).
 - Godot-Port: Untermenü der Navigation (Kolonie, Datenarchiv) war bei geöffnetem Bildschirm verdeckt; Bildschirm passt sich jetzt der Leiste an (bei Android-Prüfung gefunden).
 - Godot-Port: Gebäude-Chips mit Tippen-Tooltip (Beschreibung, „Zum Feld“) in der Kommandozentrale (Wartungsliste).
