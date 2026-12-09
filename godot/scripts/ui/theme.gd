@@ -240,17 +240,13 @@ static func tab_bar(items: Array, active: String, on_select: Callable) -> VBoxCo
 	return v
 
 
-static var _bold: Font
-
-
-## System sans in semibold (buttons, active tabs: weight 600).
+## System sans in semibold (buttons, active tabs: weight 600). Not cached in a static var: Godot would report
+## the cached font as leaked at exit.
 static func bold_font() -> Font:
-	if _bold == null:
-		var fv := FontVariation.new()
-		fv.base_font = ThemeDB.fallback_font
-		fv.variation_embolden = 0.6
-		_bold = fv
-	return _bold
+	var fv := FontVariation.new()
+	fv.base_font = ThemeDB.fallback_font
+	fv.variation_embolden = 0.6
+	return fv
 
 
 static func _btn(th: Theme, type: String, bg: Color, border: Color, fg: Color, hover_bg: Color, border_w: float = 1.5) -> void:
@@ -263,16 +259,6 @@ static func _btn(th: Theme, type: String, bg: Color, border: Color, fg: Color, h
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		th.set_color(c, type, fg)
 	th.set_color("font_disabled_color", type, Color(fg, DISABLED_ALPHA))
-
-
-static var _shared: Theme
-
-
-## One built theme for lookups (per-button overrides copy from it).
-static func shared() -> Theme:
-	if _shared == null:
-		_shared = build()
-	return _shared
 
 
 static func build() -> Theme:
@@ -379,7 +365,7 @@ static func chip_button(b: Button, text: String, chips: Array) -> Button:
 	b.add_child(row)
 	b.set_meta("chips", row)
 	var variation: String = String(b.theme_type_variation) if b.theme_type_variation != "" else "Button"
-	var base := shared()
+	var base := build()
 	for st in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		var sb: StyleBox = base.get_stylebox(st, variation).duplicate()
 		sb.content_margin_right += w
@@ -393,17 +379,12 @@ const ENTITY := {
 	"resource": [Color("#5a5a3a"), "layers"], "ship": [Color("#1e3a5f"), "rocket-takeoff"],
 	"advisor": [Color("#5a4a3a"), "person-badge"], "research": [Color("#2a5a3a"), "diagram-3"],
 }
-static var _icon_text_font: Font
-
-
 ## System sans with the icon font as fallback, so one Button text can carry a Bootstrap glyph.
 static func icon_text_font() -> Font:
-	if _icon_text_font == null:
-		var fv := FontVariation.new()
-		fv.base_font = ThemeDB.fallback_font
-		fv.fallbacks = [NIcon.font()]
-		_icon_text_font = fv
-	return _icon_text_font
+	var fv := FontVariation.new()
+	fv.base_font = ThemeDB.fallback_font
+	fv.fallbacks = [NIcon.font()]
+	return fv
 
 
 static func style_entity_chip(b: Button, label: String, kind: String = "building") -> Button:

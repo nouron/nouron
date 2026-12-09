@@ -28,6 +28,8 @@ func test_tab_is_underlined_not_bevelled() -> void:
 	eq((off.get_theme_stylebox("normal") as StyleBoxFlat).border_width_bottom, 0, "inactive: no underline")
 	eq(on.get_theme_color("font_color"), NTheme.ACCENT)
 	eq(off.get_theme_color("font_color"), NTheme.TEXT_2)
+	on.free()
+	off.free()
 
 
 func test_hangar_tabs_use_the_tab_look() -> void:
