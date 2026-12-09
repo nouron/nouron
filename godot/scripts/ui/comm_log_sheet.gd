@@ -123,7 +123,7 @@ func _nexus_list() -> void:
 			last = e["tick"]
 		var base := "comm_log.nexus_events." + str(e["event"])
 		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", NTheme.bevel(NTheme.BG, NTheme.BORDER, 1, 18, Vector4(16, 12, 20, 12)))
+		card.add_theme_stylebox_override("panel", NTheme.card(NTheme.BG, NTheme.BORDER, Vector4(20, 14, 20, 14)))
 		var col := VBoxContainer.new()
 		col.add_theme_constant_override("separation", 6)
 		card.add_child(col)

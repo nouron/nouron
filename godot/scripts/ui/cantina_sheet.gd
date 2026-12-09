@@ -417,11 +417,7 @@ func _relation_card(r: Dictionary) -> Control:
 		col.add_child(_label(NConfig.text("pathdepth.ui_level_max"), 18, NTheme.TEXT_2))
 		return card
 	col.add_child(_label(NConfig.text("pathdepth.ui_invest_progress", {"spent": r["ap_spend"], "needed": r["ap_for_levelup"]}), 18, NTheme.TEXT_2))
-	var bar := ProgressBar.new()
-	bar.show_percentage = false
-	bar.custom_minimum_size = Vector2(0, 8)
-	bar.max_value = float(r["ap_for_levelup"])
-	bar.value = float(r["ap_spend"])
+	var bar := NTheme.progress(float(r["ap_spend"]), float(r["ap_for_levelup"]), NTheme.ACCENT, 8)
 	col.add_child(bar)
 	if conv["talked_today"]:
 		col.add_child(_label(NConfig.text("pathdepth.conversation_done_today"), 18, NTheme.TEXT_2))
@@ -529,7 +525,8 @@ func _encounter_block() -> void:
 	var b := Button.new()
 	b.theme_type_variation = "Primary"
 	b.custom_minimum_size = Vector2(0, 64)
-	b.text = "%s   %d AP" % [NConfig.text("colony.bar_encounter_accept"), int(NConfig.game("bar.encounter.ap_cost_accept", 0))]
+	var acc_ap := int(NConfig.game("bar.encounter.ap_cost_accept", 0))
+	NTheme.chip_button(b, NConfig.text("colony.bar_encounter_accept"), [_ap_chip(acc_ap, colony.ap_left < acc_ap)] if acc_ap > 0 else [])
 	b.pressed.connect(func():
 		var err := NBarEncounter.accept(colony, id)
 		var done := colony.bar_encounter
@@ -563,7 +560,7 @@ func _concern_block() -> void:
 			var kb := Button.new()
 			kb.theme_type_variation = "Primary"
 			kb.custom_minimum_size = Vector2(0, 64)
-			kb.text = "%s   %d AP" % [NConfig.text("techtree.knowledge_" + NConfig.knowledge_key(kid)), ap]
+			NTheme.chip_button(kb, NConfig.text("techtree.knowledge_" + NConfig.knowledge_key(kid)), [_ap_chip(ap, colony.ap_left < ap)] if ap > 0 else [])
 			var kid_c: int = kid
 			kb.pressed.connect(func(): _resolve_concern(id, kid_c))
 			col.add_child(kb)
@@ -571,7 +568,7 @@ func _concern_block() -> void:
 		var b := Button.new()
 		b.theme_type_variation = "Primary"
 		b.custom_minimum_size = Vector2(0, 64)
-		b.text = "%s   %d AP" % [NConfig.text("colony.bar_concern_resolve"), ap]
+		NTheme.chip_button(b, NConfig.text("colony.bar_concern_resolve"), [_ap_chip(ap, colony.ap_left < ap)] if ap > 0 else [])
 		b.pressed.connect(func(): _resolve_concern(id, -1))
 		col.add_child(b)
 	_body.add_child(_margin(card))
@@ -674,13 +671,11 @@ func _chip(res: int, amount: int, short: bool = false) -> Control:
 	return pc
 
 
+## AP cost chip like everywhere else (NTheme.ap_chip, .ap-chip--build); red when the AP are short.
 func _ap_chip(ap: int, short: bool = false) -> Control:
-	var pc := PanelContainer.new()
-	pc.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	pc.add_theme_stylebox_override("panel", NTheme.box(Color("#fdf3f3") if short else Color("#fff6dd"), NTheme.DANGER if short else Color("#e0b84a"), 1, 10, Vector4(8, 2, 8, 2)))
-	pc.add_child(_label("%d AP" % ap, 18, NTheme.DANGER if short else Color("#7a4a00"), false))
-	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return pc
+	var c := NTheme.ap_chip(ap, "build", short)
+	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return c
 
 
 func _terms_row(caption: String, value: Control, bold: bool = false) -> Control:

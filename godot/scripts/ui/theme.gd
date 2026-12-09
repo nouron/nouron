@@ -265,6 +265,16 @@ static func _btn(th: Theme, type: String, bg: Color, border: Color, fg: Color, h
 	th.set_color("font_disabled_color", type, Color(fg, DISABLED_ALPHA))
 
 
+static var _shared: Theme
+
+
+## One built theme for lookups (per-button overrides copy from it).
+static func shared() -> Theme:
+	if _shared == null:
+		_shared = build()
+	return _shared
+
+
 static func build() -> Theme:
 	var th := Theme.new()
 	th.default_font_size = 22
@@ -298,3 +308,80 @@ static func build() -> Theme:
 	th.set_color("caret_color", "LineEdit", ACCENT)
 	th.set_stylebox("panel", "PanelContainer", box(BG, BORDER, 1, 0, Vector4(16, 12, 16, 12)))
 	return th
+
+
+## Thin progress track (.cc-nexus-debt-bar, .cantina-relation__bar): light track, flat fill, no Godot default look.
+static func progress(value: float, max_value: float, fill: Color = ACCENT, height: int = 10) -> ProgressBar:
+	var pb := ProgressBar.new()
+	pb.max_value = maxf(1.0, max_value)
+	pb.value = clampf(value, 0.0, pb.max_value)
+	pb.show_percentage = false
+	pb.custom_minimum_size = Vector2(0, height)
+	pb.add_theme_stylebox_override("background", box(Color("#eceef2"), Color.TRANSPARENT, 0, 0, Vector4.ZERO))
+	pb.add_theme_stylebox_override("fill", box(fill, Color.TRANSPARENT, 0, 0, Vector4.ZERO))
+	return pb
+
+
+## A whole card as tap target (.nexusdb-item summary, .cc-card-link): card face with all corners cut, not a boxed button.
+static func card_button(b: Button, border: Color = BORDER) -> Button:
+	var sb := card(BG, border, Vector4(28, 18, 56, 18))
+	var hv := card(SURFACE, border, Vector4(28, 18, 56, 18))
+	for st in ["normal", "focus", "disabled"]:
+		b.add_theme_stylebox_override(st, sb)
+	for st in ["hover", "pressed", "hover_pressed"]:
+		b.add_theme_stylebox_override(st, hv)
+	return b
+
+
+## AP cost chip (resources.css .ap-chip--<kind>): small tag with cut corners, typed colour; red when short.
+const AP_KINDS := {
+	"nav": [Color("#dbeafe"), Color("#1e40af")], "build": [Color("#dcfce7"), Color("#166534")],
+	"research": [Color("#ede9fe"), Color("#5b21b6")], "economy": [Color("#fef3c7"), Color("#92400e")],
+	"neutral": [Color("#f3f4f6"), Color("#374151")],
+}
+
+
+static func ap_chip(ap: int, kind: String = "build", short: bool = false) -> Label:
+	return chip("%d AP" % ap, AP_KINDS.get(kind, AP_KINDS["neutral"])[0], AP_KINDS.get(kind, AP_KINDS["neutral"])[1], short)
+
+
+## Small cut-corner tag (.chip-btn: --bevel-sm top right + bottom left); `short` = cost-chip--short (danger).
+static func chip(text: String, bg: Color, fg: Color, short: bool = false) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", 18)
+	l.add_theme_font_override("font", bold_font())
+	l.add_theme_color_override("font_color", Color("#8c2030") if short else fg)
+	l.add_theme_stylebox_override("normal", bevel(DANGER_BG if short else bg, DANGER if short else Color.TRANSPARENT, 1.0, BEVEL_SM, Vector4(10, 3, 10, 3), true))
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
+## Puts cost chips inside a button, pinned to its right edge (readme "Action cards": a one-off cost is a chip
+## inside the button). The text stays left; the button's right padding grows by the chips' width.
+static func chip_button(b: Button, text: String, chips: Array) -> Button:
+	b.text = text
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	if chips.is_empty():
+		return b
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	row.alignment = BoxContainer.ALIGNMENT_END
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	row.offset_right = -14
+	var w := 14.0
+	for c in chips:
+		(c as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(c)
+		w += ThemeDB.fallback_font.get_string_size((c as Label).text if c is Label else "", HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 26
+	b.add_child(row)
+	b.set_meta("chips", row)
+	var variation: String = String(b.theme_type_variation) if b.theme_type_variation != "" else "Button"
+	var base := shared()
+	for st in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var sb: StyleBox = base.get_stylebox(st, variation).duplicate()
+		sb.content_margin_right += w
+		b.add_theme_stylebox_override(st, sb)
+	return b

@@ -38,7 +38,7 @@ func setup(c: NColony) -> void:
 	root.add_child(scroll)
 	_body = VBoxContainer.new()
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_body.add_theme_constant_override("separation", 12)
+	_body.add_theme_constant_override("separation", 20)
 	scroll.add_child(_body)
 	rebuild()
 
@@ -67,7 +67,7 @@ func rebuild() -> void:
 
 func _card(border: Color = NTheme.BORDER) -> VBoxContainer:
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", NTheme.bevel(NTheme.BG, border, 1, 22, Vector4(18, 14, 26, 14)))
+	card.add_theme_stylebox_override("panel", NTheme.card(NTheme.BG, border))
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
 	card.add_child(col)
@@ -76,13 +76,7 @@ func _card(border: Color = NTheme.BORDER) -> VBoxContainer:
 
 
 func _bar(value: int, target: int, done: bool) -> Control:
-	var pb := ProgressBar.new()
-	pb.max_value = maxi(1, target)
-	pb.value = mini(value, target)
-	pb.show_percentage = false
-	pb.custom_minimum_size = Vector2(0, 14)
-	pb.modulate = NTheme.SUCCESS if done else NTheme.ACCENT
-	return pb
+	return NTheme.progress(value, target, NTheme.SUCCESS if done else NTheme.ACCENT)
 
 
 func _result_block() -> void:

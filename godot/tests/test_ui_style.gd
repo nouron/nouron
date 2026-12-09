@@ -100,3 +100,14 @@ func _tabs_in(n: Node) -> Array:
 	for ch in n.get_children():
 		out.append_array(_tabs_in(ch))
 	return out
+
+
+func test_chip_button_keeps_its_face_and_pins_the_chip() -> void:
+	var b := Button.new()
+	b.theme_type_variation = "Primary"
+	NTheme.chip_button(b, "Ausbauen", [NTheme.ap_chip(1)])
+	var sb: NBevelBox = b.get_theme_stylebox("normal")
+	eq(sb.bg, NTheme.ACCENT, "duplicated face keeps the accent fill")
+	ok(sb.both, "and the button cut")
+	ok(b.has_meta("chips"), "chip row inside the button")
+	b.free()

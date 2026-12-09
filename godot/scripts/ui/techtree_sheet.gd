@@ -240,8 +240,8 @@ func _research_actions(n: Dictionary, preview: bool) -> void:
 
 func _invest_button(id: int) -> Button:
 	var b := Button.new()
-	b.text = "%s   1 AP" % NConfig.text("techtree.detail_ap_invest")
 	b.theme_type_variation = "Primary"
+	NTheme.chip_button(b, NConfig.text("techtree.detail_ap_invest"), [NTheme.ap_chip(1, "research", colony.ap_left < 1)])
 	b.custom_minimum_size = Vector2(0, 76)
 	b.pressed.connect(func(): _invest(id))
 	return b

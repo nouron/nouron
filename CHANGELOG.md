@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+- Godot-Port: Karten mit Haarlinie und vier kleinen Schrägen (Kommandozentrale, Hangar, Protokoll, Nexus-DB, Lobby), schmale Fortschrittsbalken, AP- und Regolith-Kosten als Chip im Knopf, zerstörende Aktionen (Entlassen, Rückbau, Run abbrechen) in Warnrot, Lobby mit Abschnittsabständen.
 - Godot-Port: UI-Grundlagen ans Original angeglichen: Ecken überall abgeschrägt statt gerundet, Reiter unterstrichen statt als Knopf (Hangar, Protokoll), ein Dialograhmen für Sol-Ende, Rückbau, Legende und Erstbesuch, Seitentitel mit Haarlinie und Schließen-Kreuz, Wortmarke dunkel, Rahmenlinien wieder vollständig sichtbar.
 - Godot-Port: Berater in der Kommandozentrale als Chip mit Tooltip.
 - Godot-Port: README-Stand bereinigt (Sanktion/Berater-Ausfall, Drill-Puffer, Stammrunde sind längst portiert).

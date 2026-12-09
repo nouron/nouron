@@ -12,7 +12,7 @@ var colony: NColony
 var active := false  # colony has a running run
 var _body: VBoxContainer
 var _name_edit: LineEdit
-var _confirm: ConfirmationDialog
+var _confirm: NDialog
 
 
 func setup(c: NColony, is_active: bool) -> void:
@@ -31,8 +31,8 @@ func setup(c: NColony, is_active: bool) -> void:
 	head.add_theme_stylebox_override("panel", NTheme.box(NTheme.BG, NTheme.BORDER, 1, 0, Vector4(28, 18, 28, 18)))
 	var brand := Label.new()
 	brand.text = "NOURON"
-	brand.add_theme_font_override("font", NTheme.display_font(8))
-	brand.add_theme_font_size_override("font_size", 28)
+	brand.add_theme_font_override("font", NTheme.display_font(10))
+	brand.add_theme_font_size_override("font_size", 24)
 	brand.add_theme_color_override("font_color", NTheme.TEXT)
 	head.add_child(brand)
 	root.add_child(head)
@@ -45,13 +45,9 @@ func setup(c: NColony, is_active: bool) -> void:
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body.add_theme_constant_override("separation", 14)
 	scroll.add_child(_body)
-	_confirm = ConfirmationDialog.new()
-	_confirm.dialog_autowrap = true
-	_confirm.min_size = Vector2i(620, 0)
-	_confirm.title = NConfig.text("lobby.abandon_button")
-	_confirm.dialog_text = NConfig.text("lobby.abandon_confirm")
-	_confirm.ok_button_text = NConfig.text("lobby.abandon_button")
-	_confirm.cancel_button_text = NConfig.text("colony.cancel")
+	_confirm = NDialog.new()
+	_confirm.ok_variation = "Danger"  # abandoning a run is destructive (readme: two reds)
+	_confirm.setup(NConfig.text("lobby.abandon_button"), NConfig.text("lobby.abandon_confirm"), NConfig.text("lobby.abandon_button"), NConfig.text("colony.cancel"))
 	_confirm.confirmed.connect(func(): abandon.emit())
 	add_child(_confirm)
 	rebuild()
@@ -83,10 +79,10 @@ func _serif(txt: String, size: int, spacing: int) -> Label:
 func _section(txt: String) -> Control:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
-	col.add_child(_serif(txt, 26, 7))
+	col.add_child(_serif(txt, 30, 13))
 	var r := ColorRect.new()
 	r.color = NTheme.BORDER
-	r.custom_minimum_size = Vector2(0, 2)
+	r.custom_minimum_size = Vector2(0, 1)
 	col.add_child(r)
 	return _margin(col)
 
@@ -96,29 +92,29 @@ func rebuild() -> void:
 		ch.queue_free()
 	var top := VBoxContainer.new()
 	top.add_theme_constant_override("separation", 6)
-	top.add_child(_serif(NConfig.text("lobby.page_title"), 42, 10))
+	top.add_child(_serif(NConfig.text("lobby.page_title"), 40, 18))
 	top.add_child(_label(NConfig.text("lobby.page_subtitle"), 22, NTheme.TEXT_2))
-	_body.add_child(_pad_top(_margin(top)))
+	_body.add_child(_pad_top(_margin(top), 40))
 	if active:
-		_body.add_child(_section(NConfig.text("lobby.active_runs")))
+		_body.add_child(_pad_top(_section(NConfig.text("lobby.active_runs")), 36))
 		_body.add_child(_margin(_active_card()))
 	else:
-		_body.add_child(_section(NConfig.text("lobby.pending_runs")))
+		_body.add_child(_pad_top(_section(NConfig.text("lobby.pending_runs")), 36))
 		_body.add_child(_margin(_pending_card()))
-	_body.add_child(_pad_top(_section(NConfig.text("lobby.highscore_title"))))
+	_body.add_child(_pad_top(_section(NConfig.text("lobby.highscore_title")), 36))
 	_history()
 
 
-func _pad_top(c: Control) -> Control:
+func _pad_top(c: Control, px: int = 14) -> Control:
 	var m := MarginContainer.new()
-	m.add_theme_constant_override("margin_top", 14)
+	m.add_theme_constant_override("margin_top", px)
 	m.add_child(c)
 	return m
 
 
 func _card(accent: bool = true) -> VBoxContainer:
 	var pc := PanelContainer.new()
-	pc.add_theme_stylebox_override("panel", NTheme.bevel(NTheme.BG, NTheme.ACCENT, 3, 26, Vector4(26, 22, 26, 22)))
+	pc.add_theme_stylebox_override("panel", NTheme.bevel(NTheme.BG, NTheme.ACCENT, 2.5, 26, Vector4(38, 32, 38, 32)))
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 12)
 	pc.add_child(col)
@@ -133,12 +129,9 @@ func _active_card() -> Control:
 	var col := _card()
 	col.add_child(_label(colony.colony_name, 28, NTheme.TEXT, false))
 	col.add_child(_label(NConfig.text("lobby.sol_progress", {"current": colony.tick, "limit": NRun.tick_limit()}), 20, NTheme.TEXT_2))
-	var pb := ProgressBar.new()
-	pb.max_value = NRun.tick_limit()
-	pb.value = colony.tick
-	pb.show_percentage = false
-	pb.custom_minimum_size = Vector2(0, 14)
-	pb.modulate = NTheme.ACCENT
+	var pb := NTheme.progress(colony.tick, NRun.tick_limit())
+	pb.custom_minimum_size = Vector2(250, 10)
+	pb.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	col.add_child(pb)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
@@ -151,7 +144,7 @@ func _active_card() -> Control:
 	var ab := Button.new()
 	ab.text = NConfig.text("lobby.abandon_button")
 	ab.custom_minimum_size = Vector2(0, 68)
-	ab.add_theme_color_override("font_color", NTheme.DANGER)
+	ab.theme_type_variation = "Danger"
 	ab.pressed.connect(func(): _confirm.popup_centered())
 	row.add_child(ab)
 	col.add_child(row)
@@ -175,6 +168,7 @@ func _pending_card() -> Control:
 	rn.text = NConfig.text("lobby.rename_button")
 	rn.custom_minimum_size = Vector2(0, 64)
 	rn.add_theme_color_override("font_color", NTheme.ACCENT)
+	rn.add_theme_color_override("font_hover_color", NTheme.ACCENT)
 	rn.pressed.connect(_rename)
 	row.add_child(rn)
 	col.add_child(row)
@@ -209,7 +203,7 @@ func _history() -> void:
 		return
 	for r in runs:
 		var pc := PanelContainer.new()
-		pc.add_theme_stylebox_override("panel", NTheme.box(NTheme.SURFACE, NTheme.BORDER, 1, 0, Vector4(18, 12, 18, 12)))
+		pc.add_theme_stylebox_override("panel", NTheme.card(NTheme.BG, NTheme.BORDER, Vector4(22, 14, 22, 14)))
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
 		var left := VBoxContainer.new()

@@ -9,7 +9,7 @@ signal closed
 var colony: NColony
 var _body: VBoxContainer
 var _message: Label
-var _confirm: ConfirmationDialog
+var _confirm: NDialog
 var _fire_key := ""
 var _index := 0  # carousel position (one slot per page)
 var _drag_from := -1.0
@@ -40,11 +40,9 @@ func setup(c: NColony) -> void:
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body.add_theme_constant_override("separation", 12)
 	scroll.add_child(_body)
-	_confirm = ConfirmationDialog.new()
-	_confirm.dialog_autowrap = true
-	_confirm.min_size = Vector2i(620, 0)
-	_confirm.ok_button_text = NConfig.text("advisors.dialog_fire")
-	_confirm.cancel_button_text = NConfig.text("advisors.dialog_cancel")
+	_confirm = NDialog.new()
+	_confirm.ok_variation = "Danger"  # firing loses the advisor: danger, never the accent face
+	_confirm.setup("", "", NConfig.text("advisors.dialog_fire"), NConfig.text("advisors.dialog_cancel"))
 	_confirm.confirmed.connect(_do_fire)
 	add_child(_confirm)
 	rebuild()
@@ -187,6 +185,7 @@ func _slot_card(s: Dictionary) -> Control:
 		col.add_child(pb)
 	var fb := Button.new()
 	fb.text = NConfig.text("advisors.dialog_fire")
+	fb.theme_type_variation = "Danger"
 	fb.custom_minimum_size = Vector2(0, 64)
 	fb.pressed.connect(func():
 		_fire_key = key

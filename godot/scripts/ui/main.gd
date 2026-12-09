@@ -553,12 +553,18 @@ func _label(text: String, size: int = 22, color: Color = NTheme.TEXT) -> Label:
 	return l
 
 
-func _action_button(text: String, ap: int, primary: bool, cb: Callable) -> Button:
+## Tile action (.tile-action-btn--main): full width, touch height, costs as chips on the right edge.
+func _action_button(text: String, ap: int, primary: bool, cb: Callable, kind: String = "build", rg: int = 0) -> Button:
 	var b := Button.new()
-	b.text = text + (("   %d AP" % ap) if ap > 0 else "")
-	b.custom_minimum_size = Vector2(0, 68)
+	b.custom_minimum_size = Vector2(0, 76)
 	if primary:
 		b.theme_type_variation = "Primary"
+	var chips := []
+	if rg > 0:
+		chips.append(NTheme.chip("RG %d" % rg, NTheme.RES_REGOLITH_BG, Color("#7a4a14"), colony.resources[NColony.REGOLITH] < rg))
+	if ap > 0:
+		chips.append(NTheme.ap_chip(ap, kind, colony.ap_left < ap))
+	NTheme.chip_button(b, text, chips)
 	b.pressed.connect(cb)
 	return b
 
@@ -608,7 +614,7 @@ func _tile_panel(t: Dictionary) -> void:
 		_panel_body.add_child(_label("Vorkommen: %d / %d Regolith" % [t["resource_amount"], t["resource_max"]], 22))
 	if not t["is_explored"]:
 		var cost := colony.explore_cost(t["q"], t["r"])
-		_panel_body.add_child(_action_button(NConfig.text("colony.explore"), cost, false, func(): _do(colony.explore(t["q"], t["r"]), "Erkundet.")))
+		_panel_body.add_child(_action_button(NConfig.text("colony.explore"), cost, false, func(): _do(colony.explore(t["q"], t["r"]), "Erkundet."), "nav"))
 	if t["is_explored"] and str(t.get("event_type", "")) != "":
 		_find_block(t)
 	if t["is_colony_zone"] and t["tile_type"].begins_with("terrain_") and t["tile_type"] != "terrain_impassable":
@@ -623,7 +629,7 @@ func _find_block(t: Dictionary) -> void:
 	var a := colony.find_action(q, r)
 	if a["reason"] == "unscanned":
 		_panel_body.add_child(_label(NConfig.text("colony.find_reason_unscanned"), 20, NTheme.TEXT_2))
-		_panel_body.add_child(_action_button(NConfig.text("colony.deep_scan"), colony.scan_cost(), false, func(): _do(colony.deep_scan(q, r), "")))
+		_panel_body.add_child(_action_button(NConfig.text("colony.deep_scan"), colony.scan_cost(), false, func(): _do(colony.deep_scan(q, r), ""), "nav"))
 		return
 	_panel_body.add_child(_label(NConfig.text("colony." + t["event_type"]), 22))
 	match a["reason"]:
@@ -663,18 +669,14 @@ func _building_panel(t: Dictionary, b: Dictionary) -> void:
 			_panel_body.add_child(_label(NConfig.text("colony.error_building_ap_cap", {"cap": colony.ap_cap_per_sol()}), 20, NTheme.TEXT_2))
 		var due := colony.cycle_regolith_due(b)
 		var label := NConfig.text("colony.build") if level == 0 else "Ausbauen"
-		if due > 0:
-			label += "  (%d Regolith)" % due
-		_panel_body.add_child(_action_button(label, 1, true, func(): _do(colony.invest(id, b["instance_id"]), "AP investiert.")))
+		_panel_body.add_child(_action_button(label, 1, true, func(): _do(colony.invest(id, b["instance_id"]), "AP investiert."), "build", due))
 	if level > 0:
 		var step := colony.repair_step(id, b["status"])
 		var full: bool = float(b["status"]) >= float(cfg.get("max_status_points", 20))
 		var rep_label := NConfig.text("colony.repair") + "  +%d" % int(ceil(step["sp"]))
-		if int(step["rg"]) > 0:
-			rep_label += "  (%d Regolith)" % int(step["rg"])
-		var rep := _action_button(rep_label, 1, false, func(): _do(colony.repair(id, b["instance_id"]), "Repariert."))
+		var rep := _action_button(rep_label, 1, false, func(): _do(colony.repair(id, b["instance_id"]), "Repariert."), "build", int(step["rg"]))
 		if full:
-			rep.text = NConfig.text("colony.repair")
+			rep.text = NConfig.text("colony.repair")  # chips stay: the cost is still the cost
 			rep.disabled = true
 			rep.tooltip_text = NConfig.text("colony.repair_full_tooltip")
 		_panel_body.add_child(rep)
@@ -682,7 +684,9 @@ func _building_panel(t: Dictionary, b: Dictionary) -> void:
 		_panel_body.add_child(_action_button(NConfig.text("colony.harvester_move"), 0, false, func(): _move_mode = true; _refresh()))
 	if colony.leveldown_blocker(id, b["instance_id"]) == "":
 		var ld_label := NConfig.text("colony.leveldown_cancel_construction") if level == 0 else NConfig.text("colony.leveldown")
-		_panel_body.add_child(_action_button(ld_label, 0, false, func(): _ask_leveldown(id, b["instance_id"])))
+		var ld := _action_button(ld_label, 0, false, func(): _ask_leveldown(id, b["instance_id"]))
+		ld.theme_type_variation = "Danger"  # .tile-leveldown__btn: danger outline
+		_panel_body.add_child(ld)
 
 
 ## Storm front: warning line and the Sichern button for this building (not the Harvester).

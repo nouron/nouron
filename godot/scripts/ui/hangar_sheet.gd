@@ -153,7 +153,7 @@ func _training(lvl: int) -> void:
 func _family_card(f: String, pct: int) -> Control:
 	var st := NPathDepth.state(colony, NPathDepth.FAMILY, f)
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", NTheme.box(NTheme.SURFACE, NTheme.BORDER, 1, 0, Vector4(16, 12, 16, 12)))
+	card.add_theme_stylebox_override("panel", NTheme.card())
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
 	card.add_child(v)
@@ -172,8 +172,11 @@ func _family_card(f: String, pct: int) -> Control:
 	elif int(st["level"]) >= maxl:
 		v.add_child(_label(NConfig.text("pathdepth.ui_level_max"), 18, NTheme.TEXT_2))
 	else:
+		v.add_child(_label(NConfig.text("pathdepth.ui_invest_progress", {"spent": st["ap_spend"], "needed": st["ap_for_levelup"]}), 18, NTheme.TEXT_2))
 		var b := Button.new()
-		b.text = "%s  %s · 1 AP" % [NConfig.text("pathdepth.ui_train"), NConfig.text("pathdepth.ui_invest_progress", {"spent": st["ap_spend"], "needed": st["ap_for_levelup"]})]
+		b.theme_type_variation = "Primary"
+		b.custom_minimum_size = Vector2(0, 68)
+		NTheme.chip_button(b, NConfig.text("pathdepth.ui_train"), [NTheme.ap_chip(1, "build", colony.ap_left < 1)])
 		b.pressed.connect(func(): _train(f))
 		v.add_child(b)
 		if int(st["level"]) >= int(st["level_cap"]):
@@ -276,18 +279,10 @@ func _bay_card(bay: int, lvl: int) -> Control:
 			cond.add_child(_nw(_label("%d/%d" % [int(sp), int(mx)], 18, NTheme.TEXT)))
 			info.add_child(cond)
 			var rep := Button.new()
-			rep.text = NConfig.text("colony.hangar_repair")
-			rep.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			rep.custom_minimum_size = Vector2(0, 60)
+			rep.custom_minimum_size = Vector2(0, 68)
 			rep.disabled = sp >= mx
 			rep.pressed.connect(func(): _act(NHangar.repair(colony, bay), ""))
-			var chip := _nw(_label("1 AP", 18, NTheme.TEXT_2))
-			chip.set_anchors_preset(Control.PRESET_FULL_RECT)
-			chip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-			chip.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			chip.offset_right = -16
-			chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			rep.add_child(chip)
+			NTheme.chip_button(rep, NConfig.text("colony.hangar_repair"), [NTheme.ap_chip(1, "build", colony.ap_left < 1)])
 			info.add_child(rep)
 			if not NHangar.inactive(sid, lvl, bay):
 				var d := Button.new()
@@ -326,7 +321,7 @@ func _mission_list(v: VBoxContainer, bay: int, s: Dictionary) -> void:
 
 func _mission_card(bay: int, key: String, m: Dictionary, s: Dictionary) -> Control:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", NTheme.box(NTheme.BG, NTheme.BORDER_STRONG, 1, 0, Vector4(12, 8, 12, 8)))
+	p.add_theme_stylebox_override("panel", NTheme.card(NTheme.BG, Color("#dde0ee"), Vector4(18, 12, 18, 12)))
 	var v := VBoxContainer.new()
 	p.add_child(v)
 	if m.get("target_type", "") == "find_tile":
@@ -421,7 +416,7 @@ func _dispatch(bay: int, key: String, target: Dictionary, difficulty: String) ->
 
 func _pending_card(s: Dictionary, lvl: int) -> Control:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", NTheme.box(NTheme.SURFACE, NTheme.BORDER, 1, 0, Vector4(16, 12, 16, 12)))
+	p.add_theme_stylebox_override("panel", NTheme.card(NTheme.BG, NTheme.BORDER, Vector4(18, 12, 18, 12)))
 	var v := VBoxContainer.new()
 	p.add_child(v)
 	v.add_child(_label(_ship_name(int(s["ship_id"])), 22, NTheme.TEXT))

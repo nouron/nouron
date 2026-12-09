@@ -123,7 +123,10 @@ func _entry(key: String, title: String, lines: Array) -> void:
 	var b := Button.new()
 	b.text = title.to_upper()
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.custom_minimum_size = Vector2(0, 64)
+	b.custom_minimum_size = Vector2(0, 72)
+	NTheme.card_button(b, Color("#c5cff0") if _open.get(key, false) else NTheme.BORDER)
+	b.add_theme_font_override("font", NTheme.bold_font())
+	b.add_theme_font_size_override("font_size", 20)
 	b.pressed.connect(func(): _toggle(key))
 	var chev := NIcon.label("chevron-up" if _open.get(key, false) else "chevron-down", 22, NTheme.TEXT_2)
 	chev.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -141,7 +144,7 @@ func _entry(key: String, title: String, lines: Array) -> void:
 ## {"caption", "head": [..], "rows": [[..]], "wide": last column grows} -> framed grid like the original's .nexusdb-levels.
 func _table(t: Dictionary) -> Control:
 	var box := PanelContainer.new()
-	box.add_theme_stylebox_override("panel", NTheme.box(NTheme.SURFACE, NTheme.BORDER, 1, 0, Vector4(12, 8, 12, 8)))
+	box.add_theme_stylebox_override("panel", NTheme.box(NTheme.SURFACE, NTheme.BORDER, 1, 6, Vector4(14, 10, 14, 10)))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
 	box.add_child(v)

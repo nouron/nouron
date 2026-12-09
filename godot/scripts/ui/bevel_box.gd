@@ -7,12 +7,12 @@ extends StyleBox
 ## Accent-bar pieces of the dialog frame as [x, width] in CSS px (controls.css), scaled by NTheme.PX.
 const BAR_PIECES := [[0, 64], [68, 12], [84, 7], [95, 4], [103, 2]]
 
-var bg := Color.WHITE
-var border := Color.TRANSPARENT
-var border_w := 1.0
-var cut := 14.0
-var both := false
-var bar := false
+@export var bg := Color.WHITE
+@export var border := Color.TRANSPARENT
+@export var border_w := 1.0
+@export var cut := 14.0
+@export var both := false
+@export var bar := false
 
 
 static func make(bg_c: Color, border_c: Color = Color.TRANSPARENT, border_width: float = 1.0, cut_size: float = 14.0, pad: Vector4 = Vector4(14, 8, 14, 8), cut_both: bool = false) -> NBevelBox:
