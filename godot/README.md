@@ -79,7 +79,7 @@ xvfb-run -a godot --path godot --rendering-method gl_compatibility --resolution 
 
 ## Offen für Android
 
-Export-Preset und APK-Build brauchen Android SDK/JDK + Export-Templates (im Container nicht vorhanden) — auf dem Entwicklungsrechner einrichten.
+Export-Preset und APK-Build sind auf dem Entwicklungsrechner eingerichtet (siehe `CLAUDE.md`). Am 2026-12-09 im Emulator (Medium Phone API 37) geprüft: Start, Karte, Techtree, Nav-Untermenü, Nexus-DB laufen, Touch geht. Nicht geprüft: Safe-Areas mit Notch (Emulator hat keine), Cantina/Hangar im Emulator (im Test-Spielstand gesperrt), Leistung auf echtem Gerät.
 GUT (Test-Addon) war im Container nicht erreichbar; `tests/run_tests.gd` ist ein minimaler Ersatz.
 
 - Hangar: Ruinen-Expedition fehlt, da keine Ruinenfelder entstehen; Kenntnis-Auswahl des Datensammelflugs kommt aus den Kenntnissen der Config.
