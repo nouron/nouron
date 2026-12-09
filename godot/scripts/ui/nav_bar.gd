@@ -94,6 +94,7 @@ func _tile(item: Dictionary, on: bool, is_locked: bool, caret: bool, flipped: bo
 	flat.border_width_top = 5 if on else 0
 	flat.border_color = NTheme.ACCENT
 	flat.set_corner_radius_all(6)
+	flat.corner_detail = 1  # BottomNav tile: 6px radius, cut like every corner
 	for st in ["normal", "hover", "pressed", "disabled", "focus"]:
 		b.add_theme_stylebox_override(st, flat)
 	if is_locked:
@@ -127,7 +128,7 @@ func _tile(item: Dictionary, on: bool, is_locked: bool, caret: bool, flipped: bo
 		bl.text = str(n)
 		bl.add_theme_font_size_override("font_size", 16)
 		bl.add_theme_color_override("font_color", Color.WHITE)
-		bl.add_theme_stylebox_override("normal", NTheme.box(Color("#c0392b"), Color.TRANSPARENT, 0, 12, Vector4(8, 0, 8, 0)))
+		bl.add_theme_stylebox_override("normal", NTheme.round_box(NTheme.DANGER, Vector4(8, 0, 8, 0)))
 		bl.set_anchors_preset(Control.PRESET_CENTER_TOP)
 		bl.position = Vector2(26, 6)
 		bl.mouse_filter = Control.MOUSE_FILTER_IGNORE

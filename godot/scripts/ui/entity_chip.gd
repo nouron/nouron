@@ -4,25 +4,22 @@ extends Button
 
 var tip: PanelContainer
 var tip_link: Button
+var _name: String
 var _desc: String
 var _level: int
 var _link_label: String
 var _on_link: Callable
 
 
-static func make(label: String, description: String = "", level: int = -1, link_label: String = "", on_link: Callable = Callable()) -> NEntityChip:
+static func make(label: String, description: String = "", level: int = -1, link_label: String = "", on_link: Callable = Callable(), kind: String = "building") -> NEntityChip:
 	var c := NEntityChip.new()
-	c.text = label
+	c._name = label
 	c._desc = description
 	c._level = level
 	c._link_label = link_label
 	c._on_link = on_link
 	c.set_meta("chip", true)
-	c.add_theme_font_size_override("font_size", 20)
-	c.add_theme_color_override("font_color", NTheme.TEXT)
-	var sb := NTheme.box(NTheme.SURFACE, NTheme.BORDER_STRONG, 1, 12, Vector4(8, 1, 8, 1))
-	for st in ["normal", "hover", "pressed", "focus"]:
-		c.add_theme_stylebox_override(st, sb)
+	NTheme.style_entity_chip(c, label, kind)
 	c.pressed.connect(c._toggle)
 	return c
 
@@ -32,13 +29,13 @@ func _toggle() -> void:
 		_close()
 		return
 	tip = PanelContainer.new()
-	tip.add_theme_stylebox_override("panel", NTheme.box(NTheme.SURFACE, NTheme.BORDER_STRONG, 1, 10, Vector4(14, 10, 14, 10)))
+	tip.add_theme_stylebox_override("panel", NTheme.box(NTheme.BG, NTheme.BORDER, 1, 8, Vector4(16, 12, 16, 12)))
 	tip.z_index = 50
 	tip.custom_minimum_size = Vector2(300, 0)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
 	tip.add_child(v)
-	v.add_child(_lbl(text, 20, NTheme.TEXT))
+	v.add_child(_lbl(_name, 20, NTheme.TEXT))
 	if _level >= 0:
 		v.add_child(_lbl("%s  %d" % [NConfig.text("entity_chip.label_level"), _level], 18, NTheme.TEXT_2))
 	if _desc != "":

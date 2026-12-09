@@ -81,7 +81,7 @@ func setup(c: NColony) -> void:
 	_modal = PanelContainer.new()
 	_modal.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_modal.anchor_top = 0.22
-	_modal.add_theme_stylebox_override("panel", NTheme.bevel(Color(1, 1, 1, 0.97), NTheme.ACCENT, 2, 22, Vector4(0, 8, 0, 8)))
+	_modal.add_theme_stylebox_override("panel", NTheme.dialog_frame(Vector4(0, 12, 0, 8)))
 	_modal.visible = false
 	_vp.add_child(_modal)
 	var mv := VBoxContainer.new()
@@ -102,10 +102,8 @@ func setup(c: NColony) -> void:
 	names.add_child(_modal_title)
 	names.add_child(_modal_role)
 	mh.add_child(names)
-	var mc := Button.new()
-	mc.text = "×"
-	mc.custom_minimum_size = Vector2(56, 52)
-	mc.add_theme_font_size_override("font_size", 30)
+	var mc := NTheme.close_cross(NConfig.text("techtree.detail_close"))
+	mc.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	mc.pressed.connect(close_figure)
 	mh.add_child(mc)
 	var scroll := ScrollContainer.new()

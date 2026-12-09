@@ -262,7 +262,7 @@ func _overview_blocks() -> void:
 		for a in colony.advisors:
 			var line := HBoxContainer.new()
 			line.add_theme_constant_override("separation", 8)
-			line.add_child(NEntityChip.make(NConfig.text("advisors." + str(a["key"])), NConfig.text("advisors.%s_desc" % a["key"])))
+			line.add_child(NEntityChip.make(NConfig.text("advisors." + str(a["key"])), NConfig.text("advisors.%s_desc" % a["key"]), -1, "", Callable(), "advisor"))
 			line.add_child(_label("(%s)   +%d AP" % [["Junior", "Senior", "Experte"][clampi(int(a["rank"]) - 1, 0, 2)], NAdvisor.ap_per_rank(int(a["rank"]))], 20, NTheme.TEXT, false))
 			col.add_child(line)
 

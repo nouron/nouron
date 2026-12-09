@@ -42,7 +42,7 @@ func setup(c: NColony) -> void:
 	_body.add_theme_constant_override("separation", 8)
 	scroll.add_child(_body)
 	_tip = PanelContainer.new()
-	_tip.add_theme_stylebox_override("panel", NTheme.box(NTheme.SURFACE, NTheme.BORDER_STRONG, 1, 10, Vector4(14, 10, 14, 10)))
+	_tip.add_theme_stylebox_override("panel", NTheme.box(NTheme.BG, NTheme.BORDER, 1, 8, Vector4(16, 12, 16, 12)))
 	_tip.visible = false
 	_tip.z_index = 10
 	var tv := VBoxContainer.new()
@@ -159,12 +159,7 @@ func _line(segs: Array) -> Control:
 		else:
 			var pill := Button.new()
 			pill.set_meta("chip", true)
-			pill.text = str(sg["text"])
-			pill.add_theme_font_size_override("font_size", 20)
-			pill.add_theme_color_override("font_color", NTheme.TEXT)
-			var sb := NTheme.box(NTheme.SURFACE, NTheme.BORDER_STRONG, 1, 12, Vector4(8, 1, 8, 1))
-			for st in ["normal", "hover", "pressed", "focus"]:
-				pill.add_theme_stylebox_override(st, sb)
+			NTheme.style_entity_chip(pill, str(sg["text"]), str(sg["type"]))
 			var sgc: Dictionary = sg
 			pill.pressed.connect(func(): _show_tip(pill, sgc))
 			flow.add_child(pill)

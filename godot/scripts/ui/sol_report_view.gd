@@ -29,7 +29,7 @@ func setup(r: Dictionary) -> void:
 	add_child(center)
 	_card = PanelContainer.new()
 	_card.custom_minimum_size = Vector2(640, 0)
-	_card.add_theme_stylebox_override("panel", NTheme.bevel(Color.WHITE, Color.TRANSPARENT, 0, 26, Vector4(0, 0, 0, 0)))
+	_card.add_theme_stylebox_override("panel", NTheme.dialog_frame(Vector4(0, 0, 0, 0)))
 	center.add_child(_card)
 	screen = "report"
 	_build()

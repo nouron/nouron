@@ -220,6 +220,8 @@ func _build_ui() -> void:
 	_rail_handle = Button.new()
 	_rail_handle.custom_minimum_size = Vector2(56, 44)
 	_rail_handle.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	for st in ["normal", "hover", "pressed", "hover_pressed"]:  # .handle: small square button, --bevel-sm
+		_rail_handle.add_theme_stylebox_override(st, NTheme.bevel(Color(1, 1, 1, 0.9) if st == "normal" else NTheme.SURFACE, NTheme.BORDER_STRONG, 1.5, NTheme.BEVEL_SM, Vector4(8, 4, 8, 4), true))
 	_rail_handle.pressed.connect(func(): _set_rail_open(not _rail_chips.visible))
 	_rail.add_child(_rail_handle)
 	_rail_chips = VBoxContainer.new()
@@ -516,7 +518,7 @@ func _chip(icon: String, abbr: String, tip: String, value: String, bg: Color) ->
 	var pc := PanelContainer.new()
 	pc.tooltip_text = tip
 	pc.custom_minimum_size = Vector2(176, 0)
-	pc.add_theme_stylebox_override("panel", NTheme.bevel(Color(1, 1, 1, 0.9), Color(0, 0, 0, 0.1), 1, 10, Vector4(8, 6, 14, 6)))
+	pc.add_theme_stylebox_override("panel", NTheme.bevel(Color(1, 1, 1, 0.9), Color(0, 0, 0, 0.1), 1, NTheme.BEVEL_SM, Vector4(10, 6, 14, 6), true))  # .chip-btn: --bevel-sm, two corners
 	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if _chip_prev.get(icon, value) != value:
 		NFx.flash.call_deferred(pc)

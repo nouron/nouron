@@ -385,3 +385,40 @@ static func chip_button(b: Button, text: String, chips: Array) -> Button:
 		sb.content_margin_right += w
 		b.add_theme_stylebox_override(st, sb)
 	return b
+
+
+## Entity chip look (entity-chips.css): type colour at 8 % fill / 30 % border, small cut corners, type icon in front.
+const ENTITY := {
+	"building": [Color("#4a4a58"), "hexagon"], "knowledge": [Color("#3a5a7a"), "book"],
+	"resource": [Color("#5a5a3a"), "layers"], "ship": [Color("#1e3a5f"), "rocket-takeoff"],
+	"advisor": [Color("#5a4a3a"), "person-badge"], "research": [Color("#2a5a3a"), "diagram-3"],
+}
+static var _icon_text_font: Font
+
+
+## System sans with the icon font as fallback, so one Button text can carry a Bootstrap glyph.
+static func icon_text_font() -> Font:
+	if _icon_text_font == null:
+		var fv := FontVariation.new()
+		fv.base_font = ThemeDB.fallback_font
+		fv.fallbacks = [NIcon.font()]
+		_icon_text_font = fv
+	return _icon_text_font
+
+
+static func style_entity_chip(b: Button, label: String, kind: String = "building") -> Button:
+	var e: Array = ENTITY.get(kind, ENTITY["building"])
+	var c: Color = e[0]
+	b.text = NIcon.glyph(e[1]) + " " + label
+	b.add_theme_font_override("font", icon_text_font())
+	b.add_theme_font_size_override("font_size", 19)
+	for st in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(st, c)
+	var sb := box(Color(c, 0.08), Color(c, 0.3), 1, 6, Vector4(8, 1, 8, 1))
+	var hv := box(Color(c, 0.16), Color(c, 0.45), 1, 6, Vector4(8, 1, 8, 1))
+	for st in ["normal", "focus"]:
+		b.add_theme_stylebox_override(st, sb)
+	for st in ["hover", "pressed", "hover_pressed"]:
+		b.add_theme_stylebox_override(st, hv)
+	b.focus_mode = Control.FOCUS_NONE
+	return b
