@@ -2,7 +2,7 @@
 
 ## 2026-12-05
 
-- Godot-Port: Wischen in Cantina und Hangar folgt dem Finger und gleitet ein; Techtree rastet nach dem Wischen auf der nächsten der vier Spalten ein (wie im Original)
+- Godot-Port: Wischen in Cantina und Hangar folgt dem Finger und gleitet ein; Techtree wischbar (Knoten fangen Wisch nicht mehr ab, Zug zählt nicht als Tipp), Phone-Zoom wie im Original, Rasten auf der nächsten der vier Spalten
 - Godot-Port: Nexus-DB-Filter als schlichte Unterstreich-Reiter statt Knöpfen (Wunsch des Owners, weicht bewusst vom Original ab).
 - Godot-Port: Seiten ohne Schließen-Knopf (wie im Original, Navigation unten); Original-UI-README zu Ecken und Reitern korrigiert.
 - Godot-Port: Beratername in Displayschrift wie im Original, Dialoge decken den ganzen Bildschirm ab, Lobby-Titel passt in eine Zeile; Screenshot-Werkzeug blendet Erstbesuch-Karten aus und kennt hangt, legend, lobbyrun, fire.

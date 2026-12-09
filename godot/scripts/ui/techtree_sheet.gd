@@ -69,7 +69,7 @@ func _controls_row() -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 6)
 	for item in [["+", func(): _view.set_zoom(_view.zoom * 1.25)], ["−", func(): _view.set_zoom(_view.zoom / 1.25)], [NConfig.text("techtree.view_start"), func():
-			_view.set_zoom(0.8)
+			_view.set_zoom(1.6)
 			_graph_scroll.scroll_horizontal = 0
 			_graph_scroll.scroll_vertical = 0], [NConfig.text("techtree.view_overview"), _overview]]:
 		var b := Button.new()

@@ -23,7 +23,9 @@ const CAT := {
 }
 
 var colony: NColony
-var zoom := 0.8
+const TAP_SLOP := 16.0
+var _press_at := Vector2.ZERO
+var zoom := 1.6  # phone: ~1.7 of the 4 columns visible, the rest by swiping (original: scale 1.1 at 450 px)
 var preview := false
 var selected_key := ""
 var _nodes: Array = []
@@ -32,6 +34,7 @@ var _by_key := {}
 
 
 func setup(c: NColony) -> void:
+	mouse_filter = Control.MOUSE_FILTER_PASS  # lets the ScrollContainer see drags that start on a node
 	colony = c
 	refresh()
 
@@ -138,7 +141,13 @@ func _sub_text(n: Dictionary, hide_numbers: bool) -> String:
 
 
 func _gui_input(e: InputEvent) -> void:
-	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and not e.pressed:
+	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+		if e.pressed:
+			_press_at = e.global_position
+			return
+		# a drag (scrolling the tree) is not a tap
+		if e.global_position.distance_to(_press_at) > TAP_SLOP:
+			return
 		var pos: Vector2 = e.position / zoom
 		for n in _nodes:
 			if Rect2(_pos(n), Vector2(NW, NH)).has_point(pos):
