@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+- Godot-Port: UI-Grundlagen ans Original angeglichen: Ecken überall abgeschrägt statt gerundet, Reiter unterstrichen statt als Knopf (Hangar, Protokoll), ein Dialograhmen für Sol-Ende, Rückbau, Legende und Erstbesuch, Seitentitel mit Haarlinie und Schließen-Kreuz, Wortmarke dunkel, Rahmenlinien wieder vollständig sichtbar.
 - Godot-Port: Berater in der Kommandozentrale als Chip mit Tooltip.
 - Godot-Port: README-Stand bereinigt (Sanktion/Berater-Ausfall, Drill-Puffer, Stammrunde sind längst portiert).
 - Godot-Port: Untermenü der Navigation (Kolonie, Datenarchiv) war bei geöffnetem Bildschirm verdeckt; Bildschirm passt sich jetzt der Leiste an (bei Android-Prüfung gefunden).

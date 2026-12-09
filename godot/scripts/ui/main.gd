@@ -32,7 +32,7 @@ var _rail_auto_done := false
 var _panel_body: VBoxContainer
 var _panel: PanelContainer
 var _finds_label: Label
-var _legend: AcceptDialog
+var _legend: NDialog
 var _sheet: Control
 var _chip_prev := {}
 var _nav: NNavBar
@@ -41,8 +41,9 @@ var _map_wrap: Control
 var _selected := Vector2i(999, 999)
 var _move_mode := false
 var _lobby: NLobbyView
-var _sol_confirm: ConfirmationDialog
-var _ld_confirm: ConfirmationDialog
+var _sol_confirm: NDialog
+var _ld_confirm: NDialog
+var _brand: Label
 var _ld_target := Vector2i.ZERO  # building_id, instance_id of the pending Rückbau
 
 
@@ -81,12 +82,15 @@ func _build_ui() -> void:
 	var hrow := HBoxContainer.new()
 	hrow.add_theme_constant_override("separation", 14)
 	header.add_child(hrow)
+	# wordmark (AppHeader .logo): serif 0.9rem, 0.45em tracking, primary text colour
 	var brand := Label.new()
 	brand.text = "NOURON"
-	brand.add_theme_font_override("font", NTheme.display_font(5))
-	brand.add_theme_font_size_override("font_size", 28)
-	brand.add_theme_color_override("font_color", NTheme.ACCENT)
+	brand.add_theme_font_override("font", NTheme.display_font(10))
+	brand.add_theme_font_size_override("font_size", 24)
+	brand.add_theme_color_override("font_color", NTheme.TEXT)
+	brand.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hrow.add_child(brand)
+	_brand = brand
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hrow.add_child(spacer)
@@ -122,8 +126,9 @@ func _build_ui() -> void:
 	var sol := VBoxContainer.new()
 	sol.add_theme_constant_override("separation", 2)
 	_sol_label = Label.new()
-	_sol_label.add_theme_font_override("font", NTheme.display_font(2))
-	_sol_label.add_theme_font_size_override("font_size", 20)
+	_sol_label.add_theme_font_override("font", NTheme.bold_font())
+	_sol_label.add_theme_font_size_override("font_size", 19)
+	_sol_label.add_theme_color_override("font_color", NTheme.TEXT_2)
 	_sol_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sol.add_child(_sol_label)
 	var skip := Button.new()
@@ -156,7 +161,7 @@ func _build_ui() -> void:
 	hrow2.add_theme_constant_override("separation", 12)
 	hint_panel.add_child(hrow2)
 	var badge := PanelContainer.new()
-	badge.add_theme_stylebox_override("panel", NTheme.box(Color("#e08a00"), Color.TRANSPARENT, 0, 20, Vector4(14, 0, 14, 0)))
+	badge.add_theme_stylebox_override("panel", NTheme.round_box(Color("#e08a00"), Vector4(14, 0, 14, 0)))
 	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var bl := Label.new()
 	bl.text = "!"
@@ -263,18 +268,13 @@ func _build_ui() -> void:
 	root.add_child(_nav)
 	_nav.rebuild()
 
-	_sol_confirm = ConfirmationDialog.new()
-	_sol_confirm.title = NConfig.text("colony.sol_confirm_title")
-	_sol_confirm.dialog_autowrap = true
-	_sol_confirm.min_size = Vector2i(620, 0)
-	_sol_confirm.ok_button_text = NConfig.text("colony.sol_confirm_end_anyway")
-	_sol_confirm.cancel_button_text = NConfig.text("colony.sol_confirm_keep_playing")
+	_sol_confirm = NDialog.new()
+	_sol_confirm.setup(NConfig.text("colony.sol_confirm_title"), "", NConfig.text("colony.sol_confirm_end_anyway"), NConfig.text("colony.sol_confirm_keep_playing"))
 	_sol_confirm.confirmed.connect(_do_end_sol)
 	add_child(_sol_confirm)
-	_ld_confirm = ConfirmationDialog.new()
-	_ld_confirm.dialog_autowrap = true
-	_ld_confirm.min_size = Vector2i(620, 0)
-	_ld_confirm.cancel_button_text = NConfig.text("colony.cancel")
+	_ld_confirm = NDialog.new()
+	_ld_confirm.ok_variation = "Danger"  # tearing down loses something: danger, not the accent face
+	_ld_confirm.setup("", "", "", NConfig.text("colony.cancel"))
 	_ld_confirm.confirmed.connect(_do_leveldown)
 	add_child(_ld_confirm)
 
@@ -336,7 +336,7 @@ func _present(sheet: Control, key: String) -> void:
 ## One-time intro card per screen (first-visit-popup): info badge, title, text, "Verstanden".
 func _first_visit_popup(screen: String) -> Control:
 	var pc := PanelContainer.new()
-	pc.add_theme_stylebox_override("panel", NTheme.bevel(NTheme.BG, NTheme.TEXT, 2, 22, Vector4(18, 16, 18, 16)))
+	pc.add_theme_stylebox_override("panel", NTheme.dialog_frame(Vector4(28, 30, 28, 22)))
 	pc.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	pc.offset_left = 16
 	pc.offset_right = -16
@@ -1042,10 +1042,8 @@ func _update_finds() -> void:
 
 func _show_legend() -> void:
 	if _legend == null:
-		_legend = AcceptDialog.new()
-		_legend.title = NConfig.text("colony.legend_title")
-		_legend.dialog_autowrap = true
-		_legend.min_size = Vector2i(620, 0)
+		_legend = NDialog.new()
+		_legend.setup(NConfig.text("colony.legend_title"), "", NConfig.text("techtree.detail_close"))
 		add_child(_legend)
 	var total := 0
 	for n in NConfig.game("finds.start_pool", {}).values():

@@ -10,7 +10,7 @@ signal open_link(kind: String, building_id: int, instance_id: int)
 var colony: NColony
 var _tab := "log"
 var _body: VBoxContainer
-var _tabs: HBoxContainer
+var _tabs: MarginContainer
 var _tip: PanelContainer
 var _tip_link: Button
 var _tip_title: Label
@@ -28,15 +28,9 @@ func setup(c: NColony) -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_theme_constant_override("separation", 0)
 	add_child(root)
-	var title := _label(NConfig.text("comm_log.page_title").to_upper(), 30, NTheme.TEXT, false)
-	title.add_theme_font_override("font", NTheme.display_font(6))
-	var tm := MarginContainer.new()
-	tm.add_theme_constant_override("margin_left", 16)
-	tm.add_theme_constant_override("margin_top", 14)
-	tm.add_theme_constant_override("margin_bottom", 8)
-	tm.add_child(title)
-	root.add_child(tm)
-	_tabs = HBoxContainer.new()
+	root.add_child(NTheme.screen_header(NConfig.text("comm_log.page_title"), func(): closed.emit()))
+	_tabs = MarginContainer.new()
+	_tabs.add_theme_constant_override("margin_left", 8)
 	root.add_child(_tabs)
 	var scroll := ScrollContainer.new()
 	scroll.scroll_deadzone = 16
@@ -76,23 +70,12 @@ func rebuild() -> void:
 	for ch in _body.get_children():
 		ch.queue_free()
 	var unread := NCommLog.unread(colony)
+	var items := []
 	for t in [["log", "journal-text", "comm_log.tab_log"], ["nexus", "broadcast-pin", "comm_log.tab_nexus"]]:
-		var b := Button.new()
-		b.flat = true
-		var on: bool = _tab == t[0]
-		b.text = "  " + NConfig.text(t[2]) + ("  (%d)" % unread if t[0] == "nexus" and unread > 0 and _tab != "nexus" else "")
-		b.add_theme_font_size_override("font_size", 22)
-		b.add_theme_color_override("font_color", NTheme.ACCENT if on else NTheme.TEXT_2)
-		b.add_theme_color_override("font_hover_color", NTheme.ACCENT)
-		b.add_theme_color_override("font_pressed_color", NTheme.ACCENT)
-		b.custom_minimum_size = Vector2(0, 64)
-		var key: String = t[0]
-		b.pressed.connect(func(): _select(key))
-		_tabs.add_child(b)
-	var line := ColorRect.new()
-	line.color = NTheme.BORDER
-	line.custom_minimum_size = Vector2(0, 2)
-	_body.add_child(line)
+		var n := str(unread) if t[0] == "nexus" and unread > 0 and _tab != "nexus" else ""
+		items.append([t[0], NConfig.text(t[2]), t[1], n])
+	_tabs.add_child(NTheme.tab_bar(items, _tab, _select))
+	_body.add_child(Control.new())  # breathing room under the tab bar (.comm-tabs margin-bottom)
 	if _tab == "nexus":
 		_nexus_list()
 	else:

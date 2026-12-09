@@ -67,7 +67,7 @@ Nicht portiert: Trust-Anteile aus Forschung/Schiffen und Trust-Ereignisse außer
 - Begegnungen: eigene Zufallsfolge (gleicher Seed = gleiche Ereignisse, nicht dieselben wie in PHP); der Anlauf der Chance (0 → voll über 15 Sole) gilt für die ersten 15 Sole des Spiels, da der Port keine Phasen kennt; Chancen bleiben verborgen. „Seuchenausbruch“ heißt im Port „Krankheitswelle“.
 - Zerfall und Stürme teilen sich die Rückbau-Folge inkl. Recycling der Leitstelle ab Stufe 3 (`forced_level_down`).
 - Berater: Entlassene Berater landen nicht in einem Pool (Laravel behält die Zeile), nur die Sperre „im selben Sol nicht neu einstellen“ ist übernommen; die Nexus-Schuld wird nur geführt (Wirkung mit den Run-Zielen); einen Außendienst des Raumfahrers kennt Laravel nicht, Unverfügbarkeit gibt es nur durch die Sanktion.
-- Der Rückbau-Dialog nutzt noch das Standard-Dialogfenster von Godot (nicht im Design-Stil).
+- Dialoge (Sol-Ende, Rückbau, Legende) nutzen den Dialograhmen des Originals (`NDialog`), nicht die Fenster von Godot.
 - Kachel-Beschriftungen („Freies Feld“ …) stehen noch inline im Code.
 
 ## Screenshots ohne Handy (Container/CI)

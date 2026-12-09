@@ -29,20 +29,8 @@ func setup(c: NColony) -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_theme_constant_override("separation", 0)
 	add_child(root)
-	var head := PanelContainer.new()
-	head.add_theme_stylebox_override("panel", NTheme.box(NTheme.BG, NTheme.ACCENT, 0, 0, Vector4(18, 12, 18, 12)))
+	var head := NTheme.screen_header("Techtree", _on_close)
 	root.add_child(head)
-	var row := HBoxContainer.new()
-	head.add_child(row)
-	var title := _label("TECHTREE", 30, NTheme.TEXT, false)
-	title.add_theme_font_override("font", NTheme.display_font(4))
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(title)
-	var close := Button.new()
-	close.text = NConfig.text("techtree.detail_close")
-	close.pressed.connect(_on_close)
-	row.add_child(close)
-	root.add_child(_stripe_line())
 	_message = _label("", 20, NTheme.DANGER)
 	_message.visible = false
 	root.add_child(_margin(_message))
@@ -343,13 +331,6 @@ func _legend() -> Control:
 	pc.add_theme_stylebox_override("panel", NTheme.box(NTheme.BG, NTheme.BORDER, 1, 0, Vector4(14, 8, 14, 8)))
 	pc.add_child(row)
 	return pc
-
-
-func _stripe_line() -> Control:
-	var c := ColorRect.new()
-	c.color = KIND_STRIPE
-	c.custom_minimum_size = Vector2(0, 5)
-	return c
 
 
 func _margin(child: Control) -> Control:

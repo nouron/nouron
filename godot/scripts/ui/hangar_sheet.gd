@@ -33,23 +33,8 @@ func setup(c: NColony) -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_theme_constant_override("separation", 0)
 	add_child(root)
-	var head := PanelContainer.new()
-	head.add_theme_stylebox_override("panel", NTheme.box(NTheme.BG, NTheme.ACCENT, 0, 0, Vector4(18, 12, 18, 12)))
+	var head := NTheme.screen_header(NConfig.text("colony.hangar_title"), func(): closed.emit())
 	root.add_child(head)
-	var row := HBoxContainer.new()
-	head.add_child(row)
-	var title := _label(NConfig.text("colony.hangar_title").to_upper(), 30, NTheme.TEXT)
-	title.add_theme_font_override("font", NTheme.display_font(4))
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(title)
-	var close := Button.new()
-	close.text = NConfig.text("techtree.detail_close")
-	close.pressed.connect(func(): closed.emit())
-	row.add_child(close)
-	var line := ColorRect.new()
-	line.color = NTheme.ACCENT
-	line.custom_minimum_size = Vector2(0, 4)
-	root.add_child(line)
 	var status := HBoxContainer.new()
 	status.alignment = BoxContainer.ALIGNMENT_END
 	status.add_theme_constant_override("separation", 10)
@@ -84,7 +69,7 @@ func rebuild() -> void:
 	if lvl < 1:
 		_body.add_child(_margin(_label(NConfig.text("colony.hangar_none_built"), 22, NTheme.TEXT_2)))
 		return
-	_body.add_child(_margin(_tabs()))
+	_body.add_child(_tabs())
 	if _tab == "training":
 		_training(lvl)
 		return
@@ -144,25 +129,18 @@ func _input(e: InputEvent) -> void:
 				go_to(_index + (-1 if dx > 0 else 1))
 
 
+## Underlined tabs like the log (hangar/+page.svelte uses .comm-tab).
 func _tabs() -> Control:
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 8)
 	var open := 0
 	for f in NPathDepth.families():
 		var st := NPathDepth.state(colony, NPathDepth.FAMILY, f)
 		if int(st["locked_until"]) < 0 and int(st["ap_for_levelup"]) > 0 and not (not st["ap_cap"].is_empty() and int(st["ap_cap"]["remaining"]) <= 0):
 			open += 1
-	for item in [["bays", NConfig.text("colony.hangar_tab_bays")], ["training", NConfig.text("pathdepth.ui_training_title") + ((" · " + NConfig.text("colony.hangar_tab_open", {"n": open})) if open > 0 else "")]]:
-		var b := Button.new()
-		b.text = item[0 if false else 1]
-		b.toggle_mode = true
-		b.button_pressed = _tab == item[0]
-		var key: String = item[0]
-		b.pressed.connect(func():
-			_tab = key
-			rebuild())
-		h.add_child(b)
-	return h
+	var items := [["bays", NConfig.text("colony.hangar_tab_bays"), "rocket-takeoff"],
+		["training", NConfig.text("pathdepth.ui_training_title"), "mortarboard", NConfig.text("colony.hangar_tab_open", {"n": open}) if open > 0 else ""]]
+	return NTheme.tab_bar(items, _tab, func(key: String):
+		_tab = key
+		rebuild())
 
 
 func _training(lvl: int) -> void:
