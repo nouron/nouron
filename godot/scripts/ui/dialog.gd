@@ -22,6 +22,7 @@ var _cancel: Button
 
 func _init() -> void:
 	visible = false
+	top_level = true  # the scrim covers the whole screen, also when a sheet owns the dialog (portal in the original)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	z_index = 40
@@ -92,6 +93,10 @@ func popup_centered() -> void:
 	visible = true
 	if is_inside_tree():
 		move_to_front()
+		# top_level: span the whole viewport, not just the owning sheet
+		set_anchors_preset(Control.PRESET_TOP_LEFT)
+		global_position = Vector2.ZERO
+		size = get_viewport_rect().size
 		NFx.fade_in(self, 0.2)
 
 

@@ -1,4 +1,5 @@
-# Renders the main scene to a PNG (needs a display, e.g. xvfb-run + --rendering-method gl_compatibility):
+# Renders the main scene to a PNG (more args: hangt, legend, lobbyrun [abandon], adv fire, firstvisit)
+# (needs a display, e.g. xvfb-run + --rendering-method gl_compatibility):
 #   xvfb-run -a godot --path godot --rendering-method gl_compatibility -s res://tools/screenshot.gd -- out.png [q,r] [sheet] [move] [sol] [ld:building,instance] [tt] [tt:knowledgeId] [storm] [adv] [cant]
 extends SceneTree
 
@@ -16,6 +17,9 @@ func _init() -> void:
 		main.colony.run_started = true
 		main._close_lobby()
 	main._refresh()
+	if not "firstvisit" in args:  # the one-time intro cards would cover the screens; "firstvisit" keeps them
+		for scr in ["techtree", "hangar", "nexusdb"]:
+			main.colony.first_visit(scr)
 	for a in args.slice(1):
 		if a.begins_with("ld:"):
 			var ids := a.substr(3).split(",")
@@ -104,6 +108,9 @@ func _init() -> void:
 			main._open_hangar()
 			main.get_child(main.get_child_count() - 1)._open_bay = 0
 			main.get_child(main.get_child_count() - 1).rebuild()
+			if "hangt" in args:
+				main.get_child(main.get_child_count() - 1)._tab = "training"
+				main.get_child(main.get_child_count() - 1).rebuild()
 		elif a == "arch":
 			NCodex.record_progress("smuggler")
 			main._open_archive()
@@ -115,6 +122,20 @@ func _init() -> void:
 			main._open_advisors()
 			NAdvisor.hire(main.colony, "engineer")
 			main.get_child(main.get_child_count() - 1).rebuild()
+		elif a == "legend":
+			main._show_legend()
+		elif a == "lobbyrun":
+			main._show_lobby()
+			main._lobby.active = true
+			main._lobby.rebuild()
+			if "abandon" in args:
+				main._lobby._confirm.popup_centered()
+		elif a == "fire":
+			var sh = main.get_child(main.get_child_count() - 1)
+			sh._fire_key = "engineer"
+			sh._confirm.title = NConfig.text("advisors.dialog_fire_title")
+			sh._confirm.dialog_text = NConfig.text("advisors.dialog_fire_confirm")
+			sh._confirm.popup_centered()
 		elif a == "storm":
 			main.colony.storm_warning_tick = main.colony.tick
 			main._refresh()

@@ -92,7 +92,7 @@ func rebuild() -> void:
 		ch.queue_free()
 	var top := VBoxContainer.new()
 	top.add_theme_constant_override("separation", 6)
-	top.add_child(_serif(NConfig.text("lobby.page_title"), 40, 18))
+	top.add_child(_serif(NConfig.text("lobby.page_title"), 38, 13))
 	top.add_child(_label(NConfig.text("lobby.page_subtitle"), 22, NTheme.TEXT_2))
 	_body.add_child(_pad_top(_margin(top), 40))
 	if active:

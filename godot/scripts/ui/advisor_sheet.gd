@@ -139,7 +139,10 @@ func _slot_card(s: Dictionary) -> Control:
 		if locked:
 			col.add_child(_label(NConfig.text("advisors.ui_cc_required", {"level": s["cc_required"]}), 20, NTheme.LOCKED_FG))
 		return card
-	col.add_child(_label(NConfig.text("advisors." + key), 28, NTheme.LOCKED_FG if locked else NTheme.TEXT))
+	# .advisor-name: display serif 1.05rem, uppercase, 0.16em tracking (action card title = what it is)
+	var name_l := _label(NConfig.text("advisors." + key).to_upper(), 27, NTheme.LOCKED_FG if locked else NTheme.TEXT)
+	name_l.add_theme_font_override("font", NTheme.display_font(4))
+	col.add_child(name_l)
 	col.add_child(_label(NConfig.text("advisors.effects_" + key), 20, NTheme.TEXT_2))
 	if locked:
 		col.add_child(_label(NConfig.text("advisors.ui_cc_required", {"level": s["cc_required"]}), 20, NTheme.LOCKED_FG))
