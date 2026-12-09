@@ -113,3 +113,22 @@ func test_chip_button_keeps_its_face_and_pins_the_chip() -> void:
 	ok(sb.both, "and the button cut")
 	ok(b.has_meta("chips"), "chip row inside the button")
 	b.free()
+
+
+func _closes_in(n: Node) -> int:
+	var k := 1 if n is Button and n.has_meta("close") else 0
+	for ch in n.get_children():
+		k += _closes_in(ch)
+	return k
+
+
+## Original pages have no close button; leaving works through the bottom navigation.
+func test_page_sheets_have_no_close_cross() -> void:
+	var c := NColony.create(5)
+	c.run_status = "off"
+	c.buildings.append(NColony._new_row(52, 1, 3, 0, 2))
+	c.buildings.append(NColony._new_row(44, 1, 3, 1, 2))
+	for s in [NRunSheet.new(), NAdvisorSheet.new(), NTechtreeSheet.new(), NCantinaSheet.new(), NHangarSheet.new(), NCommLogSheet.new(), NArchiveSheet.new()]:
+		s.setup(c)
+		eq(_closes_in(s), 1 if s is NCantinaSheet else 0, "%s: no page close cross (Cantina keeps its dialog cross)" % s.get_class())
+		s.free()

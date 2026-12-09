@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+- Godot-Port: Seiten ohne Schließen-Knopf (wie im Original, Navigation unten); Original-UI-README zu Ecken und Reitern korrigiert.
 - Godot-Port: Beratername in Displayschrift wie im Original, Dialoge decken den ganzen Bildschirm ab, Lobby-Titel passt in eine Zeile; Screenshot-Werkzeug blendet Erstbesuch-Karten aus und kennt hangt, legend, lobbyrun, fire.
 - Godot-Port: Baumenü mit Kopf wie das Handy-Sheet des Originals (Titel, Kreuz, Akzentlinie) und Listenzeilen im Stil der Gebäudeliste.
 - Godot-Port: Entity-Chips mit Typfarbe und Symbol wie im Original, Cantina-Dialog und Sol-Bericht im Dialograhmen, Schließen als Kreuz statt Kasten, Ressourcen-Chips und Leistengriff mit kleinen Doppelschrägen, Navigations-Badge rund.

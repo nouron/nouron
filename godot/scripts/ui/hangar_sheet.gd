@@ -33,7 +33,7 @@ func setup(c: NColony) -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_theme_constant_override("separation", 0)
 	add_child(root)
-	var head := NTheme.screen_header(NConfig.text("colony.hangar_title"), func(): closed.emit())
+	var head := NTheme.screen_header(NConfig.text("colony.hangar_title"))
 	root.add_child(head)
 	var status := HBoxContainer.new()
 	status.alignment = BoxContainer.ALIGNMENT_END

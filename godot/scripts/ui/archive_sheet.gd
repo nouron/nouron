@@ -29,7 +29,7 @@ func setup(c: NColony) -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_theme_constant_override("separation", 0)
 	add_child(root)
-	var head := NTheme.screen_header("", func(): closed.emit())
+	var head := NTheme.screen_header("")
 	root.add_child(head)
 	_title = head.get_meta("title")
 	_tabs = HFlowContainer.new()
