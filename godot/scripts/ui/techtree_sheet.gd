@@ -40,6 +40,7 @@ func setup(c: NColony) -> void:
 	_graph_scroll.scroll_deadzone = 16  # lets a drag that starts on a node scroll (touch)
 	_graph_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(_graph_scroll)
+	_graph_scroll.scroll_ended.connect(_snap_column)
 	_view = NTechGraphView.new()
 	_view.setup(colony)
 	_view.selected.connect(_on_select)
@@ -91,6 +92,17 @@ func _on_select(key: String) -> void:
 	_selected = key
 	_message.visible = false
 	rebuild()
+
+
+## Phone behaviour of the original: after a swipe settle on the nearest of the four columns.
+func _snap_column() -> void:
+	if not _graph_scroll.visible:
+		return
+	var z: float = _view.zoom
+	var f := ((_graph_scroll.scroll_horizontal + _graph_scroll.size.x / 2.0) / z - NTechGraphView.LEFT - NTechGraphView.NW / 2.0) / NTechGraphView.PX
+	var col := clampi(roundi(f), 0, 3)
+	var tx := int(maxf(0.0, (NTechGraphView.LEFT + col * NTechGraphView.PX + NTechGraphView.NW / 2.0) * z - _graph_scroll.size.x / 2.0))
+	create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT).tween_property(_graph_scroll, "scroll_horizontal", tx, 0.22)
 
 
 func _focus(key: String) -> void:

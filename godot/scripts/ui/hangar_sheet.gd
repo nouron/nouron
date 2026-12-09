@@ -20,6 +20,8 @@ var _cards_built := 0
 var _pilot_chip: Label
 var _bays_label: Label
 var _drag_from := -1.0
+var _card: Control
+var _enter_from := 0.0
 
 
 func setup(c: NColony) -> void:
@@ -60,6 +62,7 @@ func setup(c: NColony) -> void:
 
 
 func rebuild() -> void:
+	_card = null
 	for ch in _body.get_children():
 		ch.queue_free()
 	var lvl := NHangar.level(colony)
@@ -81,7 +84,11 @@ func rebuild() -> void:
 	_bays_label.text = NConfig.text("colony.hangar_bays_free", {"free": free, "total": mini(lvl, total)})
 	_index = clampi(_index, 0, total)
 	_cards_built = 1
-	_body.add_child(_margin(_bay_card(_index, lvl)))
+	_card = _margin(_bay_card(_index, lvl))
+	_body.add_child(_card)
+	if _enter_from != 0.0:
+		_slide_in.call_deferred(_card, _enter_from)
+		_enter_from = 0.0
 	_body.add_child(_dots(total + 1))
 	var pend := colony.ships.filter(func(s): return s["state"] == "pending")
 	if not pend.is_empty():
@@ -89,6 +96,13 @@ func rebuild() -> void:
 		for s in pend:
 			_body.add_child(_margin(_pending_card(s, lvl)))
 	_body.add_child(_margin(_order_block(lvl)))
+
+
+func _slide_in(c: Control, from: float) -> void:
+	await get_tree().process_frame
+	if is_instance_valid(c):
+		c.position.x = from
+		create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT).tween_property(c, "position:x", 0.0, 0.2)
 
 
 func go_to(i: int) -> void:
@@ -115,9 +129,9 @@ func _dots(n: int) -> Control:
 	return dots
 
 
-## Horizontal swipe flips the bay.
+## Horizontal swipe: the bay card follows the finger; past the threshold it slides out and the next slides in.
 func _input(e: InputEvent) -> void:
-	if not is_visible_in_tree() or _tab != "bays":
+	if not is_visible_in_tree() or _tab != "bays" or _card == null or not is_instance_valid(_card):
 		return
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 		if e.pressed:
@@ -125,8 +139,22 @@ func _input(e: InputEvent) -> void:
 		elif _drag_from >= 0.0:
 			var dx: float = e.position.x - _drag_from
 			_drag_from = -1.0
-			if absf(dx) > 120.0:
-				go_to(_index + (-1 if dx > 0 else 1))
+			var dir := 0 if absf(dx) < 120.0 else (-1 if dx > 0 else 1)
+			var target := clampi(_index + dir, 0, NHangar.MAX_BAY)
+			if target == _index:
+				create_tween().tween_property(_card, "position:x", 0.0, 0.15)
+				return
+			var w := size.x
+			var t := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			t.tween_property(_card, "position:x", -dir * w, 0.18)
+			t.finished.connect(func():
+				_enter_from = dir * w
+				go_to(target))
+	elif e is InputEventMouseMotion and _drag_from >= 0.0:
+		var dx: float = e.position.x - _drag_from
+		if (_index == 0 and dx > 0.0) or (_index == NHangar.MAX_BAY and dx < 0.0):
+			dx *= 0.25
+		_card.position.x = dx
 
 
 ## Underlined tabs like the log (hangar/+page.svelte uses .comm-tab).

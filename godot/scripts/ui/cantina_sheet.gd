@@ -25,6 +25,8 @@ var _strip: Label
 var _index := 0
 var _arrows: Array = []
 var _drag_from := -1.0
+var _drag_dx := 0.0
+var _tween: Tween
 const CARD_W := 220.0  # the original's 140 px on a 450 px phone, in the 720 px design width
 
 
@@ -308,18 +310,39 @@ func _rebuild_dots() -> void:
 		_dots.add_child(d)
 
 
-## Horizontal swipe pages through the picture.
+## Horizontal swipe: the picture follows the finger, on release it settles on a page.
 func _input(e: InputEvent) -> void:
 	if not is_visible_in_tree() or _modal.visible:
 		return
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 		if e.pressed:
 			_drag_from = e.position.x
+			_drag_dx = 0.0
 		elif _drag_from >= 0.0:
 			var dx: float = e.position.x - _drag_from
 			_drag_from = -1.0
-			if absf(dx) > 80.0:
-				go_to(_index + (-1 if dx > 0 else 1))
+			_drag_dx = 0.0
+			var target := _index + (0 if absf(dx) < 80.0 else (-1 if dx > 0 else 1))
+			_settle(clampi(target, 0, NCantinaSeats.PAGES - 1))
+	elif e is InputEventMouseMotion and _drag_from >= 0.0:
+		_drag_dx = e.position.x - _drag_from
+		var vw := _vp.size.x if _vp.size.x > 1.0 else 450.0
+		var edge := (_index == 0 and _drag_dx > 0.0) or (_index == NCantinaSeats.PAGES - 1 and _drag_dx < 0.0)
+		if edge:
+			_drag_dx *= 0.25
+		if _tween:
+			_tween.kill()
+		_wrap.position.x = -_index * vw + _drag_dx
+
+
+## Slide the picture to page i, then fix the state.
+func _settle(i: int) -> void:
+	var vw := _vp.size.x if _vp.size.x > 1.0 else 450.0
+	if _tween:
+		_tween.kill()
+	_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(_wrap, "position:x", -i * vw, 0.22)
+	_tween.finished.connect(func(): go_to(i))
 
 
 func _bartender_block() -> void:
