@@ -32,7 +32,7 @@ godot --path godot                                                  # Spiel star
 | Credits (Start 3000 = Nexus-Darlehen, Zuschuss + Uplink-Relais je Sol, Nexus-Schuld) und Berater (4 Typen, Plätze nach CC-Stufe, Pfad-Gebäude-Gate, Anwerben/Entlassen/Befördern, Unterhalt, Pool-AP und Fach-Deckel nach Rang), Berater-Screen | `AdvisorService`, `AdvisorController`, `GameTick` 8c/8d/9 |
 | Cantina-Gäste (Block 2): Tauschangebote nach Cantina-Stufe und Konsul-Rang, Handelsvorteil (Konsul, Handelsposten, Kenntnis Handel, stiller Deckel), Annehmen, Verhandeln mit verdeckter Chance; Cantina-Screen als Liste | `BarService`, `TradeAdvantageService` |
 | Reisender Händler (Block 4): Besuche ab Sol 15–20, danach alle 5–8 Sole, 2 Sole Aufenthalt, Sonderwaren für Credits (Handelsposten-Rabatt), Alltagsgeschäft-Lose, Marktbericht nach Konsul-Rang | `MerchantService` |
-| Cantina-Begegnungen (Block 3a): Einsatz, Auktion, Kontrakt; Anliegen (3b): 9 Figuren (Schmuggler schenkt ein Schiff), Gutscheine auf Bau-AP; Informationen (3c, Deva/Lenn: Kenntnis-Schub und Erzählung; Nav-Rabatt = eine kostenlose Erkundung; Drill-Puffer fehlt), Geschichten (3d) | `BarService` |
+| Cantina-Begegnungen (Block 3a): Einsatz, Auktion, Kontrakt; Anliegen (3b): 9 Figuren (Schmuggler schenkt ein Schiff), Gutscheine auf Bau-AP; Informationen (3c, Deva/Lenn: Kenntnis-Schub und Erzählung; Nav-Rabatt = eine kostenlose Erkundung), Geschichten (3d) | `BarService` |
 | Cantina-Besetzung (`NPresence`), Beziehungen (`NPathDepth`), Tomas (`NBartender`), Kodex-Fortschritt (`NCodex`), Missionsfamilien-Training | `CantinaPresenceService`, `PathDepthService`, `CharacterCodexService` |
 | Mission Control (`NLobbyView`, `NHistory`), Sol-Bericht (`NSolReport`, `NSolReportView`), Icon-Navigation (`NNavBar`, `NIcon`) | `lobby`, `SolReportService`, `BottomNav` |
 | Kolonieprotokoll (`NCommLog`, `NCommLogSheet`) | `CommLogController` (Entity-Chips für Gebäude und Kenntnisse, ohne Tooltip und Nexus-DB-Link) |
@@ -54,7 +54,7 @@ Nicht portiert: Trust-Anteile aus Forschung/Schiffen und Trust-Ereignisse außer
 
 - Sanktion (Sol 65): gesperrter Berater liefert nur während der Sperre keine AP/Deckel/Effekte. Laravel filtert `whereNull('unavailable_until_tick')` und löscht den Wert nie, der Berater bliebe dort dauerhaft ohne Wirkung; das ist hier bewusst nicht übernommen.
 
-- Run: Ziel Stammrunde (Beziehungen) ist noch nicht im Pool; Expeditions-/Missionsvielfalt-Ziele zählen erfolgreiche Missionen; die Sanktion bei Sol 65 sperrt keinen Berater (Berater-Ausfall fehlt). Start-Nexus-Schuld = Startdarlehen.
+- Run: Expeditions-/Missionsvielfalt-Ziele zählen erfolgreiche Missionen; die Sanktion bei Sol 65 sperrt einen Berater (`NAdvisor.lock_random`). Start-Nexus-Schuld = Startdarlehen.
 - Barkeeper Tomas (3d): braucht die Beziehungsstufe aus der Pfadtiefe (`PathDepthService`) und kommt mit dem Datenarchiv/den Beziehungen. im MVP (gegen Laravel prüfen)
 
 - Die Zufallsfolge der Karte ist die von Godot: gleiche Verteilung wie in Laravel, aber derselbe Seed ergibt nicht dieselbe Karte wie dort.
@@ -64,9 +64,9 @@ Nicht portiert: Trust-Anteile aus Forschung/Schiffen und Trust-Ereignisse außer
 - Kenntnisse: Deckel pro Sol bleibt beim Config-Basiswert (ohne Analytiker-Bonus); keine stille Forschung/`investBonus`; das veraltete `ap_for_levelup` der Seeder-Daten wird ignoriert (Kosten aus `config/knowledge.php`).
 - Kenntnisse: Ist die Schwelle erreicht, aber das CC-Gate hält die Stufe, nimmt ein weiterer Invest laut Laravel AP und bleibt wirkungslos; im Port bleibt die Stufe ebenso stehen (`knowledge_levelup` löst sie nach dem CC-Ausbau).
 - Rückbau auf Stufe 0 löscht die Zeile mehrfach errichtbarer Gebäude (Laravel lässt eine leere Zeile ohne Feld stehen); Harvester und Einzelgebäude behalten ihre Zeile, ein Wiederaufbau nutzt sie wieder.
-- Begegnungen: eigene Zufallsfolge (gleicher Seed = gleiche Ereignisse, nicht dieselben wie in PHP); der Anlauf der Chance (0 → voll über 15 Sole) gilt für die ersten 15 Sole des Spiels, da der Port keine Phasen kennt; Drill-Reaktionspuffer (Cantina) fehlt; Chancen bleiben verborgen. „Seuchenausbruch“ heißt im Port „Krankheitswelle“.
+- Begegnungen: eigene Zufallsfolge (gleicher Seed = gleiche Ereignisse, nicht dieselben wie in PHP); der Anlauf der Chance (0 → voll über 15 Sole) gilt für die ersten 15 Sole des Spiels, da der Port keine Phasen kennt; Chancen bleiben verborgen. „Seuchenausbruch“ heißt im Port „Krankheitswelle“.
 - Zerfall und Stürme teilen sich die Rückbau-Folge inkl. Recycling der Leitstelle ab Stufe 3 (`forced_level_down`).
-- Berater: Entlassene Berater landen nicht in einem Pool (Laravel behält die Zeile), nur die Sperre „im selben Sol nicht neu einstellen“ ist übernommen; die Nexus-Schuld wird nur geführt (Wirkung mit den Run-Zielen); Außendienst/Unverfügbarkeit des Raumfahrers fehlt (kommt mit dem Hangar).
+- Berater: Entlassene Berater landen nicht in einem Pool (Laravel behält die Zeile), nur die Sperre „im selben Sol nicht neu einstellen“ ist übernommen; die Nexus-Schuld wird nur geführt (Wirkung mit den Run-Zielen); einen Außendienst des Raumfahrers kennt Laravel nicht, Unverfügbarkeit gibt es nur durch die Sanktion.
 - Der Rückbau-Dialog nutzt noch das Standard-Dialogfenster von Godot (nicht im Design-Stil).
 - Kachel-Beschriftungen („Freies Feld“ …) stehen noch inline im Code.
 
