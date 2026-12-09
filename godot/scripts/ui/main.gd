@@ -259,6 +259,7 @@ func _build_ui() -> void:
 
 	_nav = NNavBar.new()
 	_nav.chosen.connect(_on_nav)
+	_nav.layout_changed.connect(_fit_sheet)  # the sub-row of an opened group makes the bar taller
 	root.add_child(_nav)
 	_nav.rebuild()
 
@@ -312,12 +313,17 @@ func _on_nav(key: String) -> void:
 
 
 ## Shows a screen between header and navigation (like the original's routes), one at a time.
+func _fit_sheet() -> void:
+	var sheet := _current_sheet
+	if sheet != null and is_instance_valid(sheet) and is_inside_tree() and _map_wrap.is_inside_tree():
+		sheet.offset_top = _map_wrap.get_global_rect().position.y
+		sheet.offset_bottom = -(size.y - _nav.get_global_rect().position.y)
+
+
 func _present(sheet: Control, key: String) -> void:
 	_dismiss_sheet()
 	_current_sheet = sheet
-	if is_inside_tree() and _map_wrap.is_inside_tree():
-		sheet.offset_top = _map_wrap.get_global_rect().position.y
-		sheet.offset_bottom = -(size.y - _nav.get_global_rect().position.y)
+	_fit_sheet()
 	add_child(sheet)
 	NFx.fade_in(sheet)
 	_nav.active = key

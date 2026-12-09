@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+- Godot-Port: Untermenü der Navigation (Kolonie, Datenarchiv) war bei geöffnetem Bildschirm verdeckt; Bildschirm passt sich jetzt der Leiste an (bei Android-Prüfung gefunden).
 - Godot-Port: Gebäude-Chips mit Tippen-Tooltip (Beschreibung, „Zum Feld“) in der Kommandozentrale (Wartungsliste).
 - Godot-Port: Nexus-DB zeigt Ausbaustufen, Kenntnis-Stufen und Berater-Ränge als Tabellen wie im Original.
 - Godot-Port: Protokoll-Chips (Gebäude, Kenntnis) öffnen wie im Original einen Tooltip mit Stufe und Link („Zum Feld“ / Nexus-DB).

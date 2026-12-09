@@ -32,6 +32,11 @@ func _init() -> void:
 						await process_frame
 						b.pressed.emit()
 						break
+		elif a == "navopen":
+			main._open_techtree()
+			main._nav._tap(main._nav.GROUPS[4])
+			await process_frame
+			await process_frame
 		elif a == "lobby":
 			main._close_lobby()
 			NHistory.reset()

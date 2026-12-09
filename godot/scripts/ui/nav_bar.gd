@@ -19,6 +19,8 @@ const GROUPS := [
 		{"key": "codex", "icon": "journal-bookmark", "label": "colony.nav_codex"}]},
 ]
 
+signal layout_changed
+
 var active := "map"  # key of the screen shown (highlights its tile or its group)
 var badges := {}  # key -> unread count shown as a red badge
 var locked := {}  # key -> true while the building is missing
@@ -60,6 +62,9 @@ func rebuild() -> void:
 				var ch: Dictionary = c
 				var sub := _tile(ch, active == ch["key"], false, false, false, func(): _pick(ch["key"]))
 				_sub.add_child(sub)
+	if is_inside_tree():
+		await get_tree().process_frame  # the bar has its new height one frame later
+		layout_changed.emit()
 
 
 func _tap(g: Dictionary) -> void:
