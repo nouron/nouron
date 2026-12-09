@@ -362,6 +362,18 @@ func test_archive_sheet_is_nexus_db_with_pill_tabs_and_codex_without() -> void:
 	sheet.free()
 
 
+func test_entity_chip_tooltip_and_link() -> void:
+	var hit := [0]
+	var chip := NEntityChip.make("Harvester", "Beschreibung", 2, "Zum Feld", func(): hit[0] += 1)
+	chip.pressed.emit()
+	ok(chip.tip != null and chip.tip.visible, "tap opens the tooltip")
+	ok("\n".join(_texts(chip.tip, [])).contains("Beschreibung"), "tooltip shows the description")
+	chip.tip_link.pressed.emit()
+	eq(hit[0], 1)
+	ok(chip.tip == null, "link closes the tooltip")
+	chip.free()
+
+
 func _grids(n: Node, out: Array) -> Array:
 	if n is GridContainer:
 		out.append(n)

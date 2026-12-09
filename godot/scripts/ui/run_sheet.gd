@@ -6,6 +6,7 @@ extends Control
 signal changed
 signal closed
 signal new_run
+signal open_tile(q: int, r: int)
 
 const GOOD_NAMES := {3: "res_regolith", 4: "res_werkstoffe", 5: "res_organika"}
 
@@ -253,7 +254,13 @@ func _overview_blocks() -> void:
 		col.add_child(_label(_t("widget_maintenance_count", {"count": damaged.size(), "total": total}), 22))
 		for row in damaged:
 			var id := int(row["building_id"])
-			col.add_child(_label("%s (%s, %s)   %s" % [NConfig.text("techtree.building_" + NConfig.building_key(id)), row["tile_x"], row["tile_y"], _t("widget_maintenance_status", {"sp": int(row["status"]), "max": int(NConfig.building(id).get("max_status_points", 20))})], 20, NTheme.DANGER))
+			var line := HBoxContainer.new()
+			line.add_theme_constant_override("separation", 8)
+			var q := int(row["tile_x"])
+			var rr := int(row["tile_y"])
+			line.add_child(_building_chip(id, func(): open_tile.emit(q, rr)))
+			line.add_child(_label("(%s, %s)   %s" % [q, rr, _t("widget_maintenance_status", {"sp": int(row["status"]), "max": int(NConfig.building(id).get("max_status_points", 20))})], 20, NTheme.DANGER, false))
+			col.add_child(line)
 
 	col = _card()
 	col.add_child(_label(_t("widget_balance_title"), 24, NTheme.TEXT, false))
@@ -363,6 +370,11 @@ func _storm_block() -> void:
 		btn.disabled = int(o["cap_left"]) < 1
 		btn.pressed.connect(func(): _secure(id, inst))
 		col.add_child(btn)
+
+
+func _building_chip(id: int, on_link: Callable) -> NEntityChip:
+	var key := NConfig.building_key(id)
+	return NEntityChip.make(NConfig.text("techtree.building_" + key), NConfig.text("buildings.%s_desc" % key.trim_prefix("building_")), -1, NConfig.text("entity_chip.label_tile_link"), on_link)
 
 
 func _secure(id: int, inst: int) -> void:

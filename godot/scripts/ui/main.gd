@@ -423,6 +423,9 @@ func _open_run() -> void:
 		_save()
 		_refresh())
 	sheet.closed.connect(_dismiss_sheet)
+	sheet.open_tile.connect(func(q: int, r: int):
+		_dismiss_sheet()
+		_on_tile_tapped(q, r))
 	sheet.new_run.connect(func():
 		sheet.queue_free()
 		_new_game()
