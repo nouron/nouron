@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+- Godot-Port: Nexus-DB zeigt Ausbaustufen, Kenntnis-Stufen und Berater-Ränge als Tabellen wie im Original.
 - Godot-Port: Protokoll-Chips (Gebäude, Kenntnis) öffnen wie im Original einen Tooltip mit Stufe und Link („Zum Feld“ / Nexus-DB).
 - Godot-Port: Angebots-Dialog zeigt Vorschau für Annehmen und Verhandeln (Chance, Gewinn, Verlust, Aufschlüsselung); Beziehungskarte mit Fortschrittsbalken.
 - Godot-Port: Cantina-Dialoge wie im Original (Kopf mit Porträt, Beziehung im Gast-Dialog, Angebots-Aufschlüsselung mit Handelsvorteil und Hinweisen, Kosten-Chips im Annehmen-Knopf).

@@ -362,6 +362,31 @@ func test_archive_sheet_is_nexus_db_with_pill_tabs_and_codex_without() -> void:
 	sheet.free()
 
 
+func _grids(n: Node, out: Array) -> Array:
+	if n is GridContainer:
+		out.append(n)
+	for ch in n.get_children():
+		_grids(ch, out)
+	return out
+
+
+func test_nexus_db_levels_are_tables() -> void:
+	var sheet := NArchiveSheet.new()
+	sheet.setup(NColony.create(5))
+	for tab in ["buildings", "knowledge", "advisors"]:
+		sheet._tab = tab
+		sheet._open = {}
+		sheet.rebuild()
+		var first_key: String = sheet._entry_keys[0]
+		sheet._open[first_key] = true
+		sheet.rebuild()
+		var grids := _grids(sheet._body, [])
+		ok(grids.size() >= 1, "%s entry shows a table" % tab)
+		if not grids.is_empty():
+			eq(grids[0].get_child_count() % grids[0].columns, 0, "table rows are complete")
+	sheet.free()
+
+
 func test_hangar_sheet_shows_one_bay_at_a_time_with_header_status() -> void:
 	var c := NColony.create(5)
 	c.run_status = "off"

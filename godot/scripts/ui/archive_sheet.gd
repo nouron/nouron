@@ -11,6 +11,7 @@ const CONCEPTS := ["supply", "trust", "sol", "ap", "decay", "repair", "nexus", "
 var colony: NColony
 var _tab := "codex"
 var _open := {}
+var _entry_keys: Array = []
 var _body: VBoxContainer
 var _tabs: HFlowContainer
 var _title: Label
@@ -73,6 +74,7 @@ func _tab_name(t: String) -> String:
 
 
 func rebuild() -> void:
+	_entry_keys = []
 	_title.text = (NConfig.text("colony.nav_codex") if _tab == "codex" else NConfig.text("colony.nav_nexusdb")).to_upper()
 	_tabs.visible = _tab != "codex"
 	_tabs_wrap.visible = _tabs.visible
@@ -131,6 +133,7 @@ func _intro() -> void:
 
 ## Accordion entry: title button, lines when open.
 func _entry(key: String, title: String, lines: Array) -> void:
+	_entry_keys.append(key)
 	var b := Button.new()
 	b.text = title.to_upper()
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -146,7 +149,31 @@ func _entry(key: String, title: String, lines: Array) -> void:
 	_body.add_child(_margin(b))
 	if _open.get(key, false):
 		for l in lines:
-			_body.add_child(_margin(_label(str(l), 20, NTheme.TEXT_2)))
+			_body.add_child(_margin(_table(l) if l is Dictionary else _label(str(l), 20, NTheme.TEXT_2)))
+
+
+## {"caption", "head": [..], "rows": [[..]], "wide": last column grows} -> framed grid like the original's .nexusdb-levels.
+func _table(t: Dictionary) -> Control:
+	var box := PanelContainer.new()
+	box.add_theme_stylebox_override("panel", NTheme.box(NTheme.SURFACE, NTheme.BORDER, 1, 0, Vector4(12, 8, 12, 8)))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	box.add_child(v)
+	v.add_child(_label(str(t["caption"]), 20, NTheme.TEXT, false))
+	var g := GridContainer.new()
+	g.columns = (t["head"] as Array).size()
+	g.add_theme_constant_override("h_separation", 18)
+	g.add_theme_constant_override("v_separation", 4)
+	for h in t["head"]:
+		g.add_child(_label(str(h), 17, NTheme.TEXT_2, false))
+	for row in t["rows"]:
+		for i in g.columns:
+			var cell := _label(str(row[i]) if i < (row as Array).size() else "", 19, NTheme.TEXT, i == g.columns - 1 and bool(t.get("wide", false)))
+			if i == g.columns - 1 and bool(t.get("wide", false)):
+				cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			g.add_child(cell)
+	v.add_child(g)
+	return box
 
 
 func _requires(r: Dictionary) -> String:
@@ -173,10 +200,10 @@ func _building(r: Dictionary) -> void:
 	var cost := NBuildingCost.placement_cost(id)
 	for res in cost:
 		pc.append("%d %s" % [cost[res], "Rg" if int(res) == 3 else "Wk"])
-	lines.append("%s: %s" % [NConfig.text("nexusdb.building_cost_place"), " + ".join(pc) if not pc.is_empty() else NConfig.text("nexusdb.building_cost_free")])
-	lines.append(NConfig.text("nexusdb.building_levels") + " (" + NConfig.text("nexusdb.building_col_level") + " · AP · Rg):")
+	var rows := [[NConfig.text("nexusdb.building_cost_place"), " + ".join(pc) if not pc.is_empty() else NConfig.text("nexusdb.building_cost_free"), ""]]
 	for lvl in range(1, maxl + 1):
-		lines.append("%d · %d · %d" % [lvl, NBuildingCost.levelup_ap(id, lvl, int(r.get("ap_for_levelup", 0))), NBuildingCost.levelup_regolith(id, lvl)])
+		rows.append([str(lvl), str(NBuildingCost.levelup_ap(id, lvl, int(r.get("ap_for_levelup", 0)))), str(NBuildingCost.levelup_regolith(id, lvl))])
+	lines.append({"caption": NConfig.text("nexusdb.building_levels"), "head": [NConfig.text("nexusdb.building_col_level"), NConfig.text("nexusdb.building_col_ap"), NConfig.text("nexusdb.building_col_regolith")], "rows": rows})
 	lines.append("%s: %d" % [NConfig.text("nexusdb.building_colonists"), int(r.get("supply_cost", 0))])
 	_entry("b_" + key, NConfig.text("techtree." + key), lines)
 
@@ -189,11 +216,13 @@ func _knowledge(r: Dictionary) -> void:
 	var costs: Dictionary = cfg.get("levelup_costs", {})
 	var trust := int(cfg.get("trust_per_lv", 0))
 	lines.append("%s: %d" % [NConfig.text("nexusdb.building_max_level"), costs.size()])
+	var krows := []
 	for lvl in costs:
 		var fx := NTechGraph.knowledge_effects(k, int(lvl))
 		if trust != 0:
 			fx.append(NConfig.text("nexusdb.effect_trust", {"n": ("+" if trust > 0 else "") + str(trust)}))
-		lines.append("%s %s · %d AP · %s" % [NConfig.text("nexusdb.building_col_level"), lvl, int(costs[lvl]), ", ".join(fx) if not fx.is_empty() else NConfig.text("nexusdb.knowledge_effect_none")])
+		krows.append([str(lvl), str(int(costs[lvl])), ", ".join(fx) if not fx.is_empty() else NConfig.text("nexusdb.knowledge_effect_none")])
+	lines.append({"caption": NConfig.text("nexusdb.building_levels"), "head": [NConfig.text("nexusdb.building_col_level"), NConfig.text("nexusdb.building_col_ap"), NConfig.text("nexusdb.knowledge_col_effect")], "rows": krows, "wide": true})
 	_entry("k_" + key, NConfig.text("techtree." + key), lines)
 
 
@@ -212,6 +241,7 @@ func _advisor(r: Dictionary) -> void:
 	if focus.has(k):
 		lines.append("%s: %s" % [NConfig.text("nexusdb.advisor_focus"), NConfig.text("techtree." + focus[k])])
 	var hire := int(NConfig.advisor(k).get("credits", 0))
+	var arows := []
 	for rank in range(1, 4):
 		var cost := hire if rank == 1 else int(NConfig.game("advisor.promotion_costs." + str(rank), 0))
 		var bonus := [NConfig.text("nexusdb.bonus_ap", {"n": NAdvisor.ap_per_rank(rank)})]
@@ -227,7 +257,8 @@ func _advisor(r: Dictionary) -> void:
 			"trader":
 				bonus.append(NConfig.text("nexusdb.bonus_ship_discount", {"n": int(NConfig.game("hangar.consul_ap_discount." + str(rank), 0))}))
 				bonus.append(NConfig.text("nexusdb.bonus_merchant_forecast", {"n": int(NConfig.game("merchant.forecast_sols." + str(rank), 0))}))
-		lines.append("%s %d · %d Cr · %d Cr/Sol · %s" % [NConfig.text("nexusdb.advisor_col_rank"), rank, cost, NAdvisor.upkeep(rank), ", ".join(bonus)])
+		arows.append([str(rank), "%d (%s)" % [cost, NConfig.text("nexusdb.advisor_cost_hire" if rank == 1 else "nexusdb.advisor_cost_promotion")], str(NAdvisor.upkeep(rank)), "; ".join(bonus)])
+	lines.append({"caption": NConfig.text("nexusdb.advisor_ranks"), "head": [NConfig.text("nexusdb.advisor_col_rank"), NConfig.text("nexusdb.advisor_col_cost"), NConfig.text("nexusdb.advisor_col_upkeep"), NConfig.text("nexusdb.advisor_col_bonus")], "rows": arows, "wide": true})
 	_entry("a_" + k, NConfig.text("advisors." + k), lines)
 
 
