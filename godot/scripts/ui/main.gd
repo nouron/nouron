@@ -801,19 +801,31 @@ func _open_sheet() -> void:
 	panel.anchor_right = 1.0
 	panel.anchor_top = 0.18
 	panel.anchor_bottom = 1.0
+	panel.add_theme_stylebox_override("panel", NTheme.box(NTheme.BG, Color.TRANSPARENT, 0, 0, Vector4(0, 0, 0, 0)))
 	_sheet.add_child(panel)
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 10)
 	panel.add_child(vb)
+	# MobileSheet head: semibold sans title, close cross, 2px accent line underneath
+	var head := MarginContainer.new()
+	head.add_theme_constant_override("margin_left", 24)
+	head.add_theme_constant_override("margin_right", 8)
+	vb.add_child(head)
 	var title_row := HBoxContainer.new()
-	vb.add_child(title_row)
-	var title := _label(NConfig.text("colony.build_mode_title"), 30)
+	head.add_child(title_row)
+	var title := _label(NConfig.text("colony.build_mode_title"), 24)
+	title.add_theme_font_override("font", NTheme.bold_font())
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	title_row.add_child(title)
-	var close := Button.new()
-	close.text = "Schließen"
+	var close := NTheme.close_cross(NConfig.text("techtree.detail_close"))
+	close.custom_minimum_size = Vector2(80, 80)
 	close.pressed.connect(_close_sheet)
 	title_row.add_child(close)
+	var line := ColorRect.new()
+	line.color = NTheme.ACCENT
+	line.custom_minimum_size = Vector2(0, 3)
+	vb.add_child(line)
 	var scroll := ScrollContainer.new()
 	scroll.scroll_deadzone = 16  # lets a drag that starts on a button scroll (touch)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -822,7 +834,12 @@ func _open_sheet() -> void:
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 10)
-	scroll.add_child(list)
+	var lm := MarginContainer.new()
+	lm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for side in ["margin_left", "margin_right"]:
+		lm.add_theme_constant_override(side, 16)
+	lm.add_child(list)
+	scroll.add_child(lm)
 	for id in NConfig.building_ids():
 		if id == NColony.CC or colony.place_blocker(id, q, r) == "max_instances":
 			continue  # the build menu only lists what can still be erected
@@ -836,7 +853,7 @@ func _sheet_row(id: int, q: int, r: int) -> Control:
 	var blocker := colony.place_blocker(id, q, r)
 	var hard_locked := blocker in ["locked", "max_instances"]
 	var pc := PanelContainer.new()
-	pc.add_theme_stylebox_override("panel", NTheme.box(NTheme.LOCKED if hard_locked else NTheme.SURFACE, NTheme.BORDER, 1, 4, Vector4(12, 10, 12, 10)))
+	pc.add_theme_stylebox_override("panel", NTheme.box(NTheme.LOCKED if hard_locked else Color("#fafafa"), NTheme.BORDER, 1, 8, Vector4(14, 10, 14, 10)))  # .building-list-item
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	pc.add_child(row)
