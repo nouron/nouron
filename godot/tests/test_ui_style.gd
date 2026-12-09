@@ -132,3 +132,15 @@ func test_page_sheets_have_no_close_cross() -> void:
 		s.setup(c)
 		eq(_closes_in(s), 1 if s is NCantinaSheet else 0, "%s: no page close cross (Cantina keeps its dialog cross)" % s.get_class())
 		s.free()
+
+
+func test_nexus_db_filter_tabs_are_plain_tabs() -> void:
+	var sheet := NArchiveSheet.new()
+	sheet.setup(NColony.create(5))
+	sheet._tab = "buildings"
+	sheet.rebuild()
+	var tabs := _tabs_in(sheet)
+	eq(tabs.size(), 5, "five filter tabs")
+	for t in tabs:
+		ok(not (t.get_theme_stylebox("normal") is NBevelBox), "plain tab, no bevel/pill")
+	sheet.free()

@@ -162,7 +162,7 @@ static func close_cross(tip: String = "") -> Button:
 
 
 ## Underlined tab (comm_log.css .comm-tab): no box and no cut; active = accent text + 2px accent underline.
-static func tab(text: String, icon: String, active: bool, count: String = "") -> Button:
+static func tab(text: String, icon: String, active: bool, count: String = "", pad: int = 26) -> Button:
 	var b := Button.new()
 	b.set_meta("tab", true)
 	b.flat = false
@@ -172,8 +172,8 @@ static func tab(text: String, icon: String, active: bool, count: String = "") ->
 	sb.bg_color = Color.TRANSPARENT
 	sb.border_color = ACCENT
 	sb.border_width_bottom = 3 if active else 0
-	sb.content_margin_left = 26
-	sb.content_margin_right = 26
+	sb.content_margin_left = pad
+	sb.content_margin_right = pad
 	for st in ["normal", "hover", "pressed", "focus", "hover_pressed"]:
 		b.add_theme_stylebox_override(st, sb)
 	var fg := ACCENT if active else TEXT_2
@@ -210,7 +210,7 @@ static func tab(text: String, icon: String, active: bool, count: String = "") ->
 	row.set_anchors_preset(Control.PRESET_FULL_RECT)
 	b.add_child(row)
 	var f: Font = bold_font() if active else ThemeDB.fallback_font
-	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 52
+	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + pad * 2
 	if icon != "":
 		w += 32
 	if count != "":
@@ -274,19 +274,6 @@ static func build() -> Theme:
 	# destructive (fire an advisor, abandon a run, tear down): danger outline, never the accent face
 	th.set_type_variation("Danger", "Button")
 	_btn(th, "Danger", BG, DANGER, DANGER, DANGER_BG)
-	# filter pills (.nexusdb-tabs button): outline, accent fill when selected; buttons, so they keep the cut
-	th.set_type_variation("Pill", "Button")
-	var pad := Vector4(22, 8, 22, 8)
-	th.set_stylebox("normal", "Pill", bevel(Color.TRANSPARENT, BORDER, 1.5, BEVEL_MD, pad, true))
-	th.set_stylebox("hover", "Pill", bevel(SURFACE, BORDER, 1.5, BEVEL_MD, pad, true))
-	th.set_stylebox("pressed", "Pill", bevel(ACCENT, ACCENT, 1.5, BEVEL_MD, pad, true))
-	th.set_stylebox("hover_pressed", "Pill", bevel(ACCENT, ACCENT, 1.5, BEVEL_MD, pad, true))
-	th.set_stylebox("focus", "Pill", StyleBoxEmpty.new())
-	for c in ["font_color", "font_hover_color", "font_focus_color"]:
-		th.set_color(c, "Pill", Color("#555555"))
-	for c in ["font_pressed_color", "font_hover_pressed_color"]:
-		th.set_color(c, "Pill", Color.WHITE)
-	th.set_font_size("font_size", "Pill", 20)
 	# inputs (app.css): input bg, border-strong hairline, small cut, accent border on focus
 	th.set_stylebox("normal", "LineEdit", box(Color("#fafafa"), BORDER_STRONG, 1, 6, Vector4(18, 12, 18, 12)))
 	th.set_stylebox("focus", "LineEdit", box(Color("#fafafa"), ACCENT, 1, 6, Vector4(18, 12, 18, 12)))

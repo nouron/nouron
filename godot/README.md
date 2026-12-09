@@ -70,6 +70,7 @@ Nicht portiert: Trust-Anteile aus Forschung/Schiffen und Trust-Ereignisse außer
 - Dialoge (Sol-Ende, Rückbau, Legende) nutzen den Dialograhmen des Originals (`NDialog`), nicht die Fenster von Godot.
 - Kachel-Beschriftungen („Freies Feld“ …) stehen noch inline im Code.
 
+- UI: Die Filter-Reiter der Nexus-DB sind auf Wunsch des Owners schlichte Unterstreich-Reiter; das Original zeichnet sie als geschrägte Knöpfe.
 ## Screenshots ohne Handy (Container/CI)
 
 ```bash

@@ -70,11 +70,7 @@ func rebuild() -> void:
 	for t in TABS:
 		if t == "codex":
 			continue
-		var b := Button.new()
-		b.theme_type_variation = "Pill"
-		b.text = _tab_name(t)
-		b.toggle_mode = true
-		b.button_pressed = t == _tab
+		var b := NTheme.tab(_tab_name(t), "", t == _tab, "", 14)
 		var t_c: String = t
 		b.pressed.connect(func():
 			_tab = t_c
