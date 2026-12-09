@@ -61,26 +61,31 @@ static func segments(e: Dictionary) -> Array:
 	var line := describe(e)
 	var chip := ""
 	var type := ""
+	var tip := {}
 	match str(e["event"]):
 		"colony.building_placed", "colony.building_invested", "colony.building_repaired":
 			type = "building"
 			chip = _building(int(e.get("building_id", 0)))
+			tip = {"link": "tile", "building_id": int(e.get("building_id", 0)), "instance_id": int(e.get("instance_id", 0)), "level": int(e["new_level"]) if e.get("level_up", false) else -1}
 		"techtree.level_down":
 			type = "building"
 			chip = _building(int(e.get("tech_id", 0)))
+			tip = {"link": "tile", "building_id": int(e.get("tech_id", 0)), "instance_id": int(e.get("instance_id", 0)), "level": int(e.get("new_level", 1))}
 		"techtree.level_up_finished":
 			type = "knowledge"
 			chip = NConfig.text("techtree.knowledge_" + NConfig.knowledge_key(int(e.get("knowledge_id", 0))))
+			tip = {"link": "nexusdb", "level": int(e.get("new_level", 0))}
 		"knowledge.bonus_progress", "knowledge.bonus_breakthrough", "knowledge.bonus_lapsed":
 			type = "knowledge"
 			chip = NConfig.text("knowledge." + str(e.get("knowledge_key", "")))
+			tip = {"link": "nexusdb", "level": -1}
 	var at := line.find(chip) if chip != "" else -1
 	if at < 0:
 		return [{"type": "text", "text": line}]
 	var out := []
 	if at > 0:
 		out.append({"type": "text", "text": line.substr(0, at)})
-	out.append({"type": type, "text": chip})
+	out.append({"type": type, "text": chip, "tooltip": tip})
 	if at + chip.length() < line.length():
 		out.append({"type": "text", "text": line.substr(at + chip.length())})
 	return out

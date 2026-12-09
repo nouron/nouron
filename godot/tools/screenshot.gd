@@ -26,6 +26,12 @@ func _init() -> void:
 		elif a == "log":
 			main.colony.invest(NColony.CC, 1)
 			main._open_log()
+			if "logtip" in args:
+				for b in main._current_sheet.find_children("*", "Button", true, false):
+					if b.has_meta("chip"):
+						await process_frame
+						b.pressed.emit()
+						break
 		elif a == "lobby":
 			main._close_lobby()
 			NHistory.reset()

@@ -118,3 +118,8 @@ func test_segments_split_out_entity_chips() -> void:
 		joined += s["text"]
 	eq(joined, NCommLog.describe(c.comm_log.back()), "segments rebuild the line")
 	eq(NCommLog.segments({"tick": 0, "event": "merchant.visit"}).size(), 1, "no chip: one text segment")
+	eq(chips[0]["tooltip"]["link"], "tile", "building chip links to its tile")
+	eq(chips[0]["tooltip"]["building_id"], NColony.CC)
+	var kn := NCommLog.segments({"tick": 0, "event": "techtree.level_up_finished", "knowledge_id": 1, "new_level": 2}).filter(func(s): return s["type"] == "knowledge")
+	eq(kn[0]["tooltip"]["link"], "nexusdb", "knowledge chip links to the Nexus-DB")
+	eq(kn[0]["tooltip"]["level"], 2)

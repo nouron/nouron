@@ -288,7 +288,27 @@ func test_comm_log_sheet_tabs() -> void:
 	sheet._select("nexus")
 	eq(NCommLog.unread(c), 0)
 	sheet._select("log")
+	var got := []
+	sheet.open_link.connect(func(kind, bid, iid): got.append([kind, bid, iid]))
+	var chip: Button = _find_chip(sheet)
+	ok(chip != null, "log line has a chip pill")
+	if chip != null:
+		chip.pressed.emit()
+		ok(sheet._tip != null and sheet._tip.visible, "tap opens the tooltip")
+		sheet._tip_link.pressed.emit()
+		eq(got.size(), 1, "tooltip link opens the target")
+		eq(got[0][0], "tile")
 	sheet.free()
+
+
+func _find_chip(n: Node) -> Button:
+	if n is Button and n.has_meta("chip"):
+		return n
+	for ch in n.get_children():
+		var r := _find_chip(ch)
+		if r != null:
+			return r
+	return null
 
 
 func test_run_sheet_storm_front_and_nexus_import_cards() -> void:

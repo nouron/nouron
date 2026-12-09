@@ -1689,5 +1689,10 @@
             "knowledge": "bi-lightbulb",
             "default": "bi-journal-text"
         }
+    },
+    "entity_chip": {
+        "label_level": "Stufe",
+        "label_open_link": "Aufrufen",
+        "label_tile_link": "Zum Feld"
     }
 }

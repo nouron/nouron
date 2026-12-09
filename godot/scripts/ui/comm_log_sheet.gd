@@ -4,11 +4,17 @@ extends Control
 
 signal closed
 signal read
+## kind "tile" (building id, instance id) or "nexusdb".
+signal open_link(kind: String, building_id: int, instance_id: int)
 
 var colony: NColony
 var _tab := "log"
 var _body: VBoxContainer
 var _tabs: HBoxContainer
+var _tip: PanelContainer
+var _tip_link: Button
+var _tip_title: Label
+var _tip_rows: VBoxContainer
 
 
 func setup(c: NColony) -> void:
@@ -41,10 +47,29 @@ func setup(c: NColony) -> void:
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body.add_theme_constant_override("separation", 8)
 	scroll.add_child(_body)
+	_tip = PanelContainer.new()
+	_tip.add_theme_stylebox_override("panel", NTheme.box(NTheme.SURFACE, NTheme.BORDER_STRONG, 1, 10, Vector4(14, 10, 14, 10)))
+	_tip.visible = false
+	_tip.z_index = 10
+	var tv := VBoxContainer.new()
+	tv.add_theme_constant_override("separation", 4)
+	_tip.add_child(tv)
+	_tip_title = _label("", 20, NTheme.TEXT, false)
+	tv.add_child(_tip_title)
+	_tip_rows = VBoxContainer.new()
+	tv.add_child(_tip_rows)
+	_tip_link = Button.new()
+	_tip_link.flat = true
+	_tip_link.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_tip_link.add_theme_font_size_override("font_size", 18)
+	_tip_link.add_theme_color_override("font_color", NTheme.ACCENT)
+	tv.add_child(_tip_link)
+	add_child(_tip)
 	rebuild()
 
 
 func rebuild() -> void:
+	_tip.visible = false
 	for ch in _tabs.get_children():
 		ch.queue_free()
 	for ch in _body.get_children():
@@ -148,16 +173,41 @@ func _line(segs: Array) -> Control:
 			for w in str(sg["text"]).split(" ", false):
 				flow.add_child(_label(w + " ", 21, NTheme.TEXT, false))
 		else:
-			var pill := PanelContainer.new()
-			pill.add_theme_stylebox_override("panel", NTheme.box(NTheme.SURFACE, NTheme.BORDER_STRONG, 1, 12, Vector4(8, 1, 8, 1)))
-			var h := HBoxContainer.new()
-			h.add_theme_constant_override("separation", 6)
-			h.add_child(NIcon.label("hexagon" if sg["type"] == "building" else "book", 18, NTheme.ACCENT))
-			h.add_child(_label(sg["text"], 20, NTheme.TEXT, false))
-			pill.add_child(h)
+			var pill := Button.new()
+			pill.set_meta("chip", true)
+			pill.text = str(sg["text"])
+			pill.add_theme_font_size_override("font_size", 20)
+			pill.add_theme_color_override("font_color", NTheme.TEXT)
+			var sb := NTheme.box(NTheme.SURFACE, NTheme.BORDER_STRONG, 1, 12, Vector4(8, 1, 8, 1))
+			for st in ["normal", "hover", "pressed", "focus"]:
+				pill.add_theme_stylebox_override(st, sb)
+			var sgc: Dictionary = sg
+			pill.pressed.connect(func(): _show_tip(pill, sgc))
 			flow.add_child(pill)
 			flow.add_child(_label(" ", 21, NTheme.TEXT, false))
 	return flow
+
+
+func _show_tip(pill: Control, sg: Dictionary) -> void:
+	var tt: Dictionary = sg.get("tooltip", {})
+	_tip_title.text = sg["text"]
+	for ch in _tip_rows.get_children():
+		_tip_rows.remove_child(ch)
+		ch.queue_free()
+	if int(tt.get("level", -1)) >= 0:
+		_tip_rows.add_child(_label("%s  %d" % [NConfig.text("entity_chip.label_level"), tt["level"]], 18, NTheme.TEXT_2, false))
+	var tile: bool = tt.get("link", "") == "tile"
+	_tip_link.text = "→ " + NConfig.text("entity_chip.label_tile_link" if tile else "entity_chip.label_open_link")
+	for c in _tip_link.pressed.get_connections():
+		_tip_link.pressed.disconnect(c["callable"])
+	_tip_link.pressed.connect(func():
+		_tip.visible = false
+		open_link.emit(str(tt.get("link", "nexusdb")), int(tt.get("building_id", 0)), int(tt.get("instance_id", 0))))
+	_tip.visible = true
+	if pill.is_inside_tree():
+		await get_tree().process_frame  # layout must have settled before measuring the pill
+		var r := pill.get_global_rect()
+		_tip.position = Vector2(clampf(r.position.x, 8, maxf(8, size.x - 320)), r.end.y + 4) - global_position
 
 
 func _pad(c: Control) -> MarginContainer:

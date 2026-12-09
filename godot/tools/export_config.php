@@ -34,7 +34,7 @@ $files = [
 
 // German UI strings (lang/de/*.php stays the source). Only the files the Godot screens use.
 $lang = [];
-foreach (['colony', 'techtree', 'resources', 'trust', 'knowledge', 'advisors', 'run', 'missions', 'ships', 'pathdepth', 'nexusdb', 'buildings', 'characters', 'command_center', 'lobby', 'comm_log'] as $group) {
+foreach (['colony', 'techtree', 'resources', 'trust', 'knowledge', 'advisors', 'run', 'missions', 'ships', 'pathdepth', 'nexusdb', 'buildings', 'characters', 'command_center', 'lobby', 'comm_log', 'entity_chip'] as $group) {
     $lang[$group] = require $root.'/lang/de/'.$group.'.php';
 }
 file_put_contents($out.'/lang_de.json', json_encode($lang, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n");

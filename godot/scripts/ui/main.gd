@@ -374,7 +374,21 @@ func _open_log() -> void:
 		_save()
 		_update_nav_badges())
 	sheet.closed.connect(_dismiss_sheet)
+	sheet.open_link.connect(_follow_chip_link)
 	_present(sheet, "log")
+
+
+## Entity chip links of the log: "Zum Feld" focuses the building's tile, otherwise the Nexus-DB.
+func _follow_chip_link(kind: String, building_id: int, instance_id: int) -> void:
+	if kind == "tile":
+		var rows := colony.instances_of(building_id).filter(func(b): return instance_id <= 0 or b["instance_id"] == instance_id)
+		if rows.is_empty():
+			rows = colony.instances_of(building_id)
+		if not rows.is_empty():
+			_dismiss_sheet()
+			_on_tile_tapped(int(rows[0]["tile_x"]), int(rows[0]["tile_y"]))
+			return
+	_open_archive("buildings" if kind == "tile" else "knowledge")
 
 
 func _update_nav_badges() -> void:
