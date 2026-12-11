@@ -278,6 +278,29 @@ func test_sol_report_view_walks_through_its_screens() -> void:
 	f.free()
 
 
+func test_sol_screens_are_whole_screens_and_launch_is_a_dark_veil() -> void:
+	var c := NColony.create(5)
+	c.run_status = "off"
+	var before := NSolReport.snapshot(c)
+	c.end_sol()
+	var v := NSolReportView.new()
+	v.instant = true
+	v.setup(NSolReport.build(c, before))
+	for s in ["report", "goals"]:
+		v.screen = s
+		v._build()
+		ok(not (v._card.get_parent() is CenterContainer), "%s is no centered popup" % s)
+		eq(v._card.anchor_right - v._card.anchor_left, 1.0)
+		eq(v._card.anchor_bottom - v._card.anchor_top, 1.0)
+		eq(v._veil.color.a, 1.0, "%s: opaque page" % s)
+		eq(v._veil.color, NTheme.BG)
+	v.screen = "launch"
+	v._build()
+	ok(v._veil.color.a > 0.5 and v._veil.color.a < 1.0, "launch: dark and see-through")
+	ok(v._veil.color.v < 0.3)
+	v.free()
+
+
 func test_comm_log_sheet_tabs() -> void:
 	var c := NColony.create(5)
 	c.run_status = "off"

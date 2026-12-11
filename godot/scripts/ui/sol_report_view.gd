@@ -12,6 +12,7 @@ var report: Dictionary = {}
 var screen := "report"  # report | success | goals | launch
 var instant := false  # tests and "tap to skip"
 var _card: PanelContainer
+var _veil: ColorRect
 var _tween: Tween
 var _groups: Array = []
 var _next_btn: Button
@@ -20,17 +21,13 @@ var _next_btn: Button
 func setup(r: Dictionary) -> void:
 	report = r
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	var dim := ColorRect.new()
-	dim.color = Color(0.1, 0.1, 0.12, 0.78)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(dim)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	_card = PanelContainer.new()
-	_card.custom_minimum_size = Vector2(640, 0)
-	_card.add_theme_stylebox_override("panel", NTheme.dialog_frame(Vector4(0, 0, 0, 0)))
-	center.add_child(_card)
+	_veil = ColorRect.new()
+	_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_veil)
+	_card = PanelContainer.new()  # the whole screen, no frame
+	_card.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_card.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	add_child(_card)
 	screen = "report"
 	_build()
 
@@ -70,6 +67,8 @@ func _build() -> void:
 	for ch in _card.get_children():
 		ch.queue_free()
 	_groups = []
+	# report and goals are pages of their own; "Sol n startet" floats on a dark veil (as in the original)
+	_veil.color = Color(0.1, 0.1, 0.12, 0.78) if screen == "launch" and report["finale"] == null else NTheme.BG
 	if report["finale"] != null:
 		_finale()
 		return
@@ -89,10 +88,11 @@ func _report() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 0)
 	_card.add_child(col)
+	col.add_child(NTheme.top_gap(24))
 	col.add_child(_pad(_title(NConfig.text("colony.sol_report_title", {"sol": report["completed_sol"]})), 28, 22, 28, 12))
 	col.add_child(_rule())
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(0, 640)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.scroll_deadzone = 16
 	col.add_child(scroll)
@@ -182,6 +182,7 @@ func _line(ln: Dictionary, counters: Array) -> Control:
 func _phase_screen(title: String, subtitle: String, rows: Array) -> void:
 	var col := VBoxContainer.new()
 	_card.add_child(col)
+	col.add_child(NTheme.top_gap(24))
 	var head := VBoxContainer.new()
 	head.add_child(_title(title))
 	head.add_child(_lbl(subtitle, 20, NTheme.TEXT_2))
@@ -200,7 +201,13 @@ func _phase_screen(title: String, subtitle: String, rows: Array) -> void:
 		if r.get("progress", "") != "":
 			row.add_child(_lbl(r["progress"], 20, NTheme.TEXT_2, false))
 		body.add_child(row)
-	col.add_child(_pad(body, 28, 18, 28, 18))
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.add_child(_pad(body, 28, 18, 28, 18))
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.get_child(0).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_child(scroll)
 	var b := Button.new()
 	b.theme_type_variation = "Primary"
 	b.text = NConfig.text("colony.sol_report_next_screen")
@@ -233,17 +240,23 @@ func _goal_rows() -> Array:
 func _launch() -> void:
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.custom_minimum_size = Vector2(0, 520)
+	col.add_theme_constant_override("separation", 30)
 	_card.add_child(col)
-	var sol := _lbl("SOL %d" % report["next_sol"], 72, NTheme.TEXT, false)
+	var sol := _lbl("SOL %d" % report["next_sol"], 72, Color.WHITE, false)
 	sol.add_theme_font_override("font", NTheme.display_font(8))
 	sol.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var starts := _lbl(NConfig.text("colony.sol_report_screen3_starts").to_upper(), 30, NTheme.ACCENT, false)
+	var starts := _lbl(NConfig.text("colony.sol_report_screen3_starts").to_upper(), 30, Color(1, 1, 1, 0.65), false)
 	starts.add_theme_font_override("font", NTheme.display_font(8))
 	starts.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var b := Button.new()
 	b.text = NConfig.text("colony.sol_report_screen3_begin")
 	b.custom_minimum_size = Vector2(0, 68)
+	var ghost := NTheme.box(Color.TRANSPARENT, Color(1, 1, 1, 0.4), 2, 8, Vector4(24, 10, 24, 10))
+	for st in ["normal", "hover", "pressed", "focus"]:
+		b.add_theme_stylebox_override(st, ghost)
+	b.add_theme_color_override("font_color", Color(1, 1, 1, 0.85))
+	b.add_theme_color_override("font_hover_color", Color.WHITE)
+	b.add_theme_color_override("font_pressed_color", Color.WHITE)
 	b.pressed.connect(func(): done.emit())
 	col.add_child(sol)
 	col.add_child(starts)
