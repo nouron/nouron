@@ -269,12 +269,12 @@ func _slot_card(s: Dictionary) -> Control:
 	grid.add_theme_constant_override("v_separation", 14)
 	col.add_child(grid)
 
-	var needs := _block(grid, "advisors.ui_card_requires")
+	var needs := _block(grid, NConfig.text("advisors.ui_card_requires"))
 	needs.add_child(_label("%s %d" % [NConfig.text("command_center.nav_label"), int(s["cc_required"])], 20, NTheme.DANGER if locked else NTheme.TEXT))
 	if PREREQ.has(key):
 		needs.add_child(_label(NConfig.text(PREREQ[key][1]), 20, NTheme.TEXT))
 
-	var standing := _block(grid, "advisors.ui_card_rank")
+	var standing := _block(grid, NConfig.text("advisors.ui_card_rank"))
 	standing.add_child(_label(NAdvisor.RANK_NAMES[rank], 20, NTheme.TEXT))
 	var next: Variant = NConfig.game("advisor.rank_thresholds." + str(rank), null)
 	if not a.is_empty():
@@ -284,17 +284,23 @@ func _slot_card(s: Dictionary) -> Control:
 			standing.add_child(_label(NConfig.text("advisors.ui_inactive_until", {"tick": int(a["unavailable_until"])}), 20, NTheme.DANGER))
 	standing.add_child(_label("%s: %s" % [NConfig.text("advisors.ui_card_next_rank"), NAdvisor.RANK_NAMES[rank + 1] if rank < 3 else NConfig.text("advisors.ui_max")], 20, NTheme.TEXT_2))
 
-	var unlocks := _block(grid, "advisors.ui_card_unlocks")
-	unlocks.add_child(_label("+%d AP" % NAdvisor.ap_per_rank(rank), 20, NTheme.TEXT))
+	# vacant: the hire; hired: what the next rank brings and costs
+	var promotable := not a.is_empty() and rank < 3
+	var shown := rank + 1 if promotable else rank
+	var unlocks := _block(grid, NConfig.text("advisors.ui_card_unlocks_as", {"rank": NAdvisor.RANK_NAMES[shown]}) if promotable else NConfig.text("advisors.ui_card_unlocks"))
+	unlocks.add_child(_label("+%d AP" % NAdvisor.ap_per_rank(shown), 20, NTheme.TEXT))
+	if key != "trader":  # the Konsul has no field cap
+		unlocks.add_child(_label(NConfig.text("advisors.ui_card_cap", {"n": int(NConfig.game("advisor.cap_bonus_per_rank." + str(shown)))}), 20, NTheme.TEXT))
 	unlocks.add_child(_label(NConfig.text("advisors.unlock_" + key), 20, NTheme.TEXT))
 
-	var costs := _block(grid, "advisors.ui_card_costs")
-	var price := NAdvisor.hire_cost(key)
-	var short := not locked and a.is_empty() and colony.credits < price
-	var cost_l := _label("%d CR" % price, 20, NTheme.DANGER if short else NTheme.TEXT)
-	costs.add_child(cost_l)
-	costs.add_child(_label(NConfig.text("advisors.ui_card_once"), 16, NTheme.TEXT_2))
-	costs.add_child(_label("%d CR" % NAdvisor.upkeep(rank), 20, NTheme.TEXT))
+	var costs := _block(grid, NConfig.text("advisors.ui_card_costs_promotion" if promotable else "advisors.ui_card_costs"))
+	var cost_l: Label = null
+	if a.is_empty() or promotable:
+		var price := int(NConfig.game("advisor.promotion_costs." + str(shown))) if promotable else NAdvisor.hire_cost(key)
+		cost_l = _label("%d CR" % price, 20, NTheme.DANGER if not locked and colony.credits < price else NTheme.TEXT)
+		costs.add_child(cost_l)
+		costs.add_child(_label(NConfig.text("advisors.ui_card_once"), 16, NTheme.TEXT_2))
+	costs.add_child(_label("%d CR" % NAdvisor.upkeep(shown), 20, NTheme.TEXT))
 	costs.add_child(_label(NConfig.text("advisors.ui_card_per_sol"), 16, NTheme.TEXT_2))
 	if locked:
 		_mark_info(col)
@@ -305,7 +311,7 @@ func _slot_card(s: Dictionary) -> Control:
 		hire.theme_type_variation = "Primary"
 		hire.text = NConfig.text("advisors.dialog_hire")
 		hire.custom_minimum_size = Vector2(0, 64)
-		hire.disabled = short
+		hire.disabled = colony.credits < NAdvisor.hire_cost(key)
 		hire.pressed.connect(func():
 			if not _busy:
 				_act(NAdvisor.hire(colony, key), "advisors.hired", hire, "advisors.ui_done_hired"))
@@ -315,9 +321,8 @@ func _slot_card(s: Dictionary) -> Control:
 		_mark_info(col)
 		return card
 	if rank < 3:
-		var cost := int(NConfig.game("advisor.promotion_costs." + str(rank + 1), 0))
 		var pb := Button.new()
-		pb.text = "%s   %d Cr" % [NConfig.text("advisors.ui_promote"), cost]
+		pb.text = NConfig.text("advisors.ui_promote")
 		pb.custom_minimum_size = Vector2(0, 64)
 		pb.disabled = next == null or int(a["active_ticks"]) < int(next)
 		pb.pressed.connect(func():
@@ -338,8 +343,8 @@ func _slot_card(s: Dictionary) -> Control:
 	var drawer := Control.new()
 	drawer.clip_contents = true
 	drawer.custom_minimum_size = Vector2(0, DRAWER)
-	fb.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	fb.offset_bottom = DRAWER
+	fb.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)  # travels up as the drawer opens
+	fb.offset_top = -DRAWER
 	drawer.add_child(fb)
 	col.add_child(drawer)
 	card.set_meta("drawer", drawer)
@@ -391,11 +396,11 @@ func _mark_info(n: Node) -> void:
 
 
 ## One cell of the fact grid: small caption, then its lines.
-func _block(grid: GridContainer, caption_key: String) -> VBoxContainer:
+func _block(grid: GridContainer, caption: String) -> VBoxContainer:
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_theme_constant_override("separation", 2)
-	v.add_child(_label(NConfig.text(caption_key).to_upper(), 16, NTheme.TEXT_2))
+	v.add_child(_label(caption.to_upper(), 16, NTheme.TEXT_2))
 	grid.add_child(v)
 	return v
 

@@ -567,3 +567,22 @@ func test_open_sheet_shows_the_new_sol_after_ending_it() -> void:
 	sheet.free()
 	DirAccess.remove_absolute(node.save_path)
 	node.free()
+
+
+func test_advisor_hired_card_shows_what_the_promotion_costs_and_brings() -> void:
+	var sheet := _advisor_sheet_with_engineer()
+	var texts := _texts(sheet._card, [])
+	ok(texts.has("%d CR" % int(NConfig.game("advisor.promotion_costs.2"))), "promotion price, got %s" % [texts])
+	ok(not texts.has("%d CR" % NAdvisor.hire_cost("engineer")), "the paid hire price is gone")
+	ok(texts.has("%d CR" % NAdvisor.upkeep(2)), "upkeep as Senior")
+	ok(texts.has("+%d AP" % NAdvisor.ap_per_rank(2)), "AP as Senior")
+	ok(texts.has(NConfig.text("advisors.ui_card_cap", {"n": int(NConfig.game("advisor.cap_bonus_per_rank.2"))})), "the field cap is what Senior adds")
+	ok(texts.has(NConfig.text("advisors.ui_promote")), "price is in the grid only")
+	sheet.free()
+
+
+func test_advisor_fire_button_rides_the_bottom_edge_of_its_drawer() -> void:
+	var sheet := _advisor_sheet_with_engineer()
+	var b: Control = sheet._card.get_meta("drawer").get_child(0)
+	eq([b.anchor_top, b.anchor_bottom], [1.0, 1.0], "so it rises into the card as the drawer opens")
+	sheet.free()
