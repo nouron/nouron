@@ -111,35 +111,12 @@ static func heading(text: String, size: int = HEADING_SIZE) -> Label:
 	return l
 
 
-## Screen heading of a content screen: title, optional close cross, 1px hairline underneath (.screen-heading).
-## The last child is the hairline. Returns the box; the title label is meta "title".
-static func screen_header(title: String, on_close: Callable = Callable()) -> VBoxContainer:
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 0)
-	var m := MarginContainer.new()
-	m.add_theme_constant_override("margin_left", 20)
-	m.add_theme_constant_override("margin_right", 12)
-	m.add_theme_constant_override("margin_top", 14)
-	m.add_theme_constant_override("margin_bottom", 10)
-	v.add_child(m)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	m.add_child(row)
-	var t := heading(title)
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(t)
-	v.set_meta("title", t)
-	if on_close.is_valid():
-		var x := close_cross(NConfig.text("techtree.detail_close"))
-		x.pressed.connect(on_close)
-		row.add_child(x)
-	var line := ColorRect.new()
-	line.color = BORDER
-	line.custom_minimum_size = Vector2(0, 1)
-	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(line)
-	return v
+## Breathing room under the app header, for pages that start with text.
+static func top_gap(height: int = 12) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(0, height)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return c
 
 
 ## Close cross (controls.css): a drawn hairline ×, no box, accent on hover; thumb-sized target.
@@ -165,6 +142,7 @@ static func close_cross(tip: String = "") -> Button:
 static func tab(text: String, icon: String, active: bool, count: String = "", pad: int = 26) -> Button:
 	var b := Button.new()
 	b.set_meta("tab", true)
+	b.set_meta("caption", text)
 	b.flat = false
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(0, 72)

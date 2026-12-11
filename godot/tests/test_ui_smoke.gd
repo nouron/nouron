@@ -347,17 +347,15 @@ func test_advisor_card_hire_button_carries_cost_and_disables_when_short() -> voi
 	sheet.free()
 
 
-func test_archive_sheet_is_nexus_db_with_pill_tabs_and_codex_without() -> void:
+func test_archive_sheet_has_filter_tabs_in_nexus_db_and_none_in_codex() -> void:
 	var sheet := NArchiveSheet.new()
 	sheet.setup(NColony.create(5))
 	sheet._tab = "buildings"
 	sheet.rebuild()
-	eq(sheet._title.text, NConfig.text("colony.nav_nexusdb").to_upper())
 	ok(sheet._tabs.visible)
-	eq(sheet._tabs.get_child_count(), 5, "five pills, no codex pill")
+	eq(sheet._tabs.get_child_count(), 5, "five filter tabs, no codex tab")
 	sheet._tab = "codex"
 	sheet.rebuild()
-	eq(sheet._title.text, NConfig.text("colony.nav_codex").to_upper())
 	ok(not sheet._tabs.visible)
 	sheet.free()
 

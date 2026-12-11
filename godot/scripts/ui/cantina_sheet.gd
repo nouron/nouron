@@ -41,8 +41,6 @@ func setup(c: NColony) -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_theme_constant_override("separation", 0)
 	add_child(root)
-	var head := NTheme.screen_header(NConfig.text("colony.bar_title"))
-	root.add_child(head)
 	_message = _label("", 20, NTheme.DANGER)
 	_message.visible = false
 	root.add_child(_margin(_message))

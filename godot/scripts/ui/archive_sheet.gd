@@ -14,7 +14,6 @@ var _open := {}
 var _entry_keys: Array = []
 var _body: VBoxContainer
 var _tabs: HFlowContainer
-var _title: Label
 var _tabs_wrap: Control
 
 
@@ -29,9 +28,6 @@ func setup(c: NColony) -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_theme_constant_override("separation", 0)
 	add_child(root)
-	var head := NTheme.screen_header("")
-	root.add_child(head)
-	_title = head.get_meta("title")
 	_tabs = HFlowContainer.new()
 	_tabs.add_theme_constant_override("h_separation", 8)
 	_tabs.add_theme_constant_override("v_separation", 8)
@@ -61,7 +57,6 @@ func _tab_name(t: String) -> String:
 
 func rebuild() -> void:
 	_entry_keys = []
-	_title.text = (NConfig.text("colony.nav_codex") if _tab == "codex" else NConfig.text("colony.nav_nexusdb")).to_upper()
 	_tabs.visible = _tab != "codex"
 	_tabs_wrap.visible = _tabs.visible
 	for ch in _tabs.get_children():

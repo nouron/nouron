@@ -87,14 +87,6 @@ func test_wordmark_is_anthracite_not_accent() -> void:
 	node.free()
 
 
-func test_screen_header_uses_a_hairline() -> void:
-	var h := NTheme.screen_header("Hangar", func(): pass)
-	var line: ColorRect = h.get_child(h.get_child_count() - 1)
-	eq(line.color, NTheme.BORDER, ".screen-heading: 1px border, not the accent")
-	ok(line.custom_minimum_size.y <= 2.0)
-	h.free()
-
-
 func _tabs_in(n: Node) -> Array:
 	var out := []
 	if n is Button and n.has_meta("tab"):
@@ -143,4 +135,35 @@ func test_nexus_db_filter_tabs_are_plain_tabs() -> void:
 	eq(tabs.size(), 5, "five filter tabs")
 	for t in tabs:
 		ok(not (t.get_theme_stylebox("normal") is NBevelBox), "plain tab, no bevel/pill")
+	sheet.free()
+
+
+func _texts_in(n: Node) -> Array:
+	var out := []
+	if n is Label or n is Button:
+		out.append(n.text)
+	for ch in n.get_children():
+		out.append_array(_texts_in(ch))
+	return out
+
+
+## The bottom navigation says where you are; a page heading only costs space.
+func test_page_sheets_have_no_heading() -> void:
+	var c := NColony.create(5)
+	c.run_status = "off"
+	var titles := ["Techtree", NConfig.text("command_center.nav_label"), NConfig.text("advisors.ui_title"), NConfig.text("colony.bar_title"), NConfig.text("colony.hangar_title"), NConfig.text("comm_log.page_title"), NConfig.text("colony.nav_nexusdb")]
+	for s in [NRunSheet.new(), NAdvisorSheet.new(), NTechtreeSheet.new(), NCantinaSheet.new(), NHangarSheet.new(), NCommLogSheet.new(), NArchiveSheet.new()]:
+		s.setup(c)
+		for t in _texts_in(s):
+			for title in titles:
+				ok(t != String(title).to_upper(), "no heading '%s'" % t)
+		s.free()
+
+
+func test_techtree_has_two_view_tabs_and_no_zoom_buttons() -> void:
+	var sheet := NTechtreeSheet.new()
+	sheet.setup(NColony.create(5))
+	var labels := _tabs_in(sheet).map(func(b): return b.get_meta("caption"))
+	eq(labels, [NConfig.text("techtree.view_start"), NConfig.text("techtree.view_overview")])
+	ok(not _texts_in(sheet).has("+") and not _texts_in(sheet).has("−"), "no zoom buttons")
 	sheet.free()

@@ -51,11 +51,8 @@ func refresh() -> void:
 	_by_key = {}
 	for n in _nodes:
 		_by_key[n["key"]] = n
-	var rows := 0
-	for n in _nodes:
-		rows = maxi(rows, int(n["grid_row"]) + 1)
-	left = side_pad(_vw, zoom) if column_mode() else LEFT
-	custom_minimum_size = Vector2(left * 2 + PX * 3 + NW, rows * PY + 6 * BAND_H + 80) * zoom
+	left = side_pad(_vw, zoom) if column_mode() else maxf(LEFT, (_vw / zoom - (PX * 3 + NW)) / 2.0)
+	custom_minimum_size = Vector2(left * 2 + PX * 3 + NW, _content_height()) * zoom
 	queue_redraw()
 
 
@@ -74,6 +71,24 @@ static func snap_column(start: int, dx: float, pitch: float) -> int:
 	if col == start and absf(dx) > 60.0:
 		col -= int(signf(dx))
 	return clampi(col, 0, COLUMNS - 1)
+
+
+## Largest zoom at which content (graph units) fits the area.
+static func fit_zoom(area: Vector2, content: Vector2) -> float:
+	return minf(area.x / content.x, area.y / content.y)
+
+
+func set_overview(area: Vector2) -> void:
+	_vw = area.x
+	set_zoom(fit_zoom(area, Vector2(LEFT * 2 + PX * 3 + NW, _content_height())))
+
+
+## Height of the tree in graph units.
+func _content_height() -> float:
+	var rows := 0
+	for n in _nodes:
+		rows = maxi(rows, int(n["grid_row"]) + 1)
+	return rows * PY + 6 * BAND_H + 80
 
 
 ## One column fills the view (swipe moves by columns); false in the zoomed-out overview.

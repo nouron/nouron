@@ -28,7 +28,6 @@ func setup(c: NColony) -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_theme_constant_override("separation", 0)
 	add_child(root)
-	root.add_child(NTheme.screen_header(NConfig.text("comm_log.page_title")))
 	_tabs = MarginContainer.new()
 	_tabs.add_theme_constant_override("margin_left", 8)
 	root.add_child(_tabs)

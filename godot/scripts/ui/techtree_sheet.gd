@@ -13,6 +13,7 @@ var _message: Label
 var _selected := ""
 var _view: NTechGraphView
 var _graph_scroll: ScrollContainer
+var _mode := "start"
 var _dots: HBoxContainer
 var _tween: Tween
 var _width := 0.0
@@ -40,8 +41,6 @@ func setup(c: NColony) -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_theme_constant_override("separation", 0)
 	add_child(root)
-	var head := NTheme.screen_header("Techtree")
-	root.add_child(head)
 	_message = _label("", 20, NTheme.DANGER)
 	_message.visible = false
 	root.add_child(_margin(_message))
@@ -83,23 +82,36 @@ func rebuild() -> void:
 		_build_graph()
 
 
+## The two views of the tree, as tabs; tapping "Start" again jumps back to the first column.
 func _controls_row() -> Control:
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 6)
-	for item in [["+", func(): _view.set_zoom(_view.zoom * 1.25)], ["−", func(): _view.set_zoom(_view.zoom / 1.25)], [NConfig.text("techtree.view_start"), func():
-			_show_start()], [NConfig.text("techtree.view_overview"), _overview]]:
-		var b := Button.new()
-		b.text = item[0]
-		b.pressed.connect(item[1])
-		h.add_child(b)
-	return _margin(h)
+	var box := VBoxContainer.new()
+	var items := [["start", NConfig.text("techtree.view_start")], ["overview", NConfig.text("techtree.view_overview")]]
+	box.add_child(NTheme.tab_bar(items, _mode, _set_mode))
+	return box
+
+
+func _set_mode(mode: String) -> void:
+	_mode = mode
+	for ch in _controls.get_children():
+		_controls.remove_child(ch)
+		ch.queue_free()
+	var bar := _controls_row()
+	for ch in bar.get_children():
+		bar.remove_child(ch)
+		_controls.add_child(ch)
+	bar.free()
+	_stop_tweens()
+	if mode == "overview":
+		_overview()
+	else:
+		_show_start()
 
 
 # ── graph ─────────────────────────────────────────────────────────────────────
 
 func _build_graph() -> void:
 	_graph_scroll.visible = true
-	_dots.visible = _view.column_mode()
+	_dots.visible = _mode == "start"
 	_detail_scroll.visible = false
 	_controls.visible = true
 	_view.refresh()
@@ -116,7 +128,10 @@ func _on_graph_resized() -> void:
 	var w := _graph_scroll.size.x
 	if w > 1.0 and w != _width:
 		_width = w
-		_show_start()
+		if _mode == "overview":
+			_overview()
+		else:
+			_show_start()
 
 
 func _show_start() -> void:
@@ -213,9 +228,11 @@ func _focus(key: String) -> void:
 	_graph_scroll.scroll_vertical = int(maxf(0.0, c.y - _graph_scroll.size.y / 2.0))
 
 
+## The whole tree at once, as large as the free area allows.
 func _overview() -> void:
-	_view.set_zoom(0.4)
 	_dots.visible = false
+	await get_tree().process_frame  # the area grows once the dots are gone
+	_view.set_overview(_graph_scroll.size)
 	_graph_scroll.scroll_horizontal = 0
 	_graph_scroll.scroll_vertical = 0
 

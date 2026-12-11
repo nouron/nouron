@@ -2,6 +2,7 @@
 
 ## 2026-12-11
 
+- Godot-Port: Seiten ohne Überschrift; Techtree mit Reitern „Start“ und „Übersicht“ (ganzer Baum bildschirmfüllend) statt Knöpfen, keine Zoom-Knöpfe
 - Godot-Port: Techtree startet auf der Spalte der Kommandozentrale (Nachbarspalten angeschnitten, Spalten-Punkte), Wischen blättert spaltenweise, Hochwischen scrollt mit Nachlauf, Bandnamen bleiben links stehen
 
 ## 2026-12-05
