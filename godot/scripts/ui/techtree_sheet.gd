@@ -13,6 +13,17 @@ var _message: Label
 var _selected := ""
 var _view: NTechGraphView
 var _graph_scroll: ScrollContainer
+var _dots: HBoxContainer
+var _tween: Tween
+var _width := 0.0
+var _col := 0
+var _press := Vector2.ZERO
+var _start := Vector2.ZERO
+var _speed := 0.0
+var _fling: Tween
+const FLING := 0.2  # seconds of coasting after a vertical swipe
+var _pressed := false
+var _axis := ""
 var _detail_scroll: ScrollContainer
 var _detail: VBoxContainer
 var _controls: Control
@@ -40,11 +51,18 @@ func setup(c: NColony) -> void:
 	_graph_scroll.scroll_deadzone = 16  # lets a drag that starts on a node scroll (touch)
 	_graph_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(_graph_scroll)
-	_graph_scroll.scroll_ended.connect(_snap_column)
 	_view = NTechGraphView.new()
 	_view.setup(colony)
 	_view.selected.connect(_on_select)
 	_graph_scroll.add_child(_view)
+	_graph_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	_graph_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	_graph_scroll.get_h_scroll_bar().value_changed.connect(_on_h_scroll)
+	_graph_scroll.resized.connect(_on_graph_resized)
+	_dots = HBoxContainer.new()
+	_dots.alignment = BoxContainer.ALIGNMENT_CENTER
+	_dots.add_theme_constant_override("separation", 14)
+	root.add_child(_dots)
 	_detail_scroll = ScrollContainer.new()
 	_detail_scroll.scroll_deadzone = 16
 	_detail_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -69,9 +87,7 @@ func _controls_row() -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 6)
 	for item in [["+", func(): _view.set_zoom(_view.zoom * 1.25)], ["−", func(): _view.set_zoom(_view.zoom / 1.25)], [NConfig.text("techtree.view_start"), func():
-			_view.set_zoom(1.6)
-			_graph_scroll.scroll_horizontal = 0
-			_graph_scroll.scroll_vertical = 0], [NConfig.text("techtree.view_overview"), _overview]]:
+			_show_start()], [NConfig.text("techtree.view_overview"), _overview]]:
 		var b := Button.new()
 		b.text = item[0]
 		b.pressed.connect(item[1])
@@ -83,6 +99,7 @@ func _controls_row() -> Control:
 
 func _build_graph() -> void:
 	_graph_scroll.visible = true
+	_dots.visible = _view.column_mode()
 	_detail_scroll.visible = false
 	_controls.visible = true
 	_view.refresh()
@@ -94,15 +111,100 @@ func _on_select(key: String) -> void:
 	rebuild()
 
 
-## Phone behaviour of the original: after a swipe settle on the nearest of the four columns.
-func _snap_column() -> void:
-	if not _graph_scroll.visible:
+## One column fills the width; the neighbours peek in at the edges.
+func _on_graph_resized() -> void:
+	var w := _graph_scroll.size.x
+	if w > 1.0 and w != _width:
+		_width = w
+		_show_start()
+
+
+func _show_start() -> void:
+	_view.set_view_width(_width)
+	_dots.visible = true
+	await get_tree().process_frame  # the scroll range follows the new content size
+	_graph_scroll.scroll_vertical = 0
+	_col = _view.root_column()
+	_graph_scroll.scroll_horizontal = _col_scroll(_col)
+	_rebuild_dots()
+
+
+func _col_scroll(col: int) -> int:
+	return roundi(col * NTechGraphView.PX * _view.zoom)
+
+
+func _nearest_column() -> int:
+	return clampi(roundi(_graph_scroll.scroll_horizontal / (NTechGraphView.PX * _view.zoom)), 0, NTechGraphView.COLUMNS - 1)
+
+
+func _on_h_scroll(v: float) -> void:
+	_view.band_x = v / _view.zoom
+	_view.queue_redraw()
+
+
+func go_to(col: int) -> void:
+	_col = clampi(col, 0, NTechGraphView.COLUMNS - 1)
+	_rebuild_dots()
+	if _tween:
+		_tween.kill()
+	_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(_graph_scroll, "scroll_horizontal", _col_scroll(_col), 0.22)
+
+
+func _rebuild_dots() -> void:
+	for ch in _dots.get_children():
+		_dots.remove_child(ch)
+		ch.queue_free()
+	for i in NTechGraphView.COLUMNS:
+		var d := Button.new()
+		d.flat = true
+		d.custom_minimum_size = Vector2(40, 40)
+		var ic := NIcon.label("circle-fill", 16 if i == _col else 12, NTheme.ACCENT if i == _col else NTheme.BORDER_STRONG)
+		ic.set_anchors_preset(Control.PRESET_FULL_RECT)
+		ic.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		d.add_child(ic)
+		d.pressed.connect(go_to.bind(i))
+		_dots.add_child(d)
+
+
+## A gesture is either a column swipe (horizontal) or a scroll (vertical), as in the original.
+## Both are driven here: the ScrollContainer's own touch drag would fight the column snap.
+func _input(e: InputEvent) -> void:
+	if not is_visible_in_tree() or not _graph_scroll.visible or not _view.column_mode():
 		return
-	var z: float = _view.zoom
-	var f := ((_graph_scroll.scroll_horizontal + _graph_scroll.size.x / 2.0) / z - NTechGraphView.LEFT - NTechGraphView.NW / 2.0) / NTechGraphView.PX
-	var col := clampi(roundi(f), 0, 3)
-	var tx := int(maxf(0.0, (NTechGraphView.LEFT + col * NTechGraphView.PX + NTechGraphView.NW / 2.0) * z - _graph_scroll.size.x / 2.0))
-	create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT).tween_property(_graph_scroll, "scroll_horizontal", tx, 0.22)
+	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+		if e.pressed:
+			if _graph_scroll.get_global_rect().has_point(e.position):
+				_stop_tweens()
+				_press = e.position
+				_start = Vector2(_graph_scroll.scroll_horizontal, _graph_scroll.scroll_vertical)
+				_col = _nearest_column()
+				_axis = ""
+				_speed = 0.0
+				_pressed = true
+		elif _pressed:
+			_pressed = false
+			var dx: float = e.position.x - _press.x
+			if _axis == "v":
+				_fling = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+				_fling.tween_property(_graph_scroll, "scroll_vertical", maxi(0, _graph_scroll.scroll_vertical - int(_speed * FLING)), 0.5)
+			go_to(NTechGraphView.snap_column(_col, dx, NTechGraphView.PX * _view.zoom) if _axis == "h" else _col)
+	elif e is InputEventMouseMotion and _pressed:
+		var d: Vector2 = e.position - _press
+		if _axis == "" and d.length() > NTechGraphView.TAP_SLOP:
+			_axis = "h" if absf(d.x) > absf(d.y) else "v"
+		if _axis == "h":
+			_graph_scroll.scroll_horizontal = int(_start.x - d.x)
+		elif _axis == "v":
+			_speed = e.velocity.y
+			_graph_scroll.scroll_vertical = int(_start.y - d.y)
+		get_viewport().set_input_as_handled()
+
+
+func _stop_tweens() -> void:
+	for t in [_tween, _fling]:
+		if t:
+			t.kill()
 
 
 func _focus(key: String) -> void:
@@ -113,6 +215,7 @@ func _focus(key: String) -> void:
 
 func _overview() -> void:
 	_view.set_zoom(0.4)
+	_dots.visible = false
 	_graph_scroll.scroll_horizontal = 0
 	_graph_scroll.scroll_vertical = 0
 
@@ -120,6 +223,7 @@ func _overview() -> void:
 # ── detail ────────────────────────────────────────────────────────────────────
 
 func _build_detail(key: String) -> void:
+	_dots.visible = false
 	_graph_scroll.visible = false
 	_controls.visible = false
 	_detail_scroll.visible = true

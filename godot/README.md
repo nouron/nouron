@@ -52,6 +52,7 @@ Nicht portiert: Trust-Anteile aus Forschung/Schiffen und Trust-Ereignisse außer
 
 ## Annahmen
 
+- Techtree auf dem Handy: eine Spalte in der Mitte, Nachbarspalten ragen an den Rändern an, 4 Punkte darunter (Wunsch des Owners; Original zeigt ~1,7 Spalten).
 - Sanktion (Sol 65): gesperrter Berater liefert nur während der Sperre keine AP/Deckel/Effekte. Laravel filtert `whereNull('unavailable_until_tick')` und löscht den Wert nie, der Berater bliebe dort dauerhaft ohne Wirkung; das ist hier bewusst nicht übernommen.
 
 - Run: Expeditions-/Missionsvielfalt-Ziele zählen erfolgreiche Missionen; die Sanktion bei Sol 65 sperrt einen Berater (`NAdvisor.lock_random`). Start-Nexus-Schuld = Startdarlehen.

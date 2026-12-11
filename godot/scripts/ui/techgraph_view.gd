@@ -25,7 +25,12 @@ const CAT := {
 var colony: NColony
 const TAP_SLOP := 16.0
 var _press_at := Vector2.ZERO
-var zoom := 1.6  # phone: ~1.7 of the 4 columns visible, the rest by swiping (original: scale 1.1 at 450 px)
+const COLUMNS := 4
+const FOCUS := 0.64  # share of the width a node takes in the one-column view; the rest shows the neighbours
+var zoom := 2.2
+var left := LEFT  # side padding of the content, in graph units
+var band_x := 0.0  # scrolled-away width, keeps the band marks on screen
+var _vw := 720.0
 var preview := false
 var selected_key := ""
 var _nodes: Array = []
@@ -49,17 +54,52 @@ func refresh() -> void:
 	var rows := 0
 	for n in _nodes:
 		rows = maxi(rows, int(n["grid_row"]) + 1)
-	custom_minimum_size = Vector2(LEFT * 2 + PX * 3 + NW, rows * PY + 6 * BAND_H + 80) * zoom
+	left = side_pad(_vw, zoom) if column_mode() else LEFT
+	custom_minimum_size = Vector2(left * 2 + PX * 3 + NW, rows * PY + 6 * BAND_H + 80) * zoom
 	queue_redraw()
 
 
+static func focus_zoom(vw: float) -> float:
+	return vw * FOCUS / NW
+
+
+## Padding that lets the first and last column sit in the middle of the view.
+static func side_pad(vw: float, z: float) -> float:
+	return maxf(LEFT, (vw / z - NW) / 2.0)
+
+
+## Column to settle on after a horizontal drag of dx pixels; pitch = column distance in pixels.
+static func snap_column(start: int, dx: float, pitch: float) -> int:
+	var col := roundi(start - dx / pitch)
+	if col == start and absf(dx) > 60.0:
+		col -= int(signf(dx))
+	return clampi(col, 0, COLUMNS - 1)
+
+
+## One column fills the view (swipe moves by columns); false in the zoomed-out overview.
+func column_mode() -> bool:
+	return zoom >= focus_zoom(_vw) * 0.8
+
+
+func set_view_width(vw: float) -> void:
+	_vw = vw
+	set_zoom(focus_zoom(vw))
+
+
+func root_column() -> int:
+	for n in _nodes:
+		if int(n["band"]) == 0:
+			return int(n["grid_col"])
+	return 0
+
+
 func set_zoom(z: float) -> void:
-	zoom = clampf(z, 0.35, 1.6)
+	zoom = clampf(z, 0.35, 3.0)
 	refresh()
 
 
 func _pos(n: Dictionary) -> Vector2:
-	return Vector2(LEFT + int(n["grid_col"]) * PX, 20.0 + int(n["grid_row"]) * PY + (int(n["band"]) + 1) * BAND_H)
+	return Vector2(left + int(n["grid_col"]) * PX, 20.0 + int(n["grid_row"]) * PY + (int(n["band"]) + 1) * BAND_H)
 
 
 func node_center(key: String) -> Vector2:
@@ -75,13 +115,17 @@ func _draw() -> void:
 	var seen := {}
 	for n in _nodes:
 		if not seen.has(n["band"]):
-			seen[n["band"]] = true
 			var y: float = _pos(n).y - BAND_H * 0.62
-			var label := NConfig.text("techtree.band_start") if n["band"] == 0 else NConfig.text("techtree.band_cc", {"level": n["band"]})
+			seen[n["band"]] = y
 			draw_line(Vector2(LEFT, y + 8), Vector2(size.x / zoom - LEFT, y + 8), NTheme.BORDER_STRONG, 2.0)
-			draw_string(font, Vector2(LEFT, y - 2), label.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, NTheme.TEXT_2)
 	for e in _edges:
 		_draw_edge(e)
+	# band marks over the edges, pinned to the left edge of the view
+	for band in seen:
+		var label := (NConfig.text("techtree.band_start") if band == 0 else NConfig.text("techtree.band_cc", {"level": band})).to_upper()
+		var at := Vector2(band_x + LEFT / 2.0, float(seen[band]) - 2.0)
+		draw_rect(Rect2(at + Vector2(-4, -20), Vector2(font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 8, 26)), NTheme.BG)
+		draw_string(font, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, NTheme.TEXT_2)
 	for n in _nodes:
 		_draw_node(n, font)
 
