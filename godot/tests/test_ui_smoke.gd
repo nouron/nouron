@@ -439,3 +439,36 @@ func test_cantina_scene_seats_figures_and_opens_a_dialog() -> void:
 	sheet.close_figure()
 	ok(not sheet._modal.visible)
 	sheet.free()
+
+
+func _button_texts(n: Node) -> Array:
+	var out := []
+	if n is Button:
+		out.append(n.text)
+	for ch in n.get_children():
+		out.append_array(_button_texts(ch))
+	return out
+
+
+func test_hangar_ship_request_sits_on_the_empty_bay_card() -> void:
+	var c := NColony.create(5)
+	c.run_status = "off"
+	c.buildings.append(NColony._new_row(44, 1, 3, 0, 2))
+	NHangar.ensure_gift_drone(c)
+	var sheet := NHangarSheet.new()
+	sheet.setup(c)
+	var label := NConfig.text("colony.hangar_nexus_request_title")
+	ok(not _button_texts(sheet._body).has(label), "the apron card has no request button")
+	sheet.go_to(1)
+	ok(_button_texts(sheet._card).has(label), "the empty bay card carries the request button")
+	sheet.free()
+
+
+func test_advisor_card_fills_the_screen() -> void:
+	var sheet := NAdvisorSheet.new()
+	sheet.setup(NColony.create(5))
+	var card: Control = sheet._card
+	ok(not (card.get_parent() is Container), "free to follow the finger")
+	eq([card.anchor_left, card.anchor_top, card.anchor_right, card.anchor_bottom], [0.0, 0.0, 1.0, 1.0])
+	eq(card.get_parent().size_flags_vertical, Control.SIZE_EXPAND_FILL, "takes all the free height")
+	sheet.free()

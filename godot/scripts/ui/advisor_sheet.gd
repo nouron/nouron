@@ -12,7 +12,11 @@ var _message: Label
 var _confirm: NDialog
 var _fire_key := ""
 var _index := 0  # carousel position (one slot per page)
-var _drag_from := -1.0
+var _swipe := NSwipe.new()
+var _card: Control
+var _area: Control
+var _info: Label
+var _dots: HBoxContainer
 
 
 func setup(c: NColony) -> void:
@@ -30,15 +34,16 @@ func setup(c: NColony) -> void:
 	_message = _label("", 20, NTheme.DANGER)
 	_message.visible = false
 	root.add_child(_margin(_message))
-	var scroll := ScrollContainer.new()
-	scroll.scroll_deadzone = 16  # lets a drag that starts on a button scroll (touch)
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	root.add_child(scroll)
-	_body = VBoxContainer.new()
-	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_body.add_theme_constant_override("separation", 12)
-	scroll.add_child(_body)
+	_info = _label("", 22, NTheme.TEXT_2, false)
+	root.add_child(_margin(_info))
+	_area = Control.new()
+	_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_area.clip_contents = true
+	root.add_child(_area)
+	_dots = HBoxContainer.new()
+	_dots.alignment = BoxContainer.ALIGNMENT_CENTER
+	_dots.add_theme_constant_override("separation", 14)
+	root.add_child(_dots)
 	_confirm = NDialog.new()
 	_confirm.ok_variation = "Danger"  # firing loses the advisor: danger, never the accent face
 	_confirm.setup("", "", NConfig.text("advisors.dialog_fire"), NConfig.text("advisors.dialog_cancel"))
@@ -48,17 +53,20 @@ func setup(c: NColony) -> void:
 
 
 func rebuild() -> void:
-	for ch in _body.get_children():
-		ch.queue_free()
+	for box in [_area, _dots]:
+		for ch in box.get_children():
+			box.remove_child(ch)
+			ch.queue_free()
+	_card = null
 	var info := NAdvisor.slot_info(colony)
-	_body.add_child(_margin(_label("%s %d / %d   ·   %s %d" % [NConfig.text("advisors.ui_slots"), info["used"], info["max"], NConfig.text("resources.res_credits"), colony.credits], 22, NTheme.TEXT_2, false)))
+	_info.text = "%s %d / %d   ·   %s %d" % [NConfig.text("advisors.ui_slots"), info["used"], info["max"], NConfig.text("resources.res_credits"), colony.credits]
 	var slots := NAdvisor.slots(colony)
 	_index = clampi(_index, 0, maxi(0, slots.size() - 1))
 	if not slots.is_empty():
-		_body.add_child(_margin(_slot_card(slots[_index])))
-	var dots := HBoxContainer.new()
-	dots.alignment = BoxContainer.ALIGNMENT_CENTER
-	dots.add_theme_constant_override("separation", 14)
+		_card = _slot_card(slots[_index])
+		_card.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_area.add_child(_card)
+		_swipe.entered(self, _card)
 	for i in slots.size():
 		var d := Button.new()
 		d.flat = true
@@ -70,8 +78,7 @@ func rebuild() -> void:
 		d.get_child(0).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var idx := i
 		d.pressed.connect(func(): go_to(idx))
-		dots.add_child(d)
-	_body.add_child(dots)
+		_dots.add_child(d)
 
 
 func go_to(i: int) -> void:
@@ -79,18 +86,10 @@ func go_to(i: int) -> void:
 	rebuild()
 
 
-## Horizontal swipe flips the page.
 func _input(e: InputEvent) -> void:
-	if not is_visible_in_tree():
+	if not is_visible_in_tree() or _card == null or not is_instance_valid(_card) or _confirm.visible:
 		return
-	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
-		if e.pressed:
-			_drag_from = e.position.x
-		elif _drag_from >= 0.0:
-			var dx: float = e.position.x - _drag_from
-			_drag_from = -1.0
-			if absf(dx) > 120.0:
-				go_to(clampi(_index + (-1 if dx > 0 else 1), 0, NAdvisor.slots(colony).size() - 1))
+	_swipe.input(e, self, _card, _index, NAdvisor.slots(colony).size(), go_to)
 
 
 const PREREQ := {"scientist": ["sciencelab", "techtree.building_sciencelab"], "pilot": ["hangar", "techtree.building_hangar"], "trader": ["cantina", "techtree.building_bar"]}
@@ -105,11 +104,10 @@ func _slot_card(s: Dictionary) -> Control:
 	_hire_btn = null
 	_hire_cost = null
 	var card := Control.new()
-	card.custom_minimum_size = Vector2(0, 760)
 	card.clip_contents = true
 	var base := PanelContainer.new()
 	base.set_anchors_preset(Control.PRESET_FULL_RECT)
-	base.add_theme_stylebox_override("panel", NTheme.bevel(NTheme.LOCKED if locked else NTheme.SURFACE, NTheme.BORDER_STRONG if locked else NTheme.ACCENT, 2, 22, Vector4(0, 0, 0, 0)))
+	base.add_theme_stylebox_override("panel", NTheme.box(NTheme.LOCKED if locked else NTheme.SURFACE, Color.TRANSPARENT, 0, 0, Vector4(0, 0, 0, 0)))
 	card.add_child(base)
 	var key: String = s["key"]
 	var portrait: String = {"engineer": "construction_master_male", "scientist": "analyst_female", "pilot": "pilot_male", "trader": "trader_female"}.get(key, "")
@@ -162,6 +160,7 @@ func _slot_card(s: Dictionary) -> Control:
 		var chip := _label("%d CR" % cost, 22, NTheme.DANGER if short else Color.WHITE, false)
 		chip.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
 		chip.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		chip.grow_vertical = Control.GROW_DIRECTION_BOTH
 		chip.offset_right = -20
 		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		hire.add_child(chip)

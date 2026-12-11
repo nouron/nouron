@@ -324,6 +324,8 @@ func _input(e: InputEvent) -> void:
 			_settle(clampi(target, 0, NCantinaSeats.PAGES - 1))
 	elif e is InputEventMouseMotion and _drag_from >= 0.0:
 		_drag_dx = e.position.x - _drag_from
+		if absf(_drag_dx) > NSwipe.SLOP:
+			_wrap.propagate_notification(Control.NOTIFICATION_SCROLL_BEGIN)  # a swipe taps no figure
 		var vw := _vp.size.x if _vp.size.x > 1.0 else 450.0
 		var edge := (_index == 0 and _drag_dx > 0.0) or (_index == NCantinaSeats.PAGES - 1 and _drag_dx < 0.0)
 		if edge:

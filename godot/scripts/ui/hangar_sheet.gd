@@ -19,9 +19,8 @@ var _index := 0  # carousel: apron (0) + bays
 var _cards_built := 0
 var _pilot_chip: Label
 var _bays_label: Label
-var _drag_from := -1.0
+var _swipe := NSwipe.new()
 var _card: Control
-var _enter_from := 0.0
 
 
 func setup(c: NColony) -> void:
@@ -85,23 +84,13 @@ func rebuild() -> void:
 	_cards_built = 1
 	_card = _margin(_bay_card(_index, lvl))
 	_body.add_child(_card)
-	if _enter_from != 0.0:
-		_slide_in.call_deferred(_card, _enter_from)
-		_enter_from = 0.0
+	_swipe.entered(self, _card)
 	_body.add_child(_dots(total + 1))
 	var pend := colony.ships.filter(func(s): return s["state"] == "pending")
 	if not pend.is_empty():
 		_body.add_child(_margin(_label(NConfig.text("colony.hangar_pending_section"), 24, NTheme.TEXT)))
 		for s in pend:
 			_body.add_child(_margin(_pending_card(s, lvl)))
-	_body.add_child(_margin(_order_block(lvl)))
-
-
-func _slide_in(c: Control, from: float) -> void:
-	await get_tree().process_frame
-	if is_instance_valid(c):
-		c.position.x = from
-		create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT).tween_property(c, "position:x", 0.0, 0.2)
 
 
 func go_to(i: int) -> void:
@@ -128,32 +117,10 @@ func _dots(n: int) -> Control:
 	return dots
 
 
-## Horizontal swipe: the bay card follows the finger; past the threshold it slides out and the next slides in.
 func _input(e: InputEvent) -> void:
 	if not is_visible_in_tree() or _tab != "bays" or _card == null or not is_instance_valid(_card):
 		return
-	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
-		if e.pressed:
-			_drag_from = e.position.x
-		elif _drag_from >= 0.0:
-			var dx: float = e.position.x - _drag_from
-			_drag_from = -1.0
-			var dir := 0 if absf(dx) < 120.0 else (-1 if dx > 0 else 1)
-			var target := clampi(_index + dir, 0, NHangar.MAX_BAY)
-			if target == _index:
-				create_tween().tween_property(_card, "position:x", 0.0, 0.15)
-				return
-			var w := size.x
-			var t := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-			t.tween_property(_card, "position:x", -dir * w, 0.18)
-			t.finished.connect(func():
-				_enter_from = dir * w
-				go_to(target))
-	elif e is InputEventMouseMotion and _drag_from >= 0.0:
-		var dx: float = e.position.x - _drag_from
-		if (_index == 0 and dx > 0.0) or (_index == NHangar.MAX_BAY and dx < 0.0):
-			dx *= 0.25
-		_card.position.x = dx
+	_swipe.input(e, self, _card, _index, NHangar.MAX_BAY + 1, go_to)
 
 
 ## Underlined tabs like the log (hangar/+page.svelte uses .comm-tab).
@@ -269,6 +236,8 @@ func _bay_card(bay: int, lvl: int) -> Control:
 		info.add_child(_label(NConfig.text("colony.hangar_empty"), 20, NTheme.TEXT_2))
 		if bay == 0:
 			info.add_child(_label(NConfig.text("colony.hangar_apron_reserved"), 20, NTheme.TEXT_2))
+		else:
+			info.add_child(_order_block(lvl))  # as in the original: request a ship from the empty bay
 		return card
 	var sid := int(s["ship_id"])
 	info.add_child(_label(_ship_name(sid).to_upper(), 26, NTheme.TEXT))
