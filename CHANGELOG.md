@@ -2,7 +2,7 @@
 
 ## 2026-12-11
 
-- Godot-Port: Sol-Bericht und Zielvereinbarungen als eigene Vollbild-Seiten statt Popup; „Sol n startet“ auf dunklem, durchscheinendem Schleier mit weißer Schrift
+- Godot-Port: Sol-Bericht und Zielvereinbarungen als eigene Vollbild-Seiten statt Popup (auf breiten Screens/Tablets bleibt eine 720-px-Spalte); „Sol n startet“ auf dunklem, durchscheinendem Schleier mit weißer Schrift
 - Godot-Port: Berater-Karte mit Tipp-Effekt, Scanlinie über dem Porträt, Bestätigung im gedrückten Knopf („Eingestellt“ mit Häkchen), „Entlassen“ fährt von unten ein; nach dem Einstellen zeigen Kosten und „Schaltet frei“ die Werte der Beförderung (inkl. AP-Deckel), Berater-Karte aktualisiert sich nach Sol-Ende
 - Godot-Port: Berater-Karte neu geordnet (Name-Platzhalter, Benötigt / Rang / Schaltet frei / Kosten als Raster, Credits als Ressourcen-Chip, keine Slot-Anzeige); Wischen ohne Neuaufbau
 - Godot-Port: Berater-Karte bildschirmfüllend und Wisch folgt dem Finger; „Schiff anfordern“ sitzt in der Karte der leeren Bucht; ein Wisch löst keinen Knopf unter dem Finger mehr aus

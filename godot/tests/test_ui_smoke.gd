@@ -294,6 +294,13 @@ func test_sol_screens_are_whole_screens_and_launch_is_a_dark_veil() -> void:
 		eq(v._card.anchor_bottom - v._card.anchor_top, 1.0)
 		eq(v._veil.color.a, 1.0, "%s: opaque page" % s)
 		eq(v._veil.color, NTheme.BG)
+	v.size = Vector2(1600, 900)  # tablet: the page keeps a phone-wide column
+	v._fit()
+	var gap := v._card.get_theme_stylebox("panel").content_margin_left
+	eq(gap, (1600.0 - NSolReportView.MAX_WIDTH) / 2.0)
+	v.size = Vector2(500, 900)
+	v._fit()
+	eq(v._card.get_theme_stylebox("panel").content_margin_left, 0.0, "a phone uses the full width")
 	v.screen = "launch"
 	v._build()
 	ok(v._veil.color.a > 0.5 and v._veil.color.a < 1.0, "launch: dark and see-through")

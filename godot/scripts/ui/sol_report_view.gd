@@ -6,6 +6,7 @@ extends Control
 signal done  # "Mission fortsetzen" / finale button: back to the colony
 signal open_result  # finale: show the run result
 
+const MAX_WIDTH := 720.0  # wider screens (tablets) keep a phone-wide column
 const TONE := {"good": Color("#2e7d32"), "warning": Color("#7a5500"), "danger": Color("#8c2030"), "neutral": Color("#6b6b7a")}
 
 var report: Dictionary = {}
@@ -28,8 +29,16 @@ func setup(r: Dictionary) -> void:
 	_card.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_card.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	add_child(_card)
+	resized.connect(_fit)
 	screen = "report"
 	_build()
+
+
+func _fit() -> void:
+	var gap := maxf(0.0, (size.x - MAX_WIDTH) / 2.0)
+	var sb: StyleBoxEmpty = _card.get_theme_stylebox("panel")
+	sb.content_margin_left = gap
+	sb.content_margin_right = gap
 
 
 func _title(txt: String) -> Label:

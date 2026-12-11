@@ -55,7 +55,7 @@ Nicht portiert: Trust-Anteile aus Forschung/Schiffen und Trust-Ereignisse außer
 - Techtree auf dem Handy: eine Spalte in der Mitte, Nachbarspalten ragen an den Rändern an, 4 Punkte darunter (Wunsch des Owners; Original zeigt ~1,7 Spalten). Nur zwei Ansichten als Reiter, „Start“ und „Übersicht“ (ganzer Baum), keine Zoom-Knöpfe.
 - Berater-Karte (Wunsch des Owners): Faktenraster statt Fließtext, Name als Platzhalter („Name folgt“, Berater haben noch keine Namen), Einstellpreis steht im Raster statt als Chip im Knopf, keine Slot-Anzeige. Neue Texte unter `advisors.ui_card_*` / `unlock_*` in `lang/de/advisors.php`.
 - Berater-Karte, Effekte (Wunsch des Owners, nicht im Original): Fakten tippen sich je Karte einmal ein, Scanlinie läuft über das Porträt, nach Einstellen/Befördern/Entlassen steht 1 s die Bestätigung im Knopf, dann lädt die Karte neu. Eingestellte Berater zeigen unter „Kosten“/„Schaltet frei“ den nächsten Rang; Preise stehen nur im Raster, nicht in den Knöpfen.
-- Sol-Bericht und Zielvereinbarungen sind Vollbild-Seiten (Handy), im Original eine Karte im Overlay; „Sol n startet“ bleibt wie im Original ein dunkler Schleier.
+- Sol-Bericht und Zielvereinbarungen sind Vollbild-Seiten (Handy; auf Tablets eine 720-px-Spalte in der Mitte), im Original eine Karte im Overlay; „Sol n startet“ bleibt wie im Original ein dunkler Schleier.
 - Keine Seitenüberschriften: wo man ist, zeigt die Navigation unten (Wunsch des Owners).
 - Sanktion (Sol 65): gesperrter Berater liefert nur während der Sperre keine AP/Deckel/Effekte. Laravel filtert `whereNull('unavailable_until_tick')` und löscht den Wert nie, der Berater bliebe dort dauerhaft ohne Wirkung; das ist hier bewusst nicht übernommen.
 
