@@ -950,6 +950,8 @@ func _do_end_sol() -> void:
 		colony.history_recorded = true
 	_save()
 	_refresh()
+	if _current_sheet != null and _current_sheet.has_method("rebuild"):
+		_current_sheet.rebuild()  # the new Sol shows behind the report
 	if not is_inside_tree():
 		return
 	var view := NSolReportView.new()

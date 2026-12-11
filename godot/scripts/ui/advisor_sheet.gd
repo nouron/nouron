@@ -17,6 +17,12 @@ var _card: Control
 var _area: Control
 var _track: Control
 var _credits: Control
+var _busy := false  # a button is showing its confirmation; nothing else reacts meanwhile
+var _typed := {}  # card index -> info has been typed in already
+var _reveal := false  # the next rebuild slides the new button in
+var _sol := -1  # messages do not outlive their Sol
+const HOLD := 1.0  # seconds the confirmation stays on the button
+const DRAWER := 64.0
 var _tween: Tween
 var _dots: HBoxContainer
 
@@ -66,6 +72,10 @@ func rebuild() -> void:
 	if _credits != null:
 		_area.remove_child(_credits)
 		_credits.queue_free()
+	if _sol != colony.tick:
+		_sol = colony.tick
+		_message.visible = false
+		_typed.clear()
 	var slots := NAdvisor.slots(colony)
 	_index = clampi(_index, 0, maxi(0, slots.size() - 1))
 	for i in slots.size():
@@ -74,17 +84,94 @@ func rebuild() -> void:
 		card.anchor_right = i + 1
 		card.anchor_bottom = 1.0
 		_track.add_child(card)
+		if is_inside_tree() and not _typed.has(i):
+			_hide_info(card)
 	# credits as in the colony's resource rail, over the portrait
+	_show_credits()
+	_track.position.x = -_index * _area.size.x
+	_show_current()
+	_type_current()
+	if _reveal:
+		_reveal = false
+		_slide_drawer()
+
+
+## Credits as in the colony's resource rail, over the portrait.
+func _show_credits() -> void:
+	if _credits != null and is_instance_valid(_credits) and _credits.get_parent() != null:
+		_area.remove_child(_credits)
+		_credits.queue_free()
 	_credits = NTheme.resource_chip("res_credits", "CR", str(colony.credits))
 	_credits.position = Vector2(10, 10)
 	_area.add_child(_credits)
-	_track.position.x = -_index * _area.size.x
-	_show_current()
+
+
+func _ready() -> void:
+	for card in _track.get_children():
+		_hide_info(card)
+	_type_current()
+
+
+## The text labels of a card's info panel, top to bottom.
+func _info_labels(n: Node) -> Array:
+	var out := []
+	if n is Label and n.has_meta("info"):
+		out.append(n)
+	for ch in n.get_children():
+		out.append_array(_info_labels(ch))
+	return out
+
+
+func _hide_info(card: Node) -> void:
+	for l in _info_labels(card):
+		l.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING  # no re-layout while typing
+		l.visible_ratio = 0.0
+
+
+## Types the current card's facts in, once per card.
+func _type_current() -> void:
+	if not is_inside_tree() or _card == null or _typed.has(_index):
+		return
+	_typed[_index] = true
+	var t := _card.create_tween()
+	for l in _info_labels(_card):
+		t.tween_property(l, "visible_ratio", 1.0, clampf(l.text.length() * 0.012, 0.04, 0.25))
+
+
+func _slide_drawer() -> void:
+	var drawer: Control = _card.get_meta("drawer", null) if _card != null else null
+	if drawer == null or not is_inside_tree():
+		return
+	drawer.custom_minimum_size.y = 0.0
+	drawer.create_tween().tween_property(drawer, "custom_minimum_size:y", DRAWER, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+## The pressed button says what happened, in green with a check mark.
+func _show_done(b: Button, key: String) -> void:
+	b.set_meta("held", true)
+	b.text = ""
+	for ch in b.get_children():
+		b.remove_child(ch)
+		ch.queue_free()
+	var face := NTheme.box(NTheme.SUCCESS, NTheme.SUCCESS, 1, 10, Vector4(12, 8, 12, 8))
+	for st in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
+		b.add_theme_stylebox_override(st, face)
+	var row := HBoxContainer.new()
+	row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 10)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(NIcon.label("check-lg", 28, Color.WHITE))
+	row.add_child(_label(NConfig.text(key), 24, Color.WHITE, false))
+	b.add_child(row)
 
 
 func go_to(i: int) -> void:
+	if _busy:
+		return
 	_index = clampi(i, 0, maxi(0, _track.get_child_count() - 1))
 	_show_current()
+	_type_current()
 	var x := -_index * _area.size.x
 	if _tween:
 		_tween.kill()
@@ -118,7 +205,7 @@ func _show_current() -> void:
 
 
 func _input(e: InputEvent) -> void:
-	if not is_visible_in_tree() or _card == null or not is_instance_valid(_card) or _confirm.visible:
+	if not is_visible_in_tree() or _card == null or not is_instance_valid(_card) or _confirm.visible or _busy:
 		return
 	if e is InputEventMouseButton and e.pressed and _tween:
 		_tween.kill()
@@ -151,6 +238,9 @@ func _slot_card(s: Dictionary) -> Control:
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tr.modulate = Color(1, 1, 1, 0.38) if locked else Color.WHITE
 		card.add_child(tr)
+		var scan := NScanline.new()
+		card.add_child(scan)
+		card.set_meta("scan", scan)
 	var glass := PanelContainer.new()
 	glass.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	glass.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -164,6 +254,7 @@ func _slot_card(s: Dictionary) -> Control:
 		col.add_child(_label(NConfig.text("advisors.desc_path_open"), 20, NTheme.TEXT_2))
 		if locked:
 			col.add_child(_label(NConfig.text("advisors.ui_cc_required", {"level": s["cc_required"]}), 20, NTheme.LOCKED_FG))
+		_mark_info(col)
 		return card
 	# .advisor-name: display serif 1.05rem, uppercase, 0.16em tracking (action card title = what it is)
 	var name_l := _label(NConfig.text("advisors." + key).to_upper(), 27, NTheme.LOCKED_FG if locked else NTheme.TEXT)
@@ -206,6 +297,7 @@ func _slot_card(s: Dictionary) -> Control:
 	costs.add_child(_label("%d CR" % NAdvisor.upkeep(rank), 20, NTheme.TEXT))
 	costs.add_child(_label(NConfig.text("advisors.ui_card_per_sol"), 16, NTheme.TEXT_2))
 	if locked:
+		_mark_info(col)
 		return card
 
 	if a.is_empty():
@@ -214,10 +306,13 @@ func _slot_card(s: Dictionary) -> Control:
 		hire.text = NConfig.text("advisors.dialog_hire")
 		hire.custom_minimum_size = Vector2(0, 64)
 		hire.disabled = short
-		hire.pressed.connect(func(): _act(NAdvisor.hire(colony, key), "advisors.hired"))
+		hire.pressed.connect(func():
+			if not _busy:
+				_act(NAdvisor.hire(colony, key), "advisors.hired", hire, "advisors.ui_done_hired"))
 		col.add_child(hire)
 		card.set_meta("hire", hire)
 		card.set_meta("cost", cost_l)
+		_mark_info(col)
 		return card
 	if rank < 3:
 		var cost := int(NConfig.game("advisor.promotion_costs." + str(rank + 1), 0))
@@ -225,18 +320,30 @@ func _slot_card(s: Dictionary) -> Control:
 		pb.text = "%s   %d Cr" % [NConfig.text("advisors.ui_promote"), cost]
 		pb.custom_minimum_size = Vector2(0, 64)
 		pb.disabled = next == null or int(a["active_ticks"]) < int(next)
-		pb.pressed.connect(func(): _act(NAdvisor.promote(colony, key), "advisors.promoted"))
+		pb.pressed.connect(func():
+			if not _busy:
+				_act(NAdvisor.promote(colony, key), "advisors.promoted", pb, "advisors.ui_done_promoted"))
 		col.add_child(pb)
 	var fb := Button.new()
 	fb.text = NConfig.text("advisors.dialog_fire")
 	fb.theme_type_variation = "Danger"
-	fb.custom_minimum_size = Vector2(0, 64)
+	fb.custom_minimum_size = Vector2(0, DRAWER)
 	fb.pressed.connect(func():
+		if _busy:
+			return
 		_fire_key = key
 		_confirm.title = NConfig.text("advisors.dialog_fire_title")
 		_confirm.dialog_text = "%s %s" % [NConfig.text("advisors." + key), NConfig.text("advisors.dialog_fire_confirm")]
 		_confirm.popup_centered())
-	col.add_child(fb)
+	var drawer := Control.new()
+	drawer.clip_contents = true
+	drawer.custom_minimum_size = Vector2(0, DRAWER)
+	fb.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	fb.offset_bottom = DRAWER
+	drawer.add_child(fb)
+	col.add_child(drawer)
+	card.set_meta("drawer", drawer)
+	_mark_info(col)
 	return card
 
 
@@ -274,6 +381,15 @@ func _prereq_icon(slug: String, caption: String) -> Control:
 	return v
 
 
+## Marks the fact labels of the info panel for the typing effect (buttons keep their captions).
+func _mark_info(n: Node) -> void:
+	if n is Label:
+		n.set_meta("info", true)
+	if not (n is Button):
+		for ch in n.get_children():
+			_mark_info(ch)
+
+
 ## One cell of the fact grid: small caption, then its lines.
 func _block(grid: GridContainer, caption_key: String) -> VBoxContainer:
 	var v := VBoxContainer.new()
@@ -286,12 +402,14 @@ func _block(grid: GridContainer, caption_key: String) -> VBoxContainer:
 
 func _do_fire() -> void:
 	NAdvisor.fire(colony, _fire_key)
-	_act("", "advisors.fired")
+	var drawer: Control = _card.get_meta("drawer", null) if _card != null else null
+	_act("", "advisors.fired", drawer.get_child(0) if drawer != null else null, "advisors.ui_done_fired")
 
 
-func _act(blocker: String, ok_key: String) -> void:
-	_message.visible = true
+## Applies a result: errors as a line above the card; success on the pressed button, then the card reloads.
+func _act(blocker: String, ok_key: String, button: Button = null, done_key: String = "") -> void:
 	if blocker == "":
+		_message.visible = button == null
 		_message.text = NConfig.text(ok_key)
 		_message.add_theme_color_override("font_color", NTheme.SUCCESS)
 	else:
@@ -301,10 +419,28 @@ func _act(blocker: String, ok_key: String) -> void:
 			txt = NConfig.text("advisors.error_promotion_" + blocker)
 		if txt.begins_with("advisors."):
 			txt = NConfig.text("advisors.error_generic")
+		_message.visible = true
 		_message.text = txt
 		_message.add_theme_color_override("font_color", NTheme.DANGER)
 	changed.emit()
-	rebuild()
+	if blocker != "" or button == null or not is_inside_tree():
+		rebuild()
+		return
+	_busy = true
+	_show_done(button, done_key)
+	_show_credits()
+	button.pivot_offset = button.size / 2.0
+	var t := create_tween()
+	t.tween_property(button, "scale", Vector2(0.96, 0.96), 0.1)
+	t.tween_property(button, "scale", Vector2(0.96, 0.96), HOLD - 0.1)  # held in; outlasts the release spring
+	var drawer: Control = _card.get_meta("drawer", null)
+	if done_key == "advisors.ui_done_fired" and drawer != null:
+		t.tween_property(drawer, "custom_minimum_size:y", 0.0, 0.3).set_trans(Tween.TRANS_CUBIC)
+	t.tween_callback(func():
+		_busy = false
+		_typed.erase(_index)  # new rank, new numbers: type them in again
+		_reveal = done_key == "advisors.ui_done_hired"
+		rebuild())
 
 
 func _margin(c: Control) -> MarginContainer:

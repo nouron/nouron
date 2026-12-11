@@ -17,6 +17,8 @@ static func press_feel(b: Button) -> void:
 		b.pivot_offset = b.size / 2.0
 		b.create_tween().tween_property(b, "scale", Vector2(0.95, 0.95), 0.07))
 	b.button_up.connect(func():
+		if b.get_meta("held", false):
+			return
 		b.create_tween().tween_property(b, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
 
 

@@ -499,3 +499,71 @@ func test_advisor_card_lists_the_facts_once_and_shows_credits_as_a_chip() -> voi
 	ok(not text.contains(NConfig.text("advisors.ui_slots")), "no slot counter")
 	ok(not text.contains(NConfig.text("advisors.effects_engineer")), "old effect line is gone")
 	sheet.free()
+
+
+func _advisor_sheet_with_engineer() -> NAdvisorSheet:
+	var c := NColony.create(5)
+	c.credits = 5000
+	NAdvisor.hire(c, "engineer")
+	var sheet := NAdvisorSheet.new()
+	sheet.setup(c)
+	return sheet
+
+
+func test_advisor_hired_card_keeps_fire_button_in_a_drawer_that_can_slide() -> void:
+	var sheet := _advisor_sheet_with_engineer()
+	var drawer: Control = sheet._card.get_meta("drawer")
+	ok(drawer.clip_contents, "the button slides in from below, clipped")
+	ok(_texts(drawer, []).has(NConfig.text("advisors.dialog_fire")))
+	ok(drawer.custom_minimum_size.y >= 64.0, "open when there is nothing to animate")
+	sheet.free()
+
+
+func test_advisor_button_confirms_in_place() -> void:
+	var sheet := _advisor_sheet_with_engineer()
+	var b := Button.new()
+	b.text = "Einstellen"
+	sheet._show_done(b, "advisors.ui_done_hired")
+	var texts := _texts(b, [])
+	ok(texts.has(NConfig.text("advisors.ui_done_hired")), "says what happened, got %s" % [texts])
+	ok(texts.has(NIcon.glyph("check-lg")), "with a check mark")
+	ok(not texts.has("Einstellen"), "old caption is gone")
+	ok(b.get_meta("held", false), "stays pressed in, no release spring")
+	b.free()
+	sheet.free()
+
+
+func test_advisor_info_types_in_without_moving_the_layout() -> void:
+	var sheet := _advisor_sheet_with_engineer()
+	var labels: Array = sheet._info_labels(sheet._card)
+	ok(labels.size() > 6, "the facts of the card")
+	sheet._hide_info(sheet._card)
+	for l in labels:
+		eq(l.visible_ratio, 0.0)
+		eq(l.visible_characters_behavior, TextServer.VC_CHARS_AFTER_SHAPING)
+	sheet.free()
+
+
+func test_advisor_portrait_has_a_scanline() -> void:
+	var sheet := _advisor_sheet_with_engineer()
+	ok(sheet._card.has_meta("scan"), "scanline over the portrait")
+	sheet.free()
+
+
+func test_open_sheet_shows_the_new_sol_after_ending_it() -> void:
+	var node: Control = load("res://scenes/main.tscn").instantiate()
+	node.save_path = "user://test_smoke_save.json"
+	node._ready()
+	node.colony = NColony.create(5)
+	var sheet := NAdvisorSheet.new()
+	sheet.setup(node.colony)
+	node._current_sheet = sheet
+	sheet._act("dismissed_this_tick", "advisors.hired")
+	node.colony.credits = 1234
+	node._do_end_sol()
+	ok(_texts(sheet, []).has(str(node.colony.credits)), "credits chip is current")
+	ok(not sheet._message.visible, "yesterday's message is gone")
+	node._current_sheet = null
+	sheet.free()
+	DirAccess.remove_absolute(node.save_path)
+	node.free()
