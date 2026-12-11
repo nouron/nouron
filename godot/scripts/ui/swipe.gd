@@ -1,5 +1,6 @@
 # Swipe between cards (hangar, advisors): the card follows the finger; past the threshold it slides
 # out and the next one slides in. The owner rebuilds the card in go() and calls entered() on the new one.
+# With page > 0, card is a strip of prebuilt cards (page apart): go() animates it from where the finger left it.
 class_name NSwipe
 extends RefCounted
 
@@ -10,7 +11,7 @@ var _from := -1.0
 var _enter := 0.0
 
 
-func input(e: InputEvent, owner: Control, card: Control, index: int, count: int, go: Callable) -> void:
+func input(e: InputEvent, owner: Control, card: Control, index: int, count: int, go: Callable, page: float = 0.0) -> void:
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 		if e.pressed:
 			_from = e.position.x
@@ -19,6 +20,9 @@ func input(e: InputEvent, owner: Control, card: Control, index: int, count: int,
 			_from = -1.0
 			var dir := 0 if absf(dx) < THRESHOLD else (-1 if dx > 0 else 1)
 			var target := clampi(index + dir, 0, count - 1)
+			if page > 0.0:
+				go.call(target)
+				return
 			if target == index:
 				if card.position.x != 0.0:
 					_tween(owner, card, 0.0, 0.15)
@@ -34,7 +38,7 @@ func input(e: InputEvent, owner: Control, card: Control, index: int, count: int,
 		if absf(e.position.x - _from) > SLOP:
 			# the card moves with the finger, so a button stays under it: drop its press
 			card.propagate_notification(Control.NOTIFICATION_SCROLL_BEGIN)
-		card.position.x = dx
+		card.position.x = dx - index * page
 
 
 ## Call after building the new card; slides it in if a swipe led here.

@@ -469,6 +469,33 @@ func test_advisor_card_fills_the_screen() -> void:
 	sheet.setup(NColony.create(5))
 	var card: Control = sheet._card
 	ok(not (card.get_parent() is Container), "free to follow the finger")
-	eq([card.anchor_left, card.anchor_top, card.anchor_right, card.anchor_bottom], [0.0, 0.0, 1.0, 1.0])
-	eq(card.get_parent().size_flags_vertical, Control.SIZE_EXPAND_FILL, "takes all the free height")
+	eq([card.anchor_top, card.anchor_bottom, card.anchor_right - card.anchor_left], [0.0, 1.0, 1.0])
+	eq(sheet._area.size_flags_vertical, Control.SIZE_EXPAND_FILL, "takes all the free height")
+	sheet.free()
+
+
+## Rebuilding after the swipe made the page flash; paging must only move the strip of cards.
+func test_advisor_paging_keeps_the_built_cards() -> void:
+	var sheet := NAdvisorSheet.new()
+	sheet.setup(NColony.create(5))
+	var cards: Array = sheet._track.get_children()
+	eq(cards.size(), NAdvisor.slots(sheet.colony).size(), "all cards built at once")
+	sheet.go_to(1)
+	eq(sheet._index, 1)
+	eq(sheet._track.get_children(), cards, "no rebuild")
+	eq(sheet._card, cards[1])
+	sheet.free()
+
+
+func test_advisor_card_lists_the_facts_once_and_shows_credits_as_a_chip() -> void:
+	var c := NColony.create(5)
+	c.credits = 5000
+	NAdvisor.hire(c, "engineer")
+	var sheet := NAdvisorSheet.new()
+	sheet.setup(c)
+	var text := " | ".join(_texts(sheet, []))
+	for part in [NConfig.text("advisors.ui_card_requires"), NConfig.text("command_center.nav_label"), NConfig.text("advisors.ui_card_rank"), "Junior", "Senior", NConfig.text("advisors.ui_ticks"), NConfig.text("advisors.ui_card_unlocks"), "+1 AP", NConfig.text("advisors.ui_card_costs"), NConfig.text("advisors.ui_card_once"), NConfig.text("advisors.ui_card_per_sol"), "CR"]:
+		ok(text.to_upper().contains(part.to_upper()), "missing %s in %s" % [part, text])
+	ok(not text.contains(NConfig.text("advisors.ui_slots")), "no slot counter")
+	ok(not text.contains(NConfig.text("advisors.effects_engineer")), "old effect line is gone")
 	sheet.free()

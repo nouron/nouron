@@ -2,6 +2,7 @@
 
 ## 2026-12-11
 
+- Godot-Port: Berater-Karte neu geordnet (Name-Platzhalter, Benötigt / Rang / Schaltet frei / Kosten als Raster, Credits als Ressourcen-Chip, keine Slot-Anzeige); Wischen ohne Neuaufbau
 - Godot-Port: Berater-Karte bildschirmfüllend und Wisch folgt dem Finger; „Schiff anfordern“ sitzt in der Karte der leeren Bucht; ein Wisch löst keinen Knopf unter dem Finger mehr aus
 - Godot-Port: Seiten ohne Überschrift; Techtree mit Reitern „Start“ und „Übersicht“ (ganzer Baum bildschirmfüllend) statt Knöpfen, keine Zoom-Knöpfe
 - Godot-Port: Techtree startet auf der Spalte der Kommandozentrale (Nachbarspalten angeschnitten, Spalten-Punkte), Wischen blättert spaltenweise, Hochwischen scrollt mit Nachlauf, Bandnamen bleiben links stehen

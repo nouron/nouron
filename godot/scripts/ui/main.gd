@@ -514,35 +514,12 @@ func _rebuild_rail() -> void:
 	_rail_chips.add_child(_chip("res_compounds", "CO", NConfig.text("resources.res_werkstoffe"), str(colony.resources[4]), NTheme.RES_COMPOUNDS_BG))
 
 
-func _chip(icon: String, abbr: String, tip: String, value: String, bg: Color) -> Control:
-	var pc := PanelContainer.new()
+func _chip(icon: String, abbr: String, tip: String, value: String, _bg: Color) -> Control:
+	var pc := NTheme.resource_chip(icon, abbr, value)
 	pc.tooltip_text = tip
-	pc.custom_minimum_size = Vector2(176, 0)
-	pc.add_theme_stylebox_override("panel", NTheme.bevel(Color(1, 1, 1, 0.9), Color(0, 0, 0, 0.1), 1, NTheme.BEVEL_SM, Vector4(10, 6, 14, 6), true))  # .chip-btn: --bevel-sm, two corners
-	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if _chip_prev.get(icon, value) != value:
 		NFx.flash.call_deferred(pc)
 	_chip_prev[icon] = value
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	pc.add_child(row)
-	var tr := TextureRect.new()
-	tr.texture = load("res://assets/img/icons/%s.webp" % icon)
-	tr.custom_minimum_size = Vector2(32, 32)
-	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	row.add_child(tr)
-	var a := Label.new()
-	a.text = abbr
-	a.add_theme_font_size_override("font_size", 19)
-	a.add_theme_color_override("font_color", NTheme.TEXT_2)
-	row.add_child(a)
-	var l := Label.new()
-	l.text = value
-	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	l.add_theme_font_size_override("font_size", 25)
-	row.add_child(l)
 	return pc
 
 

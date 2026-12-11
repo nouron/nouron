@@ -38,6 +38,23 @@ func test_rubber_band_at_the_first_card() -> void:
 	owner.free()
 
 
+func test_paged_strip_moves_from_its_page_and_hands_over_without_sliding_out() -> void:
+	var swipe := NSwipe.new()
+	var owner := Control.new()
+	var track := Control.new()
+	var went := []
+	var go := func(i): went.append(i)
+	swipe.input(_press(500), owner, track, 1, 4, go, 400.0)
+	swipe.input(_move(300), owner, track, 1, 4, go, 400.0)
+	eq(track.position.x, -600.0, "page 1 rests at -400, finger adds -200")
+	var up := _press(300)
+	up.pressed = false
+	swipe.input(up, owner, track, 1, 4, go, 400.0)
+	eq(went, [2], "the owner is told at once and animates from here")
+	track.free()
+	owner.free()
+
+
 class Probe extends Control:
 	var cancelled := false
 	func _notification(what: int) -> void:

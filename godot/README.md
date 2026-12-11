@@ -53,6 +53,7 @@ Nicht portiert: Trust-Anteile aus Forschung/Schiffen und Trust-Ereignisse außer
 ## Annahmen
 
 - Techtree auf dem Handy: eine Spalte in der Mitte, Nachbarspalten ragen an den Rändern an, 4 Punkte darunter (Wunsch des Owners; Original zeigt ~1,7 Spalten). Nur zwei Ansichten als Reiter, „Start“ und „Übersicht“ (ganzer Baum), keine Zoom-Knöpfe.
+- Berater-Karte (Wunsch des Owners): Faktenraster statt Fließtext, Name als Platzhalter („Name folgt“, Berater haben noch keine Namen), Einstellpreis steht im Raster statt als Chip im Knopf, keine Slot-Anzeige. Neue Texte unter `advisors.ui_card_*` / `unlock_*` in `lang/de/advisors.php`.
 - Keine Seitenüberschriften: wo man ist, zeigt die Navigation unten (Wunsch des Owners).
 - Sanktion (Sol 65): gesperrter Berater liefert nur während der Sperre keine AP/Deckel/Effekte. Laravel filtert `whereNull('unavailable_until_tick')` und löscht den Wert nie, der Berater bliebe dort dauerhaft ohne Wirkung; das ist hier bewusst nicht übernommen.
 

@@ -15,7 +15,9 @@ var _index := 0  # carousel position (one slot per page)
 var _swipe := NSwipe.new()
 var _card: Control
 var _area: Control
-var _info: Label
+var _track: Control
+var _credits: Control
+var _tween: Tween
 var _dots: HBoxContainer
 
 
@@ -34,12 +36,15 @@ func setup(c: NColony) -> void:
 	_message = _label("", 20, NTheme.DANGER)
 	_message.visible = false
 	root.add_child(_margin(_message))
-	_info = _label("", 22, NTheme.TEXT_2, false)
-	root.add_child(_margin(_info))
 	_area = Control.new()
 	_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_area.clip_contents = true
 	root.add_child(_area)
+	_track = Control.new()
+	_track.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_track.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_area.add_child(_track)
+	_area.resized.connect(func(): _track.position.x = -_index * _area.size.x)
 	_dots = HBoxContainer.new()
 	_dots.alignment = BoxContainer.ALIGNMENT_CENTER
 	_dots.add_theme_constant_override("separation", 14)
@@ -52,22 +57,53 @@ func setup(c: NColony) -> void:
 	rebuild()
 
 
+## All cards sit side by side in one strip, so paging moves it without building anything.
 func rebuild() -> void:
-	for box in [_area, _dots]:
+	for box in [_track, _dots]:
 		for ch in box.get_children():
 			box.remove_child(ch)
 			ch.queue_free()
-	_card = null
-	var info := NAdvisor.slot_info(colony)
-	_info.text = "%s %d / %d   ·   %s %d" % [NConfig.text("advisors.ui_slots"), info["used"], info["max"], NConfig.text("resources.res_credits"), colony.credits]
+	if _credits != null:
+		_area.remove_child(_credits)
+		_credits.queue_free()
 	var slots := NAdvisor.slots(colony)
 	_index = clampi(_index, 0, maxi(0, slots.size() - 1))
-	if not slots.is_empty():
-		_card = _slot_card(slots[_index])
-		_card.set_anchors_preset(Control.PRESET_FULL_RECT)
-		_area.add_child(_card)
-		_swipe.entered(self, _card)
 	for i in slots.size():
+		var card := _slot_card(slots[i])
+		card.anchor_left = i
+		card.anchor_right = i + 1
+		card.anchor_bottom = 1.0
+		_track.add_child(card)
+	# credits as in the colony's resource rail, over the portrait
+	_credits = NTheme.resource_chip("res_credits", "CR", str(colony.credits))
+	_credits.position = Vector2(10, 10)
+	_area.add_child(_credits)
+	_track.position.x = -_index * _area.size.x
+	_show_current()
+
+
+func go_to(i: int) -> void:
+	_index = clampi(i, 0, maxi(0, _track.get_child_count() - 1))
+	_show_current()
+	var x := -_index * _area.size.x
+	if _tween:
+		_tween.kill()
+	if is_inside_tree():
+		_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_tween.tween_property(_track, "position:x", x, 0.22)
+	else:
+		_track.position.x = x
+
+
+## Dots and the handles to the current card's hire button.
+func _show_current() -> void:
+	for ch in _dots.get_children():
+		_dots.remove_child(ch)
+		ch.queue_free()
+	_card = _track.get_child(_index) if _track.get_child_count() > 0 else null
+	_hire_btn = _card.get_meta("hire", null) if _card != null else null
+	_hire_cost = _card.get_meta("cost", null) if _card != null else null
+	for i in _track.get_child_count():
 		var d := Button.new()
 		d.flat = true
 		d.custom_minimum_size = Vector2(40, 40)
@@ -81,15 +117,12 @@ func rebuild() -> void:
 		_dots.add_child(d)
 
 
-func go_to(i: int) -> void:
-	_index = i
-	rebuild()
-
-
 func _input(e: InputEvent) -> void:
 	if not is_visible_in_tree() or _card == null or not is_instance_valid(_card) or _confirm.visible:
 		return
-	_swipe.input(e, self, _card, _index, NAdvisor.slots(colony).size(), go_to)
+	if e is InputEventMouseButton and e.pressed and _tween:
+		_tween.kill()
+	_swipe.input(e, self, _track, _index, _track.get_child_count(), go_to, _area.size.x)
 
 
 const PREREQ := {"scientist": ["sciencelab", "techtree.building_sciencelab"], "pilot": ["hangar", "techtree.building_hangar"], "trader": ["cantina", "techtree.building_bar"]}
@@ -101,8 +134,6 @@ var _hire_cost: Label
 ## name/effects/actions sit on a glass panel over the lower part.
 func _slot_card(s: Dictionary) -> Control:
 	var locked: bool = s["state"] == "locked"
-	_hire_btn = null
-	_hire_cost = null
 	var card := Control.new()
 	card.clip_contents = true
 	var base := PanelContainer.new()
@@ -120,8 +151,6 @@ func _slot_card(s: Dictionary) -> Control:
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tr.modulate = Color(1, 1, 1, 0.38) if locked else Color.WHITE
 		card.add_child(tr)
-	if not s["path_open"]:
-		card.add_child(_prereq_tag(key, int(s["cc_required"])))
 	var glass := PanelContainer.new()
 	glass.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	glass.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -140,42 +169,56 @@ func _slot_card(s: Dictionary) -> Control:
 	var name_l := _label(NConfig.text("advisors." + key).to_upper(), 27, NTheme.LOCKED_FG if locked else NTheme.TEXT)
 	name_l.add_theme_font_override("font", NTheme.display_font(4))
 	col.add_child(name_l)
-	col.add_child(_label(NConfig.text("advisors.effects_" + key), 20, NTheme.TEXT_2))
+	col.add_child(_label(NConfig.text("advisors.ui_card_name_pending"), 20, NTheme.TEXT_2))
+	var a: Dictionary = {} if locked else s["advisor"]
+	var rank := int(a.get("rank", 1))
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 24)
+	grid.add_theme_constant_override("v_separation", 14)
+	col.add_child(grid)
+
+	var needs := _block(grid, "advisors.ui_card_requires")
+	needs.add_child(_label("%s %d" % [NConfig.text("command_center.nav_label"), int(s["cc_required"])], 20, NTheme.DANGER if locked else NTheme.TEXT))
+	if PREREQ.has(key):
+		needs.add_child(_label(NConfig.text(PREREQ[key][1]), 20, NTheme.TEXT))
+
+	var standing := _block(grid, "advisors.ui_card_rank")
+	standing.add_child(_label(NAdvisor.RANK_NAMES[rank], 20, NTheme.TEXT))
+	var next: Variant = NConfig.game("advisor.rank_thresholds." + str(rank), null)
+	if not a.is_empty():
+		var served := "%s: %d" % [NConfig.text("advisors.ui_ticks"), a["active_ticks"]]
+		standing.add_child(_label(served + (" / %d" % int(next) if next != null else ""), 20, NTheme.TEXT))
+		if NAdvisor.is_unavailable(a, colony.tick):
+			standing.add_child(_label(NConfig.text("advisors.ui_inactive_until", {"tick": int(a["unavailable_until"])}), 20, NTheme.DANGER))
+	standing.add_child(_label("%s: %s" % [NConfig.text("advisors.ui_card_next_rank"), NAdvisor.RANK_NAMES[rank + 1] if rank < 3 else NConfig.text("advisors.ui_max")], 20, NTheme.TEXT_2))
+
+	var unlocks := _block(grid, "advisors.ui_card_unlocks")
+	unlocks.add_child(_label("+%d AP" % NAdvisor.ap_per_rank(rank), 20, NTheme.TEXT))
+	unlocks.add_child(_label(NConfig.text("advisors.unlock_" + key), 20, NTheme.TEXT))
+
+	var costs := _block(grid, "advisors.ui_card_costs")
+	var price := NAdvisor.hire_cost(key)
+	var short := not locked and a.is_empty() and colony.credits < price
+	var cost_l := _label("%d CR" % price, 20, NTheme.DANGER if short else NTheme.TEXT)
+	costs.add_child(cost_l)
+	costs.add_child(_label(NConfig.text("advisors.ui_card_once"), 16, NTheme.TEXT_2))
+	costs.add_child(_label("%d CR" % NAdvisor.upkeep(rank), 20, NTheme.TEXT))
+	costs.add_child(_label(NConfig.text("advisors.ui_card_per_sol"), 16, NTheme.TEXT_2))
 	if locked:
-		col.add_child(_label(NConfig.text("advisors.ui_cc_required", {"level": s["cc_required"]}), 20, NTheme.LOCKED_FG))
 		return card
-	var a: Dictionary = s["advisor"]
+
 	if a.is_empty():
-		col.add_child(_label(NConfig.text("advisors." + key + "_desc"), 20, NTheme.TEXT_2))
-		col.add_child(_label("%s: %d Cr %s   ·   +%d AP" % [NConfig.text("advisors.dialog_upkeep"), NAdvisor.upkeep(1), NConfig.text("advisors.ui_terms_per_sol"), NAdvisor.ap_per_rank(1)], 20, NTheme.TEXT_2))
-		var cost := NAdvisor.hire_cost(key)
-		var short := colony.credits < cost
 		var hire := Button.new()
 		hire.theme_type_variation = "Primary"
 		hire.text = NConfig.text("advisors.dialog_hire")
-		hire.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		hire.custom_minimum_size = Vector2(0, 64)
 		hire.disabled = short
 		hire.pressed.connect(func(): _act(NAdvisor.hire(colony, key), "advisors.hired"))
-		var chip := _label("%d CR" % cost, 22, NTheme.DANGER if short else Color.WHITE, false)
-		chip.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-		chip.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-		chip.grow_vertical = Control.GROW_DIRECTION_BOTH
-		chip.offset_right = -20
-		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		hire.add_child(chip)
 		col.add_child(hire)
-		_hire_btn = hire
-		_hire_cost = chip
+		card.set_meta("hire", hire)
+		card.set_meta("cost", cost_l)
 		return card
-	var rank := int(a["rank"])
-	var out := NAdvisor.is_unavailable(a, colony.tick)
-	col.add_child(_label("%s · %s" % [NAdvisor.RANK_NAMES[rank], NConfig.text("advisors.ui_inactive_until", {"tick": int(a["unavailable_until"])}) if out else NConfig.text("advisors.ui_active")], 22, NTheme.DANGER if out else NTheme.SUCCESS))
-	var next: Variant = NConfig.game("advisor.rank_thresholds." + str(rank), null)
-	var prog := "%s: %d" % [NConfig.text("advisors.ui_ticks"), a["active_ticks"]]
-	prog += (" / %d" % int(next)) if next != null else "  (%s)" % NConfig.text("advisors.ui_max")
-	col.add_child(_label(prog, 20, NTheme.TEXT))
-	col.add_child(_label("+%d AP   ·   %s %d Cr %s" % [NAdvisor.ap_per_rank(rank), NConfig.text("advisors.dialog_upkeep"), NAdvisor.upkeep(rank), NConfig.text("advisors.ui_terms_per_sol")], 20, NTheme.TEXT_2))
 	if rank < 3:
 		var cost := int(NConfig.game("advisor.promotion_costs." + str(rank + 1), 0))
 		var pb := Button.new()
@@ -228,6 +271,16 @@ func _prereq_icon(slug: String, caption: String) -> Control:
 	var l := _label(caption, 14, NTheme.TEXT_2, false)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(l)
+	return v
+
+
+## One cell of the fact grid: small caption, then its lines.
+func _block(grid: GridContainer, caption_key: String) -> VBoxContainer:
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 2)
+	v.add_child(_label(NConfig.text(caption_key).to_upper(), 16, NTheme.TEXT_2))
+	grid.add_child(v)
 	return v
 
 

@@ -119,6 +119,35 @@ static func top_gap(height: int = 12) -> Control:
 	return c
 
 
+## Resource chip of the colony rail: icon, short name, value.
+static func resource_chip(icon: String, abbr: String, value: String) -> PanelContainer:
+	var pc := PanelContainer.new()
+	pc.custom_minimum_size = Vector2(176, 0)
+	pc.add_theme_stylebox_override("panel", bevel(Color(1, 1, 1, 0.9), Color(0, 0, 0, 0.1), 1, BEVEL_SM, Vector4(10, 6, 14, 6), true))  # .chip-btn: --bevel-sm, two corners
+	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	pc.add_child(row)
+	var tr := TextureRect.new()
+	tr.texture = load("res://assets/img/icons/%s.webp" % icon)
+	tr.custom_minimum_size = Vector2(32, 32)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(tr)
+	var a := Label.new()
+	a.text = abbr
+	a.add_theme_font_size_override("font_size", 19)
+	a.add_theme_color_override("font_color", TEXT_2)
+	row.add_child(a)
+	var l := Label.new()
+	l.text = value
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	l.add_theme_font_size_override("font_size", 25)
+	row.add_child(l)
+	return pc
+
+
 ## Close cross (controls.css): a drawn hairline ×, no box, accent on hover; thumb-sized target.
 static func close_cross(tip: String = "") -> Button:
 	var b := Button.new()
