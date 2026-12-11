@@ -1,11 +1,10 @@
 # Changelog
 
-## 2026-12-05
 ## 2026-12-11
 
 - Godot-Port: Techtree startet auf der Spalte der Kommandozentrale (Nachbarspalten angeschnitten, Spalten-Punkte), Wischen blättert spaltenweise, Hochwischen scrollt mit Nachlauf, Bandnamen bleiben links stehen
 
-
+## 2026-12-05
 - Godot-Port: Wischen in Cantina und Hangar folgt dem Finger und gleitet ein; Techtree wischbar (Knoten fangen Wisch nicht mehr ab, Zug zählt nicht als Tipp), Phone-Zoom wie im Original, Rasten auf der nächsten der vier Spalten
 - Godot-Port: Nexus-DB-Filter als schlichte Unterstreich-Reiter statt Knöpfen (Wunsch des Owners, weicht bewusst vom Original ab).
 - Godot-Port: Seiten ohne Schließen-Knopf (wie im Original, Navigation unten); Original-UI-README zu Ecken und Reitern korrigiert.
