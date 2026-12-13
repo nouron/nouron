@@ -695,3 +695,71 @@ func test_storm_warning_stays_up_and_closing_it_keeps_the_hint() -> void:
 	node._refresh()
 	eq(node._hint.text, NConfig.text("colony.onboarding_hint_1"), "closed for this Sol")
 	node.free()
+
+
+func _buttons(n: Node, out: Array) -> Array:
+	if n is Button and not n.is_queued_for_deletion():
+		out.append(n)
+	for ch in n.get_children():
+		_buttons(ch, out)
+	return out
+
+
+func _button(root: Node, label: String) -> Button:
+	var hit := _buttons(root, []).filter(func(b): return b.text.begins_with(label))
+	return hit[0] if not hit.is_empty() else null
+
+
+func test_upgrade_button_carries_the_ap_bar_and_locks_when_it_cannot_be_used() -> void:
+	var node := _main_node()
+	node.colony.buildings.append(NColony._new_row(NColony.BIO, 1, 0, -1, 0))  # CC upgrade needs it
+	node._selected = Vector2i.ZERO
+	node._refresh()
+	var b: Button = _button(node._panel_body, "Ausbauen")
+	ok(b is NApButton, "segmented button")
+	eq(b.row["ap_for_levelup"], node.colony.levelup_threshold(node.colony.building(NColony.CC, 1)))
+	eq(b.row["ap_cap"]["remaining"], node.colony.ap_cap_per_sol())
+	ok(not b.disabled)
+	node.colony.ap_left = 0
+	node._refresh()
+	b = _button(node._panel_body, "Ausbauen")
+	ok(b.disabled)
+	ok(b.text.contains(NConfig.text("colony.reason_ap")), b.text)
+	node.free()
+
+
+func test_paid_buttons_say_why_they_are_locked() -> void:
+	var node := _main_node()
+	node.colony.ap_left = 0
+	node._move_mode = true
+	node._selected = Vector2i(99, 99)
+	for k in node.colony.tiles:
+		var t: Dictionary = node.colony.tiles[k]
+		if t["is_explored"] and t["tile_type"].begins_with("regolith_"):
+			node._selected = Vector2i(t["q"], t["r"])
+	node._refresh()
+	var b: Button = _button(node._panel_body, NConfig.text("colony.harvester_move_here"))
+	ok(b != null and b.disabled, "no AP, no move")
+	ok(b != null and b.text.contains(NConfig.text("colony.reason_ap")))
+	node.free()
+
+
+func test_knowledge_and_training_use_the_same_ap_button() -> void:
+	var c := NColony.create(5)
+	c.run_status = "off"
+	c.ap_left = 4
+	c.buildings.append(NColony._new_row(31, 1, 1, -1, 1))
+	c.buildings.append(NColony._new_row(44, 1, 1, -1, 2))
+	var tree := NTechtreeSheet.new()
+	tree.setup(c)
+	var k := NKnowledge.CARTOGRAPHY
+	var kb: Button = tree._invest_button(k)
+	ok(kb is NApButton and kb.row["cap_at_start"], "knowledge shows its allowance from the start")
+	kb.free()
+	tree.free()
+	var hangar := NHangarSheet.new()
+	hangar.setup(c)
+	hangar._tab = "training"
+	hangar.rebuild()
+	ok(_buttons(hangar, []).any(func(x): return x is NApButton), "training button has the bar")
+	hangar.free()
