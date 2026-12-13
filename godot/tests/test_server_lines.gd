@@ -33,7 +33,7 @@ func test_build_list_warns_about_the_hangar_and_cantina_names_trade_sources() ->
 	var c := _colony()
 	var sheet := NCantinaSheet.new()
 	c.buildings.append(NColony._new_row(NBar.BAR, 1, 1, -1, 2))
-	c.buildings.append(NColony._new_row(NBar.TRADING_POST, 1, 0, -1, 2))
+	c.buildings.append(NColony._new_row(NBar.TRADING_POST, 1, 1, 1, -1))
 	sheet.setup(c)
 	var short := NConfig.text("colony.trade_short_trading_post")
 	ok(sheet._strip.text.contains(short), sheet._strip.text)

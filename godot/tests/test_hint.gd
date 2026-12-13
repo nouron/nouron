@@ -184,3 +184,10 @@ func test_an_old_save_gets_no_belated_completion_texts() -> void:
 	var old := NColony.from_dict(d)
 	eq(NHint.completion(old, LAB), {}, "built long ago")
 	ok(NHint.completion(old, BAR).has("title"), "not built yet: still to come")
+
+
+func test_switched_off_hints_show_no_intro_or_completion_cards() -> void:
+	var c := NColony.create(5)
+	c.hints_off = true
+	eq(NHint.completion(c, 44), {})
+	ok(not c.first_visit("hangar"))
