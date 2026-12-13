@@ -996,3 +996,11 @@ func test_android_back_closes_what_is_open_before_leaving() -> void:
 	eq(node._sheet, null)
 	ok(not node._go_back(), "nothing left, the app may close")
 	node.free()
+
+
+func test_leaving_the_map_ends_the_move_mode() -> void:
+	var node := _main_node()
+	node._move_mode = true
+	node._present(Control.new(), "lab")
+	ok(not node._move_mode)
+	node.free()
