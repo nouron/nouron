@@ -107,8 +107,7 @@ func rebuild() -> void:
 	hints.button_pressed = not colony.hints_off
 	hints.custom_minimum_size = Vector2(0, 64)
 	hints.toggled.connect(func(on: bool): hints_toggled.emit(on))
-	_body.add_child(_pad_top(_section(NConfig.text("settings.onboarding_title")), 36))
-	_body.add_child(_margin(hints))
+	_body.add_child(_pad_top(_margin(hints), 36))
 	_body.add_child(_pad_top(_section(NConfig.text("lobby.highscore_title")), 36))
 	_history()
 
