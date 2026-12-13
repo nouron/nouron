@@ -29,7 +29,9 @@ php tools/port/export-data.php
 php tools/port/export-golden.php
 bin/phpunit tools/port/ExportNewRunGoldenTest.php
 bin/phpunit tools/port/ExportRunGoldenTest.php
-bin/phpunit tools/port/ExportActionsGoldenTest.php   # about ten minutes
+bin/phpunit tools/port/ExportPhase2GoldenTest.php
+bin/phpunit tools/port/ExportActionsGoldenTest.php --filter test_export_action_sequences   # ~10 minutes
+bin/phpunit tools/port/ExportSolGoldenTest.php --filter test_export_sols                 # ~7 minutes
 ```
 
 The PHPUnit exporters use the test database. `phpunit.xml` switches the AP, resource and supply
@@ -40,18 +42,21 @@ checks off; the action exporter switches them on again.
 New run (map, finds, colony zone, start state) · explore, place, invest, repair, hire, fire, promote ·
 Sol economy: building decay and level-down, production, food, supply cap, trust, passive credits,
 advisor upkeep (action `endSol`) · knowledge: invest and level up, per-Sol caps, CC gate, discounts, yield, trust and free
-exploration bonuses · run progress after a Sol: phase 1, objective draw, warnings and fail states.
+exploration bonuses · run progress after a Sol: phase 1, objective draw, warnings and fail states · encounters: storm with
+warning, securing and damage, geological instability, plague · phase 2: task progress, Nexus delivery and
+repayment, checkpoints with advisor sanction, winning and score.
 
 ## Not ported yet
 
-- Knowledge effects that belong to unported systems (missions, trading, instability, defense), level-down
-- Encounters (storm, instability, plague) and their AP malus
+- Knowledge effects that belong to unported systems (missions, trading), level-down
+- The cantina veteran's drill buffer (softens instability and plague)
 - Hangar, ships, missions; cantina; merchant; trading; Nexus deliveries, loan, imports
 - Path depth, discount vouchers
-- Objective progress, Nexus checkpoints, winning, score; onboarding hints; Sol report; codex
+- Progress of the trade, expedition, mission and cantina tasks (their systems are missing); onboarding hints;
+  Sol report; codex
 - The API layer for the frontend, language files, PWA
 
-So a Sol in `game/` is not yet a playable Sol: a run can be lost, but not yet won.
+A run can be lost and, through the tasks already covered, won. It is not yet the full game.
 
-`endSol` (economy plus run progress) is compared with PHP in parts: the economy phases by replay, the run
-checks by random situations. The two together are not yet compared with a full `game:tick`.
+`endSol` as a whole is compared with `POST /sol/next` (the full `game:tick`) by `test/sols.test.ts`, with
+raised encounter odds and shortened targets. `test/phase2.test.ts` adds random phase 2 situations.

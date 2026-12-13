@@ -16,6 +16,7 @@ function building(buildingId: number, tile: [number, number] | null): GameState[
     tileY: tile?.[1] ?? null,
     pendingUntilTick: null,
     placedAtTick: null,
+    outageUntilTick: null,
     apCapTick: null,
     apCapSpent: 0,
   };
@@ -57,6 +58,7 @@ export function newRun(seed: bigint): GameState {
       phase2StartTick: null,
       failReason: null,
       objectives: [],
+      score: null,
     },
     resources: {
       credits: config.game.run.start_loan,
@@ -76,6 +78,8 @@ export function newRun(seed: bigint): GameState {
     hunger: { streak: 0, unfed: 0, need: 0 },
     dismissed: [],
     trustEvents: [],
+    plague: null,
+    secured: [],
     tiles: tiles.map((t) => ({ ...t, isColonyZone: zone.has(`${t.q},${t.r}`) })),
     events: [{ tick: 0, event: 'onboarding.nexus_briefing', area: 'nexus' }],
     actions: [],

@@ -12,7 +12,12 @@ describe('run checks parity with PHP', () => {
       state.run.phase = situation.phase;
       state.run.nexusDebt = situation.nexusDebt;
       state.resources.trust = situation.trust;
-      state.advisors = situation.advisors.map((personellId) => ({ personellId, rank: 1, activeTicks: 0 }));
+      state.advisors = situation.advisors.map((personellId) => ({
+        personellId,
+        rank: 1,
+        activeTicks: 0,
+        lockedUntilTick: null,
+      }));
       const [base] = template.buildings;
       state.buildings = situation.buildings.map((b) => ({ ...(base as (typeof template.buildings)[number]), ...b }));
 

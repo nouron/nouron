@@ -18,6 +18,7 @@ describe('Sol-1 state parity with PHP', () => {
       phase2StartTick: null,
       failReason: null,
       objectives: [],
+      score: null,
     });
     expect(state.resources).toEqual({
       credits: php.credits,
@@ -34,6 +35,7 @@ describe('Sol-1 state parity with PHP', () => {
         level: b.level,
         statusPoints: b.status_points,
         apSpent: b.ap_spend,
+        outageUntilTick: null,
         tileX: b.tile_x,
         tileY: b.tile_y,
         pendingUntilTick: null,

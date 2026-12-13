@@ -36,7 +36,19 @@ const stateSchema = z.object({
     nexusDebt: int,
     phase2StartTick: int.nullable(),
     failReason: z.string().nullable(),
-    objectives: z.array(z.object({ taskKey: z.string(), target: count })),
+    objectives: z.array(
+      z.object({
+        taskKey: z.string(),
+        target: count,
+        current: count,
+        /** Consecutive Sols a streak task has held. */
+        streak: count,
+        best: count,
+        completedAt: int.nullable(),
+      }),
+    ),
+    /** Set when the run ends; a lost run scores nothing. */
+    score: count.nullable(),
   }),
   resources: z.object({
     credits: count,
@@ -58,6 +70,8 @@ const stateSchema = z.object({
         tileY: int.nullable(),
         pendingUntilTick: int.nullable(),
         placedAtTick: int.nullable(),
+        /** Geological instability: no production up to and including this Sol. */
+        outageUntilTick: int.nullable(),
         /** AP invested under the per-Sol cap; only counts while apCapTick is the current tick. */
         apCapTick: int.nullable(),
         apCapSpent: count,
@@ -72,6 +86,8 @@ const stateSchema = z.object({
         personellId: int.refine((id) => advisorIds.has(id), 'unknown advisor'),
         rank: int.min(1).max(3),
         activeTicks: count,
+        /** Set by a Nexus sanction. Like the PHP game, the advisor gives no AP from then on. */
+        lockedUntilTick: int.nullable(),
       }),
     )
     .refine((list) => unique(list, (a) => String(a.personellId)), 'duplicate advisor'),
@@ -91,6 +107,9 @@ const stateSchema = z.object({
     .refine((list) => unique(list, (k) => String(k.researchId)), 'duplicate knowledge'),
   /** Per-Sol caps (knowledge, free exploration) by key; only counts while the tick is the current one. */
   dailyAp: z.record(z.string(), z.object({ tick: int, spent: count })),
+  plague: z.object({ untilTick: int, apReduction: count }).nullable(),
+  /** Buildings secured against the storm announced on `warningTick`. */
+  secured: z.array(z.object({ tick: int, warningTick: int, buildingId: int, instanceId: int })),
   /** Queued for the Sol tick that turns them into trust. */
   trustEvents: z.array(z.object({ tick: int, type: z.string() })),
   tiles: z.array(tileSchema),

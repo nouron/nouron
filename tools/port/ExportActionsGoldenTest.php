@@ -7,9 +7,11 @@ use App\Models\User;
 use App\Services\AdvisorService;
 use App\Services\OnboardingService;
 use App\Services\TickService;
+use App\Support\RunSeed;
 use Illuminate\Console\OutputStyle;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use ReflectionMethod;
 use ReflectionProperty;
@@ -28,17 +30,17 @@ class ExportActionsGoldenTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const USER = 3;
+    protected const USER = 3;
 
-    private const COLONY = 1;
+    protected const COLONY = 1;
 
-    private const BUILDINGS = [25, 27, 28, 31, 32, 41, 44, 46, 52, 53, 54];
+    protected const BUILDINGS = [25, 27, 28, 31, 32, 41, 44, 46, 52, 53, 54];
 
-    private int $tick = 0;
+    protected int $tick = 0;
 
-    private int $logCursor = 0;
+    protected int $logCursor = 0;
 
-    private int $trustCursor = 0;
+    protected int $trustCursor = 0;
 
     public function test_export_action_sequences(): void
     {
@@ -53,13 +55,14 @@ class ExportActionsGoldenTest extends TestCase
         $this->assertNotEmpty($runs);
     }
 
-    private function play(int $seed, int $steps): array
+    protected function play(int $seed, int $steps): array
     {
         $this->useTick(0);
         app(OnboardingService::class)->resetColonyToSol1(self::USER, self::COLONY, $seed);
         DB::table('runs')->where('user_id', self::USER)->where('status', 'active')->update(['started_at' => now()]);
         DB::table('advisors')->where('user_id', self::USER)->delete();
-        DB::table('glx_colonies')->where('id', self::COLONY)->update(['hunger_streak' => 0, 'hunger_unfed' => 0, 'hunger_need' => 0]);
+        DB::table('glx_colonies')->where('id', self::COLONY)->update(['hunger_streak' => 0, 'hunger_unfed' => 0, 'hunger_need' => 0,
+            'plague_until_tick' => null, 'plague_ap_reduction_pct' => null]);
         Sanctum::actingAs(User::find(self::USER));
         $this->logCursor = (int) DB::table('colony_log')->max('id');
         $this->trustCursor = (int) DB::table('trust_events')->max('id');
@@ -83,7 +86,7 @@ class ExportActionsGoldenTest extends TestCase
         return ['seed' => (string) $seed, 'steps' => $recorded];
     }
 
-    private function buildUp(): array
+    protected function buildUp(): array
     {
         $tile = DB::table('colony_tiles')->where('colony_id', self::COLONY)->where('is_colony_zone', 1)->whereNull('event_type')
             ->where('ring', 1)->whereNotIn(DB::raw("CONCAT(q, ',', r)"), ['1,0', '0,1'])->orderBy('q')->orderBy('r')->first();
@@ -141,8 +144,8 @@ class ExportActionsGoldenTest extends TestCase
     }
 
     /**
-     * The economy phases of game:tick, in their order. Left out (not ported yet): hangar, imports,
-     * research decay, encounters, bar, merchant and run progress.
+     * The colony phases of game:tick, in their order. Left out: hangar, imports, research decay,
+     * bar, merchant (not ported) and run progress (compared in ExportSolGoldenTest).
      */
     private function economyTick(): void
     {
@@ -154,6 +157,8 @@ class ExportActionsGoldenTest extends TestCase
         $call('processBuildingDecay', $this->tick);
         $call('generateResources', $this->tick);
         $call('processFoodConsumption', $this->tick);
+        $seed = (int) DB::table('runs')->where('user_id', self::USER)->where('status', 'active')->value('rng_seed');
+        $call('processEncounters', $this->tick, RunSeed::reduce($seed), 1);
         $call('calculateSupply');
         $call('calculateTrust', $this->tick);
         $call('generatePassiveCredits', $this->tick);
@@ -216,7 +221,7 @@ class ExportActionsGoldenTest extends TestCase
         return $script;
     }
 
-    private function useTick(int $tick): void
+    protected function useTick(int $tick): void
     {
         $this->tick = $tick;
         // Laravel keeps controller instances (and their injected services) on the route between
@@ -228,12 +233,12 @@ class ExportActionsGoldenTest extends TestCase
         DB::table('runs')->where('user_id', self::USER)->where('status', 'active')->update(['current_tick' => $tick]);
     }
 
-    private function pick(array $list): mixed
+    protected function pick(array $list): mixed
     {
         return $list[mt_rand(0, count($list) - 1)];
     }
 
-    private function randomStep(): array
+    protected function randomStep(): array
     {
         $tiles = DB::table('colony_tiles')->where('colony_id', self::COLONY)->orderBy('ring')->orderBy('q')->orderBy('r')->get();
         $buildings = DB::table('colony_buildings')->where('colony_id', self::COLONY)->orderBy('building_id')->orderBy('instance_id')->get();
@@ -292,7 +297,7 @@ class ExportActionsGoldenTest extends TestCase
         return ['type' => mt_rand(0, 1) === 0 ? 'fire' : 'promote', 'personellId' => $this->pick(AdvisorService::allIds())];
     }
 
-    private function apply(array $step): array
+    protected function apply(array $step): array
     {
         if ($step['type'] === 'sol') {
             // As in SolController: raise the Sol first, the tick then books the new one.
@@ -346,12 +351,17 @@ class ExportActionsGoldenTest extends TestCase
         ], fn ($v) => $v !== null);
     }
 
-    private function advisorRowId(int $personellId): int
+    protected function eventPrefixes(): array
+    {
+        return ['colony.', 'techtree.', 'encounter.'];
+    }
+
+    protected function advisorRowId(int $personellId): int
     {
         return (int) DB::table('advisors')->where('colony_id', self::COLONY)->where('personell_id', $personellId)->value('id');
     }
 
-    private function snapshot(): array
+    protected function snapshot(): array
     {
         $colony = ['colony_id' => self::COLONY];
         $amounts = DB::table('colony_resources')->where($colony)->pluck('amount', 'resource_id');
@@ -360,6 +370,7 @@ class ExportActionsGoldenTest extends TestCase
         $keys = fn (string $column) => $tiles->where($column, 1)->map(fn ($t) => "{$t->q},{$t->r}")->sort()->values();
 
         $events = DB::table('colony_log')->where('id', '>', $this->logCursor)->orderBy('id')->get(['id', 'event']);
+        $prefixes = $this->eventPrefixes();
         $this->logCursor = (int) ($events->max('id') ?? $this->logCursor);
         $trust = DB::table('trust_events')->where('id', '>', $this->trustCursor)->orderBy('id')->get(['id', 'tick', 'event_type']);
         $this->trustCursor = (int) ($trust->max('id') ?? $this->trustCursor);
@@ -371,7 +382,7 @@ class ExportActionsGoldenTest extends TestCase
             'regolith' => (int) ($amounts[3] ?? 0),
             'compounds' => (int) ($amounts[4] ?? 0),
             'organics' => (int) ($amounts[5] ?? 0),
-            'nexusDebt' => (int) DB::table('runs')->where('user_id', self::USER)->where('status', 'active')->value('nexus_debt'),
+            'nexusDebt' => (int) DB::table('runs')->where('user_id', self::USER)->orderByDesc('id')->value('nexus_debt'),
             'hunger' => array_values((array) DB::table('glx_colonies')->where('id', self::COLONY)
                 ->first(['hunger_streak', 'hunger_unfed', 'hunger_need'])),
             'deposits' => $tiles->whereNotNull('resource_amount')->sortBy(['q', 'r'])->values()
@@ -389,7 +400,7 @@ class ExportActionsGoldenTest extends TestCase
                 ->map(fn ($r) => [$r->research_id, $r->level, $r->ap_spend, $r->status_points]),
             'explored' => $keys('is_explored'),
             'zone' => $keys('is_colony_zone'),
-            'events' => $events->pluck('event')->filter(fn ($e) => str_starts_with($e, 'colony.') || str_starts_with($e, 'techtree.'))->values(),
+            'events' => $events->pluck('event')->filter(fn ($e) => Str::startsWith($e, $prefixes))->values(),
             'trustEvents' => $trust->map(fn ($t) => [$t->tick, $t->event_type])->values(),
         ];
     }

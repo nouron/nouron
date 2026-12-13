@@ -1,4 +1,4 @@
-// Port of AdvisorService AP calculation. The plague malus follows with the Sol tick.
+// Port of AdvisorService AP calculation.
 import { config } from '../data.ts';
 import type { GameState } from '../state.ts';
 
@@ -11,8 +11,12 @@ function trustAp(trust: number): number {
 }
 
 export function apTotal(state: GameState): number {
-  const advisors = state.advisors.reduce((sum, a) => sum + (byRank(config.game.advisor.ap_per_rank, a.rank) ?? 1), 0);
-  return Math.max(0, config.game.ap.base + advisors + trustAp(state.resources.trust));
+  // ponytail: a once-locked advisor never counts again, as in PHP (AdvisorService::getApBreakdown).
+  const advisors = state.advisors
+    .filter((a) => a.lockedUntilTick === null)
+    .reduce((sum, a) => sum + (byRank(config.game.advisor.ap_per_rank, a.rank) ?? 1), 0);
+  const plague = state.plague && state.plague.untilTick >= state.tick ? state.plague.apReduction : 0;
+  return Math.max(0, config.game.ap.base + advisors + trustAp(state.resources.trust) - plague);
 }
 
 export function apAvailable(state: GameState): number {
@@ -28,5 +32,7 @@ export function spendAp(state: GameState, amount: number): void {
 /** The specialist advisor raises the per-Sol cap of their field. */
 export function capBonus(state: GameState, key: keyof typeof config.advisors): number {
   const advisor = state.advisors.find((a) => a.personellId === advisorId(key));
-  return advisor ? (byRank(config.game.advisor.cap_bonus_per_rank, advisor.rank) ?? 0) : 0;
+  // Unlike the AP sum above, the field cap comes back once the lock has passed.
+  if (!advisor || (advisor.lockedUntilTick ?? -1) >= state.tick) return 0;
+  return byRank(config.game.advisor.cap_bonus_per_rank, advisor.rank) ?? 0;
 }

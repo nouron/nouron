@@ -1,22 +1,15 @@
 // Port of the economy phases of the GameTick command: decay, production, food, supply, trust,
 // credits and advisor upkeep. The order of the phases is part of the behaviour.
-// ponytail: hangar, imports, research decay, encounters, bar, merchant, events and run progress are
-// not ported yet, so this is not yet a playable Sol.
+// ponytail: hangar, imports, bar and merchant are not ported yet, so this is not yet a playable Sol.
 import { buildingById, config } from '../data.ts';
 import type { GameState } from '../state.ts';
-import { buildingConfig, freeSupply, levelOf, statusValue, supplyCap } from './economy.ts';
+import { freeSupply, levelOf, statusValue, supplyCap } from './economy.ts';
 import { BIO_FACILITY, COMMAND_CENTER, HARVESTER, SECURITY_HUB, UPLINK_STATION } from './ids.ts';
-import { curveYield, type KnowledgeKey, knowledgeLevel } from './knowledge.ts';
+import { encounters } from './encounters.ts';
+import { levelDown, RESOURCE_KEYS } from './levelDown.ts';
 
-const RES_REGOLITH = 3;
-const RES_COMPOUNDS = 4;
 const RES_ORGANICS = 5;
-
-const RESOURCE_KEYS = new Map([
-  [RES_REGOLITH, 'regolith'],
-  [RES_COMPOUNDS, 'compounds'],
-  [RES_ORGANICS, 'organics'],
-] as const);
+import { curveYield, type KnowledgeKey, knowledgeLevel } from './knowledge.ts';
 
 /** PHP round(): halves away from zero (Math.round goes towards +infinity). */
 const round = (value: number): number => Math.sign(value) * Math.round(Math.abs(value));
@@ -26,26 +19,11 @@ const event = (state: GameState, name: string, area: string): void => {
 };
 
 function decay(state: GameState): void {
-  const hubLevel = levelOf(state, SECURITY_HUB);
-  const { recycle_min_level: minLevel, recycle_pct: pct } = config.buildings.securityHub;
-
   for (const b of state.buildings) {
     if (b.level <= 0) continue;
-    const building = buildingById(b.buildingId);
-    const status = statusValue(b.statusPoints - building.decayRate);
-    if (status > 0) {
-      b.statusPoints = status;
-      continue;
-    }
-    b.level = Math.max(1, b.level - 1);
-    b.statusPoints = building.maxStatusPoints;
-    event(state, 'techtree.level_down', 'techtree');
-    if (hubLevel < minLevel) continue;
-    const cost = buildingConfig(b.buildingId)?.build_cost ?? {};
-    for (const [id, key] of RESOURCE_KEYS) {
-      const base = cost[String(id)];
-      if (base !== undefined) state.resources[key] += Math.max(1, Math.floor(base * pct));
-    }
+    const status = statusValue(b.statusPoints - buildingById(b.buildingId).decayRate);
+    if (status > 0) b.statusPoints = status;
+    else levelDown(state, b);
   }
 }
 
@@ -58,8 +36,7 @@ function staffingShare(state: GameState): number {
   return jobs === 0 ? 1 : Math.min(1, Math.max(0, state.resources.supply) / jobs);
 }
 
-const running = (state: GameState, pendingUntilTick: number | null): boolean =>
-  pendingUntilTick === null || pendingUntilTick < state.tick;
+const running = (state: GameState, untilTick: number | null): boolean => untilTick === null || untilTick < state.tick;
 
 function harvest(state: GameState, share: number): void {
   const fresh: Partial<Record<string, number>> = config.game.harvester.fresh_yield;
@@ -68,7 +45,8 @@ function harvest(state: GameState, share: number): void {
   // Geology counts for one Harvester only: the first that produces.
   let geology = curveYield(bonusCurve, knowledgeLevel(state, 'geology'));
   for (const b of state.buildings) {
-    if (b.buildingId !== HARVESTER || b.level <= 0 || !running(state, b.pendingUntilTick)) continue;
+    if (b.buildingId !== HARVESTER || b.level <= 0) continue;
+    if (!running(state, b.pendingUntilTick) || !running(state, b.outageUntilTick)) continue;
     const tile = state.tiles.find((t) => t.q === b.tileX && t.r === b.tileY);
     const deposit = tile && max[tile.tileType];
     if (!tile || !deposit) continue;
@@ -107,9 +85,28 @@ function production(state: GameState): void {
   }
 }
 
-function food(state: GameState): void {
+/** Organics the employed colonists eat per Sol. */
+function foodNeed(state: GameState): number {
   const employed = Math.min(Math.max(0, state.resources.supply), Math.max(0, jobsOf(state)));
-  const need = Math.trunc(employed / Math.max(1, config.game.food.supply_per_eater));
+  return Math.trunc(employed / Math.max(1, config.game.food.supply_per_eater));
+}
+
+/** What the next Sol would grow and eat (ResourceFlowService::organicsBalance). */
+export function organicsBalance(state: GameState): { harvest: number; need: number } {
+  const share = staffingShare(state);
+  const farm = state.buildings.find((b) => b.buildingId === BIO_FACILITY);
+  if (!farm || farm.level <= 0) return { harvest: 0, need: foodNeed(state) };
+  const curves: Record<string, Record<string, number>> = config.game.production_curve['41'];
+  const bonus: Record<string, number> = config.game.agronomy_agrardom_bonus_per_level;
+  const yields = running(state, farm.pendingUntilTick)
+    ? round(curveYield(curves[String(RES_ORGANICS)] ?? {}, farm.level) * share)
+    : 0;
+  const grown = yields + round(curveYield(bonus, knowledgeLevel(state, 'agronomy')) * share);
+  return { harvest: grown, need: foodNeed(state) };
+}
+
+function food(state: GameState): void {
+  const need = foodNeed(state);
   const stock = state.resources.organics;
   const consumed = Math.min(stock, Math.max(0, need));
   state.resources.organics -= consumed;
@@ -177,7 +174,9 @@ function upkeep(state: GameState): void {
   const paid = Math.min(state.resources.credits, due);
   state.resources.credits -= paid;
   state.run.nexusDebt += due - paid;
-  for (const advisor of state.advisors) advisor.activeTicks++;
+  for (const advisor of state.advisors) {
+    if (advisor.lockedUntilTick === null) advisor.activeTicks++;
+  }
 }
 
 /** Books one Sol of the colony economy and advances to the next one. */
@@ -187,6 +186,7 @@ export function economyTick(draft: GameState): void {
   decay(draft);
   production(draft);
   food(draft);
+  encounters(draft);
   draft.resources.supply = supplyCap(draft);
   trust(draft);
   credits(draft);

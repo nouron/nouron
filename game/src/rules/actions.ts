@@ -28,6 +28,8 @@ import {
 } from './knowledge.ts';
 import { colonyZone } from './map.ts';
 import { advanceRun } from './run.ts';
+import { secure } from './encounters.ts';
+import { deliver, repay } from './nexus.ts';
 import { economyTick } from './tick.ts';
 
 export type Action =
@@ -39,6 +41,9 @@ export type Action =
   | { type: 'fire'; personellId: number }
   | { type: 'promote'; personellId: number }
   | { type: 'research'; id: number; order: 'add' | 'levelup'; ap: number }
+  | { type: 'secure'; buildingId: number; instanceId: number }
+  | { type: 'deliver' }
+  | { type: 'repay' }
   | { type: 'endSol' };
 
 export interface ActionInfo {
@@ -159,6 +164,8 @@ function place(state: GameState, { buildingId, q, r }: { buildingId: number; q: 
     }
     if (isMove) {
       existing.pendingUntilTick = state.tick;
+      // Moving away ends a geological instability.
+      existing.outageUntilTick = null;
       existing.placedAtTick = state.tick;
     }
     existing.tileX = q;
@@ -175,6 +182,7 @@ function place(state: GameState, { buildingId, q, r }: { buildingId: number; q: 
       tileY: r,
       pendingUntilTick: null,
       placedAtTick: state.tick,
+      outageUntilTick: null,
       apCapTick: null,
       apCapSpent: 0,
     });
@@ -287,7 +295,12 @@ function hire(state: GameState, { personellId }: { personellId: number }): Actio
   if (advisor.credits > state.resources.credits) fail('insufficient_credits');
 
   state.resources.credits -= advisor.credits;
-  state.advisors.push({ personellId: advisorId(key as keyof typeof config.advisors), rank: 1, activeTicks: 0 });
+  state.advisors.push({
+    personellId: advisorId(key as keyof typeof config.advisors),
+    rank: 1,
+    activeTicks: 0,
+    lockedUntilTick: null,
+  });
   log(state, 'techtree.advisor_hired', 'techtree', state.tick + 1);
   return {};
 }
@@ -341,6 +354,15 @@ export function act(state: GameState, action: Action): ActionResult<ActionInfo> 
         return fire(draft, a);
       case 'promote':
         return promote(draft, a);
+      case 'secure':
+        secure(draft, a.buildingId, a.instanceId);
+        return {};
+      case 'deliver':
+        deliver(draft);
+        return {};
+      case 'repay':
+        repay(draft);
+        return {};
       case 'endSol':
         economyTick(draft);
         advanceRun(draft);

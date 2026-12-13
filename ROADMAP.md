@@ -33,7 +33,16 @@ Erledigt 2026-11-05/06 (PR #452, #454): Nexus-DB als Asset-Datenbank (T55/T56), 
 
 Spec `docs/superpowers/specs/2026-12-13-offline-typescript-port-design.md`, ADR 0008, Stand in `game/README.md`.
 Etappen 1 und 2 (Fundament, neuer Lauf) erledigt, Etappe 3 (Wirtschaft) bis auf Rabattgutscheine; Etappe 4
-(Sol-Wechsel) ohne Begegnungen, Run-Fortschritt nur Phase 1 und Niederlagen.
+(Sol-Wechsel) mit Begegnungen und Run-Fortschritt bis Sieg und Niederlage; offen sind die Ziele, die an Hangar,
+Handel und Cantina hängen (Etappe 5).
+
+- [ ] **Fehler im PHP-Spiel** (Fund aus der Portierung, 2026-12-13): Ein neuer Lauf übernimmt Seuche und Hungerzähler des
+  vorigen Laufs, weil `OnboardingService::resetColonyToSol1()` die Spalten in `glx_colonies` nicht zurücksetzt. In
+  `game/` tritt das nicht auf.
+- [ ] **Fehler im PHP-Spiel: Nexus-Sanktion wirkt dauerhaft** (2026-12-13): Die Sanktion soll einen Berater für einen Sol
+  sperren. `AdvisorService::getApBreakdown()` und `GameTick::incrementAdvisorTicks()` prüfen aber nur
+  `whereNull('unavailable_until_tick')`, der Berater gibt danach nie wieder AP und sammelt keine Dienstzeit. Der
+  Fach-Deckel kommt dagegen nach Ablauf zurück. `game/` bildet das vorerst genau so ab (Owner-Entscheidung offen).
 
 Quelle des A/C-Katalogs: `docs/audit-implementierungsstand-2026-09-06.md` (Kategorien A + C). Kategorien B und D (Doku-Hygiene) wurden am 2026-09-06 direkt behoben; das GDD wurde am selben Tag von gestapelten Nachträgen/Korrekturen auf Ist-/Soll-Zustand konsolidiert (3640 → ~2990 Zeilen). T-Punkte sind zusätzliche, nicht im ursprünglichen Audit erfasste Funde. D-Punkte sind die weiterhin offenen Themen aus Phase 4 (AP-Ratenmodell & Regolith-Balance, Design in GDD §3, §4b, §4c, §6, §13.1–13.7, Anhang A/B) — zusammengelegt mit dem A/C/T-Katalog gemäß Owner-Entscheidung 2026-09-22 (vorher als separater Abschnitt geführt, mit verschachtelten Sub-Stufen-IDs S1b/S1d/S3/S4/S5/S6/S7; bei einer zweiten Restrukturierung am selben Tag auf eine flache D1–D7-Nummerierung ohne Buchstaben-Suffixe umgestellt — die alte Phasen-Bezeichnung „Phase 3o" wurde dabei ebenfalls zu „Phase 4" vereinheitlicht, siehe unten).
 

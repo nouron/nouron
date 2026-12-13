@@ -17,7 +17,7 @@ function phase1Done(): GameState {
   const state = newRun(5n);
   building(state, 25, 2);
   for (const id of [41, 54, 52]) building(state, id, 1);
-  state.advisors = [35, 92].map((personellId) => ({ personellId, rank: 1, activeTicks: 0 }));
+  state.advisors = [35, 92].map((personellId) => ({ personellId, rank: 1, activeTicks: 0, lockedUntilTick: null }));
   return state;
 }
 
@@ -93,5 +93,19 @@ describe('run progress after a Sol', () => {
     expect(state.run).toMatchObject({ status: 'failed', failReason: 'trust_collapse' });
     expect(state.tick).toBeLessThan(20);
     expect(act(state, { type: 'endSol' })).toEqual({ ok: false, error: 'run_not_started' });
+  });
+});
+
+describe('winning', () => {
+  it('completes the run once two tasks are done, and scores it', () => {
+    const state = newRun(5n);
+    state.tick = 40;
+    const done = (taskKey: string) => ({ taskKey, target: 1, current: 1, streak: 0, best: 0, completedAt: 39 });
+    Object.assign(state.run, { phase: 2, phase2StartTick: 20, objectives: [done('a'), done('b')] });
+    state.resources.credits = 1234;
+    state.resources.trust = 60;
+    advanceRun(state);
+    expect(state.run).toMatchObject({ status: 'completed', failReason: null, score: 2000 + 600 + 123 + 300 });
+    expect(names(state)).toContain('run.run_completed');
   });
 });

@@ -37,9 +37,16 @@ describe('a tampered or damaged save', () => {
     ['negative AP use', (s) => (s.apUsed.amount = -100)],
     ['negative resources', (s) => (s.resources.regolith = -1)],
     ['a building twice', (s) => s.buildings.push(...s.buildings.slice(0, 1).map((b) => ({ ...b })))],
-    ['an advisor twice', (s) => s.advisors.push(...[1, 2].map(() => ({ personellId: 35, rank: 1, activeTicks: 0 })))],
-    ['an unknown advisor', (s) => s.advisors.push({ personellId: 1, rank: 1, activeTicks: 0 })],
-    ['an advisor rank that does not exist', (s) => s.advisors.push({ personellId: 35, rank: 9, activeTicks: 0 })],
+    [
+      'an advisor twice',
+      (s) =>
+        s.advisors.push(...[1, 2].map(() => ({ personellId: 35, rank: 1, activeTicks: 0, lockedUntilTick: null }))),
+    ],
+    ['an unknown advisor', (s) => s.advisors.push({ personellId: 1, rank: 1, activeTicks: 0, lockedUntilTick: null })],
+    [
+      'an advisor rank that does not exist',
+      (s) => s.advisors.push({ personellId: 35, rank: 9, activeTicks: 0, lockedUntilTick: null }),
+    ],
   ])('rejects %s', (_, change) => {
     expect(broken(change)).toThrow(SaveError);
   });

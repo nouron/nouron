@@ -1,9 +1,9 @@
 // Port of the run progress after a Sol (RunProgressService): phase 1, objective draw, fail states.
-// ponytail: objective progress, Nexus checkpoints and the score are not ported, so phase 2 cannot be won yet.
 import { config } from '../data.ts';
 import { crc32 } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { levelOf } from './economy.ts';
+import { nexusCheckpoint, score, updateObjectives } from './objectives.ts';
 import { BAR, BIO_FACILITY, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, SCIENCELAB, UPLINK_STATION } from './ids.ts';
 
 const OPENINGS = new Map([
@@ -43,8 +43,7 @@ export function phase1Criteria(state: GameState): Criterion[] {
     criterion('agrardom', standing(BIO_FACILITY) ? 1 : 0, 1),
     criterion('uplink', standing(UPLINK_STATION) ? 1 : 0, 1),
     criterion('path_building', [...OPENINGS.keys()].some(standing) ? 1 : 0, 1),
-    // ponytail: PHP skips locked advisors; locks arrive with the Nexus checkpoints.
-    criterion('advisors', Math.min(state.advisors.length, 2), 2),
+    criterion('advisors', Math.min(state.advisors.filter((a) => (a.lockedUntilTick ?? -1) < state.tick).length, 2), 2),
   ];
 }
 
@@ -102,6 +101,34 @@ export function failReason(state: GameState): string | null {
   return state.tick >= rules.tick_limit ? 'time_limit' : null;
 }
 
+function end(state: GameState, status: 'completed' | 'failed', reason: string | null): void {
+  state.run.status = status;
+  state.run.failReason = reason;
+  state.run.score = score(state);
+  const known = ['trust_collapse', 'nexus_debt', 'phase1_deadline'];
+  const suffix = reason === 'trust_collapse' ? 'trust' : known.includes(reason ?? '') ? reason : 'time';
+  emit(state, status === 'completed' ? 'run.run_completed' : `run.run_failed_${String(suffix)}`);
+}
+
+/** Phase 2 after a Sol; true when the run has ended. */
+function phase2(state: GameState): boolean {
+  const rules = config.game.run;
+  updateObjectives(state);
+  nexusCheckpoint(state);
+  // From Sol 55 of phase 2 on Nexus calls in a debt that is too high, before a victory counts.
+  if (
+    state.tick - (state.run.phase2StartTick ?? state.tick) >= 55 &&
+    state.run.nexusDebt > rules.nexus_debt_fail_threshold
+  ) {
+    end(state, 'failed', 'nexus_debt');
+    return true;
+  }
+  if (state.tick >= rules.tick_limit - rules.countdown_sols_before_limit) emitOnce(state, 'run.nexus_countdown_sol80');
+  if (state.run.objectives.filter((o) => o.completedAt !== null).length < 2) return false;
+  end(state, 'completed', null);
+  return true;
+}
+
 /** Runs after the Sol tick, on the new Sol. */
 export function advanceRun(state: GameState): void {
   const rules = config.game.run;
@@ -112,23 +139,22 @@ export function advanceRun(state: GameState): void {
       state.run.objectives = selectObjectives(BigInt(state.seed), opening(state)).map((taskKey) => ({
         taskKey,
         target: tasks[taskKey]?.target ?? 1,
+        current: 0,
+        streak: 0,
+        best: 0,
+        completedAt: null,
       }));
       emit(state, 'run.phase1_complete');
     } else if (state.tick >= rules.phase1_warning_sol) {
       emitOnce(state, 'run.nexus_phase1_warning');
     }
   }
+  if (state.run.phase === 2 && phase2(state)) return;
 
   const trust = state.resources.trust;
   if (trust < rules.trust_warning.nexus_warning && trust >= rules.trust_fail_threshold) {
     emitOnce(state, 'run.nexus_trust_critical');
   }
-
   const reason = failReason(state);
-  if (reason === null) return;
-  state.run.status = 'failed';
-  state.run.failReason = reason;
-  const known = ['trust_collapse', 'nexus_debt', 'phase1_deadline'];
-  const suffix = reason === 'trust_collapse' ? 'trust' : known.includes(reason) ? reason : 'time';
-  emit(state, `run.run_failed_${suffix}`);
+  if (reason !== null) end(state, 'failed', reason);
 }
