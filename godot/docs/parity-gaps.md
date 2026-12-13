@@ -1,0 +1,18 @@
+# Abgleich Godot-Port ↔ Original (Stand 2026-12-13)
+
+Quelle: Textschlüssel (`t()` im Frontend gegen `NConfig.text`), `config('game.*')` gegen `NConfig.game`, API-Routen. Spielregeln sind laut Abgleich vorhanden; die Lücken liegen fast alle in der Oberfläche. Reihenfolge = Abarbeitung.
+
+| # | Lücke | Original | Größe | Stand |
+|---|---|---|---|---|
+| 1 | AP-Knopf mit Segmentbalken, Sol-Limit-Marke, gesperrter Zustand (Ausbauen, Kenntnis, Hangar-Training); Knöpfe ohne genug AP/Regolith sehen gesperrt aus und nennen den Grund | `ApUpgradeButton`, `ap-bar.js`, `colony.reason_*` | M | offen |
+| 2 | Ressourcen-Details beim Antippen (Credits, Kolonisten, Regolith/Organika-Bilanz je Sol, Vertrauen mit Stufenleiter, AP-Herkunft, Sol) und Warnmarke an der Leiste | `ResourceBar`, `ResourceRail` | L | offen |
+| 3 | Kachel-Infos: Gelände-Chips und Koordinaten, Harvester-Vorrat in Solen, nächste Zonenerweiterung, Fund-Meldung beim Erkunden | `TileTerrain`, Kolonie-Seite | M | offen |
+| 4 | Bauen/Ausbauen: Kosten und „bereits bezahlt“, Baustellen-Hinweis, „Stufe erreicht“-Meldung mit Wirkung, Fokus-Hinweis, Belegschaft, Tipps (Harvester verlegen, Kolonisten voll) | Kolonie-Seite, `colony.level_popup`, `onboarding_trigger_*` | M | offen |
+| 5 | Kommandozentrale: Nexus-Lieferung/-Rückzahlung mit Bestätigung, Fortschritt und Warnungen; Folgen bei Nahrungsmangel; Sprung zu Beratern | `command-center` | S | offen |
+| 6 | Hangar: Buchtwechsel, Missionsdialog (Verschleiß, Sperrgründe, Zielwahl), Lieferung/Wartestellung, Trainingsanzeige | `hangar` | M | offen |
+| 7 | Cantina: Barkeeper-Feinheiten, Verhandlungs-Label, Gesprächs-Deckel-Hinweise | `cantina` | S | offen |
+| 8 | Berater: Pfad-Führung, Voraussetzungen, Slot-Zeile | `advisors` | S | offen |
+| 9 | Techtree: Zoom, Legende, Sprung zur Kachel | `techtree` | S | offen |
+| 10 | Einstellungen: Hinweise aus/an; Lobby: Umbenennen, Run-Liste (Spalten) | `settings`, `lobby` | S | offen |
+
+Bewusst nicht portiert (Server-Funktionen): Anmeldung/Registrierung, Passwort/Profil, Feedback-Knopf, Admin, DebugBar, Netzfehler-Texte.
