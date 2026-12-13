@@ -27,6 +27,7 @@ import {
   recordDaily,
 } from './knowledge.ts';
 import { colonyZone } from './map.ts';
+import { advanceRun } from './run.ts';
 import { economyTick } from './tick.ts';
 
 export type Action =
@@ -340,6 +341,8 @@ export function act(state: GameState, action: Action): ActionResult<ActionInfo> 
         return promote(draft, a);
       case 'endSol':
         economyTick(draft);
+        advanceRun(draft);
+        draft.events.push({ tick: draft.tick, event: 'run.sol_advanced', area: 'run' });
         return {};
       case 'research':
         return research(draft, a);

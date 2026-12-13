@@ -11,7 +11,14 @@ describe('Sol-1 state parity with PHP', () => {
     const state = parseSave(newRun(BigInt(php.seed)));
 
     expect(state.tick).toBe(php.run.tick);
-    expect(state.run).toEqual({ status: php.run.status, phase: php.run.phase, nexusDebt: php.run.nexusDebt });
+    expect(state.run).toEqual({
+      status: php.run.status,
+      phase: php.run.phase,
+      nexusDebt: php.run.nexusDebt,
+      phase2StartTick: null,
+      failReason: null,
+      objectives: [],
+    });
     expect(state.resources).toEqual({
       credits: php.credits,
       supply: php.supply,

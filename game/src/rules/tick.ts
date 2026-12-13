@@ -182,6 +182,8 @@ function upkeep(state: GameState): void {
 
 /** Books one Sol of the colony economy and advances to the next one. */
 export function economyTick(draft: GameState): void {
+  // As in SolController: raise the Sol first, the tick then books the new one.
+  draft.tick++;
   decay(draft);
   production(draft);
   food(draft);
@@ -189,5 +191,4 @@ export function economyTick(draft: GameState): void {
   trust(draft);
   credits(draft);
   upkeep(draft);
-  draft.tick++;
 }

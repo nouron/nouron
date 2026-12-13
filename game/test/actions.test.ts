@@ -4,10 +4,12 @@ import { apAvailable } from '../src/rules/ap.ts';
 import { statusValue } from '../src/rules/economy.ts';
 import { act, type Action } from '../src/rules/actions.ts';
 import { newRun } from '../src/rules/newRun.ts';
+import { economyTick } from '../src/rules/tick.ts';
 import type { GameState } from '../src/state.ts';
 import golden from './golden/actions.json' with { type: 'json' };
 
-type DebugStep = {
+// The recording runs only the economy phases of a Sol ("sol"): no run progress, so a run cannot end.
+type Grant = {
   type: 'grant';
   regolith?: number;
   compounds?: number;
@@ -16,11 +18,16 @@ type DebugStep = {
   trust?: number;
   damage?: number;
 };
-type Step = Action | DebugStep | { type: 'sol' };
+type DebugStep = { type: 'sol' } | Grant;
+type Step = Action | DebugStep;
 
-/** "grant" mirrors the exporter and is not a game action; "sol" is the game's endSol. */
+/** "sol" and "grant" mirror the exporter. They are not game actions. */
 function applyDebug(state: GameState, step: DebugStep): GameState {
   const next = structuredClone(state);
+  if (step.type === 'sol') {
+    economyTick(next);
+    return next;
+  }
   const { regolith, compounds, organics, credits, trust, damage } = step;
   Object.assign(next.resources, JSON.parse(JSON.stringify({ regolith, compounds, organics, credits, trust })));
   if (damage) for (const b of next.buildings) b.statusPoints = statusValue(Math.max(0, b.statusPoints - damage - 0.4));
@@ -89,10 +96,10 @@ describe('colony actions parity with PHP', () => {
         const current = step as Step;
         const before = state;
         let actual: Record<string, unknown> = { ok: true };
-        if (current.type === 'grant') {
+        if (current.type === 'sol' || current.type === 'grant') {
           state = applyDebug(state, current);
         } else {
-          const outcome = act(state, current.type === 'sol' ? { type: 'endSol' } : current);
+          const outcome = act(state, current);
           if (outcome.ok) {
             state = outcome.state;
             actual = { ok: true, ...outcome.info };

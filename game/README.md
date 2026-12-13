@@ -28,10 +28,11 @@ After rule or balance changes on the PHP side, from the repository root:
 php tools/port/export-data.php
 php tools/port/export-golden.php
 bin/phpunit tools/port/ExportNewRunGoldenTest.php
-bin/phpunit tools/port/ExportActionsGoldenTest.php   # several minutes
+bin/phpunit tools/port/ExportRunGoldenTest.php
+bin/phpunit tools/port/ExportActionsGoldenTest.php   # about ten minutes
 ```
 
-The two PHPUnit exporters use the test database. `phpunit.xml` switches the AP, resource and supply
+The PHPUnit exporters use the test database. `phpunit.xml` switches the AP, resource and supply
 checks off; the action exporter switches them on again.
 
 ## Ported
@@ -39,7 +40,7 @@ checks off; the action exporter switches them on again.
 New run (map, finds, colony zone, start state) · explore, place, invest, repair, hire, fire, promote ·
 Sol economy: building decay and level-down, production, food, supply cap, trust, passive credits,
 advisor upkeep (action `endSol`) · knowledge: invest and level up, per-Sol caps, CC gate, discounts, yield, trust and free
-exploration bonuses.
+exploration bonuses · run progress after a Sol: phase 1, objective draw, warnings and fail states.
 
 ## Not ported yet
 
@@ -47,7 +48,10 @@ exploration bonuses.
 - Encounters (storm, instability, plague) and their AP malus
 - Hangar, ships, missions; cantina; merchant; trading; Nexus deliveries, loan, imports
 - Path depth, discount vouchers
-- Run phases, objectives, fail states, score; onboarding hints; Sol report; codex
+- Objective progress, Nexus checkpoints, winning, score; onboarding hints; Sol report; codex
 - The API layer for the frontend, language files, PWA
 
-So a Sol in `game/` is not yet a playable Sol.
+So a Sol in `game/` is not yet a playable Sol: a run can be lost, but not yet won.
+
+`endSol` (economy plus run progress) is compared with PHP in parts: the economy phases by replay, the run
+checks by random situations. The two together are not yet compared with a full `game:tick`.

@@ -5,6 +5,7 @@ require __DIR__.'/bootstrap.php';
 
 use App\Services\ColonyTileService;
 use App\Services\FindPoolService;
+use App\Services\RunProgressService;
 use App\Support\RunSeed;
 use App\Support\SeededRandom;
 
@@ -35,3 +36,12 @@ foreach ([0, 1, 2, 3, 7, 42, 99, 1000, 31337, 123456789, 0x7FFFFFFFFFFF, PHP_INT
     $maps[] = ['seed' => (string) $seed, 'tiles' => $finds->assign($tiles->randomizeOuterRingRows($seed), $seed)];
 }
 writeJson('test/golden/maps.json', $maps);
+
+$progress = app(RunProgressService::class);
+$draws = [];
+foreach (array_merge(range(0, 60), [123456789, 0x7FFFFFFFFFFF, PHP_INT_MAX]) as $seed) {
+    foreach ([null, 'sciencelab', 'hangar', 'bar'] as $opening) {
+        $draws[] = [(string) $seed, $opening, $progress->selectObjectives($seed, $opening)];
+    }
+}
+writeJson('test/golden/objectives.json', $draws);

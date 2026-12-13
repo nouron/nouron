@@ -50,7 +50,14 @@ export function newRun(seed: bigint): GameState {
     version: SAVE_VERSION,
     seed: seed.toString(),
     tick: 0,
-    run: { status: 'active', phase: 1, nexusDebt: config.game.run.start_loan },
+    run: {
+      status: 'active',
+      phase: 1,
+      nexusDebt: config.game.run.start_loan,
+      phase2StartTick: null,
+      failReason: null,
+      objectives: [],
+    },
     resources: {
       credits: config.game.run.start_loan,
       // Start colonists = housing of the start buildings.

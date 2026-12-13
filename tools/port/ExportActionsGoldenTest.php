@@ -295,8 +295,9 @@ class ExportActionsGoldenTest extends TestCase
     private function apply(array $step): array
     {
         if ($step['type'] === 'sol') {
-            $this->economyTick();
+            // As in SolController: raise the Sol first, the tick then books the new one.
             $this->useTick($this->tick + 1);
+            $this->economyTick();
 
             return ['ok' => true];
         }

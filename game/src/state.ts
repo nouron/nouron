@@ -30,7 +30,14 @@ const stateSchema = z.object({
   /** Decimal string: run seeds go up to 2^63 and do not fit a JSON number. */
   seed: z.string().regex(/^\d+$/),
   tick: int,
-  run: z.object({ status: z.enum(['active', 'completed', 'failed']), phase: int, nexusDebt: int }),
+  run: z.object({
+    status: z.enum(['active', 'completed', 'failed']),
+    phase: int,
+    nexusDebt: int,
+    phase2StartTick: int.nullable(),
+    failReason: z.string().nullable(),
+    objectives: z.array(z.object({ taskKey: z.string(), target: count })),
+  }),
   resources: z.object({
     credits: count,
     supply: count,
