@@ -4,6 +4,7 @@ import { buildingById, config } from '../data.ts';
 import { reduceSeed, seededInt } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { apAvailable, spendAp } from './ap.ts';
+import { levelOf } from './economy.ts';
 import { HARVESTER, INFIRMARY, SECURITY_HUB } from './ids.ts';
 import { curveYield, knowledgeLevel } from './knowledge.ts';
 import { levelDown } from './levelDown.ts';
@@ -55,8 +56,9 @@ export function secure(state: GameState, buildingId: number, instanceId: number)
 const TIERS = ['encounter_won', 'encounter_lost', 'colony_threatened'];
 
 /** Tier 0 holds, 1 damages, 2 destroys a level. Unsecured buildings count one tier worse. */
-function strike(state: GameState, b: Building, penalty: number, mitigation: number): number {
+function strike(state: GameState, b: Building, penalty: number, hubLevel: number): number {
   const rules = config.game.encounter;
+  const mitigation = hubLevel > 0 ? config.buildings.securityHub.sp_loss_mitigation_pct : 0;
   const maxStatus = buildingById(b.buildingId).maxStatusPoints;
   // PHP casts the stored status to int, also for a building that holds.
   const status = Math.trunc(b.statusPoints);
@@ -66,7 +68,7 @@ function strike(state: GameState, b: Building, penalty: number, mitigation: numb
 
   const loss = Math.round(maxStatus * rules.damaged_sp_loss_pct * (1 - mitigation));
   b.statusPoints = tier === 0 ? status : tier === 1 ? Math.max(0, status - loss) : 0;
-  if (tier > 0 && b.statusPoints <= 0) levelDown(state, b);
+  if (tier > 0 && b.statusPoints <= 0) levelDown(state, b, hubLevel);
   return tier;
 }
 
@@ -76,15 +78,13 @@ function resolveStorm(state: GameState): void {
   const targets = stormTargets(state);
   if (targets.length === 0) return;
 
-  const mitigation = state.buildings.some((b) => b.buildingId === SECURITY_HUB && b.level > 0)
-    ? config.buildings.securityHub.sp_loss_mitigation_pct
-    : 0;
+  const hubLevel = levelOf(state, SECURITY_HUB);
   let worst = 0;
   for (const b of targets) {
     const penalty = isSecured(state, warningTick, b)
       ? 0
       : Math.max(0, config.game.encounter.storm.unsecured_tier_penalty);
-    worst = Math.max(worst, strike(state, b, penalty, mitigation));
+    worst = Math.max(worst, strike(state, b, penalty, hubLevel));
   }
   state.trustEvents.push({ tick: state.tick, type: TIERS[worst] ?? 'encounter_won' });
   emit(state, 'encounter.storm_resolved');

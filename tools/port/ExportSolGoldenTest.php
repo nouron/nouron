@@ -52,6 +52,12 @@ class ExportSolGoldenTest extends ExportActionsGoldenTest
         'game.run.tasks.task_nexus_repayment.interval' => 3,
     ];
 
+    /** The inherited recording would overwrite actions.json with Sol semantics. */
+    public function test_export_action_sequences(): void
+    {
+        $this->markTestSkipped('Recorded by ExportActionsGoldenTest.');
+    }
+
     public function test_export_sols(): void
     {
         config(self::OVERRIDES);

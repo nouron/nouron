@@ -19,11 +19,12 @@ const event = (state: GameState, name: string, area: string): void => {
 };
 
 function decay(state: GameState): void {
+  const hubLevel = levelOf(state, SECURITY_HUB);
   for (const b of state.buildings) {
     if (b.level <= 0) continue;
     const status = statusValue(b.statusPoints - buildingById(b.buildingId).decayRate);
     if (status > 0) b.statusPoints = status;
-    else levelDown(state, b);
+    else levelDown(state, b, hubLevel);
   }
 }
 

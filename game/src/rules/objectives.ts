@@ -117,13 +117,13 @@ export function nexusCheckpoint(state: GameState): void {
 
 export function score(state: GameState): number {
   if (state.run.status === 'failed') return 0;
-  const weights = config.game.run.score_weights;
+  // PHP calculateScore() has these weights written out; it does not read game.run.score_weights.
   const completed = state.run.objectives.filter((o) => o.completedAt !== null).length;
   return Math.max(
     0,
-    completed * weights.task_completed +
-      (config.game.run.tick_limit - state.tick) * weights.ticks_saved +
-      Math.trunc(state.resources.credits / weights.credits_divisor) +
-      state.resources.trust * weights.trust_multiplier,
+    completed * 1000 +
+      (config.game.run.tick_limit - state.tick) * 10 +
+      Math.trunc(state.resources.credits / 10) +
+      state.resources.trust * 5,
   );
 }
