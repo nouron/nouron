@@ -485,3 +485,23 @@ func test_each_further_path_building_waits_for_the_next_cc_level() -> void:
 	eq(c.path_gate_level(), 3)
 	c.building(CC, 1)["level"] = 3
 	eq(c.place_blocker(52, -1, 1), "")
+
+
+func test_next_cc_level_names_its_tiles() -> void:
+	var c := _colony()
+	var soon := c.next_zone_keys()
+	eq(soon.size(), int(NConfig.game("colony_zone_expansion")[1]))
+	ok(soon.keys().all(func(k): return not c.tiles[k]["is_colony_zone"]))
+	c.building(CC, 1)["level"] = 2
+	c.assign_zone()
+	ok(soon.keys().all(func(k): return c.tiles[k]["is_colony_zone"]), "exactly those are claimed")
+
+
+func test_harvester_deposit_lasts_a_number_of_sols() -> void:
+	var c := _colony()
+	eq(c.harvester_sols_remaining(), -1, "not on regolith")
+	var t := c.tile(1, 0)
+	t["tile_type"] = "regolith_y2_d2"
+	t["resource_amount"] = 100
+	var rate := int(NConfig.game("harvester.fresh_yield.regolith_y2_d2"))
+	eq(c.harvester_sols_remaining(), ceili(100.0 / rate))

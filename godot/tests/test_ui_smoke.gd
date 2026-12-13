@@ -777,3 +777,33 @@ func test_tapping_a_resource_opens_its_details() -> void:
 	node._close_info()
 	ok(node._info == null)
 	node.free()
+
+
+func test_tile_panel_names_zone_terrain_and_position() -> void:
+	var node := _main_node()
+	var soon: String = node.colony.next_zone_keys().keys()[0]
+	var t: Dictionary = node.colony.tiles[soon]
+	node._selected = Vector2i(t["q"], t["r"])
+	node._refresh()
+	var all := " ".join(_texts(node._panel_body, []))
+	ok(all.contains(NConfig.text("colony.zone_soon")), all)
+	ok(all.contains("Ring %d" % t["ring"]))
+	ok(all.contains(NConfig.text("colony.chip_unexplored" if not t["is_explored"] else "colony.chip_explored")) or not t["is_explored"], all)
+	node.free()
+
+
+func test_a_decoded_signal_announces_the_find() -> void:
+	var node := _main_node()
+	var t: Dictionary = node.colony.tile(1, 0)
+	var far: Dictionary = node.colony.tiles.values().filter(func(x): return x["is_explored"] and x["tile_type"].begins_with("regolith_"))[0]
+	far["event_type"] = "find_small"
+	far["is_deep_scanned"] = false
+	node.colony.ap_left = 4
+	node._selected = Vector2i(far["q"], far["r"])
+	node._refresh()
+	ok(" ".join(_texts(node._panel_body, [])).contains(NConfig.text("colony.chip_signal")))
+	node._do_deep_scan(far["q"], far["r"])
+	var all := " ".join(_texts(node, []))
+	ok(all.contains(NConfig.text("colony.discovery_title")), all)
+	ok(all.contains(NConfig.text("colony.find_small_desc")))
+	node.free()
