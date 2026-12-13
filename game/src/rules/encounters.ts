@@ -45,7 +45,8 @@ export function secure(state: GameState, buildingId: number, instanceId: number)
     throw new RuleError('not_secure_target');
   }
   if (isSecured(state, front.warningTick, target)) throw new RuleError('already_secured');
-  const { ap_per_building: cost, cap_per_sol: cap } = config.game.encounter.secure;
+  const cost = Math.max(0, config.game.encounter.secure.ap_per_building);
+  const cap = Math.max(1, config.game.encounter.secure.cap_per_sol);
   if (state.secured.filter((s) => s.tick === state.tick).length >= cap) throw new RuleError('secure_cap');
   if (apAvailable(state) < cost) throw new RuleError('ap_limit');
   spendAp(state, cost);
@@ -137,7 +138,8 @@ function rollPlague(state: GameState, ramp: number): boolean {
     .sort((a, b) => a.instanceId - b.instanceId);
   const health = reduction(config.game.health_plague_risk_reduction_per_lv, knowledgeLevel(state, 'health'));
   const cut = Math.min(cap, (infirmary?.level ?? 0) * perLevel + health);
-  const chance = rules.chance_per_sol_when_emergent * (1 - cut) * ramp;
+  // Grouped as in PHP, so that the last bit of the float agrees.
+  const chance = rules.chance_per_sol_when_emergent * ((1 - cut) * ramp);
   if (roll(state, 179424673n, 32416187n) >= chance) return false;
   state.plague = { untilTick: state.tick + rules.debuff_sols, apReduction: rules.ap_reduction };
   state.trustEvents.push({ tick: state.tick, type: 'colony_threatened' });
