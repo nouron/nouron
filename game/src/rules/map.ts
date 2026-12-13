@@ -15,14 +15,13 @@ const COMBOS = ['y1_d1', 'y1_d2', 'y1_d3', 'y2_d1', 'y2_d2', 'y2_d3', 'y3_d1', '
 type Coord = [q: number, r: number];
 
 /** Array access that fails loudly instead of yielding undefined. */
-// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- T ties the result to the list
 function at<T>(list: readonly T[], index: number): T {
   const value = list[index];
   if (value === undefined) throw new RangeError(`index ${index} out of bounds`);
   return value;
 }
 
-function swap<T>(list: T[], i: number, j: number): void {
+function swap(list: unknown[], i: number, j: number): void {
   [list[i], list[j]] = [at(list, j), at(list, i)];
 }
 
