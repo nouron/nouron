@@ -166,7 +166,7 @@ return [
     // ── Onboarding — Nexus Briefing (INNN, event_type = 'onboarding.nexus_briefing') ──
 
     'onboarding_nexus_briefing_title' => 'Concession activated — Colony :colony',
-    'onboarding_nexus_briefing_body' => 'Command Center and Harvester operational. Starting capital: 3,000 CR — Nexus loan, repayment pending. Regolith reserve: 200 RG. Colony viability under continuous assessment. Subsidies active until further notice.',
+    'onboarding_nexus_briefing_body' => 'Command Center and Harvester operational. Starting capital: 3,000 CR — Nexus loan, repayment pending. Regolith reserve: 300 RG. Colony viability under continuous assessment. Subsidies active until further notice.',
 
     // ── Onboarding — Inline trigger explanations ──────────────────────────────
 

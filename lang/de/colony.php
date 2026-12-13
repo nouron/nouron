@@ -171,7 +171,7 @@ return [
     // ── Onboarding — Nexus-Briefing (INNN, event_type = 'onboarding.nexus_briefing') ──
 
     'onboarding_nexus_briefing_title' => 'Konzession aktiviert — Kolonie :colony',
-    'onboarding_nexus_briefing_body' => 'Kommandozentrale und Harvester betriebsbereit. Startkapital: 3.000 CR — Nexus-Darlehen, Rückzahlung ausstehend. Regolith-Reserve: 200 RG. Lebensfähigkeit der Kolonie wird laufend bewertet. Subventionen bis auf Weiteres aktiv.',
+    'onboarding_nexus_briefing_body' => 'Kommandozentrale und Harvester betriebsbereit. Startkapital: 3.000 CR — Nexus-Darlehen, Rückzahlung ausstehend. Regolith-Reserve: 300 RG. Lebensfähigkeit der Kolonie wird laufend bewertet. Subventionen bis auf Weiteres aktiv.',
 
     // ── Onboarding — Inline-Trigger-Erklärungen ───────────────────────────────
 

@@ -132,7 +132,7 @@
         "first_visit_nexusdb_title": "Nexus-DB",
         "first_visit_nexusdb_text": "Technische Referenzdatenbank, herausgegeben vom Nexus — Einträge zu Gebäuden, Kenntnissen, Schiffen und Spielmechaniken. Keine Aktion erforderlich.",
         "onboarding_nexus_briefing_title": "Konzession aktiviert — Kolonie :colony",
-        "onboarding_nexus_briefing_body": "Kommandozentrale und Harvester betriebsbereit. Startkapital: 3.000 CR — Nexus-Darlehen, Rückzahlung ausstehend. Regolith-Reserve: 200 RG. Lebensfähigkeit der Kolonie wird laufend bewertet. Subventionen bis auf Weiteres aktiv.",
+        "onboarding_nexus_briefing_body": "Kommandozentrale und Harvester betriebsbereit. Startkapital: 3.000 CR — Nexus-Darlehen, Rückzahlung ausstehend. Regolith-Reserve: 300 RG. Lebensfähigkeit der Kolonie wird laufend bewertet. Subventionen bis auf Weiteres aktiv.",
         "onboarding_trigger_supply_full": "Keine freien Kolonisten mehr, neue Gebäude und Forschungen lassen sich nicht in Betrieb nehmen. Bau das Wohnhabitat aus oder bau Verbraucher ab.",
         "onboarding_trigger_ap_limit": "In diesem Sol sind keine AP mehr übrig.",
         "onboarding_trigger_harvester_move": "Verlegen kostet AP für jedes Feld Distanz und lohnt nur, wenn das Ziel spürbar ergiebiger ist. AP sind knapp.",

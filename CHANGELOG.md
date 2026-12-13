@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-13
+- Start-Briefing nennt die richtige Regolith-Reserve (300 statt 200 RG, Web und Godot)
 - Godot-Port: Abgleich mit dem Original abgeschlossen — Hinweissystem, AP-Anzeige mit Tagesdeckel, Info-Popups, fehlende Bau-/Aufstiegsregeln und restliche Screen-Details (`godot/docs/parity-gaps.md`)
 
 ## 2026-12-11
