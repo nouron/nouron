@@ -14,7 +14,7 @@ Verfahren für jede Balancing- oder Pacing-Arbeit. Hintergrund: Am 2026-10-16 kr
 
 ## Ablauf
 
-1. **Baseline messen, nicht rechnen.** Neuesten Batch auswerten: `php tools/phase1-budget.php --since=YYYYMMDD_HHMMSS` (UTC aus dem Report-Dateinamen). Liefert pro Eröffnung Phase-1-Ende, AP je Bot-Regel, Rg-Senken, Rg-Puffer. Gibt es keinen frischen Batch, zuerst einen fahren (siehe Messprotokoll).
+1. **Baseline messen, nicht rechnen.** Neuesten Batch auswerten: `php tools/phase1-budget.php --dir=storage/logs/playtest/<batch>`. Liefert pro Eröffnung Phase-1-Ende, AP je Bot-Regel, Rg-Senken, Rg-Puffer. Gibt es keinen frischen Batch, zuerst einen fahren (siehe Messprotokoll, nur mit Freigabe).
 2. **Bot-Fehler von Balance-Wand trennen.** Vor jedem Hebel prüfen: Baut der Bot Pflicht-Gebäude nicht (fehlende Regel), verbraucht er eine knappe Ressource für Nicht-Pflichtiges (myopische Regel) oder hortet er (unbegrenzte Instanz)? Erst wenn der Bot das Ziel nachweislich anpeilt, ist ein Ergebnis eine Balance-Aussage. Siehe Memory `feedback_zero_rule_gap_pattern` und `feedback_playtest_balance_investigation_method`.
 3. **Kausale Aussagen belegen, nicht nur korrelieren.** "X fehlt, wenn Y" ist noch keine Ursache: vor einem Fix den Entscheidungsweg eines Einzelfalls im Log bis zur Wahl verfolgen oder per Eingriff prüfen (2026-10-16: der Housing-Instanz-Fix griff in keinem Lauf). Den wirksamen Wert prüfen (der Bot stellt den Baumeister in Sol 0 ein, der Deckel ist base+Bonus).
 4. **Gerechnet und gemessen trennen.** Jede Zahl im Gespräch trägt ein Etikett. Zahlen aus Agenten oder eigener Rechnung sind Annahmen, bis sie gegen Reports geprüft sind. Dem Owner keine Entscheidung auf Basis nur gerechneter Zahlen vorlegen.
@@ -24,6 +24,8 @@ Verfahren für jede Balancing- oder Pacing-Arbeit. Hintergrund: Am 2026-10-16 kr
 8. **Entscheidungsdokument pflegen.** Neue Erkenntnis -> Zeile in "Messhistorie", geänderte Entscheidung -> Eintrag unter "Änderungen" mit Datum und Abhängigem. Entscheidungen des Owners dürfen sich ändern; jede hat Status (fest/vorläufig) und Auslöser. Eigene Deutungen als Annahme markieren, nie als Owner-Entscheidung.
 
 ## Messprotokoll
+
+Vor jedem Batch die Freigabe des Owners mit Dauerschätzung einholen, danach `touch .claude/.bot-approved` (gilt 3 Stunden).
 
 ```
 PLAYTEST_PROCESS_TIMEOUT=2700 nohup php artisan game:playtest --engine=utility \

@@ -26,10 +26,8 @@ Game designer. Own game feel, player experience, mechanical balance. Think from 
 | organics | Organika | Ja |
 | trust | Vertrauen | Nein |
 
-### Gebäude (11 aktiv, CC-Level als Gate)
-commandCenter (CC) → housingComplex, harvester, bioFacility (Phase 1)
-→ sciencelab, depot, infirmary, bar/Cantina (Phase 2)
-→ hangar (Phase 3) → temple (Phase 4) → monument (Phase 5)
+### Gebäude
+Liste, IDs und Level-Caps: `config/buildings.php` (Kommandozentrale als Gate).
 
 ### Kenntnisse (7, alle via Analytik-Labor)
 construction, agronomy, health, cartography, geology, trade, defense
@@ -37,17 +35,16 @@ construction, agronomy, health, cartography, geology, trade, defense
 ### Schiffe (3 Typen)
 drone (Erkundung), freighter (Transport), corvette (Schutz/Begegnungen)
 
-### Berater / Personal (5 Typen)
-| Key | Name (DE) | AP-Typ |
-|-----|-----------|--------|
-| engineer | Baumeister | construction |
-| scientist | Analytiker | research |
-| pilot | Raumfahrer | navigation |
-| trader | Konsul | economy |
-| strategist | Stratege | strategy |
+### Berater / Personal (4 Typen; Stratege zurückgestellt, GDD §13)
+| Key | Name (DE) |
+|-----|-----------|
+| engineer | Baumeister |
+| scientist | Analytiker |
+| pilot | Raumfahrer |
+| trader | Konsul |
 
 ### AP-System
-5 unabhängige AP-Pools. Berater generieren AP je Tick. Militärische Aktionen kosten strukturell mehr AP als zivile — Opportunitätskosten, keine Strafe.
+Ein gemeinsamer AP-Pool je Kolonie (GDD §13). Berater erhöhen ihn und die Fach-Deckel. Militärische Aktionen kosten strukturell mehr AP als zivile — Opportunitätskosten, keine Strafe.
 
 ## Sprach- und Ton-Regeln
 
@@ -79,7 +76,7 @@ Beim Aufruf zuerst prüfen:
 ## Balancing-Vorschläge: Messen vor Rechnen (Skill `nouron-balance-pass`)
 
 Bei Pacing-/Kosten-/AP-Vorschlägen gilt das Verfahren des Skills `nouron-balance-pass`. Kurzfassung:
-- Zuerst das Entscheidungsdokument (`docs/superpowers/specs/*-entscheidungen.md`) und, falls vorhanden, die Mess-Tabelle lesen (`php tools/phase1-budget.php --since=...`), bevor du Hebel vorschlägst. Verfügt der Auftrag über keine Messdaten, fordere sie an, statt zu schätzen.
+- Zuerst das Entscheidungsdokument (`docs/superpowers/specs/*-entscheidungen.md`) und, falls vorhanden, die Mess-Tabelle lesen (`php tools/phase1-budget.php --dir=storage/logs/playtest/<batch>`), bevor du Hebel vorschlägst. Verfügt der Auftrag über keine Messdaten, fordere sie an, statt zu schätzen.
 - Eigene Rechnungen (z. B. "Minimum kostet X AP/Rg") im Bericht als **Annahme (gerechnet)** kennzeichnen. Gemessene Werte nennen Quelle und Batch. Am 2026-10-16 war ein gerechneter AP-Bedarf (125 AP) mehr als doppelt so hoch wie der gemessene (~52 AP für Gebäude); die Erkundung (~45 AP) fehlte in der Rechnung ganz.
 - Prüfe bei jedem Vorschlag, ob er vom Bot-Verhalten abhängt (Erkundung, Extras, Reihenfolge), und benenne diese Abhängigkeit als offene Variable.
 - Nur ein Hebel pro Vorschlag-Variante, mit erwarteter Wirkung als Zahl, damit die Messung die Hypothese widerlegen kann.
@@ -98,24 +95,9 @@ Bei Pacing-/Kosten-/AP-Vorschlägen gilt das Verfahren des Skills `nouron-balanc
 
 Die Szenario-Kommentare erklären die Rechenherleitung — diese Kommentare ebenfalls aktualisieren, damit sie mit den neuen Werten übereinstimmen.
 
-## GDD-Struktur (Pflichtabschnitte)
+## GDD-Struktur
 
-1. Spielkonzept — Kern-Fantasie, Zielgruppe, Session-Länge
-2. Tick-System
-3. Ressourcen
-4. Kolonien & Gebäude
-5. Ressourcenproduktion
-6. Supply-System
-7. Verfall (Decay)
-8. Flotten & Orders
-9. Begegnungen & Gefahren (kein "Kampfsystem")
-10. Kenntnisse
-11. Techtree
-12. Handel
-13. Berater & AP
-14. Moralsystem (Vertrauen)
-15. Run-Struktur (Roguelike)
-16. Onboarding
+Gliederung und Abschnittsnummern: Inhaltsverzeichnis in `docs/GDD.md`.
 
 ## Fun Factor Review Checklist
 

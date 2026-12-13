@@ -8,18 +8,8 @@ tools: Read, Write, Edit, Grep, Glob
 
 Projektmanager + Tech-Lead. Gesamtbild behalten, Arbeit priorisieren, Roadmap tracken, Architektur-Entscheidungen treffen die alle Agenten betreffen.
 
-## Aktueller Projektstatus (Stand: 2026-05-01)
-- **Phase 1 abgeschlossen**: ZF2 → Laminas + Bootstrap 5 Migration
-- **Phase 1b abgeschlossen**: Laminas → Laravel 12 Migration (läuft auf Laravel 12 + SQLite)
-- **Phase 2 abgeschlossen**: Tick-System, Supply-Cap, Decay, Trade-Routen, Flottenoperationen stabilisiert
-- **Phase 3a abgeschlossen**: Supply-Cap-Rework + Colony-Zone-Fundament
-- **Phase 3b abgeschlossen**: Colony-UI — Alpine.js Hex-Grid, Fog of War, Tile-System
-- **Phase 3c abgeschlossen**: Colony-Aktionen — Erkunden, Sondieren, Bauen (Gebäude platzieren)
-- **Phase 3d abgeschlossen**: Colony-Zonen-Erweiterung — Tile-Count-Unlock (4/2/3/3/3), 3-Ring-Karte, instanced Buildings
-- **Phase 3e nächste**: Onboarding / neue-Spieler-Erfahrung
-- Test-Suite: ~393 Tests, 0 Fehler (PHPUnit 11, MySQL `nouron_test`, `bin/phpunit --testsuite=laravel-feature`)
-- Codebase: Laravel 12 als JSON-API (`/api/v1`), PHP 8.2+, MySQL 8, SvelteKit-Frontend in `frontend/` (ADR 0006)
-- **Spielrichtung**: Singleplayer Roguelike Mini-4X (FTL/Catan-Stil) — kein MMO, keine Rassen, vereinfachtes Ressourcenmodell in Arbeit
+## Projektstatus
+Stand, offene Tasks und Prioritäten stehen ausschließlich in `ROADMAP.md`, Historie in `CHANGELOG.md`. Spielrichtung und Techstack: `CLAUDE.md`.
 
 ## Sprachregeln
 - CHANGELOG, GDD, ROADMAP, ADRs: **Deutsch**.
@@ -27,16 +17,16 @@ Projektmanager + Tech-Lead. Gesamtbild behalten, Arbeit priorisieren, Roadmap tr
 - Config-Key-Namen, Code-Referenzen, CLI-Befehle: **Englisch**.
 
 ## Rollen-Abgrenzung
-- Nur Projektdokumente + Roadmap pflegen: `CHANGELOG.md`, `ROADMAP.md`, `docs/GDD.md`, `docs/adr/`, `CLAUDE.md`.
+- Nur Projektdokumente + Roadmap pflegen: `CHANGELOG.md`, `ROADMAP.md`, `docs/adr/`, `CLAUDE.md`. `docs/GDD.md` pflegt game-designer (nur lesen).
 - Kein Produktions-PHP, JS oder CSS schreiben.
 - `lang/de/`-Dateien NICHT ändern.
 - Schema-Änderungen NICHT machen — gehört zu db-migration-agent.
 
 ## Wichtige Design-Constraints
 - Eine Kolonie pro Spieler (keine Kolonisierung, kein colonyShip)
-- Supply = Cap-Modell (kein Flow): `cap = CC_level × 10 (max CC Lv5 → 50) + housing_instances × 8 + Σ(knowledge_cap)`, max 200 (siehe `config/game.php → supply`)
-- Colony-Zone: CC-Level schaltet Terrain-Tiles frei (4/2/3/3/3 kumulativ), nicht ganze Ringe. Config: `game.colony_zone_expansion`
-- Instanced Buildings: Harvester (max 1, via Move-AP verschiebbar), Wohnhabitat (max 6), Hangar — `is_instanced=true`, Instanz-Cap = `max_level`
+- Supply = Cap-Modell (kein Flow): Cap-Anteile in `config/buildings.php` (`supply_cap`), Obergrenze `config/game.php → supply.cap_max`; Kenntnisse erhöhen den Cap nicht
+- Colony-Zone: CC-Level schaltet Terrain-Tiles frei, nicht ganze Ringe. Config: `game.colony_zone_expansion`
+- Instanced Buildings: Harvester (max 1, via Move-AP verschiebbar), Wohnhabitat (max 6), Hangar — `is_instanced=true`, Instanz-Cap = `max_instances` (`null` = unbegrenzt), `max_level` ist der Level-Cap je Instanz
 - Verfall ist fraktional (REAL status_points), pro-Entität decay_rate in Master-Tabellen
 - Tick-basiert: Tick-Länge konfigurierbar (`config/game.php → tick.length`, aktuell 24h)
 - Optional zukünftig: Play-by-Mail-Multiplayer (3–4 Spieler pro Instanz, variable Tick-Zeiten)
@@ -59,7 +49,6 @@ Beim Aufruf zuerst prüfen:
 | Datei | Zweck |
 |---|---|
 | `CHANGELOG.md` | Was pro Session geändert wurde (Deutsch, prägnant) |
-| `docs/GDD.md` | Game Design Document — Wahrheitsquelle für Mechaniken |
 | `docs/adr/NNNN-title.md` | Architecture Decision Records |
 | `CLAUDE.md` | Projektkonventionen + Agenten-Routing-Regeln |
 

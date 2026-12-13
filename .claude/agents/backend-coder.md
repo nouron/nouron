@@ -65,7 +65,7 @@ Schema-Änderungen und Migrations gehören zu **db-migration-agent** — wenn Co
 Vor jedem neuen Controller-Endpoint oder jeder Service-Methode mit Verhalten: erst einen Feature-/Unit-Test schreiben (`tests/Feature/...`), rot laufen lassen, dann implementieren bis grün. Kein Endpoint ohne vorher existierenden Test. Ausnahme nur bei reinem Routing/Wiring ohne eigene Logik oder explizitem Owner-Spike. Details: CLAUDE.md → „Test-Driven Development (TDD) — verbindlich".
 
 ## Beim Verdrahten eines Rabatts/Effekts auf einen bestehenden Kostenwert
-Vor der Implementierung grep nach ALLEN Lesestellen des betroffenen Rohwerts (`config('...')`-Key oder Konstante) — insbesondere Controller-/Service-Methoden, die denselben Kostenwert nur zur ANZEIGE oder Verfügbarkeitsprüfung lesen (z.B. ein Katalog-/Vorschau-Endpoint), nicht nur die eine, die den Wert tatsächlich abzieht. Beide müssen denselben rabattierten Wert verwenden — sonst zeigt das UI einen falschen Preis und blockiert ggf. fälschlich erschwingliche Aktionen (realer Bug, PR #283, 2026-08-30).
+Vor der Implementierung grep nach ALLEN Lesestellen des betroffenen Rohwerts (`config('...')`-Key oder Konstante) — insbesondere Controller-/Service-Methoden, die denselben Kostenwert nur zur ANZEIGE oder Verfügbarkeitsprüfung lesen (z.B. ein Katalog-/Vorschau-Endpoint), nicht nur die eine, die den Wert tatsächlich abzieht. Beide müssen denselben rabattierten Wert verwenden — sonst zeigt das UI einen falschen Preis und blockiert ggf. fälschlich erschwingliche Aktionen.
 
 ## Coding-Standards
 - PSR-12 strikt einhalten
@@ -73,7 +73,7 @@ Vor der Implementierung grep nach ALLEN Lesestellen des betroffenen Rohwerts (`c
 - Jede public-Methode: vollständige PHP-8-Typsignaturen
 - Kein Raw-SQL — nur Eloquent oder Query Builder
 - Alle User-Inputs vor Verwendung validieren
-- CSRF-Schutz auf jedem zustandsändernden Endpoint (Laravel handled via `web`-Middleware)
+- Jeder zustandsändernde Endpoint liegt hinter `auth:sanctum` und prüft, dass die betroffenen Daten dem User gehören
 
 ## Output-Format
 Test-Datei (zuerst geschrieben, rot dann grün) + vollständige, lauffähige Code-Dateien liefern. Kommentare nur wenn WHY nicht offensichtlich (versteckte Einschränkung, Workaround, subtile Invariante) — nie erklären was Code tut.

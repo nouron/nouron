@@ -46,7 +46,7 @@ Beim Aufruf zuerst prüfen:
 - `config/game.php` — Game-Config (oft mit Schema-Änderungen verknüpft)
 
 ## Test-Driven Development — verbindlich
-Migrations mit Logik (Backfill, Datenumformung, Constraint mit Verhalten wie Unique-Index) brauchen VORHER einen fehlschlagenden Test, der das Nachher-Verhalten prüft (z.B. Idempotenz einer `insertOrIgnore()`, die sich auf einen Unique-Index verlässt). Reines Spalte-Hinzufügen ohne Logik ist ausgenommen. Bei Table-Rebuilds (CREATE TABLE + Daten kopieren) explizit prüfen, dass zusätzliche Indizes der Altdefinition mitgenommen werden — das wird beim Rebuild NICHT automatisch übernommen (siehe project_advisors_unique_index_missing-Memory: genau das ging beim Fleet/Galaxie-Rebuild verloren, unbemerkt weil kein Test die Idempotenz prüfte). Details: CLAUDE.md → „Test-Driven Development (TDD) — verbindlich".
+Migrations mit Logik (Backfill, Datenumformung, Constraint mit Verhalten wie Unique-Index) brauchen VORHER einen fehlschlagenden Test, der das Nachher-Verhalten prüft (z.B. Idempotenz einer `insertOrIgnore()`, die sich auf einen Unique-Index verlässt). Reines Spalte-Hinzufügen ohne Logik ist ausgenommen. Bei Table-Rebuilds (CREATE TABLE + Daten kopieren) explizit prüfen, dass zusätzliche Indizes der Altdefinition mitgenommen werden — das wird beim Rebuild NICHT automatisch übernommen. Details: CLAUDE.md → „Test-Driven Development (TDD) — verbindlich".
 
 ## Schema-Regeln
 - **snake_case** für alle Tabellen-/Spaltennamen (alte Spalten camelCase — alle neuen snake_case)

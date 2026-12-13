@@ -18,7 +18,7 @@
 - `Routen.txt` und `code/nouron_(pre_zend)/` veraltet — nur GitHub-Repo relevant
 - Vollständige Referenztabellen (Ressourcen, Gebäude, Schiffe, DB-Schema) → `docs/game-reference.md`
 - Design System (Farben, Typo, Spacing, Komponenten — verbindlich) → `docs/design-system/` (`readme.md` als Einstieg)
-- Frontend Engineering Conventions (AJAX-Contracts, Screen-Kompositionsregeln, Breakpoints — verbindlich) → `docs/frontend-conventions.md`. `docs/design-guide.md` ist entfernt (2026-08-01), Inhalt auf beide obigen Dateien aufgeteilt.
+- Frontend Engineering Conventions (AJAX-Contracts, Screen-Kompositionsregeln, Breakpoints — verbindlich) → `docs/frontend-conventions.md`.
 
 ## Architektur (Laravel)
 
@@ -27,11 +27,11 @@ app/
   Http/Controllers/   -- Route Handler (Colony, Techtree, Advisors, CommLog, ...)
   Services/           -- Game Logic (TickService, TrustService, AdvisorService, ...)
   Models/             -- Eloquent Models
-  Console/Commands/   -- game:tick, game:sync-techs
+  Console/Commands/   -- game:tick, game:sync-config
 config/
-  game.php            -- Spielparameter (tick, supply, combat, advisors, onboarding, ...)
+  game.php            -- Spielparameter (tick, supply, encounter, advisor, onboarding, ...)
   buildings.php       -- Gebäude-Stammdaten (decay_rate, max_level, supply_cost, ...)
-  advisors.php        -- Berater-Stammdaten (credits, rank_thresholds, ...)
+  advisors.php        -- Berater-Stammdaten (id, credits, ...; Rang-Schwellen: game.php → advisor)
 database/migrations/  -- Schema-Migrationen
 data/sql/
   testdata.sql -- Fixtures (INSERT + UPDATE, nur Spielerseite; Referenzdaten: database/seeders/data/)
@@ -51,7 +51,7 @@ Schichtung: `Svelte-Seite → /api/v1 → Controller → Service → Eloquent Mo
 - Referenzdaten (resources, buildings, building_costs, personell, researches, ships) kommen aus `ReferenceDataSeeder` (Upsert, Daten in `database/seeders/data/*.php`, danach `game:sync-config`); `TestSeeder` = `ReferenceDataSeeder` + Fixtures aus `data/sql/testdata.sql` (regex-filtered: nur INSERT/UPDATE Statements, nur Spielerseite)
 - Techtree-Koordinaten phase-lokal (Zeile/Spalte innerhalb Phase), nicht global
 - Trust-Events (`game.trust.*`): Keys `encounter_won`, `encounter_lost`, `colony_threatened` (nicht `combat_*`)
-- `moral` in Code, Config und DB ist vollständig zu `trust` umbenannt; deutscher UI-Label ist `Vertrauen` (via `__('resources.res_trust')`)
+- Vertrauen heißt in Code, Config und DB `trust` (nie `moral`); deutscher UI-Label ist `Vertrauen` (via `__('resources.res_trust')`)
 
 ## Grafik-Assets
 
@@ -73,7 +73,7 @@ Spiel-Grafiken: **WebP**, transparent, **2× Zielgröße**; kein SVG für Illust
 
 | Schicht | Inhalt | Wartung |
 |---|---|---|
-| **GDD Prosa** (§1–18) | Mechanik, Design-Intent, Formeln, Beispiel-Herleitungen. **Keine konkreten Zahlenwerte.** Formulierungen: "kosten Credits" statt "kosten 30 Cr"; "deutlich höher" statt "Wert = 150". Exception: narrative Pacing (Sol 30, Sol 80) gehört ins GDD. | Live-Editing, keine Zahlen-Nachzüge nötig |
+| **GDD Prosa** (§1–19) | Mechanik, Design-Intent, Formeln, Beispiel-Herleitungen. **Keine konkreten Zahlenwerte.** Formulierungen: "kosten Credits" statt "kosten 30 Cr"; "deutlich höher" statt "Wert = 150". Exception: narrative Pacing (Sol 30, Sol 80) gehört ins GDD. | Live-Editing, keine Zahlen-Nachzüge nötig |
 | **Config** (`config/*.php`) | **Canonical source of truth** für alle Spielwerte. Agenten lesen Config direkt bei konkreten Aufgaben. | Direct Code Change |
 | **game-reference.md** | Lookup-Tabellen aller aktuellen Config-Werte. Wird manuell nach größeren Balance-Passes refreshed. GDD verweist via Fußnote: "siehe `docs/game-reference.md#gebäude-kosten`". | Manuell, nach Balance-Pass |
 
@@ -81,7 +81,7 @@ Spiel-Grafiken: **WebP**, transparent, **2× Zielgröße**; kein SVG für Illust
 
 ## Subagenten (`.claude/agents/`)
 
-**Proaktiv** einsetzen — nicht erst auf Nachfrage:
+An einen Subagenten delegieren, wenn sich die Arbeit in klar trennbare Teile mit schmaler Übergabe schneiden lässt und ein Teil groß genug ist, dass sich das Einlesen lohnt; kleine, zusammenhängende Änderungen selbst machen. Zuständigkeiten:
 
 - `game-designer` — Mechanics definieren, GDD aktualisieren (vor jeder neuen Mechanik)
 - `game-developer` — Game Logic, Services, Tick-Verarbeitung
@@ -172,6 +172,6 @@ Vor `mcp__github__merge_pull_request` immer prüfen:
 
 1. **CHANGELOG** — Eintrag für heute (`## YYYY-MM-DD`) vorhanden?
 2. **PR-Beschreibung** — spiegelt alle Commits seit dem letzten Merge wider?
-3. **`docs/game-reference.md`** — falls der PR Config-Werte ändert, die dort gelistet sind (Kenntnis-/Gebäude-Kurven, Kosten, o.ä.): Tabelle aktuell? Wiederholt in mehreren PRs übersehen (Kenntnis-Effekte-Serie, 2026-08-30) — dieses Dokument wird nicht automatisch geprüft, nur manuell nach Balance-Pässen (ADR 0004).
+3. **`docs/game-reference.md`** — falls der PR Config-Werte ändert, die dort gelistet sind (Kenntnis-/Gebäude-Kurven, Kosten, o.ä.): Tabelle aktuell? `docs_check.py` blockiert nur, wenn die Datei im Diff fehlt, nicht wenn ihre Tabellen falsch sind.
 
-Der Pre-Merge-Hook (`.claude/hooks/pre-merge-check.sh`) blockiert automatisch wenn CHANGELOG fehlt. PR-Beschreibung und `docs/game-reference.md` müssen manuell geprüft/aktualisiert werden.
+Der Pre-Merge-Hook (`.claude/hooks/pre-merge-check.sh`) blockiert automatisch wenn CHANGELOG fehlt. PR-Beschreibung und den Inhalt von `docs/game-reference.md` selbst prüfen.
