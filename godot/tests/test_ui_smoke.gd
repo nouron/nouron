@@ -763,3 +763,17 @@ func test_knowledge_and_training_use_the_same_ap_button() -> void:
 	hangar.rebuild()
 	ok(_buttons(hangar, []).any(func(x): return x is NApButton), "training button has the bar")
 	hangar.free()
+
+
+func test_tapping_a_resource_opens_its_details() -> void:
+	var node := _main_node()
+	var tap := InputEventMouseButton.new()
+	tap.button_index = MOUSE_BUTTON_LEFT
+	node._rail_chips.get_children().filter(func(x): return x is PanelContainer and not x.is_queued_for_deletion())[0].gui_input.emit(tap)
+	var title := NConfig.text("resources.popup_cr_title")
+	ok(node._info != null and title in _texts(node._info, []), "credits popup")
+	node._open_info("trust")
+	ok(NConfig.text("resources.popup_trust_title") in _texts(node._info, []))
+	node._close_info()
+	ok(node._info == null)
+	node.free()
