@@ -868,3 +868,27 @@ func test_full_colony_warns_over_the_map() -> void:
 	node._refresh()
 	ok(node._supply_banner.visible)
 	node.free()
+
+
+func test_command_center_explains_rate_delivery_and_risks() -> void:
+	var c := NColony.create(5)
+	c.run_status = "active"
+	c.run_phase = 2
+	c.phase2_start = c.tick
+	c.objectives = [{"key": "task_nexus_repayment", "target": 3, "current": 0, "done_at": -1}, {"key": "task_nexus_delivery", "target": 2, "current": 0, "done_at": -1}]
+	c.credits = 1000
+	c.advisors.append({"key": "engineer", "rank": 3, "active_ticks": 0})
+	c.resources[NColony.REGOLITH] = 500
+	c.resources[NColony.COMPOUNDS] = 50
+	c.resources[NColony.ORGANIKA] = 41
+	var st := NRun.repayment_status(c)
+	eq([st["interval"], st["loan_part"], st["upkeep_risk"]], [8, 1000, true])
+	ok(NRun.delivery_status(c)["hunger_risk"])
+	var sheet := NRunSheet.new()
+	sheet.setup(c)
+	var all := " ".join(_texts(sheet, []))
+	for key in ["nexus_repayment_purpose_loan", "nexus_repayment_upkeep_warning", "nexus_delivery_hunger_warning"]:
+		ok(all.contains(NConfig.text("colony." + key)), key)
+	ok(all.contains(NConfig.text("colony.nexus_repayment_progress", {"done": 0, "target": 3})), all)
+	ok(_button(sheet, NConfig.text("colony.nexus_delivery_confirm")) != null)
+	sheet.free()
