@@ -578,6 +578,19 @@ func explore(q: int, r: int) -> String:
 
 
 ## Invest 1 AP into the level-up of one instance; completes the level when the threshold is met.
+## Names of what needs this building at exactly this level (BuildingUnlockService).
+func unlocks_at(building_id: int, level: int) -> Array:
+	var out := []
+	for type in ["building", "ship", "personell", "research"]:
+		for row in NConfig.ref_rows(type):
+			for slot in ["required_building", "required_building2"]:
+				var need: Variant = row.get(slot + "_id", null)
+				if need != null and int(need) == building_id and int(row.get(slot + "_level", 0)) == level:
+					out.append(NConfig.text("techtree." + row["name"]))
+					break
+	return out
+
+
 ## CC level needed for this row's next level (building level N needs CC level N).
 func cc_level_needed(row: Dictionary) -> int:
 	return int(row["level"]) + 1 - int(NConfig.game("building_cc_level_offset", 0))

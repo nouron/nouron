@@ -35,6 +35,7 @@ var _rail_chips: VBoxContainer
 var _rail_handle: Button
 var _rail_auto_done := false
 var _info: Control  # open detail popup of a resource number
+var _supply_banner: Label
 var _panel_body: VBoxContainer
 var _panel: PanelContainer
 var _finds_label: Label
@@ -224,6 +225,18 @@ func _build_ui() -> void:
 	_map.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_map.tile_tapped.connect(_on_tile_tapped)
 	map_wrap.add_child(_map)
+	_supply_banner = Label.new()
+	_supply_banner.text = NConfig.text("colony.onboarding_trigger_supply_full")
+	_supply_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_supply_banner.anchor_left = 0.3
+	_supply_banner.anchor_right = 1.0
+	_supply_banner.offset_right = -10
+	_supply_banner.offset_top = 10
+	_supply_banner.add_theme_font_size_override("font_size", 19)
+	_supply_banner.add_theme_color_override("font_color", NTheme.DANGER)
+	_supply_banner.add_theme_stylebox_override("normal", NTheme.bevel(NTheme.DANGER_BG, NTheme.DANGER, 1, 8, Vector4(12, 8, 12, 8), true))
+	_supply_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	map_wrap.add_child(_supply_banner)
 	_rail = VBoxContainer.new()
 	_rail.position = Vector2(10, 10)
 	_rail.add_theme_constant_override("separation", 6)
@@ -493,6 +506,7 @@ func _refresh() -> void:
 	var unread := NCommLog.unread(colony)
 	_nav.badges = {"archive": unread, "log": unread}
 	_nav.rebuild()
+	_supply_banner.visible = colony.free_supply() <= 0
 	_render_hint()
 	_show_completions()
 	_map.queue_redraw()
@@ -780,7 +794,6 @@ func _building_panel(t: Dictionary, b: Dictionary) -> void:
 	var maxed: bool = max_level != null and level >= int(max_level)
 	if not maxed:
 		var need := colony.levelup_threshold(b)
-		_panel_body.add_child(_label("Bau/Ausbau: %d / %d AP" % [b["ap_spend"], need], 22))
 		var due := colony.cycle_regolith_due(b)
 		var chips := []
 		if due > 0:
@@ -795,9 +808,10 @@ func _building_panel(t: Dictionary, b: Dictionary) -> void:
 		match colony.level_gate(b):
 			"building_cc_gate": reason = NConfig.text("colony.error_building_cc_gate", {"level": colony.cc_level_needed(b)})
 			"supply_limit": reason = NConfig.text("colony.error_supply_limit")
-		var up := NApButton.make(NConfig.text("colony.build") if level == 0 else NConfig.text("colony.invest_ap"), row, chips, reason)
+		var label := NConfig.text("colony.levelup_start", {"level": level + 1, "ap": need}) if int(b["ap_spend"]) == 0 else "%s %d/%d" % [NConfig.text("colony.invest_ap"), int(b["ap_spend"]), need]
+		var up := NApButton.make(label, row, chips, reason)
 		up.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		up.pressed.connect(func(): _do(colony.invest(id, b["instance_id"]), "AP investiert."))
+		up.pressed.connect(func(): _do_invest(id, b["instance_id"]))
 		_panel_body.add_child(up)
 	if level > 0:
 		var step := colony.repair_step(id, b["status"])
@@ -811,6 +825,7 @@ func _building_panel(t: Dictionary, b: Dictionary) -> void:
 		_panel_body.add_child(rep)
 	if id == NColony.HARVESTER and level > 0 and not colony.in_transit(b):
 		var move := _action_button(NConfig.text("colony.harvester_move"), 0, false, func(): _move_mode = true; _refresh())
+		NTheme.chip_button(move, move.text, [NTheme.chip(NConfig.text("colony.ap_per_tile", {"n": int(NConfig.game("harvester.relocate_ap_per_hex", 2))}), NTheme.SURFACE, NTheme.TEXT_2)])
 		if colony.ap_left < 1:
 			move.disabled = true
 			move.text += "\n" + NConfig.text("colony.reason_ap")
@@ -821,6 +836,59 @@ func _building_panel(t: Dictionary, b: Dictionary) -> void:
 		var ld := _action_button(ld_label, 0, false, func(): _ask_leveldown(id, b["instance_id"]))
 		ld.theme_type_variation = "Danger"  # .tile-leveldown__btn: danger outline
 		_panel_body.add_child(ld)
+	_building_details(b)
+
+
+## Below the actions: what the building is, needs and opens (tile-panel-body).
+func _building_details(b: Dictionary) -> void:
+	var id: int = b["building_id"]
+	var level: int = b["level"]
+	var cfg := NConfig.building(id)
+	var max_level: Variant = cfg.get("max_level", null)
+	_panel_body.add_child(_building_intro(NConfig.building_key(id)))
+	var crew := maxi(1, level) * int(cfg.get("supply_cost", 0))
+	if crew > 0:
+		_panel_body.add_child(_label("%s %d" % [NConfig.text("colony.tile_colonists"), crew], 20, NTheme.TEXT_2))
+	if max_level != null and level >= int(max_level):
+		return
+	var price := NBuildingCost.levelup_regolith(id, level + 1) if level > 0 else 0
+	if price > 0:
+		_panel_body.add_child(_label("%s %d RG %s" % [NConfig.text("colony.levelup_cost_label"), price, NConfig.text("colony.levelup_cost_already_paid" if int(b["ap_spend"]) > 0 else "colony.levelup_cost_suffix")], 20, NTheme.TEXT_2))
+	var opens := colony.unlocks_at(id, level + 1)
+	if not opens.is_empty():
+		_panel_body.add_child(_label("%s: %s" % [NConfig.text("techtree.detail_unlocks_next_level"), ", ".join(opens)], 20, NTheme.TEXT_2))
+	if level == 0:
+		_panel_body.add_child(_label(NConfig.text("colony.first_level_prepaid"), 20, NTheme.TEXT_2))
+
+
+func _building_slug(key: String) -> String:
+	return "cantina" if key == "bar" else NHexMap._kebab(key)
+
+
+## Picture and description of a building (tile panel).
+func _building_intro(key: String) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var path := "res://assets/img/buildings/%s.webp" % _building_slug(key)
+	if ResourceLoader.exists(path):
+		var img := TextureRect.new()
+		img.texture = load(path)
+		img.custom_minimum_size = Vector2(96, 96)
+		img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(img)
+	var text := _label(NConfig.text("buildings." + key + "_desc"), 19, NTheme.TEXT_2)
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(text)
+	return row
+
+
+## Invest one AP; a finished level is announced.
+func _do_invest(id: int, instance_id: int) -> void:
+	var before := int(colony.building(id, instance_id).get("level", 0))
+	var blocker := colony.invest(id, instance_id)
+	var done: bool = blocker == "" and int(colony.building(id, instance_id)["level"]) > before
+	_do(blocker, "%s %s" % [NConfig.text("colony.levelup_built"), NConfig.text("techtree.building_" + NConfig.building_key(id))] if done else "AP investiert.")
 
 
 ## Storm front: warning line and the Sichern button for this building (not the Harvester).
@@ -976,6 +1044,15 @@ func _open_sheet() -> void:
 		if id == NColony.CC or colony.place_blocker(id, q, r) == "max_instances":
 			continue  # the build menu only lists what can still be erected
 		list.add_child(_sheet_row(id, q, r))
+	var sites := colony.buildings.filter(func(x): return x["placed"] and int(x["level"]) == 0)
+	if not sites.is_empty():
+		var box := VBoxContainer.new()
+		box.add_child(_label(NConfig.text("colony.inprogress_label"), 22))
+		for x in sites:
+			box.add_child(_label("%s  %d / %d AP" % [NConfig.text("techtree.building_" + NConfig.building_key(x["building_id"])), int(x["ap_spend"]), colony.levelup_threshold(x)], 20))
+		box.add_child(_label(NConfig.text("colony.inprogress_hint"), 19, NTheme.TEXT_2))
+		list.add_child(box)
+		list.move_child(box, 0)
 
 
 func _sheet_row(id: int, q: int, r: int) -> Control:
@@ -989,7 +1066,7 @@ func _sheet_row(id: int, q: int, r: int) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	pc.add_child(row)
-	var slug := "cantina" if key == "bar" else NHexMap._kebab(key)
+	var slug := _building_slug(key)
 	var img := TextureRect.new()
 	img.texture = load("res://assets/img/buildings/%s.webp" % slug)
 	img.custom_minimum_size = Vector2(84, 84)
@@ -1002,6 +1079,8 @@ func _sheet_row(id: int, q: int, r: int) -> Control:
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(col)
 	col.add_child(_label(NConfig.text("techtree.building_" + key), 24))
+	if id in NColony.PATH_BUILDINGS:
+		col.add_child(_label(NConfig.text("colony.focus_building_" + key), 18, NTheme.ACCENT))
 	var parts: Array[String] = []
 	var cost := NBuildingCost.placement_cost(id)
 	for rid in cost:
@@ -1140,7 +1219,11 @@ func _do_move(q: int, r: int) -> void:
 	var blocker := colony.move_harvester(q, r)
 	if blocker == "":
 		_move_mode = false
-		_say("Harvester ist unterwegs — erst im nächsten Sol wieder produktiv.")
+		var tip := ""
+		if not "tip_harvester_move" in colony.hints_dismissed:
+			NHint.dismiss(colony, "tip_harvester_move")
+			tip = "\n" + NConfig.text("colony.onboarding_trigger_harvester_move")
+		_say("Harvester ist unterwegs — erst im nächsten Sol wieder produktiv." + tip)
 	else:
 		_say(_error_text(blocker), true)
 	_save()
