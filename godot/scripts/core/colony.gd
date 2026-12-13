@@ -771,6 +771,7 @@ static func from_dict(d: Dictionary) -> NColony:
 	c.sol_extra = d.get("sol_extra", [])
 	c.visits_seen = d.get("visits_seen", [])
 	c.hints_dismissed = d.get("hints_dismissed", [])
+	var old_save := not d.has("hints_dismissed")
 	c.comm_log = d.get("comm_log", [])
 	c.nexus_read = int(d.get("nexus_read", 0))
 	c.last_deltas = d.get("last_deltas", {})
@@ -864,4 +865,8 @@ static func from_dict(d: Dictionary) -> NColony:
 		if t.has("event_type"):
 			c.tiles[k]["event_type"] = String(t["event_type"])
 			c.tiles[k]["is_deep_scanned"] = bool(t.get("is_deep_scanned", false))
+	if old_save:  # no "finished" cards for what has stood for ages
+		for id in NHint.MILESTONES:
+			if c.level_of(id) >= 1:
+				NHint.completion(c, id)
 	return c

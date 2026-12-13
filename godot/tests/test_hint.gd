@@ -128,7 +128,6 @@ func test_second_advisor_slot_names_the_building_and_needs_a_ship_for_the_hangar
 	eq(h["key"], "hint_advisor_slot2")
 	eq(h["text"], NConfig.text("colony.onboarding_hint_advisor_slot2_analytik"))
 	NHangar.ensure_gift_drone(c)
-	c.ships[0]["state"] = "docked"
 	eq(NHint.active(c)["text"], NConfig.text("colony.onboarding_hint_advisor_slot2_hangar"), "hangar was placed first")
 
 
@@ -175,3 +174,13 @@ func test_completion_text_only_once_and_only_for_milestones() -> void:
 	eq(NHint.completion(c, LAB).get("title"), NConfig.text("colony.built_popup_sciencelab_title"))
 	eq(NHint.completion(c, LAB), {})
 	ok(NHint.completion(c, 54).has("title"), "Uplink-Station")
+
+
+func test_an_old_save_gets_no_belated_completion_texts() -> void:
+	var c := _colony()
+	_add(c, LAB, 1)
+	var d: Dictionary = JSON.parse_string(JSON.stringify(c.to_dict()))
+	d.erase("hints_dismissed")
+	var old := NColony.from_dict(d)
+	eq(NHint.completion(old, LAB), {}, "built long ago")
+	ok(NHint.completion(old, BAR).has("title"), "not built yet: still to come")

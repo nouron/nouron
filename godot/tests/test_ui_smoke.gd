@@ -679,3 +679,19 @@ func test_run_start_shows_briefing_then_goals() -> void:
 	v._next()
 	ok(done[0], "goals is the last screen")
 	v.free()
+
+
+func test_storm_warning_stays_up_and_closing_it_keeps_the_hint() -> void:
+	var node := _main_node()
+	node.colony.storm_warning_tick = node.colony.tick
+	node.colony.buildings.append(NColony._new_row(NColony.BIO, 1, 1, -1, 0))  # a storm needs a target
+	node._refresh()
+	var lead: String = NConfig.text("colony.storm_front_title")
+	ok(node._hint.text.begins_with(lead), node._hint.text)
+	eq(node._flash, "", "not a passing message")
+	node._close_hint()
+	eq(node._hint.text, NConfig.text("colony.onboarding_hint_1"))
+	ok(node.colony.hints_dismissed.is_empty(), "closing the storm dismisses no hint")
+	node._refresh()
+	eq(node._hint.text, NConfig.text("colony.onboarding_hint_1"), "closed for this Sol")
+	node.free()

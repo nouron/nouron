@@ -28,6 +28,7 @@ var _hint_open := false
 var _flash := ""  # message of the last action; covers the onboarding hint for a moment
 var _flash_error := false
 var _flash_no := 0
+var _storm_closed := -1  # Sol in which the player closed the storm warning
 const FLASH_SECONDS := 4.0
 var _rail: VBoxContainer
 var _rail_chips: VBoxContainer
@@ -489,9 +490,6 @@ func _refresh() -> void:
 	var unread := NCommLog.unread(colony)
 	_nav.badges = {"archive": unread, "log": unread}
 	_nav.rebuild()
-	var storm := NEncounter.outlook(colony)
-	if not storm.is_empty() and _flash == "":
-		_say(_storm_lead(storm), true)
 	_render_hint()
 	_show_completions()
 	_map.queue_redraw()
@@ -924,13 +922,20 @@ func _say(text: String, error: bool = false) -> void:
 				_render_hint())
 
 
-## One bar, two jobs: the last action's message, else the onboarding hint (NHint).
+func _storm_text() -> String:
+	var o := NEncounter.outlook(colony)
+	return "" if o.is_empty() or _storm_closed == colony.tick else _storm_lead(o)
+
+
+## One bar, three layers: the last action's message, else a pending storm, else the onboarding hint.
 func _render_hint() -> void:
 	var text := _flash
 	var error := _flash_error
 	if text == "":
+		text = _storm_text()
+		error = text != ""
+	if text == "":
 		text = NHint.active(colony).get("text", "")
-		error = false
 	if _hint.text != text:
 		_set_hint_open(false)
 	_hint.text = text
@@ -942,6 +947,10 @@ func _close_hint() -> void:
 	if _flash != "":
 		_say("")
 		return
+	if _storm_text() != "":
+		_storm_closed = colony.tick
+		_render_hint()
+		return
 	var h := NHint.active(colony)
 	if not h.is_empty():
 		NHint.dismiss(colony, h["key"])
@@ -950,7 +959,7 @@ func _close_hint() -> void:
 
 
 func _follow_hint() -> void:
-	if _flash != "":
+	if _flash != "" or _storm_text() != "":
 		return
 	match NHint.active(colony).get("target", ""):
 		"advisors": _open_advisors()
@@ -966,7 +975,7 @@ func _show_completions() -> void:
 		if colony.level_of(id) >= 1:
 			var info := NHint.completion(colony, id)
 			if not info.is_empty():
-				add_child(_info_card(info["title"], info["text"]))
+				_map_wrap.add_child(_info_card(info["title"], info["text"]))  # header stays visible
 				_save()
 				return
 
