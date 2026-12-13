@@ -36,7 +36,7 @@ checks off; the action exporter switches them on again.
 
 ## Ported
 
-New run (map, finds, colony zone, start state) · explore, place, invest, repair, hire, fire ·
+New run (map, finds, colony zone, start state) · explore, place, invest, repair, hire, fire, promote ·
 Sol economy: building decay and level-down, production, food, supply cap, trust, passive credits,
 advisor upkeep · knowledge: invest and level up, per-Sol caps, CC gate, discounts, yield, trust and free
 exploration bonuses.
@@ -46,7 +46,7 @@ exploration bonuses.
 - Knowledge effects that belong to unported systems (missions, trading, instability, defense), level-down
 - Encounters (storm, instability, plague) and their AP malus
 - Hangar, ships, missions; cantina; merchant; trading; Nexus deliveries, loan, imports
-- Advisor promotion, path depth, discount vouchers
+- Path depth, discount vouchers
 - Run phases, objectives, fail states, score; onboarding hints; Sol report; codex
 - The API layer for the frontend, language files, PWA
 

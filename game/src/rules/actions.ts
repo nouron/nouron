@@ -35,6 +35,7 @@ export type Action =
   | { type: 'repair'; buildingId: number; instanceId: number }
   | { type: 'hire'; personellId: number }
   | { type: 'fire'; personellId: number }
+  | { type: 'promote'; personellId: number }
   | { type: 'research'; id: number; order: 'add' | 'levelup'; ap: number };
 
 export interface ActionInfo {
@@ -302,6 +303,21 @@ function research(state: GameState, a: { id: number; order: 'add' | 'levelup'; a
   return addKnowledgeAp(state, a.id, a.ap);
 }
 
+function promote(state: GameState, { personellId }: { personellId: number }): ActionInfo {
+  const advisor = state.advisors.find((a) => a.personellId === personellId) ?? fail('not_found');
+  if (advisor.rank >= 3) fail('max_rank');
+  const thresholds: Partial<Record<string, number>> = config.game.advisor.rank_thresholds;
+  const threshold = thresholds[String(advisor.rank)];
+  if (threshold === undefined || advisor.activeTicks < threshold) fail('not_eligible');
+  const costs: Partial<Record<string, number>> = config.game.advisor.promotion_costs;
+  const cost = costs[String(advisor.rank + 1)] ?? 0;
+  if (state.resources.credits < cost) fail('insufficient_credits');
+
+  state.resources.credits -= cost;
+  advisor.rank += 1;
+  return {};
+}
+
 export function act(state: GameState, action: Action): ActionResult<ActionInfo> {
   return transact(state, action, (draft, a): ActionInfo => {
     if (draft.run.status !== 'active') fail('run_not_started');
@@ -318,6 +334,8 @@ export function act(state: GameState, action: Action): ActionResult<ActionInfo> 
         return hire(draft, a);
       case 'fire':
         return fire(draft, a);
+      case 'promote':
+        return promote(draft, a);
       case 'research':
         return research(draft, a);
     }

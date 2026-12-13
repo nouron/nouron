@@ -186,6 +186,18 @@ class ExportActionsGoldenTest extends TestCase
                     $script[] = ['type' => 'research', 'id' => $id, 'order' => 'add', 'ap' => 2];
                 }
             }
+            // Promotions: too early, affordable, without money, and beyond the last rank.
+            if ($sol % 10 === 0) {
+                if ($sol === 50) {
+                    $script[] = ['type' => 'grant', 'credits' => 0];
+                }
+                foreach (['scientist', 'engineer'] as $key) {
+                    $script[] = ['type' => 'promote', 'personellId' => AdvisorService::idFor($key)];
+                }
+                if ($sol === 50) {
+                    $script[] = ['type' => 'grant', 'credits' => 20000];
+                }
+            }
             if ($sol % 6 === 0 && $hidden->isNotEmpty()) {
                 $tile = $hidden->shift();
                 $script[] = ['type' => 'explore', 'q' => $tile->q, 'r' => $tile->r];
@@ -277,7 +289,7 @@ class ExportActionsGoldenTest extends TestCase
             return ['type' => 'hire', 'personellId' => $this->pick(AdvisorService::allIds())];
         }
 
-        return ['type' => 'fire', 'personellId' => $this->pick(AdvisorService::allIds())];
+        return ['type' => mt_rand(0, 1) === 0 ? 'fire' : 'promote', 'personellId' => $this->pick(AdvisorService::allIds())];
     }
 
     private function apply(array $step): array
@@ -317,7 +329,8 @@ class ExportActionsGoldenTest extends TestCase
             'repair' => $this->postJson("{$api}/colony/building/repair", ['building_id' => $step['buildingId'], 'instance_id' => $step['instanceId']]),
             'hire' => $this->postJson("{$api}/advisors/hire", ['personell_id' => $step['personellId']]),
             'research' => $this->postJson("{$api}/techtree/research/{$step['id']}/order", ['order' => $step['order'], 'ap' => $step['ap']]),
-            'fire' => $this->deleteJson("{$api}/advisors/".(DB::table('advisors')->where('colony_id', self::COLONY)->where('personell_id', $step['personellId'])->value('id') ?? 0)),
+            'fire' => $this->deleteJson("{$api}/advisors/".$this->advisorRowId($step['personellId'])),
+            'promote' => $this->postJson("{$api}/advisors/".$this->advisorRowId($step['personellId']).'/promote'),
         };
         $json = $response->json();
         $this->assertContains($response->status(), [200, 404, 422], json_encode([$step, $json]));
@@ -330,6 +343,11 @@ class ExportActionsGoldenTest extends TestCase
             'leveledUp' => $step['type'] === 'research' ? ($json['leveled_up'] ?? null) : null,
             'blocked' => $json['levelup_blocked_reason'] ?? null,
         ], fn ($v) => $v !== null);
+    }
+
+    private function advisorRowId(int $personellId): int
+    {
+        return (int) DB::table('advisors')->where('colony_id', self::COLONY)->where('personell_id', $personellId)->value('id');
     }
 
     private function snapshot(): array
