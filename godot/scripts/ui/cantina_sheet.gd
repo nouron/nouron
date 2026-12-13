@@ -412,6 +412,7 @@ func _relationships_block() -> void:
 	if rels.is_empty():
 		return
 	_body.add_child(_margin(_label(NConfig.text("pathdepth.ui_relationship_title"), 26, NTheme.TEXT, false)))
+	_body.add_child(_margin(_label(NConfig.text("pathdepth.ui_relationship_met_only"), 18, NTheme.TEXT_2)))
 	_body.add_child(_margin(_label(NConfig.text("pathdepth.ui_relationship_run_hint"), 18, NTheme.TEXT_2)))
 	for r in rels:
 		_body.add_child(_margin(_relation_card(r)))
@@ -444,6 +445,10 @@ func _relation_card(r: Dictionary) -> Control:
 		col.add_child(_label(NConfig.text("pathdepth.conversation_done_today"), 18, NTheme.TEXT_2))
 		return card
 	col.add_child(_label(NConfig.text("pathdepth.ui_get_to_know"), 18, NTheme.TEXT_2))
+	if conv["options"].any(func(o): return o["available"] and not o["capped"] and int(o["wasted"]) > 0):
+		col.add_child(_label(NConfig.text("pathdepth.conversation_wasted_hint", {"n": conv["to_next_level"]}), 18, NTheme.DANGER))
+	if conv["options"].any(func(o): return o["available"] and o["capped"]):
+		col.add_child(_label(NConfig.text("pathdepth.ui_conversation_cap_tooltip"), 18, NTheme.TEXT_2))
 	var slug: String = r["key"]
 	var quote := ""
 	var quote_lvl := 0
@@ -771,6 +776,9 @@ func _offer_card(o: Dictionary) -> Control:
 	col.add_child(_offer_terms(o, t))
 	if o["negotiated"]:
 		col.add_child(_label(NConfig.text("colony.bar_offer_negotiated_label").trim_suffix(":"), 20, NTheme.SUCCESS))
+		var pct := int(roundf(float(t.get("negotiation_bonus_offered", 0.0)) * 100))
+		if pct > 0:
+			col.add_child(_label("%s +%d %%" % [NConfig.text("colony.bar_offer_negotiation_label"), pct], 18, NTheme.SUCCESS))
 	col.add_child(_label("%s %d" % [NConfig.text("colony.bar_offer_expires"), o["expires_tick"]], 20, NTheme.TEXT_2, false))
 	var id: int = o["id"]
 	var accept := Button.new()
