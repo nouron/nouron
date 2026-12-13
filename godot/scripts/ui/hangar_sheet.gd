@@ -356,6 +356,7 @@ func _mission_card(bay: int, key: String, m: Dictionary, s: Dictionary) -> Contr
 		opt.select(ids.find(_sweep_target))
 		v.add_child(opt)
 		target = {"research_id": _sweep_target}
+	var lock := _wear_and_shortfall(v, s, dist, ap, org)
 	var h := HBoxContainer.new()
 	v.add_child(h)
 	for dkey in m["difficulties"]:
@@ -363,9 +364,28 @@ func _mission_card(bay: int, key: String, m: Dictionary, s: Dictionary) -> Contr
 		var chance := int(roundf(NHangar.success_chance(colony, m, dkey) * 100)) if rolled else 100
 		b.text = "%s · %d%%" % [NConfig.text("missions.difficulty_" + dkey), chance]
 		var bay_i := bay
+		b.disabled = lock
 		b.pressed.connect(func(): _dispatch(bay_i, key, _target_now(m, target), dkey))
 		h.add_child(b)
 	return p
+
+
+## Wear preview of this flight and, if it cannot start, why. Returns true when blocked.
+func _wear_and_shortfall(v: VBoxContainer, s: Dictionary, dist: int, ap: int, organika: int) -> bool:
+	var r := NHangar.readiness(int(s["ship_id"]), float(s["sp"]), dist)
+	var sp := snappedf(float(s["sp"]), 0.1)
+	if r["ready"]:
+		v.add_child(_label(NConfig.text("missions.wear_line", {"wear": r["wear"], "from": sp, "to": r["sp_after"]}), 18, NTheme.TEXT_2))
+	else:
+		v.add_child(_label(NConfig.text("missions.too_worn_line", {"current": sp, "wear": r["wear"], "ap": r["repair_ap"]}), 18, NTheme.DANGER))
+	var reason := ""
+	if colony.ap_left < ap:
+		reason = NConfig.text("colony.reason_ap")
+	elif int(colony.resources.get(NColony.ORGANIKA, 0)) < organika:
+		reason = NConfig.text("missions.gate_organika_hint", {"available": colony.resources[NColony.ORGANIKA], "required": organika})
+	if reason != "":
+		v.add_child(_label(reason, 18, NTheme.DANGER))
+	return reason != "" or not r["ready"]
 
 
 func _find_card(bay: int, key: String, m: Dictionary, s: Dictionary, p: PanelContainer, v: VBoxContainer) -> Control:
@@ -381,11 +401,13 @@ func _find_card(bay: int, key: String, m: Dictionary, s: Dictionary, p: PanelCon
 		var b := Button.new()
 		b.text = "%s · %d RG · %d AP · %d OR · %s" % [NConfig.text("colony." + t["event_type"]), rg, c["ap_cost"], c["organika"], NConfig.text("missions.return_label", {"sol": colony.tick + c["duration"]})]
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.disabled = not carry
+		if not carry:
+			b.text += " — " + NConfig.text("missions.target_too_large")
 		var tq: int = t["q"]
 		var tr: int = t["r"]
 		b.pressed.connect(func(): _dispatch(bay, key, {"q": tq, "r": tr}, "normal"))
 		v.add_child(b)
+		b.disabled = _wear_and_shortfall(v, s, int(c["sol_distance"]), int(c["ap_cost"]), int(c["organika"])) or not carry
 	if not any:
 		v.add_child(_label(NConfig.text("missions.gate_target_hint"), 18, NTheme.LOCKED_FG))
 	return p
