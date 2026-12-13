@@ -11,6 +11,7 @@
 - Godot-Port: Nexus-Rückzahlung und -Lieferung mit Fortschritt, Verwendungszweck, Rückstand, Warnungen (Unterhalt, Hunger); Vertrauensfolge bei Nahrungsmangel
 - Godot-Port: Missionskarten zeigen Verschleiß-Vorschau und Sperrgrund (AP, Organika, Zustand, Fund zu groß)
 - Godot-Port: Cantina-Hinweise (verfallende Gesprächs-AP, Sol-Deckel, nur bekannte Figuren, Verhandlungs-Aufschlag)
+- Godot-Port: Techtree springt zur Kachel bzw. Kolonie; Berater-Karte erklärt, wie ein offener Pfad freigeschaltet wird
 - Godot-Port: drei fehlende Bausperren des Originals nachgezogen (Agrardom vor Fokus-Gebäuden und vor Kommandozentrale 2, Wegwahl-Sperre fürs zweite Fokus-Gebäude)
 
 ## 2026-12-11

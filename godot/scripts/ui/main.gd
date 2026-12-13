@@ -484,6 +484,12 @@ func _open_advisors() -> void:
 func _open_techtree() -> void:
 	var sheet := NTechtreeSheet.new()
 	sheet.setup(colony)
+	sheet.open_tile.connect(func(q: int, r: int):
+		_dismiss_sheet()
+		_on_tile_tapped(q, r))
+	sheet.open_build.connect(func():
+		_dismiss_sheet()
+		_say(NConfig.text("colony.build_mode_hint")))
 	sheet.changed.connect(func():
 		_save()
 		_refresh())

@@ -5,6 +5,8 @@ extends Control
 
 signal changed  # state changed (save + refresh the colony screen)
 signal closed
+signal open_tile(q: int, r: int)  # "show this building on the map"
+signal open_build  # "erect one in the colony"
 
 const KIND_STRIPE := Color("#27ae60")
 
@@ -293,6 +295,14 @@ func _build_detail(key: String) -> void:
 	_add(back)
 
 
+func _link(key: String, cb: Callable) -> void:
+	var b := Button.new()
+	b.text = NConfig.text(key) + " →"
+	b.custom_minimum_size = Vector2(0, 56)
+	b.pressed.connect(cb)
+	_add(b)
+
+
 func _effects(n: Dictionary, type: String, row: Dictionary, hide_numbers: bool) -> void:
 	var req: Array = n["required"]
 	if not req.is_empty():
@@ -325,6 +335,13 @@ func _building_extras(n: Dictionary, row: Dictionary) -> void:
 			if int(b["level"]) > 0:
 				t += " · " + NConfig.text("techtree.detail_instance_condition", {"sp": int(roundf(b["status"])), "max": int(NConfig.building(int(n["id"])).get("max_status_points", 20))})
 			_add(_label(t, 20))
+			if b["placed"]:
+				var q: int = b["tile_x"]
+				var r: int = b["tile_y"]
+				_link("techtree.detail_instance_tile_link", func(): open_tile.emit(q, r))
+	var cap_i := int(max_i) if max_i != null else (99 if _is_instanced(row) else 1)
+	if n["status"] != "locked" and insts.size() < cap_i:
+		_link("techtree.detail_colony_link", func(): open_build.emit())
 	if int(n["id"]) == NColony.HARVESTER:
 		_add(_label(NConfig.text("techtree.detail_harvester_acquire_hint"), 20, NTheme.TEXT_2))
 

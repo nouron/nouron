@@ -254,6 +254,8 @@ func _slot_card(s: Dictionary) -> Control:
 		col.add_child(_label(NConfig.text("advisors.desc_path_open"), 20, NTheme.TEXT_2))
 		if locked:
 			col.add_child(_label(NConfig.text("advisors.ui_cc_required", {"level": s["cc_required"]}), 20, NTheme.LOCKED_FG))
+		else:
+			col.add_child(_label(NConfig.text("advisors.ui_path_guidance"), 20, NTheme.ACCENT))
 		_mark_info(col)
 		return card
 	# .advisor-name: display serif 1.05rem, uppercase, 0.16em tracking (action card title = what it is)
