@@ -670,14 +670,39 @@ func _rebuild_panel() -> void:
 		_tile_panel(t)
 
 
+## Status chips of a tile (tile-terrain.blade.php): where it stands for building and for finds.
+func _tile_chips(t: Dictionary, soon: bool) -> Control:
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 6)
+	var keys: Array[String] = []
+	var signal_open: bool = t["is_explored"] and str(t.get("event_type", "")) != "" and not t.get("is_deep_scanned", false)
+	if not t["is_explored"]:
+		keys.append("chip_unexplored" if t["is_colony_zone"] else ("" if soon else "chip_locked"))
+	elif not signal_open and not t.get("is_deep_scanned", false):
+		keys.append("chip_explored")
+	if signal_open:
+		keys.append("chip_signal")
+	if t.get("is_deep_scanned", false):
+		keys.append("chip_scanned")
+	for k in keys:
+		if k != "":
+			row.add_child(NTheme.chip(NConfig.text("colony." + k), NTheme.SURFACE, NTheme.TEXT_2))
+	return row
+
+
 func _tile_panel(t: Dictionary) -> void:
+	var soon := colony.next_zone_keys().has(NMapGen.key(t["q"], t["r"]))
 	_panel_body.add_child(_label(_tile_title(t), 28))
-	var sub := "Ring %d" % t["ring"]
-	if t["is_colony_zone"]:
-		sub += "  ·  Koloniezone"
-	_panel_body.add_child(_label(sub, 20, NTheme.TEXT_2))
+	_panel_body.add_child(_tile_chips(t, soon))
+	var zone := "zone_buildable" if t["is_colony_zone"] else ("zone_soon" if soon else ("zone_outside" if t["is_explored"] else "zone_unexplored"))
+	_panel_body.add_child(_label("%s  ·  Ring %d" % [NConfig.text("colony." + zone), t["ring"]], 20, NTheme.TEXT_2))
+	if t["is_explored"]:
+		if t["tile_type"].begins_with("regolith_"):
+			_panel_body.add_child(_label(NConfig.text("colony.hint_regolith_target"), 20, NTheme.TEXT_2))
+		elif t["tile_type"] == "terrain_impassable":
+			_panel_body.add_child(_label(NConfig.text("colony.hint_impassable"), 20, NTheme.TEXT_2))
 	if t["is_explored"] and t["resource_max"] > 0:
-		_panel_body.add_child(_label("Vorkommen: %d / %d Regolith" % [t["resource_amount"], t["resource_max"]], 22))
+		_deposit_bar(NConfig.text("colony.resource_regolith"), int(t["resource_amount"]), int(t["resource_max"]))
 	if not t["is_explored"]:
 		var cost := colony.explore_cost(t["q"], t["r"])
 		_panel_body.add_child(_action_button(NConfig.text("colony.explore"), cost, false, func(): _do(colony.explore(t["q"], t["r"]), "Erkundet."), "nav"))
@@ -689,13 +714,34 @@ func _tile_panel(t: Dictionary) -> void:
 		_panel_body.add_child(_label(NConfig.text("colony.hint_hazard"), 20, NTheme.TEXT_2))
 
 
+func _deposit_bar(label: String, amount: int, full: int) -> void:
+	_panel_body.add_child(_label("%s  %d / %d" % [label, amount, full], 20))
+	var bar := ProgressBar.new()
+	bar.max_value = maxi(1, full)
+	bar.value = amount
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(0, 14)
+	_panel_body.add_child(bar)
+
+
+## Deep scan, then announce what was found (discovery dialog).
+func _do_deep_scan(q: int, r: int) -> void:
+	var blocker := colony.deep_scan(q, r)
+	_do(blocker, "")
+	var ev := str(colony.tile(q, r).get("event_type", ""))
+	if blocker != "" or ev == "":
+		return
+	var text := NConfig.text("colony." + ev + "_desc") if ev != "find_false" else NConfig.text("colony.find_false_notice")
+	add_child(_info_card(NConfig.text("colony.discovery_title"), NConfig.text("colony." + ev) + "\n" + text))
+
+
 func _find_block(t: Dictionary) -> void:
 	var q: int = t["q"]
 	var r: int = t["r"]
 	var a := colony.find_action(q, r)
 	if a["reason"] == "unscanned":
 		_panel_body.add_child(_label(NConfig.text("colony.find_reason_unscanned"), 20, NTheme.TEXT_2))
-		_panel_body.add_child(_action_button(NConfig.text("colony.deep_scan"), colony.scan_cost(), false, func(): _do(colony.deep_scan(q, r), ""), "nav"))
+		_panel_body.add_child(_action_button(NConfig.text("colony.deep_scan"), colony.scan_cost(), false, func(): _do_deep_scan(q, r), "nav"))
 		return
 	_panel_body.add_child(_label(NConfig.text("colony." + t["event_type"]), 22))
 	match a["reason"]:
@@ -723,6 +769,11 @@ func _building_panel(t: Dictionary, b: Dictionary) -> void:
 		info += " / %d" % int(max_level)
 	info += "   ·   Zustand %d / %d" % [int(round(b["status"])), int(cfg.get("max_status_points", 20))]
 	_panel_body.add_child(_label(info, 22))
+	if id == NColony.HARVESTER and int(t.get("resource_max", 0)) > 0:
+		_deposit_bar(NConfig.text("colony.harvester_regolith_remaining_label"), int(t["resource_amount"]), int(t["resource_max"]))
+		var sols := colony.harvester_sols_remaining()
+		if sols >= 0:
+			_panel_body.add_child(_label("%s %s" % [NConfig.text("colony.harvester_sols_remaining_label"), NConfig.text("colony.sols_remaining", {"n": sols})], 20, NTheme.DANGER if sols <= 3 else NTheme.TEXT_2))
 	if colony.in_transit(b):
 		_panel_body.add_child(_label(NConfig.text("colony.harvester_in_transit"), 20, NTheme.TEXT_2))
 	_storm_block(b)

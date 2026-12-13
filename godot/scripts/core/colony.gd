@@ -274,10 +274,15 @@ func in_transit(row: Dictionary) -> bool:
 # ── colony zone (ColonyTileService::assignColonyZone / computeColonyZoneCoords) ─
 
 func assign_zone() -> void:
+	var zone := _zone_keys(level_of(CC))
 	for k in tiles:
-		tiles[k]["is_colony_zone"] = false
+		tiles[k]["is_colony_zone"] = zone.has(k)
+
+
+## Tile keys the Command Center claims at this level (ColonyTileService::computeColonyZoneCoords).
+func _zone_keys(cc_level: int) -> Dictionary:
+	var zone := {}
 	var expansion: Array = NConfig.game("colony_zone_expansion", [6, 3, 3, 3, 0])
-	var cc_level := level_of(CC)
 	var target := 0
 	for i in mini(cc_level, expansion.size()):
 		target += int(expansion[i])
@@ -285,7 +290,7 @@ func assign_zone() -> void:
 	for k in tiles:
 		max_ring = maxi(max_ring, int(tiles[k]["ring"]))
 	if not tiles.is_empty():
-		tiles[NMapGen.key(0, 0)]["is_colony_zone"] = true
+		zone[NMapGen.key(0, 0)] = true
 	var counted := 0
 	var ring := 1
 	while ring <= max_ring and counted < target:
@@ -295,9 +300,31 @@ func assign_zone() -> void:
 			var t: Dictionary = tile(c.x, c.y)
 			if t.is_empty() or t["tile_type"] == "terrain_impassable" or t["tile_type"].begins_with("regolith_"):
 				continue
-			t["is_colony_zone"] = true
+			zone[NMapGen.key(c.x, c.y)] = true
 			counted += 1
 		ring += 1
+	return zone
+
+
+## What the next Command Center level would add ("soon buildable").
+func next_zone_keys() -> Dictionary:
+	var out := _zone_keys(level_of(CC) + 1)
+	for k in _zone_keys(level_of(CC)):
+		out.erase(k)
+	return out
+
+
+## Sols until the Harvester's deposit is empty at today's yield (-1 = not digging).
+func harvester_sols_remaining() -> int:
+	var hv := building(HARVESTER, 1)
+	if hv.is_empty() or not hv["placed"]:
+		return -1
+	var t := tile(hv["tile_x"], hv["tile_y"])
+	var amount := int(t.get("resource_amount", 0))
+	var rate := 0
+	if amount > 0 and str(t.get("tile_type", "")).begins_with("regolith_"):
+		rate = int(NConfig.game("harvester.fresh_yield." + t["tile_type"], 0)) + int(NConfig.cumulative(NConfig.game("geology_harvester_bonus_per_level", {}), knowledge_level(NKnowledge.GEOLOGY)))
+	return -1 if rate <= 0 else ceili(float(amount) / rate)
 
 
 # ── actions (return "" on success, otherwise the blocker key) ─────────────────

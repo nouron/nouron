@@ -489,7 +489,7 @@ func test_each_further_path_building_waits_for_the_next_cc_level() -> void:
 
 func test_next_cc_level_names_its_tiles() -> void:
 	var c := _colony()
-	var soon := c.next_zone_keys()
+	var soon: Dictionary = c.next_zone_keys()
 	eq(soon.size(), int(NConfig.game("colony_zone_expansion")[1]))
 	ok(soon.keys().all(func(k): return not c.tiles[k]["is_colony_zone"]))
 	c.building(CC, 1)["level"] = 2
