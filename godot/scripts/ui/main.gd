@@ -556,9 +556,21 @@ func _action_button(text: String, ap: int, primary: bool, cb: Callable, kind: St
 		chips.append(NTheme.chip("RG %d" % rg, NTheme.RES_REGOLITH_BG, Color("#7a4a14"), colony.resources[NColony.REGOLITH] < rg))
 	if ap > 0:
 		chips.append(NTheme.ap_chip(ap, kind, colony.ap_left < ap))
-	NTheme.chip_button(b, text, chips)
+	var reason := _short_reason(ap, rg)
+	b.disabled = reason != ""
+	NTheme.chip_button(b, text if reason == "" else text + "\n" + reason, chips)
+	if reason != "":
+		b.custom_minimum_size.y = 100
 	b.pressed.connect(cb)
 	return b
+
+
+func _short_reason(ap: int, rg: int) -> String:
+	if colony.ap_left < ap:
+		return NConfig.text("colony.reason_ap")
+	if int(colony.resources[NColony.REGOLITH]) < rg:
+		return NConfig.text("colony.reason_regolith")
+	return ""
 
 
 func _tile_title(t: Dictionary) -> String:
@@ -610,7 +622,7 @@ func _tile_panel(t: Dictionary) -> void:
 	if t["is_explored"] and str(t.get("event_type", "")) != "":
 		_find_block(t)
 	if t["is_colony_zone"] and t["tile_type"].begins_with("terrain_") and t["tile_type"] != "terrain_impassable":
-		_panel_body.add_child(_action_button(NConfig.text("colony.build"), 1, true, _open_sheet))
+		_panel_body.add_child(_action_button(NConfig.text("colony.build"), 0, true, _open_sheet))
 	elif t["tile_type"] == "terrain_hazard" and t["is_explored"]:
 		_panel_body.add_child(_label(NConfig.text("colony.hint_hazard"), 20, NTheme.TEXT_2))
 
@@ -656,12 +668,21 @@ func _building_panel(t: Dictionary, b: Dictionary) -> void:
 	if not maxed:
 		var need := colony.levelup_threshold(b)
 		_panel_body.add_child(_label("Bau/Ausbau: %d / %d AP" % [b["ap_spend"], need], 22))
-		var cap_left := colony.ap_cap_remaining(b)
-		if cap_left == 0:
-			_panel_body.add_child(_label(NConfig.text("colony.error_building_ap_cap", {"cap": colony.ap_cap_per_sol()}), 20, NTheme.TEXT_2))
 		var due := colony.cycle_regolith_due(b)
-		var label := NConfig.text("colony.build") if level == 0 else "Ausbauen"
-		_panel_body.add_child(_action_button(label, 1, true, func(): _do(colony.invest(id, b["instance_id"]), "AP investiert."), "build", due))
+		var chips := []
+		if due > 0:
+			chips.append(NTheme.chip("RG %d" % due, NTheme.RES_REGOLITH_BG, Color("#7a4a14"), int(colony.resources[NColony.REGOLITH]) < due))
+		chips.append(NTheme.ap_chip(1, "build", colony.ap_left < 1))
+		var cap: Variant = colony.ap_cap_per_sol()
+		var row := {"ap_spend": int(b["ap_spend"]), "ap_for_levelup": need}
+		if cap != null:
+			var left := colony.ap_cap_remaining(b)
+			row["ap_cap"] = {"cap": int(cap), "spent": int(cap) - left, "remaining": left}
+		var reason := NConfig.text("colony.ap_cap_tooltip") if NApBar.reached(row) else _short_reason(1, due)
+		var up := NApButton.make(NConfig.text("colony.build") if level == 0 else NConfig.text("colony.invest_ap"), row, chips, reason)
+		up.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		up.pressed.connect(func(): _do(colony.invest(id, b["instance_id"]), "AP investiert."))
+		_panel_body.add_child(up)
 	if level > 0:
 		var step := colony.repair_step(id, b["status"])
 		var full: bool = float(b["status"]) >= float(cfg.get("max_status_points", 20))
@@ -673,7 +694,12 @@ func _building_panel(t: Dictionary, b: Dictionary) -> void:
 			rep.tooltip_text = NConfig.text("colony.repair_full_tooltip")
 		_panel_body.add_child(rep)
 	if id == NColony.HARVESTER and level > 0 and not colony.in_transit(b):
-		_panel_body.add_child(_action_button(NConfig.text("colony.harvester_move"), 0, false, func(): _move_mode = true; _refresh()))
+		var move := _action_button(NConfig.text("colony.harvester_move"), 0, false, func(): _move_mode = true; _refresh())
+		if colony.ap_left < 1:
+			move.disabled = true
+			move.text += "\n" + NConfig.text("colony.reason_ap")
+			move.custom_minimum_size.y = 100
+		_panel_body.add_child(move)
 	if colony.leveldown_blocker(id, b["instance_id"]) == "":
 		var ld_label := NConfig.text("colony.leveldown_cancel_construction") if level == 0 else NConfig.text("colony.leveldown")
 		var ld := _action_button(ld_label, 0, false, func(): _ask_leveldown(id, b["instance_id"]))
@@ -765,7 +791,7 @@ func _add_move_target_action() -> void:
 		return
 	_panel_body.add_child(_label(_tile_title(t), 24))
 	if blocker == "" or blocker == "no_ap":
-		_panel_body.add_child(_action_button("Harvester hierher", colony.move_cost(q, r), true, func(): _do_move(q, r)))
+		_panel_body.add_child(_action_button(NConfig.text("colony.harvester_move_here"), colony.move_cost(q, r), true, func(): _do_move(q, r)))
 	else:
 		_panel_body.add_child(_label(_error_text(blocker), 20, NTheme.DANGER))
 
@@ -871,13 +897,18 @@ func _sheet_row(id: int, q: int, r: int) -> Control:
 	if blocker == "locked":
 		var need_id := int(ref.get("required_building_id", 0))
 		col.add_child(_label("Braucht %s Stufe %d" % [NConfig.text("techtree.building_" + NConfig.building_key(need_id)), int(ref.get("required_building_level", 1))], 19, NTheme.DANGER))
-	elif blocker != "" and blocker != "no_ap" and blocker != "not_enough_resources":
+	elif blocker == "no_ap":
+		col.add_child(_label(NConfig.text("colony.reason_ap"), 19, NTheme.DANGER))
+	elif blocker == "not_enough_resources":
+		var short := int(colony.resources[NColony.REGOLITH]) < int(cost.get(NColony.REGOLITH, 0))
+		col.add_child(_label(NConfig.text("colony.reason_regolith" if short else "colony.reason_werkstoffe"), 19, NTheme.DANGER))
+	elif blocker != "":
 		col.add_child(_label(_error_text(blocker), 19, NTheme.DANGER))
 	var btn := Button.new()
 	btn.text = NConfig.text("colony.build")
 	btn.theme_type_variation = "Primary"
 	btn.custom_minimum_size = Vector2(130, 64)
-	btn.disabled = hard_locked or blocker in ["tile_occupied", "tile_outside_colony", "tile_not_buildable", "tile_not_found", "supply_limit"]
+	btn.disabled = hard_locked or blocker in ["no_ap", "not_enough_resources", "tile_occupied", "tile_outside_colony", "tile_not_buildable", "tile_not_found", "supply_limit"]
 	btn.pressed.connect(func():
 		_close_sheet()
 		_do(colony.place(id, q, r), "Gebäude platziert."))

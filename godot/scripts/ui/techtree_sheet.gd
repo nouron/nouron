@@ -342,10 +342,7 @@ func _research_actions(n: Dictionary, preview: bool) -> void:
 		if state == "max":
 			return
 		var b := _invest_button(id)
-		b.disabled = colony.ap_left < 1 or state == "cap"
 		_add(b)
-		if state == "cap":
-			_add(_label(NConfig.text("techtree.preview_cap_reached"), 20, NTheme.TEXT_2))
 		_add(_label(NConfig.text("techtree.preview_lab_adds"), 20, NTheme.TEXT_2))
 		var lab := Button.new()
 		lab.text = NConfig.text("techtree.preview_to_lab") + " →"
@@ -361,21 +358,19 @@ func _research_actions(n: Dictionary, preview: bool) -> void:
 	if state != "max":
 		_add(_label("AP %d/%d" % [NKnowledge.ap_spend(colony, id), NKnowledge.cost(colony, id)], 24))
 		var b := _invest_button(id)
-		b.disabled = NKnowledge.invest_blocker(colony, id) != ""
 		_add(b)
-		if state == "gate":
-			_add(_label(NConfig.text("techtree.error_knowledge_cc_gate"), 20, NTheme.DANGER))
-		elif state == "cap":
-			_add(_label(NKnowledge.error_text("knowledge_ap_cap"), 20, NTheme.TEXT_2))
-		elif colony.ap_left < 1:
-			_add(_label(NKnowledge.error_text("no_ap"), 20, NTheme.TEXT_2))
 
 
 func _invest_button(id: int) -> Button:
-	var b := Button.new()
-	b.theme_type_variation = "Primary"
-	NTheme.chip_button(b, NConfig.text("techtree.detail_ap_invest"), [NTheme.ap_chip(1, "research", colony.ap_left < 1)])
-	b.custom_minimum_size = Vector2(0, 76)
+	var row := {"ap_spend": NKnowledge.ap_spend(colony, id), "ap_for_levelup": NKnowledge.cost(colony, id), "cap_at_start": true}
+	var cap: Variant = NKnowledge.cap_for(colony)
+	if cap != null:
+		var left := NKnowledge.cap_remaining(colony, id)
+		row["ap_cap"] = {"cap": int(cap), "spent": int(cap) - left, "remaining": left}
+	var blocker := NKnowledge.invest_blocker(colony, id)
+	var reason := "" if blocker == "" else (NConfig.text("colony.reason_ap") if blocker == "no_ap" else NKnowledge.error_text(blocker))
+	var b := NApButton.make(NConfig.text("techtree.detail_ap_invest"), row, [NTheme.ap_chip(1, "research", colony.ap_left < 1)], reason)
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.pressed.connect(func(): _invest(id))
 	return b
 

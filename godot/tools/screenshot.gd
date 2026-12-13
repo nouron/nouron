@@ -148,6 +148,15 @@ func _init() -> void:
 			if a == "intro2":
 				iv._next()
 			main.add_child(iv)
+		elif a == "cc" or a == "cc0":
+			main.colony.buildings.append(NColony._new_row(NColony.BIO, 1, 0, -1, 0))
+			main.colony.ap_left = 4
+			main._selected = Vector2i.ZERO
+			main.colony.invest(NColony.CC, 1)
+			if a == "cc0":
+				main.colony.invest(NColony.CC, 1)
+				main.colony.ap_left = 0
+			main._refresh()
 		elif a == "built":
 			main.colony.buildings.append(NColony._new_row(31, 1, 1, -1, 1))
 			main._refresh()

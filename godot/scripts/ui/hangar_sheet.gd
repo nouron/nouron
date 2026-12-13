@@ -167,10 +167,14 @@ func _family_card(f: String, pct: int) -> Control:
 		v.add_child(_label(NConfig.text("pathdepth.ui_level_max"), 18, NTheme.TEXT_2))
 	else:
 		v.add_child(_label(NConfig.text("pathdepth.ui_invest_progress", {"spent": st["ap_spend"], "needed": st["ap_for_levelup"]}), 18, NTheme.TEXT_2))
-		var b := Button.new()
-		b.theme_type_variation = "Primary"
-		b.custom_minimum_size = Vector2(0, 68)
-		NTheme.chip_button(b, NConfig.text("pathdepth.ui_train"), [NTheme.ap_chip(1, "build", colony.ap_left < 1)])
+		var row := {"ap_spend": int(st["ap_spend"]), "ap_for_levelup": int(st["ap_for_levelup"]), "ap_cap": st["ap_cap"]}
+		var reason := ""
+		if NApBar.reached(row):
+			reason = NConfig.text("pathdepth.ui_training_ap_cap_tooltip")
+		elif colony.ap_left < 1:
+			reason = NConfig.text("colony.reason_ap")
+		var b := NApButton.make(NConfig.text("pathdepth.ui_train"), row, [NTheme.ap_chip(1, "build", colony.ap_left < 1)], reason)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.pressed.connect(func(): _train(f))
 		v.add_child(b)
 		if int(st["level"]) >= int(st["level_cap"]):
