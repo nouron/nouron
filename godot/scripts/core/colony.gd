@@ -32,6 +32,7 @@ var last_deltas: Dictionary = {}  # net change of the last Sol (empty before the
 var comm_log: Array = []  # Protokoll entries {tick, event}
 var nexus_read := 0  # Nexus-Funk messages already read
 var visits_seen: Array = []  # screens whose first-visit intro was shown
+var hints_off := false  # settings "Onboarding-Hinweise"; carried into the next run
 var hints_dismissed: Array = []  # NHint keys closed by the player, "built_<x>" for shown completion texts
 var sol_extra: Array = []  # player actions of this Sol that the next Sol report mentions (stipend, hired advisor)
 var colony_name := "Kolonie"
@@ -811,7 +812,7 @@ func to_dict() -> Dictionary:
 		"tiles": tiles, "hunger_streak": hunger_streak, "hunger_unfed": hunger_unfed,
 		"hunger_need": hunger_need, "knowledge": knowledge, "free_scan_tick": free_scan_tick, "free_explore_tick": free_explore_tick, "trust": trust, "trust_events": trust_events,
 		"rng_seed": rng_seed, "storm_warning_tick": storm_warning_tick, "secured": secured,
-		"last_encounter_tick": last_encounter_tick, "credits": credits, "bar_offers": bar_offers, "next_offer_id": next_offer_id, "merchant_visits": merchant_visits, "next_visit_id": next_visit_id, "bar_encounter": bar_encounter, "next_encounter_id": next_encounter_id, "bartender": bartender, "cantina_cast": cantina_cast, "path_levels": path_levels, "daily_caps": daily_caps, "ships": ships, "next_ship_id": next_ship_id, "missions": missions, "next_mission_id": next_mission_id, "bar_concern": bar_concern, "next_concern_id": next_concern_id, "bar_info": bar_info, "next_info_id": next_info_id, "info_used": info_used, "concern_last": concern_last, "vouchers": vouchers, "next_item_id": next_item_id, "nexus_debt": nexus_debt, "run_phase": run_phase, "run_status": run_status, "fail_reason": fail_reason, "run_score": run_score, "phase2_start": phase2_start, "objectives": objectives, "run_log": run_log, "repayments": repayments, "deliveries": deliveries, "nexus_imports": nexus_imports, "advisors": advisors, "fired": fired, "plague_until": plague_until, "plague_ap": plague_ap, "sol_events": sol_events, "sol_extra": sol_extra, "visits_seen": visits_seen, "hints_dismissed": hints_dismissed, "comm_log": comm_log, "nexus_read": nexus_read, "last_deltas": last_deltas, "colony_name": colony_name, "history_recorded": history_recorded, "run_started": run_started,
+		"last_encounter_tick": last_encounter_tick, "credits": credits, "bar_offers": bar_offers, "next_offer_id": next_offer_id, "merchant_visits": merchant_visits, "next_visit_id": next_visit_id, "bar_encounter": bar_encounter, "next_encounter_id": next_encounter_id, "bartender": bartender, "cantina_cast": cantina_cast, "path_levels": path_levels, "daily_caps": daily_caps, "ships": ships, "next_ship_id": next_ship_id, "missions": missions, "next_mission_id": next_mission_id, "bar_concern": bar_concern, "next_concern_id": next_concern_id, "bar_info": bar_info, "next_info_id": next_info_id, "info_used": info_used, "concern_last": concern_last, "vouchers": vouchers, "next_item_id": next_item_id, "nexus_debt": nexus_debt, "run_phase": run_phase, "run_status": run_status, "fail_reason": fail_reason, "run_score": run_score, "phase2_start": phase2_start, "objectives": objectives, "run_log": run_log, "repayments": repayments, "deliveries": deliveries, "nexus_imports": nexus_imports, "advisors": advisors, "fired": fired, "plague_until": plague_until, "plague_ap": plague_ap, "sol_events": sol_events, "sol_extra": sol_extra, "visits_seen": visits_seen, "hints_dismissed": hints_dismissed, "hints_off": hints_off, "comm_log": comm_log, "nexus_read": nexus_read, "last_deltas": last_deltas, "colony_name": colony_name, "history_recorded": history_recorded, "run_started": run_started,
 	}
 
 
@@ -832,6 +833,7 @@ static func from_dict(d: Dictionary) -> NColony:
 	c.visits_seen = d.get("visits_seen", [])
 	c.hints_dismissed = d.get("hints_dismissed", [])
 	var old_save := not d.has("hints_dismissed")
+	c.hints_off = bool(d.get("hints_off", false))
 	c.comm_log = d.get("comm_log", [])
 	c.nexus_read = int(d.get("nexus_read", 0))
 	c.last_deltas = d.get("last_deltas", {})

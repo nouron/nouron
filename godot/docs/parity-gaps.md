@@ -13,6 +13,8 @@ Quelle: Textschlüssel (`t()` im Frontend gegen `NConfig.text`), `config('game.*
 | 7 | Cantina: Barkeeper-Feinheiten, Verhandlungs-Label, Gesprächs-Deckel-Hinweise | `cantina` | S | fertig |
 | 8 | Berater: Pfad-Führung, Voraussetzungen, Slot-Zeile | `advisors` | S | fertig (Slot-Zeile auf Wunsch des Owners entfernt) |
 | 9 | Techtree: Zoom, Legende, Sprung zur Kachel | `techtree` | S | fertig (Zoom über Gesten, Legende war vorhanden) |
-| 10 | Einstellungen: Hinweise aus/an; Lobby: Umbenennen, Run-Liste (Spalten) | `settings`, `lobby` | S | offen |
+| 10 | Einstellungen: Hinweise aus/an; Lobby: Umbenennen, Run-Liste (Spalten) | `settings`, `lobby` | S | fertig (Umbenennen und Run-Liste waren vorhanden) |
 
 Bewusst nicht portiert (Server-Funktionen): Anmeldung/Registrierung, Passwort/Profil, Feedback-Knopf, Admin, DebugBar, Netzfehler-Texte.
+
+Bekannte Reste: Warnmarke an der eingeklappten Ressourcenleiste; Fund-Karte nennt die nötige Hangar-Stufe nicht; Zoom-Knöpfe im Techtree (Gesten vorhanden); Pulsieren des Hinweis-Gebäudes; kleine Animationen. Der Abgleich beruht auf Schlüsseln und Fehlercodes, nicht auf einem Durchspielen beider Versionen nebeneinander — Regeln ohne eigenen Fehlercode oder Text kann er übersehen.

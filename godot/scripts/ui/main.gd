@@ -1293,8 +1293,16 @@ func _load_or_new() -> NColony:
 	return NColony.create(randi())
 
 
+func _set_hints(on: bool) -> void:
+	colony.hints_off = not on
+	_save()
+	_render_hint()
+
+
 func _new_game() -> void:
+	var hints_off := colony != null and colony.hints_off
 	colony = NColony.create(randi())
+	colony.hints_off = hints_off
 	_selected = Vector2i(999, 999)
 	_move_mode = false
 	_save()
@@ -1320,6 +1328,7 @@ func _show_lobby() -> void:
 		if colony.tick == 0:
 			_show_intro())
 	_lobby.resume.connect(_close_lobby)
+	_lobby.hints_toggled.connect(_set_hints)
 	_lobby.colony_renamed.connect(func(_n): _save())
 	_lobby.abandon.connect(func():
 		colony.run_status = "failed"

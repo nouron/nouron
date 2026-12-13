@@ -7,6 +7,7 @@ signal start  # start the pending run
 signal resume  # continue the active run
 signal abandon
 signal colony_renamed(new_name: String)
+signal hints_toggled(on: bool)
 
 var colony: NColony
 var active := false  # colony has a running run
@@ -101,6 +102,13 @@ func rebuild() -> void:
 	else:
 		_body.add_child(_pad_top(_section(NConfig.text("lobby.pending_runs")), 36))
 		_body.add_child(_margin(_pending_card()))
+	var hints := CheckButton.new()
+	hints.text = NConfig.text("settings.onboarding_label")
+	hints.button_pressed = not colony.hints_off
+	hints.custom_minimum_size = Vector2(0, 64)
+	hints.toggled.connect(func(on: bool): hints_toggled.emit(on))
+	_body.add_child(_pad_top(_section(NConfig.text("settings.onboarding_title")), 36))
+	_body.add_child(_margin(hints))
 	_body.add_child(_pad_top(_section(NConfig.text("lobby.highscore_title")), 36))
 	_history()
 

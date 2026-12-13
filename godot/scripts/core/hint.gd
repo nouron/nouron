@@ -28,6 +28,8 @@ static func completion(c: NColony, building_id: int) -> Dictionary:
 
 ## {key, text, target} of the hint to show, else {}. target: colony, advisors, techtree, cantina, hangar.
 static func active(c: NColony) -> Dictionary:
+	if c.hints_off:
+		return {}
 	# rank order is the original's; each entry: key, condition, then text and target only if it fires
 	var list := [
 		["hint_1", func(): return _no_engineer(c), "onboarding_hint_1", "advisors"],
