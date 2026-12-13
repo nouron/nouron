@@ -1,733 +1,733 @@
 {
-    "resources": [
-        {
-            "id": 1,
-            "name": "res_credits",
-            "abbreviation": "Cr"
-        },
-        {
-            "id": 2,
-            "name": "res_supply",
-            "abbreviation": "Sup"
-        },
-        {
-            "id": 3,
-            "name": "res_regolith",
-            "abbreviation": "Rg"
-        },
-        {
-            "id": 4,
-            "name": "res_werkstoffe",
-            "abbreviation": "Co"
-        },
-        {
-            "id": 5,
-            "name": "res_organika",
-            "abbreviation": "Or"
-        },
-        {
-            "id": 12,
-            "name": "res_trust",
-            "abbreviation": "Tr"
-        }
-    ],
-    "buildings": [
-        {
-            "id": 25,
-            "purpose": "civil",
-            "name": "building_commandCenter",
-            "required_building_id": 41,
-            "required_building_level": 1,
-            "row": 0,
-            "column": 2,
-            "max_level": 5,
-            "ap_for_levelup": 4,
-            "max_status_points": 20,
-            "decay_rate": 0.4,
-            "supply_cost": 0,
-            "is_instanced": 0,
-            "is_active": 1,
-            "phase": 0,
-            "max_instances": null
-        },
-        {
-            "id": 27,
-            "purpose": "industry",
-            "name": "building_harvester",
-            "required_building_id": 25,
-            "required_building_level": 1,
-            "row": 1,
-            "column": 1,
-            "max_level": 1,
-            "ap_for_levelup": 4,
-            "max_status_points": 20,
-            "decay_rate": 0.8,
-            "supply_cost": 2,
-            "is_instanced": 1,
-            "is_active": 1,
-            "phase": 1,
-            "max_instances": 1
-        },
-        {
-            "id": 28,
-            "purpose": "civil",
-            "name": "building_housingComplex",
-            "required_building_id": 25,
-            "required_building_level": 1,
-            "row": 1,
-            "column": 2,
-            "max_level": 3,
-            "ap_for_levelup": 4,
-            "max_status_points": 20,
-            "decay_rate": 0.4,
-            "supply_cost": 0,
-            "is_instanced": 1,
-            "is_active": 1,
-            "phase": 1,
-            "max_instances": 6
-        },
-        {
-            "id": 31,
-            "purpose": "civil",
-            "name": "building_sciencelab",
-            "required_building_id": 25,
-            "required_building_level": 2,
-            "row": 1,
-            "column": 3,
-            "max_level": 5,
-            "ap_for_levelup": 4,
-            "max_status_points": 20,
-            "decay_rate": 0.8,
-            "supply_cost": 6,
-            "is_instanced": 0,
-            "is_active": 1,
-            "phase": 2,
-            "max_instances": null
-        },
-        {
-            "id": 32,
-            "purpose": "civil",
-            "name": "building_temple",
-            "required_building_id": 25,
-            "required_building_level": 4,
-            "row": 1,
-            "column": 4,
-            "max_level": 1,
-            "ap_for_levelup": 4,
-            "max_status_points": 20,
-            "decay_rate": 1.2,
-            "supply_cost": 4,
-            "is_instanced": 0,
-            "is_active": 1,
-            "phase": 4,
-            "max_instances": null
-        },
-        {
-            "id": 41,
-            "purpose": "industry",
-            "name": "building_bioFacility",
-            "required_building_id": 27,
-            "required_building_level": 1,
-            "row": 2,
-            "column": 1,
-            "max_level": 3,
-            "ap_for_levelup": 4,
-            "max_status_points": 20,
-            "decay_rate": 0.6,
-            "supply_cost": 2,
-            "is_instanced": 0,
-            "is_active": 1,
-            "phase": 1,
-            "max_instances": null
-        },
-        {
-            "id": 44,
-            "purpose": "civil",
-            "name": "building_hangar",
-            "required_building_id": 25,
-            "required_building_level": 2,
-            "row": 1,
-            "column": 2,
-            "max_level": 3,
-            "ap_for_levelup": 4,
-            "max_status_points": 20,
-            "decay_rate": 0.6,
-            "supply_cost": 6,
-            "is_instanced": 0,
-            "is_active": 1,
-            "phase": 2,
-            "max_instances": null
-        },
-        {
-            "id": 46,
-            "purpose": "civil",
-            "name": "building_infirmary",
-            "required_building_id": 25,
-            "required_building_level": 3,
-            "row": 1,
-            "column": 4,
-            "max_level": 3,
-            "ap_for_levelup": 4,
-            "max_status_points": 20,
-            "decay_rate": 0.8,
-            "supply_cost": 10,
-            "is_instanced": 0,
-            "is_active": 1,
-            "phase": 3,
-            "max_instances": null
-        },
-        {
-            "id": 50,
-            "purpose": "civil",
-            "name": "building_monument",
-            "required_building_id": 25,
-            "required_building_level": 5,
-            "row": 1,
-            "column": 2,
-            "max_level": 1,
-            "ap_for_levelup": 8,
-            "max_status_points": 20,
-            "decay_rate": 0.4,
-            "supply_cost": 2,
-            "is_instanced": 0,
-            "is_active": 1,
-            "phase": 5,
-            "max_instances": null
-        },
-        {
-            "id": 52,
-            "purpose": "civil",
-            "name": "building_bar",
-            "required_building_id": 25,
-            "required_building_level": 2,
-            "row": 1,
-            "column": 4,
-            "max_level": 3,
-            "ap_for_levelup": 4,
-            "max_status_points": 20,
-            "decay_rate": 0.8,
-            "supply_cost": 6,
-            "is_instanced": 0,
-            "is_active": 1,
-            "phase": 2,
-            "max_instances": null
-        },
-        {
-            "id": 53,
-            "purpose": "civil",
-            "name": "building_securityHub",
-            "required_building_id": 25,
-            "required_building_level": 2,
-            "row": 4,
-            "column": 1,
-            "max_level": 3,
-            "ap_for_levelup": 4,
-            "max_status_points": 20,
-            "decay_rate": 0.6,
-            "supply_cost": 8,
-            "is_instanced": 0,
-            "is_active": 1,
-            "phase": 2,
-            "max_instances": null
-        },
-        {
-            "id": 54,
-            "purpose": "civil",
-            "name": "building_uplinkStation",
-            "required_building_id": 25,
-            "required_building_level": 2,
-            "row": 1,
-            "column": 1,
-            "max_level": 3,
-            "ap_for_levelup": 4,
-            "max_status_points": 20,
-            "decay_rate": 0.6,
-            "supply_cost": 6,
-            "is_instanced": 0,
-            "is_active": 1,
-            "phase": 2,
-            "max_instances": null
-        },
-        {
-            "id": 55,
-            "purpose": "civil",
-            "name": "building_tradingPost",
-            "required_building_id": 25,
-            "required_building_level": 4,
-            "row": 1,
-            "column": 1,
-            "max_level": 3,
-            "ap_for_levelup": 4,
-            "max_status_points": 20,
-            "decay_rate": 0.6,
-            "supply_cost": 6,
-            "is_instanced": 0,
-            "is_active": 1,
-            "phase": 4,
-            "max_instances": null
-        }
-    ],
-    "personell": [
-        {
-            "id": 35,
-            "purpose": "industry",
-            "name": "techs_engineer",
-            "required_building_id": 25,
-            "required_building_level": 1,
-            "row": 1,
-            "column": 3,
-            "max_status_points": 10,
-            "is_active": 1,
-            "phase": 1
-        },
-        {
-            "id": 36,
-            "purpose": "civil",
-            "name": "techs_scientist",
-            "required_building_id": 31,
-            "required_building_level": 1,
-            "row": 2,
-            "column": 3,
-            "max_status_points": 10,
-            "is_active": 1,
-            "phase": 2
-        },
-        {
-            "id": 89,
-            "purpose": "military",
-            "name": "techs_pilot",
-            "required_building_id": 44,
-            "required_building_level": 1,
-            "row": 2,
-            "column": 2,
-            "max_status_points": 10,
-            "is_active": 1,
-            "phase": 2
-        },
-        {
-            "id": 92,
-            "purpose": "economy",
-            "name": "techs_trader",
-            "required_building_id": 52,
-            "required_building_level": 1,
-            "row": 2,
-            "column": 4,
-            "max_status_points": 10,
-            "is_active": 1,
-            "phase": 2
-        },
-        {
-            "id": 93,
-            "purpose": "military",
-            "name": "techs_strategist",
-            "required_building_id": 25,
-            "required_building_level": 3,
-            "row": 0,
-            "column": 0,
-            "max_status_points": 10,
-            "is_active": 1,
-            "phase": 0
-        }
-    ],
-    "researches": [
-        {
-            "id": 90,
-            "purpose": "knowledge",
-            "name": "knowledge_construction",
-            "required_building_id": 25,
-            "required_building_level": 1,
-            "row": 1,
-            "column": 4,
-            "ap_for_levelup": 3,
-            "max_status_points": 20,
-            "decay_rate": 0,
-            "supply_cost": 0,
-            "is_active": 1,
-            "required_building2_id": null,
-            "required_building2_level": null,
-            "phase": 1
-        },
-        {
-            "id": 91,
-            "purpose": "knowledge",
-            "name": "knowledge_cartography",
-            "required_building_id": 44,
-            "required_building_level": 1,
-            "row": 3,
-            "column": 2,
-            "ap_for_levelup": 3,
-            "max_status_points": 20,
-            "decay_rate": 0,
-            "supply_cost": 0,
-            "is_active": 1,
-            "required_building2_id": null,
-            "required_building2_level": null,
-            "phase": 2
-        },
-        {
-            "id": 92,
-            "purpose": "knowledge",
-            "name": "knowledge_geology",
-            "required_building_id": 27,
-            "required_building_level": 1,
-            "row": 2,
-            "column": 2,
-            "ap_for_levelup": 3,
-            "max_status_points": 20,
-            "decay_rate": 0,
-            "supply_cost": 0,
-            "is_active": 1,
-            "required_building2_id": null,
-            "required_building2_level": null,
-            "phase": 1
-        },
-        {
-            "id": 93,
-            "purpose": "knowledge",
-            "name": "knowledge_agronomy",
-            "required_building_id": 41,
-            "required_building_level": 1,
-            "row": 3,
-            "column": 1,
-            "ap_for_levelup": 3,
-            "max_status_points": 20,
-            "decay_rate": 0,
-            "supply_cost": 0,
-            "is_active": 1,
-            "required_building2_id": null,
-            "required_building2_level": null,
-            "phase": 1
-        },
-        {
-            "id": 94,
-            "purpose": "knowledge",
-            "name": "knowledge_health",
-            "required_building_id": 46,
-            "required_building_level": 1,
-            "row": 2,
-            "column": 4,
-            "ap_for_levelup": 3,
-            "max_status_points": 20,
-            "decay_rate": 0,
-            "supply_cost": 0,
-            "is_active": 1,
-            "required_building2_id": null,
-            "required_building2_level": null,
-            "phase": 3
-        },
-        {
-            "id": 95,
-            "purpose": "knowledge",
-            "name": "knowledge_trade",
-            "required_building_id": 52,
-            "required_building_level": 1,
-            "row": 3,
-            "column": 4,
-            "ap_for_levelup": 3,
-            "max_status_points": 20,
-            "decay_rate": 0,
-            "supply_cost": 0,
-            "is_active": 1,
-            "required_building2_id": null,
-            "required_building2_level": null,
-            "phase": 2
-        },
-        {
-            "id": 96,
-            "purpose": "knowledge",
-            "name": "knowledge_defense",
-            "required_building_id": 53,
-            "required_building_level": 1,
-            "row": 5,
-            "column": 1,
-            "ap_for_levelup": 3,
-            "max_status_points": 20,
-            "decay_rate": 0,
-            "supply_cost": 0,
-            "is_active": 1,
-            "required_building2_id": null,
-            "required_building2_level": null,
-            "phase": 2
-        }
-    ],
-    "ships": [
-        {
-            "id": 29,
-            "purpose": "military",
-            "name": "techs_frigate1",
-            "required_building_id": null,
-            "required_building_level": null,
-            "row": 10,
-            "column": 5,
-            "ap_for_levelup": 15,
-            "max_status_points": 20,
-            "is_active": 0,
-            "phase": 0
-        },
-        {
-            "id": 37,
-            "purpose": "military",
-            "name": "ship_corvette",
-            "required_building_id": 44,
-            "required_building_level": 3,
-            "row": 1,
-            "column": 2,
-            "ap_for_levelup": 15,
-            "max_status_points": 10,
-            "is_active": 1,
-            "phase": 4
-        },
-        {
-            "id": 47,
-            "purpose": "economy",
-            "name": "ship_freighter",
-            "required_building_id": 44,
-            "required_building_level": 2,
-            "row": 1,
-            "column": 2,
-            "ap_for_levelup": 15,
-            "max_status_points": 10,
-            "is_active": 1,
-            "phase": 3
-        },
-        {
-            "id": 49,
-            "purpose": "military",
-            "name": "techs_battlecruiser1",
-            "required_building_id": null,
-            "required_building_level": null,
-            "row": 12,
-            "column": 5,
-            "ap_for_levelup": 15,
-            "max_status_points": 20,
-            "is_active": 0,
-            "phase": 0
-        },
-        {
-            "id": 83,
-            "purpose": "economy",
-            "name": "techs_mediumTransporter",
-            "required_building_id": null,
-            "required_building_level": null,
-            "row": 9,
-            "column": 4,
-            "ap_for_levelup": 15,
-            "max_status_points": 20,
-            "is_active": 0,
-            "phase": 0
-        },
-        {
-            "id": 84,
-            "purpose": "economy",
-            "name": "techs_largeTransporter",
-            "required_building_id": null,
-            "required_building_level": null,
-            "row": 11,
-            "column": 4,
-            "ap_for_levelup": 15,
-            "max_status_points": 20,
-            "is_active": 0,
-            "phase": 0
-        },
-        {
-            "id": 85,
-            "purpose": "military",
-            "name": "ship_drone",
-            "required_building_id": 44,
-            "required_building_level": 1,
-            "row": 4,
-            "column": 2,
-            "ap_for_levelup": 3,
-            "max_status_points": 10,
-            "is_active": 1,
-            "phase": 2
-        }
-    ],
-    "building_costs": [
-        {
-            "building_id": 25,
-            "resource_id": 1,
-            "amount": 100
-        },
-        {
-            "building_id": 25,
-            "resource_id": 2,
-            "amount": 15
-        },
-        {
-            "building_id": 27,
-            "resource_id": 2,
-            "amount": 10
-        },
-        {
-            "building_id": 28,
-            "resource_id": 1,
-            "amount": 100
-        },
-        {
-            "building_id": 28,
-            "resource_id": 3,
-            "amount": 40
-        },
-        {
-            "building_id": 31,
-            "resource_id": 1,
-            "amount": 50
-        },
-        {
-            "building_id": 31,
-            "resource_id": 2,
-            "amount": 5
-        },
-        {
-            "building_id": 31,
-            "resource_id": 3,
-            "amount": 95
-        },
-        {
-            "building_id": 32,
-            "resource_id": 1,
-            "amount": 100
-        },
-        {
-            "building_id": 32,
-            "resource_id": 2,
-            "amount": 10
-        },
-        {
-            "building_id": 32,
-            "resource_id": 3,
-            "amount": 50
-        },
-        {
-            "building_id": 32,
-            "resource_id": 4,
-            "amount": 15
-        },
-        {
-            "building_id": 41,
-            "resource_id": 1,
-            "amount": 50
-        },
-        {
-            "building_id": 41,
-            "resource_id": 2,
-            "amount": 10
-        },
-        {
-            "building_id": 41,
-            "resource_id": 3,
-            "amount": 70
-        },
-        {
-            "building_id": 44,
-            "resource_id": 1,
-            "amount": 100
-        },
-        {
-            "building_id": 44,
-            "resource_id": 2,
-            "amount": 10
-        },
-        {
-            "building_id": 44,
-            "resource_id": 3,
-            "amount": 95
-        },
-        {
-            "building_id": 46,
-            "resource_id": 1,
-            "amount": 100
-        },
-        {
-            "building_id": 46,
-            "resource_id": 2,
-            "amount": 10
-        },
-        {
-            "building_id": 46,
-            "resource_id": 3,
-            "amount": 60
-        },
-        {
-            "building_id": 46,
-            "resource_id": 4,
-            "amount": 25
-        },
-        {
-            "building_id": 50,
-            "resource_id": 1,
-            "amount": 100
-        },
-        {
-            "building_id": 50,
-            "resource_id": 2,
-            "amount": 10
-        },
-        {
-            "building_id": 50,
-            "resource_id": 3,
-            "amount": 60
-        },
-        {
-            "building_id": 50,
-            "resource_id": 4,
-            "amount": 25
-        },
-        {
-            "building_id": 52,
-            "resource_id": 1,
-            "amount": 100
-        },
-        {
-            "building_id": 52,
-            "resource_id": 2,
-            "amount": 10
-        },
-        {
-            "building_id": 52,
-            "resource_id": 3,
-            "amount": 95
-        },
-        {
-            "building_id": 53,
-            "resource_id": 1,
-            "amount": 100
-        },
-        {
-            "building_id": 53,
-            "resource_id": 3,
-            "amount": 80
-        },
-        {
-            "building_id": 53,
-            "resource_id": 4,
-            "amount": 25
-        },
-        {
-            "building_id": 54,
-            "resource_id": 1,
-            "amount": 100
-        },
-        {
-            "building_id": 54,
-            "resource_id": 3,
-            "amount": 80
-        },
-        {
-            "building_id": 55,
-            "resource_id": 1,
-            "amount": 400
-        },
-        {
-            "building_id": 55,
-            "resource_id": 3,
-            "amount": 100
-        },
-        {
-            "building_id": 55,
-            "resource_id": 4,
-            "amount": 25
-        }
-    ]
+  "resources": [
+    {
+      "id": 1,
+      "name": "res_credits",
+      "abbreviation": "Cr"
+    },
+    {
+      "id": 2,
+      "name": "res_supply",
+      "abbreviation": "Sup"
+    },
+    {
+      "id": 3,
+      "name": "res_regolith",
+      "abbreviation": "Rg"
+    },
+    {
+      "id": 4,
+      "name": "res_werkstoffe",
+      "abbreviation": "Co"
+    },
+    {
+      "id": 5,
+      "name": "res_organika",
+      "abbreviation": "Or"
+    },
+    {
+      "id": 12,
+      "name": "res_trust",
+      "abbreviation": "Tr"
+    }
+  ],
+  "buildings": [
+    {
+      "id": 25,
+      "purpose": "civil",
+      "name": "building_commandCenter",
+      "required_building_id": 41,
+      "required_building_level": 1,
+      "row": 0,
+      "column": 2,
+      "max_level": 5,
+      "ap_for_levelup": 4,
+      "max_status_points": 20,
+      "decay_rate": 0.4,
+      "supply_cost": 0,
+      "is_instanced": 0,
+      "is_active": 1,
+      "phase": 0,
+      "max_instances": null
+    },
+    {
+      "id": 27,
+      "purpose": "industry",
+      "name": "building_harvester",
+      "required_building_id": 25,
+      "required_building_level": 1,
+      "row": 1,
+      "column": 1,
+      "max_level": 1,
+      "ap_for_levelup": 4,
+      "max_status_points": 20,
+      "decay_rate": 0.8,
+      "supply_cost": 2,
+      "is_instanced": 1,
+      "is_active": 1,
+      "phase": 1,
+      "max_instances": 1
+    },
+    {
+      "id": 28,
+      "purpose": "civil",
+      "name": "building_housingComplex",
+      "required_building_id": 25,
+      "required_building_level": 1,
+      "row": 1,
+      "column": 2,
+      "max_level": 3,
+      "ap_for_levelup": 4,
+      "max_status_points": 20,
+      "decay_rate": 0.4,
+      "supply_cost": 0,
+      "is_instanced": 1,
+      "is_active": 1,
+      "phase": 1,
+      "max_instances": 6
+    },
+    {
+      "id": 31,
+      "purpose": "civil",
+      "name": "building_sciencelab",
+      "required_building_id": 25,
+      "required_building_level": 2,
+      "row": 1,
+      "column": 3,
+      "max_level": 5,
+      "ap_for_levelup": 4,
+      "max_status_points": 20,
+      "decay_rate": 0.8,
+      "supply_cost": 6,
+      "is_instanced": 0,
+      "is_active": 1,
+      "phase": 2,
+      "max_instances": null
+    },
+    {
+      "id": 32,
+      "purpose": "civil",
+      "name": "building_temple",
+      "required_building_id": 25,
+      "required_building_level": 4,
+      "row": 1,
+      "column": 4,
+      "max_level": 1,
+      "ap_for_levelup": 4,
+      "max_status_points": 20,
+      "decay_rate": 1.2,
+      "supply_cost": 4,
+      "is_instanced": 0,
+      "is_active": 1,
+      "phase": 4,
+      "max_instances": null
+    },
+    {
+      "id": 41,
+      "purpose": "industry",
+      "name": "building_bioFacility",
+      "required_building_id": 27,
+      "required_building_level": 1,
+      "row": 2,
+      "column": 1,
+      "max_level": 3,
+      "ap_for_levelup": 4,
+      "max_status_points": 20,
+      "decay_rate": 0.6,
+      "supply_cost": 2,
+      "is_instanced": 0,
+      "is_active": 1,
+      "phase": 1,
+      "max_instances": null
+    },
+    {
+      "id": 44,
+      "purpose": "civil",
+      "name": "building_hangar",
+      "required_building_id": 25,
+      "required_building_level": 2,
+      "row": 1,
+      "column": 2,
+      "max_level": 3,
+      "ap_for_levelup": 4,
+      "max_status_points": 20,
+      "decay_rate": 0.6,
+      "supply_cost": 6,
+      "is_instanced": 0,
+      "is_active": 1,
+      "phase": 2,
+      "max_instances": null
+    },
+    {
+      "id": 46,
+      "purpose": "civil",
+      "name": "building_infirmary",
+      "required_building_id": 25,
+      "required_building_level": 3,
+      "row": 1,
+      "column": 4,
+      "max_level": 3,
+      "ap_for_levelup": 4,
+      "max_status_points": 20,
+      "decay_rate": 0.8,
+      "supply_cost": 10,
+      "is_instanced": 0,
+      "is_active": 1,
+      "phase": 3,
+      "max_instances": null
+    },
+    {
+      "id": 50,
+      "purpose": "civil",
+      "name": "building_monument",
+      "required_building_id": 25,
+      "required_building_level": 5,
+      "row": 1,
+      "column": 2,
+      "max_level": 1,
+      "ap_for_levelup": 8,
+      "max_status_points": 20,
+      "decay_rate": 0.4,
+      "supply_cost": 2,
+      "is_instanced": 0,
+      "is_active": 1,
+      "phase": 5,
+      "max_instances": null
+    },
+    {
+      "id": 52,
+      "purpose": "civil",
+      "name": "building_bar",
+      "required_building_id": 25,
+      "required_building_level": 2,
+      "row": 1,
+      "column": 4,
+      "max_level": 3,
+      "ap_for_levelup": 4,
+      "max_status_points": 20,
+      "decay_rate": 0.8,
+      "supply_cost": 6,
+      "is_instanced": 0,
+      "is_active": 1,
+      "phase": 2,
+      "max_instances": null
+    },
+    {
+      "id": 53,
+      "purpose": "civil",
+      "name": "building_securityHub",
+      "required_building_id": 25,
+      "required_building_level": 2,
+      "row": 4,
+      "column": 1,
+      "max_level": 3,
+      "ap_for_levelup": 4,
+      "max_status_points": 20,
+      "decay_rate": 0.6,
+      "supply_cost": 8,
+      "is_instanced": 0,
+      "is_active": 1,
+      "phase": 2,
+      "max_instances": null
+    },
+    {
+      "id": 54,
+      "purpose": "civil",
+      "name": "building_uplinkStation",
+      "required_building_id": 25,
+      "required_building_level": 2,
+      "row": 1,
+      "column": 1,
+      "max_level": 3,
+      "ap_for_levelup": 4,
+      "max_status_points": 20,
+      "decay_rate": 0.6,
+      "supply_cost": 6,
+      "is_instanced": 0,
+      "is_active": 1,
+      "phase": 2,
+      "max_instances": null
+    },
+    {
+      "id": 55,
+      "purpose": "civil",
+      "name": "building_tradingPost",
+      "required_building_id": 25,
+      "required_building_level": 4,
+      "row": 1,
+      "column": 1,
+      "max_level": 3,
+      "ap_for_levelup": 4,
+      "max_status_points": 20,
+      "decay_rate": 0.6,
+      "supply_cost": 6,
+      "is_instanced": 0,
+      "is_active": 1,
+      "phase": 4,
+      "max_instances": null
+    }
+  ],
+  "personell": [
+    {
+      "id": 35,
+      "purpose": "industry",
+      "name": "techs_engineer",
+      "required_building_id": 25,
+      "required_building_level": 1,
+      "row": 1,
+      "column": 3,
+      "max_status_points": 10,
+      "is_active": 1,
+      "phase": 1
+    },
+    {
+      "id": 36,
+      "purpose": "civil",
+      "name": "techs_scientist",
+      "required_building_id": 31,
+      "required_building_level": 1,
+      "row": 2,
+      "column": 3,
+      "max_status_points": 10,
+      "is_active": 1,
+      "phase": 2
+    },
+    {
+      "id": 89,
+      "purpose": "military",
+      "name": "techs_pilot",
+      "required_building_id": 44,
+      "required_building_level": 1,
+      "row": 2,
+      "column": 2,
+      "max_status_points": 10,
+      "is_active": 1,
+      "phase": 2
+    },
+    {
+      "id": 92,
+      "purpose": "economy",
+      "name": "techs_trader",
+      "required_building_id": 52,
+      "required_building_level": 1,
+      "row": 2,
+      "column": 4,
+      "max_status_points": 10,
+      "is_active": 1,
+      "phase": 2
+    },
+    {
+      "id": 93,
+      "purpose": "military",
+      "name": "techs_strategist",
+      "required_building_id": 25,
+      "required_building_level": 3,
+      "row": 0,
+      "column": 0,
+      "max_status_points": 10,
+      "is_active": 1,
+      "phase": 0
+    }
+  ],
+  "researches": [
+    {
+      "id": 90,
+      "purpose": "knowledge",
+      "name": "knowledge_construction",
+      "required_building_id": 25,
+      "required_building_level": 1,
+      "row": 1,
+      "column": 4,
+      "ap_for_levelup": 3,
+      "max_status_points": 20,
+      "decay_rate": 0,
+      "supply_cost": 0,
+      "is_active": 1,
+      "required_building2_id": null,
+      "required_building2_level": null,
+      "phase": 1
+    },
+    {
+      "id": 91,
+      "purpose": "knowledge",
+      "name": "knowledge_cartography",
+      "required_building_id": 44,
+      "required_building_level": 1,
+      "row": 3,
+      "column": 2,
+      "ap_for_levelup": 3,
+      "max_status_points": 20,
+      "decay_rate": 0,
+      "supply_cost": 0,
+      "is_active": 1,
+      "required_building2_id": null,
+      "required_building2_level": null,
+      "phase": 2
+    },
+    {
+      "id": 92,
+      "purpose": "knowledge",
+      "name": "knowledge_geology",
+      "required_building_id": 27,
+      "required_building_level": 1,
+      "row": 2,
+      "column": 2,
+      "ap_for_levelup": 3,
+      "max_status_points": 20,
+      "decay_rate": 0,
+      "supply_cost": 0,
+      "is_active": 1,
+      "required_building2_id": null,
+      "required_building2_level": null,
+      "phase": 1
+    },
+    {
+      "id": 93,
+      "purpose": "knowledge",
+      "name": "knowledge_agronomy",
+      "required_building_id": 41,
+      "required_building_level": 1,
+      "row": 3,
+      "column": 1,
+      "ap_for_levelup": 3,
+      "max_status_points": 20,
+      "decay_rate": 0,
+      "supply_cost": 0,
+      "is_active": 1,
+      "required_building2_id": null,
+      "required_building2_level": null,
+      "phase": 1
+    },
+    {
+      "id": 94,
+      "purpose": "knowledge",
+      "name": "knowledge_health",
+      "required_building_id": 46,
+      "required_building_level": 1,
+      "row": 2,
+      "column": 4,
+      "ap_for_levelup": 3,
+      "max_status_points": 20,
+      "decay_rate": 0,
+      "supply_cost": 0,
+      "is_active": 1,
+      "required_building2_id": null,
+      "required_building2_level": null,
+      "phase": 3
+    },
+    {
+      "id": 95,
+      "purpose": "knowledge",
+      "name": "knowledge_trade",
+      "required_building_id": 52,
+      "required_building_level": 1,
+      "row": 3,
+      "column": 4,
+      "ap_for_levelup": 3,
+      "max_status_points": 20,
+      "decay_rate": 0,
+      "supply_cost": 0,
+      "is_active": 1,
+      "required_building2_id": null,
+      "required_building2_level": null,
+      "phase": 2
+    },
+    {
+      "id": 96,
+      "purpose": "knowledge",
+      "name": "knowledge_defense",
+      "required_building_id": 53,
+      "required_building_level": 1,
+      "row": 5,
+      "column": 1,
+      "ap_for_levelup": 3,
+      "max_status_points": 20,
+      "decay_rate": 0,
+      "supply_cost": 0,
+      "is_active": 1,
+      "required_building2_id": null,
+      "required_building2_level": null,
+      "phase": 2
+    }
+  ],
+  "ships": [
+    {
+      "id": 29,
+      "purpose": "military",
+      "name": "techs_frigate1",
+      "required_building_id": null,
+      "required_building_level": null,
+      "row": 10,
+      "column": 5,
+      "ap_for_levelup": 15,
+      "max_status_points": 20,
+      "is_active": 0,
+      "phase": 0
+    },
+    {
+      "id": 37,
+      "purpose": "military",
+      "name": "ship_corvette",
+      "required_building_id": 44,
+      "required_building_level": 3,
+      "row": 1,
+      "column": 2,
+      "ap_for_levelup": 15,
+      "max_status_points": 10,
+      "is_active": 1,
+      "phase": 4
+    },
+    {
+      "id": 47,
+      "purpose": "economy",
+      "name": "ship_freighter",
+      "required_building_id": 44,
+      "required_building_level": 2,
+      "row": 1,
+      "column": 2,
+      "ap_for_levelup": 15,
+      "max_status_points": 10,
+      "is_active": 1,
+      "phase": 3
+    },
+    {
+      "id": 49,
+      "purpose": "military",
+      "name": "techs_battlecruiser1",
+      "required_building_id": null,
+      "required_building_level": null,
+      "row": 12,
+      "column": 5,
+      "ap_for_levelup": 15,
+      "max_status_points": 20,
+      "is_active": 0,
+      "phase": 0
+    },
+    {
+      "id": 83,
+      "purpose": "economy",
+      "name": "techs_mediumTransporter",
+      "required_building_id": null,
+      "required_building_level": null,
+      "row": 9,
+      "column": 4,
+      "ap_for_levelup": 15,
+      "max_status_points": 20,
+      "is_active": 0,
+      "phase": 0
+    },
+    {
+      "id": 84,
+      "purpose": "economy",
+      "name": "techs_largeTransporter",
+      "required_building_id": null,
+      "required_building_level": null,
+      "row": 11,
+      "column": 4,
+      "ap_for_levelup": 15,
+      "max_status_points": 20,
+      "is_active": 0,
+      "phase": 0
+    },
+    {
+      "id": 85,
+      "purpose": "military",
+      "name": "ship_drone",
+      "required_building_id": 44,
+      "required_building_level": 1,
+      "row": 4,
+      "column": 2,
+      "ap_for_levelup": 3,
+      "max_status_points": 10,
+      "is_active": 1,
+      "phase": 2
+    }
+  ],
+  "building_costs": [
+    {
+      "building_id": 25,
+      "resource_id": 1,
+      "amount": 100
+    },
+    {
+      "building_id": 25,
+      "resource_id": 2,
+      "amount": 15
+    },
+    {
+      "building_id": 27,
+      "resource_id": 2,
+      "amount": 10
+    },
+    {
+      "building_id": 28,
+      "resource_id": 1,
+      "amount": 100
+    },
+    {
+      "building_id": 28,
+      "resource_id": 3,
+      "amount": 40
+    },
+    {
+      "building_id": 31,
+      "resource_id": 1,
+      "amount": 50
+    },
+    {
+      "building_id": 31,
+      "resource_id": 2,
+      "amount": 5
+    },
+    {
+      "building_id": 31,
+      "resource_id": 3,
+      "amount": 95
+    },
+    {
+      "building_id": 32,
+      "resource_id": 1,
+      "amount": 100
+    },
+    {
+      "building_id": 32,
+      "resource_id": 2,
+      "amount": 10
+    },
+    {
+      "building_id": 32,
+      "resource_id": 3,
+      "amount": 50
+    },
+    {
+      "building_id": 32,
+      "resource_id": 4,
+      "amount": 15
+    },
+    {
+      "building_id": 41,
+      "resource_id": 1,
+      "amount": 50
+    },
+    {
+      "building_id": 41,
+      "resource_id": 2,
+      "amount": 10
+    },
+    {
+      "building_id": 41,
+      "resource_id": 3,
+      "amount": 70
+    },
+    {
+      "building_id": 44,
+      "resource_id": 1,
+      "amount": 100
+    },
+    {
+      "building_id": 44,
+      "resource_id": 2,
+      "amount": 10
+    },
+    {
+      "building_id": 44,
+      "resource_id": 3,
+      "amount": 95
+    },
+    {
+      "building_id": 46,
+      "resource_id": 1,
+      "amount": 100
+    },
+    {
+      "building_id": 46,
+      "resource_id": 2,
+      "amount": 10
+    },
+    {
+      "building_id": 46,
+      "resource_id": 3,
+      "amount": 60
+    },
+    {
+      "building_id": 46,
+      "resource_id": 4,
+      "amount": 25
+    },
+    {
+      "building_id": 50,
+      "resource_id": 1,
+      "amount": 100
+    },
+    {
+      "building_id": 50,
+      "resource_id": 2,
+      "amount": 10
+    },
+    {
+      "building_id": 50,
+      "resource_id": 3,
+      "amount": 60
+    },
+    {
+      "building_id": 50,
+      "resource_id": 4,
+      "amount": 25
+    },
+    {
+      "building_id": 52,
+      "resource_id": 1,
+      "amount": 100
+    },
+    {
+      "building_id": 52,
+      "resource_id": 2,
+      "amount": 10
+    },
+    {
+      "building_id": 52,
+      "resource_id": 3,
+      "amount": 95
+    },
+    {
+      "building_id": 53,
+      "resource_id": 1,
+      "amount": 100
+    },
+    {
+      "building_id": 53,
+      "resource_id": 3,
+      "amount": 80
+    },
+    {
+      "building_id": 53,
+      "resource_id": 4,
+      "amount": 25
+    },
+    {
+      "building_id": 54,
+      "resource_id": 1,
+      "amount": 100
+    },
+    {
+      "building_id": 54,
+      "resource_id": 3,
+      "amount": 80
+    },
+    {
+      "building_id": 55,
+      "resource_id": 1,
+      "amount": 400
+    },
+    {
+      "building_id": 55,
+      "resource_id": 3,
+      "amount": 100
+    },
+    {
+      "building_id": 55,
+      "resource_id": 4,
+      "amount": 25
+    }
+  ]
 }
