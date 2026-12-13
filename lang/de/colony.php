@@ -154,6 +154,10 @@ return [
 
     // ── First-visit popups (Techtree/Nexus-DB/Cantina/Hangar) ──────────────────
 
+    // Godot port: start of a run
+    'intro_nexus_where' => 'Diese Meldung findest du jederzeit unter Datenarchiv → Nexus-Funk.',
+    'intro_goals_where' => 'Den aktuellen Stand siehst du unter Kolonie → Kommandozentrale.',
+    'intro_start' => 'Zur Kolonie',
     'first_visit_dismiss' => 'Verstanden',
     'first_visit_techtree_title' => 'Techtree',
     'first_visit_techtree_text' => 'Hier weist du AP einer Kenntnis zu. Kenntnisse wachsen Sol für Sol — was einmal eingezahlt ist, bleibt erhalten, auch wenn ein Sol nicht reicht.',

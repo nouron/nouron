@@ -189,6 +189,11 @@ static func _crit_label(k: Dictionary) -> String:
 	return str(k["key"]) if txt == key else txt
 
 
+## The two pages before Sol 1: the Nexus briefing and the goals of phase 1.
+static func intro(c: NColony) -> Dictionary:
+	return {"finale": null, "phase_transition": null, "intro": true, "colony": c.colony_name, "phase_progress": phase_progress(c)}
+
+
 static func phase_progress(c: NColony) -> Dictionary:
 	if c.run_phase == 1:
 		var crit := []

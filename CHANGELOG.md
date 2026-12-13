@@ -2,6 +2,7 @@
 
 ## 2026-12-13
 
+- Godot-Port: Hinweis-System des Originals portiert (20 Regeln in der gelben Leiste, Antippen öffnet den Screen, × blendet aus), „Gebäude fertig“-Karten, beim Run-Start Nexus-Erstkontakt und Phase-1-Ziele als eigene Seiten
 - Godot-Port: drei fehlende Bausperren des Originals nachgezogen (Agrardom vor Fokus-Gebäuden und vor Kommandozentrale 2, Wegwahl-Sperre fürs zweite Fokus-Gebäude)
 
 ## 2026-12-11

@@ -25,6 +25,10 @@ var _hint: Label
 var _hint_panel: Control
 var _hint_more: Button
 var _hint_open := false
+var _flash := ""  # message of the last action; covers the onboarding hint for a moment
+var _flash_error := false
+var _flash_no := 0
+const FLASH_SECONDS := 4.0
 var _rail: VBoxContainer
 var _rail_chips: VBoxContainer
 var _rail_handle: Button
@@ -173,6 +177,10 @@ func _build_ui() -> void:
 	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_hint.add_theme_font_size_override("font_size", 20)
+	_hint.mouse_filter = Control.MOUSE_FILTER_STOP
+	_hint.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and not e.pressed:
+			_follow_hint())
 	hrow2.add_child(_hint)
 	_hint_more = Button.new()
 	_hint_more.flat = true
@@ -188,7 +196,7 @@ func _build_ui() -> void:
 	xi.set_anchors_preset(Control.PRESET_FULL_RECT)
 	xi.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	x.add_child(xi)
-	x.pressed.connect(func(): _say(""))
+	x.pressed.connect(_close_hint)
 	hrow2.add_child(x)
 	_hint_panel = hint_panel
 	_set_hint_open(false)
@@ -266,6 +274,7 @@ func _build_ui() -> void:
 
 	_nav = NNavBar.new()
 	_nav.chosen.connect(_on_nav)
+	map_wrap.resized.connect(_fit_sheet)  # the hint bar above may come and go
 	_nav.layout_changed.connect(_fit_sheet)  # the sub-row of an opened group makes the bar taller
 	root.add_child(_nav)
 	_nav.rebuild()
@@ -337,6 +346,10 @@ func _present(sheet: Control, key: String) -> void:
 
 ## One-time intro card per screen (first-visit-popup): info badge, title, text, "Verstanden".
 func _first_visit_popup(screen: String) -> Control:
+	return _info_card(NConfig.text("colony.first_visit_%s_title" % screen), NConfig.text("colony.first_visit_%s_text" % screen))
+
+
+func _info_card(title: String, text: String) -> Control:
 	var pc := PanelContainer.new()
 	pc.add_theme_stylebox_override("panel", NTheme.dialog_frame(Vector4(28, 30, 28, 22)))
 	pc.set_anchors_preset(Control.PRESET_TOP_WIDE)
@@ -346,8 +359,8 @@ func _first_visit_popup(screen: String) -> Control:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
 	pc.add_child(col)
-	col.add_child(_label(NConfig.text("colony.first_visit_%s_title" % screen), 28))
-	col.add_child(_label(NConfig.text("colony.first_visit_%s_text" % screen), 21, NTheme.TEXT_2))
+	col.add_child(_label(title, 28))
+	col.add_child(_label(text, 21, NTheme.TEXT_2))
 	var b := Button.new()
 	b.text = NConfig.text("colony.first_visit_dismiss")
 	b.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -477,8 +490,10 @@ func _refresh() -> void:
 	_nav.badges = {"archive": unread, "log": unread}
 	_nav.rebuild()
 	var storm := NEncounter.outlook(colony)
-	if not storm.is_empty() and _hint.text == "":
+	if not storm.is_empty() and _flash == "":
 		_say(_storm_lead(storm), true)
+	_render_hint()
+	_show_completions()
 	_map.queue_redraw()
 
 
@@ -897,9 +912,63 @@ func _set_hint_open(open: bool) -> void:
 
 func _say(text: String, error: bool = false) -> void:
 	_set_hint_open(false)
+	_flash = text
+	_flash_error = error
+	_flash_no += 1
+	_render_hint()
+	if text != "" and not _move_mode and is_inside_tree():
+		var no := _flash_no
+		get_tree().create_timer(FLASH_SECONDS).timeout.connect(func():
+			if no == _flash_no:
+				_flash = ""
+				_render_hint())
+
+
+## One bar, two jobs: the last action's message, else the onboarding hint (NHint).
+func _render_hint() -> void:
+	var text := _flash
+	var error := _flash_error
+	if text == "":
+		text = NHint.active(colony).get("text", "")
+		error = false
+	if _hint.text != text:
+		_set_hint_open(false)
 	_hint.text = text
 	_hint_panel.visible = text != ""
 	_hint.add_theme_color_override("font_color", NTheme.ACCENT if error else Color("#7a4a00"))
+
+
+func _close_hint() -> void:
+	if _flash != "":
+		_say("")
+		return
+	var h := NHint.active(colony)
+	if not h.is_empty():
+		NHint.dismiss(colony, h["key"])
+		_save()
+		_render_hint()
+
+
+func _follow_hint() -> void:
+	if _flash != "":
+		return
+	match NHint.active(colony).get("target", ""):
+		"advisors": _open_advisors()
+		"techtree": _open_techtree()
+		"cantina": _open_cantina()
+		"hangar": _open_hangar()
+		"colony": _dismiss_sheet()
+
+
+## "Labor / Hangar / Cantina / Uplink finished": what is possible now, once each.
+func _show_completions() -> void:
+	for id in NHint.MILESTONES:
+		if colony.level_of(id) >= 1:
+			var info := NHint.completion(colony, id)
+			if not info.is_empty():
+				add_child(_info_card(info["title"], info["text"]))
+				_save()
+				return
 
 
 func _do(blocker: String, ok_text: String) -> void:
@@ -1002,7 +1071,9 @@ func _show_lobby() -> void:
 			_new_game()
 		colony.run_started = true
 		_save()
-		_close_lobby())
+		_close_lobby()
+		if colony.tick == 0:
+			_show_intro())
 	_lobby.resume.connect(_close_lobby)
 	_lobby.colony_renamed.connect(func(_n): _save())
 	_lobby.abandon.connect(func():
@@ -1017,6 +1088,17 @@ func _show_lobby() -> void:
 		_show_lobby())
 	add_child(_lobby)
 	NFx.fade_in(_lobby)
+
+
+func _show_intro() -> void:
+	NCommLog.mark_read(colony)
+	_save()
+	_refresh()
+	var view := NSolReportView.new()
+	view.setup(NSolReport.intro(colony))
+	view.done.connect(view.queue_free)
+	add_child(view)
+	NFx.fade_in(view)
 
 
 func _close_lobby() -> void:

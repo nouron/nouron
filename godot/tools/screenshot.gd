@@ -141,6 +141,16 @@ func _init() -> void:
 			main._refresh()
 		elif a == "sol":
 			main._on_end_sol()
+		elif a == "intro" or a == "intro2":
+			var iv := NSolReportView.new()
+			iv.instant = true
+			iv.setup(NSolReport.intro(main.colony))
+			if a == "intro2":
+				iv._next()
+			main.add_child(iv)
+		elif a == "built":
+			main.colony.buildings.append(NColony._new_row(31, 1, 1, -1, 1))
+			main._refresh()
 		elif a == "report" or a == "report2" or a == "report3":
 			var rb := NSolReport.snapshot(main.colony)
 			main.colony.ap_left = 0

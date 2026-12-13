@@ -617,3 +617,65 @@ func test_advisor_fire_button_rides_the_bottom_edge_of_its_drawer() -> void:
 	var b: Control = sheet._card.get_meta("drawer").get_child(0)
 	eq([b.anchor_top, b.anchor_bottom], [1.0, 1.0], "so it rises into the card as the drawer opens")
 	sheet.free()
+
+
+func _main_node() -> Control:
+	var node: Control = load("res://scenes/main.tscn").instantiate()
+	node.save_path = "user://test_smoke_save.json"
+	node._ready()
+	node.colony = NColony.create(5)
+	node._refresh()
+	return node
+
+
+func test_hint_bar_shows_the_hint_and_messages_take_turns() -> void:
+	var node := _main_node()
+	eq(node._hint.text, NConfig.text("colony.onboarding_hint_1"))
+	ok(node._hint_panel.visible)
+	node._say("Repariert.")
+	node._refresh()
+	eq(node._hint.text, "Repariert.", "a message is not overwritten by the hint")
+	node._close_hint()
+	eq(node._hint.text, NConfig.text("colony.onboarding_hint_1"), "closing the message brings the hint back")
+	node._close_hint()
+	ok("hint_1" in node.colony.hints_dismissed)
+	ok(node._hint.text != NConfig.text("colony.onboarding_hint_1"))
+	node.free()
+
+
+func test_tapping_the_hint_opens_its_screen() -> void:
+	var node := _main_node()
+	node._follow_hint()
+	ok(node._current_sheet is NAdvisorSheet)
+	node.free()
+
+
+func test_finished_milestone_building_explains_itself_once() -> void:
+	var node := _main_node()
+	node.colony.buildings.append(NColony._new_row(31, 1, 1, -1, 1))
+	node._refresh()
+	node._refresh()
+	var found := _texts(node, []).filter(func(t): return t == NConfig.text("colony.built_popup_sciencelab_title"))
+	eq(found.size(), 1)
+	node.free()
+
+
+func test_run_start_shows_briefing_then_goals() -> void:
+	var c := NColony.create(5)
+	var v := NSolReportView.new()
+	v.instant = true
+	v.setup(NSolReport.intro(c))
+	eq(v.screen, "briefing")
+	var all := " ".join(_texts(v, []))
+	ok(all.contains(c.colony_name), all)
+	ok(all.contains(NConfig.text("colony.intro_nexus_where")))
+	var done := [false]
+	v.done.connect(func(): done[0] = true)
+	v._next()
+	eq(v.screen, "goals")
+	all = " ".join(_texts(v, []))
+	ok(all.contains(NConfig.text("colony.sol_report_screen2_title").to_upper()), all)
+	ok(all.contains(NConfig.text("colony.intro_goals_where")))
+	v._next()
+	ok(done[0], "goals is the last screen")
+	v.free()

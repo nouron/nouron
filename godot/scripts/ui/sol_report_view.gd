@@ -30,7 +30,7 @@ func setup(r: Dictionary) -> void:
 	_card.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	add_child(_card)
 	resized.connect(_fit)
-	screen = "report"
+	screen = "briefing" if r.get("intro", false) else "report"
 	_build()
 
 
@@ -82,13 +82,20 @@ func _build() -> void:
 		_finale()
 		return
 	match screen:
+		"briefing":
+			var named: String = "" if report["colony"] == "Kolonie" else report["colony"]  # not "Kolonie Kolonie"
+			_phase_screen(NConfig.text("colony.onboarding_nexus_briefing_title", {"colony": named}).strip_edges(),
+				NConfig.text("colony.onboarding_nexus_briefing_body") + "\n\n" + NConfig.text("colony.intro_nexus_where"), [])
 		"report":
 			_report()
 		"success":
 			_phase_screen(NConfig.text("colony.sol_report_phase_success_title"), NConfig.text("colony.sol_report_phase_success_body"), _success_rows())
 		"goals":
 			var pp: Dictionary = report["phase_progress"]
-			_phase_screen(NConfig.text("colony.sol_report_screen2_title"), NConfig.text("colony.sol_report_phase1_title" if pp["phase"] == 1 else "colony.sol_report_phase2_title"), _goal_rows())
+			var sub := NConfig.text("colony.sol_report_phase1_title" if pp["phase"] == 1 else "colony.sol_report_phase2_title")
+			if report.get("intro", false):
+				sub += "\n" + NConfig.text("colony.intro_goals_where")
+			_phase_screen(NConfig.text("colony.sol_report_screen2_title"), sub, _goal_rows())
 		"launch":
 			_launch()
 
@@ -219,12 +226,18 @@ func _phase_screen(title: String, subtitle: String, rows: Array) -> void:
 	col.add_child(scroll)
 	var b := Button.new()
 	b.theme_type_variation = "Primary"
-	b.text = NConfig.text("colony.sol_report_next_screen")
+	b.text = NConfig.text("colony.intro_start" if report.get("intro", false) and screen == "goals" else "colony.sol_report_next_screen")
 	b.custom_minimum_size = Vector2(0, 68)
-	b.pressed.connect(func():
-		screen = "goals" if screen == "success" else "launch"
-		_build())
+	b.pressed.connect(_next)
 	col.add_child(_pad(b, 28, 6, 28, 22))
+
+
+func _next() -> void:
+	if report.get("intro", false) and screen == "goals":
+		done.emit()
+		return
+	screen = "goals" if screen in ["briefing", "success"] else "launch"
+	_build()
 
 
 func _success_rows() -> Array:
