@@ -874,10 +874,12 @@ func test_command_center_explains_rate_delivery_and_risks() -> void:
 	var c := NColony.create(5)
 	c.run_status = "active"
 	c.run_phase = 2
-	c.phase2_start = c.tick
+	c.tick = 20
+	c.phase2_start = 0
 	c.objectives = [{"key": "task_nexus_repayment", "target": 3, "current": 0, "done_at": -1}, {"key": "task_nexus_delivery", "target": 2, "current": 0, "done_at": -1}]
 	c.credits = 1000
-	c.advisors.append({"key": "engineer", "rank": 3, "active_ticks": 0})
+	for key in ["engineer", "scientist"]:  # upkeep above the Nexus subsidy
+		c.advisors.append({"key": key, "rank": 3, "active_ticks": 0})
 	c.resources[NColony.REGOLITH] = 500
 	c.resources[NColony.COMPOUNDS] = 50
 	c.resources[NColony.ORGANIKA] = 41

@@ -126,35 +126,62 @@ func _goals_block() -> void:
 			_delivery_panel(col)
 
 
+func _panel_line(col: VBoxContainer, key: String, params: Dictionary = {}, warn: bool = false) -> void:
+	col.add_child(_label(NConfig.text("colony." + key, params), 19, NTheme.DANGER if warn else NTheme.TEXT_2))
+
+
+func _panel_button(col: VBoxContainer, key: String, enabled: bool, cb: Callable) -> void:
+	var b := Button.new()
+	b.theme_type_variation = "Primary"
+	b.custom_minimum_size = Vector2(0, 64)
+	b.text = NConfig.text("colony." + key)
+	b.disabled = not enabled
+	b.pressed.connect(cb)
+	col.add_child(b)
+
+
+## Nexus loan instalment (command-center/+page.svelte, repayment card).
 func _repay_panel(col: VBoxContainer) -> void:
 	var st := NRun.repayment_status(colony)
 	if st.is_empty():
 		return
-	col.add_child(_label("Schuld %d CR  →  nach Rate %d CR" % [st["debt"], st["debt_after"]], 18, NTheme.TEXT_2, false))
-	var b := Button.new()
-	b.theme_type_variation = "Primary"
-	b.custom_minimum_size = Vector2(0, 64)
-	b.text = "Rate zahlen   %d CR" % st["due"] if st["ready"] else "Nächste Rate in Sol %d" % st["next_tick"]
-	b.disabled = not st["ready"]
-	b.pressed.connect(func(): _act(NRun.repay(colony)))
-	col.add_child(b)
+	_panel_line(col, "nexus_repayment_progress", {"done": st["done"], "target": st["target"]})
+	_panel_line(col, "nexus_repayment_hint", {"interval": st["interval"]})
+	if int(st["loan_part"]) >= int(st["rate"]):
+		_panel_line(col, "nexus_repayment_purpose_loan")
+	elif int(st["loan_part"]) == 0:
+		_panel_line(col, "nexus_repayment_purpose_share")
+	else:
+		_panel_line(col, "nexus_repayment_purpose_mixed", {"loan": st["loan_part"], "share": int(st["rate"]) - int(st["loan_part"])})
+	_panel_line(col, "nexus_repayment_debt", {"debt": st["debt"], "after": st["debt_after"]})
+	if int(st["arrears"]) > 0:
+		_panel_line(col, "nexus_repayment_arrears", {"due": st["due"], "arrears": st["arrears"]}, true)
+	var payable: bool = st["ready"] and colony.credits >= int(st["due"])
+	if payable and st["upkeep_risk"]:
+		_panel_line(col, "nexus_repayment_upkeep_warning", {}, true)
+	if not st["ready"]:
+		_panel_line(col, "nexus_repayment_next", {"sol": st["next_tick"]})
+	elif not payable:
+		_panel_line(col, "nexus_repayment_no_credits", {}, true)
+	_panel_button(col, "nexus_repayment_confirm", payable, func(): _act(NRun.repay(colony)))
 
 
 func _delivery_panel(col: VBoxContainer) -> void:
 	var st := NRun.delivery_status(colony)
 	if st.is_empty():
 		return
-	var parts := []
+	_panel_line(col, "nexus_delivery_progress", {"done": st["done"], "target": st["target"]})
+	_panel_line(col, "nexus_delivery_hint", {"interval": st["interval"]})
+	var sendable: bool = st["ready"]
 	for g in st["goods"]:
-		parts.append("%d %s" % [g["need"], NConfig.text("resources." + GOOD_NAMES[g["resource"]])])
-	col.add_child(_label(", ".join(parts), 18, NTheme.TEXT_2))
-	var b := Button.new()
-	b.theme_type_variation = "Primary"
-	b.custom_minimum_size = Vector2(0, 64)
-	b.text = "Liefern" if st["ready"] else "Nächste Lieferung in Sol %d" % st["next_tick"]
-	b.disabled = not st["ready"]
-	b.pressed.connect(func(): _act(NRun.deliver(colony)))
-	col.add_child(b)
+		var short: bool = int(g["have"]) < int(g["need"])
+		sendable = sendable and not short
+		col.add_child(_label("%s  %d / %d" % [NConfig.text("resources." + GOOD_NAMES[g["resource"]]), g["have"], g["need"]], 19, NTheme.DANGER if short else NTheme.TEXT_2))
+	if sendable and st["hunger_risk"]:
+		_panel_line(col, "nexus_delivery_hunger_warning", {}, true)
+	if not st["ready"]:
+		_panel_line(col, "nexus_delivery_next", {"sol": st["next_tick"]})
+	_panel_button(col, "nexus_delivery_confirm", sendable, func(): _act(NRun.deliver(colony)))
 
 
 func _food_block() -> void:
@@ -168,6 +195,8 @@ func _food_block() -> void:
 		col.add_child(_label(NConfig.text("colony.food_outlook_draining_one" if n == 1 else "colony.food_outlook_draining", {"sols": n}), 20, NTheme.TEXT_2))
 	else:
 		col.add_child(_label(NConfig.text("colony.food_outlook_short", {"unfed": o["unfed"], "need": o["need"]}), 20, NTheme.DANGER))
+		var cost := NConfig.text("colony.food_outlook_penalty", {"penalty": o["penalty"]}) if NTrust.numbers_visible(colony) else NConfig.text("colony.food_outlook_penalty_unknown")
+		col.add_child(_label(cost, 20, NTheme.DANGER))
 	col.add_child(_label(NConfig.text("colony.food_outlook_hint"), 20, NTheme.TEXT_2))
 
 

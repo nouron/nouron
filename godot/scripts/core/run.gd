@@ -365,7 +365,17 @@ static func repayment_status(c: NColony) -> Dictionary:
 	var next := c.tick if c.repayments.is_empty() else maxi(c.tick, int(c.repayments.back()) + int(t.get("interval", 8)))
 	var arrears := maxi(0, c.nexus_debt - int(planned.call(done)))
 	return {"done": done, "target": int(o["target"]), "next_tick": next, "ready": next <= c.tick, "rate": rate, "due": rate + arrears,
-		"arrears": arrears, "debt": c.nexus_debt, "debt_after": mini(c.nexus_debt, int(planned.call(done + 1)))}
+		"arrears": arrears, "debt": c.nexus_debt, "debt_after": mini(c.nexus_debt, int(planned.call(done + 1))),
+		"interval": int(t.get("interval", 8)), "loan_part": int(planned.call(done)) - int(planned.call(done + 1)),
+		# after paying now, the rest plus the next income would not cover the advisors
+		"upkeep_risk": c.credits - rate - arrears + _next_credit_net(c) < 0}
+
+
+static func _next_credit_net(c: NColony) -> int:
+	var income := 0
+	if c.level_of(NColony.CC) > 0:
+		income = int(NConfig.game("credits.nexus_subsidy", 30)) + c.level_of(UPLINK) * int(NConfig.game("credits.relay_bonus_per_uplink_level", 20))
+	return income - NAdvisor.upkeep_total(c)
 
 
 static func repay(c: NColony) -> String:
@@ -397,7 +407,10 @@ static func delivery_status(c: NColony) -> Dictionary:
 	var goods := []
 	for res in GOODS:
 		goods.append({"resource": res, "need": int(t.get(GOODS[res], 0)), "have": int(c.resources.get(res, 0))})
-	return {"done": done, "target": int(o["target"]), "next_tick": next, "ready": next <= c.tick, "goods": goods}
+	# the tick harvests before the colonists eat
+	var left := c.organics_harvest() + int(c.resources.get(NColony.ORGANIKA, 0)) - int(t.get(GOODS[NColony.ORGANIKA], 0))
+	return {"done": done, "target": int(o["target"]), "next_tick": next, "ready": next <= c.tick, "goods": goods,
+		"interval": int(t.get("interval", 12)), "hunger_risk": left < c.food_need()}
 
 
 static func deliver(c: NColony) -> String:

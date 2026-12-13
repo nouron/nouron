@@ -8,6 +8,7 @@
 - Godot-Port: Kachel-Panel mit Status-Chips, Zonenstatus (auch „bald bebaubar“), Harvester-Vorrat in Solen und Meldung beim Entschlüsseln eines Fundes
 - Godot-Port: drei weitere fehlende Regeln nachgezogen — Gebäudestufe N braucht Kommandozentrale N, Ausbau braucht freie Kolonisten, Organika-Verkauf an den Händler hält die Nahrungsreserve ein
 - Godot-Port: Bau-Panel mit Beschreibung, Kosten, Kolonisten, Freischaltungen; „Bau abgeschlossen“-Meldung, Verlege-Tipp, Versorgungs-Warnung über der Karte, „Im Bau“-Liste und Fokus-Hinweis im Baumenü
+- Godot-Port: Nexus-Rückzahlung und -Lieferung mit Fortschritt, Verwendungszweck, Rückstand, Warnungen (Unterhalt, Hunger); Vertrauensfolge bei Nahrungsmangel
 - Godot-Port: drei fehlende Bausperren des Originals nachgezogen (Agrardom vor Fokus-Gebäuden und vor Kommandozentrale 2, Wegwahl-Sperre fürs zweite Fokus-Gebäude)
 
 ## 2026-12-11
