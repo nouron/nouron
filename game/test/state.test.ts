@@ -1,6 +1,6 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
-import { transact } from '../src/action.ts';
+import { RuleError, transact } from '../src/action.ts';
 import { indexedDbStore } from '../src/browser/indexedDbStore.ts';
 import { newRun } from '../src/rules/newRun.ts';
 import { parseSave, SaveError, SAVE_VERSION } from '../src/state.ts';
@@ -45,10 +45,20 @@ describe('transact', () => {
     const before = newRun(1n);
     const result = transact(before, { type: 'spend' }, (draft) => {
       draft.resources.credits = 0;
-      throw new Error('not_enough_ap');
+      throw new RuleError('not_enough_ap');
     });
     expect(result).toEqual({ ok: false, error: 'not_enough_ap' });
     expect(before).toEqual(newRun(1n));
+  });
+});
+
+describe('a bug inside an action', () => {
+  it('is thrown, not reported as a rule violation', () => {
+    expect(() =>
+      transact(newRun(1n), { type: 'x' }, () => {
+        throw new TypeError('boom');
+      }),
+    ).toThrow(TypeError);
   });
 });
 

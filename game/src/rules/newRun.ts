@@ -1,11 +1,8 @@
 // Port of OnboardingService::seedSol1State.
 import { config } from '../data.ts';
 import { type GameState, SAVE_VERSION, type Tile } from '../state.ts';
+import { COMMAND_CENTER, HARVESTER, HOUSING } from './ids.ts';
 import { assignFinds, colonyZone, outerRingTiles, ringCoords } from './map.ts';
-
-const COMMAND_CENTER = 25;
-const HARVESTER = 27;
-const HOUSING = 28;
 
 function building(buildingId: number, tile: [number, number] | null): GameState['buildings'][number] {
   // Level 1 but visibly damaged (16/20), so that repairing matters early.
@@ -17,6 +14,10 @@ function building(buildingId: number, tile: [number, number] | null): GameState[
     apSpent: 0,
     tileX: tile?.[0] ?? null,
     tileY: tile?.[1] ?? null,
+    pendingUntilTick: null,
+    placedAtTick: null,
+    apCapTick: null,
+    apCapSpent: 0,
   };
 }
 
@@ -60,6 +61,10 @@ export function newRun(seed: bigint): GameState {
       trust: config.game.trust.base,
     },
     buildings,
+    apUsed: { tick: 0, amount: 0 },
+    advisors: [],
+    dismissed: [],
+    trustEvents: [],
     tiles: tiles.map((t) => ({ ...t, isColonyZone: zone.has(`${t.q},${t.r}`) })),
     events: [{ tick: 0, event: 'onboarding.nexus_briefing', area: 'nexus' }],
     actions: [],

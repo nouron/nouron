@@ -40,8 +40,20 @@ const stateSchema = z.object({
       apSpent: int,
       tileX: int.nullable(),
       tileY: int.nullable(),
+      pendingUntilTick: int.nullable(),
+      placedAtTick: int.nullable(),
+      /** AP invested under the per-Sol cap; only counts while apCapTick is the current tick. */
+      apCapTick: int.nullable(),
+      apCapSpent: int,
     }),
   ),
+  /** AP taken from the pool; only counts while the tick is the current one. */
+  apUsed: z.object({ tick: int, amount: int }),
+  advisors: z.array(z.object({ personellId: int, rank: int })),
+  /** An advisor dismissed on this tick cannot be hired again before the next one. */
+  dismissed: z.array(z.object({ personellId: int, tick: int })),
+  /** Queued for the Sol tick that turns them into trust. */
+  trustEvents: z.array(z.object({ tick: int, type: z.string() })),
   tiles: z.array(tileSchema),
   events: z.array(z.object({ tick: int, event: z.string(), area: z.string() })),
   /** Every successful player action, in order: the basis for replaying a run later. */

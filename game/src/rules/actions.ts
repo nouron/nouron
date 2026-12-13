@@ -1,0 +1,299 @@
+// Port of the colony actions (ColonyController, ColonyTileService::exploreTile, AdvisorService).
+// The order of the checks decides which error the player sees: keep it as in PHP.
+import { type ActionResult, RuleError, transact } from '../action.ts';
+import { buildingById, buildings, config } from '../data.ts';
+import type { GameState, Tile } from '../state.ts';
+import { advisorId, apAvailable, capBonus, spendAp } from './ap.ts';
+import {
+  type Building,
+  freeSupply,
+  levelOf,
+  levelupAp,
+  levelupRegolith,
+  placementCost,
+  repairStep,
+  reservesFirstLevel,
+  supplyCap,
+} from './economy.ts';
+import { BAR, BIO_FACILITY, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, SCIENCELAB } from './ids.ts';
+import { colonyZone } from './map.ts';
+
+export type Action =
+  | { type: 'explore'; q: number; r: number }
+  | { type: 'place'; buildingId: number; q: number; r: number }
+  | { type: 'invest'; buildingId: number; instanceId: number; ap: number }
+  | { type: 'repair'; buildingId: number; instanceId: number }
+  | { type: 'hire'; personellId: number }
+  | { type: 'fire'; personellId: number };
+
+export interface ActionInfo {
+  applied?: number;
+  stoppedBy?: string;
+  leveledUp?: boolean;
+}
+
+/** Path building -> the advisor it enables. */
+const PATH_ADVISORS = new Map<number, keyof typeof config.advisors>([
+  [SCIENCELAB, 'scientist'],
+  [HANGAR, 'pilot'],
+  [BAR, 'trader'],
+]);
+
+function fail(code: string): never {
+  throw new RuleError(code);
+}
+
+const log = (state: GameState, event: string, area = 'colony', tick = state.tick): void => {
+  state.events.push({ tick, event, area });
+};
+
+const findBuilding = (state: GameState, buildingId: number, instanceId: number): Building | undefined =>
+  state.buildings.find((b) => b.buildingId === buildingId && b.instanceId === instanceId);
+
+const findTile = (state: GameState, q: number, r: number): Tile =>
+  state.tiles.find((t) => t.q === q && t.r === r) ?? fail('tile_not_found');
+
+const agrardomPlaced = (state: GameState): boolean =>
+  state.buildings.some((b) => b.buildingId === BIO_FACILITY && b.tileX !== null);
+
+function explore(state: GameState, { q, r }: { q: number; r: number }): ActionInfo {
+  const tile = findTile(state, q, r);
+  if (tile.isExplored) fail('already_explored');
+  const perRing: Partial<Record<string, number>> = config.game.colony.explore_cost_per_ring;
+  const cost = perRing[String(tile.ring)] ?? config.game.colony.explore_cost_default;
+  if (apAvailable(state) < cost) fail('no_nav_ap');
+
+  tile.isExplored = true;
+  if (cost > 0) spendAp(state, cost);
+  log(state, 'colony.tile_explored');
+  return {};
+}
+
+function hexDistance(q1: number, r1: number, q2: number, r2: number): number {
+  const dq = q2 - q1;
+  const dr = r2 - r1;
+  return (Math.abs(dq) + Math.abs(dr) + Math.abs(dq + dr)) / 2;
+}
+
+/** The n-th path building needs command center level n + offset. */
+function pathGateBlocks(state: GameState, buildingId: number): boolean {
+  if (!PATH_ADVISORS.has(buildingId)) return false;
+  const placed = state.buildings.filter((b) => PATH_ADVISORS.has(b.buildingId) && b.tileX !== null);
+  if (placed.some((b) => b.buildingId === buildingId)) return false;
+  const required = placed.length + 1 + config.game.path_building_gate.cc_level_offset;
+  return levelOf(state, COMMAND_CENTER) < required;
+}
+
+function place(state: GameState, { buildingId, q, r }: { buildingId: number; q: number; r: number }): ActionInfo {
+  const tile = findTile(state, q, r);
+  if (q === 0 && r === 0) fail('tile_occupied');
+  if (tile.eventType?.startsWith('find_') && !(tile.isDeepScanned && tile.eventType === 'find_false')) {
+    fail('tile_has_find');
+  }
+
+  const isHarvester = buildingId === HARVESTER;
+  if (isHarvester) {
+    if (!tile.isExplored) fail('not_explored');
+    if (!tile.tileType.startsWith('regolith_')) fail('harvester_needs_regolith');
+  } else {
+    if (!tile.isColonyZone) fail('tile_outside_colony');
+    if (!tile.tileType.startsWith('terrain_') || tile.tileType === 'terrain_impassable') fail('tile_not_buildable');
+  }
+  if (state.buildings.some((b) => b.tileX === q && b.tileY === r)) fail('tile_occupied');
+
+  const building = buildings.find((b) => b.id === buildingId) ?? fail('building_not_found');
+  const instanced = building.maxInstances !== null;
+  const existing = isHarvester || !instanced ? findBuilding(state, buildingId, 1) : undefined;
+  if (!isHarvester && existing && existing.tileX !== null) fail('building_already_placed');
+
+  const isMove = isHarvester && existing !== undefined && existing.tileX !== null;
+  if (isMove && existing.pendingUntilTick !== null && existing.pendingUntilTick >= state.tick) {
+    fail('harvester_in_transit');
+  }
+
+  const isPath = PATH_ADVISORS.has(buildingId);
+  const neededCc = building.requiredBuildingId === COMMAND_CENTER ? building.requiredBuildingLevel : 0;
+  if (levelOf(state, COMMAND_CENTER) < neededCc && !isPath) fail('build_cc_required');
+  if (isPath && !agrardomPlaced(state)) fail('agrardom_required');
+  if (pathGateBlocks(state, buildingId)) fail('path_building_gate');
+
+  const apCost =
+    isMove && existing.tileX !== null && existing.tileY !== null
+      ? Math.max(1, hexDistance(existing.tileX, existing.tileY, q, r))
+      : 1;
+  if (apAvailable(state) < apCost) fail('ap_limit');
+
+  const cost = placementCost(buildingId);
+  if (!isHarvester) {
+    if (cost.regolith > state.resources.regolith || cost.compounds > state.resources.compounds) {
+      fail('resource_limit');
+    }
+    if (building.supplyCost > 0 && freeSupply(state) < building.supplyCost) fail('supply_limit');
+  }
+
+  tile.isExplored = true;
+  if (existing) {
+    if (existing.tileX === null) {
+      existing.apSpent = Math.max(existing.apSpent, 1);
+      existing.placedAtTick = state.tick;
+    }
+    if (isMove) {
+      existing.pendingUntilTick = state.tick;
+      existing.placedAtTick = state.tick;
+    }
+    existing.tileX = q;
+    existing.tileY = r;
+  } else {
+    const instances = state.buildings.filter((b) => b.buildingId === buildingId).map((b) => b.instanceId);
+    state.buildings.push({
+      buildingId,
+      instanceId: instanced && !isHarvester ? Math.max(0, ...instances) + 1 : 1,
+      level: 0,
+      statusPoints: building.maxStatusPoints,
+      apSpent: 1,
+      tileX: q,
+      tileY: r,
+      pendingUntilTick: null,
+      placedAtTick: state.tick,
+      apCapTick: null,
+      apCapSpent: 0,
+    });
+  }
+  spendAp(state, apCost);
+  state.resources.regolith -= cost.regolith;
+  state.resources.compounds -= cost.compounds;
+  log(state, 'colony.building_placed');
+  return {};
+}
+
+/** One AP into a level-up. All checks come before the first change. */
+function investOnce(state: GameState, buildingId: number, instanceId: number): boolean {
+  const row = findBuilding(state, buildingId, instanceId) ?? fail('building_not_found');
+  const isCc = buildingId === COMMAND_CENTER;
+  if (isCc && row.level === 1 && !agrardomPlaced(state)) fail('agrardom_required');
+  if (apAvailable(state) < 1) fail('ap_limit');
+
+  const building = buildingById(buildingId);
+  if (building.maxLevel !== null && row.level >= building.maxLevel) fail('max_level_reached');
+  if (!isCc && levelOf(state, COMMAND_CENTER) < row.level + 1 - config.game.building_cc_level_offset) {
+    fail('building_cc_gate');
+  }
+  if (
+    !reservesFirstLevel(row) &&
+    !isCc &&
+    buildingId !== HOUSING &&
+    building.supplyCost > 0 &&
+    freeSupply(state) < building.supplyCost
+  ) {
+    fail('supply_limit');
+  }
+  const cap = config.game.build.ap_cap_per_sol.base + capBonus(state, 'engineer');
+  const spentToday = row.apCapTick === state.tick ? row.apCapSpent : 0;
+  if (spentToday >= cap) fail('building_ap_cap');
+
+  // The Regolith of a level is due with its first AP; the first level was paid when placing.
+  const regolith = row.apSpent === 0 && !reservesFirstLevel(row) ? levelupRegolith(buildingId, row.level + 1) : 0;
+  if (regolith > state.resources.regolith) fail('resource_limit');
+
+  const needed = levelupAp(buildingId, row.level + 1);
+  row.apSpent = Math.min(row.apSpent + 1, needed);
+  row.apCapTick = state.tick;
+  row.apCapSpent = spentToday + 1;
+  spendAp(state, 1);
+  state.resources.regolith -= regolith;
+
+  const leveledUp = row.apSpent >= needed;
+  if (leveledUp) {
+    row.level += 1;
+    row.apSpent = 0;
+    row.statusPoints = building.maxStatusPoints;
+    state.resources.supply = supplyCap(state);
+    state.trustEvents.push({ tick: state.tick + 1, type: 'building_level_up' });
+    // ponytail: hangar gift drone, cantina codex and discount vouchers follow with those systems.
+  }
+  log(state, 'colony.building_invested');
+  if (leveledUp && isCc) {
+    const zone = colonyZone(state.tiles, row.level);
+    for (const t of state.tiles) t.isColonyZone = zone.has(`${t.q},${t.r}`);
+  }
+  return leveledUp;
+}
+
+function invest(state: GameState, a: { buildingId: number; instanceId: number; ap: number }): ActionInfo {
+  let applied = 0;
+  let leveledUp = false;
+  while (applied < a.ap && !leveledUp) {
+    try {
+      leveledUp = investOnce(state, a.buildingId, a.instanceId);
+    } catch (error) {
+      if (applied === 0 || !(error instanceof RuleError)) throw error;
+      return { applied, stoppedBy: error.message, leveledUp };
+    }
+    applied++;
+  }
+  return { applied, leveledUp };
+}
+
+function repair(state: GameState, a: { buildingId: number; instanceId: number }): ActionInfo {
+  if (apAvailable(state) < 1) fail('ap_limit');
+  const row = findBuilding(state, a.buildingId, a.instanceId) ?? fail('building_not_found');
+  if (row.level < 1) fail('repair_under_construction');
+  const max = buildingById(a.buildingId).maxStatusPoints;
+  if (row.statusPoints >= max) fail('repair_full');
+  const { sp, regolith } = repairStep(row);
+  if (regolith > state.resources.regolith) fail('repair_no_regolith');
+
+  row.statusPoints = Math.min(row.statusPoints + sp, max);
+  state.resources.regolith -= regolith;
+  spendAp(state, 1);
+  log(state, 'colony.building_repaired');
+  return {};
+}
+
+function hire(state: GameState, { personellId }: { personellId: number }): ActionInfo {
+  const [key, advisor] =
+    Object.entries(config.advisors).find(([, a]) => a.id === personellId) ?? fail('unknown_advisor');
+  if (state.advisors.some((a) => a.personellId === personellId)) fail('duplicate');
+  if (state.dismissed.some((d) => d.personellId === personellId && d.tick === state.tick)) fail('dismissed_this_tick');
+  if (state.advisors.length >= Math.min(levelOf(state, COMMAND_CENTER), config.game.advisor.max_slots)) {
+    fail('slot_full');
+  }
+  for (const [buildingId, type] of PATH_ADVISORS) {
+    if (type !== key) continue;
+    const built = state.buildings.some((b) => b.buildingId === buildingId && b.level > 0 && b.tileX !== null);
+    if (!built) fail('path_building_missing');
+  }
+  if (advisor.credits > state.resources.credits) fail('insufficient_credits');
+
+  state.resources.credits -= advisor.credits;
+  state.advisors.push({ personellId: advisorId(key as keyof typeof config.advisors), rank: 1 });
+  log(state, 'techtree.advisor_hired', 'techtree', state.tick + 1);
+  return {};
+}
+
+function fire(state: GameState, { personellId }: { personellId: number }): ActionInfo {
+  const index = state.advisors.findIndex((a) => a.personellId === personellId);
+  if (index < 0) fail('advisor_not_found');
+  state.advisors.splice(index, 1);
+  state.dismissed.push({ personellId, tick: state.tick });
+  return {};
+}
+
+export function act(state: GameState, action: Action): ActionResult<ActionInfo> {
+  return transact(state, action, (draft, a): ActionInfo => {
+    switch (a.type) {
+      case 'explore':
+        return explore(draft, a);
+      case 'place':
+        return place(draft, a);
+      case 'invest':
+        return invest(draft, a);
+      case 'repair':
+        return repair(draft, a);
+      case 'hire':
+        return hire(draft, a);
+      case 'fire':
+        return fire(draft, a);
+    }
+  });
+}

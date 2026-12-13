@@ -29,6 +29,10 @@ describe('Sol-1 state parity with PHP', () => {
         apSpent: b.ap_spend,
         tileX: b.tile_x,
         tileY: b.tile_y,
+        pendingUntilTick: null,
+        placedAtTick: null,
+        apCapTick: null,
+        apCapSpent: 0,
       })),
     );
     expect([...state.tiles].sort(byPosition)).toEqual(
