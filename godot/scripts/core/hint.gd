@@ -20,7 +20,7 @@ static func dismiss(c: NColony, key: String) -> void:
 ## {title, text} for the first completion of a milestone building, else {}.
 static func completion(c: NColony, building_id: int) -> Dictionary:
 	var stem: String = MILESTONES.get(building_id, "")
-	if stem == "" or ("built_" + stem) in c.hints_dismissed:
+	if c.hints_off or stem == "" or ("built_" + stem) in c.hints_dismissed:
 		return {}
 	dismiss(c, "built_" + stem)
 	return {"title": NConfig.text("colony.built_popup_%s_title" % stem), "text": NConfig.text("colony.built_popup_%s_text" % stem)}

@@ -128,6 +128,8 @@ func fire_trust_event(type: String, at_tick: int = -1) -> void:
 
 ## OnboardingHintService::checkFirstVisit: true once per screen that has an intro text.
 func first_visit(screen: String) -> bool:
+	if hints_off:
+		return false
 	if not screen in ["techtree", "cantina", "hangar", "nexusdb"] or screen in visits_seen:
 		return false
 	visits_seen.append(screen)
@@ -496,7 +498,7 @@ func deep_scan(q: int, r: int) -> String:
 		free_scan_tick = tick
 	ap_left -= cost
 	t["is_deep_scanned"] = true
-	NCommLog.add(self, "colony.tile_deep_scanned")
+	NCommLog.add(self, "colony.tile_deep_scanned", {"q": q, "r": r})
 	return ""
 
 

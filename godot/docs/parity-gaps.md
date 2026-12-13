@@ -17,4 +17,6 @@ Quelle: Textschlüssel (`t()` im Frontend gegen `NConfig.text`), `config('game.*
 
 Bewusst nicht portiert (Server-Funktionen): Anmeldung/Registrierung, Passwort/Profil, Feedback-Knopf, Admin, DebugBar, Netzfehler-Texte.
 
+Server-Texte (zweiter Abgleich, `__()` in `app/`): Berater-Einstellung und fehlender Fund im Sol-Bericht, Funk (Scan, Umbenennung, verfallene Bonus-AP), Hangar-Bauhinweis, Handelsquellen in der Cantina — nachgezogen. Sol-Ende: alle Schritte aus `GameTick::handle()` haben ein Gegenstück; Forschungs-Verfall betrifft nur Nicht-Kenntnisse, die es nicht gibt.
+
 Bekannte Reste: Warnmarke an der eingeklappten Ressourcenleiste; Fund-Karte nennt die nötige Hangar-Stufe nicht; Zoom-Knöpfe im Techtree (Gesten vorhanden); Pulsieren des Hinweis-Gebäudes; kleine Animationen. Der Abgleich beruht auf Schlüsseln und Fehlercodes, nicht auf einem Durchspielen beider Versionen nebeneinander — Regeln ohne eigenen Fehlercode oder Text kann er übersehen.

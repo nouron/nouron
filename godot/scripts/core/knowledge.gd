@@ -168,12 +168,12 @@ static func invest_bonus(c: NColony, id: int, points: int, source: String = "") 
 			NCommLog.add(c, "knowledge.bonus_lapsed", {"knowledge_key": NConfig.knowledge_key(id), "source": source, "ap_forfeited": points, "block_reason": blocker})
 		return
 	var lvl_before := level(c, id)
-	_invest_bonus_inner(c, id, points)
+	var lost := _invest_bonus_inner(c, id, points)  # [points, blocker]
 	var up := level(c, id) > lvl_before
-	NCommLog.add(c, "knowledge.bonus_breakthrough" if up else "knowledge.bonus_progress", {"knowledge_key": NConfig.knowledge_key(id), "source": source, "ap_invested": points, "leveled_up": up, "level": level(c, id)})
+	NCommLog.add(c, "knowledge.bonus_breakthrough" if up else "knowledge.bonus_progress", {"knowledge_key": NConfig.knowledge_key(id), "source": source, "ap_invested": mini(points, points - int(lost[0])), "leveled_up": up, "level": level(c, id), "ap_forfeited": lost[0], "block_reason": lost[1]})
 
 
-static func _invest_bonus_inner(c: NColony, id: int, points: int) -> void:
+static func _invest_bonus_inner(c: NColony, id: int, points: int) -> Array:
 	var row := _row(c, id)
 	var remaining := maxi(0, points)
 	while remaining > 0:
@@ -185,12 +185,15 @@ static func _invest_bonus_inner(c: NColony, id: int, points: int) -> void:
 		var need := threshold - spend
 		if need > remaining:
 			row["ap_spend"] = spend + remaining
-			return
+			break
 		row["ap_spend"] = threshold
 		remaining -= need
-		if levelup_blocker(c, id) != "":
-			return
+		var blocker := levelup_blocker(c, id)
+		if blocker != "":
+			return [remaining, blocker]
 		row["level"] = int(row["level"]) + 1
 		row["ap_spend"] = 0
-		if remaining > 0 and bonus_target_blocker(c, id) != "":
-			return
+		var stop := bonus_target_blocker(c, id)
+		if remaining > 0 and stop != "":
+			return [remaining, stop]
+	return [0, ""]

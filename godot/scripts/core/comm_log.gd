@@ -117,7 +117,11 @@ static func describe(e: Dictionary) -> String:
 		"colony.tile_explored":
 			return NConfig.text("comm_log.desc.tile_explored")
 		"colony.tile_deep_scanned":
+			if e.has("q"):
+				return NConfig.text("comm_log.desc.tile_deep_scanned_coords", {"q": int(e["q"]), "r": int(e["r"])})
 			return NConfig.text("comm_log.desc.tile_deep_scanned")
+		"colony.renamed":
+			return NConfig.text("comm_log.desc.colony_renamed")
 		"colony.tile_salvaged":
 			return NConfig.text("comm_log.desc.tile_salvaged_done")
 		"techtree.level_up_finished":
@@ -144,6 +148,8 @@ static func describe(e: Dictionary) -> String:
 			return "%d AP %s" % [int(e.get("ap_spend", 1)), NConfig.text("comm_log.desc.pathdepth_" + ("character" if chr else "family") + sfx, {"name": nm, "level": int(e.get("level", 0))})]
 		"knowledge.bonus_progress", "knowledge.bonus_breakthrough":
 			var txt := NConfig.text("comm_log.desc.knowledge_bonus" + ("_breakthrough" if e.get("leveled_up", false) else ""), {"name": _bonus_source(str(e.get("source", ""))), "knowledge": NConfig.text("knowledge." + str(e.get("knowledge_key", ""))), "level": int(e.get("level", 0))})
+			if int(e.get("ap_forfeited", 0)) > 0 and str(e.get("block_reason", "")) != "":
+				txt += " " + NConfig.text("comm_log.desc.knowledge_bonus_forfeited", {"ap": int(e["ap_forfeited"]), "reason": NConfig.text("knowledge.bonus_wait_" + str(e["block_reason"]))})
 			return "%d AP %s" % [int(e.get("ap_invested", 0)), txt]
 		"knowledge.bonus_lapsed":
 			return NConfig.text("comm_log.desc.knowledge_bonus_lapsed", {"ap": int(e.get("ap_forfeited", 0)), "name": _bonus_source(str(e.get("source", ""))), "knowledge": NConfig.text("knowledge." + str(e.get("knowledge_key", ""))), "reason": NConfig.text("knowledge.bonus_wait_" + str(e.get("block_reason", "order_failed")))})

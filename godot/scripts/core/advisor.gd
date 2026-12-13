@@ -99,6 +99,7 @@ static func hire(c: NColony, key: String) -> String:
 	c.advisors.append({"key": key, "rank": 1, "active_ticks": 0})
 	c.ap_left += ap_per_rank(1)
 	NCommLog.add(c, "techtree.advisor_hired", {"advisor": key, "cost": cost})
+	c.sol_extra.append({"type": "advisor_hired", "key": key, "cost": cost})
 	return ""
 
 

@@ -222,7 +222,11 @@ func _rebuild_scene() -> void:
 		_figure_buttons[k].queue_free()
 	_figure_buttons.clear()
 	var adv := NBar.advantage(colony)
-	_strip.text = "%s: +%d %%" % [NConfig.text("colony.bar_offer_advantage_label"), int(roundf(float(adv["total"]) * 100))] if float(adv["total"]) > 0.0 else ""
+	var sources := []
+	for src in [["consul", "colony.trade_short_consul"], ["trading_post", "colony.trade_short_trading_post"], ["knowledge", "colony.trade_short_trade_knowledge"]]:
+		if float(adv[src[0]]) > 0.0:
+			sources.append("%s +%d" % [NConfig.text(src[1], {"rank": NBar.trader_rank(colony), "level": colony.knowledge_level(NBar.TRADE)}), int(roundf(float(adv[src[0]]) * 100))])
+	_strip.text = NConfig.text("colony.trade_advantage_header", {"total": "+%d %%" % int(roundf(float(adv["total"]) * 100)), "sources": ", ".join(sources)}) if float(adv["total"]) > 0.0 else ""
 	if colony.level_of(NBar.BAR) < 1:
 		_strip.text = NConfig.text("colony.bar_no_building")
 	var figs := _figures()

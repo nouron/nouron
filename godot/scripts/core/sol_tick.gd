@@ -1,6 +1,5 @@
-# Port of the "Sol beenden" pipeline (App\Console\Commands\GameTick), MVP slice.
-# Order mirrors GameTick::handle(): decay -> production -> food -> (supply is computed live) -> next Sol.
-# Not ported yet: encounters, credits, advisors, bar, merchant, research decay.
+# Port of the "Sol beenden" pipeline (App\Console\Commands\GameTick), same step order as handle().
+# Not needed: supply (computed live), research decay (only non-knowledge researches, there are none).
 class_name NSolTick
 extends RefCounted
 

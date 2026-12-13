@@ -80,6 +80,8 @@ static func _events(c: NColony) -> Dictionary:
 		match e["type"]:
 			"merchant":
 				lines.append(_line(NConfig.text("colony.sol_report_event_merchant"), "good"))
+			"advisor_hired":
+				lines.append({"label": NConfig.text("colony.sol_report_advisor_hired"), "detail": NConfig.text("colony.sol_report_advisor_hired_detail", {"name": NConfig.text("advisors." + str(e["key"])), "cost": e["cost"]}), "tone": "neutral"})
 			"stipend":
 				lines.append({"label": NConfig.text("colony.sol_report_stipend"), "detail": NConfig.text("colony.sol_report_stipend_detail", {"cost": e["cost"], "trust": e["trust"]}), "tone": "good"})
 			"mission_completed":
@@ -87,7 +89,7 @@ static func _events(c: NColony) -> Dictionary:
 			"mission_aborted":
 				lines.append({"label": NConfig.text("missions.sol_report_aborted"), "detail": NConfig.text("missions.%s_name" % e["key"]), "tone": "warning", "beat": true})
 			"mission_failed":
-				lines.append({"label": NConfig.text("missions.sol_report_failed"), "detail": NConfig.text("missions.%s_name" % e["key"]), "tone": "warning", "beat": true})
+				lines.append({"label": NConfig.text("missions.sol_report_failed"), "detail": NConfig.text("missions.sol_report_find_missing") if (e.get("rewards", {}) as Dictionary).get("find_missing", false) else NConfig.text("missions.%s_name" % e["key"]), "tone": "warning", "beat": true})
 			"storm_resolved":
 				var n: Dictionary = e["counts"]
 				var tone := "danger" if int(n["kritisch"]) > 0 else ("warning" if int(n["beschaedigt"]) > 0 else "good")

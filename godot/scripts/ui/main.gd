@@ -1087,6 +1087,8 @@ func _sheet_row(id: int, q: int, r: int) -> Control:
 	col.add_child(_label(NConfig.text("techtree.building_" + key), 24))
 	if id in NColony.PATH_BUILDINGS:
 		col.add_child(_label(NConfig.text("colony.focus_building_" + key), 18, NTheme.ACCENT))
+	if id == NHangar.HANGAR:
+		col.add_child(_label(NConfig.text("colony.hangar_build_notice"), 17, NTheme.TEXT_2))
 	var parts: Array[String] = []
 	var cost := NBuildingCost.placement_cost(id)
 	for rid in cost:
@@ -1329,7 +1331,9 @@ func _show_lobby() -> void:
 			_show_intro())
 	_lobby.resume.connect(_close_lobby)
 	_lobby.hints_toggled.connect(_set_hints)
-	_lobby.colony_renamed.connect(func(_n): _save())
+	_lobby.colony_renamed.connect(func(_n):
+		NCommLog.add(colony, "colony.renamed")
+		_save())
 	_lobby.abandon.connect(func():
 		colony.run_status = "failed"
 		colony.fail_reason = "abandoned"

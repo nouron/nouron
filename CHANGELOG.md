@@ -1,19 +1,7 @@
 # Changelog
 
 ## 2026-12-13
-
-- Godot-Port: Hinweis-System des Originals portiert (20 Regeln in der gelben Leiste, Antippen öffnet den Screen, × blendet aus), „Gebäude fertig“-Karten, beim Run-Start Nexus-Erstkontakt und Phase-1-Ziele als eigene Seiten
-- Godot-Port: AP-Knopf mit Segmentbalken und Sol-Limit-Marke (Ausbauen, Kenntnis, Hangar-Training); bezahlte Knöpfe sind ohne AP oder Regolith gesperrt und nennen den Grund; Abgleichliste der fehlenden Oberflächen-Funktionen in `godot/docs/parity-gaps.md`
-- Godot-Port: Antippen von Credits, Kolonisten, Regolith, Organika, Vertrauen, AP und Sol zeigt die Zusammensetzung wie im Original; Produktion wird von Sol-Ende und Anzeige aus derselben Funktion berechnet
-- Godot-Port: Kachel-Panel mit Status-Chips, Zonenstatus (auch „bald bebaubar“), Harvester-Vorrat in Solen und Meldung beim Entschlüsseln eines Fundes
-- Godot-Port: drei weitere fehlende Regeln nachgezogen — Gebäudestufe N braucht Kommandozentrale N, Ausbau braucht freie Kolonisten, Organika-Verkauf an den Händler hält die Nahrungsreserve ein
-- Godot-Port: Bau-Panel mit Beschreibung, Kosten, Kolonisten, Freischaltungen; „Bau abgeschlossen“-Meldung, Verlege-Tipp, Versorgungs-Warnung über der Karte, „Im Bau“-Liste und Fokus-Hinweis im Baumenü
-- Godot-Port: Nexus-Rückzahlung und -Lieferung mit Fortschritt, Verwendungszweck, Rückstand, Warnungen (Unterhalt, Hunger); Vertrauensfolge bei Nahrungsmangel
-- Godot-Port: Missionskarten zeigen Verschleiß-Vorschau und Sperrgrund (AP, Organika, Zustand, Fund zu groß)
-- Godot-Port: Cantina-Hinweise (verfallende Gesprächs-AP, Sol-Deckel, nur bekannte Figuren, Verhandlungs-Aufschlag)
-- Godot-Port: Techtree springt zur Kachel bzw. Kolonie; Berater-Karte erklärt, wie ein offener Pfad freigeschaltet wird
-- Godot-Port: Hinweise lassen sich in der Lobby abschalten (gilt auch für folgende Runs)
-- Godot-Port: drei fehlende Bausperren des Originals nachgezogen (Agrardom vor Fokus-Gebäuden und vor Kommandozentrale 2, Wegwahl-Sperre fürs zweite Fokus-Gebäude)
+- Godot-Port: Abgleich mit dem Original abgeschlossen — Hinweissystem, AP-Anzeige mit Tagesdeckel, Info-Popups, fehlende Bau-/Aufstiegsregeln und restliche Screen-Details (`godot/docs/parity-gaps.md`)
 
 ## 2026-12-11
 
