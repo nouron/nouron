@@ -13,6 +13,7 @@ import {
   placementCost,
   repairStep,
   reservesFirstLevel,
+  statusValue,
   supplyCap,
 } from './economy.ts';
 import { BAR, BIO_FACILITY, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, SCIENCELAB } from './ids.ts';
@@ -119,7 +120,7 @@ function place(state: GameState, { buildingId, q, r }: { buildingId: number; q: 
 
   const apCost =
     isMove && existing.tileX !== null && existing.tileY !== null
-      ? Math.max(1, hexDistance(existing.tileX, existing.tileY, q, r))
+      ? Math.max(1, hexDistance(existing.tileX, existing.tileY, q, r) * config.game.harvester.relocate_ap_per_hex)
       : 1;
   if (apAvailable(state) < apCost) fail('ap_limit');
 
@@ -220,6 +221,7 @@ function investOnce(state: GameState, buildingId: number, instanceId: number): b
 }
 
 function invest(state: GameState, a: { buildingId: number; instanceId: number; ap: number }): ActionInfo {
+  if (!Number.isInteger(a.ap) || a.ap < 1 || a.ap > 20) fail('invalid_ap');
   let applied = 0;
   let leveledUp = false;
   while (applied < a.ap && !leveledUp) {
@@ -243,7 +245,7 @@ function repair(state: GameState, a: { buildingId: number; instanceId: number })
   const { sp, regolith } = repairStep(row);
   if (regolith > state.resources.regolith) fail('repair_no_regolith');
 
-  row.statusPoints = Math.min(row.statusPoints + sp, max);
+  row.statusPoints = statusValue(Math.min(row.statusPoints + sp, max));
   state.resources.regolith -= regolith;
   spendAp(state, 1);
   log(state, 'colony.building_repaired');
@@ -266,7 +268,7 @@ function hire(state: GameState, { personellId }: { personellId: number }): Actio
   if (advisor.credits > state.resources.credits) fail('insufficient_credits');
 
   state.resources.credits -= advisor.credits;
-  state.advisors.push({ personellId: advisorId(key as keyof typeof config.advisors), rank: 1 });
+  state.advisors.push({ personellId: advisorId(key as keyof typeof config.advisors), rank: 1, activeTicks: 0 });
   log(state, 'techtree.advisor_hired', 'techtree', state.tick + 1);
   return {};
 }
@@ -281,6 +283,7 @@ function fire(state: GameState, { personellId }: { personellId: number }): Actio
 
 export function act(state: GameState, action: Action): ActionResult<ActionInfo> {
   return transact(state, action, (draft, a): ActionInfo => {
+    if (draft.run.status !== 'active') fail('run_not_started');
     switch (a.type) {
       case 'explore':
         return explore(draft, a);

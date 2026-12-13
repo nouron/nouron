@@ -1,8 +1,15 @@
 import { z } from 'zod';
+import { buildings, config } from './data.ts';
 
 export const SAVE_VERSION = 1;
 
 const int = z.number().int();
+const count = int.nonnegative();
+
+const buildingIds = new Set(buildings.map((b) => b.id));
+const advisorIds = new Set(Object.values(config.advisors).map((a) => a.id));
+
+const unique = <T>(list: T[], key: (item: T) => string): boolean => new Set(list.map(key)).size === list.length;
 
 const tileSchema = z.object({
   q: int,
@@ -24,32 +31,44 @@ const stateSchema = z.object({
   tick: int,
   run: z.object({ status: z.enum(['active', 'completed', 'failed']), phase: int, nexusDebt: int }),
   resources: z.object({
-    credits: int,
-    supply: int,
-    regolith: int,
-    compounds: int,
-    organics: int,
-    trust: int,
+    credits: count,
+    supply: count,
+    regolith: count,
+    compounds: count,
+    organics: count,
+    trust: count,
   }),
-  buildings: z.array(
-    z.object({
-      buildingId: int,
-      instanceId: int,
-      level: int,
-      statusPoints: z.number(),
-      apSpent: int,
-      tileX: int.nullable(),
-      tileY: int.nullable(),
-      pendingUntilTick: int.nullable(),
-      placedAtTick: int.nullable(),
-      /** AP invested under the per-Sol cap; only counts while apCapTick is the current tick. */
-      apCapTick: int.nullable(),
-      apCapSpent: int,
-    }),
-  ),
+  buildings: z
+    .array(
+      z.object({
+        buildingId: int.refine((id) => buildingIds.has(id), 'unknown building'),
+        instanceId: int,
+        level: int,
+        statusPoints: z.number(),
+        apSpent: int,
+        tileX: int.nullable(),
+        tileY: int.nullable(),
+        pendingUntilTick: int.nullable(),
+        placedAtTick: int.nullable(),
+        /** AP invested under the per-Sol cap; only counts while apCapTick is the current tick. */
+        apCapTick: int.nullable(),
+        apCapSpent: count,
+      }),
+    )
+    .refine((list) => unique(list, (b) => `${b.buildingId}/${b.instanceId}`), 'duplicate building'),
   /** AP taken from the pool; only counts while the tick is the current one. */
-  apUsed: z.object({ tick: int, amount: int }),
-  advisors: z.array(z.object({ personellId: int, rank: int })),
+  apUsed: z.object({ tick: int, amount: count }),
+  advisors: z
+    .array(
+      z.object({
+        personellId: int.refine((id) => advisorIds.has(id), 'unknown advisor'),
+        rank: int.min(1).max(3),
+        activeTicks: count,
+      }),
+    )
+    .refine((list) => unique(list, (a) => String(a.personellId)), 'duplicate advisor'),
+  /** Sols in a row without enough Organics, and the shortfall of the last one. */
+  hunger: z.object({ streak: int, unfed: int, need: int }),
   /** An advisor dismissed on this tick cannot be hired again before the next one. */
   dismissed: z.array(z.object({ personellId: int, tick: int })),
   /** Queued for the Sol tick that turns them into trust. */

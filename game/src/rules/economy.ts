@@ -5,6 +5,9 @@ import { COMMAND_CENTER, HARVESTER, HOUSING } from './ids.ts';
 
 export type Building = GameState['buildings'][number];
 
+/** The PHP game stores floats with 14 significant digits; without this, decay never quite reaches zero. */
+export const statusValue = (value: number): number => Number(value.toPrecision(14));
+
 export const levelOf = (state: GameState, buildingId: number): number =>
   state.buildings.filter((b) => b.buildingId === buildingId).reduce((sum, b) => sum + b.level, 0);
 
@@ -18,16 +21,17 @@ export function supplyCap(state: GameState): number {
 /** A building placed on level 0 already reserves the workplaces of its first level. */
 export const reservesFirstLevel = (b: Building): boolean => b.level === 0 && b.tileX !== null;
 
-export function freeSupply(state: GameState): number {
+export function workplaces(state: GameState): number {
   // ponytail: knowledge also occupies supply; add it when researches enter the state.
-  const used = state.buildings.reduce((sum, b) => {
+  return state.buildings.reduce((sum, b) => {
     const levels = reservesFirstLevel(b) ? 1 : b.level;
     return sum + levels * buildingById(b.buildingId).supplyCost;
   }, 0);
-  return state.resources.supply - used;
 }
 
-const buildingConfig = (buildingId: number) =>
+export const freeSupply = (state: GameState): number => state.resources.supply - workplaces(state);
+
+export const buildingConfig = (buildingId: number) =>
   Object.values<{ id: number; build_cost?: Partial<Record<string, number>> }>(config.buildings).find(
     (b) => b.id === buildingId,
   );

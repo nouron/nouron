@@ -5,3 +5,5 @@ export const SCIENCELAB = 31;
 export const BIO_FACILITY = 41;
 export const HANGAR = 44;
 export const BAR = 52;
+export const SECURITY_HUB = 53;
+export const UPLINK_STATION = 54;

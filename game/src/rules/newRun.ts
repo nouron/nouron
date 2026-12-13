@@ -40,6 +40,7 @@ function core(): Tile[] {
 }
 
 export function newRun(seed: bigint): GameState {
+  if (seed < 0n) throw new RangeError('the seed must not be negative');
   const buildings = [building(COMMAND_CENTER, null), building(HARVESTER, [1, 0]), building(HOUSING, [0, 1])];
   const tiles = [...core(), ...assignFinds(outerRingTiles(seed), seed)];
   const zone = colonyZone(tiles, 1);
@@ -63,6 +64,7 @@ export function newRun(seed: bigint): GameState {
     buildings,
     apUsed: { tick: 0, amount: 0 },
     advisors: [],
+    hunger: { streak: 0, unfed: 0, need: 0 },
     dismissed: [],
     trustEvents: [],
     tiles: tiles.map((t) => ({ ...t, isColonyZone: zone.has(`${t.q},${t.r}`) })),

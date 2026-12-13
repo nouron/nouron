@@ -1,26 +1,33 @@
 import { describe, expect, it } from 'vitest';
 import { config } from '../src/data.ts';
 import { apAvailable } from '../src/rules/ap.ts';
+import { statusValue } from '../src/rules/economy.ts';
 import { act, type Action } from '../src/rules/actions.ts';
 import { newRun } from '../src/rules/newRun.ts';
+import { economyTick } from '../src/rules/tick.ts';
 import type { GameState } from '../src/state.ts';
 import golden from './golden/actions.json' with { type: 'json' };
 
 type DebugStep =
   | { type: 'sol' }
-  | { type: 'grant'; regolith?: number; compounds?: number; credits?: number; trust?: number; damage?: number };
+  | {
+      type: 'grant';
+      regolith?: number;
+      compounds?: number;
+      organics?: number;
+      credits?: number;
+      trust?: number;
+      damage?: number;
+    };
 type Step = Action | DebugStep;
 
-/** "sol" and "grant" mirror the exporter: they change the state directly and are not game actions. */
+/** "sol" and "grant" mirror the exporter. They are not game actions. */
 function applyDebug(state: GameState, step: DebugStep): GameState {
+  if (step.type === 'sol') return economyTick(state);
   const next = structuredClone(state);
-  if (step.type === 'sol') {
-    next.tick++;
-    return next;
-  }
-  const { regolith, compounds, credits, trust, damage } = step;
-  Object.assign(next.resources, JSON.parse(JSON.stringify({ regolith, compounds, credits, trust })));
-  if (damage) for (const b of next.buildings) b.statusPoints = Math.max(0, b.statusPoints - damage - 0.4);
+  const { regolith, compounds, organics, credits, trust, damage } = step;
+  Object.assign(next.resources, JSON.parse(JSON.stringify({ regolith, compounds, organics, credits, trust })));
+  if (damage) for (const b of next.buildings) b.statusPoints = statusValue(Math.max(0, b.statusPoints - damage - 0.4));
   return next;
 }
 
@@ -37,6 +44,13 @@ function snapshot(state: GameState, before: GameState) {
     supply: state.resources.supply,
     regolith: state.resources.regolith,
     compounds: state.resources.compounds,
+    organics: state.resources.organics,
+    nexusDebt: state.run.nexusDebt,
+    hunger: [state.hunger.streak, state.hunger.unfed, state.hunger.need],
+    deposits: state.tiles
+      .filter((t) => t.resourceAmount !== null)
+      .sort((a, b) => a.q - b.q || a.r - b.r)
+      .map((t) => [t.q, t.r, t.resourceAmount]),
     trust: state.resources.trust,
     apAvailable: apAvailable(state),
     buildings: [...state.buildings]
@@ -53,7 +67,9 @@ function snapshot(state: GameState, before: GameState) {
         b.placedAtTick,
         b.apCapTick === state.tick ? b.apCapSpent : 0,
       ]),
-    advisors: [...state.advisors].sort((a, b) => a.personellId - b.personellId).map((a) => [a.personellId, a.rank]),
+    advisors: [...state.advisors]
+      .sort((a, b) => a.personellId - b.personellId)
+      .map((a) => [a.personellId, a.rank, a.activeTicks]),
     explored: keys('isExplored'),
     zone: keys('isColonyZone'),
     events: state.events.slice(before.events.length).map((e) => e.event),

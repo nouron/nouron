@@ -2,21 +2,27 @@
 
 namespace Tests\Port;
 
+use App\Console\Commands\GameTick;
 use App\Models\User;
 use App\Services\AdvisorService;
 use App\Services\OnboardingService;
 use App\Services\TickService;
+use Illuminate\Console\OutputStyle;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
+use ReflectionMethod;
+use ReflectionProperty;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Output\NullOutput;
 use Tests\TestCase;
 
 /**
  * Not part of the suite. Plays random colony actions against the PHP API and records every result and
  * resulting state: bin/phpunit tools/port/ExportActionsGoldenTest.php  (uses the test database).
  *
- * "sol" and "grant" are not game actions: they move the Sol / change the state directly, identically
- * in the TypeScript replay, so that actions are exercised without the (not yet ported) Sol tick.
+ * "sol" runs the economy phases of the Sol tick and moves to the next Sol; "grant" is not a game action
+ * but changes the state directly, identically in the TypeScript replay, to reach limits quickly.
  */
 class ExportActionsGoldenTest extends TestCase
 {
@@ -53,6 +59,7 @@ class ExportActionsGoldenTest extends TestCase
         app(OnboardingService::class)->resetColonyToSol1(self::USER, self::COLONY, $seed);
         DB::table('runs')->where('user_id', self::USER)->where('status', 'active')->update(['started_at' => now()]);
         DB::table('advisors')->where('user_id', self::USER)->delete();
+        DB::table('glx_colonies')->where('id', self::COLONY)->update(['hunger_streak' => 0, 'hunger_unfed' => 0, 'hunger_need' => 0]);
         Sanctum::actingAs(User::find(self::USER));
         $this->logCursor = (int) DB::table('colony_log')->max('id');
         $this->trustCursor = (int) DB::table('trust_events')->max('id');
@@ -132,6 +139,28 @@ class ExportActionsGoldenTest extends TestCase
         return $script;
     }
 
+    /**
+     * The economy phases of game:tick, in their order. Left out (not ported yet): hangar, imports,
+     * research decay, encounters, bar, merchant and run progress.
+     */
+    private function economyTick(): void
+    {
+        $command = app(GameTick::class);
+        $command->setOutput(new OutputStyle(new ArrayInput([]), new NullOutput));
+        (new ReflectionProperty($command, 'colonyId'))->setValue($command, self::COLONY);
+        $call = fn (string $phase, mixed ...$args) => (new ReflectionMethod($command, $phase))->invoke($command, ...$args);
+
+        $call('processBuildingDecay', $this->tick);
+        $call('generateResources', $this->tick);
+        $call('processFoodConsumption', $this->tick);
+        $call('calculateSupply');
+        $call('calculateTrust', $this->tick);
+        $call('generatePassiveCredits', $this->tick);
+        $run = (int) DB::table('runs')->where('user_id', self::USER)->where('status', 'active')->value('id');
+        $call('deductAdvisorUpkeep', $this->tick, $run);
+        $call('incrementAdvisorTicks');
+    }
+
     private function useTick(int $tick): void
     {
         $this->tick = $tick;
@@ -163,6 +192,8 @@ class ExportActionsGoldenTest extends TestCase
                 ['type' => 'grant', 'regolith' => 2000, 'compounds' => 500, 'credits' => 5000],
                 ['type' => 'grant', 'regolith' => mt_rand(0, 40), 'compounds' => mt_rand(0, 20), 'credits' => mt_rand(0, 600)],
                 ['type' => 'grant', 'trust' => mt_rand(0, 100)],
+                ['type' => 'grant', 'organics' => mt_rand(0, 200)],
+                ['type' => 'grant', 'organics' => 0, 'credits' => mt_rand(0, 20)],
                 ['type' => 'grant', 'damage' => mt_rand(1, 12)],
             ]);
         }
@@ -202,12 +233,13 @@ class ExportActionsGoldenTest extends TestCase
     private function apply(array $step): array
     {
         if ($step['type'] === 'sol') {
+            $this->economyTick();
             $this->useTick($this->tick + 1);
 
             return ['ok' => true];
         }
         if ($step['type'] === 'grant') {
-            foreach (['regolith' => 3, 'compounds' => 4, 'trust' => 12] as $key => $resourceId) {
+            foreach (['regolith' => 3, 'compounds' => 4, 'organics' => 5, 'trust' => 12] as $key => $resourceId) {
                 if (isset($step[$key])) {
                     DB::table('colony_resources')->updateOrInsert(
                         ['colony_id' => self::COLONY, 'resource_id' => $resourceId], ['amount' => $step[$key]]);
@@ -266,6 +298,12 @@ class ExportActionsGoldenTest extends TestCase
             'supply' => (int) $user->supply,
             'regolith' => (int) ($amounts[3] ?? 0),
             'compounds' => (int) ($amounts[4] ?? 0),
+            'organics' => (int) ($amounts[5] ?? 0),
+            'nexusDebt' => (int) DB::table('runs')->where('user_id', self::USER)->where('status', 'active')->value('nexus_debt'),
+            'hunger' => array_values((array) DB::table('glx_colonies')->where('id', self::COLONY)
+                ->first(['hunger_streak', 'hunger_unfed', 'hunger_need'])),
+            'deposits' => $tiles->whereNotNull('resource_amount')->sortBy(['q', 'r'])->values()
+                ->map(fn ($t) => [$t->q, $t->r, $t->resource_amount]),
             'trust' => (int) ($amounts[12] ?? 0),
             'apAvailable' => app(AdvisorService::class)->getAvailableActionPoints(self::COLONY),
             'buildings' => DB::table('colony_buildings')->where($colony)->orderBy('building_id')->orderBy('instance_id')->get()
@@ -274,7 +312,7 @@ class ExportActionsGoldenTest extends TestCase
                     $b->tile_x, $b->tile_y, $b->pending_until_tick, $b->placed_at_tick,
                     $b->ap_cap_tick === $this->tick ? (int) $b->ap_cap_spent : 0,
                 ]),
-            'advisors' => DB::table('advisors')->where($colony)->orderBy('personell_id')->get()->map(fn ($a) => [$a->personell_id, $a->rank]),
+            'advisors' => DB::table('advisors')->where($colony)->orderBy('personell_id')->get()->map(fn ($a) => [$a->personell_id, $a->rank, $a->active_ticks]),
             'explored' => $keys('is_explored'),
             'zone' => $keys('is_colony_zone'),
             'events' => $events->pluck('event')->filter(fn ($e) => str_starts_with($e, 'colony.') || str_starts_with($e, 'techtree.'))->values(),
