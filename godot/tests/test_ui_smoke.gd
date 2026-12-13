@@ -936,3 +936,32 @@ func test_cantina_warns_about_wasted_and_capped_conversation_ap() -> void:
 	sheet._relationships_block()
 	ok(" ".join(_texts(sheet, [])).contains(NConfig.text("pathdepth.ui_relationship_met_only")))
 	sheet.free()
+
+
+func test_techtree_building_links_back_to_the_colony() -> void:
+	var c := NColony.create(5)
+	c.run_status = "off"
+	var tree := NTechtreeSheet.new()
+	tree.setup(c)
+	var got := []
+	tree.open_tile.connect(func(q, r): got.append([q, r]))
+	tree.open_build.connect(func(): got.append("build"))
+	tree._selected = "building-%d" % NColony.HOUSING
+	tree.rebuild()
+	var tile := _button(tree, NConfig.text("techtree.detail_instance_tile_link"))
+	var build := _button(tree, NConfig.text("techtree.detail_colony_link"))
+	ok(tile != null and build != null, "both links")
+	if tile != null and build != null:
+		tile.pressed.emit()
+		build.pressed.emit()
+		eq(got, [[0, 1], "build"])
+	tree.free()
+
+
+func test_open_advisor_path_says_how_to_unlock_it() -> void:
+	var c := NColony.create(5)
+	c.building(NColony.CC, 1)["level"] = 2
+	var sheet := NAdvisorSheet.new()
+	sheet.setup(c)
+	ok(" ".join(_texts(sheet, [])).contains(NConfig.text("advisors.ui_path_guidance")))
+	sheet.free()
