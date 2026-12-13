@@ -980,3 +980,19 @@ func test_onboarding_hints_can_be_switched_off_for_good() -> void:
 	var boxes := _buttons(node._lobby, []).filter(func(b): return b is CheckButton and b.text == NConfig.text("settings.onboarding_label"))
 	eq(boxes.size(), 1)
 	node.free()
+
+
+func test_android_back_closes_what_is_open_before_leaving() -> void:
+	var node := _main_node()
+	node._open_info("regolith")
+	node._on_tile_tapped(0, 0)
+	node._open_info("regolith")
+	ok(node._go_back())
+	eq(node._info, null)
+	ok(node._go_back(), "tile panel")
+	ok(not node._panel.visible)
+	node._open_sheet()
+	ok(node._go_back(), "build sheet")
+	eq(node._sheet, null)
+	ok(not node._go_back(), "nothing left, the app may close")
+	node.free()
