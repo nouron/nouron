@@ -249,11 +249,13 @@ function payRewards(state: GameState, reward: Reward, seed: bigint, multiplier: 
   }
 }
 
-/** Wear, abort and resolution of every ship that is out, in the order of dispatch. */
+/** Wear, abort and resolution of every ship that is out, bay by bay (PHP reads them in the order of its bay index). */
 export function hangarMissions(state: GameState): void {
   const rules = config.game.missions.difficulty;
-  for (const [index, mission] of state.missions.entries()) {
-    if (mission.state !== 'active') continue;
+  const active = [...state.missions.entries()]
+    .filter(([, m]) => m.state === 'active')
+    .sort(([, a], [, b]) => a.bay - b.bay);
+  for (const [index, mission] of active) {
     const ship = shipInBay(state, mission.bay);
     const entry = catalog[mission.key];
     if (ship?.state !== 'dispatched') continue;

@@ -130,7 +130,7 @@ class ExportSolGoldenTest extends ExportActionsGoldenTest
         return ['type' => 'place', 'buildingId' => 27, ...$this->tileWhere('regolith%')];
     }
 
-    private function finishPhase1(): array
+    protected function finishPhase1(): array
     {
         // From the far end of the ring, so the tiles of buildUp() stay free.
         $tiles = DB::table('colony_tiles')->where('colony_id', self::COLONY)->where('ring', 2)->where('tile_type', 'terrain_empty')

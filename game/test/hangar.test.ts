@@ -115,4 +115,16 @@ describe('hangar', () => {
     const order: Action = { type: 'requestShip', shipId: 85, nexusCredit: false, consulAp: 21 };
     expect(error(colony(1), order)).toBe('invalid_consul_ap');
   });
+
+  it('brings home several ships bay by bay, whatever was launched first', () => {
+    const state = ticks(ok(colony(1), request(85)), 1);
+    state.ships.push({ ...structuredClone(state.ships[0] as GameState['ships'][number]), id: 99, bay: 0 });
+    const flying = ok(ok(state, fly(1)), fly(0));
+    // The apron drone breaks down on the Sol the other one comes home.
+    const apron = flying.ships.find((s) => s.bay === 0);
+    if (apron) apron.statusPoints = 3;
+    const results = ticks(flying, 2).events.filter((e) => e.event.startsWith('hangar.mission_'));
+    expect(results[0]?.event).toBe('hangar.mission_aborted');
+    expect(results).toHaveLength(2);
+  });
 });

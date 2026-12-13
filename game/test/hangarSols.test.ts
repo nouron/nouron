@@ -1,4 +1,5 @@
 import { describe, it } from 'vitest';
+import { HANGAR } from '../src/rules/ids.ts';
 import type { GameState } from '../src/state.ts';
 import golden from './golden/hangar.json' with { type: 'json' };
 import { applyDebug, applyOverrides, type DebugStep, replaySols } from './replayHelpers.ts';
@@ -7,9 +8,17 @@ applyOverrides(golden.overrides);
 
 /** Grants only the hangar recorder knows: ship wear and knowledge levels. */
 function debug(state: GameState, step: DebugStep): GameState {
-  const grant = step as { shipStatus?: number; knowledge?: number; level?: number };
-  if (grant.shipStatus === undefined && grant.knowledge === undefined) return applyDebug(state, step);
+  const grant = step as { shipStatus?: number; knowledge?: number; level?: number; hangarLevel?: number };
+  if (grant.shipStatus === undefined && grant.knowledge === undefined && grant.hangarLevel === undefined) {
+    return applyDebug(state, step);
+  }
   const next = structuredClone(state);
+  if (grant.hangarLevel !== undefined) {
+    for (const hall of next.buildings.filter((b) => b.buildingId === HANGAR)) {
+      hall.level = grant.hangarLevel;
+      hall.statusPoints = 20;
+    }
+  }
   if (grant.shipStatus !== undefined) for (const ship of next.ships) ship.statusPoints = grant.shipStatus;
   if (grant.knowledge !== undefined && grant.level !== undefined) {
     const known = next.knowledge.find((k) => k.researchId === grant.knowledge);

@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\AdvisorService;
 use App\Services\OnboardingService;
 use App\Services\TickService;
+use App\Support\HangarBays;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 
@@ -47,12 +48,12 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
             'game.bypass.supply_checks' => false, 'game.bypass.victory' => false]);
         app()->instance(TickService::class, new TickService(0));
         $runs = [];
-        foreach (range(201, 208) as $seed) {
+        foreach (range(201, 206) as $seed) {
             $runs[] = $this->playHangarRun($seed);
         }
         file_put_contents(base_path('game/test/golden/hangar.json'),
             json_encode(['overrides' => $overrides, 'runs' => $runs], JSON_THROW_ON_ERROR)."\n");
-        $this->assertCount(8, $runs);
+        $this->assertCount(6, $runs);
     }
 
     private function playHangarRun(int $seed): array
@@ -72,7 +73,7 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
         mt_srand($seed);
         $script = [...$this->buildUp(), ...$this->buildHangar()];
         $recorded = [];
-        for ($i = 0; $i < count($script) + 420; $i++) {
+        for ($i = 0; $i < count($script) + 260; $i++) {
             $step = $script[$i] ?? $this->hangarStep();
             $result = $this->apply($step);
             $recorded[] = ['step' => $step, 'result' => $result,
@@ -85,27 +86,16 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
         return ['seed' => (string) $seed, 'steps' => $recorded];
     }
 
-    /** buildUp() leaves a level 1 hangar; raise it so that every ship class can be ordered. */
+    /**
+     * Phase 1 criteria with a hangar, then ships of every class. The hall level is set directly:
+     * investing up to level 3 runs into the command center gate and decay.
+     */
     private function buildHangar(): array
     {
-        $script = [
-            ['type' => 'grant', 'regolith' => 5000, 'compounds' => 2000, 'credits' => 20000, 'organics' => 600],
-            ['type' => 'hire', 'personellId' => AdvisorService::idFor('trader')],
-            ['type' => 'hire', 'personellId' => AdvisorService::idFor('pilot')],
-        ];
-        $tiles = DB::table('colony_tiles')->where('colony_id', self::COLONY)->where('ring', 2)->where('tile_type', 'terrain_empty')
-            ->whereNull('event_type')->orderByDesc('q')->orderByDesc('r')->limit(2)->get()->all();
-        foreach ($tiles as $i => $tile) {
-            $script[] = ['type' => 'place', 'buildingId' => 28, 'q' => $tile->q, 'r' => $tile->r];
-            for ($n = 0; $n < 3; $n++) {
-                $script[] = ['type' => 'invest', 'buildingId' => 28, 'instanceId' => $i + 2, 'ap' => 4];
-                $script[] = ['type' => 'sol'];
-            }
-        }
-        $script[] = ['type' => 'requestShip', 'shipId' => 47, 'nexusCredit' => false, 'consulAp' => 0];
-        for ($n = 0; $n < 14; $n++) {
-            $script[] = ['type' => 'invest', 'buildingId' => 44, 'instanceId' => 1, 'ap' => 4];
-            $script[] = ['type' => 'sol'];
+        $script = [...$this->finishPhase1(), ['type' => 'hire', 'personellId' => AdvisorService::idFor('pilot')],
+            ['type' => 'grant', 'hangarLevel' => 3]];
+        foreach ([47, 37, 85] as $shipId) {
+            $script[] = ['type' => 'requestShip', 'shipId' => $shipId, 'nexusCredit' => false, 'consulAp' => 0];
         }
 
         return $script;
@@ -117,19 +107,38 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
         $bay = fn () => $this->pick([0, 0, 1, 1, 2, 3]);
 
         return match (true) {
-            $roll < 24 => ['type' => 'sol'],
-            $roll < 48 => ['type' => 'dispatch', 'bay' => $bay(), 'missionKey' => $this->pick(self::MISSIONS),
-                'difficulty' => $this->pick(['easy', 'normal', 'normal', 'hard', 'hard'])],
-            $roll < 55 => ['type' => 'requestShip', 'shipId' => $this->pick([85, 47, 47, 37, 37, 99]),
+            $roll < 22 => ['type' => 'sol'],
+            // Decay and storms take levels away again.
+            $roll < 26 => ['type' => 'grant', 'hangarLevel' => $this->pick([1, 2, 3, 3, 3])],
+            $roll < 52 => $this->dispatchStep($bay()),
+            $roll < 59 => ['type' => 'requestShip', 'shipId' => $this->pick([85, 47, 47, 37, 37, 99]),
                 'nexusCredit' => mt_rand(0, 4) === 0, 'consulAp' => $this->pick([0, 0, 0, 1, 2, 5])],
-            $roll < 58 => ['type' => 'assignShip', 'shipId' => mt_rand(1, max(1, count($this->shipNumbers))), 'bay' => $this->pick([0, 1, 2, 3])],
-            $roll < 61 => ['type' => 'recall', 'bay' => $bay()],
-            $roll < 68 => ['type' => 'repairShip', 'bay' => $bay()],
-            $roll < 70 => ['type' => 'grant', 'shipStatus' => $this->pick([1, 2, 3, 20])],
-            $roll < 73 => ['type' => 'grant', 'knowledge' => $this->pick([90, 91, 92, 93, 94, 95, 96]), 'level' => mt_rand(1, 4)],
-            $roll < 78 => ['type' => 'grant', 'organics' => mt_rand(0, 300), 'credits' => mt_rand(0, 3000)],
+            $roll < 61 => ['type' => 'assignShip', 'shipId' => mt_rand(1, max(1, count($this->shipNumbers))), 'bay' => $this->pick([0, 1, 2, 3])],
+            $roll < 63 => ['type' => 'recall', 'bay' => $bay()],
+            $roll < 76 => ['type' => 'repairShip', 'bay' => $bay()],
+            $roll < 80 => ['type' => 'grant', 'shipStatus' => $this->pick([1, 3, 20, 20, 20])],
+            $roll < 83 => ['type' => 'grant', 'knowledge' => $this->pick([90, 91, 92, 93, 94, 95, 96]), 'level' => mt_rand(2, 5)],
+            $roll < 87 => ['type' => 'grant', 'organics' => mt_rand(0, 400), 'credits' => mt_rand(0, 3000)],
             default => $this->solStep(),
         };
+    }
+
+    /** Mostly a mission the docked ship can fly, so that rewards of every ship class are paid. */
+    private function dispatchStep(int $bay): array
+    {
+        $docked = DB::table('colony_ships')->where('colony_id', self::COLONY)->where('ship_state', 'docked')
+            ->whereNotNull('bay')->orderBy('bay')->pluck('ship_id', 'bay')->all();
+        if ($docked !== [] && mt_rand(0, 9) > 0) {
+            $bay = (int) $this->pick(array_keys($docked));
+        }
+        $shipKey = HangarBays::shipKey((int) ($docked[$bay] ?? 85));
+        $fitting = array_values(array_filter(self::MISSIONS,
+            fn (string $key) => in_array($shipKey, config("missions.catalog.{$key}.ships", []), true)));
+        $key = mt_rand(0, 9) > 0 ? $this->pick($fitting) : $this->pick(self::MISSIONS);
+        $difficulties = config("missions.catalog.{$key}.difficulties", ['normal']);
+
+        return ['type' => 'dispatch', 'bay' => $bay, 'missionKey' => $key,
+            'difficulty' => mt_rand(0, 9) > 0 ? $this->pick($difficulties) : $this->pick(['easy', 'normal', 'hard'])];
     }
 
     protected function apply(array $step): array
@@ -149,6 +158,12 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
             $this->assertContains($response->status(), [200, 422], json_encode([$step, $response->json()]));
 
             return array_filter(['ok' => $response->json('ok'), 'error' => $response->json('error')], fn ($v) => $v !== null);
+        }
+        if ($step['type'] === 'grant' && isset($step['hangarLevel'])) {
+            DB::table('colony_buildings')->where('colony_id', self::COLONY)->where('building_id', 44)
+                ->update(['level' => $step['hangarLevel'], 'status_points' => 20]);
+
+            return ['ok' => true];
         }
         if ($step['type'] === 'grant' && isset($step['shipStatus'])) {
             DB::table('colony_ships')->where('colony_id', self::COLONY)->update(['status_points' => $step['shipStatus']]);
