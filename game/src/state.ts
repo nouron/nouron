@@ -112,6 +112,36 @@ const stateSchema = z.object({
   secured: z.array(z.object({ tick: int, warningTick: int, buildingId: int, instanceId: int })),
   /** Queued for the Sol tick that turns them into trust. */
   trustEvents: z.array(z.object({ tick: int, type: z.string() })),
+  /** Ships in the order they were created; ids are never reused. */
+  ships: z
+    .array(
+      z.object({
+        id: int,
+        shipId: int,
+        /** Null while the ship waits for a free hangar bay; bay 0 is the apron. */
+        bay: int.min(0).max(3).nullable(),
+        state: z.enum(['building', 'docked', 'dispatched', 'pending']),
+        statusPoints: z.number(),
+        apSpent: count,
+        deliverAtTick: int.nullable(),
+        pendingUntilTick: int.nullable(),
+      }),
+    )
+    .refine((list) => unique(list, (s) => String(s.id)), 'duplicate ship'),
+  nextShipId: int,
+  /** Every mission of the run, finished ones too: seeds and tasks count them. */
+  missions: z.array(
+    z.object({
+      key: z.string(),
+      bay: int,
+      solDistance: count,
+      difficulty: z.enum(['easy', 'normal', 'hard']),
+      dispatchTick: int,
+      recallTick: int.nullable(),
+      state: z.enum(['active', 'completed', 'recalled', 'aborted']),
+      succeeded: z.boolean().nullable(),
+    }),
+  ),
   tiles: z.array(tileSchema),
   events: z.array(z.object({ tick: int, event: z.string(), area: z.string() })),
   /** Every successful player action, in order: the basis for replaying a run later. */

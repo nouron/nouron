@@ -1,7 +1,10 @@
 // Shared by the replay tests: the recorders' debug steps and the state shape they record.
-import type { Action } from '../src/rules/actions.ts';
+import { expect } from 'vitest';
+import { config } from '../src/data.ts';
+import { act, type Action } from '../src/rules/actions.ts';
 import { apAvailable } from '../src/rules/ap.ts';
 import { statusValue } from '../src/rules/economy.ts';
+import { newRun } from '../src/rules/newRun.ts';
 import { economyTick } from '../src/rules/tick.ts';
 import type { GameState } from '../src/state.ts';
 
@@ -75,7 +78,77 @@ export function snapshot(state: GameState, before: GameState) {
       .map((k) => [k.researchId, k.level, k.apSpent, k.statusPoints]),
     explored: keys('isExplored'),
     zone: keys('isColonyZone'),
-    events: state.events.slice(before.events.length).map((e) => e.event),
+    // The older recordings leave hangar events out; hangarSols.test.ts compares them on its own.
+    events: state.events
+      .slice(before.events.length)
+      .map((e) => e.event)
+      .filter((e) => !e.startsWith('hangar.')),
     trustEvents: state.trustEvents.slice(before.trustEvents.length).map((e) => [e.tick, e.type]),
   };
+}
+
+/** The recorders raise odds and shorten targets; change the same knobs here (Vitest isolates each test file). */
+export function applyOverrides(overrides: Record<string, unknown>): void {
+  for (const [path, value] of Object.entries(overrides)) {
+    const keys = path.split('.').slice(1);
+    const last = keys.pop() ?? '';
+    let node = config.game as unknown as Record<string, unknown>;
+    for (const key of keys) node = node[key] as Record<string, unknown>;
+    node[last] = value;
+  }
+}
+
+/** The same shape as ExportSolGoldenTest::solState(). */
+const solState = (state: GameState) => ({
+  run: [state.run.status, state.run.phase, state.run.failReason],
+  objectives: state.run.objectives.map((o) => [o.taskKey, o.current, o.best, o.completedAt]),
+  score: state.run.score,
+  locked: [...state.advisors]
+    .sort((a, b) => a.personellId - b.personellId)
+    .flatMap((a) => (a.lockedUntilTick === null ? [] : [[a.personellId, a.lockedUntilTick]])),
+  plague: state.plague && [state.plague.untilTick, state.plague.apReduction],
+  outages: [...state.buildings]
+    .sort((a, b) => a.buildingId - b.buildingId || a.instanceId - b.instanceId)
+    .flatMap((b) => (b.outageUntilTick === null ? [] : [[b.buildingId, b.instanceId, b.outageUntilTick]])),
+});
+
+interface Recorded {
+  step: unknown;
+  result: unknown;
+  state: unknown;
+}
+
+/**
+ * Replays a run recorded through POST /api/v1/sol/next and compares result and state after every step.
+ * `debug` handles recorder-only steps, `extra` adds state the recording has on top.
+ */
+export function replaySols(
+  seed: string,
+  steps: Recorded[],
+  debug: (state: GameState, step: DebugStep) => GameState = applyDebug,
+  extra: (state: GameState, before: GameState) => Record<string, unknown> = () => ({}),
+): void {
+  let state = newRun(BigInt(seed));
+  steps.forEach(({ step, result, state: expected }, index) => {
+    const current = step as Action | DebugStep;
+    const before = state;
+    let actual: Record<string, unknown> = { ok: true };
+    if (current.type === 'grant') {
+      state = debug(state, current);
+    } else {
+      const outcome = act(state, current.type === 'sol' ? { type: 'endSol' } : current);
+      if (outcome.ok) {
+        state = outcome.state;
+        actual = { ok: true, ...outcome.info };
+        if (current.type !== 'research') delete actual.leveledUp;
+      } else {
+        actual = { ok: false, error: outcome.error };
+      }
+    }
+    const label = `step ${index} ${JSON.stringify(step)}`;
+    // An empty result: the PHP request validation refused the input before any game rule.
+    if (JSON.stringify(result) === '[]') expect(actual.ok, label).toBe(false);
+    else expect(actual, label).toEqual(result);
+    expect({ ...snapshot(state, before), ...solState(state), ...extra(state, before) }, label).toEqual(expected);
+  });
 }

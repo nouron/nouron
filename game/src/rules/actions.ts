@@ -29,6 +29,7 @@ import {
 import { colonyZone } from './map.ts';
 import { advanceRun } from './run.ts';
 import { secure } from './encounters.ts';
+import { assignShip, type Difficulty, dispatch, ensureGiftDrone, recall, repairShip, requestShip } from './hangar.ts';
 import { deliver, repay } from './nexus.ts';
 import { economyTick } from './tick.ts';
 
@@ -44,6 +45,11 @@ export type Action =
   | { type: 'secure'; buildingId: number; instanceId: number }
   | { type: 'deliver' }
   | { type: 'repay' }
+  | { type: 'requestShip'; shipId: number; nexusCredit: boolean; consulAp: number }
+  | { type: 'assignShip'; shipId: number; bay: number }
+  | { type: 'dispatch'; bay: number; missionKey: string; difficulty: Difficulty }
+  | { type: 'recall'; bay: number }
+  | { type: 'repairShip'; bay: number }
   | { type: 'endSol' };
 
 export interface ActionInfo {
@@ -237,7 +243,8 @@ function investOnce(state: GameState, buildingId: number, instanceId: number): b
     row.statusPoints = building.maxStatusPoints;
     state.resources.supply = supplyCap(state);
     state.trustEvents.push({ tick: state.tick + 1, type: 'building_level_up' });
-    // ponytail: hangar gift drone, cantina codex and discount vouchers follow with those systems.
+    if (buildingId === HANGAR) ensureGiftDrone(state);
+    // ponytail: cantina codex and discount vouchers follow with those systems.
   }
   log(state, 'colony.building_invested');
   if (leveledUp && isCc) {
@@ -362,6 +369,21 @@ export function act(state: GameState, action: Action): ActionResult<ActionInfo> 
         return {};
       case 'repay':
         repay(draft);
+        return {};
+      case 'requestShip':
+        requestShip(draft, a);
+        return {};
+      case 'assignShip':
+        assignShip(draft, a.shipId, a.bay);
+        return {};
+      case 'dispatch':
+        dispatch(draft, a);
+        return {};
+      case 'recall':
+        recall(draft, a.bay);
+        return {};
+      case 'repairShip':
+        repairShip(draft, a.bay);
         return {};
       case 'endSol':
         economyTick(draft);

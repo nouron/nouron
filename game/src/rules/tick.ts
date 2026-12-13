@@ -1,11 +1,12 @@
 // Port of the economy phases of the GameTick command: decay, production, food, supply, trust,
 // credits and advisor upkeep. The order of the phases is part of the behaviour.
-// ponytail: hangar, imports, bar and merchant are not ported yet, so this is not yet a playable Sol.
+// ponytail: imports, bar and merchant are not ported yet, so this is not yet a playable Sol.
 import { buildingById, config } from '../data.ts';
 import type { GameState } from '../state.ts';
 import { freeSupply, levelOf, statusValue, supplyCap } from './economy.ts';
 import { BIO_FACILITY, COMMAND_CENTER, HARVESTER, SECURITY_HUB, UPLINK_STATION } from './ids.ts';
 import { encounters } from './encounters.ts';
+import { hangarDeliveries, hangarMissions } from './hangar.ts';
 import { levelDown, RESOURCE_KEYS } from './levelDown.ts';
 
 const RES_ORGANICS = 5;
@@ -155,7 +156,7 @@ function trust(state: GameState): void {
     (sum, [key, k]) => sum + k.trust_per_lv * knowledgeLevel(state, key as KnowledgeKey),
     0,
   );
-  // ponytail: the ship contribution follows with the hangar.
+  // PHP adds ship level * trust_per_unit here; ships never leave level 0, so it is always 0.
   const total = limits.base + fromBuildings + fromKnowledge + eventTrust(state) + hunger;
   state.resources.trust = Math.max(limits.min, Math.min(limits.max, total));
 }
@@ -184,6 +185,8 @@ function upkeep(state: GameState): void {
 export function economyTick(draft: GameState): void {
   // As in SolController: raise the Sol first, the tick then books the new one.
   draft.tick++;
+  hangarDeliveries(draft);
+  hangarMissions(draft);
   decay(draft);
   production(draft);
   food(draft);
