@@ -1,0 +1,7 @@
+{
+  "//": "The game core must compile without DOM or Node types.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "lib": ["ES2022"], "types": [] },
+  "include": ["src"],
+  "exclude": ["src/browser"]
+}
