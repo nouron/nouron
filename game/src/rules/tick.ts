@@ -181,15 +181,13 @@ function upkeep(state: GameState): void {
 }
 
 /** Books one Sol of the colony economy and advances to the next one. */
-export function economyTick(state: GameState): GameState {
-  const next = structuredClone(state);
-  decay(next);
-  production(next);
-  food(next);
-  next.resources.supply = supplyCap(next);
-  trust(next);
-  credits(next);
-  upkeep(next);
-  next.tick++;
-  return next;
+export function economyTick(draft: GameState): void {
+  decay(draft);
+  production(draft);
+  food(draft);
+  draft.resources.supply = supplyCap(draft);
+  trust(draft);
+  credits(draft);
+  upkeep(draft);
+  draft.tick++;
 }

@@ -4,26 +4,22 @@ import { apAvailable } from '../src/rules/ap.ts';
 import { statusValue } from '../src/rules/economy.ts';
 import { act, type Action } from '../src/rules/actions.ts';
 import { newRun } from '../src/rules/newRun.ts';
-import { economyTick } from '../src/rules/tick.ts';
 import type { GameState } from '../src/state.ts';
 import golden from './golden/actions.json' with { type: 'json' };
 
-type DebugStep =
-  | { type: 'sol' }
-  | {
-      type: 'grant';
-      regolith?: number;
-      compounds?: number;
-      organics?: number;
-      credits?: number;
-      trust?: number;
-      damage?: number;
-    };
-type Step = Action | DebugStep;
+type DebugStep = {
+  type: 'grant';
+  regolith?: number;
+  compounds?: number;
+  organics?: number;
+  credits?: number;
+  trust?: number;
+  damage?: number;
+};
+type Step = Action | DebugStep | { type: 'sol' };
 
-/** "sol" and "grant" mirror the exporter. They are not game actions. */
+/** "grant" mirrors the exporter and is not a game action; "sol" is the game's endSol. */
 function applyDebug(state: GameState, step: DebugStep): GameState {
-  if (step.type === 'sol') return economyTick(state);
   const next = structuredClone(state);
   const { regolith, compounds, organics, credits, trust, damage } = step;
   Object.assign(next.resources, JSON.parse(JSON.stringify({ regolith, compounds, organics, credits, trust })));
@@ -93,10 +89,10 @@ describe('colony actions parity with PHP', () => {
         const current = step as Step;
         const before = state;
         let actual: Record<string, unknown> = { ok: true };
-        if (current.type === 'sol' || current.type === 'grant') {
+        if (current.type === 'grant') {
           state = applyDebug(state, current);
         } else {
-          const outcome = act(state, current);
+          const outcome = act(state, current.type === 'sol' ? { type: 'endSol' } : current);
           if (outcome.ok) {
             state = outcome.state;
             actual = { ok: true, ...outcome.info };

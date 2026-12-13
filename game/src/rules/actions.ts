@@ -27,6 +27,7 @@ import {
   recordDaily,
 } from './knowledge.ts';
 import { colonyZone } from './map.ts';
+import { economyTick } from './tick.ts';
 
 export type Action =
   | { type: 'explore'; q: number; r: number }
@@ -36,7 +37,8 @@ export type Action =
   | { type: 'hire'; personellId: number }
   | { type: 'fire'; personellId: number }
   | { type: 'promote'; personellId: number }
-  | { type: 'research'; id: number; order: 'add' | 'levelup'; ap: number };
+  | { type: 'research'; id: number; order: 'add' | 'levelup'; ap: number }
+  | { type: 'endSol' };
 
 export interface ActionInfo {
   applied?: number;
@@ -119,7 +121,7 @@ function place(state: GameState, { buildingId, q, r }: { buildingId: number; q: 
   if (state.buildings.some((b) => b.tileX === q && b.tileY === r)) fail('tile_occupied');
 
   const building = buildings.find((b) => b.id === buildingId) ?? fail('building_not_found');
-  const instanced = building.maxInstances !== null;
+  const instanced = building.isInstanced;
   const existing = isHarvester || !instanced ? findBuilding(state, buildingId, 1) : undefined;
   if (!isHarvester && existing && existing.tileX !== null) fail('building_already_placed');
 
@@ -336,6 +338,9 @@ export function act(state: GameState, action: Action): ActionResult<ActionInfo> 
         return fire(draft, a);
       case 'promote':
         return promote(draft, a);
+      case 'endSol':
+        economyTick(draft);
+        return {};
       case 'research':
         return research(draft, a);
     }

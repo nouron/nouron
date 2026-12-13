@@ -25,6 +25,7 @@ export interface Building {
   maxStatusPoints: number;
   maxLevel: number | null;
   maxInstances: number | null;
+  isInstanced: boolean;
 }
 
 const overrides = new Map(Object.values<BuildingOverrides>(config.buildings).map((b) => [b.id, b]));
@@ -44,6 +45,7 @@ export const buildings: readonly Building[] = reference.buildings.map((row) => {
     maxStatusPoints: cfg.max_status_points ?? row.max_status_points,
     maxLevel: cfg.max_level === undefined ? row.max_level : cfg.max_level,
     maxInstances: cfg.max_instances === undefined ? row.max_instances : cfg.max_instances,
+    isInstanced: row.is_instanced === 1,
   };
 });
 

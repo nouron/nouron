@@ -38,7 +38,7 @@ checks off; the action exporter switches them on again.
 
 New run (map, finds, colony zone, start state) · explore, place, invest, repair, hire, fire, promote ·
 Sol economy: building decay and level-down, production, food, supply cap, trust, passive credits,
-advisor upkeep · knowledge: invest and level up, per-Sol caps, CC gate, discounts, yield, trust and free
+advisor upkeep (action `endSol`) · knowledge: invest and level up, per-Sol caps, CC gate, discounts, yield, trust and free
 exploration bonuses.
 
 ## Not ported yet
