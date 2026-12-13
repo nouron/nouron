@@ -12,6 +12,7 @@ const BIO := 41
 const REGOLITH := 3
 const COMPOUNDS := 4
 const ORGANIKA := 5
+const PATH_BUILDINGS := [31, 44, 52]  # Labor, Hangar, Cantina (PathBuildingGateService)
 
 var tick := 0
 var resources: Dictionary = {REGOLITH: 0, COMPOUNDS: 0, ORGANIKA: 0}
@@ -142,6 +143,15 @@ func building(building_id: int, instance_id: int) -> Dictionary:
 		if b["building_id"] == building_id and b["instance_id"] == instance_id:
 			return b
 	return {}
+
+
+func is_placed(building_id: int) -> bool:
+	return instances_of(building_id).any(func(b): return b["placed"])
+
+
+## CC level the next path building waits for (game.path_building_gate).
+func path_gate_level() -> int:
+	return PATH_BUILDINGS.filter(is_placed).size() + 1 + int(NConfig.game("path_building_gate.cc_level_offset", 1))
 
 
 func building_at(q: int, r: int) -> Dictionary:
@@ -336,6 +346,11 @@ func place_blocker(building_id: int, q: int, r: int) -> String:
 	var req := int(ref.get("required_building_id", 0))
 	if req > 0 and level_of(req) < int(ref.get("required_building_level", 1)):
 		return "locked"
+	if building_id in PATH_BUILDINGS:
+		if not is_placed(BIO):
+			return "agrardom_required"
+		if count == 0 and level_of(CC) < path_gate_level():
+			return "path_building_gate"
 	if ap_left < 1:
 		return "no_ap"
 	if not can_afford(NBuildingCost.placement_cost(building_id)):
@@ -542,6 +557,8 @@ func invest(building_id: int, instance_id: int) -> String:
 	var max_level: Variant = NConfig.building(building_id).get("max_level", null)
 	if max_level != null and int(row["level"]) >= int(max_level):
 		return "max_level"
+	if building_id == CC and int(row["level"]) == 1 and not is_placed(BIO):
+		return "agrardom_required"
 	if ap_left < 1:
 		return "no_ap"
 	if ap_cap_remaining(row) == 0:

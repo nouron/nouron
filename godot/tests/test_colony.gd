@@ -116,6 +116,7 @@ func test_place_supply_gate() -> void:
 	c.buildings.append({"building_id": 31, "instance_id": 1, "level": 1, "status": 20.0, "ap_spend": 0, "placed": true, "tile_x": 5, "tile_y": 5, "pending_until_tick": -1, "ap_cap_tick": -1, "ap_cap_spent": 0})
 	# used: harvester 2 + lab 6 = 8 of 10 -> 2 free
 	eq(c.place(BIO, FREE.x, FREE.y), "", "supply_cost 2 fits exactly")
+	c.building(CC, 1)["level"] = 3  # second path building
 	eq(c.place(44, 1, -1), "supply_limit", "hangar needs 6, 0 free (the new site reserves its workplaces)")
 
 
@@ -449,3 +450,38 @@ func test_leveldown_preview_reports_consequences_without_changing_state() -> voi
 	eq(q["ap_forfeited"], 1)
 	eq(q["freed_workplaces"], 2)
 	eq(c.leveldown_preview(CC, 1), {}, "blocked -> empty")
+
+
+func _rich_cc2() -> NColony:
+	var c := _colony()
+	c.building(CC, 1)["level"] = 2
+	c.assign_zone()
+	c.resources[3] = 5000
+	c.resources[4] = 5000
+	c.ap_left = 40
+	c.buildings.append(NColony._new_row(HOUSING, 2, 6, 3, 3))  # plenty of colonists
+	return c
+
+
+func test_path_buildings_need_the_agrardom_first() -> void:
+	var c := _rich_cc2()
+	eq(c.place_blocker(31, -1, 1), "agrardom_required")
+	c.buildings.append(NColony._new_row(BIO, 1, 1, -1, 0))
+	eq(c.place_blocker(31, -1, 1), "")
+
+
+func test_command_center_level_2_needs_the_agrardom() -> void:
+	var c := _colony()
+	eq(c.invest(CC, 1), "agrardom_required")
+	c.buildings.append(NColony._new_row(BIO, 1, 0, -1, 0))  # placed counts, finished or not
+	eq(c.invest(CC, 1), "")
+
+
+func test_each_further_path_building_waits_for_the_next_cc_level() -> void:
+	var c := _rich_cc2()
+	c.buildings.append(NColony._new_row(BIO, 1, 1, -1, 0))
+	c.buildings.append(NColony._new_row(31, 1, 1, 0, -1))
+	eq(c.place_blocker(52, -1, 1), "path_building_gate")
+	eq(c.path_gate_level(), 3)
+	c.building(CC, 1)["level"] = 3
+	eq(c.place_blocker(52, -1, 1), "")

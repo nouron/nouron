@@ -312,6 +312,7 @@ func test_comm_log_sheet_tabs() -> void:
 	var c := NColony.create(5)
 	c.run_status = "off"
 	c.ap_left = 4
+	c.buildings.append(NColony._new_row(NColony.BIO, 1, 0, -1, 0))  # CC upgrade needs the Agrardom
 	c.invest(NColony.CC, 1)
 	var sheet := NCommLogSheet.new()
 	sheet.setup(c)

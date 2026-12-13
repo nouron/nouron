@@ -8,6 +8,7 @@ func test_player_actions_are_logged() -> void:
 	c.ap_left = 4
 	eq(c.place(NColony.CC + 0, 99, 99) != "", true)  # blocked placement logs nothing
 	eq(c.comm_log.size(), 0)
+	c.buildings.append(NColony._new_row(NColony.BIO, 1, 0, -1, 0))  # CC upgrade needs the Agrardom
 	eq(c.invest(NColony.CC, 1), "")
 	eq(c.comm_log.back()["event"], "colony.building_invested")
 	c.repair(NColony.CC, 1)
@@ -18,6 +19,7 @@ func test_entries_collapse_investments_of_one_sol() -> void:
 	var c := NColony.create(4)
 	c.run_status = "off"
 	c.ap_left = 4
+	c.buildings.append(NColony._new_row(NColony.BIO, 1, 0, -1, 0))  # CC upgrade needs the Agrardom
 	c.invest(NColony.CC, 1)
 	c.invest(NColony.CC, 1)
 	var e := NCommLog.entries(c)
@@ -43,6 +45,7 @@ func test_descriptions_carry_names_and_amounts() -> void:
 	var c := NColony.create(4)
 	c.run_status = "off"
 	c.ap_left = 4
+	c.buildings.append(NColony._new_row(NColony.BIO, 1, 0, -1, 0))  # CC upgrade needs the Agrardom
 	c.invest(NColony.CC, 1)
 	c.comm_log.append(c.comm_log[0].duplicate())  # second investment of the same Sol (the AP cap would block a real one)
 	var e: Dictionary = NCommLog.entries(c)[0]
@@ -109,6 +112,7 @@ func test_segments_split_out_entity_chips() -> void:
 	var c := NColony.create(4)
 	c.run_status = "off"
 	c.ap_left = 4
+	c.buildings.append(NColony._new_row(NColony.BIO, 1, 0, -1, 0))  # CC upgrade needs the Agrardom
 	c.invest(NColony.CC, 1)
 	var segs := NCommLog.segments(c.comm_log.back())
 	var chips := segs.filter(func(s): return s["type"] == "building")

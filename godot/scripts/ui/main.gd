@@ -828,7 +828,7 @@ func _sheet_row(id: int, q: int, r: int) -> Control:
 	var cfg := NConfig.building(id)
 	var ref := NConfig.ref_building(id)
 	var blocker := colony.place_blocker(id, q, r)
-	var hard_locked := blocker in ["locked", "max_instances"]
+	var hard_locked := blocker in ["locked", "max_instances", "agrardom_required", "path_building_gate"]
 	var pc := PanelContainer.new()
 	pc.add_theme_stylebox_override("panel", NTheme.box(NTheme.LOCKED if hard_locked else Color("#fafafa"), NTheme.BORDER, 1, 8, Vector4(14, 10, 14, 10)))  # .building-list-item
 	var row := HBoxContainer.new()
@@ -882,7 +882,7 @@ func _close_sheet() -> void:
 
 func _error_text(blocker: String) -> String:
 	var key: String = ERROR_KEYS.get(blocker, "colony.error_" + blocker)
-	var txt := NConfig.text(key, {"cap": colony.ap_cap_per_sol(), "level": 1})
+	var txt := NConfig.text(key, {"cap": colony.ap_cap_per_sol(), "level": colony.path_gate_level() if blocker == "path_building_gate" else 1})
 	return blocker if txt == key else txt
 
 

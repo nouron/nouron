@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13
+
+- Godot-Port: drei fehlende Bausperren des Originals nachgezogen (Agrardom vor Fokus-Gebäuden und vor Kommandozentrale 2, Wegwahl-Sperre fürs zweite Fokus-Gebäude)
+
 ## 2026-12-11
 
 - Godot-Port: Sol-Bericht und Zielvereinbarungen als eigene Vollbild-Seiten statt Popup (auf breiten Screens/Tablets bleibt eine 720-px-Spalte); „Sol n startet“ auf dunklem, durchscheinendem Schleier mit weißer Schrift
