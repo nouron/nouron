@@ -715,14 +715,14 @@ func test_upgrade_button_carries_the_ap_bar_and_locks_when_it_cannot_be_used() -
 	node.colony.buildings.append(NColony._new_row(NColony.BIO, 1, 0, -1, 0))  # CC upgrade needs it
 	node._selected = Vector2i.ZERO
 	node._refresh()
-	var b: Button = _button(node._panel_body, "Ausbauen")
+	var b: Button = _button(node._panel_body, "Stufe 2 starten")
 	ok(b is NApButton, "segmented button")
 	eq(b.row["ap_for_levelup"], node.colony.levelup_threshold(node.colony.building(NColony.CC, 1)))
 	eq(b.row["ap_cap"]["remaining"], node.colony.ap_cap_per_sol())
 	ok(not b.disabled)
 	node.colony.ap_left = 0
 	node._refresh()
-	b = _button(node._panel_body, "Ausbauen")
+	b = _button(node._panel_body, "Stufe 2 starten")
 	ok(b.disabled)
 	ok(b.text.contains(NConfig.text("colony.reason_ap")), b.text)
 	node.free()
@@ -806,4 +806,65 @@ func test_a_decoded_signal_announces_the_find() -> void:
 	var all := " ".join(_texts(node, []))
 	ok(all.contains(NConfig.text("colony.discovery_title")), all)
 	ok(all.contains(NConfig.text("colony.find_small_desc")))
+	node.free()
+
+
+func _panel_text(node: Control, q: int, r: int) -> String:
+	node._selected = Vector2i(q, r)
+	node._refresh()
+	return " ".join(_texts(node._panel_body, []))
+
+
+func test_building_panel_explains_cost_crew_and_unlocks() -> void:
+	var node := _main_node()
+	var all := _panel_text(node, 0, 1)  # housing level 1
+	ok(all.contains(NConfig.text("buildings.housingComplex_desc")), all)
+	ok(all.contains(NConfig.text("colony.levelup_cost_label")), all)
+	ok(all.contains(NConfig.text("colony.levelup_cost_suffix")))
+	ok(_button(node._panel_body, NConfig.text("colony.levelup_start", {"level": 2, "ap": node.colony.levelup_threshold(node.colony.building(NColony.HOUSING, 1))})) != null, "button names the next level")
+	all = _panel_text(node, 0, 0)
+	ok(all.contains(NConfig.text("techtree.detail_unlocks_next_level")), all)
+	ok(all.contains(NConfig.text("techtree.building_sciencelab")), "CC 2 unlocks the lab")
+	all = _panel_text(node, 1, 0)  # harvester
+	ok(all.contains(NConfig.text("colony.tile_colonists")), all)
+	ok(_button(node._panel_body, NConfig.text("colony.harvester_move")) != null)
+	ok(all.contains(NConfig.text("colony.ap_per_tile", {"n": int(NConfig.game("harvester.relocate_ap_per_hex"))})), all)
+	node.free()
+
+
+func test_finished_level_is_announced_and_move_tip_shows_once() -> void:
+	var node := _main_node()
+	var row: Dictionary = node.colony.building(NColony.HOUSING, 1)
+	node.colony.building(NColony.CC, 1)["level"] = 2
+	row["ap_spend"] = node.colony.levelup_threshold(row) - 1
+	node._do_invest(NColony.HOUSING, 1)
+	ok(node._hint.text.begins_with(NConfig.text("colony.levelup_built")), node._hint.text)
+	var far: Dictionary = node.colony.tiles.values().filter(func(x): return x["is_explored"] and x["tile_type"].begins_with("regolith_"))[0]
+	node.colony.ap_left = 9
+	node._do_move(far["q"], far["r"])
+	ok(node._hint.text.contains(NConfig.text("colony.onboarding_trigger_harvester_move")), node._hint.text)
+	ok("tip_harvester_move" in node.colony.hints_dismissed)
+	node.free()
+
+
+func test_build_list_names_open_sites_and_the_focus() -> void:
+	var node := _main_node()
+	node.colony.building(NColony.CC, 1)["level"] = 2
+	node.colony.buildings.append(NColony._new_row(NColony.BIO, 1, 0, -1, 0))
+	node._selected = Vector2i(-1, 1)
+	node._open_sheet()
+	var all := " ".join(_texts(node._sheet, []))
+	ok(all.contains(NConfig.text("colony.inprogress_label")), all)
+	ok(all.contains(NConfig.text("colony.focus_building_sciencelab")), all)
+	node.free()
+
+
+func test_full_colony_warns_over_the_map() -> void:
+	var node := _main_node()
+	ok(not node._supply_banner.visible)
+	node.colony.building(NColony.HOUSING, 1)["level"] = 0
+	for i in 4:
+		node.colony.buildings.append(NColony._new_row(NColony.BIO, 2 + i, 1, -2, i))
+	node._refresh()
+	ok(node._supply_banner.visible)
 	node.free()
