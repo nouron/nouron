@@ -352,6 +352,9 @@ func _fit_sheet() -> void:
 
 func _present(sheet: Control, key: String) -> void:
 	_dismiss_sheet()
+	if _move_mode:  # like the original: leaving the map drops the relocation
+		_move_mode = false
+		_refresh()
 	_current_sheet = sheet
 	_fit_sheet()
 	add_child(sheet)
