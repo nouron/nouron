@@ -82,7 +82,7 @@ export function ensureGiftDrone(state: GameState): void {
 export function requestShip(state: GameState, a: { shipId: number; nexusCredit: boolean; consulAp: number }): void {
   const [, ship] = shipConfig(a.shipId);
   if (hangarLevel(state) < (REQUIRED_LEVEL.get(a.shipId) ?? 1)) fail('hangar_level_too_low');
-  if (!Number.isInteger(a.consulAp) || a.consulAp < 0) fail('invalid_consul_ap');
+  if (!Number.isInteger(a.consulAp) || a.consulAp < 0 || a.consulAp > 20) fail('invalid_consul_ap');
   const consul = advisor(state, 'trader');
   const rank = consul && consul.lockedUntilTick === null ? consul.rank : 0;
   if (a.consulAp > 0 && rank < 1) fail('consul_required');
@@ -256,7 +256,7 @@ export function hangarMissions(state: GameState): void {
     if (mission.state !== 'active') continue;
     const ship = shipInBay(state, mission.bay);
     const entry = catalog[mission.key];
-    if (ship?.state !== 'dispatched' || !entry) continue;
+    if (ship?.state !== 'dispatched') continue;
 
     const status = statusValue(ship.statusPoints - shipConfig(ship.shipId)[1].wear_per_sol);
     if (status <= 0) {
@@ -272,9 +272,10 @@ export function hangarMissions(state: GameState): void {
 
     // The mission's position within the run seeds success and rewards (RunSeed::rowOrdinal).
     const seed = reduceSeed(BigInt(state.seed)) + BigInt(index + 1);
-    const success = seededInt(seed + 1n, 0, 9999) / 10000 <= successChance(state, entry, mission.difficulty);
+    // A mission that left the catalog still comes home, without a reward.
+    const success = !entry || seededInt(seed + 1n, 0, 9999) / 10000 <= successChance(state, entry, mission.difficulty);
     if (success) {
-      payRewards(state, entry.reward, seed, rules.reward_multiplier[mission.difficulty]);
+      if (entry) payRewards(state, entry.reward, seed, rules.reward_multiplier[mission.difficulty]);
     } else if (mission.difficulty === 'hard') {
       ship.statusPoints = statusValue(Math.max(0, status - rules.hard_fail_extra_wear));
     }

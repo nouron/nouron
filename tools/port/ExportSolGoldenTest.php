@@ -19,7 +19,7 @@ require_once __DIR__.'/ExportActionsGoldenTest.php';
 class ExportSolGoldenTest extends ExportActionsGoldenTest
 {
     /** Encounters are rare; raise the odds, identically in the TypeScript replay. */
-    private const OVERRIDES = [
+    protected const OVERRIDES = [
         'game.encounter.storm.base_chance' => 0.25,
         'game.encounter.storm.chance_per_building' => 0.02,
         'game.encounter.storm.chance_cap' => 0.5,
@@ -102,7 +102,7 @@ class ExportSolGoldenTest extends ExportActionsGoldenTest
         return ['seed' => (string) $seed, 'steps' => $recorded];
     }
 
-    private function solStep(): array
+    protected function solStep(): array
     {
         $roll = mt_rand(0, 99);
         $buildings = DB::table('colony_buildings')->where('colony_id', self::COLONY)->where('level', '>', 0)
@@ -195,7 +195,7 @@ class ExportSolGoldenTest extends ExportActionsGoldenTest
         return ['colony.', 'techtree.', 'encounter.', 'run.'];
     }
 
-    private function solState(int $runId): array
+    protected function solState(int $runId): array
     {
         $run = DB::table('runs')->where('id', $runId)->sole();
         $colony = DB::table('glx_colonies')->where('id', self::COLONY)->sole();

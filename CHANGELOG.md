@@ -2,7 +2,7 @@
 
 ## 2026-12-13
 
-- Offline-Portierung begonnen (ADR 0008): neues Paket `game/` in TypeScript mit Spielstand, Zufall, Karte, neuem Lauf, Kolonie-Aktionen, Kenntnissen, Beratern, dem Wirtschaftsteil des Sol-Wechsels, Begegnungen (Sturm, Instabilität, Seuche), Nexus-Kontrollpunkten, Lieferung, Rückzahlung, Sieg und Niederlagen, geprüft gegen Aufzeichnungen aus dem PHP-Spiel; das PHP-Spiel und das Frontend sind unverändert
+- Offline-Portierung begonnen (ADR 0008): neues Paket `game/` in TypeScript mit Spielstand, Zufall, Karte, neuem Lauf, Kolonie-Aktionen, Kenntnissen, Beratern, dem Wirtschaftsteil des Sol-Wechsels, Begegnungen (Sturm, Instabilität, Seuche), Nexus-Kontrollpunkten, Lieferung, Rückzahlung, Sieg und Niederlagen, Hangar mit Schiffen und Missionen, geprüft gegen Aufzeichnungen aus dem PHP-Spiel; das PHP-Spiel und das Frontend sind unverändert
 - Claude-Code-Konfiguration aufgeräumt (Prompt-Audit): veraltete Fakten in `CLAUDE.md`, Subagenten und Balance-Skill korrigiert, Delegation nur noch wenn sie sich lohnt, GDD allein beim game-designer.
 
 ## 2026-12-02

@@ -110,4 +110,9 @@ describe('hangar', () => {
     docked.knowledge.push({ researchId: 91, level: 1, apSpent: 0, statusPoints: 20 });
     expect(error(docked, fly(1, 'mission_data_sweep'))).toBe('mission_not_ported');
   });
+
+  it('takes at most 20 AP of negotiation, like the PHP request validation', () => {
+    const order: Action = { type: 'requestShip', shipId: 85, nexusCredit: false, consulAp: 21 };
+    expect(error(colony(1), order)).toBe('invalid_consul_ap');
+  });
 });
