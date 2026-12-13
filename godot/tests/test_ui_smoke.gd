@@ -894,3 +894,24 @@ func test_command_center_explains_rate_delivery_and_risks() -> void:
 	ok(all.contains(NConfig.text("colony.nexus_repayment_progress", {"done": 0, "target": 3})), all)
 	ok(_button(sheet, NConfig.text("colony.nexus_delivery_confirm")) != null)
 	sheet.free()
+
+
+func test_mission_card_says_wear_and_why_it_cannot_start() -> void:
+	var c := NColony.create(5)
+	c.run_status = "off"
+	c.ap_left = 0
+	c.buildings.append(NColony._new_row(44, 1, 1, -1, 2))
+	NHangar.ensure_gift_drone(c)
+	var sheet := NHangarSheet.new()
+	sheet.setup(c)
+	sheet._open_bay = 0
+	sheet.rebuild()
+	var all := " ".join(_texts(sheet, []))
+	ok(all.contains(NConfig.text("missions.wear_line").split(":wear")[0]), all)
+	ok(all.contains(NConfig.text("colony.reason_ap")), all)
+	var starts := _buttons(sheet, []).filter(func(b): return b.text.contains("%"))
+	ok(not starts.is_empty() and starts.all(func(b): return b.disabled), "no AP, no start")
+	c.ships[0]["sp"] = 0.1
+	sheet.rebuild()
+	ok(" ".join(_texts(sheet, [])).contains("reicht nicht für Verschleiß"))
+	sheet.free()
