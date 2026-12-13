@@ -52,3 +52,12 @@ export function buildingById(id: number): Building {
   if (!building) throw new Error(`unknown building ${id}`);
   return building;
 }
+
+export const researches = reference.researches.map((row) => ({
+  id: row.id,
+  apForLevelup: row.ap_for_levelup,
+  requiredBuildingId: row.required_building_id,
+  requiredBuildingLevel: row.required_building_level,
+  maxStatusPoints: row.max_status_points,
+  supplyCost: row.supply_cost,
+}));

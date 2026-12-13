@@ -1,5 +1,5 @@
 // Port of the supply part of ResourcesService and of BuildingCostService.
-import { buildingById, config } from '../data.ts';
+import { buildingById, config, researches } from '../data.ts';
 import type { GameState } from '../state.ts';
 import { COMMAND_CENTER, HARVESTER, HOUSING } from './ids.ts';
 
@@ -22,14 +22,20 @@ export function supplyCap(state: GameState): number {
 export const reservesFirstLevel = (b: Building): boolean => b.level === 0 && b.tileX !== null;
 
 export function workplaces(state: GameState): number {
-  // ponytail: knowledge also occupies supply; add it when researches enter the state.
   return state.buildings.reduce((sum, b) => {
     const levels = reservesFirstLevel(b) ? 1 : b.level;
     return sum + levels * buildingById(b.buildingId).supplyCost;
   }, 0);
 }
 
-export const freeSupply = (state: GameState): number => state.resources.supply - workplaces(state);
+const knowledgeSupply = (state: GameState): number =>
+  state.knowledge.reduce(
+    (sum, k) => sum + k.level * (researches.find((r) => r.id === k.researchId)?.supplyCost ?? 0),
+    0,
+  );
+
+export const freeSupply = (state: GameState): number =>
+  state.resources.supply - workplaces(state) - knowledgeSupply(state);
 
 export const buildingConfig = (buildingId: number) =>
   Object.values<{ id: number; build_cost?: Partial<Record<string, number>> }>(config.buildings).find(

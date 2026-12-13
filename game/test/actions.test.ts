@@ -70,6 +70,9 @@ function snapshot(state: GameState, before: GameState) {
     advisors: [...state.advisors]
       .sort((a, b) => a.personellId - b.personellId)
       .map((a) => [a.personellId, a.rank, a.activeTicks]),
+    knowledge: [...state.knowledge]
+      .sort((a, b) => a.researchId - b.researchId)
+      .map((k) => [k.researchId, k.level, k.apSpent, k.statusPoints]),
     explored: keys('isExplored'),
     zone: keys('isColonyZone'),
     events: state.events.slice(before.events.length).map((e) => e.event),
@@ -97,7 +100,7 @@ describe('colony actions parity with PHP', () => {
           if (outcome.ok) {
             state = outcome.state;
             actual = { ok: true, ...outcome.info };
-            delete actual.leveledUp;
+            if (current.type !== 'research') delete actual.leveledUp;
           } else {
             actual = { ok: false, error: outcome.error };
           }

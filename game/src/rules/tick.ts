@@ -4,8 +4,9 @@
 // not ported yet, so this is not yet a playable Sol.
 import { buildingById, config } from '../data.ts';
 import type { GameState } from '../state.ts';
-import { buildingConfig, levelOf, statusValue, supplyCap, workplaces } from './economy.ts';
-import { COMMAND_CENTER, HARVESTER, SECURITY_HUB, UPLINK_STATION } from './ids.ts';
+import { buildingConfig, freeSupply, levelOf, statusValue, supplyCap } from './economy.ts';
+import { BIO_FACILITY, COMMAND_CENTER, HARVESTER, SECURITY_HUB, UPLINK_STATION } from './ids.ts';
+import { curveYield, type KnowledgeKey, knowledgeLevel } from './knowledge.ts';
 
 const RES_REGOLITH = 3;
 const RES_COMPOUNDS = 4;
@@ -48,16 +49,13 @@ function decay(state: GameState): void {
   }
 }
 
+/** Workplaces including those knowledge occupies (ResourcesService::getSupplyBreakdown). */
+const jobsOf = (state: GameState): number => state.resources.supply - freeSupply(state);
+
 /** Share of the workplaces that colonists fill; production shrinks with it. */
 function staffingShare(state: GameState): number {
-  const jobs = workplaces(state);
+  const jobs = jobsOf(state);
   return jobs === 0 ? 1 : Math.min(1, Math.max(0, state.resources.supply) / jobs);
-}
-
-function curveYield(curve: Record<string, number>, level: number): number {
-  return Object.entries(curve)
-    .filter(([step]) => Number(step) <= level)
-    .reduce((sum, [, value]) => sum + value, 0);
 }
 
 const running = (state: GameState, pendingUntilTick: number | null): boolean =>
@@ -66,13 +64,19 @@ const running = (state: GameState, pendingUntilTick: number | null): boolean =>
 function harvest(state: GameState, share: number): void {
   const fresh: Partial<Record<string, number>> = config.game.harvester.fresh_yield;
   const max: Partial<Record<string, number>> = config.game.harvester.resource_max;
+  const bonusCurve: Record<string, number> = config.game.geology_harvester_bonus_per_level;
+  // Geology counts for one Harvester only: the first that produces.
+  let geology = curveYield(bonusCurve, knowledgeLevel(state, 'geology'));
   for (const b of state.buildings) {
     if (b.buildingId !== HARVESTER || b.level <= 0 || !running(state, b.pendingUntilTick)) continue;
     const tile = state.tiles.find((t) => t.q === b.tileX && t.r === b.tileY);
     const deposit = tile && max[tile.tileType];
     if (!tile || !deposit) continue;
     const remaining = Math.min(tile.resourceAmount ?? deposit, deposit);
-    const credited = remaining > 0 ? round((fresh[tile.tileType] ?? 0) * share) : 0;
+    const base = fresh[tile.tileType] ?? 0;
+    const producing = remaining > 0 && base > 0;
+    const credited = producing ? round((base + geology) * share) : 0;
+    if (producing) geology = 0;
     state.resources.regolith += credited;
     tile.resourceMax = deposit;
     tile.resourceAmount = Math.max(0, remaining - credited);
@@ -86,6 +90,11 @@ function production(state: GameState): void {
   const share = staffingShare(state);
   harvest(state, share);
 
+  if (levelOf(state, BIO_FACILITY) > 0) {
+    const curve: Record<string, number> = config.game.agronomy_agrardom_bonus_per_level;
+    state.resources.organics += round(curveYield(curve, knowledgeLevel(state, 'agronomy')) * share);
+  }
+
   const curves: Partial<Record<string, Partial<Record<string, Record<string, number>>>>> = config.game.production_curve;
   for (const [buildingId, outputs] of Object.entries(curves)) {
     if (Number(buildingId) === HARVESTER) continue;
@@ -96,11 +105,10 @@ function production(state: GameState): void {
       if (curve) state.resources[key] += round(curveYield(curve, building.level) * share);
     }
   }
-  // ponytail: agronomy and geology knowledge add to the yields once researches are in the state.
 }
 
 function food(state: GameState): void {
-  const employed = Math.min(Math.max(0, state.resources.supply), Math.max(0, workplaces(state)));
+  const employed = Math.min(Math.max(0, state.resources.supply), Math.max(0, jobsOf(state)));
   const need = Math.trunc(employed / Math.max(1, config.game.food.supply_per_eater));
   const stock = state.resources.organics;
   const consumed = Math.min(stock, Math.max(0, need));
@@ -145,8 +153,12 @@ function trust(state: GameState): void {
   const share = hungry && state.hunger.need > 0 ? state.hunger.unfed / state.hunger.need : 0;
   const hunger = hungry ? -Math.max(rules.hunger_base_malus, round(share * rules.hunger_share_malus)) : 0;
 
-  // ponytail: knowledge and ship contributions follow with those systems.
-  const total = limits.base + fromBuildings + eventTrust(state) + hunger;
+  const fromKnowledge = Object.entries(config.knowledge).reduce(
+    (sum, [key, k]) => sum + k.trust_per_lv * knowledgeLevel(state, key as KnowledgeKey),
+    0,
+  );
+  // ponytail: the ship contribution follows with the hangar.
+  const total = limits.base + fromBuildings + fromKnowledge + eventTrust(state) + hunger;
   state.resources.trust = Math.max(limits.min, Math.min(limits.max, total));
 }
 

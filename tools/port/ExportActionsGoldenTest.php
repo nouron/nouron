@@ -46,8 +46,8 @@ class ExportActionsGoldenTest extends TestCase
         config(['game.bypass.ap_checks' => false, 'game.bypass.resource_costs' => false, 'game.bypass.supply_checks' => false]);
         app()->instance(TickService::class, new TickService(0));
         $runs = [];
-        foreach ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as $seed) {
-            $runs[] = $this->play($seed, 260);
+        foreach ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as $seed) {
+            $runs[] = $this->play($seed, 180);
         }
         file_put_contents(base_path('game/test/golden/actions.json'), json_encode($runs, JSON_THROW_ON_ERROR)."\n");
         $this->assertNotEmpty($runs);
@@ -69,6 +69,7 @@ class ExportActionsGoldenTest extends TestCase
         // Half of the runs start with a scripted build-up, so that upgrades of the command center, the zone
         // growth and the path buildings are reached; random play alone rarely gets past level 1.
         $script = match (true) {
+            $seed > 10 => array_merge($this->buildUp(), $this->study()),
             $seed > 8 => array_merge($this->buildUp(), $this->scarcity()),
             $seed > 4 => $this->buildUp(),
             default => [],
@@ -161,6 +162,48 @@ class ExportActionsGoldenTest extends TestCase
         $call('incrementAdvisorTicks');
     }
 
+    /** Raises every knowledge as far as it goes: caps, discounts, yield and trust bonuses, free exploration. */
+    private function study(): array
+    {
+        $tiles = DB::table('colony_tiles')->where('colony_id', self::COLONY)->orderBy('ring')->orderBy('q')->orderBy('r')->get();
+        $script = [['type' => 'grant', 'regolith' => 5000, 'compounds' => 2000, 'credits' => 20000, 'organics' => 3000]];
+        foreach ([AdvisorService::idFor('scientist'), AdvisorService::idFor('engineer')] as $advisor) {
+            $script[] = ['type' => 'hire', 'personellId' => $advisor];
+        }
+        foreach ([46, 53] as $building) {
+            foreach ($tiles->where('tile_type', 'terrain_empty')->whereNull('event_type')->where('ring', 2)->slice(3, 6) as $tile) {
+                $script[] = ['type' => 'place', 'buildingId' => $building, 'q' => $tile->q, 'r' => $tile->r];
+            }
+            for ($i = 0; $i < 4; $i++) {
+                $script[] = ['type' => 'invest', 'buildingId' => $building, 'instanceId' => 1, 'ap' => 4];
+                $script[] = ['type' => 'sol'];
+            }
+        }
+        $hidden = $tiles->where('is_explored', 0)->values();
+        for ($sol = 0; $sol < 90; $sol++) {
+            foreach ([91, 90, 92, 93, 94, 95, 96] as $offset => $id) {
+                if (($sol + $offset) % 2 === 0 || $id === 91) {
+                    $script[] = ['type' => 'research', 'id' => $id, 'order' => 'add', 'ap' => 2];
+                }
+            }
+            if ($sol % 6 === 0 && $hidden->isNotEmpty()) {
+                $tile = $hidden->shift();
+                $script[] = ['type' => 'explore', 'q' => $tile->q, 'r' => $tile->r];
+            }
+            foreach ([31, 25] as $building) {
+                $script[] = ['type' => 'invest', 'buildingId' => $building, 'instanceId' => 1, 'ap' => 1];
+            }
+            if ($sol % 3 === 0) {
+                foreach ([27, 41, 31, 44, 25] as $building) {
+                    $script[] = ['type' => 'repair', 'buildingId' => $building, 'instanceId' => 1];
+                }
+            }
+            $script[] = ['type' => 'sol'];
+        }
+
+        return $script;
+    }
+
     private function useTick(int $tick): void
     {
         $this->tick = $tick;
@@ -195,6 +238,13 @@ class ExportActionsGoldenTest extends TestCase
                 ['type' => 'grant', 'organics' => mt_rand(0, 200)],
                 ['type' => 'grant', 'organics' => 0, 'credits' => mt_rand(0, 20)],
                 ['type' => 'grant', 'damage' => mt_rand(1, 12)],
+            ]);
+        }
+        if ($roll < 21) {
+            return $this->pick([
+                ['type' => 'research', 'id' => mt_rand(90, 96), 'order' => 'add', 'ap' => mt_rand(1, 4)],
+                ['type' => 'research', 'id' => mt_rand(90, 96), 'order' => 'add', 'ap' => mt_rand(1, 4)],
+                ['type' => 'research', 'id' => mt_rand(90, 93), 'order' => 'levelup', 'ap' => 1],
             ]);
         }
         if ($roll < 26) {
@@ -266,16 +316,19 @@ class ExportActionsGoldenTest extends TestCase
             'invest' => $this->postJson("{$api}/colony/building/invest", ['building_id' => $step['buildingId'], 'instance_id' => $step['instanceId'], 'ap' => $step['ap']]),
             'repair' => $this->postJson("{$api}/colony/building/repair", ['building_id' => $step['buildingId'], 'instance_id' => $step['instanceId']]),
             'hire' => $this->postJson("{$api}/advisors/hire", ['personell_id' => $step['personellId']]),
+            'research' => $this->postJson("{$api}/techtree/research/{$step['id']}/order", ['order' => $step['order'], 'ap' => $step['ap']]),
             'fire' => $this->deleteJson("{$api}/advisors/".(DB::table('advisors')->where('colony_id', self::COLONY)->where('personell_id', $step['personellId'])->value('id') ?? 0)),
         };
         $json = $response->json();
         $this->assertContains($response->status(), [200, 404, 422], json_encode([$step, $json]));
 
         return array_filter([
-            'ok' => $json['ok'] ?? false,
+            'ok' => $json['ok'] ?? $json['success'] ?? false,
             'error' => $json['error'] ?? null,
             'applied' => $json['applied'] ?? null,
             'stoppedBy' => $json['stopped_by'] ?? null,
+            'leveledUp' => $step['type'] === 'research' ? ($json['leveled_up'] ?? null) : null,
+            'blocked' => $json['levelup_blocked_reason'] ?? null,
         ], fn ($v) => $v !== null);
     }
 
@@ -313,6 +366,8 @@ class ExportActionsGoldenTest extends TestCase
                     $b->ap_cap_tick === $this->tick ? (int) $b->ap_cap_spent : 0,
                 ]),
             'advisors' => DB::table('advisors')->where($colony)->orderBy('personell_id')->get()->map(fn ($a) => [$a->personell_id, $a->rank, $a->active_ticks]),
+            'knowledge' => DB::table('colony_researches')->where($colony)->orderBy('research_id')->get()
+                ->map(fn ($r) => [$r->research_id, $r->level, $r->ap_spend, $r->status_points]),
             'explored' => $keys('is_explored'),
             'zone' => $keys('is_colony_zone'),
             'events' => $events->pluck('event')->filter(fn ($e) => str_starts_with($e, 'colony.') || str_starts_with($e, 'techtree.'))->values(),

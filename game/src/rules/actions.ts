@@ -17,6 +17,15 @@ import {
   supplyCap,
 } from './economy.ts';
 import { BAR, BIO_FACILITY, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, SCIENCELAB } from './ids.ts';
+import {
+  addKnowledgeAp,
+  dailySpent,
+  discountedBuildingAp,
+  knowledgeLevel,
+  levelUpKnowledge,
+  type ResearchResult,
+  recordDaily,
+} from './knowledge.ts';
 import { colonyZone } from './map.ts';
 
 export type Action =
@@ -25,12 +34,14 @@ export type Action =
   | { type: 'invest'; buildingId: number; instanceId: number; ap: number }
   | { type: 'repair'; buildingId: number; instanceId: number }
   | { type: 'hire'; personellId: number }
-  | { type: 'fire'; personellId: number };
+  | { type: 'fire'; personellId: number }
+  | { type: 'research'; id: number; order: 'add' | 'levelup'; ap: number };
 
 export interface ActionInfo {
   applied?: number;
   stoppedBy?: string;
   leveledUp?: boolean;
+  blocked?: string;
 }
 
 /** Path building -> the advisor it enables. */
@@ -61,10 +72,14 @@ function explore(state: GameState, { q, r }: { q: number; r: number }): ActionIn
   const tile = findTile(state, q, r);
   if (tile.isExplored) fail('already_explored');
   const perRing: Partial<Record<string, number>> = config.game.colony.explore_cost_per_ring;
-  const cost = perRing[String(tile.ring)] ?? config.game.colony.explore_cost_default;
+  const free =
+    knowledgeLevel(state, 'cartography') >= config.knowledge.cartography.free_explore_from_level &&
+    dailySpent(state, 'free:explore') === 0;
+  const cost = free ? 0 : (perRing[String(tile.ring)] ?? config.game.colony.explore_cost_default);
   if (apAvailable(state) < cost) fail('no_nav_ap');
 
   tile.isExplored = true;
+  if (free) recordDaily(state, 'free:explore', 1);
   if (cost > 0) spendAp(state, cost);
   log(state, 'colony.tile_explored');
   return {};
@@ -196,7 +211,7 @@ function investOnce(state: GameState, buildingId: number, instanceId: number): b
   const regolith = row.apSpent === 0 && !reservesFirstLevel(row) ? levelupRegolith(buildingId, row.level + 1) : 0;
   if (regolith > state.resources.regolith) fail('resource_limit');
 
-  const needed = levelupAp(buildingId, row.level + 1);
+  const needed = discountedBuildingAp(state, levelupAp(buildingId, row.level + 1));
   row.apSpent = Math.min(row.apSpent + 1, needed);
   row.apCapTick = state.tick;
   row.apCapSpent = spentToday + 1;
@@ -281,6 +296,12 @@ function fire(state: GameState, { personellId }: { personellId: number }): Actio
   return {};
 }
 
+function research(state: GameState, a: { id: number; order: 'add' | 'levelup'; ap: number }): ResearchResult {
+  if (a.order === 'levelup') return levelUpKnowledge(state, a.id);
+  if (!Number.isInteger(a.ap) || a.ap < 1 || a.ap > 20) fail('invalid_ap');
+  return addKnowledgeAp(state, a.id, a.ap);
+}
+
 export function act(state: GameState, action: Action): ActionResult<ActionInfo> {
   return transact(state, action, (draft, a): ActionInfo => {
     if (draft.run.status !== 'active') fail('run_not_started');
@@ -297,6 +318,8 @@ export function act(state: GameState, action: Action): ActionResult<ActionInfo> 
         return hire(draft, a);
       case 'fire':
         return fire(draft, a);
+      case 'research':
+        return research(draft, a);
     }
   });
 }

@@ -38,11 +38,12 @@ checks off; the action exporter switches them on again.
 
 New run (map, finds, colony zone, start state) · explore, place, invest, repair, hire, fire ·
 Sol economy: building decay and level-down, production, food, supply cap, trust, passive credits,
-advisor upkeep.
+advisor upkeep · knowledge: invest and level up, per-Sol caps, CC gate, discounts, yield, trust and free
+exploration bonuses.
 
 ## Not ported yet
 
-- Knowledge and research (AP discounts, supply use, free exploration, yield and trust bonuses)
+- Knowledge effects that belong to unported systems (missions, trading, instability, defense), level-down
 - Encounters (storm, instability, plague) and their AP malus
 - Hangar, ships, missions; cantina; merchant; trading; Nexus deliveries, loan, imports
 - Advisor promotion, path depth, discount vouchers

@@ -64,6 +64,8 @@ export function newRun(seed: bigint): GameState {
     buildings,
     apUsed: { tick: 0, amount: 0 },
     advisors: [],
+    knowledge: [],
+    dailyAp: {},
     hunger: { streak: 0, unfed: 0, need: 0 },
     dismissed: [],
     trustEvents: [],

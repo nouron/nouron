@@ -1,11 +1,12 @@
 import { z } from 'zod';
-import { buildings, config } from './data.ts';
+import { buildings, config, researches } from './data.ts';
 
 export const SAVE_VERSION = 1;
 
 const int = z.number().int();
 const count = int.nonnegative();
 
+const researchIds = new Set(researches.map((r) => r.id));
 const buildingIds = new Set(buildings.map((b) => b.id));
 const advisorIds = new Set(Object.values(config.advisors).map((a) => a.id));
 
@@ -71,6 +72,18 @@ const stateSchema = z.object({
   hunger: z.object({ streak: int, unfed: int, need: int }),
   /** An advisor dismissed on this tick cannot be hired again before the next one. */
   dismissed: z.array(z.object({ personellId: int, tick: int })),
+  knowledge: z
+    .array(
+      z.object({
+        researchId: int.refine((id) => researchIds.has(id), 'unknown knowledge'),
+        level: count,
+        apSpent: count,
+        statusPoints: count,
+      }),
+    )
+    .refine((list) => unique(list, (k) => String(k.researchId)), 'duplicate knowledge'),
+  /** Per-Sol caps (knowledge, free exploration) by key; only counts while the tick is the current one. */
+  dailyAp: z.record(z.string(), z.object({ tick: int, spent: count })),
   /** Queued for the Sol tick that turns them into trust. */
   trustEvents: z.array(z.object({ tick: int, type: z.string() })),
   tiles: z.array(tileSchema),
