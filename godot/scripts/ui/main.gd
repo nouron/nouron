@@ -11,7 +11,7 @@ const ERROR_KEYS := {
 	"no_ap": "colony.error_ap_limit", "not_enough_resources": "colony.error_insufficient_resources",
 	"max_instances": "colony.error_building_already_placed", "max_level": "colony.error_max_level_reached",
 	"unknown_building": "colony.error_building_not_found", "locked": "colony.error_building_not_found",
-	"building_not_found": "colony.error_building_not_found", "instance_not_found": "colony.error_instance_not_found",
+	"building_not_found": "colony.error_building_not_found", "supply_limit": "colony.onboarding_trigger_supply_full", "instance_not_found": "colony.error_instance_not_found",
 }
 
 var save_path := "user://savegame.json"
@@ -792,6 +792,9 @@ func _building_panel(t: Dictionary, b: Dictionary) -> void:
 			var left := colony.ap_cap_remaining(b)
 			row["ap_cap"] = {"cap": int(cap), "spent": int(cap) - left, "remaining": left}
 		var reason := NConfig.text("colony.ap_cap_tooltip") if NApBar.reached(row) else _short_reason(1, due)
+		match colony.level_gate(b):
+			"building_cc_gate": reason = NConfig.text("colony.error_building_cc_gate", {"level": colony.cc_level_needed(b)})
+			"supply_limit": reason = NConfig.text("colony.error_supply_limit")
 		var up := NApButton.make(NConfig.text("colony.build") if level == 0 else NConfig.text("colony.invest_ap"), row, chips, reason)
 		up.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		up.pressed.connect(func(): _do(colony.invest(id, b["instance_id"]), "AP investiert."))

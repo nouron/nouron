@@ -6,6 +6,7 @@
 - Godot-Port: AP-Knopf mit Segmentbalken und Sol-Limit-Marke (Ausbauen, Kenntnis, Hangar-Training); bezahlte Knöpfe sind ohne AP oder Regolith gesperrt und nennen den Grund; Abgleichliste der fehlenden Oberflächen-Funktionen in `godot/docs/parity-gaps.md`
 - Godot-Port: Antippen von Credits, Kolonisten, Regolith, Organika, Vertrauen, AP und Sol zeigt die Zusammensetzung wie im Original; Produktion wird von Sol-Ende und Anzeige aus derselben Funktion berechnet
 - Godot-Port: Kachel-Panel mit Status-Chips, Zonenstatus (auch „bald bebaubar“), Harvester-Vorrat in Solen und Meldung beim Entschlüsseln eines Fundes
+- Godot-Port: drei weitere fehlende Regeln nachgezogen — Gebäudestufe N braucht Kommandozentrale N, Ausbau braucht freie Kolonisten, Organika-Verkauf an den Händler hält die Nahrungsreserve ein
 - Godot-Port: drei fehlende Bausperren des Originals nachgezogen (Agrardom vor Fokus-Gebäuden und vor Kommandozentrale 2, Wegwahl-Sperre fürs zweite Fokus-Gebäude)
 
 ## 2026-12-11

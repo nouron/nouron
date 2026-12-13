@@ -18,6 +18,7 @@ godot --path godot                                                  # Spiel star
 |---|---|
 | Hinweisleiste (20 Regeln) und „Gebäude fertig“-Texte | `OnboardingHintService` |
 | Agrardom vor Fokus-Gebäuden und Kommandozentrale 2, Wegwahl-Sperre | `PathBuildingGateService`, `ColonyController` |
+| Stufen-Sperre (Kommandozentrale), Versorgungs-Sperre beim Ausbau, Nahrungsreserve beim Händler | `BuildingService::ccLevelTooLow`, `ColonyController::levelUpBlockedBySupply`, `BarService` |
 | Kosten (Errichtung, Level-Up, Platzierung) | `BuildingCostService` |
 | Hexkarte: Ring 0–3 (Ring 3 nur 9 Felder), zwei vorerkundete Regolith-Felder mit Kontrastpaar | `OnboardingService::seedStartingTiles`, `ColonyTileService` |
 | Koloniezone je CC-Stufe, Erkunden (AP je Ring), „Bauen deckt auf“ | `ColonyTileService`, `ColonyController::placeBuilding` |

@@ -189,6 +189,11 @@ static func accept(c: NColony, id: int) -> String:
 	var t := effective_terms(o, c)
 	if balance(c, t["give_resource"]) < int(t["give_amount"]):
 		return "bar_offer_insufficient_resources"
+	# Corvan's Organika lots must leave the colony its food reserve, also if stock fell since the offer.
+	var cm: Dictionary = NConfig.game("merchant.commodity", {})
+	if int(o["visit"]) >= 0 and int(t["give_resource"]) == int(cm.get("sell_resource_id", 5)):
+		if balance(c, t["give_resource"]) - int(t["give_amount"]) < int(cm.get("sell_reserve_multiplier", 2)) * c.food_need():
+			return "bar_offer_reserve_floor"
 	var guest: Variant = NPresence.figures(c, c.tick).get("offer_%d" % id, {}).get("slug", null)
 	_add(c, t["give_resource"], -int(t["give_amount"]))
 	_add(c, t["get_resource"], int(t["get_amount"]))

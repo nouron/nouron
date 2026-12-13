@@ -578,6 +578,23 @@ func explore(q: int, r: int) -> String:
 
 
 ## Invest 1 AP into the level-up of one instance; completes the level when the threshold is met.
+## CC level needed for this row's next level (building level N needs CC level N).
+func cc_level_needed(row: Dictionary) -> int:
+	return int(row["level"]) + 1 - int(NConfig.game("building_cc_level_offset", 0))
+
+
+## Why the next level of a building is closed ("" = open). The first level of a placed site
+## reserved its workplaces on placement; CC and housing lead out of a shortage and are exempt.
+func level_gate(row: Dictionary) -> String:
+	var id: int = row["building_id"]
+	if id != CC and level_of(CC) < cc_level_needed(row):
+		return "building_cc_gate"
+	var supply := int(NConfig.building(id).get("supply_cost", 0))
+	if int(row["level"]) > 0 and supply > 0 and not id in [CC, HOUSING] and free_supply() < supply:
+		return "supply_limit"
+	return ""
+
+
 func invest(building_id: int, instance_id: int) -> String:
 	var row := building(building_id, instance_id)
 	if row.is_empty() or not row["placed"]:
@@ -587,6 +604,9 @@ func invest(building_id: int, instance_id: int) -> String:
 		return "max_level"
 	if building_id == CC and int(row["level"]) == 1 and not is_placed(BIO):
 		return "agrardom_required"
+	var gate := level_gate(row)
+	if gate != "":
+		return gate
 	if ap_left < 1:
 		return "no_ap"
 	if ap_cap_remaining(row) == 0:

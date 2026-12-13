@@ -208,12 +208,14 @@ func test_invest_requires_placed_and_levels_up_with_cap() -> void:
 
 func test_invest_blocked_without_ap() -> void:
 	var c := _colony()
+	c.building(CC, 1)["level"] = 2  # building level 2 needs CC 2
 	c.ap_left = 0
 	eq(c.invest(HOUSING, 1), "no_ap")
 
 
 func test_levelup_cycle_regolith_paid_at_cycle_start() -> void:
 	var c := _colony()
+	c.building(CC, 1)["level"] = 2  # building level 2 needs CC 2
 	var before: int = c.resources[3]
 	eq(c.invest(HOUSING, 1), "", "lv1 -> lv2")
 	eq(c.resources[3], before - 25, "flat 25 when the cycle starts")
@@ -340,6 +342,7 @@ func test_repair_blockers() -> void:
 
 func test_repair_is_not_subject_to_the_per_building_ap_cap() -> void:
 	var c := _colony()
+	c.building(CC, 1)["level"] = 2  # building level 2 needs CC 2
 	c.ap_left = 4
 	eq(c.repair(HOUSING, 1), "")
 	eq(c.repair(HOUSING, 1), "")

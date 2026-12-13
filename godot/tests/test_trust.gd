@@ -78,6 +78,7 @@ func test_building_trust_per_level_only_when_status_positive() -> void:
 
 func test_level_up_fires_building_level_up_event_next_sol() -> void:
 	var c := _colony()
+	c.building(NColony.CC, 1)["level"] = 2  # building level 2 needs CC 2
 	c.resources[NColony.ORGANIKA] = 100
 	var row := c.building(NColony.HOUSING, 1)
 	row["ap_spend"] = c.levelup_threshold(row) - 1

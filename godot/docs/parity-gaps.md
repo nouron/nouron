@@ -1,6 +1,6 @@
 # Abgleich Godot-Port ↔ Original (Stand 2026-12-13)
 
-Quelle: Textschlüssel (`t()` im Frontend gegen `NConfig.text`), `config('game.*')` gegen `NConfig.game`, API-Routen. Spielregeln sind laut Abgleich vorhanden; die Lücken liegen fast alle in der Oberfläche. Reihenfolge = Abarbeitung.
+Quelle: Textschlüssel (`t()` im Frontend gegen `NConfig.text`), `config('game.*')` gegen `NConfig.game`, API-Routen und Fehlercodes der Controller. Der erste Durchgang meldete „Regeln vollständig“ — falsch: erst der Vergleich der Fehlercodes fand drei fehlende Sperren (Gebäudestufe braucht Kommandozentrale gleicher Stufe, Ausbau braucht freie Kolonisten, Händler-Verkauf schützt die Nahrungsreserve), seit 2026-12-13 portiert. Offen ist vor allem Oberfläche. Reihenfolge = Abarbeitung.
 
 | # | Lücke | Original | Größe | Stand |
 |---|---|---|---|---|
