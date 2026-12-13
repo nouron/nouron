@@ -505,3 +505,21 @@ func test_harvester_deposit_lasts_a_number_of_sols() -> void:
 	t["resource_amount"] = 100
 	var rate := int(NConfig.game("harvester.fresh_yield.regolith_y2_d2"))
 	eq(c.harvester_sols_remaining(), ceili(100.0 / rate))
+
+
+func test_building_level_needs_the_same_command_center_level() -> void:
+	var c := _rich_cc2()
+	c.buildings.append(NColony._new_row(BIO, 1, 2, -1, 0))
+	eq(c.invest(BIO, 1), "building_cc_gate", "level 3 needs CC 3")
+	c.building(CC, 1)["level"] = 3
+	eq(c.invest(BIO, 1), "")
+
+
+func test_level_up_needs_free_colonists() -> void:
+	var c := _rich_cc2()
+	c.buildings.append(NColony._new_row(31, 1, 1, -1, 1))  # lab, workplaces
+	c.buildings = c.buildings.filter(func(b): return not (b["building_id"] == HOUSING and b["instance_id"] == 2))
+	c.building(HOUSING, 1)["level"] = 0  # cap falls to the CC's 10
+	ok(c.free_supply() < int(NConfig.building(31)["supply_cost"]), str(c.free_supply()))
+	eq(c.invest(31, 1), "supply_limit")
+	eq(c.invest(HOUSING, 1), "", "housing leads out of the shortage")

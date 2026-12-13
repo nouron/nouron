@@ -166,3 +166,17 @@ func test_sol_end_spawns_the_visit_and_state_is_saved() -> void:
 	for k in ["merchant_visits", "next_visit_id", "next_item_id"]:
 		old.erase(k)
 	eq(NColony.from_dict(JSON.parse_string(JSON.stringify(old))).merchant_visits.size(), 0)
+
+
+func test_accepting_a_lot_keeps_the_food_reserve() -> void:
+	var c := _colony()
+	c.resources[NColony.ORGANIKA] = 500
+	c.ap_left = 4
+	NMerchant.spawn(c, 20)
+	var lot: Dictionary = c.bar_offers.filter(func(o): return int(o["visit"]) >= 0 and int(o["give_resource"]) == 5)[0]
+	var keep := int(NConfig.game("merchant.commodity.sell_reserve_multiplier", 2)) * c.food_need()
+	ok(keep > 0)
+	c.resources[NColony.ORGANIKA] = int(lot["give_amount"]) + keep - 1  # eaten since the offer was made
+	eq(NBar.accept(c, int(lot["id"])), "bar_offer_reserve_floor")
+	c.resources[NColony.ORGANIKA] += 1
+	eq(NBar.accept(c, int(lot["id"])), "")
