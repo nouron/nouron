@@ -915,3 +915,24 @@ func test_mission_card_says_wear_and_why_it_cannot_start() -> void:
 	sheet.rebuild()
 	ok(" ".join(_texts(sheet, [])).contains("reicht nicht für Verschleiß"))
 	sheet.free()
+
+
+func test_cantina_warns_about_wasted_and_capped_conversation_ap() -> void:
+	var c := NColony.create(5)
+	c.run_status = "off"
+	c.buildings.append(NColony._new_row(52, 1, 1, -1, 2))
+	var sheet := NCantinaSheet.new()
+	sheet.setup(c)
+	var conv := {"talked_today": false, "to_next_level": 1, "cap": {}, "options": [{"key": "a", "name": "A", "ap": 2, "wasted": 1, "capped": false, "available": true, "locked_line": ""}]}
+	var rel := {"key": "bartender", "level": 0, "present": true, "ap_spend": 3, "ap_for_levelup": 4, "conversation": conv}
+	var card := sheet._relation_card(rel)
+	ok(" ".join(_texts(card, [])).contains(NConfig.text("pathdepth.conversation_wasted_hint", {"n": 1})))
+	card.free()
+	conv["options"][0].merge({"capped": true, "wasted": 0}, true)
+	card = sheet._relation_card(rel)
+	ok(" ".join(_texts(card, [])).contains(NConfig.text("pathdepth.ui_conversation_cap_tooltip")))
+	card.free()
+	sheet._body.get_parent()
+	sheet._relationships_block()
+	ok(" ".join(_texts(sheet, [])).contains(NConfig.text("pathdepth.ui_relationship_met_only")))
+	sheet.free()
