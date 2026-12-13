@@ -965,3 +965,18 @@ func test_open_advisor_path_says_how_to_unlock_it() -> void:
 	sheet.setup(c)
 	ok(" ".join(_texts(sheet, [])).contains(NConfig.text("advisors.ui_path_guidance")))
 	sheet.free()
+
+
+func test_onboarding_hints_can_be_switched_off_for_good() -> void:
+	var node := _main_node()
+	node._set_hints(false)
+	ok(not node._hint_panel.visible, node._hint.text)
+	node._new_game()
+	ok(node.colony.hints_off, "stays off in the next run")
+	ok(NColony.from_dict(JSON.parse_string(JSON.stringify(node.colony.to_dict()))).hints_off)
+	node._set_hints(true)
+	ok(node._hint_panel.visible)
+	node._show_lobby()
+	var boxes := _buttons(node._lobby, []).filter(func(b): return b is CheckButton and b.text == NConfig.text("settings.onboarding_label"))
+	eq(boxes.size(), 1)
+	node.free()
