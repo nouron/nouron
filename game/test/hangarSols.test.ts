@@ -2,6 +2,7 @@ import { describe, it } from 'vitest';
 import { HANGAR } from '../src/rules/ids.ts';
 import type { GameState } from '../src/state.ts';
 import golden from './golden/hangar.json' with { type: 'json' };
+import rewards from './golden/hangar-rewards.json' with { type: 'json' };
 import { applyDebug, applyOverrides, type DebugStep, replaySols } from './replayHelpers.ts';
 
 applyOverrides(golden.overrides);
@@ -9,10 +10,8 @@ applyOverrides(golden.overrides);
 /** Grants only the hangar recorder knows: ship wear and knowledge levels. */
 function debug(state: GameState, step: DebugStep): GameState {
   const grant = step as { shipStatus?: number; knowledge?: number; level?: number; hangarLevel?: number };
-  if (grant.shipStatus === undefined && grant.knowledge === undefined && grant.hangarLevel === undefined) {
-    return applyDebug(state, step);
-  }
-  const next = structuredClone(state);
+  // Money and stocks first, then the hangar extras, as in ExportHangarGoldenTest::apply().
+  const next = applyDebug(state, step);
   if (grant.hangarLevel !== undefined) {
     for (const hall of next.buildings.filter((b) => b.buildingId === HANGAR)) {
       hall.level = grant.hangarLevel;
@@ -54,7 +53,7 @@ const hangarState = (state: GameState, before: GameState) => ({
 });
 
 describe('hangar parity with PHP', () => {
-  it.each(golden.runs)(
+  it.each([...golden.runs, ...rewards.runs])(
     'seed $seed replays identically',
     ({ seed, steps }) => {
       replaySols(seed, steps, debug, hangarState);

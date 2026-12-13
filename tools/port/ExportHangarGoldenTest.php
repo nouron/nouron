@@ -56,7 +56,55 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
         $this->assertCount(6, $runs);
     }
 
-    private function playHangarRun(int $seed): array
+    /** Scripted: the paths the random runs rarely reach (Nexus credit, consul, waiting ship, rolled rewards). */
+    public function test_export_hangar_rewards(): void
+    {
+        $overrides = array_merge(self::OVERRIDES, self::HANGAR_OVERRIDES);
+        config($overrides);
+        config(['game.bypass.ap_checks' => false, 'game.bypass.resource_costs' => false,
+            'game.bypass.supply_checks' => false, 'game.bypass.victory' => false]);
+        app()->instance(TickService::class, new TickService(0));
+        $runs = [];
+        foreach (range(301, 308) as $seed) {
+            $runs[] = $this->playHangarRun($seed, true);
+        }
+        file_put_contents(base_path('game/test/golden/hangar-rewards.json'),
+            json_encode(['overrides' => $overrides, 'runs' => $runs], JSON_THROW_ON_ERROR)."\n");
+        $this->assertCount(8, $runs);
+    }
+
+    private function rewardScript(): array
+    {
+        $order = fn (int $shipId, bool $credit = false, int $ap = 0) => ['type' => 'requestShip', 'shipId' => $shipId,
+            'nexusCredit' => $credit, 'consulAp' => $ap];
+        $fly = fn (int $bay, string $mission, string $difficulty) => ['type' => 'dispatch', 'bay' => $bay,
+            'missionKey' => 'mission_'.$mission, 'difficulty' => $difficulty];
+        $sols = fn (int $count) => array_fill(0, $count, ['type' => 'sol']);
+
+        return [...$this->buildUp(),
+            ['type' => 'hire', 'personellId' => AdvisorService::idFor('trader')],
+            ['type' => 'hire', 'personellId' => AdvisorService::idFor('pilot')],
+            ['type' => 'grant', 'hangarLevel' => 1, 'credits' => 20000, 'organics' => 600],
+            $order(85), $order(85),
+            ['type' => 'grant', 'hangarLevel' => 2], ['type' => 'assignShip', 'shipId' => 3, 'bay' => 2],
+            ['type' => 'grant', 'hangarLevel' => 3], $order(47, true),
+            // No bay is left: the corvette waits and expires.
+            $order(37, false, 1),
+            ...$sols(4),
+            ['type' => 'grant', 'hangarLevel' => 3, 'shipStatus' => 20, 'organics' => 600],
+            ['type' => 'grant', 'knowledge' => (int) config('knowledge.cartography.id'), 'level' => 3],
+            ['type' => 'grant', 'knowledge' => (int) config('knowledge.construction.id'), 'level' => 2],
+            $fly(1, 'long_range_expedition', 'hard'), $fly(2, 'long_range_expedition', 'normal'),
+            $fly(3, 'salvage_sweep', 'hard'), $fly(0, 'courier_run', 'easy'),
+            ...$sols(12),
+            ['type' => 'grant', 'hangarLevel' => 3, 'shipStatus' => 20, 'organics' => 600],
+            $fly(1, 'long_range_expedition', 'normal'), $fly(2, 'long_range_expedition', 'hard'),
+            $fly(3, 'salvage_sweep', 'normal'),
+            ...$sols(12),
+        ];
+    }
+
+    private function playHangarRun(int $seed, bool $scripted = false): array
     {
         $this->useTick(0);
         app(OnboardingService::class)->resetColonyToSol1(self::USER, self::COLONY, $seed);
@@ -71,9 +119,9 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
         $runId = (int) DB::table('runs')->where('user_id', self::USER)->where('status', 'active')->value('id');
 
         mt_srand($seed);
-        $script = [...$this->buildUp(), ...$this->buildHangar()];
+        $script = $scripted ? $this->rewardScript() : [...$this->buildUp(), ...$this->buildHangar()];
         $recorded = [];
-        for ($i = 0; $i < count($script) + 260; $i++) {
+        for ($i = 0; $i < count($script) + ($scripted ? 0 : 260); $i++) {
             $step = $script[$i] ?? $this->hangarStep();
             $result = $this->apply($step);
             $recorded[] = ['step' => $step, 'result' => $result,
@@ -159,22 +207,18 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
 
             return array_filter(['ok' => $response->json('ok'), 'error' => $response->json('error')], fn ($v) => $v !== null);
         }
-        if ($step['type'] === 'grant' && isset($step['hangarLevel'])) {
-            DB::table('colony_buildings')->where('colony_id', self::COLONY)->where('building_id', 44)
-                ->update(['level' => $step['hangarLevel'], 'status_points' => 20]);
-
-            return ['ok' => true];
-        }
-        if ($step['type'] === 'grant' && isset($step['shipStatus'])) {
-            DB::table('colony_ships')->where('colony_id', self::COLONY)->update(['status_points' => $step['shipStatus']]);
-
-            return ['ok' => true];
-        }
-        if ($step['type'] === 'grant' && isset($step['knowledge'])) {
-            DB::table('colony_researches')->updateOrInsert(
-                ['colony_id' => self::COLONY, 'research_id' => $step['knowledge']], ['level' => $step['level']]);
-
-            return ['ok' => true];
+        if ($step['type'] === 'grant') {
+            if (isset($step['hangarLevel'])) {
+                DB::table('colony_buildings')->where('colony_id', self::COLONY)->where('building_id', 44)
+                    ->update(['level' => $step['hangarLevel'], 'status_points' => 20]);
+            }
+            if (isset($step['shipStatus'])) {
+                DB::table('colony_ships')->where('colony_id', self::COLONY)->update(['status_points' => $step['shipStatus']]);
+            }
+            if (isset($step['knowledge'])) {
+                DB::table('colony_researches')->updateOrInsert(
+                    ['colony_id' => self::COLONY, 'research_id' => $step['knowledge']], ['level' => $step['level']]);
+            }
         }
 
         return parent::apply($step);

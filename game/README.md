@@ -32,7 +32,7 @@ bin/phpunit tools/port/ExportRunGoldenTest.php
 bin/phpunit tools/port/ExportPhase2GoldenTest.php
 bin/phpunit tools/port/ExportActionsGoldenTest.php --filter test_export_action_sequences   # ~10 minutes
 bin/phpunit tools/port/ExportSolGoldenTest.php --filter test_export_sols                 # ~7 minutes
-bin/phpunit tools/port/ExportHangarGoldenTest.php --filter test_export_hangar            # ~2 minutes
+bin/phpunit tools/port/ExportHangarGoldenTest.php --filter test_export_hangar            # ~15 minutes, two files
 ```
 
 The PHPUnit exporters use the test database. `phpunit.xml` switches the AP, resource and supply
