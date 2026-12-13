@@ -55,6 +55,8 @@ var _ld_target := Vector2i.ZERO  # building_id, instance_id of the pending Rück
 
 
 func _ready() -> void:
+	if is_inside_tree():
+		get_tree().quit_on_go_back = false
 	NCodex.persist = true
 	NHistory.persist = true
 	theme = NTheme.build()
@@ -384,6 +386,29 @@ func _info_card(title: String, text: String) -> Control:
 	b.pressed.connect(pc.queue_free)
 	col.add_child(b)
 	return pc
+
+
+## Android back: close the topmost thing; false = nothing open, the app may close.
+func _go_back() -> bool:
+	if _info != null:
+		_close_info()
+	elif _sheet != null:
+		_close_sheet()
+	elif _current_sheet != null:
+		_dismiss_sheet()
+		_nav.rebuild()
+	elif _panel.visible:
+		_selected = Vector2i(999, 999)
+		_move_mode = false
+		_refresh()
+	else:
+		return false
+	return true
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not _go_back():
+		get_tree().quit()
 
 
 func _dismiss_sheet() -> void:

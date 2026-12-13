@@ -62,6 +62,7 @@ Nicht portiert: Trust-Anteile aus Forschung/Schiffen und Trust-Ereignisse außer
 - Hinweise (`NHint`): Ausblendungen gelten pro Run (Original: pro Spieler, über Runs hinweg). Der Schalter „Hinweise aus“ sitzt in der Lobby. Nicht portiert: Pulsieren des Gebäudes auf der Karte, ✓-Animation beim Wechsel. Eine Leiste für beides: Aktionsmeldungen verdecken den Hinweis einige Sekunden, eine Sturmwarnung so lange sie offen ist (Original: eigene Zeile). Hinweise mit Ziel Kolonie öffnen nur die Karte, nicht das Baumenü. „Gebäude fertig“-Karten erscheinen beim ersten Auffrischen mit fertigem Gebäude.
 - Run-Start (Wunsch des Owners): Nexus-Erstkontakt und Phase-1-Ziele als zwei Seiten; im Original steht die Meldung nur im Nexus-Funk.
 - Versorgungs-Warnung über der Karte erscheint, solange keine Kolonisten frei sind (Original: nach einmaligem Auslöser beim Sol-Ende). Hangar-Verschleiß und Sperrgründe stehen auf der Missionskarte statt im Startdialog.
+- Android-Zurück schließt zuerst Popup, Baumenü, Seite oder Feld-Panel; erst dann endet die App.
 - Keine Seitenüberschriften: wo man ist, zeigt die Navigation unten (Wunsch des Owners).
 - Sanktion (Sol 65): gesperrter Berater liefert nur während der Sperre keine AP/Deckel/Effekte. Laravel filtert `whereNull('unavailable_until_tick')` und löscht den Wert nie, der Berater bliebe dort dauerhaft ohne Wirkung; das ist hier bewusst nicht übernommen.
 
