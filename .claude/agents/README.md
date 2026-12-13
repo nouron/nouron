@@ -30,10 +30,10 @@ Subagenten-Definitionen für Nouron-Projekt.
 ```
 1. game-designer      → Mechanic definieren, GDD aktualisieren
 2. db-migration-agent → Schema-Änderungen + Migration
-3. game-developer     → Game Logic / Service implementieren
-4. backend-coder      → Controller + API Endpoint
+3. game-developer     → Test zuerst, dann Game Logic / Service
+4. backend-coder      → Test zuerst, dann Controller + API Endpoint
 5. ui-specialist      → Svelte-Seite gegen den `/api/v1`-Endpoint
-6. qa-tester          → Unit + Integration Tests (proaktiv nach jedem Schritt)
+6. qa-tester          → Security-, Adversarial- und Regressionstests (TDD-Regel: CLAUDE.md)
 7. content-writer     → lang/de/*.php Texte, Tooltips, Lore (proaktiv bei neuen Entitäten)
 8. project-manager    → CHANGELOG-Eintrag, ROADMAP aktualisieren (auf Anfrage)
 ```

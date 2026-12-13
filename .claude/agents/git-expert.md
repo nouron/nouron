@@ -70,15 +70,15 @@ Regeln:
 gh pr create \
   --title "feat(advisor): carousel UI in Svelte" \
   --body "$(cat <<'EOF'
-## Summary
-- Replaces static advisor list with a carousel component
-- Uses design-system tokens for the card layout
-- Hotkey navigation: ←/→
+## Zusammenfassung
+- Ersetzt die statische Beraterliste durch ein Karussell
+- Nutzt Design-System-Tokens für das Kartenlayout
+- Tastatur-Navigation: ←/→
 
-## Test plan
-- [ ] All advisor types render correctly
-- [ ] Hotkey navigation cycles without wrapping past bounds
-- [ ] Works on mobile viewport (375 px)
+## Testplan
+- [ ] Alle Beratertypen werden korrekt dargestellt
+- [ ] Tastatur-Navigation läuft nicht über die Grenzen hinaus
+- [ ] Funktioniert im Handy-Viewport (375 px)
 EOF
 )"
 ```

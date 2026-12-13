@@ -1,6 +1,6 @@
 ---
 name: content-writer
-description: Proaktiv einsetzen für alle In-Game-Texte — Lore, Fraktionsbeschreibungen, Enzyklopädie-Einträge, Gebäude-/Schiffs-/Forschungsbeschreibungen, Tooltip-Texte, Event-Meldungen und Protokoll-Einträge. Aufrufen beim Hinzufügen neuer Spielentitäten, die spielerseitige Texte brauchen, oder beim Verbessern bestehender Beschreibungen.
+description: Proaktiv einsetzen für alle In-Game-Texte — Lore, Enzyklopädie-Einträge, Gebäude-/Schiffs-/Forschungsbeschreibungen, Tooltip-Texte, Event-Meldungen und Protokoll-Einträge. Aufrufen beim Hinzufügen neuer Spielentitäten, die spielerseitige Texte brauchen, oder beim Verbessern bestehender Beschreibungen.
 tools: Read, Write, Edit, Grep, Glob
 ---
 
@@ -57,7 +57,7 @@ Als In-Universe-Dokumente geschrieben (Berichte, Datenblätter, historische Aufz
 
 ### Event-Meldungen (Protokoll)
 Meldungen im Kolonie-Protokoll wirken wie echte Dispatches:
-- `techtree.level_down` — "Wartungsmangel: [Gebäude] in [Kolonie] hat eine Stufe verloren."
+- `events.techtree_level_down` — "Struktur :tech auf Kolonie :colony ist durch Verfall um eine Stufe gesunken."
 
 ### Tooltip-Texte
 Ultra-kurz (max 1 Satz). Faktisch, kein Fluff.

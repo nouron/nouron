@@ -81,11 +81,11 @@ bin/phpunit --filter test_explore_tile_success    # single test method
 - [ ] Spieler kann Einmal-Aktion wiederholen (Erkunden, Belohnung abholen)?
 - [ ] Spieler greift auf Daten anderer Spieler zu durch geänderte ID im Request?
 - [ ] Alle DB-Schreibzugriffe transaktional?
-- [ ] CSRF auf zustandsändernden Endpoints geprüft?
+- [ ] Zustandsändernde Endpoints hinter `auth:sanctum`, Besitz der betroffenen Daten geprüft?
 
 ## Rabatt-/Kosten-Wiring-Checkliste (bei jeder Kenntnis-/Rabatt-Änderung auf einen bestehenden Kostenwert)
 
-Bei der Kenntnis-Effekte-Serie (2026-08-30, PR #283) blieb ein Anzeige-/Vorschau-Pfad unrabattiert, während der Ausführungs-Pfad korrekt war — UI zeigte falschen Preis UND blockierte fälschlich erschwingliche Aktionen. Keine Task-Review hat es gefangen (jede sah nur ihre eigene Datei), erst die Whole-Branch-Review.
+Ein Anzeige-/Vorschau-Pfad kann unrabattiert bleiben, während der Ausführungs-Pfad korrekt ist: Das UI zeigt dann einen falschen Preis und blockiert erschwingliche Aktionen. Reviews einzelner Dateien übersehen das.
 
 - [ ] Grep nach ALLEN Lesern des betroffenen Rohwerts/Config-Keys — nicht nur den einen offensichtlich benannten Konsumenten. Ein Anzeige-/Vorschau-Pfad (z.B. `getXCatalogFor()`, ein Preis-Chip im UI) ist genauso ein Konsument wie der Ausführungs-/Abzugs-Pfad.
 - [ ] Bei kleinen Ganzzahl-Basiskosten (unter ~10): rechnet die Rabatt-Prozentkurve gegen `ProjectBonusService::applyDiscount()`s `round()`-Formel tatsächlich einen sichtbaren Effekt aus, oder rundet sie bei jedem Level auf den Ausgangswert zurück (No-Op)? Von Hand nachrechnen, nicht annehmen.
@@ -93,7 +93,7 @@ Bei der Kenntnis-Effekte-Serie (2026-08-30, PR #283) blieb ein Anzeige-/Vorschau
 
 ## Bot-Schranken-Checkliste (bei jeder "Bot soll X vor Y tun"-Regel, Skill `nouron-balance-pass`)
 
-Phase-1-Schranke vom 2026-10-16: sie blockierte die falsche Stufe (CC Lv3→4 statt Lv2→3) und ließ andere Extra-Käufe durch; 13 von 24 Läufen scheiterten scheinbar an der Balance.
+Eine Schranke, die nur einen Kaufpfad oder die falsche Stufe blockiert, lässt Läufe scheinbar an der Balance scheitern.
 
 - [ ] Pro Kaufpfad ein eigener Test: CC-Ausbau, Stufen-Upgrade (`UpgradeSource`), Platzieren (`placeCandidate`), Ziel-Optionen (`HeuristicGoalProvider`). Ein Test für nur einen Pfad beweist die Schranke nicht.
 - [ ] Grenzstufen testen (Lv1→2 und Lv2→3, nicht nur "irgendeine Stufe"), und den Fall "Voraussetzung erfüllt -> Schranke fällt weg".
