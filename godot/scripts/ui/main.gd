@@ -34,6 +34,7 @@ var _rail: VBoxContainer
 var _rail_chips: VBoxContainer
 var _rail_handle: Button
 var _rail_auto_done := false
+var _info: Control  # open detail popup of a resource number
 var _panel_body: VBoxContainer
 var _panel: PanelContainer
 var _finds_label: Label
@@ -122,11 +123,12 @@ func _build_ui() -> void:
 	_trust_label.add_theme_font_size_override("font_size", 22)
 	tcol.add_child(_trust_label)
 	tchip.add_child(tcol)
-	tchip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tappable(tchip, "trust")
 	hrow.add_child(tchip)
 	_ap_ring = NApRing.new()
 	_ap_ring.custom_minimum_size = Vector2(78, 78)
 	hrow.add_child(_ap_ring)
+	_tappable(_ap_ring, "ap")
 	# Sol block: label on the box edge, red skip button below it
 	var sol := VBoxContainer.new()
 	sol.add_theme_constant_override("separation", 2)
@@ -136,6 +138,7 @@ func _build_ui() -> void:
 	_sol_label.add_theme_color_override("font_color", NTheme.TEXT_2)
 	_sol_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sol.add_child(_sol_label)
+	_tappable(_sol_label, "sol")
 	var skip := Button.new()
 	skip.theme_type_variation = "Primary"
 	skip.tooltip_text = NConfig.text("colony.next_sol_button")
@@ -527,8 +530,67 @@ func _rebuild_rail() -> void:
 	_rail_chips.add_child(_chip("res_compounds", "CO", NConfig.text("resources.res_werkstoffe"), str(colony.resources[4]), NTheme.RES_COMPOUNDS_BG))
 
 
+## A tap (release inside) on a resource number opens what it is made of.
+func _tappable(node: Control, key: String) -> void:
+	node.mouse_filter = Control.MOUSE_FILTER_STOP
+	node.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and not e.pressed:
+			_open_info(key))
+
+
+func _close_info() -> void:
+	if _info != null:
+		_info.queue_free()
+		_info = null
+
+
+func _open_info(key: String) -> void:
+	_close_info()
+	var data := NResInfo.info(colony, key)
+	_info = Control.new()
+	_info.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_info)
+	var scrim := ColorRect.new()
+	scrim.color = Color(0.055, 0.055, 0.1, 0.35)
+	scrim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	scrim.gui_input.connect(func(e): if e is InputEventMouseButton and not e.pressed: _close_info())
+	_info.add_child(scrim)
+	var pc := PanelContainer.new()
+	pc.add_theme_stylebox_override("panel", NTheme.bevel(NTheme.BG, NTheme.BORDER_STRONG, 1.5, 12, Vector4(20, 16, 20, 16), true))
+	pc.anchor_left = 0.05
+	pc.anchor_right = 0.95
+	pc.offset_top = 170
+	_info.add_child(pc)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	pc.add_child(col)
+	col.add_child(_label(data["title"], 28))
+	col.add_child(_label(data["desc"], 19, NTheme.TEXT_2))
+	if data.has("lead"):
+		col.add_child(_label(data["lead"], 23))
+	for group in data["groups"]:
+		var line := ColorRect.new()
+		line.color = NTheme.BORDER
+		line.custom_minimum_size = Vector2(0, 2)
+		col.add_child(line)
+		for row in group:
+			var h := HBoxContainer.new()
+			var name := _label(row[0], 21)
+			name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			h.add_child(name)
+			if str(row[1]) != "":
+				var value := Label.new()
+				value.text = str(row[1])
+				value.add_theme_font_override("font", NTheme.bold_font())
+				value.add_theme_font_size_override("font_size", 21)
+				h.add_child(value)
+			col.add_child(h)
+	NFx.fade_in(_info)
+
+
 func _chip(icon: String, abbr: String, tip: String, value: String, _bg: Color) -> Control:
 	var pc := NTheme.resource_chip(icon, abbr, value)
+	_tappable(pc, {"res_credits": "credits", "res_colonists": "colonists", "res_regolith": "regolith", "res_organics": "organics", "res_compounds": "compounds"}[icon])
 	pc.tooltip_text = tip
 	if _chip_prev.get(icon, value) != value:
 		NFx.flash.call_deferred(pc)

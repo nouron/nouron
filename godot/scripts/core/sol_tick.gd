@@ -52,11 +52,13 @@ static func _decay(c: NColony) -> void:
 	c.assign_zone()
 
 
-static func _produce(c: NColony, share: float) -> void:
+## What the coming Sol end brings in, by source (ResourceFlowService). Single source for tick and popups.
+static func production(c: NColony, share: float) -> Dictionary:
+	var out := {"harvester": 0, "geology": 0, "agrardom": 0, "agronomy": 0, "other": {}, "digs": []}
 	# Geology adds its curve ONCE per colony, to the first harvester that actually yields.
 	var geology := NConfig.cumulative(NConfig.game("geology_harvester_bonus_per_level", {}), c.knowledge_level(NKnowledge.GEOLOGY))
 	var geology_applied := false
-	# Harvester: constant fresh yield of its tile until the deposit is empty (harvesterYield, no geology yet).
+	# Harvester: constant fresh yield of its tile until the deposit is empty (harvesterYield).
 	for b in c.instances_of(NColony.HARVESTER):
 		if int(b["level"]) <= 0 or c.in_transit(b) or int(b["instability_outage_until"]) >= c.tick + 1:
 			continue
@@ -70,15 +72,16 @@ static func _produce(c: NColony, share: float) -> void:
 		var fresh := int(NConfig.game("harvester.fresh_yield." + t["tile_type"], 0))
 		if remaining <= 0 or fresh <= 0:
 			continue
-		var base := fresh + (0 if geology_applied else geology)
+		var credited := int(roundf((fresh + (0 if geology_applied else geology)) * share))
 		geology_applied = true
-		var credited := int(roundf(base * share))
-		c.resources[NColony.REGOLITH] = int(c.resources[NColony.REGOLITH]) + credited
-		t["resource_amount"] = maxi(0, remaining - credited)
+		var own := int(roundf(fresh * share))
+		out["harvester"] += own
+		out["geology"] += credited - own
+		out["digs"].append({"tile": t, "remaining": remaining, "amount": credited})
 	# Agronomy: flat Organika bonus, only while a bio facility stands (GameTick::generateAgronomyBonus).
 	if c.level_of(NColony.BIO) > 0:
 		var bonus := NConfig.cumulative(NConfig.game("agronomy_agrardom_bonus_per_level", {}), c.knowledge_level(NKnowledge.AGRONOMY))
-		c.resources[NColony.ORGANIKA] = int(c.resources[NColony.ORGANIKA]) + int(roundf(bonus * share))
+		out["agronomy"] = int(roundf(bonus * share))
 	# Other buildings: cumulative production_curve (bioFacility -> Organika).
 	var curves: Dictionary = NConfig.game("production_curve", {})
 	for bid in curves:
@@ -88,9 +91,22 @@ static func _produce(c: NColony, share: float) -> void:
 			if int(b["level"]) <= 0 or c.in_transit(b):
 				continue
 			for rid in curves[bid]:
-				var base := NConfig.cumulative(curves[bid][rid], int(b["level"]))
-				var yield_amt := int(roundf(base * share))
-				c.resources[int(rid)] = int(c.resources.get(int(rid), 0)) + yield_amt
+				var yield_amt := int(roundf(NConfig.cumulative(curves[bid][rid], int(b["level"])) * share))
+				if int(rid) == NColony.ORGANIKA:
+					out["agrardom"] += yield_amt
+				else:
+					out["other"][int(rid)] = int(out["other"].get(int(rid), 0)) + yield_amt
+	return out
+
+
+static func _produce(c: NColony, share: float) -> void:
+	var p := production(c, share)
+	for dig in p["digs"]:
+		c.resources[NColony.REGOLITH] = int(c.resources[NColony.REGOLITH]) + int(dig["amount"])
+		dig["tile"]["resource_amount"] = maxi(0, int(dig["remaining"]) - int(dig["amount"]))
+	c.resources[NColony.ORGANIKA] = int(c.resources[NColony.ORGANIKA]) + int(p["agronomy"]) + int(p["agrardom"])
+	for rid in p["other"]:
+		c.resources[rid] = int(c.resources.get(rid, 0)) + int(p["other"][rid])
 
 
 static func _food(c: NColony) -> void:

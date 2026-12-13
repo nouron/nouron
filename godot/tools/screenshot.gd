@@ -157,6 +157,8 @@ func _init() -> void:
 				main.colony.invest(NColony.CC, 1)
 				main.colony.ap_left = 0
 			main._refresh()
+		elif a.begins_with("info:"):
+			main._open_info(a.substr(5))
 		elif a == "built":
 			main.colony.buildings.append(NColony._new_row(31, 1, 1, -1, 1))
 			main._refresh()

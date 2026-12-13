@@ -4,6 +4,7 @@
 
 - Godot-Port: Hinweis-System des Originals portiert (20 Regeln in der gelben Leiste, Antippen öffnet den Screen, × blendet aus), „Gebäude fertig“-Karten, beim Run-Start Nexus-Erstkontakt und Phase-1-Ziele als eigene Seiten
 - Godot-Port: AP-Knopf mit Segmentbalken und Sol-Limit-Marke (Ausbauen, Kenntnis, Hangar-Training); bezahlte Knöpfe sind ohne AP oder Regolith gesperrt und nennen den Grund; Abgleichliste der fehlenden Oberflächen-Funktionen in `godot/docs/parity-gaps.md`
+- Godot-Port: Antippen von Credits, Kolonisten, Regolith, Organika, Vertrauen, AP und Sol zeigt die Zusammensetzung wie im Original; Produktion wird von Sol-Ende und Anzeige aus derselben Funktion berechnet
 - Godot-Port: drei fehlende Bausperren des Originals nachgezogen (Agrardom vor Fokus-Gebäuden und vor Kommandozentrale 2, Wegwahl-Sperre fürs zweite Fokus-Gebäude)
 
 ## 2026-12-11
