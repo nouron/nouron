@@ -300,9 +300,11 @@ function fire(state: GameState, { personellId }: { personellId: number }): Actio
   return {};
 }
 
-function research(state: GameState, a: { id: number; order: 'add' | 'levelup'; ap: number }): ResearchResult {
+function research(state: GameState, a: { id: number; order: string; ap: number }): ResearchResult {
   if (a.order === 'levelup') return levelUpKnowledge(state, a.id);
-  if (!Number.isInteger(a.ap) || a.ap < 1 || a.ap > 20) fail('invalid_ap');
+  if (a.order !== 'add') fail('unknown_order');
+  // No upper bound: PHP lowers the amount until it fits the pool and the daily cap.
+  if (!Number.isInteger(a.ap) || a.ap < 1) fail('invalid_ap');
   return addKnowledgeAp(state, a.id, a.ap);
 }
 

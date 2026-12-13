@@ -43,6 +43,7 @@ export function phase1Criteria(state: GameState): Criterion[] {
     criterion('agrardom', standing(BIO_FACILITY) ? 1 : 0, 1),
     criterion('uplink', standing(UPLINK_STATION) ? 1 : 0, 1),
     criterion('path_building', [...OPENINGS.keys()].some(standing) ? 1 : 0, 1),
+    // ponytail: PHP skips locked advisors; locks arrive with the Nexus checkpoints.
     criterion('advisors', Math.min(state.advisors.length, 2), 2),
   ];
 }
