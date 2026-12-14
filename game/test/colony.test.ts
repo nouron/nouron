@@ -16,7 +16,7 @@ describe('colony actions parity with PHP', () => {
   it.each(golden.runs)(
     'seed $seed replays identically',
     ({ seed, steps }) => {
-      replaySols(seed, steps as Parameters<typeof replaySols>[1], applyRowGrants, tileState);
+      replaySols(seed, steps, applyRowGrants, tileState);
     },
     60_000,
   );
