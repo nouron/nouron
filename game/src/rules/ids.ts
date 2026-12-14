@@ -7,4 +7,5 @@ export const HANGAR = 44;
 export const BAR = 52;
 export const SECURITY_HUB = 53;
 export const UPLINK_STATION = 54;
+export const TRADING_POST = 55;
 export const INFIRMARY = 46;

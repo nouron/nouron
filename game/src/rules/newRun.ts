@@ -82,6 +82,7 @@ export function newRun(seed: bigint): GameState {
     ships: [],
     nextShipId: 1,
     missions: [],
+    nexusImports: [],
     secured: [],
     tiles: tiles.map((t) => ({ ...t, isColonyZone: zone.has(`${t.q},${t.r}`) })),
     events: [{ tick: 0, event: 'onboarding.nexus_briefing', area: 'nexus' }],

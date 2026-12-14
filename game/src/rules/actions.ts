@@ -32,6 +32,7 @@ import { secure } from './encounters.ts';
 import { assignShip, type Difficulty, dispatch, ensureGiftDrone, recall, repairShip, requestShip } from './hangar.ts';
 import { deliver, repay } from './nexus.ts';
 import { economyTick } from './tick.ts';
+import { importCompounds, importDelayed } from './trade.ts';
 
 export type Action =
   | { type: 'explore'; q: number; r: number }
@@ -50,6 +51,8 @@ export type Action =
   | { type: 'dispatch'; bay: number; missionKey: string; difficulty: Difficulty }
   | { type: 'recall'; bay: number }
   | { type: 'repairShip'; bay: number }
+  | { type: 'importCompounds'; amount: number }
+  | { type: 'importDelayed'; resourceId: number; amount: number }
   | { type: 'endSol' };
 
 export interface ActionInfo {
@@ -384,6 +387,12 @@ export function act(state: GameState, action: Action): ActionResult<ActionInfo> 
         return {};
       case 'repairShip':
         repairShip(draft, a.bay);
+        return {};
+      case 'importCompounds':
+        importCompounds(draft, a.amount);
+        return {};
+      case 'importDelayed':
+        importDelayed(draft, a.resourceId, a.amount);
         return {};
       case 'endSol':
         economyTick(draft);

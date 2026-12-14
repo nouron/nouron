@@ -142,6 +142,8 @@ const stateSchema = z.object({
       succeeded: z.boolean().nullable(),
     }),
   ),
+  /** Paid Nexus imports that are still under way. */
+  nexusImports: z.array(z.object({ resourceId: int, amount: count, deliverAtTick: int })),
   tiles: z.array(tileSchema),
   events: z.array(z.object({ tick: int, event: z.string(), area: z.string() })),
   /** Every successful player action, in order: the basis for replaying a run later. */

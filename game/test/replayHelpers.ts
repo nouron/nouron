@@ -21,6 +21,39 @@ export type Grant = {
 export type DebugStep = { type: 'sol' } | Grant;
 export type Step = Action | DebugStep;
 
+/** Grants of the trade and cantina recorders: a building row and a knowledge level, set directly. */
+export function applyRowGrants(state: GameState, step: DebugStep): GameState {
+  const next = applyDebug(state, step);
+  const grant = step as { building?: number; knowledge?: number; level?: number };
+  if (grant.level === undefined) return next;
+  if (grant.building !== undefined) {
+    const row = next.buildings.find((b) => b.buildingId === grant.building && b.instanceId === 1);
+    if (row) Object.assign(row, { level: grant.level, statusPoints: 20 });
+    else {
+      next.buildings.push({
+        buildingId: grant.building,
+        instanceId: 1,
+        level: grant.level,
+        statusPoints: 20,
+        apSpent: 0,
+        tileX: null,
+        tileY: null,
+        pendingUntilTick: null,
+        placedAtTick: null,
+        outageUntilTick: null,
+        apCapTick: null,
+        apCapSpent: 0,
+      });
+    }
+  }
+  if (grant.knowledge !== undefined) {
+    const known = next.knowledge.find((k) => k.researchId === grant.knowledge);
+    if (known) known.level = grant.level;
+    else next.knowledge.push({ researchId: grant.knowledge, level: grant.level, apSpent: 0, statusPoints: 20 });
+  }
+  return next;
+}
+
 /** "sol" and "grant" mirror the exporter. They are not game actions. */
 export function applyDebug(state: GameState, step: DebugStep): GameState {
   const next = structuredClone(state);

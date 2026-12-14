@@ -1,6 +1,6 @@
 // Port of the economy phases of the GameTick command: decay, production, food, supply, trust,
 // credits and advisor upkeep. The order of the phases is part of the behaviour.
-// ponytail: imports, bar and merchant are not ported yet, so this is not yet a playable Sol.
+// ponytail: bar and merchant are not ported yet, so this is not yet a playable Sol.
 import { buildingById, config } from '../data.ts';
 import type { GameState } from '../state.ts';
 import { freeSupply, levelOf, statusValue, supplyCap } from './economy.ts';
@@ -8,6 +8,7 @@ import { BIO_FACILITY, COMMAND_CENTER, HARVESTER, SECURITY_HUB, UPLINK_STATION }
 import { encounters } from './encounters.ts';
 import { hangarDeliveries, hangarMissions } from './hangar.ts';
 import { levelDown, RESOURCE_KEYS } from './levelDown.ts';
+import { nexusImportDeliveries } from './trade.ts';
 
 const RES_ORGANICS = 5;
 import { curveYield, type KnowledgeKey, knowledgeLevel } from './knowledge.ts';
@@ -186,6 +187,7 @@ export function economyTick(draft: GameState): void {
   // As in SolController: raise the Sol first, the tick then books the new one.
   draft.tick++;
   hangarDeliveries(draft);
+  nexusImportDeliveries(draft);
   hangarMissions(draft);
   decay(draft);
   production(draft);
