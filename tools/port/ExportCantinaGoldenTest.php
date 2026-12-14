@@ -31,6 +31,18 @@ class ExportCantinaGoldenTest extends ExportSolGoldenTest
     /** @var array<string, array<int, string>> table => row id => the Sol-based name the port uses */
     private array $names = ['bar_offers' => [], 'bar_encounters' => [], 'bar_concerns' => [], 'bar_information_encounters' => []];
 
+    /** What the random runs never reach: rare concerns, knowledge boosts, the nav discount, the trading post. */
+    private const RARE_OVERRIDES = [
+        'game.bar.concern.spawn_chance_per_level' => ['1' => 1.0, '2' => 1.0, '3' => 1.0, '4' => 1.0, '5' => 1.0],
+        'game.bar.concern.character_weights' => ['stranger' => 1, 'mechanic' => 1],
+        'game.bar.concern.character_cooldown_sols' => 0,
+        'game.bar.encounter.spawn_chance_per_level' => ['1' => 0.0, '2' => 0.0, '3' => 0.0, '4' => 0.0, '5' => 0.0],
+        'game.bar.information_pool.spawn_chance_per_tick' => 1.0,
+        'game.bar.guests_per_sol' => ['min' => 3, 'max' => 3],
+    ];
+
+    private bool $rare = false;
+
     public function test_export_sols(): void
     {
         $this->markTestSkipped('Recorded by ExportSolGoldenTest.');
@@ -50,6 +62,23 @@ class ExportCantinaGoldenTest extends ExportSolGoldenTest
         file_put_contents(base_path('game/test/golden/cantina.json'),
             json_encode(['overrides' => $overrides, 'runs' => $runs], JSON_THROW_ON_ERROR)."\n");
         $this->assertCount(16, $runs);
+    }
+
+    public function test_export_cantina_rare(): void
+    {
+        $this->rare = true;
+        $overrides = array_merge(self::OVERRIDES, self::CANTINA_OVERRIDES, self::RARE_OVERRIDES);
+        config($overrides);
+        config(['game.bypass.ap_checks' => false, 'game.bypass.resource_costs' => false,
+            'game.bypass.supply_checks' => false, 'game.bypass.victory' => false]);
+        app()->instance(TickService::class, new TickService(0));
+        $runs = [];
+        foreach (range(601, 605) as $seed) {
+            $runs[] = $this->playCantinaRun($seed);
+        }
+        file_put_contents(base_path('game/test/golden/cantina-rare.json'),
+            json_encode(['overrides' => $overrides, 'runs' => $runs], JSON_THROW_ON_ERROR)."\n");
+        $this->assertCount(5, $runs);
     }
 
     private function playCantinaRun(int $seed): array
@@ -102,6 +131,9 @@ class ExportCantinaGoldenTest extends ExportSolGoldenTest
     {
         $roll = mt_rand(0, 99);
 
+        if ($this->rare && mt_rand(0, 99) < 30) {
+            return $this->rareStep();
+        }
         if (mt_rand(0, 99) < 45 && ($action = $this->cantinaAction()) !== null) {
             return $action;
         }
@@ -120,6 +152,25 @@ class ExportCantinaGoldenTest extends ExportSolGoldenTest
             $roll < 76 => ['type' => 'grant', 'organics' => mt_rand(0, 250)],
             $roll < 80 => ['type' => 'grant', 'credits' => $this->pick([0, 40, 300, 2000, 20000])],
             default => $this->solStep(),
+        };
+    }
+
+    private function rareStep(): array
+    {
+        $open = fn (string $table) => (int) ($this->rows($table)
+            ->filter(fn ($r) => ! $r->is_resolved && $r->expires_tick > $this->tick)->last()?->created_tick ?? 999999);
+        $hidden = DB::table('colony_tiles')->where('colony_id', self::COLONY)->where('is_explored', 0)
+            ->orderBy('ring')->orderBy('q')->orderBy('r')->first();
+
+        return match (mt_rand(0, 6)) {
+            0 => ['type' => 'resolveConcern', 'concern' => $open('bar_concerns'), 'knowledgeId' => $this->pick([91, 92, 93, 94, 95])],
+            1 => ['type' => 'resolveInformation', 'encounter' => $open('bar_information_encounters'), 'knowledgeId' => $this->pick([92, 94])],
+            2 => $hidden === null ? ['type' => 'sol'] : ['type' => 'explore', 'q' => $hidden->q, 'r' => $hidden->r],
+            3 => ['type' => 'grant', 'building' => 55, 'level' => mt_rand(0, 3)],
+            4 => ['type' => 'grant', 'compounds' => $this->pick([0, 45, 200]), 'credits' => 20000],
+            // A cantina and knowledge buildings, so that the figures come and the boosts have a target.
+            5 => ['type' => 'grant', 'building' => $this->pick([52, 27, 46, 44, 41]), 'level' => mt_rand(1, 3), 'tile' => 99],
+            default => $this->buyStep(),
         };
     }
 

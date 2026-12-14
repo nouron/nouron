@@ -189,9 +189,10 @@ export function replaySols(
     // An empty result: the PHP request validation refused the input before any game rule.
     if (JSON.stringify(result) === '[]') expect(actual.ok, label).toBe(false);
     else {
-      // PHP answers a concern without a chosen knowledge with success and an error code.
+      // PHP answers a concern or boost without a usable knowledge choice with success and an error code.
       const recorded = result as { ok: boolean; error?: string };
-      if (recorded.ok) delete recorded.error;
+      if (recorded.ok && (current.type === 'resolveConcern' || current.type === 'resolveInformation'))
+        delete recorded.error;
       expect(actual, label).toEqual(recorded);
     }
     expect({ ...snapshot(state, before), ...solState(state), ...extra(state, before) }, label).toEqual(expected);

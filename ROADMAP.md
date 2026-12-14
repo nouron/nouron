@@ -42,7 +42,8 @@ Kolonisten-Zulage, Hinweise, Sol-Bericht, Kodex und die Anbindung des Frontends.
   `game/` tritt das nicht auf.
 - [ ] **Anliegen ohne Kenntniswahl** (Fund aus der Portierung, 2026-12-14): Löst man Sarkas Anliegen ohne gewählte
   Kenntnis, meldet `BarService::resolveConcern()` Erfolg, die AP sind weg und es gibt keine Belohnung. Das Frontend
-  schickt die Kenntnis mit; `game/` verhält sich genauso.
+  schickt die Kenntnis mit; `game/` verhält sich genauso. Ebenso Devas Kenntnis-Schub bei fehlender oder nicht
+  angebotener Kenntnis: Die Begegnung ist verbraucht, der Schub bleibt aber für später erhalten.
 - [ ] **Nexus-Sanktion: Fach-Deckel kehrt zurück** (2026-12-13): Die Sanktion war als Sperre für einen Sol angelegt
   sperren. `AdvisorService::getApBreakdown()` und `GameTick::incrementAdvisorTicks()` prüfen aber nur
   `whereNull('unavailable_until_tick')`, der Berater gibt danach nie wieder AP und sammelt keine Dienstzeit. Owner
