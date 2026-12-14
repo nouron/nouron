@@ -24,7 +24,7 @@ export type Step = Action | DebugStep;
 /** Grants of the trade and cantina recorders: a building row and a knowledge level, set directly. */
 export function applyRowGrants(state: GameState, step: DebugStep): GameState {
   const next = applyDebug(state, step);
-  const grant = step as { building?: number; knowledge?: number; level?: number; rank?: number };
+  const grant = step as { building?: number; knowledge?: number; level?: number; rank?: number; tile?: number };
   if (grant.rank !== undefined) {
     for (const a of next.advisors) if (a.personellId === advisorId('trader')) a.rank = grant.rank;
   }
@@ -48,6 +48,8 @@ export function applyRowGrants(state: GameState, step: DebugStep): GameState {
         apCapSpent: 0,
       });
     }
+    const placed = next.buildings.find((b) => b.buildingId === grant.building && b.instanceId === 1);
+    if (placed && grant.tile !== undefined) Object.assign(placed, { tileX: grant.tile, tileY: grant.tile });
   }
   if (grant.knowledge !== undefined) {
     const known = next.knowledge.find((k) => k.researchId === grant.knowledge);
@@ -186,7 +188,12 @@ export function replaySols(
     const label = `step ${index} ${JSON.stringify(step)}`;
     // An empty result: the PHP request validation refused the input before any game rule.
     if (JSON.stringify(result) === '[]') expect(actual.ok, label).toBe(false);
-    else expect(actual, label).toEqual(result);
+    else {
+      // PHP answers a concern without a chosen knowledge with success and an error code.
+      const recorded = result as { ok: boolean; error?: string };
+      if (recorded.ok) delete recorded.error;
+      expect(actual, label).toEqual(recorded);
+    }
     expect({ ...snapshot(state, before), ...solState(state), ...extra(state, before) }, label).toEqual(expected);
   });
 }

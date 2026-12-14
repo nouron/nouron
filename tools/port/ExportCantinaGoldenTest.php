@@ -44,12 +44,12 @@ class ExportCantinaGoldenTest extends ExportSolGoldenTest
             'game.bypass.supply_checks' => false, 'game.bypass.victory' => false]);
         app()->instance(TickService::class, new TickService(0));
         $runs = [];
-        foreach (range(501, 512) as $seed) {
+        foreach (range(501, 516) as $seed) {
             $runs[] = $this->playCantinaRun($seed);
         }
         file_put_contents(base_path('game/test/golden/cantina.json'),
             json_encode(['overrides' => $overrides, 'runs' => $runs], JSON_THROW_ON_ERROR)."\n");
-        $this->assertCount(12, $runs);
+        $this->assertCount(16, $runs);
     }
 
     private function playCantinaRun(int $seed): array
@@ -78,7 +78,9 @@ class ExportCantinaGoldenTest extends ExportSolGoldenTest
             ? [['type' => 'grant', 'building' => 31, 'level' => 0], ['type' => 'grant', 'building' => 44, 'level' => 0]] : [];
         // What the build-up does not manage on this map is granted, so that phase 2 is reached.
         $phase2 = [['type' => 'grant', 'building' => 25, 'level' => 3], ['type' => 'grant', 'building' => 54, 'level' => 1],
-            ['type' => 'grant', 'building' => $seed % 2 === 0 ? 52 : 31, 'level' => 2],
+            ['type' => 'grant', 'building' => 31, 'level' => $seed % 2 === 0 ? 0 : 1],
+            // A cantina with a place on the map, so that the consul can be hired.
+            ['type' => 'grant', 'building' => 52, 'level' => 2, 'tile' => 99],
             ['type' => 'hire', 'personellId' => AdvisorService::idFor('trader')],
             ['type' => 'hire', 'personellId' => AdvisorService::idFor('scientist')], ['type' => 'sol']];
         $script = [...$this->buildUp(), ...$barOpening, ...$this->finishPhase1(), ...$phase2];
@@ -208,7 +210,8 @@ class ExportCantinaGoldenTest extends ExportSolGoldenTest
             if (isset($step['building'])) {
                 DB::table('colony_buildings')->updateOrInsert(
                     ['colony_id' => self::COLONY, 'building_id' => $step['building'], 'instance_id' => 1],
-                    ['level' => $step['level'], 'status_points' => 20]);
+                    ['level' => $step['level'], 'status_points' => 20]
+                    + (isset($step['tile']) ? ['tile_x' => $step['tile'], 'tile_y' => $step['tile']] : []));
             }
             if (isset($step['knowledge'])) {
                 DB::table('colony_researches')->updateOrInsert(

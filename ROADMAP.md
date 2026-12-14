@@ -40,6 +40,9 @@ Kolonisten-Zulage, Hinweise, Sol-Bericht, Kodex und die Anbindung des Frontends.
 - [ ] **Fehler im PHP-Spiel** (Fund aus der Portierung, 2026-12-13): Ein neuer Lauf übernimmt Seuche und Hungerzähler des
   vorigen Laufs, weil `OnboardingService::resetColonyToSol1()` die Spalten in `glx_colonies` nicht zurücksetzt. In
   `game/` tritt das nicht auf.
+- [ ] **Anliegen ohne Kenntniswahl** (Fund aus der Portierung, 2026-12-14): Löst man Sarkas Anliegen ohne gewählte
+  Kenntnis, meldet `BarService::resolveConcern()` Erfolg, die AP sind weg und es gibt keine Belohnung. Das Frontend
+  schickt die Kenntnis mit; `game/` verhält sich genauso.
 - [ ] **Nexus-Sanktion: Fach-Deckel kehrt zurück** (2026-12-13): Die Sanktion war als Sperre für einen Sol angelegt
   sperren. `AdvisorService::getApBreakdown()` und `GameTick::incrementAdvisorTicks()` prüfen aber nur
   `whereNull('unavailable_until_tick')`, der Berater gibt danach nie wieder AP und sammelt keine Dienstzeit. Owner
