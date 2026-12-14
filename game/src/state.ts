@@ -213,8 +213,12 @@ const stateSchema = z.object({
       recallTick: int.nullable(),
       state: z.enum(['active', 'completed', 'recalled', 'aborted']),
       succeeded: z.boolean().nullable(),
+      /** The knowledge a data sweep flies for. */
+      researchId: int.optional(),
     }),
   ),
+  /** Path depth of the mission families. */
+  training: z.array(z.object({ family: z.string(), level: count, apSpent: count })),
   /** Paid Nexus imports that are still under way. */
   nexusImports: z.array(z.object({ resourceId: int, amount: count, deliverAtTick: int })),
   cantina: cantinaSchema,

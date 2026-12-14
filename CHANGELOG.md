@@ -3,7 +3,7 @@
 ## 2026-12-14
 
 - Offline-Portierung (ADR 0008): Cantina (Angebote, Verhandeln, Begegnungen, Anliegen, Gespräche, Tomas), Händler, Handelsvorteil und Nexus-Importe laufen im neuen Kern, geprüft gegen Aufzeichnungen aus dem PHP-Spiel; das PHP-Spiel und das Frontend sind unverändert.
-- Offline-Portierung: Tiefenscan, Selbstbergung von Funden, Gebäude-Rückbau und Kolonisten-Zulage ergänzt.
+- Offline-Portierung: Tiefenscan, Selbstbergung von Funden, Gebäude-Rückbau, Kolonisten-Zulage, Missionstraining und Datensammlung ergänzt.
 
 ## 2026-12-13
 

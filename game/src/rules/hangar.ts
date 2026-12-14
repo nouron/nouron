@@ -1,6 +1,5 @@
 // Port of HangarService, the hangar routes and the hangar phases of the GameTick command.
-// ponytail: salvage flight, data sweep, ruin expedition and path depth training
-// (mission yield factor) are not ported yet.
+// ponytail: salvage flight and ruin expedition are not ported yet.
 import { RuleError } from '../action.ts';
 import { config } from '../data.ts';
 import { crc32, reduceSeed, seededInt } from '../rng.ts';
@@ -8,7 +7,8 @@ import type { GameState } from '../state.ts';
 import { advisorId, apAvailable, spendAp } from './ap.ts';
 import { levelOf, statusValue } from './economy.ts';
 import { COMMAND_CENTER, HANGAR } from './ids.ts';
-import { type KnowledgeKey, knowledgeLevel } from './knowledge.ts';
+import { investBonus, type KnowledgeKey, knowledgeLevel } from './knowledge.ts';
+import { yieldFactor } from './training.ts';
 
 export type Difficulty = 'easy' | 'normal' | 'hard';
 type Ship = GameState['ships'][number];
@@ -158,7 +158,10 @@ function provisions(state: GameState, mission: Mission, distance: number): numbe
   return distance * perSol + (mission.extra_cost?.organics ?? 0);
 }
 
-export function dispatch(state: GameState, a: { bay: number; missionKey: string; difficulty: Difficulty }): void {
+export function dispatch(
+  state: GameState,
+  a: { bay: number; missionKey: string; difficulty: Difficulty; researchId?: number },
+): void {
   const mission = catalog[a.missionKey] ?? fail('unknown_mission');
   if (!mission.difficulties.includes(a.difficulty)) fail('invalid_difficulty');
   const ship = shipInBay(state, a.bay) ?? fail('no_ship_in_hangar');
@@ -168,7 +171,10 @@ export function dispatch(state: GameState, a: { bay: number; missionKey: string;
   if (!mission.ships.includes(key)) fail('wrong_ship_type');
   const gate = gateOf(mission);
   if (gate && knowledgeLevel(state, gate[0]) < gate[1]) fail('knowledge_gate');
-  if (mission.target_type !== undefined) fail('mission_not_ported');
+  const wantsKnowledge = mission.target_type === 'knowledge';
+  if (mission.target_type !== undefined && !wantsKnowledge) fail('mission_not_ported');
+  const knowledgeIds = Object.values(config.knowledge).map((k): number => k.id);
+  if (wantsKnowledge && !knowledgeIds.includes(a.researchId ?? 0)) fail('invalid_target');
 
   const distance = mission.sol_distance ?? 0;
   // A ship only starts if it comes home with status points left.
@@ -191,6 +197,7 @@ export function dispatch(state: GameState, a: { bay: number; missionKey: string;
     recallTick: null,
     state: 'active',
     succeeded: null,
+    ...(wantsKnowledge ? { researchId: a.researchId } : {}),
   });
 }
 
@@ -242,7 +249,14 @@ function revealTiles(state: GameState, count: number): void {
     .forEach((t) => (t.isExplored = true));
 }
 
-function payRewards(state: GameState, reward: Reward, seed: bigint, multiplier: number): void {
+function payRewards(
+  state: GameState,
+  reward: Reward,
+  seed: bigint,
+  multiplier: number,
+  factor: number,
+  researchId: number | undefined,
+): void {
   const table = reward.loot_table;
   const picked = table ? (table[seededInt(seed, 0, table.length - 1)] ?? {}) : reward;
   for (const [type, raw] of Object.entries(picked)) {
@@ -253,9 +267,11 @@ function payRewards(state: GameState, reward: Reward, seed: bigint, multiplier: 
     const rolled = Array.isArray(raw)
       ? seededInt(seed + BigInt(crc32(type)), Number(raw[0]), Number(raw[1]))
       : Number(raw);
-    const value = Math.round(rolled * multiplier);
+    const value = Math.round(rolled * multiplier * factor);
     if (type === 'reveal_tiles') revealTiles(state, value);
-    else state.resources[type as 'credits' | 'regolith' | 'compounds' | 'organics'] += value;
+    else if (type === 'research_ap') {
+      if (researchId !== undefined) investBonus(state, researchId, value);
+    } else state.resources[type as 'credits' | 'regolith' | 'compounds' | 'organics'] += value;
   }
 }
 
@@ -287,7 +303,9 @@ export function hangarMissions(state: GameState): void {
     // A mission that left the catalog still comes home, without a reward.
     const success = !entry || seededInt(seed + 1n, 0, 9999) / 10000 <= successChance(state, entry, mission.difficulty);
     if (success) {
-      if (entry) payRewards(state, entry.reward, seed, rules.reward_multiplier[mission.difficulty]);
+      const multiplier = rules.reward_multiplier[mission.difficulty];
+      const factor = yieldFactor(state, mission.key);
+      if (entry) payRewards(state, entry.reward, seed, multiplier, factor, mission.researchId);
     } else if (mission.difficulty === 'hard') {
       ship.statusPoints = statusValue(Math.max(0, status - rules.hard_fail_extra_wear));
     }

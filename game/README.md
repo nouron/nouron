@@ -49,7 +49,7 @@ exploration bonuses · run progress after a Sol: phase 1, objective draw, warnin
 warning, securing and damage, geological instability, plague · phase 2: task progress, Nexus delivery and
 repayment, checkpoints with advisor sanction, winning and score · hangar: gift drone, ordering (credits, Nexus
 credit, consul discount), deliveries, waiting ships, bays, missions without a target (dispatch, wear, abort, success
-roll, rewards), recall, repair, the hangar tasks · cantina: guest offers (accept, negotiate), wager, auction and
+roll, rewards), recall, repair, the hangar tasks, the data sweep, training of the mission families and its effect on rewards · cantina: guest offers (accept, negotiate), wager, auction and
 contract, character concerns, Deva and Lenn, story figures, the cast of the Sol, Tomas' advice, conversations,
 building vouchers · merchant: visits, special items, commodity trade · Nexus direct imports and the trade advantage
 (consul, trading post, trade knowledge) · the trade and cantina tasks.
@@ -62,7 +62,7 @@ The exporters `ExportTradeGoldenTest` (`--filter test_export_trade`, ~4 minutes)
 
 ## Not ported yet
 
-- Salvage flight, data sweep, training of mission families and its effect on rewards
+- Salvage flight
 - Left out on purpose: the ruin expedition (PHP never generates ruins) and the level-down of knowledge (no screen
   offers it)
 - Read-only helpers for the screens (merchant forecast, price breakdowns, conversation options, what Tomas said today)

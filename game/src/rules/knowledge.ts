@@ -99,7 +99,10 @@ export function knowledgeBlocker(state: GameState, id: number): string | null {
  * several levels if they suffice. What no gate lets through lapses.
  */
 export function investBonus(state: GameState, id: number, points: number): void {
-  if (knowledgeBlocker(state, id) !== null) return;
+  if (knowledgeBlocker(state, id) !== null) {
+    state.events.push({ tick: state.tick, event: 'knowledge.bonus_lapsed', area: 'knowledge' });
+    return;
+  }
   const { costs, research } = definition(id);
   const levelBefore = state.knowledge.find((k) => k.researchId === id)?.level ?? 0;
   let row = state.knowledge.find((k) => k.researchId === id);

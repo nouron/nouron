@@ -40,6 +40,7 @@ import {
   talkToBartender,
 } from './cantinaActions.ts';
 import { deepScan, salvageFind, stipend, teardown } from './colonyActions.ts';
+import { train } from './training.ts';
 import { secure } from './encounters.ts';
 import { assignShip, type Difficulty, dispatch, ensureGiftDrone, recall, repairShip, requestShip } from './hangar.ts';
 import { buyItem, openMerchant } from './merchant.ts';
@@ -61,7 +62,8 @@ export type Action =
   | { type: 'repay' }
   | { type: 'requestShip'; shipId: number; nexusCredit: boolean; consulAp: number }
   | { type: 'assignShip'; shipId: number; bay: number }
-  | { type: 'dispatch'; bay: number; missionKey: string; difficulty: Difficulty }
+  | { type: 'dispatch'; bay: number; missionKey: string; difficulty: Difficulty; researchId?: number }
+  | { type: 'train'; family: string; ap: number }
   | { type: 'recall'; bay: number }
   | { type: 'repairShip'; bay: number }
   | { type: 'importCompounds'; amount: number }
@@ -397,6 +399,9 @@ export function act(state: GameState, action: Action): ActionResult<ActionInfo> 
         return promote(draft, a);
       case 'secure':
         secure(draft, a.buildingId, a.instanceId);
+        return {};
+      case 'train':
+        train(draft, a.family, a.ap);
         return {};
       case 'deepScan':
         deepScan(draft, a.q, a.r);

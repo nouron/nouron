@@ -82,6 +82,7 @@ export function newRun(seed: bigint): GameState {
     ships: [],
     nextShipId: 1,
     missions: [],
+    training: [],
     nexusImports: [],
     cantina: {
       offers: [],

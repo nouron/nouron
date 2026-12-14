@@ -107,8 +107,7 @@ describe('hangar', () => {
 
   it('says so when a mission is not ported', () => {
     const docked = ticks(ok(colony(1), request(85)), 1);
-    docked.knowledge.push({ researchId: 91, level: 1, apSpent: 0, statusPoints: 20 });
-    expect(error(docked, fly(1, 'mission_data_sweep'))).toBe('mission_not_ported');
+    expect(error(docked, fly(1, 'mission_find_salvage'))).toBe('mission_not_ported');
   });
 
   it('takes at most 20 AP of negotiation, like the PHP request validation', () => {

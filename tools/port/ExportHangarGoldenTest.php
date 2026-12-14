@@ -104,6 +104,39 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
         ];
     }
 
+    private bool $training = false;
+
+    /** Path depth training of the mission families (yield factor) and the data sweep. */
+    public function test_export_hangar_training(): void
+    {
+        $this->training = true;
+        config(self::OVERRIDES);
+        config(['game.bypass.ap_checks' => false, 'game.bypass.resource_costs' => false,
+            'game.bypass.supply_checks' => false, 'game.bypass.victory' => false]);
+        app()->instance(TickService::class, new TickService(0));
+        $runs = [];
+        foreach (range(501, 505) as $seed) {
+            $runs[] = $this->playHangarRun($seed);
+        }
+        file_put_contents(base_path('game/test/golden/hangar-training.json'),
+            json_encode(['overrides' => self::OVERRIDES, 'runs' => $runs], JSON_THROW_ON_ERROR)."\n");
+        $this->assertCount(5, $runs);
+    }
+
+    private function trainingStep(int $bay): array
+    {
+        $families = array_keys(config('path_depth.families'));
+
+        return match (mt_rand(0, 5)) {
+            0, 1, 2 => ['type' => 'train', 'family' => mt_rand(0, 12) === 0 ? 'nothing' : $this->pick($families),
+                'ap' => mt_rand(1, 6)],
+            3, 4 => ['type' => 'dispatch', 'bay' => $bay, 'missionKey' => 'mission_data_sweep',
+                'difficulty' => $this->pick(['normal', 'hard']),
+                'researchId' => $this->pick([90, 91, 92, 93, 94, 95, 96, 12])],
+            default => ['type' => 'grant', 'knowledge' => 94, 'level' => mt_rand(1, 5)],
+        };
+    }
+
     private function playHangarRun(int $seed, bool $scripted = false): array
     {
         $this->useTick(0);
@@ -151,8 +184,12 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
 
     private function hangarStep(): array
     {
-        $roll = mt_rand(0, 99);
         $bay = fn () => $this->pick([0, 0, 1, 1, 2, 3]);
+        if ($this->training && mt_rand(0, 99) < 30) {
+            // The drone sits in the first bay.
+            return $this->trainingStep(mt_rand(0, 3) > 0 ? 0 : $bay());
+        }
+        $roll = mt_rand(0, 99);
 
         return match (true) {
             $roll < 22 => ['type' => 'sol'],
@@ -197,7 +234,9 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
             'assignShip' => $this->postJson('/api/v1/colony/hangar/assign', [
                 'ship_row_id' => array_search($step['shipId'], $this->shipNumbers, true) ?: 999999, 'bay' => $step['bay']]),
             'dispatch' => $this->postJson("/api/v1/colony/hangar/{$step['bay']}/dispatch",
-                ['mission_key' => $step['missionKey'], 'difficulty' => $step['difficulty']]),
+                ['mission_key' => $step['missionKey'], 'difficulty' => $step['difficulty']]
+                + (isset($step['researchId']) ? ['target' => ['research_id' => $step['researchId']]] : [])),
+            'train' => $this->postJson("/api/v1/colony/path-depth/mission_family/{$step['family']}/invest", ['ap' => $step['ap']]),
             'recall' => $this->postJson("/api/v1/colony/hangar/{$step['bay']}/recall"),
             'repairShip' => $this->postJson("/api/v1/colony/hangar/{$step['bay']}/repair"),
             default => null,
@@ -226,7 +265,7 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
 
     protected function eventPrefixes(): array
     {
-        return [...parent::eventPrefixes(), 'hangar.'];
+        return [...parent::eventPrefixes(), 'hangar.', ...($this->training ? ['knowledge.'] : [])];
     }
 
     private function hangarState(): array
@@ -236,7 +275,11 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
             $this->shipNumbers[$ship->id] ??= count($this->shipNumbers) + 1;
         }
 
-        return [
+        $training = ! $this->training ? [] : ['training' => DB::table('colony_path_levels')->where('colony_id', self::COLONY)
+            ->where('kind', 'mission_family')->orderBy('entity_key')->get()
+            ->map(fn ($r) => [$r->entity_key, (int) $r->level, (int) $r->ap_spend])->all()];
+
+        return $training + [
             'ships' => $ships->map(fn ($s) => [$this->shipNumbers[$s->id], (int) $s->ship_id,
                 $s->bay === null ? null : (int) $s->bay, $s->ship_state, round((float) $s->status_points, 3), (int) $s->ap_spend,
                 $s->deliver_at_tick === null ? null : (int) $s->deliver_at_tick,
