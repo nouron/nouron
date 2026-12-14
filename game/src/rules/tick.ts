@@ -1,11 +1,12 @@
 // Port of the economy phases of the GameTick command: decay, production, food, supply, trust,
 // credits and advisor upkeep. The order of the phases is part of the behaviour.
-// ponytail: bar and merchant are not ported yet, so this is not yet a playable Sol.
 import { buildingById, config } from '../data.ts';
 import type { GameState } from '../state.ts';
 import { freeSupply, levelOf, statusValue, supplyCap } from './economy.ts';
 import { BIO_FACILITY, COMMAND_CENTER, HARVESTER, SECURITY_HUB, UPLINK_STATION } from './ids.ts';
 import { encounters } from './encounters.ts';
+import { cantinaSol } from './cantina.ts';
+import { merchantSol } from './merchant.ts';
 import { hangarDeliveries, hangarMissions } from './hangar.ts';
 import { levelDown, RESOURCE_KEYS } from './levelDown.ts';
 import { nexusImportDeliveries } from './trade.ts';
@@ -89,7 +90,7 @@ function production(state: GameState): void {
 }
 
 /** Organics the employed colonists eat per Sol. */
-function foodNeed(state: GameState): number {
+export function foodNeed(state: GameState): number {
   const employed = Math.min(Math.max(0, state.resources.supply), Math.max(0, jobsOf(state)));
   return Math.trunc(employed / Math.max(1, config.game.food.supply_per_eater));
 }
@@ -197,4 +198,6 @@ export function economyTick(draft: GameState): void {
   trust(draft);
   credits(draft);
   upkeep(draft);
+  cantinaSol(draft);
+  merchantSol(draft);
 }

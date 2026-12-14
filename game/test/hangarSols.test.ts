@@ -29,7 +29,10 @@ function debug(state: GameState, step: DebugStep): GameState {
 
 /** The same shape as ExportHangarGoldenTest::hangarState(), and the events with the hangar ones. */
 const hangarState = (state: GameState, before: GameState) => ({
-  events: state.events.slice(before.events.length).map((e) => e.event),
+  events: state.events
+    .slice(before.events.length)
+    .map((e) => e.event)
+    .filter((e) => !e.startsWith('merchant.')),
   ships: state.ships.map((s) => [
     s.id,
     s.shipId,

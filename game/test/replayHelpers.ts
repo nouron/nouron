@@ -2,7 +2,7 @@
 import { expect } from 'vitest';
 import { config } from '../src/data.ts';
 import { act, type Action } from '../src/rules/actions.ts';
-import { apAvailable } from '../src/rules/ap.ts';
+import { advisorId, apAvailable } from '../src/rules/ap.ts';
 import { statusValue } from '../src/rules/economy.ts';
 import { newRun } from '../src/rules/newRun.ts';
 import { economyTick } from '../src/rules/tick.ts';
@@ -24,7 +24,10 @@ export type Step = Action | DebugStep;
 /** Grants of the trade and cantina recorders: a building row and a knowledge level, set directly. */
 export function applyRowGrants(state: GameState, step: DebugStep): GameState {
   const next = applyDebug(state, step);
-  const grant = step as { building?: number; knowledge?: number; level?: number };
+  const grant = step as { building?: number; knowledge?: number; level?: number; rank?: number };
+  if (grant.rank !== undefined) {
+    for (const a of next.advisors) if (a.personellId === advisorId('trader')) a.rank = grant.rank;
+  }
   if (grant.level === undefined) return next;
   if (grant.building !== undefined) {
     const row = next.buildings.find((b) => b.buildingId === grant.building && b.instanceId === 1);
@@ -115,7 +118,7 @@ export function snapshot(state: GameState, before: GameState) {
     events: state.events
       .slice(before.events.length)
       .map((e) => e.event)
-      .filter((e) => !e.startsWith('hangar.')),
+      .filter((e) => !e.startsWith('hangar.') && !e.startsWith('merchant.')),
     trustEvents: state.trustEvents.slice(before.trustEvents.length).map((e) => [e.tick, e.type]),
   };
 }

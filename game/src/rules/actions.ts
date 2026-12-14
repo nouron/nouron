@@ -28,6 +28,7 @@ import {
 } from './knowledge.ts';
 import { colonyZone } from './map.ts';
 import { advanceRun } from './run.ts';
+import { meet } from './cantina.ts';
 import { secure } from './encounters.ts';
 import { assignShip, type Difficulty, dispatch, ensureGiftDrone, recall, repairShip, requestShip } from './hangar.ts';
 import { deliver, repay } from './nexus.ts';
@@ -247,7 +248,8 @@ function investOnce(state: GameState, buildingId: number, instanceId: number): b
     state.resources.supply = supplyCap(state);
     state.trustEvents.push({ tick: state.tick + 1, type: 'building_level_up' });
     if (buildingId === HANGAR) ensureGiftDrone(state);
-    // ponytail: cantina codex and discount vouchers follow with those systems.
+    if (buildingId === BAR) meet(state, 'bartender');
+    // ponytail: discount vouchers follow with the cantina actions.
   }
   log(state, 'colony.building_invested');
   if (leveledUp && isCc) {

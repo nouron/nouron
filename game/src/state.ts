@@ -25,6 +25,72 @@ const tileSchema = z.object({
   resourceMax: int.nullable(),
 });
 
+const cantinaSchema = z.object({
+  /** In the order they appeared; `rollKey` names them. */
+  offers: z.array(
+    z.object({
+      rollKey: int,
+      fromMerchant: z.boolean(),
+      giveResourceId: int,
+      giveAmount: count,
+      getResourceId: int,
+      getAmount: count,
+      expiresTick: int,
+      accepted: z.boolean(),
+      negotiated: z.boolean(),
+    }),
+  ),
+  /** At most one of each appears per Sol, so the Sol names it. */
+  encounters: z.array(
+    z.object({
+      createdTick: int,
+      type: z.enum(['wager', 'auction', 'contract']),
+      giveResourceId: int.nullable(),
+      giveAmount: count.nullable(),
+      winChance: z.number().nullable(),
+      creditsAmount: count,
+      durationTicks: count.nullable(),
+      expiresTick: int,
+      accepted: z.boolean(),
+      resolved: z.boolean(),
+      endsTick: int.nullable(),
+    }),
+  ),
+  concerns: z.array(z.object({ slug: z.string(), createdTick: int, expiresTick: int, resolved: z.boolean() })),
+  informations: z.array(
+    z.object({
+      slug: z.enum(['veteran', 'ai_researcher']),
+      outcome: z.string(),
+      createdTick: int,
+      expiresTick: int,
+      resolved: z.boolean(),
+    }),
+  ),
+  /** Once-per-run outcomes of Deva and Lenn, and what of them is still waiting to take effect. */
+  used: z.object({
+    drillBuffer: z.boolean(),
+    veteranKnowledge: z.boolean(),
+    navDiscount: z.boolean(),
+    researcherKnowledge: z.boolean(),
+  }),
+  drillBufferActive: z.boolean(),
+  navVoucherActive: z.boolean(),
+  /** Characters met in this run. */
+  met: z.array(z.string()),
+});
+
+const merchantSchema = z.object({
+  /** In order; a Sol starts at most one. */
+  visits: z.array(
+    z.object({
+      tickStart: int,
+      tickEnd: int,
+      visited: z.boolean(),
+      items: z.array(z.object({ type: z.string(), cost: count, sold: z.boolean() })),
+    }),
+  ),
+});
+
 const stateSchema = z.object({
   version: z.literal(SAVE_VERSION),
   /** Decimal string: run seeds go up to 2^63 and do not fit a JSON number. */
@@ -144,6 +210,8 @@ const stateSchema = z.object({
   ),
   /** Paid Nexus imports that are still under way. */
   nexusImports: z.array(z.object({ resourceId: int, amount: count, deliverAtTick: int })),
+  cantina: cantinaSchema,
+  merchant: merchantSchema,
   tiles: z.array(tileSchema),
   events: z.array(z.object({ tick: int, event: z.string(), area: z.string() })),
   /** Every successful player action, in order: the basis for replaying a run later. */

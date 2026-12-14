@@ -77,6 +77,12 @@ function levelup(state: GameState, id: number): void {
   state.trustEvents.push({ tick: state.tick + 1, type: 'research_level_up' });
 }
 
+/** Why bonus AP cannot go into this knowledge: every gate except the AP themselves. */
+export function knowledgeBlocker(state: GameState, id: number): string | null {
+  const open = levelupBlocker(state, id);
+  return open === 'insufficient_ap_invested' ? null : open;
+}
+
 function investBlocker(state: GameState, id: number, ap: number): string | null {
   const { maxLevel, research } = definition(id);
   const level = state.knowledge.find((k) => k.researchId === id)?.level ?? 0;
