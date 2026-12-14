@@ -32,10 +32,10 @@ Erledigt 2026-11-05/06 (PR #452, #454): Nexus-DB als Asset-Datenbank (T55/T56), 
 ### Offline-Spiel: Portierung nach TypeScript (Owner-Entscheidung 2026-12-13)
 
 Spec `docs/superpowers/specs/2026-12-13-offline-typescript-port-design.md`, ADR 0008, Stand in `game/README.md`.
-Etappen 1 und 2 (Fundament, neuer Lauf) erledigt, Etappe 3 (Wirtschaft) bis auf Rabattgutscheine; Etappe 4
-(Sol-Wechsel) mit Begegnungen und Run-Fortschritt bis Sieg und Niederlage. Aus Etappe 5 ist der Hangar mit Schiffen
-und Missionen portiert (ohne Bergungsflug, Datensammlung, Ruinen-Expedition und Training); offen sind Cantina,
-Händler, Handel, Nexus-Importe, Hinweise, Sol-Bericht und Kodex.
+Etappen 1 bis 3 (Fundament, neuer Lauf, Wirtschaft) erledigt; Etappe 4 (Sol-Wechsel) mit Begegnungen und
+Run-Fortschritt bis Sieg und Niederlage. Aus Etappe 5 sind Hangar mit Schiffen und Missionen, Cantina, Händler,
+Handel und Nexus-Importe portiert; offen sind Bergungsflug, Datensammlung, Ruinen-Expedition, Training,
+Kolonisten-Zulage, Hinweise, Sol-Bericht, Kodex und die Anbindung des Frontends.
 
 - [ ] **Fehler im PHP-Spiel** (Fund aus der Portierung, 2026-12-13): Ein neuer Lauf übernimmt Seuche und Hungerzähler des
   vorigen Laufs, weil `OnboardingService::resetColonyToSol1()` die Spalten in `glx_colonies` nicht zurücksetzt. In

@@ -1,5 +1,5 @@
 // Port of HangarService, the hangar routes and the hangar phases of the GameTick command.
-// ponytail: salvage flight, data sweep, ruin expedition, the smuggled ship and path depth training
+// ponytail: salvage flight, data sweep, ruin expedition and path depth training
 // (mission yield factor) are not ported yet.
 import { RuleError } from '../action.ts';
 import { config } from '../data.ts';
@@ -79,6 +79,25 @@ export function ensureGiftDrone(state: GameState): void {
   log(state, 'hangar.gift_drone');
 }
 
+/** Builds towards the first free bay, or waits for one. */
+function shipOnTheWay(state: GameState, shipId: number, ticks: number): void {
+  const occupied = new Set(state.ships.map((s) => s.bay));
+  const open = Math.min(hangarLevel(state), MAX_BAY);
+  const bay = Array.from({ length: open }, (_, i) => i + 1).find((n) => !occupied.has(n)) ?? null;
+  addShip(state, {
+    shipId,
+    bay,
+    state: bay === null ? 'pending' : 'building',
+    deliverAtTick: state.tick + ticks,
+    pendingUntilTick: bay === null ? state.tick + config.game.hangar.pending_decay_ticks : null,
+  });
+}
+
+/** The smuggler's ship: free, delivered like an ordered one. */
+export function grantFreeShip(state: GameState, shipId: number): void {
+  shipOnTheWay(state, shipId, shipConfig(shipId)[1].nexus_delivery_ticks);
+}
+
 export function requestShip(state: GameState, a: { shipId: number; nexusCredit: boolean; consulAp: number }): void {
   const [, ship] = shipConfig(a.shipId);
   if (hangarLevel(state) < (REQUIRED_LEVEL.get(a.shipId) ?? 1)) fail('hangar_level_too_low');
@@ -99,16 +118,7 @@ export function requestShip(state: GameState, a: { shipId: number; nexusCredit: 
     state.resources.credits -= cost;
   }
 
-  const occupied = new Set(state.ships.map((s) => s.bay));
-  const open = Math.min(hangarLevel(state), MAX_BAY);
-  const bay = Array.from({ length: open }, (_, i) => i + 1).find((n) => !occupied.has(n)) ?? null;
-  addShip(state, {
-    shipId: a.shipId,
-    bay,
-    state: bay === null ? 'pending' : 'building',
-    deliverAtTick: state.tick + (a.nexusCredit ? 0 : ship.nexus_delivery_ticks),
-    pendingUntilTick: bay === null ? state.tick + config.game.hangar.pending_decay_ticks : null,
-  });
+  shipOnTheWay(state, a.shipId, a.nexusCredit ? 0 : ship.nexus_delivery_ticks);
   if (a.consulAp > 0) spendAp(state, a.consulAp);
 }
 

@@ -156,7 +156,7 @@ class ExportSolGoldenTest extends ExportActionsGoldenTest
         return $script;
     }
 
-    private function tileWhere(string $type): array
+    protected function tileWhere(string $type): array
     {
         $tile = $this->pick(DB::table('colony_tiles')->where('colony_id', self::COLONY)->where('tile_type', 'like', $type)
             ->orderBy('ring')->orderBy('q')->orderBy('r')->get()->all());

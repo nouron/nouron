@@ -75,8 +75,14 @@ const cantinaSchema = z.object({
   }),
   drillBufferActive: z.boolean(),
   navVoucherActive: z.boolean(),
-  /** Characters met in this run. */
-  met: z.array(z.string()),
+  /** Characters met in this run and how close the colony is to them. */
+  relationships: z.array(z.object({ character: z.string(), level: count, apSpent: count })),
+  /** Tomas' advice. */
+  bartender: z.object({ adviceCount: count, lastTick: int.nullable() }),
+  /** Discounts on one building level, won in the cantina. */
+  vouchers: z.array(z.object({ amount: count, expiresTick: int.nullable(), consumed: z.boolean() })),
+  /** Who sits in the cantina on `tick`; filled on the first look of a Sol. */
+  cast: z.object({ tick: int, size: count, figures: z.array(z.string()) }).nullable(),
 });
 
 const merchantSchema = z.object({
@@ -145,7 +151,8 @@ const stateSchema = z.object({
     )
     .refine((list) => unique(list, (b) => `${b.buildingId}/${b.instanceId}`), 'duplicate building'),
   /** AP taken from the pool; only counts while the tick is the current one. */
-  apUsed: z.object({ tick: int, amount: count }),
+  /** Negative when a merchant's AP package gave more than was spent. */
+  apUsed: z.object({ tick: int, amount: int }),
   advisors: z
     .array(
       z.object({

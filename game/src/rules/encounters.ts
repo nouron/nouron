@@ -108,7 +108,13 @@ function rollStorm(state: GameState, ramp: number): boolean {
   return true;
 }
 
-/** The veteran's drill buffer of the cantina is not ported, so nothing softens the two below. */
+/** Deva's drill buffer softens whichever of the two below strikes first. */
+function useDrillBuffer(state: GameState): boolean {
+  const active = state.cantina.drillBufferActive;
+  state.cantina.drillBufferActive = false;
+  return active;
+}
+
 function rollInstability(state: GameState, ramp: number): boolean {
   const [harvester] = state.buildings
     .filter((b) => b.buildingId === HARVESTER && b.level > 0)
@@ -121,7 +127,9 @@ function rollInstability(state: GameState, ramp: number): boolean {
   const age = Math.max(0, state.tick - harvester.placedAtTick);
   const chance = Math.min(rules.chance_cap, age * rules.chance_per_sol_since_relocation) * (1 - geology) * ramp;
   if (roll(state, 15485863n, 32452843n) >= chance) return false;
-  harvester.outageUntilTick = state.tick + rules.outage_sols;
+  const cut = config.game.bar.information_pool.veteran.drill_buffer_reduction_pct;
+  const sols = useDrillBuffer(state) ? Math.max(1, Math.ceil(rules.outage_sols * (1 - cut))) : rules.outage_sols;
+  harvester.outageUntilTick = state.tick + sols;
   emit(state, 'encounter.instability_triggered');
   return true;
 }
@@ -141,7 +149,11 @@ function rollPlague(state: GameState, ramp: number): boolean {
   // Grouped as in PHP, so that the last bit of the float agrees.
   const chance = rules.chance_per_sol_when_emergent * ((1 - cut) * ramp);
   if (roll(state, 179424673n, 32416187n) >= chance) return false;
-  state.plague = { untilTick: state.tick + rules.debuff_sols, apReduction: rules.ap_reduction };
+  const buffered = useDrillBuffer(state);
+  state.plague = {
+    untilTick: state.tick + (buffered ? Math.max(1, rules.debuff_sols - 1) : rules.debuff_sols),
+    apReduction: buffered ? 0 : rules.ap_reduction,
+  };
   state.trustEvents.push({ tick: state.tick, type: 'colony_threatened' });
   emit(state, 'encounter.plague_triggered');
   return true;

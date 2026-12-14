@@ -8,12 +8,13 @@ use App\Services\OnboardingService;
 use App\Services\TickService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 
 require_once __DIR__.'/ExportSolGoldenTest.php';
 
 /**
- * Not part of the suite. Like the Sol recording, with a cantina and the travelling merchant:
+ * Not part of the suite. Like the Sol recording, with a cantina, the travelling merchant and every action on them:
  * bin/phpunit tools/port/ExportCantinaGoldenTest.php --filter test_export_cantina  (uses the test database).
  */
 class ExportCantinaGoldenTest extends ExportSolGoldenTest
@@ -22,6 +23,14 @@ class ExportCantinaGoldenTest extends ExportSolGoldenTest
         'colony_information_pool_state', 'cantina_casts', 'colony_path_levels', 'colony_bartender_state',
         'colony_building_discount_vouchers', 'nexus_imports'];
 
+    private const CANTINA_OVERRIDES = [
+        'game.run.tasks.task_trade_volume.target' => 3,
+        'game.run.tasks.task_cantina_circle.target' => 4,
+    ];
+
+    /** @var array<string, array<int, string>> table => row id => the Sol-based name the port uses */
+    private array $names = ['bar_offers' => [], 'bar_encounters' => [], 'bar_concerns' => [], 'bar_information_encounters' => []];
+
     public function test_export_sols(): void
     {
         $this->markTestSkipped('Recorded by ExportSolGoldenTest.');
@@ -29,17 +38,18 @@ class ExportCantinaGoldenTest extends ExportSolGoldenTest
 
     public function test_export_cantina(): void
     {
-        config(self::OVERRIDES);
+        $overrides = array_merge(self::OVERRIDES, self::CANTINA_OVERRIDES);
+        config($overrides);
         config(['game.bypass.ap_checks' => false, 'game.bypass.resource_costs' => false,
             'game.bypass.supply_checks' => false, 'game.bypass.victory' => false]);
         app()->instance(TickService::class, new TickService(0));
         $runs = [];
-        foreach (range(501, 508) as $seed) {
+        foreach (range(501, 512) as $seed) {
             $runs[] = $this->playCantinaRun($seed);
         }
         file_put_contents(base_path('game/test/golden/cantina.json'),
-            json_encode(['overrides' => self::OVERRIDES, 'runs' => $runs], JSON_THROW_ON_ERROR)."\n");
-        $this->assertCount(8, $runs);
+            json_encode(['overrides' => $overrides, 'runs' => $runs], JSON_THROW_ON_ERROR)."\n");
+        $this->assertCount(12, $runs);
     }
 
     private function playCantinaRun(int $seed): array
@@ -51,7 +61,7 @@ class ExportCantinaGoldenTest extends ExportSolGoldenTest
         // Leftovers of the previous seed would shift the merchant schedule and the cooldowns.
         DB::table('merchant_items')->whereIn('visit_id', DB::table('merchant_visits')->where('colony_id', self::COLONY)->pluck('id'))->delete();
         DB::table('merchant_visits')->where('colony_id', self::COLONY)->delete();
-        foreach (self::TABLES as $table) {
+        foreach ([...self::TABLES, 'colony_ships'] as $table) {
             DB::table($table)->where('colony_id', self::COLONY)->delete();
         }
         DB::table('glx_colonies')->where('id', self::COLONY)->update(['hunger_streak' => 0, 'hunger_unfed' => 0,
@@ -62,9 +72,18 @@ class ExportCantinaGoldenTest extends ExportSolGoldenTest
         $runId = (int) DB::table('runs')->where('user_id', self::USER)->where('status', 'active')->value('id');
 
         mt_srand($seed);
-        $script = [...$this->buildUp(), ...$this->finishPhase1()];
+        $this->names = array_map(fn () => [], $this->names);
+        // Every second run opens with the cantina, so that its phase 2 tasks are drawn.
+        $barOpening = $seed % 2 === 0
+            ? [['type' => 'grant', 'building' => 31, 'level' => 0], ['type' => 'grant', 'building' => 44, 'level' => 0]] : [];
+        // What the build-up does not manage on this map is granted, so that phase 2 is reached.
+        $phase2 = [['type' => 'grant', 'building' => 25, 'level' => 3], ['type' => 'grant', 'building' => 54, 'level' => 1],
+            ['type' => 'grant', 'building' => $seed % 2 === 0 ? 52 : 31, 'level' => 2],
+            ['type' => 'hire', 'personellId' => AdvisorService::idFor('trader')],
+            ['type' => 'hire', 'personellId' => AdvisorService::idFor('scientist')], ['type' => 'sol']];
+        $script = [...$this->buildUp(), ...$barOpening, ...$this->finishPhase1(), ...$phase2];
         $recorded = [];
-        for ($i = 0; $i < count($script) + 320; $i++) {
+        for ($i = 0; $i < count($script) + 420; $i++) {
             $step = $script[$i] ?? $this->cantinaStep();
             $result = $this->apply($step);
             $recorded[] = ['step' => $step, 'result' => $result,
@@ -81,8 +100,14 @@ class ExportCantinaGoldenTest extends ExportSolGoldenTest
     {
         $roll = mt_rand(0, 99);
 
+        if (mt_rand(0, 99) < 45 && ($action = $this->cantinaAction()) !== null) {
+            return $action;
+        }
+
         return match (true) {
-            $roll < 38 => ['type' => 'sol'],
+            $roll < 30 => ['type' => 'sol'],
+            $roll < 34 => ['type' => 'grant', 'building' => 44, 'level' => mt_rand(0, 3)],
+            $roll < 38 => ['type' => 'grant', 'regolith' => mt_rand(0, 300), 'compounds' => mt_rand(0, 120)],
             $roll < 44 => ['type' => 'grant', 'building' => 52, 'level' => $this->pick([0, 1, 2, 3, 4, 5, 5])],
             $roll < 49 => ['type' => 'grant', 'building' => 25, 'level' => mt_rand(1, 5)],
             $roll < 54 => ['type' => 'grant', 'knowledge' => (int) config('knowledge.trade.id'), 'level' => mt_rand(0, 5)],
@@ -96,8 +121,89 @@ class ExportCantinaGoldenTest extends ExportSolGoldenTest
         };
     }
 
+    /** Aims mostly at something still open, sometimes at something done or missing. */
+    private function cantinaAction(): ?array
+    {
+        $pickName = function (string $table, \Closure $name, \Closure $open): int {
+            $rows = $this->rows($table);
+            $wanted = $rows->filter($open);
+            $from = mt_rand(0, 9) > 0 && $wanted->isNotEmpty() ? $wanted : $rows;
+
+            return $from->isEmpty() || mt_rand(0, 29) === 0 ? 999999 : $name($this->pick($from->values()->all()));
+        };
+        $knowledge = fn () => $this->pick([null, 90, 91, 92, 93, 94, 94, 95]);
+        $duration = (int) config('game.bar.encounter.offer_duration');
+        $offers = fn () => $pickName('bar_offers', fn ($r) => (int) $r->roll_key,
+            fn ($r) => ! $r->is_accepted && $r->expires_tick > $this->tick);
+        $met = DB::table('colony_path_levels')->where('colony_id', self::COLONY)->orderBy('entity_key')->pluck('entity_key')->all();
+
+        return match (mt_rand(0, 13)) {
+            0, 1 => ['type' => 'acceptOffer', 'offer' => $offers(),
+                'characterSlug' => $this->pick([null, null, 'mechanic', 'gambler', 'nobody'])],
+            2, 3 => ['type' => 'negotiate', 'offer' => $offers()],
+            4 => ['type' => 'acceptEncounter', 'encounter' => $pickName('bar_encounters',
+                fn ($r) => (int) $r->expires_tick - $duration, fn ($r) => ! $r->is_accepted && $r->expires_tick > $this->tick)],
+            5, 6 => ['type' => 'resolveConcern', 'concern' => $pickName('bar_concerns', fn ($r) => (int) $r->created_tick,
+                fn ($r) => ! $r->is_resolved && $r->expires_tick > $this->tick), 'knowledgeId' => $knowledge()],
+            7 => ['type' => 'resolveInformation', 'encounter' => $pickName('bar_information_encounters',
+                fn ($r) => (int) $r->created_tick, fn ($r) => ! $r->is_resolved && $r->expires_tick > $this->tick),
+                'knowledgeId' => $knowledge()],
+            8 => $this->buyStep(),
+            9, 10 => ['type' => 'converse', 'character' => mt_rand(0, 2) === 0 ? 'bartender'
+                : $this->pick($met !== [] && mt_rand(0, 3) > 0 ? $met : array_keys(config('characters'))),
+                'ap' => $this->pick([...array_values(config('path_depth.conversation_options')), 4])],
+            11 => ['type' => 'talkToBartender', 'knowledgeId' => $this->pick([90, 91, 92, 93, 94, 95, 96, 12])],
+            12 => ['type' => 'hire', 'personellId' => AdvisorService::idFor('trader')],
+            default => $this->pick([['type' => 'openMerchant'], ['type' => 'explore', ...$this->tileWhere('%')]]),
+        };
+    }
+
+    private function buyStep(): array
+    {
+        $visit = $this->rows('merchant_visits')->last();
+        $types = array_keys(config('game.merchant.items'));
+
+        return ['type' => 'buyItem', 'visit' => $visit === null || mt_rand(0, 9) === 0 ? 999999 : (int) $visit->tick_start,
+            'item' => $this->pick($types)];
+    }
+
+    private function rowId(string $table, int $name): int
+    {
+        return array_search((string) $name, $this->names[$table], true) ?: 999999;
+    }
+
+    private function cantinaRequest(array $step): ?TestResponse
+    {
+        $base = '/api/v1/colony';
+        $knowledge = array_filter(['knowledge_id' => $step['knowledgeId'] ?? null], fn ($v) => $v !== null);
+
+        return match ($step['type']) {
+            'acceptOffer' => $this->postJson("{$base}/bar/accept/".$this->rowId('bar_offers', $step['offer']),
+                ['character_slug' => $step['characterSlug']]),
+            'negotiate' => $this->postJson("{$base}/bar/negotiate/".$this->rowId('bar_offers', $step['offer'])),
+            'acceptEncounter' => $this->postJson("{$base}/bar/accept-encounter/".$this->rowId('bar_encounters', $step['encounter'])),
+            'resolveConcern' => $this->postJson("{$base}/bar/concern/".$this->rowId('bar_concerns', $step['concern']), $knowledge),
+            'resolveInformation' => $this->postJson("{$base}/bar/information-encounter/"
+                .$this->rowId('bar_information_encounters', $step['encounter']), $knowledge),
+            'buyItem' => $this->postJson("{$base}/merchant/buy/".(int) (DB::table('merchant_items')
+                ->join('merchant_visits', 'merchant_visits.id', '=', 'merchant_items.visit_id')
+                ->where('merchant_visits.colony_id', self::COLONY)->where('tick_start', $step['visit'])
+                ->where('item_type', $step['item'])->value('merchant_items.id') ?? 999999)),
+            'openMerchant' => $this->postJson("{$base}/merchant/visit/"
+                .(int) ($this->rows('merchant_visits')->last()->id ?? 999999).'/open'),
+            'converse' => $this->postJson("{$base}/path-depth/character/{$step['character']}/invest", ['ap' => $step['ap']]),
+            'talkToBartender' => $this->postJson("{$base}/bar/talk-to-bartender", ['knowledge_id' => $step['knowledgeId']]),
+            default => null,
+        };
+    }
+
     protected function apply(array $step): array
     {
+        if (($response = $this->cantinaRequest($step)) !== null) {
+            $this->assertContains($response->status(), [200, 422], json_encode([$step, $response->json()]));
+
+            return array_filter(['ok' => $response->json('ok'), 'error' => $response->json('error')], fn ($v) => $v !== null);
+        }
         if ($step['type'] === 'grant') {
             if (isset($step['building'])) {
                 DB::table('colony_buildings')->updateOrInsert(
@@ -119,7 +225,7 @@ class ExportCantinaGoldenTest extends ExportSolGoldenTest
 
     protected function eventPrefixes(): array
     {
-        return [...parent::eventPrefixes(), 'merchant.'];
+        return [...parent::eventPrefixes(), 'merchant.', 'hangar.', 'trade.', 'knowledge.'];
     }
 
     private function rows(string $table): Collection
@@ -131,6 +237,24 @@ class ExportCantinaGoldenTest extends ExportSolGoldenTest
     {
         $int = fn ($v) => $v === null ? null : (int) $v;
         $visits = $this->rows('merchant_visits');
+        $duration = (int) config('game.bar.encounter.offer_duration');
+        $columns = ['bar_offers' => fn ($r) => (int) $r->roll_key, 'bar_encounters' => fn ($r) => (int) $r->expires_tick - $duration,
+            'bar_concerns' => fn ($r) => (int) $r->created_tick, 'bar_information_encounters' => fn ($r) => (int) $r->created_tick];
+        foreach ($columns as $table => $name) {
+            foreach ($this->rows($table) as $row) {
+                $this->names[$table][$row->id] = (string) $name($row);
+            }
+        }
+        $info = DB::table('colony_information_pool_state')->where('colony_id', self::COLONY)->first();
+        $bartender = DB::table('colony_bartender_state')->where('colony_id', self::COLONY)->first();
+        $cast = DB::table('cantina_casts')->where('colony_id', self::COLONY)->first();
+        $tables = ['offer' => 'bar_offers', 'encounter' => 'bar_encounters', 'concern' => 'bar_concerns',
+            'information' => 'bar_information_encounters'];
+        $figure = function (string $key) use ($tables) {
+            [$kind, $id] = [strtok($key, '_'), strtok('')];
+
+            return isset($tables[$kind]) ? $kind.'_'.$this->names[$tables[$kind]][(int) $id] : $key;
+        };
 
         return [
             'offers' => $this->rows('bar_offers')->map(fn ($o) => [(int) $o->roll_key, $o->visit_id !== null,
@@ -146,8 +270,18 @@ class ExportCantinaGoldenTest extends ExportSolGoldenTest
             'visits' => $visits->map(fn ($v) => [(int) $v->tick_start, (int) $v->tick_end,
                 DB::table('merchant_items')->where('visit_id', $v->id)->orderBy('id')->get()
                     ->map(fn ($i) => [$i->item_type, (int) $i->cost_credits, (bool) $i->sold])->all()])->all(),
-            'met' => DB::table('colony_path_levels')->where('colony_id', self::COLONY)->where('kind', 'character')
-                ->orderBy('entity_key')->pluck('entity_key')->all(),
+            'relationships' => DB::table('colony_path_levels')->where('colony_id', self::COLONY)->where('kind', 'character')
+                ->orderBy('entity_key')->get()->map(fn ($r) => [$r->entity_key, (int) $r->level, (int) $r->ap_spend])->all(),
+            'bartender' => $bartender === null ? null : [(int) $bartender->interaction_count, (int) $bartender->last_interaction_tick],
+            'used' => [(bool) ($info->deva_buff_used ?? false), (bool) ($info->deva_knowledge_used ?? false),
+                (bool) ($info->lenn_nav_used ?? false), (bool) ($info->lenn_knowledge_used ?? false),
+                (bool) ($info->active_drill_buffer ?? false), (bool) ($info->active_nav_voucher ?? false)],
+            'vouchers' => $this->rows('colony_building_discount_vouchers')
+                ->map(fn ($v) => [(int) $v->discount_pct, $int($v->expires_tick), $v->consumed_tick !== null])->all(),
+            'cast' => $cast === null ? null : [(int) $cast->tick, (int) $cast->size,
+                array_map($figure, json_decode((string) $cast->figures, true))],
+            'ships' => $this->rows('colony_ships')->map(fn ($s) => [(int) $s->ship_id, $int($s->bay), $s->ship_state,
+                $int($s->deliver_at_tick), $int($s->pending_until_tick)])->all(),
         ];
     }
 }

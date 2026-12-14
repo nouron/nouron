@@ -18,6 +18,7 @@ import {
 } from './economy.ts';
 import { BAR, BIO_FACILITY, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, SCIENCELAB } from './ids.ts';
 import {
+  activeVoucher,
   addKnowledgeAp,
   dailySpent,
   discountedBuildingAp,
@@ -29,8 +30,18 @@ import {
 import { colonyZone } from './map.ts';
 import { advanceRun } from './run.ts';
 import { meet } from './cantina.ts';
+import {
+  acceptEncounter,
+  acceptOffer,
+  converse,
+  negotiate,
+  resolveConcern,
+  resolveInformation,
+  talkToBartender,
+} from './cantinaActions.ts';
 import { secure } from './encounters.ts';
 import { assignShip, type Difficulty, dispatch, ensureGiftDrone, recall, repairShip, requestShip } from './hangar.ts';
+import { buyItem, openMerchant } from './merchant.ts';
 import { deliver, repay } from './nexus.ts';
 import { economyTick } from './tick.ts';
 import { importCompounds, importDelayed } from './trade.ts';
@@ -54,6 +65,15 @@ export type Action =
   | { type: 'repairShip'; bay: number }
   | { type: 'importCompounds'; amount: number }
   | { type: 'importDelayed'; resourceId: number; amount: number }
+  | { type: 'acceptOffer'; offer: number; characterSlug?: string | null }
+  | { type: 'negotiate'; offer: number }
+  | { type: 'acceptEncounter'; encounter: number }
+  | { type: 'resolveConcern'; concern: number; knowledgeId?: number | null }
+  | { type: 'resolveInformation'; encounter: number; knowledgeId?: number | null }
+  | { type: 'converse'; character: string; ap: number }
+  | { type: 'talkToBartender'; knowledgeId: number }
+  | { type: 'buyItem'; visit: number; item: string }
+  | { type: 'openMerchant' }
   | { type: 'endSol' };
 
 export interface ActionInfo {
@@ -94,11 +114,14 @@ function explore(state: GameState, { q, r }: { q: number; r: number }): ActionIn
   const free =
     knowledgeLevel(state, 'cartography') >= config.knowledge.cartography.free_explore_from_level &&
     dailySpent(state, 'free:explore') === 0;
-  const cost = free ? 0 : (perRing[String(tile.ring)] ?? config.game.colony.explore_cost_default);
+  // Lenn's navigation discount waits while the free exploration of the day is open.
+  const voucher = !free && state.cantina.navVoucherActive;
+  const cost = free || voucher ? 0 : (perRing[String(tile.ring)] ?? config.game.colony.explore_cost_default);
   if (apAvailable(state) < cost) fail('no_nav_ap');
 
   tile.isExplored = true;
   if (free) recordDaily(state, 'free:explore', 1);
+  if (voucher) state.cantina.navVoucherActive = false;
   if (cost > 0) spendAp(state, cost);
   log(state, 'colony.tile_explored');
   return {};
@@ -242,6 +265,8 @@ function investOnce(state: GameState, buildingId: number, instanceId: number): b
 
   const leveledUp = row.apSpent >= needed;
   if (leveledUp) {
+    const voucher = activeVoucher(state);
+    if (voucher) voucher.consumed = true;
     row.level += 1;
     row.apSpent = 0;
     row.statusPoints = building.maxStatusPoints;
@@ -249,7 +274,6 @@ function investOnce(state: GameState, buildingId: number, instanceId: number): b
     state.trustEvents.push({ tick: state.tick + 1, type: 'building_level_up' });
     if (buildingId === HANGAR) ensureGiftDrone(state);
     if (buildingId === BAR) meet(state, 'bartender');
-    // ponytail: discount vouchers follow with the cantina actions.
   }
   log(state, 'colony.building_invested');
   if (leveledUp && isCc) {
@@ -395,6 +419,33 @@ export function act(state: GameState, action: Action): ActionResult<ActionInfo> 
         return {};
       case 'importDelayed':
         importDelayed(draft, a.resourceId, a.amount);
+        return {};
+      case 'acceptOffer':
+        acceptOffer(draft, a.offer, a.characterSlug ?? null);
+        return {};
+      case 'negotiate':
+        negotiate(draft, a.offer);
+        return {};
+      case 'acceptEncounter':
+        acceptEncounter(draft, a.encounter);
+        return {};
+      case 'resolveConcern':
+        resolveConcern(draft, a.concern, a.knowledgeId ?? null);
+        return {};
+      case 'resolveInformation':
+        resolveInformation(draft, a.encounter, a.knowledgeId ?? null);
+        return {};
+      case 'converse':
+        converse(draft, a.character, a.ap);
+        return {};
+      case 'talkToBartender':
+        talkToBartender(draft, a.knowledgeId);
+        return {};
+      case 'buyItem':
+        buyItem(draft, a.visit, a.item);
+        return {};
+      case 'openMerchant':
+        openMerchant(draft);
         return {};
       case 'endSol':
         economyTick(draft);

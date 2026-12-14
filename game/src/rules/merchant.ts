@@ -1,11 +1,12 @@
 // Port of MerchantService: Corvan's visits, the special inventory and the everyday trade.
-import { config } from '../data.ts';
+import { RuleError } from '../action.ts';
+import { buildingById, config } from '../data.ts';
 import type { GameState } from '../state.ts';
 import { addOffer, offerKey, roll, SLOT_MERCHANT_BUY, SLOT_MERCHANT_LOT } from './cantina.ts';
-import { levelOf } from './economy.ts';
+import { levelOf, statusValue } from './economy.ts';
 import { BAR } from './ids.ts';
 import { foodNeed } from './tick.ts';
-import { consulRank } from './trade.ts';
+import { applyToPrice, consulRank, tradeAdvantage } from './trade.ts';
 
 const TRADEABLE = [3, 4, 5] as const;
 
@@ -88,4 +89,50 @@ export function merchantSol(state: GameState): void {
   });
   commodityOffers(state, tickEnd);
   state.events.push({ tick, event: 'merchant.visit', area: 'colony' });
+}
+
+type Effect = { amount?: number; ap_amount?: number; sp_amount?: number };
+
+/** Heals the standing building in the worst condition. */
+function repairKit(state: GameState, sp: number): void {
+  const ratio = (b: GameState['buildings'][number]) => b.statusPoints / buildingById(b.buildingId).maxStatusPoints;
+  const [worst] = state.buildings
+    .filter((b) => b.level > 0)
+    .sort((a, b) => a.buildingId - b.buildingId || a.instanceId - b.instanceId)
+    .sort((a, b) => ratio(a) - ratio(b));
+  if (!worst) return;
+  worst.statusPoints = statusValue(Math.min(buildingById(worst.buildingId).maxStatusPoints, worst.statusPoints + sp));
+}
+
+function applyItem(state: GameState, type: string): void {
+  const items = config.game.merchant.items as Partial<Record<string, Effect>>;
+  const item = items[type] ?? {};
+  if (type === 'repair_kit') repairKit(state, item.sp_amount ?? 30);
+  if (type === 'trust_boost') state.trustEvents.push({ tick: state.tick + 1, type: 'merchant_trust_boost' });
+  if (type === 'information') for (const tile of state.tiles) tile.isExplored = true;
+  if (type === 'ap_flex' || type === 'ap_targeted') {
+    const used = state.apUsed.tick === state.tick ? state.apUsed.amount : 0;
+    state.apUsed = { tick: state.tick, amount: used - (item.ap_amount ?? 0) };
+  }
+}
+
+/** Buys one item of the visit that started on `visit`. */
+export function buyItem(state: GameState, visit: number, type: string): void {
+  const found = state.merchant.visits.find((v) => v.tickStart === visit);
+  const item = found?.items.find((i) => i.type === type);
+  if (!found || !item) throw new RuleError('merchant_item_not_found');
+  if (item.sold) throw new RuleError('merchant_item_sold');
+  if (state.tick < found.tickStart || state.tick > found.tickEnd) throw new RuleError('merchant_visit_over');
+  const price = applyToPrice(item.cost, tradeAdvantage(state, 'merchant'));
+  if (state.resources.credits < price) throw new RuleError('insufficient_credits');
+
+  state.resources.credits -= price;
+  applyItem(state, type);
+  item.sold = true;
+  state.events.push({ tick: state.tick, event: 'trade.merchant_purchase', area: 'trade' });
+}
+
+export function openMerchant(state: GameState): void {
+  const visit = state.merchant.visits.at(-1);
+  if (visit) visit.visited = true;
 }

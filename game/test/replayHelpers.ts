@@ -163,9 +163,11 @@ export function replaySols(
   steps: Recorded[],
   debug: (state: GameState, step: DebugStep) => GameState = applyDebug,
   extra: (state: GameState, before: GameState) => Record<string, unknown> = () => ({}),
+  beforeStep?: (expected: unknown) => void,
 ): void {
   let state = newRun(BigInt(seed));
   steps.forEach(({ step, result, state: expected }, index) => {
+    beforeStep?.(expected);
     const current = step as Action | DebugStep;
     const before = state;
     let actual: Record<string, unknown> = { ok: true };

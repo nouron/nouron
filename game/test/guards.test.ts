@@ -34,7 +34,7 @@ describe('a tampered or damaged save', () => {
 
   it.each<[string, (state: ReturnType<typeof newRun>) => void]>([
     ['an unknown building', (s) => Object.assign(s.buildings[0] ?? {}, { buildingId: 999 })],
-    ['negative AP use', (s) => (s.apUsed.amount = -100)],
+    ['a fraction of an AP', (s) => (s.apUsed.amount = 0.5)],
     ['negative resources', (s) => (s.resources.regolith = -1)],
     ['a building twice', (s) => s.buildings.push(...s.buildings.slice(0, 1).map((b) => ({ ...b })))],
     [

@@ -7,6 +7,7 @@ $config = [];
 foreach (['game', 'buildings', 'advisors', 'knowledge', 'missions', 'path_depth', 'ships', 'researches', 'characters', 'tile_types'] as $name) {
     $config[$name] = require config_path("{$name}.php");
 }
+$config['cantina_hotspots'] = json_decode((string) file_get_contents(base_path('data/cantina_hotspots.json')), true);
 // Server-only settings have no meaning in the offline game.
 unset($config['game']['playtest']);
 writeJson('src/data/config.json', $config);

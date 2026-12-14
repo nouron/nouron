@@ -10,6 +10,9 @@ import { consulRank } from './trade.ts';
 export type Offer = GameState['cantina']['offers'][number];
 type Encounter = GameState['cantina']['encounters'][number];
 
+export type Concern = GameState['cantina']['concerns'][number];
+export type Information = GameState['cantina']['informations'][number];
+
 /** Regolith, compounds, organics. */
 const TRADEABLE = [3, 4, 5] as const;
 const CONCERN_CHARACTERS = [
@@ -47,7 +50,10 @@ const oneOf = <T>(state: GameState, salt: number, list: readonly T[]): T => {
 };
 
 export function meet(state: GameState, slug: string): void {
-  if (slug in config.characters && !state.cantina.met.includes(slug)) state.cantina.met.push(slug);
+  const { relationships } = state.cantina;
+  if (slug in config.characters && !relationships.some((r) => r.character === slug)) {
+    relationships.push({ character: slug, level: 0, apSpent: 0 });
+  }
 }
 
 export const selectable = (state: GameState, keys: readonly string[]): boolean =>
@@ -108,7 +114,7 @@ function guestOffers(state: GameState, level: number): void {
   }
 }
 
-const openEncounter = (tick: number) => (e: Encounter) => (e.accepted ? !e.resolved : e.expiresTick > tick);
+export const openEncounter = (tick: number) => (e: Encounter) => (e.accepted ? !e.resolved : e.expiresTick > tick);
 
 /** One shared slot for wager, auction and contract. True when a new one appeared. */
 function encounter(state: GameState, level: number): boolean {

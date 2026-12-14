@@ -1,5 +1,4 @@
 // Port of the phase 2 part of RunProgressService: task progress, Nexus checkpoints, score.
-// ponytail: trade and cantina tasks stay at zero until those systems are ported.
 import { config } from '../data.ts';
 import { reduceSeed, seededInt } from '../rng.ts';
 import type { GameState } from '../state.ts';
@@ -78,9 +77,14 @@ export function updateObjectives(state: GameState): void {
         count(objective, new Set(state.missions.filter((m) => m.succeeded).map((m) => m.key)).size, tick);
         break;
       case 'task_trade_volume':
-      case 'task_cantina_circle':
-        count(objective, 0, tick);
+        count(objective, state.merchant.visits.flatMap((v) => v.items).filter((i) => i.sold).length, tick);
         break;
+      case 'task_cantina_circle': {
+        const { level, count: figures } = tasks.task_cantina_circle;
+        const closest = state.cantina.relationships.map((r) => r.level).sort((a, b) => b - a);
+        count(objective, sum(closest.slice(0, figures).map((l) => Math.min(l, level))), tick);
+        break;
+      }
     }
   }
 }

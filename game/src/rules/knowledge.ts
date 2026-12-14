@@ -37,8 +37,18 @@ function discounted(base: number, discount: number): number {
 
 export function discountedBuildingAp(state: GameState, base: number): number {
   const curve: Record<string, number> = config.knowledge.construction.ap_cost_reduction_per_lv;
-  // ponytail: discount vouchers come with the cantina.
-  return discounted(base, curveYield(curve, knowledgeLevel(state, 'construction')));
+  const lasting =
+    base < config.game.min_discountable_cost_ap ? 0 : curveYield(curve, knowledgeLevel(state, 'construction'));
+  // A voucher from the cantina also works on small projects.
+  const discount = lasting + (activeVoucher(state)?.amount ?? 0);
+  return Math.max(Math.min(base, config.game.project_min_cost_ap), base - discount);
+}
+
+/** The largest voucher that is neither used nor expired. */
+export function activeVoucher(state: GameState): GameState['cantina']['vouchers'][number] | undefined {
+  return state.cantina.vouchers
+    .filter((v) => !v.consumed && (v.expiresTick === null || v.expiresTick > state.tick))
+    .sort((a, b) => b.amount - a.amount)[0];
 }
 
 function definition(id: number) {
@@ -79,8 +89,45 @@ function levelup(state: GameState, id: number): void {
 
 /** Why bonus AP cannot go into this knowledge: every gate except the AP themselves. */
 export function knowledgeBlocker(state: GameState, id: number): string | null {
+  if (!Object.values(config.knowledge).some((k) => k.id === id)) return 'entity_not_found';
   const open = levelupBlocker(state, id);
   return open === 'insufficient_ap_invested' ? null : open;
+}
+
+/**
+ * Bonus AP from the cantina: straight into the knowledge, past the pool and the per-Sol cap, over
+ * several levels if they suffice. What no gate lets through lapses.
+ */
+export function investBonus(state: GameState, id: number, points: number): void {
+  if (knowledgeBlocker(state, id) !== null) return;
+  const { costs, research } = definition(id);
+  const levelBefore = state.knowledge.find((k) => k.researchId === id)?.level ?? 0;
+  let row = state.knowledge.find((k) => k.researchId === id);
+  if (!row) {
+    row = { researchId: id, level: 0, apSpent: 0, statusPoints: research.maxStatusPoints };
+    state.knowledge.push(row);
+  }
+  let remaining = points;
+  while (remaining > 0) {
+    const threshold = apForLevelup(state, costs, row.level);
+    // A bar already over the threshold (a discount lowered it) carries on like bonus AP.
+    if (row.apSpent > threshold) {
+      remaining += row.apSpent - threshold;
+      row.apSpent = threshold;
+    }
+    const need = threshold - row.apSpent;
+    if (need > remaining) {
+      row.apSpent += remaining;
+      break;
+    }
+    row.apSpent = threshold;
+    remaining -= need;
+    if (levelupBlocker(state, id) !== null) break;
+    levelup(state, id);
+    if (remaining > 0 && knowledgeBlocker(state, id) !== null) break;
+  }
+  const event = row.level > levelBefore ? 'knowledge.bonus_breakthrough' : 'knowledge.bonus_progress';
+  state.events.push({ tick: state.tick, event, area: 'knowledge' });
 }
 
 function investBlocker(state: GameState, id: number, ap: number): string | null {

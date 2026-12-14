@@ -47,20 +47,27 @@ exploration bonuses · run progress after a Sol: phase 1, objective draw, warnin
 warning, securing and damage, geological instability, plague · phase 2: task progress, Nexus delivery and
 repayment, checkpoints with advisor sanction, winning and score · hangar: gift drone, ordering (credits, Nexus
 credit, consul discount), deliveries, waiting ships, bays, missions without a target (dispatch, wear, abort, success
-roll, rewards), recall, repair, the hangar tasks.
+roll, rewards), recall, repair, the hangar tasks · cantina: guest offers (accept, negotiate), wager, auction and
+contract, character concerns, Deva and Lenn, story figures, the cast of the Sol, Tomas' advice, conversations,
+building vouchers · merchant: visits, special items, commodity trade · Nexus direct imports and the trade advantage
+(consul, trading post, trade knowledge) · the trade and cantina tasks.
+
+The offers, events and visits of the game state are named by their Sol, not by row ids: `rollKey` for an offer,
+`createdTick` for an encounter, concern or information, `tickStart` for a merchant visit.
+
+The exporters `ExportTradeGoldenTest` (`--filter test_export_trade`, ~4 minutes) and `ExportCantinaGoldenTest`
+(`--filter test_export_cantina`, ~13 minutes) record these.
 
 ## Not ported yet
 
-- Knowledge effects that belong to unported systems (missions, trading), level-down
-- The cantina veteran's drill buffer (softens instability and plague)
-- Salvage flight, data sweep, ruin expedition, the smuggled ship, path depth training
-- Cantina; merchant; trading; Nexus deliveries, loan, imports
-- Path depth, discount vouchers
-- Progress of the trade and cantina tasks (their systems are missing); onboarding hints;
-  Sol report; codex
+- Level-down of knowledge
+- Salvage flight, data sweep, ruin expedition, training of mission families and its effect on rewards
+- Stipend for the colonists
+- Read-only helpers for the screens (merchant forecast, price breakdowns, conversation options, what Tomas said today)
+- Onboarding hints; Sol report; codex (account-wide, so not part of a run's save)
 - The API layer for the frontend, language files, PWA
 
-A run can be lost and, through the tasks already covered, won. It is not yet the full game.
+A run can be lost and won. It is not yet the full game.
 
 `endSol` as a whole is compared with `POST /sol/next` (the full `game:tick`) by `test/sols.test.ts`, with
 raised encounter odds and shortened targets; `test/hangarSols.test.ts` does the same with a hangar.
