@@ -101,6 +101,11 @@ class ExportColonyGoldenTest extends ExportSolGoldenTest
 
     protected function apply(array $step): array
     {
+        if ($step['type'] === 'grant' && isset($step['building'])) {
+            DB::table('colony_buildings')->updateOrInsert(
+                ['colony_id' => self::COLONY, 'building_id' => $step['building'], 'instance_id' => 1],
+                ['level' => $step['level'], 'status_points' => 20]);
+        }
         $route = match ($step['type']) {
             'deepScan' => ['tile/deep-scan', ['q' => $step['q'] ?? 0, 'r' => $step['r'] ?? 0]],
             'salvage' => ['tile/salvage', ['q' => $step['q'] ?? 0, 'r' => $step['r'] ?? 0]],

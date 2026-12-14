@@ -1,7 +1,7 @@
 import { describe, it } from 'vitest';
 import type { GameState } from '../src/state.ts';
 import golden from './golden/colony.json' with { type: 'json' };
-import { applyOverrides, replaySols } from './replayHelpers.ts';
+import { applyOverrides, applyRowGrants, replaySols } from './replayHelpers.ts';
 
 /** The same shape as ExportColonyGoldenTest::tileState(). */
 const tileState = (state: GameState) => ({
@@ -16,7 +16,7 @@ describe('colony actions parity with PHP', () => {
   it.each(golden.runs)(
     'seed $seed replays identically',
     ({ seed, steps }) => {
-      replaySols(seed, steps as Parameters<typeof replaySols>[1], undefined, tileState);
+      replaySols(seed, steps as Parameters<typeof replaySols>[1], applyRowGrants, tileState);
     },
     60_000,
   );
