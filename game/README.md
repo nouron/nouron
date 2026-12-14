@@ -30,6 +30,7 @@ php tools/port/export-golden.php
 bin/phpunit tools/port/ExportNewRunGoldenTest.php
 bin/phpunit tools/port/ExportRunGoldenTest.php
 bin/phpunit tools/port/ExportPhase2GoldenTest.php
+bin/phpunit tools/port/ExportColonyGoldenTest.php --filter test_export_colony           # a few minutes
 bin/phpunit tools/port/ExportActionsGoldenTest.php --filter test_export_action_sequences   # ~10 minutes
 bin/phpunit tools/port/ExportSolGoldenTest.php --filter test_export_sols                 # ~7 minutes
 bin/phpunit tools/port/ExportHangarGoldenTest.php --filter test_export_hangar            # ~15 minutes, two files
@@ -40,7 +41,8 @@ checks off; the action exporter switches them on again.
 
 ## Ported
 
-New run (map, finds, colony zone, start state) · explore, place, invest, repair, hire, fire, promote ·
+New run (map, finds, colony zone, start state) · explore, deep scan, self-salvage of finds, place, invest, repair,
+teardown of buildings, hire, fire, promote · stipend for the colonists ·
 Sol economy: building decay and level-down, production, food, supply cap, trust, passive credits,
 advisor upkeep (action `endSol`) · knowledge: invest and level up, per-Sol caps, CC gate, discounts, yield, trust and free
 exploration bonuses · run progress after a Sol: phase 1, objective draw, warnings and fail states · encounters: storm with
@@ -60,9 +62,9 @@ The exporters `ExportTradeGoldenTest` (`--filter test_export_trade`, ~4 minutes)
 
 ## Not ported yet
 
-- Level-down of knowledge
-- Salvage flight, data sweep, ruin expedition, training of mission families and its effect on rewards
-- Stipend for the colonists
+- Salvage flight, data sweep, training of mission families and its effect on rewards
+- Left out on purpose: the ruin expedition (PHP never generates ruins) and the level-down of knowledge (no screen
+  offers it)
 - Read-only helpers for the screens (merchant forecast, price breakdowns, conversation options, what Tomas said today)
 - Onboarding hints; Sol report; codex (account-wide, so not part of a run's save)
 - The API layer for the frontend, language files, PWA

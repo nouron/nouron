@@ -39,6 +39,7 @@ import {
   resolveInformation,
   talkToBartender,
 } from './cantinaActions.ts';
+import { deepScan, salvageFind, stipend, teardown } from './colonyActions.ts';
 import { secure } from './encounters.ts';
 import { assignShip, type Difficulty, dispatch, ensureGiftDrone, recall, repairShip, requestShip } from './hangar.ts';
 import { buyItem, openMerchant } from './merchant.ts';
@@ -74,6 +75,10 @@ export type Action =
   | { type: 'talkToBartender'; knowledgeId: number }
   | { type: 'buyItem'; visit: number; item: string }
   | { type: 'openMerchant' }
+  | { type: 'deepScan'; q: number; r: number }
+  | { type: 'salvage'; q: number; r: number }
+  | { type: 'stipend'; tier: string }
+  | { type: 'leveldown'; buildingId: number; instanceId: number }
   | { type: 'endSol' };
 
 export interface ActionInfo {
@@ -392,6 +397,18 @@ export function act(state: GameState, action: Action): ActionResult<ActionInfo> 
         return promote(draft, a);
       case 'secure':
         secure(draft, a.buildingId, a.instanceId);
+        return {};
+      case 'deepScan':
+        deepScan(draft, a.q, a.r);
+        return {};
+      case 'salvage':
+        salvageFind(draft, a.q, a.r);
+        return {};
+      case 'stipend':
+        stipend(draft, a.tier);
+        return {};
+      case 'leveldown':
+        teardown(draft, a.buildingId, a.instanceId);
         return {};
       case 'deliver':
         deliver(draft);
