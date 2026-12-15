@@ -215,6 +215,8 @@ const stateSchema = z.object({
       succeeded: z.boolean().nullable(),
       /** The knowledge a data sweep flies for. */
       researchId: int.optional(),
+      /** The find a salvage flight flies to. */
+      target: z.object({ q: int, r: int }).optional(),
     }),
   ),
   /** Path depth of the mission families. */

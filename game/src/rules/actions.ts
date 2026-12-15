@@ -62,7 +62,15 @@ export type Action =
   | { type: 'repay' }
   | { type: 'requestShip'; shipId: number; nexusCredit: boolean; consulAp: number }
   | { type: 'assignShip'; shipId: number; bay: number }
-  | { type: 'dispatch'; bay: number; missionKey: string; difficulty: Difficulty; researchId?: number }
+  | {
+      type: 'dispatch';
+      bay: number;
+      missionKey: string;
+      difficulty: Difficulty;
+      researchId?: number;
+      q?: number;
+      r?: number;
+    }
   | { type: 'train'; family: string; ap: number }
   | { type: 'recall'; bay: number }
   | { type: 'repairShip'; bay: number }

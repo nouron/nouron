@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15
+
+- Offline-Portierung: Bergungsflug zu gescannten Funden ergänzt; die Auszahlung der Datensammlung ist jetzt ebenfalls gegen das PHP-Spiel geprüft.
+
 ## 2026-12-14
 
 - Offline-Portierung (ADR 0008): Cantina (Angebote, Verhandeln, Begegnungen, Anliegen, Gespräche, Tomas), Händler, Handelsvorteil und Nexus-Importe laufen im neuen Kern, geprüft gegen Aufzeichnungen aus dem PHP-Spiel; das PHP-Spiel und das Frontend sind unverändert.
