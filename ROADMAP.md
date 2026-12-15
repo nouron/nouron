@@ -35,8 +35,8 @@ Spec `docs/superpowers/specs/2026-12-13-offline-typescript-port-design.md`, ADR 
 Etappen 1 bis 3 (Fundament, neuer Lauf, Wirtschaft) erledigt; Etappe 4 (Sol-Wechsel) mit Begegnungen und
 Run-Fortschritt bis Sieg und Niederlage. Aus Etappe 5 sind Hangar mit Schiffen und Missionen, Cantina, Händler,
 Handel und Nexus-Importe portiert, außerdem Tiefenscan, Selbstbergung, Gebäude-Rückbau und Kolonisten-Zulage; offen
-sind Hinweise und die Anbindung des Frontends (mit Spielerprofil). Missionstraining, Datensammlung, Bergungsflug,
-Sol-Bericht und Kodex-Fortschritt sind ebenfalls portiert.
+ist die Anbindung des Frontends (mit Spielerprofil: Kodex über alle Läufe, weggeklickte Hinweise). Missionstraining,
+Datensammlung, Bergungsflug, Sol-Bericht, Kodex-Fortschritt und Hinweise sind ebenfalls portiert.
 
 - [ ] **Fehler im PHP-Spiel** (Fund aus der Portierung, 2026-12-13): Ein neuer Lauf übernimmt Seuche und Hungerzähler des
   vorigen Laufs, weil `OnboardingService::resetColonyToSol1()` die Spalten in `glx_colonies` nicht zurücksetzt. In

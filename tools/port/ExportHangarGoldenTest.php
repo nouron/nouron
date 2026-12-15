@@ -4,6 +4,7 @@ namespace Tests\Port;
 
 use App\Models\User;
 use App\Services\AdvisorService;
+use App\Services\OnboardingHintService;
 use App\Services\OnboardingService;
 use App\Services\TickService;
 use App\Support\HangarBays;
@@ -136,6 +137,55 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
 
     private bool $salvage = false;
 
+    private bool $hints = false;
+
+    /** Which onboarding hints are active after every step, with their text key, parameters and link. */
+    public function test_export_hangar_hints(): void
+    {
+        $this->hints = true;
+        $this->salvage = true;
+        app()->instance('translator', new class(app('translation.loader'), 'de') extends Translator
+        {
+            public function get($key, array $replace = [], $locale = null, $fallback = true)
+            {
+                return '⟦'.$key.'⟧';
+            }
+        });
+        config(self::OVERRIDES);
+        config(['game.bypass.ap_checks' => false, 'game.bypass.resource_costs' => false,
+            'game.bypass.supply_checks' => false, 'game.bypass.victory' => false]);
+        app()->instance(TickService::class, new TickService(0));
+        $runs = [];
+        foreach (range(501, 506) as $seed) {
+            DB::table('user_preferences')->delete();
+            $runs[] = $this->playHangarRun($seed);
+        }
+        file_put_contents(base_path('game/test/golden/hints.json'),
+            json_encode(['overrides' => self::OVERRIDES, 'runs' => $runs], JSON_THROW_ON_ERROR)."\n");
+        $this->assertCount(6, $runs);
+    }
+
+    private function activeHints(): array
+    {
+        $service = app(OnboardingHintService::class);
+        $run = DB::table('runs')->where('colony_id', self::COLONY)->where('status', 'active')->first();
+        $user = (int) DB::table('glx_colonies')->where('id', self::COLONY)->value('user_id');
+        $list = (new \ReflectionMethod($service, 'buildHintList'))
+            ->invoke($service, self::COLONY, $run ? (int) $run->current_tick : 0, $user);
+
+        foreach ($list as &$hint) {
+            if ($hint['key'] === 'hint_repair' && $hint['active']) {
+                $hint['text_params']['building'] = $this->canonicalMostDamaged($hint['text_params']['building']);
+            }
+        }
+        unset($hint);
+
+        return array_values(array_map(
+            fn ($h) => [$h['key'], $h['text_key'], (object) ($h['text_params'] ?? []), $h['target_url']],
+            array_filter($list, fn ($h) => $h['active']),
+        ));
+    }
+
     /** Salvage flights to scanned finds, and data sweeps that really pay into a knowledge. */
     public function test_export_hangar_salvage(): void
     {
@@ -151,6 +201,20 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
         file_put_contents(base_path('game/test/golden/hangar-salvage.json'),
             json_encode(['overrides' => self::OVERRIDES, 'runs' => $runs], JSON_THROW_ON_ERROR)."\n");
         $this->assertCount(6, $runs);
+    }
+
+    /** PHP leaves the choice between equally damaged buildings to MySQL; the recording names the lowest id. */
+    private function canonicalMostDamaged(string $named): string
+    {
+        $rows = DB::table('colony_buildings as cb')->join('buildings as b', 'b.id', '=', 'cb.building_id')
+            ->where('cb.colony_id', self::COLONY)->where('cb.level', '>=', 1)
+            ->orderBy('b.id')->get(['b.name', 'cb.status_points', 'b.max_status_points']);
+        $ratio = fn ($row) => $row->status_points / $row->max_status_points;
+        $min = $rows->min($ratio);
+        $tied = $rows->filter(fn ($row) => abs($ratio($row) - $min) < 0.0001)->map(fn ($row) => '⟦techtree.'.$row->name.'⟧');
+        $this->assertContains($named, $tied->all());
+
+        return $tied->first();
     }
 
     private function salvageStep(int $bay): array
@@ -378,6 +442,10 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
         if ($this->report && $this->solReport !== null) {
             $training['report'] = ['result_url' => null] + $this->solReport;
             $this->solReport = null;
+        }
+
+        if ($this->hints) {
+            $training['hints'] = $this->activeHints();
         }
 
         return $training + [

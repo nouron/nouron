@@ -1,10 +1,10 @@
 import { describe, it } from 'vitest';
 import { solReport } from '../src/rules/solReport.ts';
 import type { GameState } from '../src/state.ts';
-import golden from './golden/sol-report.json' with { type: 'json' };
 import { hangarDebug, hangarState } from './hangarHelpers.ts';
-import { applyOverrides, type DebugStep, replaySols } from './replayHelpers.ts';
+import { applyOverrides, readGolden, type DebugStep, replaySols } from './replayHelpers.ts';
 
+const golden = readGolden('sol-report');
 applyOverrides(golden.overrides);
 
 function debug(state: GameState, step: DebugStep): GameState {
