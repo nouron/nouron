@@ -11,8 +11,8 @@ import { levelDown } from './levelDown.ts';
 
 type Building = GameState['buildings'][number];
 
-const emit = (state: GameState, event: string, area = 'encounter'): void => {
-  state.events.push({ tick: state.tick, event, area });
+const emit = (state: GameState, event: string, area = 'encounter', params?: Record<string, unknown>): void => {
+  state.events.push({ tick: state.tick, event, area, ...(params ? { params } : {}) });
 };
 
 const warningSols = (): number => Math.max(1, config.game.encounter.storm.warning_sols);
@@ -81,14 +81,17 @@ function resolveStorm(state: GameState): void {
 
   const hubLevel = levelOf(state, SECURITY_HUB);
   let worst = 0;
+  const counts = { abgewehrt: 0, beschaedigt: 0, kritisch: 0 };
   for (const b of targets) {
     const penalty = isSecured(state, warningTick, b)
       ? 0
       : Math.max(0, config.game.encounter.storm.unsecured_tier_penalty);
-    worst = Math.max(worst, strike(state, b, penalty, hubLevel));
+    const tier = strike(state, b, penalty, hubLevel);
+    counts[(['abgewehrt', 'beschaedigt', 'kritisch'] as const)[tier] ?? 'abgewehrt']++;
+    worst = Math.max(worst, tier);
   }
   state.trustEvents.push({ tick: state.tick, type: TIERS[worst] ?? 'encounter_won' });
-  emit(state, 'encounter.storm_resolved');
+  emit(state, 'encounter.storm_resolved', 'encounter', { counts });
 }
 
 const roll = (state: GameState, offset: bigint, factor: bigint): number =>
@@ -130,7 +133,7 @@ function rollInstability(state: GameState, ramp: number): boolean {
   const cut = config.game.bar.information_pool.veteran.drill_buffer_reduction_pct;
   const sols = useDrillBuffer(state) ? Math.max(1, Math.ceil(rules.outage_sols * (1 - cut))) : rules.outage_sols;
   harvester.outageUntilTick = state.tick + sols;
-  emit(state, 'encounter.instability_triggered');
+  emit(state, 'encounter.instability_triggered', 'encounter', { sols_since_relocation: age });
   return true;
 }
 
@@ -155,7 +158,11 @@ function rollPlague(state: GameState, ramp: number): boolean {
     apReduction: buffered ? 0 : rules.ap_reduction,
   };
   state.trustEvents.push({ tick: state.tick, type: 'colony_threatened' });
-  emit(state, 'encounter.plague_triggered');
+  emit(state, 'encounter.plague_triggered', 'encounter', {
+    reason: state.hunger.streak >= 3 ? 'hunger' : 'trust',
+    hunger_streak: state.hunger.streak,
+    trust_band: config.game.trust.bands.reduce((key, b) => (state.resources.trust >= b.min ? b.key : key), ''),
+  });
   return true;
 }
 

@@ -226,7 +226,15 @@ const stateSchema = z.object({
   cantina: cantinaSchema,
   merchant: merchantSchema,
   tiles: z.array(tileSchema),
-  events: z.array(z.object({ tick: int, event: z.string(), area: z.string() })),
+  events: z.array(
+    z.object({
+      tick: int,
+      event: z.string(),
+      area: z.string(),
+      /** What the Sol report says about the event. */
+      params: z.record(z.string(), z.unknown()).optional(),
+    }),
+  ),
   /** Every successful player action, in order: the basis for replaying a run later. */
   actions: z.array(z.object({ tick: int, action: z.looseObject({ type: z.string() }) })),
 });

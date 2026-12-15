@@ -109,8 +109,14 @@ function fail(code: string): never {
   throw new RuleError(code);
 }
 
-const log = (state: GameState, event: string, area = 'colony', tick = state.tick): void => {
-  state.events.push({ tick, event, area });
+const log = (
+  state: GameState,
+  event: string,
+  area = 'colony',
+  tick = state.tick,
+  params?: Record<string, unknown>,
+): void => {
+  state.events.push({ tick, event, area, ...(params ? { params } : {}) });
 };
 
 const findBuilding = (state: GameState, buildingId: number, instanceId: number): Building | undefined =>
@@ -352,7 +358,10 @@ function hire(state: GameState, { personellId }: { personellId: number }): Actio
     activeTicks: 0,
     lockedUntilTick: null,
   });
-  log(state, 'techtree.advisor_hired', 'techtree', state.tick + 1);
+  log(state, 'techtree.advisor_hired', 'techtree', state.tick + 1, {
+    advisor_type: key,
+    credits_cost: advisor.credits,
+  });
   return {};
 }
 

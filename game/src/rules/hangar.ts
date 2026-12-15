@@ -63,8 +63,8 @@ function addShip(state: GameState, ship: Omit<Ship, 'id' | 'statusPoints' | 'apS
   state.ships.push({ id: state.nextShipId++, statusPoints: maxStatus(), apSpent: 0, ...ship });
 }
 
-const log = (state: GameState, event: string): void => {
-  state.events.push({ tick: state.tick, event, area: 'colony' });
+const log = (state: GameState, event: string, params?: Record<string, unknown>): void => {
+  state.events.push({ tick: state.tick, event, area: 'colony', ...(params ? { params } : {}) });
 };
 
 /** The gift drone lands on the apron with the first hangar level, once. */
@@ -296,7 +296,7 @@ export function hangarMissions(state: GameState): void {
       ship.state = 'docked';
       mission.state = 'aborted';
       mission.recallTick = state.tick;
-      log(state, 'hangar.mission_aborted');
+      log(state, 'hangar.mission_aborted', { mission_key: mission.key });
       continue;
     }
     ship.statusPoints = status;
@@ -324,6 +324,9 @@ export function hangarMissions(state: GameState): void {
     ship.state = 'docked';
     mission.state = 'completed';
     mission.succeeded = success;
-    log(state, success ? 'hangar.mission_completed' : 'hangar.mission_failed');
+    log(state, success ? 'hangar.mission_completed' : 'hangar.mission_failed', {
+      mission_key: mission.key,
+      ...(!success && mission.key === FIND_MISSION ? { find_missing: true } : {}),
+    });
   }
 }

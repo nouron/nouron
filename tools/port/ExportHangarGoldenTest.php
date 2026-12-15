@@ -8,6 +8,7 @@ use App\Services\OnboardingService;
 use App\Services\TickService;
 use App\Support\HangarBays;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Translation\Translator;
 use Laravel\Sanctum\Sanctum;
 
 require_once __DIR__.'/ExportSolGoldenTest.php';
@@ -105,6 +106,33 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
     }
 
     private bool $training = false;
+
+    private bool $report = false;
+
+    /** The Sol report over everything recorded so far; texts are recorded as their language keys. */
+    public function test_export_hangar_report(): void
+    {
+        $this->report = true;
+        $this->salvage = true;
+        app()->instance('translator', new class(app('translation.loader'), 'de') extends Translator
+        {
+            public function get($key, array $replace = [], $locale = null, $fallback = true)
+            {
+                return '⟦'.$key.($replace === [] ? '' : '|'.json_encode($replace, JSON_UNESCAPED_UNICODE)).'⟧';
+            }
+        });
+        config(self::OVERRIDES);
+        config(['game.bypass.ap_checks' => false, 'game.bypass.resource_costs' => false,
+            'game.bypass.supply_checks' => false, 'game.bypass.victory' => false]);
+        app()->instance(TickService::class, new TickService(0));
+        $runs = [];
+        foreach (range(501, 506) as $seed) {
+            $runs[] = $this->playHangarRun($seed);
+        }
+        file_put_contents(base_path('game/test/golden/sol-report.json'),
+            json_encode(['overrides' => self::OVERRIDES, 'runs' => $runs], JSON_THROW_ON_ERROR)."\n");
+        $this->assertCount(6, $runs);
+    }
 
     private bool $salvage = false;
 
@@ -237,7 +265,10 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
             // The drone sits in the first bay.
             return $this->trainingStep(mt_rand(0, 3) > 0 ? 0 : $bay());
         }
-        if ($this->salvage && mt_rand(0, 99) < 45) {
+        if ($this->report && mt_rand(0, 99) < 10) {
+            return ['type' => 'stipend', 'tier' => $this->pick(['small', 'medium', 'large'])];
+        }
+        if ($this->salvage && mt_rand(0, 99) < ($this->report ? 25 : 45)) {
             return $this->salvageStep($bay());
         }
         $roll = mt_rand(0, 99);
@@ -288,6 +319,7 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
                 ['mission_key' => $step['missionKey'], 'difficulty' => $step['difficulty']]
                 + (isset($step['researchId']) ? ['target' => ['research_id' => $step['researchId']]] : [])
                 + (isset($step['q']) ? ['target' => ['q' => $step['q'], 'r' => $step['r']]] : [])),
+            'stipend' => $this->postJson('/api/v1/colony/stipend', ['tier' => $step['tier']]),
             'salvage' => $this->postJson('/api/v1/colony/tile/salvage', ['q' => $step['q'], 'r' => $step['r']]),
             'train' => $this->postJson("/api/v1/colony/path-depth/mission_family/{$step['family']}/invest", ['ap' => $step['ap']]),
             'recall' => $this->postJson("/api/v1/colony/hangar/{$step['bay']}/recall"),
@@ -341,6 +373,11 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
                 ->where(fn ($q) => $q->whereNotNull('event_type')->orWhere('is_deep_scanned', 1))->get()
                 ->sortBy([['q', 'asc'], ['r', 'asc']])->values()
                 ->map(fn ($t) => [$t->q, $t->r, $t->event_type, (bool) $t->is_deep_scanned])->all();
+        }
+
+        if ($this->report && $this->solReport !== null) {
+            $training['report'] = ['result_url' => null] + $this->solReport;
+            $this->solReport = null;
         }
 
         return $training + [

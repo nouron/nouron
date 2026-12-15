@@ -61,7 +61,7 @@ export function stipend(state: GameState, tier: string): void {
   if (state.resources.credits < chosen.cost) fail('stipend_no_credits');
   state.resources.credits -= chosen.cost;
   state.trustEvents.push({ tick, type: chosen.event_key });
-  state.events.push({ tick, event: 'colony.stipend_purchased', area: 'colony' });
+  state.events.push({ tick, event: 'colony.stipend_purchased', area: 'colony', params: { tier, cost: chosen.cost } });
 }
 
 /** Teardown by the player: one level down, free of charge; a construction site on level 0 is cancelled. */
