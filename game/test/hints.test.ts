@@ -1,3 +1,4 @@
+import { config } from '../src/data.ts';
 import { describe, it } from 'vitest';
 import { activeHint, hintList } from '../src/rules/hints.ts';
 import type { GameState } from '../src/state.ts';
@@ -16,6 +17,16 @@ function debug(state: GameState, step: DebugStep): GameState {
   return next;
 }
 
+/** The warning asked about tiles with a fifth of their Regolith left, like the recorder does. */
+function warnsWithDepletedTiles(state: GameState): boolean {
+  const limits: Partial<Record<string, number>> = config.game.harvester.resource_max;
+  const tiles = state.tiles.map((t) => {
+    const max = limits[t.tileType];
+    return max === undefined ? t : { ...t, resourceAmount: Math.floor(max / 5) };
+  });
+  return hintList({ ...state, tiles }, (key) => key).some((h) => h.key === 'hint_harvester_low_regolith');
+}
+
 describe('onboarding hint parity with PHP', () => {
   it.each(golden.runs)(
     'seed $seed shows the same hints',
@@ -27,6 +38,7 @@ describe('onboarding hint parity with PHP', () => {
           .sort((a, b) => a.q - b.q || a.r - b.r)
           .map((t) => [t.q, t.r, t.eventType, t.isDeepScanned]),
         hints: hintList(state, (key) => `⟦${key}⟧`).map((h) => [h.key, h.textKey, h.textParams, h.targetUrl]),
+        lowRegolith: warnsWithDepletedTiles(state),
       }));
     },
     60_000,
@@ -42,6 +54,10 @@ describe('activeHint', () => {
       const [first, second] = hintList(state, t);
       expect(activeHint(state, t, [])).toEqual(first ?? null);
       if (first) expect(activeHint(state, t, [first.key])).toEqual(second ?? null);
+      // A danger seen in an earlier run keeps its hint in this one.
+      const keysOf = (seen: boolean) => hintList(state, t, seen).map((h) => h.key);
+      expect(keysOf(false)).not.toContain('hint_encounter');
+      expect(keysOf(true)).toContain('hint_encounter');
       return {
         ...hangarState(state, before),
         finds: state.tiles
@@ -49,6 +65,7 @@ describe('activeHint', () => {
           .sort((a, b) => a.q - b.q || a.r - b.r)
           .map((tile) => [tile.q, tile.r, tile.eventType, tile.isDeepScanned]),
         hints: hintList(state, (key) => `⟦${key}⟧`).map((h) => [h.key, h.textKey, h.textParams, h.targetUrl]),
+        lowRegolith: warnsWithDepletedTiles(state),
       };
     });
   });

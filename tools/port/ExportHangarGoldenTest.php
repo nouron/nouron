@@ -165,6 +165,21 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
         $this->assertCount(6, $runs);
     }
 
+    /** Random play never mines a tile down far enough, so the warning is asked about depleted tiles, then undone. */
+    private function warnsWithDepletedTiles(): bool
+    {
+        DB::beginTransaction();
+        foreach (config('game.harvester.resource_max') as $type => $max) {
+            DB::table('colony_tiles')->where('colony_id', self::COLONY)->where('tile_type', $type)
+                ->update(['resource_amount' => intdiv((int) $max, 5)]);
+        }
+        $service = app(OnboardingHintService::class);
+        $warns = (new \ReflectionMethod($service, 'checkHintHarvesterLowRegolith'))->invoke($service, self::COLONY);
+        DB::rollBack();
+
+        return $warns;
+    }
+
     private function activeHints(): array
     {
         $service = app(OnboardingHintService::class);
@@ -446,6 +461,7 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
 
         if ($this->hints) {
             $training['hints'] = $this->activeHints();
+            $training['lowRegolith'] = $this->warnsWithDepletedTiles();
         }
 
         return $training + [

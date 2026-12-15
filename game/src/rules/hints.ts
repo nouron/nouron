@@ -113,8 +113,11 @@ function harvesterRunsLow(state: GameState): boolean {
   });
 }
 
-/** Every hint that applies right now, most important first. */
-export function hintList(state: GameState, t: (key: string) => string): Hint[] {
+/**
+ * Every hint that applies right now, most important first. `encounterSeen`: a danger has struck this player
+ * in any run so far.
+ */
+export function hintList(state: GameState, t: (key: string) => string, encounterSeen = false): Hint[] {
   const rules = config.game.onboarding;
   const sol = state.run.status === 'active' ? state.tick : 0;
   const ap = apAvailable(state);
@@ -214,17 +217,18 @@ export function hintList(state: GameState, t: (key: string) => string): Hint[] {
     `colony.onboarding_hint_spend_ap_${spend?.suffix ?? 'construction'}`,
   );
   hint(spend === null, 'hint_end_sol', '/colony', 'colony.onboarding_end_sol');
-  hint(
-    state.events.some((e) => dangers.includes(e.event)),
-    'hint_encounter',
-    '/colony',
-  );
+  hint(encounterSeen || state.events.some((e) => dangers.includes(e.event)), 'hint_encounter', '/colony');
   hint(harvesterRunsLow(state), 'hint_harvester_low_regolith', '/colony');
   hint(levelOf(state, HANGAR) >= 1, 'hint_find_flight', '/hangar');
   return list;
 }
 
 /** What the hint bar shows. */
-export function activeHint(state: GameState, t: (key: string) => string, dismissed: readonly string[]): Hint | null {
-  return hintList(state, t).find((h) => !dismissed.includes(h.key)) ?? null;
+export function activeHint(
+  state: GameState,
+  t: (key: string) => string,
+  dismissed: readonly string[],
+  encounterSeen = false,
+): Hint | null {
+  return hintList(state, t, encounterSeen).find((h) => !dismissed.includes(h.key)) ?? null;
 }
