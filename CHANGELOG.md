@@ -4,6 +4,7 @@
 
 - Offline-Portierung: Bergungsflug zu gescannten Funden ergänzt; die Auszahlung der Datensammlung ist jetzt ebenfalls gegen das PHP-Spiel geprüft.
 - Offline-Portierung: Sol-Bericht ergänzt, verglichen mit den Berichten des PHP-Spiels.
+- Offline-Portierung: Fortschritt im Charakter-Kodex wird im Lauf mitgezählt.
 
 ## 2026-12-14
 

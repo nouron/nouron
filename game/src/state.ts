@@ -77,6 +77,8 @@ const cantinaSchema = z.object({
   navVoucherActive: z.boolean(),
   /** Characters met in this run and how close the colony is to them. */
   relationships: z.array(z.object({ character: z.string(), level: count, apSpent: count })),
+  /** How often each character's codex was advanced in this run. */
+  codex: z.record(z.string(), count),
   /** Tomas' advice. */
   bartender: z.object({ adviceCount: count, lastTick: int.nullable() }),
   /** Discounts on one building level, won in the cantina. */

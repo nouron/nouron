@@ -90,6 +90,7 @@ class ExportCantinaGoldenTest extends ExportSolGoldenTest
         // Leftovers of the previous seed would shift the merchant schedule and the cooldowns.
         DB::table('merchant_items')->whereIn('visit_id', DB::table('merchant_visits')->where('colony_id', self::COLONY)->pluck('id'))->delete();
         DB::table('merchant_visits')->where('colony_id', self::COLONY)->delete();
+        DB::table('character_codex_entries')->where('user_id', self::USER)->delete();
         foreach ([...self::TABLES, 'colony_ships'] as $table) {
             DB::table($table)->where('colony_id', self::COLONY)->delete();
         }
@@ -324,6 +325,9 @@ class ExportCantinaGoldenTest extends ExportSolGoldenTest
             'visits' => $visits->map(fn ($v) => [(int) $v->tick_start, (int) $v->tick_end,
                 DB::table('merchant_items')->where('visit_id', $v->id)->orderBy('id')->get()
                     ->map(fn ($i) => [$i->item_type, (int) $i->cost_credits, (bool) $i->sold])->all()])->all(),
+            'codex' => DB::table('character_codex_entries')->where('user_id', self::USER)
+                ->selectRaw('character_slug, count(*) as entries')->groupBy('character_slug')->orderBy('character_slug')->get()
+                ->map(fn ($c) => [$c->character_slug, (int) $c->entries])->all(),
             'relationships' => DB::table('colony_path_levels')->where('colony_id', self::COLONY)->where('kind', 'character')
                 ->orderBy('entity_key')->get()->map(fn ($r) => [$r->entity_key, (int) $r->level, (int) $r->ap_spend])->all(),
             'bartender' => $bartender === null ? null : [(int) $bartender->interaction_count, (int) $bartender->last_interaction_tick],

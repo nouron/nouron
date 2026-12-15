@@ -1,6 +1,7 @@
 import { it } from 'vitest';
 import { levelOf } from '../src/rules/economy.ts';
 import { BAR } from '../src/rules/ids.ts';
+import { codexEntries } from '../src/rules/codex.ts';
 import { seat } from '../src/rules/presence.ts';
 import type { GameState } from '../src/state.ts';
 import { applyOverrides, applyRowGrants, replaySols } from './replayHelpers.ts';
@@ -50,6 +51,7 @@ const cantinaState = (state: GameState, before: GameState) => ({
   concerns: state.cantina.concerns.map((c) => [c.slug, c.createdTick, c.expiresTick, c.resolved]),
   informations: state.cantina.informations.map((c) => [c.slug, c.outcome, c.createdTick, c.expiresTick, c.resolved]),
   visits: state.merchant.visits.map((v) => [v.tickStart, v.tickEnd, v.items.map((i) => [i.type, i.cost, i.sold])]),
+  codex: Object.entries(codexEntries(state)).sort(([a], [b]) => (a < b ? -1 : 1)),
   relationships: [...state.cantina.relationships]
     .sort((a, b) => (a.character < b.character ? -1 : 1))
     .map((r) => [r.character, r.level, r.apSpent]),

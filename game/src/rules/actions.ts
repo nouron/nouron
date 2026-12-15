@@ -41,6 +41,7 @@ import {
 } from './cantinaActions.ts';
 import { deepScan, salvageFind, stipend, teardown } from './colonyActions.ts';
 import { train } from './training.ts';
+import { unlockCodex } from './codex.ts';
 import { secure } from './encounters.ts';
 import { assignShip, type Difficulty, dispatch, ensureGiftDrone, recall, repairShip, requestShip } from './hangar.ts';
 import { buyItem, openMerchant } from './merchant.ts';
@@ -294,7 +295,10 @@ function investOnce(state: GameState, buildingId: number, instanceId: number): b
     state.resources.supply = supplyCap(state);
     state.trustEvents.push({ tick: state.tick + 1, type: 'building_level_up' });
     if (buildingId === HANGAR) ensureGiftDrone(state);
-    if (buildingId === BAR) meet(state, 'bartender');
+    if (buildingId === BAR) {
+      unlockCodex(state, 'bartender');
+      meet(state, 'bartender');
+    }
   }
   log(state, 'colony.building_invested');
   if (leveledUp && isCc) {

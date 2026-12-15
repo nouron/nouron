@@ -66,7 +66,8 @@ The exporters `ExportTradeGoldenTest` (`--filter test_export_trade`, ~4 minutes)
 - Left out on purpose: the ruin expedition (PHP never generates ruins) and the level-down of knowledge (no screen
   offers it)
 - Read-only helpers for the screens (merchant forecast, price breakdowns, conversation options, what Tomas said today)
-- Onboarding hints; codex (account-wide, so not part of a run's save)
+- Onboarding hints
+- The player profile that adds up the codex of all runs (a run counts its own entries, `rules/codex.ts`)
 - The API layer for the frontend, language files, PWA
 
 A run can be lost and won. It is not yet the full game.

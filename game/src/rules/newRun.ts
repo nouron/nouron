@@ -93,6 +93,7 @@ export function newRun(seed: bigint): GameState {
       drillBufferActive: false,
       navVoucherActive: false,
       relationships: [],
+      codex: {},
       bartender: { adviceCount: 0, lastTick: null },
       vouchers: [],
       cast: null,
