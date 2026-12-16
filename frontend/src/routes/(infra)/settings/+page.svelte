@@ -2,7 +2,7 @@
 	// Port of resources/views/user/show.blade.php + settings.blade.php (ADR 0006 stage 5b): one page.
 	import { onMount } from 'svelte';
 	import Button from '#lib/components/Button.svelte';
-	import { api } from '#lib/stores/auth.ts';
+	import { api, LOCAL } from '#lib/stores/auth.ts';
 	import { locale as currentLocale, t, useLocale } from '#lib/i18n.ts';
 
 	type Data = {
@@ -57,6 +57,7 @@
 {#if d}
 	<div class="settings">
 		<h1><i class="bi bi-person-circle"></i> {d.username}</h1>
+		{#if !LOCAL}
 		<dl>
 			<dt>{t('settings.profile_email')}</dt>
 			<dd>{d.email}</dd>
@@ -65,6 +66,7 @@
 			{#if d.registration}<dt>{t('settings.profile_registered')}</dt>
 				<dd>{new Date(d.registration).toLocaleDateString(currentLocale)}</dd>{/if}
 		</dl>
+		{/if}
 
 		<section>
 			<h2><i class="bi bi-person"></i> {t('settings.display_name_title')}</h2>
@@ -78,6 +80,7 @@
 			</form>
 		</section>
 
+		{#if !LOCAL}
 		<section>
 			<h2><i class="bi bi-lock"></i> {t('settings.password_title')}</h2>
 			<form
@@ -101,6 +104,7 @@
 				<Button type="submit" disabled={busy}>{t('settings.password_title')}</Button>
 			</form>
 		</section>
+		{/if}
 
 		<section>
 			<h2><i class="bi bi-info-circle"></i> {t('settings.onboarding_title')}</h2>
@@ -118,6 +122,7 @@
 			<p class="help">{t('settings.onboarding_help')}</p>
 		</section>
 
+		{#if !LOCAL}
 		<section>
 			<h2><i class="bi bi-translate"></i> {t('settings.language')}</h2>
 			<form onsubmit={(e) => save('locale', { locale: d!.locale }, e).then((ok) => ok && useLocale(d!.locale))}>
@@ -130,6 +135,7 @@
 				<Button type="submit" disabled={busy || d.locale === currentLocale}>{t('settings.save')}</Button>
 			</form>
 		</section>
+		{/if}
 	</div>
 {/if}
 
