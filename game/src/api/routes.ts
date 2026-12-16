@@ -4,6 +4,7 @@ import { advisorRoutes } from './advisors.ts';
 import { commandCenterRoutes } from './commandCenter.ts';
 import { hangarRoutes } from './hangar.ts';
 import { nexusDbRoutes } from './nexusDb.ts';
+import { settingsRoutes } from './settings.ts';
 import { techtreeRoutes } from './techtree.ts';
 import { colonyRoutes } from './colony.ts';
 import { lobbyRoutes } from './lobby.ts';
@@ -19,4 +20,5 @@ export const routes: Routes = {
   ...commandCenterRoutes,
   ...hangarRoutes,
   ...nexusDbRoutes,
+  ...settingsRoutes,
 };

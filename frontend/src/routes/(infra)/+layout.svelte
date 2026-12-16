@@ -58,7 +58,7 @@
 
 {#key page.url.pathname}
 	<main class="infra-main">
-		{#if LOCAL && !/^\/(lobby$|run\/)/.test(page.url.pathname)}<ComingSoon />{:else}{@render children()}{/if}
+		{#if LOCAL && !/^\/(lobby$|settings$|run\/)/.test(page.url.pathname)}<ComingSoon />{:else}{@render children()}{/if}
 	</main>
 {/key}
 
