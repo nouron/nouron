@@ -4,10 +4,12 @@ namespace Tests\Port;
 
 use App\Models\User;
 use App\Services\AdvisorService;
+use App\Services\OnboardingHintService;
 use App\Services\OnboardingService;
 use App\Services\TickService;
 use App\Support\HangarBays;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Translation\Translator;
 use Laravel\Sanctum\Sanctum;
 
 require_once __DIR__.'/ExportSolGoldenTest.php';
@@ -106,6 +108,159 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
 
     private bool $training = false;
 
+    private bool $report = false;
+
+    /** The Sol report over everything recorded so far; texts are recorded as their language keys. */
+    public function test_export_hangar_report(): void
+    {
+        $this->report = true;
+        $this->salvage = true;
+        app()->instance('translator', new class(app('translation.loader'), 'de') extends Translator
+        {
+            public function get($key, array $replace = [], $locale = null, $fallback = true)
+            {
+                return '⟦'.$key.($replace === [] ? '' : '|'.json_encode($replace, JSON_UNESCAPED_UNICODE)).'⟧';
+            }
+        });
+        config(self::OVERRIDES);
+        config(['game.bypass.ap_checks' => false, 'game.bypass.resource_costs' => false,
+            'game.bypass.supply_checks' => false, 'game.bypass.victory' => false]);
+        app()->instance(TickService::class, new TickService(0));
+        $runs = [];
+        foreach (range(501, 506) as $seed) {
+            $runs[] = $this->playHangarRun($seed);
+        }
+        file_put_contents(base_path('game/test/golden/sol-report.json'),
+            json_encode(['overrides' => self::OVERRIDES, 'runs' => $runs], JSON_THROW_ON_ERROR)."\n");
+        $this->assertCount(6, $runs);
+    }
+
+    private bool $salvage = false;
+
+    private bool $hints = false;
+
+    /** Which onboarding hints are active after every step, with their text key, parameters and link. */
+    public function test_export_hangar_hints(): void
+    {
+        $this->hints = true;
+        $this->salvage = true;
+        app()->instance('translator', new class(app('translation.loader'), 'de') extends Translator
+        {
+            public function get($key, array $replace = [], $locale = null, $fallback = true)
+            {
+                return '⟦'.$key.'⟧';
+            }
+        });
+        config(self::OVERRIDES);
+        config(['game.bypass.ap_checks' => false, 'game.bypass.resource_costs' => false,
+            'game.bypass.supply_checks' => false, 'game.bypass.victory' => false]);
+        app()->instance(TickService::class, new TickService(0));
+        $runs = [];
+        foreach (range(501, 506) as $seed) {
+            DB::table('user_preferences')->delete();
+            $runs[] = $this->playHangarRun($seed);
+        }
+        file_put_contents(base_path('game/test/golden/hints.json'),
+            json_encode(['overrides' => self::OVERRIDES, 'runs' => $runs], JSON_THROW_ON_ERROR)."\n");
+        $this->assertCount(6, $runs);
+    }
+
+    /** Random play never mines a tile down far enough, so the warning is asked about depleted tiles, then undone. */
+    private function warnsWithDepletedTiles(): bool
+    {
+        DB::beginTransaction();
+        foreach (config('game.harvester.resource_max') as $type => $max) {
+            DB::table('colony_tiles')->where('colony_id', self::COLONY)->where('tile_type', $type)
+                ->update(['resource_amount' => intdiv((int) $max, 5)]);
+        }
+        $service = app(OnboardingHintService::class);
+        $warns = (new \ReflectionMethod($service, 'checkHintHarvesterLowRegolith'))->invoke($service, self::COLONY);
+        DB::rollBack();
+
+        return $warns;
+    }
+
+    private function activeHints(): array
+    {
+        $service = app(OnboardingHintService::class);
+        $run = DB::table('runs')->where('colony_id', self::COLONY)->where('status', 'active')->first();
+        $user = (int) DB::table('glx_colonies')->where('id', self::COLONY)->value('user_id');
+        $list = (new \ReflectionMethod($service, 'buildHintList'))
+            ->invoke($service, self::COLONY, $run ? (int) $run->current_tick : 0, $user);
+
+        foreach ($list as &$hint) {
+            if ($hint['key'] === 'hint_repair' && $hint['active']) {
+                $hint['text_params']['building'] = $this->canonicalMostDamaged($hint['text_params']['building']);
+            }
+        }
+        unset($hint);
+
+        return array_values(array_map(
+            fn ($h) => [$h['key'], $h['text_key'], (object) ($h['text_params'] ?? []), $h['target_url']],
+            array_filter($list, fn ($h) => $h['active']),
+        ));
+    }
+
+    /** Salvage flights to scanned finds, and data sweeps that really pay into a knowledge. */
+    public function test_export_hangar_salvage(): void
+    {
+        $this->salvage = true;
+        config(self::OVERRIDES);
+        config(['game.bypass.ap_checks' => false, 'game.bypass.resource_costs' => false,
+            'game.bypass.supply_checks' => false, 'game.bypass.victory' => false]);
+        app()->instance(TickService::class, new TickService(0));
+        $runs = [];
+        foreach (range(501, 506) as $seed) {
+            $runs[] = $this->playHangarRun($seed);
+        }
+        file_put_contents(base_path('game/test/golden/hangar-salvage.json'),
+            json_encode(['overrides' => self::OVERRIDES, 'runs' => $runs], JSON_THROW_ON_ERROR)."\n");
+        $this->assertCount(6, $runs);
+    }
+
+    /** PHP leaves the choice between equally damaged buildings to MySQL; the recording names the lowest id. */
+    private function canonicalMostDamaged(string $named): string
+    {
+        $rows = DB::table('colony_buildings as cb')->join('buildings as b', 'b.id', '=', 'cb.building_id')
+            ->where('cb.colony_id', self::COLONY)->where('cb.level', '>=', 1)
+            ->orderBy('b.id')->get(['b.name', 'cb.status_points', 'b.max_status_points']);
+        $ratio = fn ($row) => $row->status_points / $row->max_status_points;
+        $min = $rows->min($ratio);
+        $tied = $rows->filter(fn ($row) => abs($ratio($row) - $min) < 0.0001)->map(fn ($row) => '⟦techtree.'.$row->name.'⟧');
+        $this->assertContains($named, $tied->all());
+
+        return $tied->first();
+    }
+
+    private function salvageStep(int $bay): array
+    {
+        $tiles = DB::table('colony_tiles')->where('colony_id', self::COLONY)->orderBy('ring')->orderBy('q')->orderBy('r')->get();
+        $finds = $tiles->filter(fn ($t) => $t->is_deep_scanned && $t->event_type !== null)->values();
+        $tile = $this->pick((mt_rand(0, 6) > 0 && $finds->isNotEmpty() ? $finds : $tiles)->all());
+        $at = ['q' => $tile->q, 'r' => $tile->r];
+        $docked = DB::table('colony_ships')->where('colony_id', self::COLONY)->where('ship_state', 'docked')
+            ->whereNotNull('bay')->orderBy('bay')->get();
+        $pickBay = function (array $keys) use ($docked, $bay) {
+            $fit = $docked->filter(fn ($s) => in_array(HangarBays::shipKey((int) $s->ship_id), $keys, true))->values();
+
+            return mt_rand(0, 7) > 0 && $fit->isNotEmpty() ? (int) $this->pick($fit->all())->bay : $bay;
+        };
+        $free = $this->pick($tiles->where('ring', '>=', 2)->values()->all());
+
+        return match (mt_rand(0, 11)) {
+            0, 1, 2, 3 => ['type' => 'dispatch', 'bay' => $pickBay(['drone', 'freighter']), 'missionKey' => 'mission_find_salvage',
+                'difficulty' => 'normal', 'q' => $at['q'], 'r' => $at['r']],
+            4, 5, 6 => ['type' => 'grant', 'find' => ['q' => $free->q, 'r' => $free->r,
+                'kind' => $this->pick(['find_small', 'find_medium', 'find_large', 'find_large', 'find_false']),
+                'scanned' => mt_rand(0, 5) > 0]],
+            7 => ['type' => 'salvage', ...$at],
+            8 => ['type' => 'grant', 'hangarLevel' => $this->pick([0, 1, 2, 3, 3])],
+            9, 10 => ['type' => 'dispatch', 'bay' => $pickBay(['drone']), 'missionKey' => 'mission_data_sweep',
+                'difficulty' => $this->pick(['normal', 'hard']), 'researchId' => $this->pick([90, 91, 92, 93, 94, 95, 96])],
+            default => ['type' => 'grant', 'knowledge' => 91, 'level' => mt_rand(1, 5)],
+        };
+    }
+
     /** Path depth training of the mission families (yield factor) and the data sweep. */
     public function test_export_hangar_training(): void
     {
@@ -189,6 +344,12 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
             // The drone sits in the first bay.
             return $this->trainingStep(mt_rand(0, 3) > 0 ? 0 : $bay());
         }
+        if ($this->report && mt_rand(0, 99) < 10) {
+            return ['type' => 'stipend', 'tier' => $this->pick(['small', 'medium', 'large'])];
+        }
+        if ($this->salvage && mt_rand(0, 99) < ($this->report ? 25 : 45)) {
+            return $this->salvageStep($bay());
+        }
         $roll = mt_rand(0, 99);
 
         return match (true) {
@@ -235,7 +396,10 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
                 'ship_row_id' => array_search($step['shipId'], $this->shipNumbers, true) ?: 999999, 'bay' => $step['bay']]),
             'dispatch' => $this->postJson("/api/v1/colony/hangar/{$step['bay']}/dispatch",
                 ['mission_key' => $step['missionKey'], 'difficulty' => $step['difficulty']]
-                + (isset($step['researchId']) ? ['target' => ['research_id' => $step['researchId']]] : [])),
+                + (isset($step['researchId']) ? ['target' => ['research_id' => $step['researchId']]] : [])
+                + (isset($step['q']) ? ['target' => ['q' => $step['q'], 'r' => $step['r']]] : [])),
+            'stipend' => $this->postJson('/api/v1/colony/stipend', ['tier' => $step['tier']]),
+            'salvage' => $this->postJson('/api/v1/colony/tile/salvage', ['q' => $step['q'], 'r' => $step['r']]),
             'train' => $this->postJson("/api/v1/colony/path-depth/mission_family/{$step['family']}/invest", ['ap' => $step['ap']]),
             'recall' => $this->postJson("/api/v1/colony/hangar/{$step['bay']}/recall"),
             'repairShip' => $this->postJson("/api/v1/colony/hangar/{$step['bay']}/repair"),
@@ -251,6 +415,10 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
                 DB::table('colony_buildings')->where('colony_id', self::COLONY)->where('building_id', 44)
                     ->update(['level' => $step['hangarLevel'], 'status_points' => 20]);
             }
+            if (isset($step['find'])) {
+                DB::table('colony_tiles')->where(['colony_id' => self::COLONY, 'q' => $step['find']['q'], 'r' => $step['find']['r']])
+                    ->update(['event_type' => $step['find']['kind'], 'is_deep_scanned' => $step['find']['scanned']]);
+            }
             if (isset($step['shipStatus'])) {
                 DB::table('colony_ships')->where('colony_id', self::COLONY)->update(['status_points' => $step['shipStatus']]);
             }
@@ -265,7 +433,7 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
 
     protected function eventPrefixes(): array
     {
-        return [...parent::eventPrefixes(), 'hangar.', ...($this->training ? ['knowledge.'] : [])];
+        return [...parent::eventPrefixes(), 'hangar.', ...($this->training || $this->salvage ? ['knowledge.'] : [])];
     }
 
     private function hangarState(): array
@@ -278,6 +446,23 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
         $training = ! $this->training ? [] : ['training' => DB::table('colony_path_levels')->where('colony_id', self::COLONY)
             ->where('kind', 'mission_family')->orderBy('entity_key')->get()
             ->map(fn ($r) => [$r->entity_key, (int) $r->level, (int) $r->ap_spend])->all()];
+
+        if ($this->salvage) {
+            $training['finds'] = DB::table('colony_tiles')->where('colony_id', self::COLONY)
+                ->where(fn ($q) => $q->whereNotNull('event_type')->orWhere('is_deep_scanned', 1))->get()
+                ->sortBy([['q', 'asc'], ['r', 'asc']])->values()
+                ->map(fn ($t) => [$t->q, $t->r, $t->event_type, (bool) $t->is_deep_scanned])->all();
+        }
+
+        if ($this->report && $this->solReport !== null) {
+            $training['report'] = ['result_url' => null] + $this->solReport;
+            $this->solReport = null;
+        }
+
+        if ($this->hints) {
+            $training['hints'] = $this->activeHints();
+            $training['lowRegolith'] = $this->warnsWithDepletedTiles();
+        }
 
         return $training + [
             'ships' => $ships->map(fn ($s) => [$this->shipNumbers[$s->id], (int) $s->ship_id,

@@ -1,5 +1,6 @@
 // Port of what BarService creates on a Sol, and of the running contracts (GameTick).
 import { config } from '../data.ts';
+import { unlockCodex } from './codex.ts';
 import { reduceSeed, seededInt } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { levelOf } from './economy.ts';
@@ -235,7 +236,10 @@ export function cantinaSol(state: GameState): void {
     if (!encounter(state, level)) concern(state, level);
     information(state);
     const story = storyFigure(state);
-    if (story !== null) meet(state, story);
+    if (story !== null) {
+      unlockCodex(state, story);
+      meet(state, story);
+    }
   }
   for (const e of state.cantina.encounters) {
     if (e.type !== 'contract' || !e.accepted || e.resolved || e.endsTick === null || e.endsTick < state.tick) continue;

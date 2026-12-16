@@ -1,3 +1,4 @@
+import { config } from '../src/data.ts';
 import { describe, expect, it } from 'vitest';
 import { act, type Action } from '../src/rules/actions.ts';
 import { apAvailable } from '../src/rules/ap.ts';
@@ -106,8 +107,10 @@ describe('hangar', () => {
   });
 
   it('says so when a mission is not ported', () => {
-    const docked = ticks(ok(colony(1), request(85)), 1);
-    expect(error(docked, fly(1, 'mission_find_salvage'))).toBe('mission_not_ported');
+    const docked = ticks(ok(colony(3), request(85)), 1);
+    // The expedition needs a freighter; how it got into the bay does not matter here.
+    for (const ship of docked.ships) ship.shipId = config.ships.freighter.id;
+    expect(error(docked, fly(1, 'mission_ruin_expedition'))).toBe('mission_not_ported');
   });
 
   it('takes at most 20 AP of negotiation, like the PHP request validation', () => {

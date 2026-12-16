@@ -2,6 +2,7 @@
 // of their controllers.
 import { RuleError } from '../action.ts';
 import { config } from '../data.ts';
+import { unlockCodex } from './codex.ts';
 import { reduceSeed, seededInt } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { apAvailable, spendAp } from './ap.ts';
@@ -84,7 +85,11 @@ export function acceptOffer(state: GameState, rollKey: number, characterSlug: st
   gain(state, offer.getResourceId, amount);
   offer.accepted = true;
   payAp(state, cost);
-  if (characterSlug !== null) meet(state, characterSlug);
+  if (characterSlug !== null) {
+    const characters: Partial<Record<string, { game_role?: string }>> = config.characters;
+    if (characters[characterSlug]?.game_role === 'bar_trade') unlockCodex(state, characterSlug);
+    meet(state, characterSlug);
+  }
   trade(state, 'trade.bar_accepted');
 }
 
@@ -143,7 +148,9 @@ export function acceptEncounter(state: GameState, createdTick: number): void {
         Math.round((encounter.winChance ?? 0) * 1000);
     if (won) state.resources.credits += encounter.creditsAmount;
     encounter.resolved = true;
-    meet(state, encounter.type === 'wager' ? 'gambler' : 'scrap_dealer');
+    const host = encounter.type === 'wager' ? 'gambler' : 'scrap_dealer';
+    unlockCodex(state, host);
+    meet(state, host);
   }
   trade(state, `trade.bar_encounter_${encounter.type}`);
 }
@@ -231,6 +238,7 @@ export function resolveConcern(state: GameState, createdTick: number, knowledgeI
   payAp(state, cost);
   outcome(state, concern, knowledgeId, stake);
   concern.resolved = true;
+  if (['founder', 'preacher', 'stranger'].includes(slug)) unlockCodex(state, slug);
   meet(state, slug);
 }
 
@@ -268,6 +276,7 @@ export function resolveInformation(state: GameState, createdTick: number, knowle
     else used.researcherKnowledge = true;
   }
   found.resolved = true;
+  unlockCodex(state, found.slug);
   meet(state, found.slug);
 }
 

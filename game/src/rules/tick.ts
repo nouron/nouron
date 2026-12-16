@@ -17,8 +17,8 @@ import { curveYield, type KnowledgeKey, knowledgeLevel } from './knowledge.ts';
 /** PHP round(): halves away from zero (Math.round goes towards +infinity). */
 const round = (value: number): number => Math.sign(value) * Math.round(Math.abs(value));
 
-const event = (state: GameState, name: string, area: string): void => {
-  state.events.push({ tick: state.tick, event: name, area });
+const event = (state: GameState, name: string, area: string, params?: Record<string, unknown>): void => {
+  state.events.push({ tick: state.tick, event: name, area, ...(params ? { params } : {}) });
 };
 
 function decay(state: GameState): void {
@@ -35,7 +35,7 @@ function decay(state: GameState): void {
 const jobsOf = (state: GameState): number => state.resources.supply - freeSupply(state);
 
 /** Share of the workplaces that colonists fill; production shrinks with it. */
-function staffingShare(state: GameState): number {
+export function staffingShare(state: GameState): number {
   const jobs = jobsOf(state);
   return jobs === 0 ? 1 : Math.min(1, Math.max(0, state.resources.supply) / jobs);
 }
@@ -123,7 +123,7 @@ function food(state: GameState): void {
 }
 
 /** Events of the last Sols, faded by their profile. */
-function eventTrust(state: GameState): number {
+export function eventTrust(state: GameState): number {
   const values: Partial<Record<string, number>> = config.game.trust.events;
   const profiles: Record<string, number[]> = config.game.trust.event_profiles;
   const assigned: Partial<Record<string, string>> = config.game.trust.event_profile;
@@ -141,6 +141,13 @@ function eventTrust(state: GameState): number {
   return sum;
 }
 
+export function hungerTrust(state: GameState): number {
+  const rules = config.game.food;
+  if (state.hunger.streak < 1) return 0;
+  const share = state.hunger.need > 0 ? state.hunger.unfed / state.hunger.need : 0;
+  return -Math.max(rules.hunger_base_malus, round(share * rules.hunger_share_malus));
+}
+
 function trust(state: GameState): void {
   const perLevel = new Map(
     Object.values(config.buildings).map((b) => [b.id, 'trust_per_lv' in b ? b.trust_per_lv : 0]),
@@ -149,10 +156,8 @@ function trust(state: GameState): void {
     .filter((b) => b.statusPoints > 0)
     .reduce((sum, b) => sum + (perLevel.get(b.buildingId) ?? 0) * b.level, 0);
 
-  const { food: rules, trust: limits } = config.game;
-  const hungry = state.hunger.streak >= 1;
-  const share = hungry && state.hunger.need > 0 ? state.hunger.unfed / state.hunger.need : 0;
-  const hunger = hungry ? -Math.max(rules.hunger_base_malus, round(share * rules.hunger_share_malus)) : 0;
+  const { trust: limits } = config.game;
+  const hunger = hungerTrust(state);
 
   const fromKnowledge = Object.entries(config.knowledge).reduce(
     (sum, [key, k]) => sum + k.trust_per_lv * knowledgeLevel(state, key as KnowledgeKey),
@@ -168,7 +173,12 @@ function credits(state: GameState): void {
   const { nexus_subsidy: subsidy, relay_bonus_per_uplink_level: relay } = config.game.credits;
   const total = subsidy + levelOf(state, UPLINK_STATION) * relay;
   state.resources.credits += total;
-  if (total > 0) event(state, 'colony.passive_credits', 'colony');
+  if (total > 0) {
+    event(state, 'colony.passive_credits', 'colony', {
+      subsidy,
+      relay_bonus: levelOf(state, UPLINK_STATION) * relay,
+    });
+  }
 }
 
 /** What the colony cannot pay is added to the Nexus debt. */

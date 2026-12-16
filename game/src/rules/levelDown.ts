@@ -15,7 +15,12 @@ export const RESOURCE_KEYS = new Map([
 export function levelDown(state: GameState, b: GameState['buildings'][number], hubLevel: number): void {
   b.level = Math.max(1, b.level - 1);
   b.statusPoints = buildingById(b.buildingId).maxStatusPoints;
-  state.events.push({ tick: state.tick, event: 'techtree.level_down', area: 'techtree' });
+  state.events.push({
+    tick: state.tick,
+    event: 'techtree.level_down',
+    area: 'techtree',
+    params: { entity_name: buildingById(b.buildingId).name, new_level: b.level },
+  });
 
   const { recycle_min_level: minLevel, recycle_pct: pct } = config.buildings.securityHub;
   if (hubLevel < minLevel) return;

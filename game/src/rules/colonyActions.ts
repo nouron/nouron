@@ -5,6 +5,7 @@ import type { GameState } from '../state.ts';
 import { apAvailable, spendAp } from './ap.ts';
 import { levelOf, supplyCap } from './economy.ts';
 import { COMMAND_CENTER, HANGAR, UPLINK_STATION } from './ids.ts';
+import { findInFlight } from './findFlight.ts';
 import { dailySpent, recordDaily } from './knowledge.ts';
 
 const FREE_SCAN_KEY = 'free_scan';
@@ -38,7 +39,7 @@ export function salvageFind(state: GameState, q: number, r: number): void {
   const type = tile.eventType;
   if (!type?.startsWith('find_')) fail('no_find');
   if (type === 'find_false') fail('find_false');
-  // ponytail: no salvage flight yet, so a find can never be reserved by one (find_in_flight).
+  if (findInFlight(state, q, r)) fail('find_in_flight');
   if (levelOf(state, HANGAR) >= 1) fail('salvage_by_flight');
   const found = FINDS.find((t) => t === type) ?? fail('no_find');
   const { ap, rg } = config.game.finds.types[found];
@@ -60,7 +61,7 @@ export function stipend(state: GameState, tier: string): void {
   if (state.resources.credits < chosen.cost) fail('stipend_no_credits');
   state.resources.credits -= chosen.cost;
   state.trustEvents.push({ tick, type: chosen.event_key });
-  state.events.push({ tick, event: 'colony.stipend_purchased', area: 'colony' });
+  state.events.push({ tick, event: 'colony.stipend_purchased', area: 'colony', params: { tier, cost: chosen.cost } });
 }
 
 /** Teardown by the player: one level down, free of charge; a construction site on level 0 is cancelled. */

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 // Shared by the replay tests: the recorders' debug steps and the state shape they record.
 import { expect } from 'vitest';
 import { config } from '../src/data.ts';
@@ -197,4 +198,12 @@ export function replaySols(
     }
     expect({ ...snapshot(state, before), ...solState(state), ...extra(state, before) }, label).toEqual(expected);
   });
+}
+
+/** Reads a big recording at run time: imported, tsc would infer a type from megabytes of JSON. */
+export function readGolden(name: string) {
+  return JSON.parse(readFileSync(new URL(`./golden/${name}.json`, import.meta.url), 'utf8')) as {
+    overrides: Parameters<typeof applyOverrides>[0];
+    runs: { seed: Parameters<typeof replaySols>[0]; steps: Parameters<typeof replaySols>[1] }[];
+  };
 }

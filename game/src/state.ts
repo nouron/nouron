@@ -77,6 +77,8 @@ const cantinaSchema = z.object({
   navVoucherActive: z.boolean(),
   /** Characters met in this run and how close the colony is to them. */
   relationships: z.array(z.object({ character: z.string(), level: count, apSpent: count })),
+  /** How often each character's codex was advanced in this run. */
+  codex: z.record(z.string(), count),
   /** Tomas' advice. */
   bartender: z.object({ adviceCount: count, lastTick: int.nullable() }),
   /** Discounts on one building level, won in the cantina. */
@@ -215,6 +217,8 @@ const stateSchema = z.object({
       succeeded: z.boolean().nullable(),
       /** The knowledge a data sweep flies for. */
       researchId: int.optional(),
+      /** The find a salvage flight flies to. */
+      target: z.object({ q: int, r: int }).optional(),
     }),
   ),
   /** Path depth of the mission families. */
@@ -224,7 +228,15 @@ const stateSchema = z.object({
   cantina: cantinaSchema,
   merchant: merchantSchema,
   tiles: z.array(tileSchema),
-  events: z.array(z.object({ tick: int, event: z.string(), area: z.string() })),
+  events: z.array(
+    z.object({
+      tick: int,
+      event: z.string(),
+      area: z.string(),
+      /** What the Sol report says about the event. */
+      params: z.record(z.string(), z.unknown()).optional(),
+    }),
+  ),
   /** Every successful player action, in order: the basis for replaying a run later. */
   actions: z.array(z.object({ tick: int, action: z.looseObject({ type: z.string() }) })),
 });

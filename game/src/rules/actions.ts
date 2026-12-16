@@ -41,6 +41,7 @@ import {
 } from './cantinaActions.ts';
 import { deepScan, salvageFind, stipend, teardown } from './colonyActions.ts';
 import { train } from './training.ts';
+import { unlockCodex } from './codex.ts';
 import { secure } from './encounters.ts';
 import { assignShip, type Difficulty, dispatch, ensureGiftDrone, recall, repairShip, requestShip } from './hangar.ts';
 import { buyItem, openMerchant } from './merchant.ts';
@@ -62,7 +63,15 @@ export type Action =
   | { type: 'repay' }
   | { type: 'requestShip'; shipId: number; nexusCredit: boolean; consulAp: number }
   | { type: 'assignShip'; shipId: number; bay: number }
-  | { type: 'dispatch'; bay: number; missionKey: string; difficulty: Difficulty; researchId?: number }
+  | {
+      type: 'dispatch';
+      bay: number;
+      missionKey: string;
+      difficulty: Difficulty;
+      researchId?: number;
+      q?: number;
+      r?: number;
+    }
   | { type: 'train'; family: string; ap: number }
   | { type: 'recall'; bay: number }
   | { type: 'repairShip'; bay: number }
@@ -101,8 +110,14 @@ function fail(code: string): never {
   throw new RuleError(code);
 }
 
-const log = (state: GameState, event: string, area = 'colony', tick = state.tick): void => {
-  state.events.push({ tick, event, area });
+const log = (
+  state: GameState,
+  event: string,
+  area = 'colony',
+  tick = state.tick,
+  params?: Record<string, unknown>,
+): void => {
+  state.events.push({ tick, event, area, ...(params ? { params } : {}) });
 };
 
 const findBuilding = (state: GameState, buildingId: number, instanceId: number): Building | undefined =>
@@ -280,7 +295,10 @@ function investOnce(state: GameState, buildingId: number, instanceId: number): b
     state.resources.supply = supplyCap(state);
     state.trustEvents.push({ tick: state.tick + 1, type: 'building_level_up' });
     if (buildingId === HANGAR) ensureGiftDrone(state);
-    if (buildingId === BAR) meet(state, 'bartender');
+    if (buildingId === BAR) {
+      unlockCodex(state, 'bartender');
+      meet(state, 'bartender');
+    }
   }
   log(state, 'colony.building_invested');
   if (leveledUp && isCc) {
@@ -344,7 +362,10 @@ function hire(state: GameState, { personellId }: { personellId: number }): Actio
     activeTicks: 0,
     lockedUntilTick: null,
   });
-  log(state, 'techtree.advisor_hired', 'techtree', state.tick + 1);
+  log(state, 'techtree.advisor_hired', 'techtree', state.tick + 1, {
+    advisor_type: key,
+    credits_cost: advisor.credits,
+  });
   return {};
 }
 

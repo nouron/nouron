@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-15
+
+- Offline-Portierung: Bergungsflug zu gescannten Funden ergänzt; die Auszahlung der Datensammlung ist jetzt ebenfalls gegen das PHP-Spiel geprüft.
+- Offline-Portierung: Sol-Bericht ergänzt, verglichen mit den Berichten des PHP-Spiels.
+- Offline-Portierung: Fortschritt im Charakter-Kodex wird im Lauf mitgezählt.
+- Offline-Portierung: Hinweise in der Kolonie ergänzt und mit dem PHP-Spiel verglichen; einzelne Textvarianten kamen in der Aufnahme nicht vor.
+
 ## 2026-12-14
 
 - Offline-Portierung (ADR 0008): Cantina (Angebote, Verhandeln, Begegnungen, Anliegen, Gespräche, Tomas), Händler, Handelsvorteil und Nexus-Importe laufen im neuen Kern, geprüft gegen Aufzeichnungen aus dem PHP-Spiel; das PHP-Spiel und das Frontend sind unverändert.

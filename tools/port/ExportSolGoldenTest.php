@@ -164,10 +164,14 @@ class ExportSolGoldenTest extends ExportActionsGoldenTest
         return ['q' => $tile->q, 'r' => $tile->r];
     }
 
+    /** The Sol report of the last Sol change. */
+    protected ?array $solReport = null;
+
     protected function apply(array $step): array
     {
         if ($step['type'] === 'sol') {
-            $this->postJson('/api/v1/sol/next')->assertStatus(200);
+            $response = $this->postJson('/api/v1/sol/next')->assertStatus(200);
+            $this->solReport = $response->json();
             $this->useTick($this->tick + 1);
 
             return ['ok' => true];

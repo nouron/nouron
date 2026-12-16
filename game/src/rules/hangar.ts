@@ -1,5 +1,5 @@
 // Port of HangarService, the hangar routes and the hangar phases of the GameTick command.
-// ponytail: salvage flight and ruin expedition are not ported yet.
+// The ruin expedition is not ported: the PHP game never generates a ruin to fly to.
 import { RuleError } from '../action.ts';
 import { config } from '../data.ts';
 import { crc32, reduceSeed, seededInt } from '../rng.ts';
@@ -8,6 +8,7 @@ import { advisorId, apAvailable, spendAp } from './ap.ts';
 import { levelOf, statusValue } from './economy.ts';
 import { COMMAND_CENTER, HANGAR } from './ids.ts';
 import { investBonus, type KnowledgeKey, knowledgeLevel } from './knowledge.ts';
+import { completeFindFlight, FIND_MISSION, planFindFlight } from './findFlight.ts';
 import { yieldFactor } from './training.ts';
 
 export type Difficulty = 'easy' | 'normal' | 'hard';
@@ -62,8 +63,8 @@ function addShip(state: GameState, ship: Omit<Ship, 'id' | 'statusPoints' | 'apS
   state.ships.push({ id: state.nextShipId++, statusPoints: maxStatus(), apSpent: 0, ...ship });
 }
 
-const log = (state: GameState, event: string): void => {
-  state.events.push({ tick: state.tick, event, area: 'colony' });
+const log = (state: GameState, event: string, params?: Record<string, unknown>): void => {
+  state.events.push({ tick: state.tick, event, area: 'colony', ...(params ? { params } : {}) });
 };
 
 /** The gift drone lands on the apron with the first hangar level, once. */
@@ -160,7 +161,7 @@ function provisions(state: GameState, mission: Mission, distance: number): numbe
 
 export function dispatch(
   state: GameState,
-  a: { bay: number; missionKey: string; difficulty: Difficulty; researchId?: number },
+  a: { bay: number; missionKey: string; difficulty: Difficulty; researchId?: number; q?: number; r?: number },
 ): void {
   const mission = catalog[a.missionKey] ?? fail('unknown_mission');
   if (!mission.difficulties.includes(a.difficulty)) fail('invalid_difficulty');
@@ -172,17 +173,19 @@ export function dispatch(
   const gate = gateOf(mission);
   if (gate && knowledgeLevel(state, gate[0]) < gate[1]) fail('knowledge_gate');
   const wantsKnowledge = mission.target_type === 'knowledge';
-  if (mission.target_type !== undefined && !wantsKnowledge) fail('mission_not_ported');
+  if (mission.target_type === 'ruin_tile') fail('mission_not_ported');
   const knowledgeIds = Object.values(config.knowledge).map((k): number => k.id);
   if (wantsKnowledge && !knowledgeIds.includes(a.researchId ?? 0)) fail('invalid_target');
 
-  const distance = mission.sol_distance ?? 0;
+  const find = mission.target_type === 'find_tile' ? planFindFlight(state, ship.shipId, a.q, a.r) : null;
+
+  const distance = find?.distance ?? mission.sol_distance ?? 0;
   // A ship only starts if it comes home with status points left.
   const wear = Math.round(shipRules.wear_per_sol * 2 * distance * 100) / 100;
   if (ship.statusPoints - wear <= 0) fail('ship_too_worn');
-  const ap = missionAp(state, distance);
+  const ap = find?.ap ?? missionAp(state, distance);
   if (apAvailable(state) < ap) fail('no_nav_ap');
-  const organics = provisions(state, mission, distance);
+  const organics = find?.organics ?? provisions(state, mission, distance);
   if (state.resources.organics < organics) fail('no_organika');
 
   ship.state = 'dispatched';
@@ -198,6 +201,7 @@ export function dispatch(
     state: 'active',
     succeeded: null,
     ...(wantsKnowledge ? { researchId: a.researchId } : {}),
+    ...(find ? { target: find.target } : {}),
   });
 }
 
@@ -292,7 +296,7 @@ export function hangarMissions(state: GameState): void {
       ship.state = 'docked';
       mission.state = 'aborted';
       mission.recallTick = state.tick;
-      log(state, 'hangar.mission_aborted');
+      log(state, 'hangar.mission_aborted', { mission_key: mission.key });
       continue;
     }
     ship.statusPoints = status;
@@ -301,8 +305,16 @@ export function hangarMissions(state: GameState): void {
     // The mission's position within the run seeds success and rewards (RunSeed::rowOrdinal).
     const seed = reduceSeed(BigInt(state.seed)) + BigInt(index + 1);
     // A mission that left the catalog still comes home, without a reward.
-    const success = !entry || seededInt(seed + 1n, 0, 9999) / 10000 <= successChance(state, entry, mission.difficulty);
-    if (success) {
+    let success: boolean;
+    if (mission.key === FIND_MISSION) {
+      // No roll: the flight succeeds if the find is still there.
+      success = mission.target !== undefined && completeFindFlight(state, mission.target, ship.shipId);
+    } else {
+      success = !entry || seededInt(seed + 1n, 0, 9999) / 10000 <= successChance(state, entry, mission.difficulty);
+    }
+    if (mission.key === FIND_MISSION) {
+      // Paid above.
+    } else if (success) {
       const multiplier = rules.reward_multiplier[mission.difficulty];
       const factor = yieldFactor(state, mission.key);
       if (entry) payRewards(state, entry.reward, seed, multiplier, factor, mission.researchId);
@@ -312,6 +324,9 @@ export function hangarMissions(state: GameState): void {
     ship.state = 'docked';
     mission.state = 'completed';
     mission.succeeded = success;
-    log(state, success ? 'hangar.mission_completed' : 'hangar.mission_failed');
+    log(state, success ? 'hangar.mission_completed' : 'hangar.mission_failed', {
+      mission_key: mission.key,
+      ...(!success && mission.key === FIND_MISSION ? { find_missing: true } : {}),
+    });
   }
 }
