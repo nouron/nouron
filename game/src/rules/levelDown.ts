@@ -19,7 +19,13 @@ export function levelDown(state: GameState, b: GameState['buildings'][number], h
     tick: state.tick,
     event: 'techtree.level_down',
     area: 'techtree',
-    params: { entity_name: buildingById(b.buildingId).name, new_level: b.level },
+    params: {
+      entity_type: 'building',
+      entity_name: buildingById(b.buildingId).name,
+      new_level: b.level,
+      tech_id: b.buildingId,
+      instance_id: b.instanceId,
+    },
   });
 
   const { recycle_min_level: minLevel, recycle_pct: pct } = config.buildings.securityHub;

@@ -98,6 +98,8 @@ class ExportCantinaGoldenTest extends ExportSolGoldenTest
         $runs = [];
         foreach ($seeds as $seed) {
             DB::table('user_preferences')->delete();
+            DB::table('character_codex_entries')->delete();
+            DB::table('colony_log')->delete();
             $this->apiStep = 0;
             $this->calls = [];
             $runs[] = $this->playCantinaRun($seed);
@@ -197,15 +199,34 @@ class ExportCantinaGoldenTest extends ExportSolGoldenTest
         return ['method' => 'GET', 'path' => '/cantina', 'body' => null, 'status' => $response->status(), 'response' => $body];
     }
 
+    /** Log entries without their row id and raw parameters: the screen shows neither. */
+    private function plainRead(string $path): array
+    {
+        $response = $this->getJson('/api/v1'.$path);
+        $body = $response->json();
+        foreach ($body['entries'] ?? [] as $i => $entry) {
+            unset($body['entries'][$i]['id'], $body['entries'][$i]['params'], $body['entries'][$i]['_collapsed']);
+        }
+
+        return ['method' => 'GET', 'path' => $path, 'body' => null, 'status' => $response->status(), 'response' => $body];
+    }
+
     private function apiCalls(): array
     {
         if (! $this->screen) {
             return [];
         }
-        if ($this->apiStep++ % 3 === 0
-            && DB::table('runs')->where('user_id', self::USER)->where('status', 'active')->exists()) {
-            $this->calls[] = $this->screenRead();
+        if (DB::table('runs')->where('user_id', self::USER)->where('status', 'active')->exists()) {
+            if ($this->apiStep % 3 === 0) {
+                $this->calls[] = $this->screenRead();
+            }
+            if ($this->apiStep % 20 === 10) {
+                foreach (['/comm-log?tab=log', '/comm-log?tab=nexus', '/codex'] as $path) {
+                    $this->calls[] = $this->plainRead($path);
+                }
+            }
         }
+        $this->apiStep++;
         $calls = $this->calls;
         $this->calls = [];
 
