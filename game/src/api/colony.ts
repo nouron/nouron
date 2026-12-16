@@ -277,7 +277,7 @@ function colonyData({ session, t }: Ctx) {
   return {
     body: {
       tiles,
-      colony: { id: 1, name: run.name },
+      colony: { id: 1, name: run.name || t('lobby.colony_unnamed') },
       ccLevel: levelOf(state, COMMAND_CENTER),
       buildingCcLevelOffset: config.game.building_cc_level_offset,
       ccGateTemplate: t('colony.error_building_cc_gate', { level: ':level' }),
