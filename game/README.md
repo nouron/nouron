@@ -74,15 +74,15 @@ npm run build:local                      # static site in frontend/build, images
 ```
 
 Texts come from `src/data/lang/*.json`; after a change in `lang/` run `php tools/port/export-data.php`.
-Connected so far: lobby, run result, colony screen with all its actions, ending a Sol. The other screens show a
-placeholder.
+Connected so far: lobby, run result, colony screen with all its actions, ending a Sol, advisors, techtree, command
+center. The other screens show a placeholder.
 
 ## Not ported yet
 
 - Left out on purpose: the ruin expedition (PHP never generates ruins) and the level-down of knowledge (no screen
   offers it)
 - Read-only helpers for the screens (merchant forecast, price breakdowns, conversation options, what Tomas said today)
-- API endpoints of the other screens (advisors, techtree, command center, hangar, cantina, merchant, Nexus, codex,
+- API endpoints of the other screens (hangar, cantina, merchant, Nexus, codex,
   settings), PWA, fonts and icon font without CDN
 
 A run can be lost and won. It is not yet the full game.

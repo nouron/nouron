@@ -347,6 +347,15 @@ const nextSol = withRun((ctx, run) => {
   const before = run.state;
   const outcome = apply(ctx, run, { type: 'endSol' });
   if (!outcome.ok) return { status: 422, body: { error: outcome.error } };
+  const [was, is] = [before.resources, run.state.resources];
+  // For the command center: what the Sol changed, net.
+  run.lastSolDeltas = {
+    regolith: is.regolith - was.regolith,
+    werkstoffe: is.compounds - was.compounds,
+    organika: is.organics - was.organics,
+    credits: is.credits - was.credits,
+    trust: is.trust - was.trust,
+  };
   const report = solReport(before, run.state, ctx.t);
   return { body: run.state.run.status === 'active' ? report : { ...report, result_url: `/run/${String(run.id)}` } };
 });

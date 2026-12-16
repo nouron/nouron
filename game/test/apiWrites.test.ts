@@ -6,8 +6,9 @@ import { act, type Action } from '../src/rules/actions.ts';
 import { newRun } from '../src/rules/newRun.ts';
 import { applyOverrides, applyRowGrants, type DebugStep, readGolden } from './replayHelpers.ts';
 
-const golden = readGolden('api-writes');
-applyOverrides(golden.overrides);
+// The colony screen with its actions, and the advisor, techtree and command center screens.
+const goldens = ['api-writes', 'api-screens'].map((name) => ({ name, ...readGolden(name) }));
+for (const golden of goldens) applyOverrides(golden.overrides);
 
 type Json = unknown;
 interface Call {
@@ -25,7 +26,7 @@ const isObject = (v: Json): v is Record<string, Json> => typeof v === 'object' &
 function firstDiff(got: Json, want: Json, path: string): string | null {
   if (isObject(got) && isObject(want)) {
     for (const key of new Set([...Object.keys(got), ...Object.keys(want)])) {
-      if (/\.tiles?(\.\d+)?$/.test(path) && DB_COLUMNS.has(key)) continue;
+      if ((/\.tiles?(\.\d+)?$/.test(path) || path.endsWith('.advisor')) && DB_COLUMNS.has(key)) continue;
       const diff = firstDiff(got[key], want[key], `${path}.${key}`);
       if (diff) return diff;
     }
@@ -40,48 +41,57 @@ function firstDiff(got: Json, want: Json, path: string): string | null {
 const t = (key: string, params: Record<string, string | number> = {}): string =>
   Object.keys(params).length === 0 ? `⟦${key}⟧` : `⟦${key}|${JSON.stringify(params)}⟧`;
 
-describe.each(golden.runs)('local API actions, seed $seed', ({ seed, steps }) => {
-  it('answers like Laravel', async () => {
-    let session: Session = {
-      run: {
-        id: 1,
-        state: newRun(BigInt(seed)),
-        name: '',
-        startedAt: 'x',
-        endedAt: null,
-        lastSolDeltas: null,
-        nexusReadUpTo: 0,
-      },
-      profile: emptyProfile(),
-    };
-    let compared = 0;
-    for (const [index, recorded] of steps.entries()) {
-      const { api: calls } = recorded.state as { api: Call[] };
-      const step = recorded.step as Action | DebugStep | { type: 'dismiss' };
-      if (calls.length === 0) {
-        const run = session.run;
-        if (!run || step.type === 'dismiss') throw new Error(`step ${String(index)} has no call`);
-        if (step.type === 'grant') run.state = applyRowGrants(run.state, step);
-        else {
-          const outcome = act(run.state, step.type === 'sol' ? { type: 'endSol' } : step);
-          if (outcome.ok) run.state = outcome.state;
+describe.each(goldens)('$name', ({ runs }) => {
+  describe.each(runs)('seed $seed', ({ seed, steps }) => {
+    it('answers like Laravel', async () => {
+      let session: Session = {
+        run: {
+          id: 1,
+          state: newRun(BigInt(seed)),
+          name: '',
+          startedAt: 'x',
+          endedAt: null,
+          lastSolDeltas: null,
+          nexusReadUpTo: 0,
+        },
+        profile: emptyProfile(),
+      };
+      let compared = 0;
+      for (const [index, recorded] of steps.entries()) {
+        const { api: calls } = recorded.state as { api: Call[] };
+        const step = recorded.step as Action | DebugStep | { type: 'dismiss' };
+        // A step without a recorded action request is applied directly; screens are read afterwards.
+        if (calls.every((c) => c.method === 'GET')) {
+          const run = session.run;
+          if (!run || step.type === 'dismiss') throw new Error(`step ${String(index)} has no call`);
+          if (step.type === 'grant') run.state = applyRowGrants(run.state, step);
+          else {
+            const outcome = act(run.state, step.type === 'sol' ? { type: 'endSol' } : step);
+            if (outcome.ok) run.state = outcome.state;
+          }
+          continue;
         }
-        continue;
+        for (const call of calls) {
+          const store = memorySessionStore(JSON.stringify(session));
+          const local = createLocalApi(
+            { store, texts: {}, translate: t, newSeed: () => 1, today: () => 'today' },
+            routes,
+          );
+          // Laravel addresses an advisor by its row id, the local API by its type.
+          const who = (step as { personellId?: number }).personellId;
+          const path = call.path.replace(/^\/advisors\/\d+/, `/advisors/${String(who)}`);
+          const got = await local.handle(call.method, path, call.body);
+          const label = `step ${String(index)} ${call.method} ${call.path} ${JSON.stringify(call.body)} `;
+          // Laravel's own validation messages are not rebuilt; the status is what the screens use.
+          if (!(isObject(call.response) && 'errors' in call.response)) {
+            expect(firstDiff(JSON.parse(JSON.stringify(got.body)), call.response, label)).toBeNull();
+          }
+          expect(got.status, label).toBe(call.status);
+          session = parseSession(await store.load());
+          compared++;
+        }
       }
-      for (const call of calls) {
-        const store = memorySessionStore(JSON.stringify(session));
-        const local = createLocalApi(
-          { store, texts: {}, translate: t, newSeed: () => 1, today: () => 'today' },
-          routes,
-        );
-        const got = await local.handle(call.method, call.path, call.body);
-        const label = `step ${String(index)} ${call.method} ${call.path} ${JSON.stringify(call.body)} `;
-        expect(firstDiff(JSON.parse(JSON.stringify(got.body)), call.response, label)).toBeNull();
-        expect(got.status, label).toBe(call.status);
-        session = parseSession(await store.load());
-        compared++;
-      }
-    }
-    expect(compared).toBeGreaterThan(100);
-  }, 180_000);
+      expect(compared).toBeGreaterThan(100);
+    }, 180_000);
+  });
 });
