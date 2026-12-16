@@ -1,7 +1,18 @@
 import type { Routes } from './index.ts';
 import { actionRoutes } from './actions.ts';
+import { advisorRoutes } from './advisors.ts';
+import { commandCenterRoutes } from './commandCenter.ts';
+import { techtreeRoutes } from './techtree.ts';
 import { colonyRoutes } from './colony.ts';
 import { lobbyRoutes } from './lobby.ts';
 import { shellRoutes } from './shell.ts';
 
-export const routes: Routes = { ...shellRoutes, ...colonyRoutes, ...actionRoutes, ...lobbyRoutes };
+export const routes: Routes = {
+  ...shellRoutes,
+  ...colonyRoutes,
+  ...actionRoutes,
+  ...lobbyRoutes,
+  ...advisorRoutes,
+  ...techtreeRoutes,
+  ...commandCenterRoutes,
+};

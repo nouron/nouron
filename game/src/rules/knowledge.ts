@@ -182,3 +182,19 @@ export function levelUpKnowledge(state: GameState, id: number): ResearchResult {
   // The PHP endpoint reports leveled_up only for the "add" order.
   return { leveledUp: false };
 }
+
+/** What the techtree screen shows about one knowledge. */
+export function knowledgeProgress(state: GameState, id: number) {
+  const { costs, maxLevel } = definition(id);
+  const row = state.knowledge.find((k) => k.researchId === id);
+  const level = row?.level ?? 0;
+  const cap = config.game.knowledge_ap_cap_per_sol.base + capBonus(state, 'scientist');
+  const spent = dailySpent(state, `knowledge:${String(id)}`);
+  return {
+    level,
+    apSpent: row?.apSpent ?? 0,
+    apForLevelup: apForLevelup(state, costs, level),
+    maxLevel,
+    apCap: { cap, spent, remaining: Math.max(0, cap - spent) },
+  };
+}

@@ -28,12 +28,12 @@ const PATHS = new Set([SCIENCELAB, HANGAR, BAR]);
 const label = (name: string, t: Translate) => t(`techtree.${name}`);
 const description = (name: string, t: Translate) => t(`buildings.${name.replace(/^building_/, '')}_desc`);
 
-function imageSlug(name: string): string {
+export function imageSlug(name: string): string {
   const key = name.replace(/^building_/, '');
   return key === 'bar' ? 'cantina' : key.replace(/([A-Z])/g, '-$1').toLowerCase();
 }
 
-function unlocksAt(buildingId: number, level: number, t: Translate) {
+export function unlocksAt(buildingId: number, level: number, t: Translate) {
   const names: string[] = [];
   for (const table of [reference.buildings, reference.ships, reference.personell]) {
     for (const row of table) {
