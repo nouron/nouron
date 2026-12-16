@@ -101,6 +101,28 @@ jobs:
       - name: Build
         run: npm run build
 
+  # The offline TypeScript core, including the parity tests against recordings of Laravel.
+  game:
+    name: Offline core
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: game
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+      - name: npm ci
+        run: npm ci
+      - name: Typecheck, lint, tests
+        run: npm run check
+
   tests:
     name: PHPUnit (${{ matrix.suite }})
     needs: changes

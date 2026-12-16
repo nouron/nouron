@@ -8,6 +8,7 @@
 - Offline-Portierung 6c: Hangar (Schiffe, Buchten, Missionen, Reparatur, Training) läuft ohne Server, ebenso Datenarchiv und Einstellungen (Teile von 6e).
 - Offline-Portierung 6d: Cantina (Angebote, Feilschen, Gäste, Gespräche, Tomas) und Händler laufen ohne Server. Dabei falsche Gebäude-ID des Handelspostens in der Offline-Kommandozentrale behoben.
 - Offline-Portierung 6e: Protokoll (mit Nexus-Funk) und Charakter-Kodex laufen ohne Server; Ungelesen-Zähler zählt nur Nexus-Nachrichten. Offen: Sprachwechsel offline und 6f (PWA, Schriften/Icons ohne CDN).
+- CI prüft den Offline-Kern (`game/`: Typen, Lint, Tests inkl. Vergleich gegen Laravel) bei jedem PR.
 
 ## 2026-12-15
 
