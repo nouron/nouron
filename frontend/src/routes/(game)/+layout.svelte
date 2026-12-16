@@ -8,11 +8,14 @@
 	import DebugBar from '#lib/components/DebugBar.svelte';
 	import ResourceRail from '#lib/components/ResourceRail.svelte';
 	import FeedbackButton from '#lib/components/FeedbackButton.svelte';
-	import { token } from '#lib/stores/auth.ts';
+	import ComingSoon from '#lib/components/ComingSoon.svelte';
+	import { LOCAL, token } from '#lib/stores/auth.ts';
 	import { refreshShell, shell, solEpoch } from '#lib/stores/shell.ts';
 
 	let { children } = $props();
 	let feedback = $state<FeedbackButton>();
+	/** Screens the offline build can already answer. */
+	const PORTED = ['/colony'];
 
 	$effect(() => {
 		if (!$token) goto('/login');
@@ -63,7 +66,9 @@
 {/if}
 
 {#key page.url.pathname + page.url.search + ':' + $solEpoch}
-	<main>{@render children()}</main>
+	<main>
+		{#if LOCAL && !PORTED.includes(page.url.pathname)}<ComingSoon />{:else}{@render children()}{/if}
+	</main>
 {/key}
 
 {#if $shell}

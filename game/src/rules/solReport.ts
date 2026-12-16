@@ -282,7 +282,7 @@ function phase1Labels(state: GameState, t: Translate) {
     .map((c) => ({ ...c, label: t(`colony.sol_report_phase1_${c.key}`) }));
 }
 
-function taskLabel(key: string, target: number, t: Translate): string {
+export function taskLabel(key: string, target: number, t: Translate): string {
   const pool: Partial<Record<string, Params>> = config.game.run.tasks;
   const params = pool[key] ?? {};
   const replace: Record<string, string> = { target: thousands(target) };
@@ -300,7 +300,7 @@ function taskLabel(key: string, target: number, t: Translate): string {
   return t(`run.${key}`, replace);
 }
 
-function phaseProgress(state: GameState, t: Translate) {
+export function phaseProgress(state: GameState, t: Translate) {
   if (state.run.status !== 'active') return { phase: 1, criteria: [] };
   if (state.run.phase === 1) return { phase: 1, criteria: phase1Labels(state, t) };
 

@@ -61,14 +61,29 @@ The offers, events and visits of the game state are named by their Sol, not by r
 The exporters `ExportTradeGoldenTest` (`--filter test_export_trade`, ~4 minutes) and `ExportCantinaGoldenTest`
 (`--filter test_export_cantina`, ~13 minutes) record these.
 
+## Offline build of the frontend
+
+`src/api/` answers the frontend's `/api/v1` calls from a session (current run and profile, stored in IndexedDB).
+`test/apiReads.test.ts` and `test/apiWrites.test.ts` compare status and body with recordings of Laravel.
+
+```bash
+npm ci                                   # in game/
+cd ../frontend && npm ci
+npm run dev:local                        # dev server without Laravel
+npm run build:local                      # static site in frontend/build, images included
+```
+
+Texts come from `src/data/lang/*.json`; after a change in `lang/` run `php tools/port/export-data.php`.
+Connected so far: lobby, run result, colony screen with all its actions, ending a Sol. The other screens show a
+placeholder.
+
 ## Not ported yet
 
 - Left out on purpose: the ruin expedition (PHP never generates ruins) and the level-down of knowledge (no screen
   offers it)
 - Read-only helpers for the screens (merchant forecast, price breakdowns, conversation options, what Tomas said today)
-- The player profile: codex totals over all runs (a run counts its own entries, `rules/codex.ts`), dismissed hints and whether a danger has ever struck
-  (`rules/hints.ts` takes both as input), first-visit and building-finished popups
-- The API layer for the frontend, language files, PWA
+- API endpoints of the other screens (advisors, techtree, command center, hangar, cantina, merchant, Nexus, codex,
+  settings), PWA, fonts and icon font without CDN
 
 A run can be lost and won. It is not yet the full game.
 

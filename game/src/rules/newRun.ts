@@ -75,6 +75,8 @@ export function newRun(seed: bigint): GameState {
     advisors: [],
     knowledge: [],
     dailyAp: {},
+    trustParts: null,
+    supplyCapFull: false,
     hunger: { streak: 0, unfed: 0, need: 0 },
     dismissed: [],
     trustEvents: [],

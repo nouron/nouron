@@ -139,6 +139,50 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
 
     private bool $hints = false;
 
+    private bool $api = false;
+
+    private int $apiStep = 0;
+
+    /** What the read endpoints of the colony screen answer, asked on every fifth step. */
+    public function test_export_api_reads(): void
+    {
+        $this->api = true;
+        $this->salvage = true;
+        app()->instance('translator', new class(app('translation.loader'), 'de') extends Translator
+        {
+            public function get($key, array $replace = [], $locale = null, $fallback = true)
+            {
+                return '⟦'.$key.($replace === [] ? '' : '|'.json_encode($replace, JSON_UNESCAPED_UNICODE)).'⟧';
+            }
+        });
+        config(self::OVERRIDES);
+        config(['game.bypass.ap_checks' => false, 'game.bypass.resource_costs' => false,
+            'game.bypass.supply_checks' => false, 'game.bypass.victory' => false]);
+        app()->instance(TickService::class, new TickService(0));
+        $runs = [];
+        foreach (range(501, 504) as $seed) {
+            DB::table('user_preferences')->delete();
+            $this->apiStep = 0;
+            $runs[] = $this->playHangarRun($seed);
+        }
+        file_put_contents(base_path('game/test/golden/api-reads.json'),
+            json_encode(['overrides' => self::OVERRIDES, 'runs' => $runs], JSON_THROW_ON_ERROR)."\n");
+        $this->assertCount(4, $runs);
+    }
+
+    private function apiReads(): array
+    {
+        $user = User::find((int) DB::table('glx_colonies')->where('id', self::COLONY)->value('user_id'));
+        Sanctum::actingAs($user);
+        $out = [];
+        foreach (['/shell', '/sol/remaining-ap', '/colony/buildings/available', '/colony'] as $path) {
+            $response = $this->getJson('/api/v1'.$path);
+            $out[$path] = ['status' => $response->status(), 'body' => $response->json()];
+        }
+
+        return $out;
+    }
+
     /** Which onboarding hints are active after every step, with their text key, parameters and link. */
     public function test_export_hangar_hints(): void
     {
@@ -459,6 +503,9 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
             $this->solReport = null;
         }
 
+        if ($this->api && $this->apiStep++ % 5 === 0) {
+            $training['api'] = $this->apiReads();
+        }
         if ($this->hints) {
             $training['hints'] = $this->activeHints();
             $training['lowRegolith'] = $this->warnsWithDepletedTiles();

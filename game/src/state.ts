@@ -99,7 +99,7 @@ const merchantSchema = z.object({
   ),
 });
 
-const stateSchema = z.object({
+export const stateSchema = z.object({
   version: z.literal(SAVE_VERSION),
   /** Decimal string: run seeds go up to 2^63 and do not fit a JSON number. */
   seed: z.string().regex(/^\d+$/),
@@ -167,6 +167,12 @@ const stateSchema = z.object({
     )
     .refine((list) => unique(list, (a) => String(a.personellId)), 'duplicate advisor'),
   /** Sols in a row without enough Organics, and the shortfall of the last one. */
+  /** The sources behind `resources.trust` as of the last Sol change. */
+  trustParts: z
+    .object({ base: int, buildings: int, research: int, ships: int, events: int, hunger: int, total: int })
+    .nullable(),
+  /** The workplaces have reached the supply cap at some Sol change. */
+  supplyCapFull: z.boolean(),
   hunger: z.object({ streak: int, unfed: int, need: int }),
   /** An advisor dismissed on this tick cannot be hired again before the next one. */
   dismissed: z.array(z.object({ personellId: int, tick: int })),

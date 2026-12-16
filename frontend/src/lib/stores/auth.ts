@@ -1,14 +1,16 @@
 import { get, writable } from 'svelte/store';
 
 export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api/v1';
-// Laravel origin: serves images under /img and the not-yet-migrated Blade screens.
-export const BACKEND_URL = new URL(API_URL).origin;
+/** Offline build: no server and no account, the game runs in the browser (src/lib/local.ts). */
+export const LOCAL = import.meta.env.VITE_LOCAL === '1';
+// Laravel origin: serves images under /img and the not-yet-migrated Blade screens. Offline: the app's own origin.
+export const BACKEND_URL = LOCAL ? '' : new URL(API_URL).origin;
 
 const KEY = 'nouron.token';
 
 // ponytail: token in localStorage per ADR 0006 spike; XSS-readable — revisit (e.g. Capacitor secure storage) before beta.
-export const token = writable<string | null>(localStorage.getItem(KEY));
-token.subscribe((t) => (t ? localStorage.setItem(KEY, t) : localStorage.removeItem(KEY)));
+export const token = writable<string | null>(LOCAL ? 'local' : localStorage.getItem(KEY));
+if (!LOCAL) token.subscribe((t) => (t ? localStorage.setItem(KEY, t) : localStorage.removeItem(KEY)));
 
 export async function login(login: string, password: string): Promise<void> {
 	const res = await fetch(`${API_URL}/auth/login`, {
@@ -69,6 +71,13 @@ export async function api<T>(
 	path: string,
 	{ method = 'GET', body, allowError = false }: { method?: string; body?: unknown; allowError?: boolean } = {}
 ): Promise<T> {
+	if (LOCAL) {
+		const [{ localApi }, { locale }] = await Promise.all([import('#lib/local.js'), import('#lib/i18n.ts')]);
+		const res = await (await localApi(locale)).handle(method, path, body);
+		const json = res.body as { error?: string; message?: string };
+		if (res.status >= 400 && !allowError) throw new ApiError(res.status, json.error, json.message ?? `HTTP ${res.status}`);
+		return json as T;
+	}
 	const res = await fetch(`${API_URL}${path}`, {
 		method,
 		headers: {

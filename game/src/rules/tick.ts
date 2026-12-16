@@ -2,7 +2,7 @@
 // credits and advisor upkeep. The order of the phases is part of the behaviour.
 import { buildingById, config } from '../data.ts';
 import type { GameState } from '../state.ts';
-import { freeSupply, levelOf, statusValue, supplyCap } from './economy.ts';
+import { freeSupply, levelOf, statusValue, supplyCap, workplaces } from './economy.ts';
 import { BIO_FACILITY, COMMAND_CENTER, HARVESTER, SECURITY_HUB, UPLINK_STATION } from './ids.ts';
 import { encounters } from './encounters.ts';
 import { cantinaSol } from './cantina.ts';
@@ -148,24 +148,32 @@ export function hungerTrust(state: GameState): number {
   return -Math.max(rules.hunger_base_malus, round(share * rules.hunger_share_malus));
 }
 
-function trust(state: GameState): void {
+/** Trust split by source; `total` is the clamped sum. */
+export function trustBreakdown(state: GameState) {
   const perLevel = new Map(
     Object.values(config.buildings).map((b) => [b.id, 'trust_per_lv' in b ? b.trust_per_lv : 0]),
   );
-  const fromBuildings = state.buildings
-    .filter((b) => b.statusPoints > 0)
-    .reduce((sum, b) => sum + (perLevel.get(b.buildingId) ?? 0) * b.level, 0);
+  const parts = {
+    base: config.game.trust.base,
+    buildings: state.buildings
+      .filter((b) => b.statusPoints > 0)
+      .reduce((sum, b) => sum + (perLevel.get(b.buildingId) ?? 0) * b.level, 0),
+    research: Object.entries(config.knowledge).reduce(
+      (sum, [key, k]) => sum + k.trust_per_lv * knowledgeLevel(state, key as KnowledgeKey),
+      0,
+    ),
+    // PHP adds ship level * trust_per_unit here; ships never leave level 0, so it is always 0.
+    ships: 0,
+    events: eventTrust(state),
+    hunger: hungerTrust(state),
+  };
+  const sum = Object.values(parts).reduce((a, b) => a + b, 0);
+  return { ...parts, total: Math.max(config.game.trust.min, Math.min(config.game.trust.max, sum)) };
+}
 
-  const { trust: limits } = config.game;
-  const hunger = hungerTrust(state);
-
-  const fromKnowledge = Object.entries(config.knowledge).reduce(
-    (sum, [key, k]) => sum + k.trust_per_lv * knowledgeLevel(state, key as KnowledgeKey),
-    0,
-  );
-  // PHP adds ship level * trust_per_unit here; ships never leave level 0, so it is always 0.
-  const total = limits.base + fromBuildings + fromKnowledge + eventTrust(state) + hunger;
-  state.resources.trust = Math.max(limits.min, Math.min(limits.max, total));
+function trust(state: GameState): void {
+  state.trustParts = trustBreakdown(state);
+  state.resources.trust = state.trustParts.total;
 }
 
 function credits(state: GameState): void {
@@ -205,6 +213,7 @@ export function economyTick(draft: GameState): void {
   food(draft);
   encounters(draft);
   draft.resources.supply = supplyCap(draft);
+  if (levelOf(draft, COMMAND_CENTER) > 0 && workplaces(draft) >= draft.resources.supply) draft.supplyCapFull = true;
   trust(draft);
   credits(draft);
   upkeep(draft);

@@ -1,4 +1,4 @@
-import { API_URL } from '#lib/stores/auth.ts';
+import { API_URL, LOCAL } from '#lib/stores/auth.ts';
 
 // lang/{lang}/*.php from Laravel (GET /api/v1/locale/{lang}) — the backend stays the single source.
 let dict: Record<string, unknown> = {};
@@ -8,6 +8,10 @@ const KEY = 'nouron.locale';
 export const locale = localStorage.getItem(KEY) ?? 'de';
 
 export async function loadLocale(lang = locale): Promise<void> {
+	if (LOCAL) {
+		dict = await (await import('#lib/local.js')).loadTexts(lang);
+		return;
+	}
 	const res = await fetch(`${API_URL}/locale/${lang}`, { headers: { Accept: 'application/json' } });
 	if (res.ok) dict = await res.json();
 }

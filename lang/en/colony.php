@@ -135,6 +135,7 @@ return [
     // Svelte frontend (ADR 0006): nav labels, formerly hardcoded in layouts/colony.blade.php
     'hint_expand' => 'Show full hint',
     'nav_colony' => 'Colony',
+    'local_coming_soon' => 'This area is not in the offline version yet.',
     'nav_advisors' => 'Advisors',
     'nav_techtree' => 'Labor',
     'nav_cantina' => 'Cantina',
