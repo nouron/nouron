@@ -1,6 +1,6 @@
 # Design: Anbindung des Frontends an den Offline-Spielkern (Etappe 6)
 
-**Datum:** 2026-12-16 · **Status:** Entwurf, wartet auf Owner-Freigabe · **ADR:** 0008 ·
+**Datum:** 2026-12-16 · **Status:** vom Owner freigegeben 2026-12-16 · **ADR:** 0008 ·
 **Vorgänger:** `2026-12-13-offline-typescript-port-design.md`
 
 ## Ziel und Grund
