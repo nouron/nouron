@@ -108,6 +108,78 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
 
     private bool $training = false;
 
+    private bool $screen = false;
+
+    /** @var list<array{method: string, path: string, body: mixed, status: int, response: mixed}> */
+    private array $calls = [];
+
+    public function test_export_api_hangar(): void
+    {
+        $this->screen = true;
+        $this->training = true;
+        $this->salvage = true;
+        app()->instance('translator', new class(app('translation.loader'), 'de') extends Translator
+        {
+            public function get($key, array $replace = [], $locale = null, $fallback = true)
+            {
+                return '⟦'.$key.($replace === [] ? '' : '|'.json_encode($replace, JSON_UNESCAPED_UNICODE)).'⟧';
+            }
+        });
+        config(self::OVERRIDES);
+        config(['game.bypass.ap_checks' => false, 'game.bypass.resource_costs' => false,
+            'game.bypass.supply_checks' => false, 'game.bypass.victory' => false]);
+        app()->instance(TickService::class, new TickService(0));
+        $runs = [];
+        foreach (range(501, 504) as $seed) {
+            DB::table('user_preferences')->delete();
+            $this->apiStep = 0;
+            $runs[] = $this->playHangarRun($seed);
+        }
+        file_put_contents(base_path('game/test/golden/api-hangar.json'),
+            json_encode(['overrides' => self::OVERRIDES, 'runs' => $runs], JSON_THROW_ON_ERROR)."\n");
+        $this->assertCount(4, $runs);
+    }
+
+    public function postJson($uri, array $data = [], array $headers = [], $options = 0)
+    {
+        $response = parent::postJson($uri, $data, $headers, $options);
+        $path = substr($uri, strlen('/api/v1'));
+        if ($this->screen && preg_match('#^/colony/(hangar|path-depth)/#', $path) === 1) {
+            $this->numberShips();
+            if (isset($data['ship_row_id'])) {
+                $data['ship_row_id'] = $this->shipNumbers[$data['ship_row_id']] ?? 999999;
+            }
+            $this->calls[] = ['method' => 'POST', 'path' => $path, 'body' => (object) $data,
+                'status' => $response->status(), 'response' => $this->localIds($response->json())];
+        }
+
+        return $response;
+    }
+
+    private function numberShips(): void
+    {
+        foreach (DB::table('colony_ships')->where('colony_id', self::COLONY)->orderBy('id')->pluck('id') as $id) {
+            $this->shipNumbers[$id] ??= count($this->shipNumbers) + 1;
+        }
+    }
+
+    /** Ship row ids become the numbers the local state uses; mission rows lose their database columns. */
+    private function localIds(mixed $value): mixed
+    {
+        if (! is_array($value)) {
+            return $value;
+        }
+        if (isset($value['mission_key'], $value['dispatch_tick'])) {
+            return array_intersect_key($value, array_flip(['mission_key', 'mission_name', 'return_tick', 'bay',
+                'ship_id', 'sol_distance', 'difficulty', 'dispatch_tick', 'state']));
+        }
+        if (isset($value['id'], $value['ship_id'], $value['ship_state'])) {
+            $value['id'] = $this->shipNumbers[$value['id']];
+        }
+
+        return array_map(fn ($v) => $this->localIds($v), $value);
+    }
+
     private bool $report = false;
 
     /** The Sol report over everything recorded so far; texts are recorded as their language keys. */
@@ -503,6 +575,17 @@ class ExportHangarGoldenTest extends ExportSolGoldenTest
             $this->solReport = null;
         }
 
+        if ($this->screen) {
+            if ($this->apiStep++ % 3 === 0
+                && DB::table('runs')->where('user_id', self::USER)->where('status', 'active')->exists()) {
+                $this->numberShips();
+                $response = $this->getJson('/api/v1/hangar');
+                $this->calls[] = ['method' => 'GET', 'path' => '/hangar', 'body' => null,
+                    'status' => $response->status(), 'response' => $this->localIds($response->json())];
+            }
+            $training['api'] = $this->calls;
+            $this->calls = [];
+        }
         if ($this->api && $this->apiStep++ % 5 === 0) {
             $training['api'] = $this->apiReads();
         }
