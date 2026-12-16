@@ -2,11 +2,14 @@
 
 namespace Tests\Port;
 
+use App\Models\User;
 use App\Services\AdvisorService;
+use App\Services\OnboardingService;
 use App\Services\TickService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Translation\Translator;
+use Laravel\Sanctum\Sanctum;
 
 require_once __DIR__.'/ExportColonyGoldenTest.php';
 
@@ -115,6 +118,25 @@ class ExportApiGoldenTest extends ExportColonyGoldenTest
         file_put_contents(base_path('game/test/golden/api-screens.json'),
             json_encode(['overrides' => self::OVERRIDES, 'runs' => $runs], JSON_THROW_ON_ERROR)."\n");
         $this->assertCount(4, $runs);
+    }
+
+    public function test_export_api_nexus_db(): void
+    {
+        app()->instance('translator', new class(app('translation.loader'), 'de') extends Translator
+        {
+            public function get($key, array $replace = [], $locale = null, $fallback = true)
+            {
+                return '⟦'.$key.($replace === [] ? '' : '|'.json_encode($replace, JSON_UNESCAPED_UNICODE)).'⟧';
+            }
+        });
+        app()->instance(TickService::class, new TickService(0));
+        DB::table('user_preferences')->delete();
+        app(OnboardingService::class)->resetColonyToSol1(self::USER, self::COLONY, 501);
+        DB::table('runs')->where('user_id', self::USER)->where('status', 'active')->update(['started_at' => now()]);
+        Sanctum::actingAs(User::find(self::USER));
+        $response = $this->getJson('/api/v1/nexus-db');
+        $response->assertOk();
+        file_put_contents(base_path('game/test/golden/api-nexus-db.json'), json_encode($response->json(), JSON_THROW_ON_ERROR)."\n");
     }
 
     protected function apply(array $step): array

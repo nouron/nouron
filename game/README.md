@@ -75,7 +75,7 @@ npm run build:local                      # static site in frontend/build, images
 
 Texts come from `src/data/lang/*.json`; after a change in `lang/` run `php tools/port/export-data.php`.
 Connected so far: lobby, run result, colony screen with all its actions, ending a Sol, advisors, techtree, command
-center, hangar. The other screens show a placeholder.
+center, hangar, data archive. The other screens show a placeholder.
 
 ## Not ported yet
 

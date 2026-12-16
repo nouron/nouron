@@ -15,7 +15,7 @@
 	let { children } = $props();
 	let feedback = $state<FeedbackButton>();
 	/** Screens the offline build can already answer. */
-	const PORTED = ['/colony', '/advisors', '/techtree', '/command-center', '/hangar'];
+	const PORTED = ['/colony', '/advisors', '/techtree', '/command-center', '/hangar', '/nexus-db'];
 
 	$effect(() => {
 		if (!$token) goto('/login');
