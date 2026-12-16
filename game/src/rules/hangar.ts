@@ -1,0 +1,317 @@
+// Port of HangarService, the hangar routes and the hangar phases of the GameTick command.
+// ponytail: salvage flight and ruin expedition are not ported yet.
+import { RuleError } from '../action.ts';
+import { config } from '../data.ts';
+import { crc32, reduceSeed, seededInt } from '../rng.ts';
+import type { GameState } from '../state.ts';
+import { advisorId, apAvailable, spendAp } from './ap.ts';
+import { levelOf, statusValue } from './economy.ts';
+import { COMMAND_CENTER, HANGAR } from './ids.ts';
+import { investBonus, type KnowledgeKey, knowledgeLevel } from './knowledge.ts';
+import { yieldFactor } from './training.ts';
+
+export type Difficulty = 'easy' | 'normal' | 'hard';
+type Ship = GameState['ships'][number];
+type ShipConfig = (typeof config.ships)[keyof typeof config.ships];
+
+interface Reward {
+  loot_table?: Reward[];
+  [type: string]: number | number[] | string | Reward[] | undefined;
+}
+
+interface Mission {
+  ships: string[];
+  sol_distance?: number;
+  requires: { knowledge?: Partial<Record<KnowledgeKey, number>> } | never[];
+  target_type?: string;
+  reward: Reward;
+  extra_cost?: { organics?: number };
+  difficulties: string[];
+}
+
+const APRON = 0;
+const MAX_BAY = 3;
+/** Ship id -> hangar level its class needs (HangarBays::REQUIRED_LEVEL). */
+const REQUIRED_LEVEL = new Map([
+  [85, 1],
+  [47, 2],
+  [37, 3],
+]);
+const catalog = config.missions.catalog as unknown as Record<string, Mission | undefined>;
+
+function fail(code: string): never {
+  throw new RuleError(code);
+}
+
+const maxStatus = (): number => config.game.ship_repair.max_status_points;
+
+function shipConfig(shipId: number): [string, ShipConfig] {
+  return Object.entries(config.ships).find(([, s]) => s.id === shipId) ?? fail('ship_not_orderable');
+}
+
+const hangarLevel = (state: GameState): number =>
+  Math.max(0, ...state.buildings.filter((b) => b.buildingId === HANGAR).map((b) => b.level));
+
+const shipInBay = (state: GameState, bay: number): Ship | undefined => state.ships.find((s) => s.bay === bay);
+
+function advisor(state: GameState, key: keyof typeof config.advisors) {
+  return state.advisors.find((a) => a.personellId === advisorId(key));
+}
+
+function addShip(state: GameState, ship: Omit<Ship, 'id' | 'statusPoints' | 'apSpent'>): void {
+  state.ships.push({ id: state.nextShipId++, statusPoints: maxStatus(), apSpent: 0, ...ship });
+}
+
+const log = (state: GameState, event: string): void => {
+  state.events.push({ tick: state.tick, event, area: 'colony' });
+};
+
+/** The gift drone lands on the apron with the first hangar level, once. */
+export function ensureGiftDrone(state: GameState): void {
+  if (hangarLevel(state) < 1 || shipInBay(state, APRON)) return;
+  addShip(state, {
+    shipId: config.ships.drone.id,
+    bay: APRON,
+    state: 'docked',
+    deliverAtTick: state.tick,
+    pendingUntilTick: null,
+  });
+  log(state, 'hangar.gift_drone');
+}
+
+/** Builds towards the first free bay, or waits for one. */
+function shipOnTheWay(state: GameState, shipId: number, ticks: number): void {
+  const occupied = new Set(state.ships.map((s) => s.bay));
+  const open = Math.min(hangarLevel(state), MAX_BAY);
+  const bay = Array.from({ length: open }, (_, i) => i + 1).find((n) => !occupied.has(n)) ?? null;
+  addShip(state, {
+    shipId,
+    bay,
+    state: bay === null ? 'pending' : 'building',
+    deliverAtTick: state.tick + ticks,
+    pendingUntilTick: bay === null ? state.tick + config.game.hangar.pending_decay_ticks : null,
+  });
+}
+
+/** The smuggler's ship: free, delivered like an ordered one. */
+export function grantFreeShip(state: GameState, shipId: number): void {
+  shipOnTheWay(state, shipId, shipConfig(shipId)[1].nexus_delivery_ticks);
+}
+
+export function requestShip(state: GameState, a: { shipId: number; nexusCredit: boolean; consulAp: number }): void {
+  const [, ship] = shipConfig(a.shipId);
+  if (hangarLevel(state) < (REQUIRED_LEVEL.get(a.shipId) ?? 1)) fail('hangar_level_too_low');
+  if (!Number.isInteger(a.consulAp) || a.consulAp < 0 || a.consulAp > 20) fail('invalid_consul_ap');
+  const consul = advisor(state, 'trader');
+  const rank = consul && consul.lockedUntilTick === null ? consul.rank : 0;
+  if (a.consulAp > 0 && rank < 1) fail('consul_required');
+  if (a.consulAp > apAvailable(state)) fail('insufficient_ap');
+
+  const discounts: Partial<Record<string, number>> = config.game.hangar.consul_ap_discount;
+  const cost = Math.max(0, ship.nexus_cost - a.consulAp * (discounts[String(rank)] ?? 0));
+  if (a.nexusCredit) {
+    if (levelOf(state, COMMAND_CENTER) < config.game.hangar.nexus_credit_min_cc_level) fail('nexus_credit_cc_level');
+    state.trustEvents.push({ tick: state.tick, type: 'nexus_credit' });
+    state.run.nexusDebt += cost;
+  } else {
+    if (state.resources.credits < cost) fail('insufficient_credits');
+    state.resources.credits -= cost;
+  }
+
+  shipOnTheWay(state, a.shipId, a.nexusCredit ? 0 : ship.nexus_delivery_ticks);
+  if (a.consulAp > 0) spendAp(state, a.consulAp);
+}
+
+export function assignShip(state: GameState, shipId: number, bay: number): void {
+  if (bay === APRON) fail('bay_reserved');
+  const ship = state.ships.find((s) => s.id === shipId && s.bay === null) ?? fail('ship_not_pending');
+  if (bay < 1 || bay > MAX_BAY || hangarLevel(state) < bay) fail('bay_closed');
+  if (shipInBay(state, bay)) fail('hangar_occupied');
+  ship.bay = bay;
+  ship.pendingUntilTick = null;
+  ship.state = 'docked';
+}
+
+function gateOf(mission: Mission): [KnowledgeKey, number] | undefined {
+  const gate = Array.isArray(mission.requires) ? undefined : mission.requires.knowledge;
+  return (Object.entries(gate ?? {}) as [KnowledgeKey, number][])[0];
+}
+
+function missionAp(state: GameState, distance: number): number {
+  const table: Record<string, number> = config.missions.ap_by_distance;
+  const base = table[String(distance)] ?? Object.values(table).at(-1) ?? 0;
+  const rule = config.knowledge.cartography.mission_ap_reduction;
+  const applies = distance >= rule.min_distance && knowledgeLevel(state, 'cartography') >= rule.from_level;
+  return Math.max(Math.min(base, config.game.action_min_cost_ap), base - (applies ? rule.ap : 0));
+}
+
+function provisions(state: GameState, mission: Mission, distance: number): number {
+  let perSol = config.missions.organika_per_sol;
+  const gate = gateOf(mission);
+  if (gate) {
+    const above = Math.max(0, knowledgeLevel(state, gate[0]) - gate[1]);
+    perSol = Math.max(
+      config.missions.organika_floor_per_sol,
+      perSol - config.missions.organika_scaling_per_level * above,
+    );
+  }
+  return distance * perSol + (mission.extra_cost?.organics ?? 0);
+}
+
+export function dispatch(
+  state: GameState,
+  a: { bay: number; missionKey: string; difficulty: Difficulty; researchId?: number },
+): void {
+  const mission = catalog[a.missionKey] ?? fail('unknown_mission');
+  if (!mission.difficulties.includes(a.difficulty)) fail('invalid_difficulty');
+  const ship = shipInBay(state, a.bay) ?? fail('no_ship_in_hangar');
+  if (ship.state !== 'docked') fail('ship_not_docked');
+  if (hangarLevel(state) < Math.max(REQUIRED_LEVEL.get(ship.shipId) ?? 1, a.bay, 1)) fail('ship_inactive');
+  const [key, shipRules] = shipConfig(ship.shipId);
+  if (!mission.ships.includes(key)) fail('wrong_ship_type');
+  const gate = gateOf(mission);
+  if (gate && knowledgeLevel(state, gate[0]) < gate[1]) fail('knowledge_gate');
+  const wantsKnowledge = mission.target_type === 'knowledge';
+  if (mission.target_type !== undefined && !wantsKnowledge) fail('mission_not_ported');
+  const knowledgeIds = Object.values(config.knowledge).map((k): number => k.id);
+  if (wantsKnowledge && !knowledgeIds.includes(a.researchId ?? 0)) fail('invalid_target');
+
+  const distance = mission.sol_distance ?? 0;
+  // A ship only starts if it comes home with status points left.
+  const wear = Math.round(shipRules.wear_per_sol * 2 * distance * 100) / 100;
+  if (ship.statusPoints - wear <= 0) fail('ship_too_worn');
+  const ap = missionAp(state, distance);
+  if (apAvailable(state) < ap) fail('no_nav_ap');
+  const organics = provisions(state, mission, distance);
+  if (state.resources.organics < organics) fail('no_organika');
+
+  ship.state = 'dispatched';
+  if (ap > 0) spendAp(state, ap);
+  state.resources.organics -= organics;
+  state.missions.push({
+    key: a.missionKey,
+    bay: a.bay,
+    solDistance: distance,
+    difficulty: a.difficulty,
+    dispatchTick: state.tick,
+    recallTick: null,
+    state: 'active',
+    succeeded: null,
+    ...(wantsKnowledge ? { researchId: a.researchId } : {}),
+  });
+}
+
+export function recall(state: GameState, bay: number): void {
+  const mission = state.missions.find((m) => m.bay === bay && m.state === 'active') ?? fail('no_active_mission');
+  mission.state = 'recalled';
+  mission.recallTick = state.tick;
+  const ship = shipInBay(state, bay);
+  if (ship) ship.state = 'docked';
+}
+
+export function repairShip(state: GameState, bay: number): void {
+  const { ap_per_click: ap, sp_per_click: sp } = config.game.ship_repair;
+  if (apAvailable(state) < ap) fail('ap_limit');
+  const ship = shipInBay(state, bay);
+  if (ship?.state !== 'docked') fail('no_docked_ship');
+  if (ship.statusPoints >= maxStatus()) fail('ship_full_status');
+  ship.statusPoints = statusValue(Math.min(maxStatus(), ship.statusPoints + sp));
+  ship.apSpent += ap;
+  spendAp(state, ap);
+}
+
+/** First step of the Sol tick: finished ships dock, ships without a bay are dropped. */
+export function hangarDeliveries(state: GameState): void {
+  for (const ship of state.ships) {
+    if (ship.state !== 'building' || ship.deliverAtTick === null || ship.deliverAtTick > state.tick) continue;
+    ship.state = 'docked';
+    ship.deliverAtTick = null;
+  }
+  state.ships = state.ships.filter(
+    (s) => s.state !== 'pending' || s.pendingUntilTick === null || s.pendingUntilTick >= state.tick,
+  );
+}
+
+function successChance(state: GameState, mission: Mission, difficulty: Difficulty): number {
+  const rules = config.game.missions.difficulty;
+  let chance = rules.base_chance[difficulty] + (advisor(state, 'pilot')?.rank ?? 0) * rules.pilot_rank_bonus_pct;
+  const gate = gateOf(mission);
+  if (gate) chance += Math.max(0, knowledgeLevel(state, gate[0]) - gate[1]) * rules.knowledge_bonus_pct_per_level;
+  return Math.min(rules.chance_cap, chance);
+}
+
+/** Unexplored tiles outside the colony, nearest first. */
+function revealTiles(state: GameState, count: number): void {
+  state.tiles
+    .filter((t) => !t.isExplored && !t.isColonyZone)
+    .sort((a, b) => a.ring - b.ring || a.q - b.q || a.r - b.r)
+    .slice(0, count)
+    .forEach((t) => (t.isExplored = true));
+}
+
+function payRewards(
+  state: GameState,
+  reward: Reward,
+  seed: bigint,
+  multiplier: number,
+  factor: number,
+  researchId: number | undefined,
+): void {
+  const table = reward.loot_table;
+  const picked = table ? (table[seededInt(seed, 0, table.length - 1)] ?? {}) : reward;
+  for (const [type, raw] of Object.entries(picked)) {
+    if (type === 'trust_event') {
+      state.trustEvents.push({ tick: state.tick, type: raw as string });
+      continue;
+    }
+    const rolled = Array.isArray(raw)
+      ? seededInt(seed + BigInt(crc32(type)), Number(raw[0]), Number(raw[1]))
+      : Number(raw);
+    const value = Math.round(rolled * multiplier * factor);
+    if (type === 'reveal_tiles') revealTiles(state, value);
+    else if (type === 'research_ap') {
+      if (researchId !== undefined) investBonus(state, researchId, value);
+    } else state.resources[type as 'credits' | 'regolith' | 'compounds' | 'organics'] += value;
+  }
+}
+
+/** Wear, abort and resolution of every ship that is out, bay by bay (PHP reads them in the order of its bay index). */
+export function hangarMissions(state: GameState): void {
+  const rules = config.game.missions.difficulty;
+  const active = [...state.missions.entries()]
+    .filter(([, m]) => m.state === 'active')
+    .sort(([, a], [, b]) => a.bay - b.bay);
+  for (const [index, mission] of active) {
+    const ship = shipInBay(state, mission.bay);
+    const entry = catalog[mission.key];
+    if (ship?.state !== 'dispatched') continue;
+
+    const status = statusValue(ship.statusPoints - shipConfig(ship.shipId)[1].wear_per_sol);
+    if (status <= 0) {
+      ship.statusPoints = 0;
+      ship.state = 'docked';
+      mission.state = 'aborted';
+      mission.recallTick = state.tick;
+      log(state, 'hangar.mission_aborted');
+      continue;
+    }
+    ship.statusPoints = status;
+    if (state.tick < mission.dispatchTick + 2 * mission.solDistance) continue;
+
+    // The mission's position within the run seeds success and rewards (RunSeed::rowOrdinal).
+    const seed = reduceSeed(BigInt(state.seed)) + BigInt(index + 1);
+    // A mission that left the catalog still comes home, without a reward.
+    const success = !entry || seededInt(seed + 1n, 0, 9999) / 10000 <= successChance(state, entry, mission.difficulty);
+    if (success) {
+      const multiplier = rules.reward_multiplier[mission.difficulty];
+      const factor = yieldFactor(state, mission.key);
+      if (entry) payRewards(state, entry.reward, seed, multiplier, factor, mission.researchId);
+    } else if (mission.difficulty === 'hard') {
+      ship.statusPoints = statusValue(Math.max(0, status - rules.hard_fail_extra_wear));
+    }
+    ship.state = 'docked';
+    mission.state = 'completed';
+    mission.succeeded = success;
+    log(state, success ? 'hangar.mission_completed' : 'hangar.mission_failed');
+  }
+}

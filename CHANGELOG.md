@@ -1,7 +1,13 @@
 # Changelog
 
+## 2026-12-14
+
+- Offline-Portierung (ADR 0008): Cantina (Angebote, Verhandeln, Begegnungen, Anliegen, Gespräche, Tomas), Händler, Handelsvorteil und Nexus-Importe laufen im neuen Kern, geprüft gegen Aufzeichnungen aus dem PHP-Spiel; das PHP-Spiel und das Frontend sind unverändert.
+- Offline-Portierung: Tiefenscan, Selbstbergung von Funden, Gebäude-Rückbau, Kolonisten-Zulage, Missionstraining und Datensammlung ergänzt.
+
 ## 2026-12-13
 
+- Offline-Portierung begonnen (ADR 0008): neues Paket `game/` in TypeScript mit Spielstand, Zufall, Karte, neuem Lauf, Kolonie-Aktionen, Kenntnissen, Beratern, dem Wirtschaftsteil des Sol-Wechsels, Begegnungen (Sturm, Instabilität, Seuche), Nexus-Kontrollpunkten, Lieferung, Rückzahlung, Sieg und Niederlagen, Hangar mit Schiffen und Missionen, geprüft gegen Aufzeichnungen aus dem PHP-Spiel; das PHP-Spiel und das Frontend sind unverändert
 - Claude-Code-Konfiguration aufgeräumt (Prompt-Audit): veraltete Fakten in `CLAUDE.md`, Subagenten und Balance-Skill korrigiert, Delegation nur noch wenn sie sich lohnt, GDD allein beim game-designer.
 
 ## 2026-12-02

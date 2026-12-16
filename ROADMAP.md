@@ -29,6 +29,28 @@ Erledigt 2026-11-05/06 (PR #452, #454): Nexus-DB als Asset-Datenbank (T55/T56), 
 
 ## Aktive Arbeit
 
+### Offline-Spiel: Portierung nach TypeScript (Owner-Entscheidung 2026-12-13)
+
+Spec `docs/superpowers/specs/2026-12-13-offline-typescript-port-design.md`, ADR 0008, Stand in `game/README.md`.
+Etappen 1 bis 3 (Fundament, neuer Lauf, Wirtschaft) erledigt; Etappe 4 (Sol-Wechsel) mit Begegnungen und
+Run-Fortschritt bis Sieg und Niederlage. Aus Etappe 5 sind Hangar mit Schiffen und Missionen, Cantina, Händler,
+Handel und Nexus-Importe portiert, außerdem Tiefenscan, Selbstbergung, Gebäude-Rückbau und Kolonisten-Zulage; offen
+sind Bergungsflug, Hinweise, Sol-Bericht, Kodex und die Anbindung des Frontends. Missionstraining und Datensammlung
+sind ebenfalls portiert.
+
+- [ ] **Fehler im PHP-Spiel** (Fund aus der Portierung, 2026-12-13): Ein neuer Lauf übernimmt Seuche und Hungerzähler des
+  vorigen Laufs, weil `OnboardingService::resetColonyToSol1()` die Spalten in `glx_colonies` nicht zurücksetzt. In
+  `game/` tritt das nicht auf.
+- [ ] **Anliegen ohne Kenntniswahl** (Fund aus der Portierung, 2026-12-14): Löst man Sarkas Anliegen ohne gewählte
+  Kenntnis, meldet `BarService::resolveConcern()` Erfolg, die AP sind weg und es gibt keine Belohnung. Das Frontend
+  schickt die Kenntnis mit; `game/` verhält sich genauso. Ebenso Devas Kenntnis-Schub bei fehlender oder nicht
+  angebotener Kenntnis: Die Begegnung ist verbraucht, der Schub bleibt aber für später erhalten.
+- [ ] **Nexus-Sanktion: Fach-Deckel kehrt zurück** (2026-12-13): Die Sanktion war als Sperre für einen Sol angelegt
+  sperren. `AdvisorService::getApBreakdown()` und `GameTick::incrementAdvisorTicks()` prüfen aber nur
+  `whereNull('unavailable_until_tick')`, der Berater gibt danach nie wieder AP und sammelt keine Dienstzeit. Owner
+  2026-12-13: Die Sanktion soll **nicht** nach einem Sol enden, das Verhalten bleibt. Offen: Der Fach-Deckel kommt
+  nach Ablauf zurück und widerspricht dem; PHP-Fix, `game/` zieht danach nach.
+
 Quelle des A/C-Katalogs: `docs/audit-implementierungsstand-2026-09-06.md` (Kategorien A + C). Kategorien B und D (Doku-Hygiene) wurden am 2026-09-06 direkt behoben; das GDD wurde am selben Tag von gestapelten Nachträgen/Korrekturen auf Ist-/Soll-Zustand konsolidiert (3640 → ~2990 Zeilen). T-Punkte sind zusätzliche, nicht im ursprünglichen Audit erfasste Funde. D-Punkte sind die weiterhin offenen Themen aus Phase 4 (AP-Ratenmodell & Regolith-Balance, Design in GDD §3, §4b, §4c, §6, §13.1–13.7, Anhang A/B) — zusammengelegt mit dem A/C/T-Katalog gemäß Owner-Entscheidung 2026-09-22 (vorher als separater Abschnitt geführt, mit verschachtelten Sub-Stufen-IDs S1b/S1d/S3/S4/S5/S6/S7; bei einer zweiten Restrukturierung am selben Tag auf eine flache D1–D7-Nummerierung ohne Buchstaben-Suffixe umgestellt — die alte Phasen-Bezeichnung „Phase 3o" wurde dabei ebenfalls zu „Phase 4" vereinheitlicht, siehe unten).
 
 **ID-Schema (Konvention, festgelegt 2026-09-22):**

@@ -1,0 +1,174 @@
+// Port of the encounter phases of GameTick, EncounterService and StormFrontService.
+import { RuleError } from '../action.ts';
+import { buildingById, config } from '../data.ts';
+import { reduceSeed, seededInt } from '../rng.ts';
+import type { GameState } from '../state.ts';
+import { apAvailable, spendAp } from './ap.ts';
+import { levelOf } from './economy.ts';
+import { HARVESTER, INFIRMARY, SECURITY_HUB } from './ids.ts';
+import { curveYield, knowledgeLevel } from './knowledge.ts';
+import { levelDown } from './levelDown.ts';
+
+type Building = GameState['buildings'][number];
+
+const emit = (state: GameState, event: string, area = 'encounter'): void => {
+  state.events.push({ tick: state.tick, event, area });
+};
+
+const warningSols = (): number => Math.max(1, config.game.encounter.storm.warning_sols);
+
+/** Buildings a storm can hit. The Harvester is out in the field and exempt. */
+const stormTargets = (state: GameState): Building[] =>
+  state.buildings
+    .filter((b) => b.level > 0 && b.buildingId !== HARVESTER)
+    .sort((a, b) => a.buildingId - b.buildingId || a.instanceId - b.instanceId);
+
+/** The announced storm that has not struck yet. */
+export function pendingStorm(state: GameState): { warningTick: number } | null {
+  const warning = state.events
+    .filter((e) => e.event === 'encounter.storm_warning')
+    .filter((e) => e.tick > state.tick - warningSols() && e.tick <= state.tick)
+    .at(-1);
+  return warning ? { warningTick: warning.tick } : null;
+}
+
+const isSecured = (state: GameState, warningTick: number, b: { buildingId: number; instanceId: number }): boolean =>
+  state.secured.some(
+    (s) => s.warningTick === warningTick && s.buildingId === b.buildingId && s.instanceId === b.instanceId,
+  );
+
+export function secure(state: GameState, buildingId: number, instanceId: number): void {
+  const front = pendingStorm(state);
+  if (!front) throw new RuleError('no_storm_front');
+  const target = { buildingId, instanceId };
+  if (!stormTargets(state).some((b) => b.buildingId === buildingId && b.instanceId === instanceId)) {
+    throw new RuleError('not_secure_target');
+  }
+  if (isSecured(state, front.warningTick, target)) throw new RuleError('already_secured');
+  const cost = Math.max(0, config.game.encounter.secure.ap_per_building);
+  const cap = Math.max(1, config.game.encounter.secure.cap_per_sol);
+  if (state.secured.filter((s) => s.tick === state.tick).length >= cap) throw new RuleError('secure_cap');
+  if (apAvailable(state) < cost) throw new RuleError('ap_limit');
+  spendAp(state, cost);
+  state.secured.push({ tick: state.tick, warningTick: front.warningTick, ...target });
+  emit(state, 'colony.building_secured', 'colony');
+}
+
+const TIERS = ['encounter_won', 'encounter_lost', 'colony_threatened'];
+
+/** Tier 0 holds, 1 damages, 2 destroys a level. Unsecured buildings count one tier worse. */
+function strike(state: GameState, b: Building, penalty: number, hubLevel: number): number {
+  const rules = config.game.encounter;
+  const mitigation = hubLevel > 0 ? config.buildings.securityHub.sp_loss_mitigation_pct : 0;
+  const maxStatus = buildingById(b.buildingId).maxStatusPoints;
+  // PHP casts the stored status to int, also for a building that holds.
+  const status = Math.trunc(b.statusPoints);
+  const ratio = status / maxStatus;
+  const worn = ratio >= rules.damaged_threshold_pct ? 0 : ratio >= rules.critical_threshold_pct ? 1 : 2;
+  const tier = Math.min(2, worn + penalty);
+
+  const loss = Math.round(maxStatus * rules.damaged_sp_loss_pct * (1 - mitigation));
+  b.statusPoints = tier === 0 ? status : tier === 1 ? Math.max(0, status - loss) : 0;
+  if (tier > 0 && b.statusPoints <= 0) levelDown(state, b, hubLevel);
+  return tier;
+}
+
+function resolveStorm(state: GameState): void {
+  const warningTick = state.tick - warningSols();
+  if (!state.events.some((e) => e.event === 'encounter.storm_warning' && e.tick === warningTick)) return;
+  const targets = stormTargets(state);
+  if (targets.length === 0) return;
+
+  const hubLevel = levelOf(state, SECURITY_HUB);
+  let worst = 0;
+  for (const b of targets) {
+    const penalty = isSecured(state, warningTick, b)
+      ? 0
+      : Math.max(0, config.game.encounter.storm.unsecured_tier_penalty);
+    worst = Math.max(worst, strike(state, b, penalty, hubLevel));
+  }
+  state.trustEvents.push({ tick: state.tick, type: TIERS[worst] ?? 'encounter_won' });
+  emit(state, 'encounter.storm_resolved');
+}
+
+const roll = (state: GameState, offset: bigint, factor: bigint): number =>
+  seededInt(reduceSeed(BigInt(state.seed)) + offset + BigInt(state.tick) * factor, 0, 9999) / 10000;
+
+const reduction = (curve: Record<string, number>, level: number): number => curveYield(curve, level) / 100;
+
+function rollStorm(state: GameState, ramp: number): boolean {
+  const count = stormTargets(state).length;
+  if (count === 0 || pendingStorm(state)) return false;
+  const rules = config.game.encounter.storm;
+  const defense = reduction(config.game.defense_storm_risk_reduction_per_lv, knowledgeLevel(state, 'defense'));
+  const chance =
+    Math.min(rules.chance_cap, rules.base_chance + count * rules.chance_per_building) * (1 - defense) * ramp;
+  if (roll(state, 7919n, 104729n) >= chance) return false;
+  emit(state, 'encounter.storm_warning');
+  return true;
+}
+
+/** Deva's drill buffer softens whichever of the two below strikes first. */
+function useDrillBuffer(state: GameState): boolean {
+  const active = state.cantina.drillBufferActive;
+  state.cantina.drillBufferActive = false;
+  return active;
+}
+
+function rollInstability(state: GameState, ramp: number): boolean {
+  const [harvester] = state.buildings
+    .filter((b) => b.buildingId === HARVESTER && b.level > 0)
+    .sort((a, b) => a.instanceId - b.instanceId);
+  if (!harvester || harvester.placedAtTick === null) return false;
+  if ((harvester.pendingUntilTick ?? -1) >= state.tick || (harvester.outageUntilTick ?? -1) >= state.tick) return false;
+
+  const rules = config.game.encounter.instability;
+  const geology = reduction(config.game.geology_instability_risk_reduction_per_lv, knowledgeLevel(state, 'geology'));
+  const age = Math.max(0, state.tick - harvester.placedAtTick);
+  const chance = Math.min(rules.chance_cap, age * rules.chance_per_sol_since_relocation) * (1 - geology) * ramp;
+  if (roll(state, 15485863n, 32452843n) >= chance) return false;
+  const cut = config.game.bar.information_pool.veteran.drill_buffer_reduction_pct;
+  const sols = useDrillBuffer(state) ? Math.max(1, Math.ceil(rules.outage_sols * (1 - cut))) : rules.outage_sols;
+  harvester.outageUntilTick = state.tick + sols;
+  emit(state, 'encounter.instability_triggered');
+  return true;
+}
+
+/** Only an emergency (hunger or low trust) can start a plague. */
+function rollPlague(state: GameState, ramp: number): boolean {
+  const rules = config.game.encounter.plague;
+  if (state.hunger.streak < 3 && state.resources.trust >= rules.trust_below) return false;
+  if (state.plague && state.plague.untilTick >= state.tick) return false;
+
+  const { plague_risk_reduction_pct_per_level: perLevel, plague_risk_reduction_cap: cap } = config.buildings.infirmary;
+  const [infirmary] = state.buildings
+    .filter((b) => b.buildingId === INFIRMARY)
+    .sort((a, b) => a.instanceId - b.instanceId);
+  const health = reduction(config.game.health_plague_risk_reduction_per_lv, knowledgeLevel(state, 'health'));
+  const cut = Math.min(cap, (infirmary?.level ?? 0) * perLevel + health);
+  // Grouped as in PHP, so that the last bit of the float agrees.
+  const chance = rules.chance_per_sol_when_emergent * ((1 - cut) * ramp);
+  if (roll(state, 179424673n, 32416187n) >= chance) return false;
+  const buffered = useDrillBuffer(state);
+  state.plague = {
+    untilTick: state.tick + (buffered ? Math.max(1, rules.debuff_sols - 1) : rules.debuff_sols),
+    apReduction: buffered ? 0 : rules.ap_reduction,
+  };
+  state.trustEvents.push({ tick: state.tick, type: 'colony_threatened' });
+  emit(state, 'encounter.plague_triggered');
+  return true;
+}
+
+export function encounters(state: GameState): void {
+  const rules = config.game.encounter;
+  resolveStorm(state);
+
+  const cooldown = rules.cooldown_sols;
+  const recent = state.events.some(
+    (e) => e.area === 'encounter' && e.tick >= state.tick - cooldown && !e.event.endsWith('_warning'),
+  );
+  if (cooldown > 0 && recent) return;
+  // Phase 1 starts gently.
+  const ramp = state.run.phase === 1 ? Math.min(1, state.tick / Math.max(1, rules.phase1_ramp_sols)) : 1;
+  if (!rollStorm(state, ramp) && !rollInstability(state, ramp)) rollPlague(state, ramp);
+}
