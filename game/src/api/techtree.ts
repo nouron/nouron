@@ -159,16 +159,18 @@ function valueAt(curve: Curve, level: number): number {
   return (curve as Partial<Record<string, number>>)[String(level)] ?? 0;
 }
 
-function effectsAt(key: string, level: number) {
+export function effectsAt(key: string, level: number) {
   if (level < 1) return [];
-  return (EFFECTS[key] ?? []).flatMap((effect): { text: string; chip: object | null }[] => {
-    const delta = valueAt(effect.curve, level);
-    if (delta === 0) return [];
-    const amount = `${effect.sign}${String(delta)}`;
-    if (effect.chip) return [{ text: effect.label, chip: { ...effect.chip, value: `${amount}/Sol` } }];
-    if (effect.unit === '%') return [{ text: `${amount}% ${effect.label}`, chip: null }];
-    return [{ text: [amount, effect.unit, effect.label].filter(Boolean).join(' '), chip: null }];
-  });
+  return (EFFECTS[key] ?? []).flatMap(
+    (effect): { text: string; chip: { abbr: string; cls: string; value: string } | null }[] => {
+      const delta = valueAt(effect.curve, level);
+      if (delta === 0) return [];
+      const amount = `${effect.sign}${String(delta)}`;
+      if (effect.chip) return [{ text: effect.label, chip: { ...effect.chip, value: `${amount}/Sol` } }];
+      if (effect.unit === '%') return [{ text: `${amount}% ${effect.label}`, chip: null }];
+      return [{ text: [amount, effect.unit, effect.label].filter(Boolean).join(' '), chip: null }];
+    },
+  );
 }
 
 const sciencelabBuilt = (state: GameState): boolean =>
