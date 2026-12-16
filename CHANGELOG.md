@@ -5,6 +5,7 @@
 - Offline-Portierung: Entwurf für die Anbindung des Frontends (Etappe 6) geschrieben.
 - Offline-Portierung 6a: Lobby, Kolonie-Ansicht mit allen Aktionen und Sol-Ende laufen ohne Server im Browser (`npm run dev:local`); Antworten gegen Laravel verglichen.
 - Offline-Portierung 6b: Berater, Techtree und Kommandozentrale laufen ebenfalls ohne Server.
+- Offline-Portierung 6c: Hangar (Schiffe, Buchten, Missionen, Reparatur, Training) läuft ohne Server.
 
 ## 2026-12-15
 
