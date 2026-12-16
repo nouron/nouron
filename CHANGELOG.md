@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16
+
+- Offline-Portierung: Entwurf für die Anbindung des Frontends (Etappe 6) geschrieben.
+
 ## 2026-12-15
 
 - Offline-Portierung: Bergungsflug zu gescannten Funden ergänzt; die Auszahlung der Datensammlung ist jetzt ebenfalls gegen das PHP-Spiel geprüft.
