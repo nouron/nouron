@@ -133,12 +133,12 @@ export function assignShip(state: GameState, shipId: number, bay: number): void 
   ship.state = 'docked';
 }
 
-function gateOf(mission: Mission): [KnowledgeKey, number] | undefined {
+function gateOf(mission: Pick<Mission, 'requires'>): [KnowledgeKey, number] | undefined {
   const gate = Array.isArray(mission.requires) ? undefined : mission.requires.knowledge;
   return (Object.entries(gate ?? {}) as [KnowledgeKey, number][])[0];
 }
 
-function missionAp(state: GameState, distance: number): number {
+export function missionAp(state: GameState, distance: number): number {
   const table: Record<string, number> = config.missions.ap_by_distance;
   const base = table[String(distance)] ?? Object.values(table).at(-1) ?? 0;
   const rule = config.knowledge.cartography.mission_ap_reduction;
@@ -146,7 +146,11 @@ function missionAp(state: GameState, distance: number): number {
   return Math.max(Math.min(base, config.game.action_min_cost_ap), base - (applies ? rule.ap : 0));
 }
 
-function provisions(state: GameState, mission: Mission, distance: number): number {
+export function provisions(
+  state: GameState,
+  mission: Pick<Mission, 'requires' | 'extra_cost'>,
+  distance: number,
+): number {
   let perSol = config.missions.organika_per_sol;
   const gate = gateOf(mission);
   if (gate) {
@@ -236,7 +240,7 @@ export function hangarDeliveries(state: GameState): void {
   );
 }
 
-function successChance(state: GameState, mission: Mission, difficulty: Difficulty): number {
+export function successChance(state: GameState, mission: Pick<Mission, 'requires'>, difficulty: Difficulty): number {
   const rules = config.game.missions.difficulty;
   let chance = rules.base_chance[difficulty] + (advisor(state, 'pilot')?.rank ?? 0) * rules.pilot_rank_bonus_pct;
   const gate = gateOf(mission);

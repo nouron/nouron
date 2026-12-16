@@ -4,10 +4,20 @@ import { routes } from '../src/api/routes.ts';
 import { emptyProfile, memorySessionStore, parseSession, type Session } from '../src/api/session.ts';
 import { act, type Action } from '../src/rules/actions.ts';
 import { newRun } from '../src/rules/newRun.ts';
+import type { GameState } from '../src/state.ts';
+import { hangarDebug } from './hangarHelpers.ts';
 import { applyOverrides, applyRowGrants, type DebugStep, readGolden } from './replayHelpers.ts';
 
-// The colony screen with its actions, and the advisor, techtree and command center screens.
-const goldens = ['api-writes', 'api-screens'].map((name) => ({ name, ...readGolden(name) }));
+function hangarGrants(state: GameState, step: DebugStep): GameState {
+  const next = hangarDebug(state, step);
+  const { find } = step as { find?: { q: number; r: number; kind: string; scanned: boolean } };
+  const tile = find && next.tiles.find((x) => x.q === find.q && x.r === find.r);
+  if (tile) Object.assign(tile, { eventType: find.kind, isDeepScanned: find.scanned });
+  return next;
+}
+
+// The colony screen with its actions, then the other ported screens with theirs.
+const goldens = ['api-writes', 'api-screens', 'api-hangar'].map((name) => ({ name, ...readGolden(name) }));
 for (const golden of goldens) applyOverrides(golden.overrides);
 
 type Json = unknown;
@@ -37,11 +47,12 @@ function firstDiff(got: Json, want: Json, path: string): string | null {
   return got === want ? null : `${path}: got ${JSON.stringify(got)}, PHP ${JSON.stringify(want)}`;
 }
 
-/** Texts as the recorder's translator writes them: the key and its parameters. */
+/** Texts as the recorder's translator writes them: the key and its parameters, slashes escaped like PHP does. */
 const t = (key: string, params: Record<string, string | number> = {}): string =>
-  Object.keys(params).length === 0 ? `⟦${key}⟧` : `⟦${key}|${JSON.stringify(params)}⟧`;
+  Object.keys(params).length === 0 ? `⟦${key}⟧` : `⟦${key}|${JSON.stringify(params).replaceAll('/', '\\/')}⟧`;
 
-describe.each(goldens)('$name', ({ runs }) => {
+describe.each(goldens)('$name', ({ name, runs }) => {
+  const grants = name === 'api-hangar' ? hangarGrants : applyRowGrants;
   describe.each(runs)('seed $seed', ({ seed, steps }) => {
     it('answers like Laravel', async () => {
       let session: Session = {
@@ -64,7 +75,7 @@ describe.each(goldens)('$name', ({ runs }) => {
         if (calls.every((c) => c.method === 'GET')) {
           const run = session.run;
           if (!run || step.type === 'dismiss') throw new Error(`step ${String(index)} has no call`);
-          if (step.type === 'grant') run.state = applyRowGrants(run.state, step);
+          if (step.type === 'grant') run.state = grants(run.state, step);
           else {
             const outcome = act(run.state, step.type === 'sol' ? { type: 'endSol' } : step);
             if (outcome.ok) run.state = outcome.state;

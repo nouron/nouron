@@ -2,6 +2,7 @@ import type { Routes } from './index.ts';
 import { actionRoutes } from './actions.ts';
 import { advisorRoutes } from './advisors.ts';
 import { commandCenterRoutes } from './commandCenter.ts';
+import { hangarRoutes } from './hangar.ts';
 import { techtreeRoutes } from './techtree.ts';
 import { colonyRoutes } from './colony.ts';
 import { lobbyRoutes } from './lobby.ts';
@@ -15,4 +16,5 @@ export const routes: Routes = {
   ...advisorRoutes,
   ...techtreeRoutes,
   ...commandCenterRoutes,
+  ...hangarRoutes,
 };
