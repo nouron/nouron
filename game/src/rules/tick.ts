@@ -23,7 +23,9 @@ const event = (state: GameState, name: string, area: string, params?: Record<str
 
 function decay(state: GameState): void {
   const hubLevel = levelOf(state, SECURITY_HUB);
-  for (const b of state.buildings) {
+  // By id, like Laravel walks its rows: the log lists the drops in this order.
+  const rows = [...state.buildings].sort((a, b) => a.buildingId - b.buildingId || a.instanceId - b.instanceId);
+  for (const b of rows) {
     if (b.level <= 0) continue;
     const status = statusValue(b.statusPoints - buildingById(b.buildingId).decayRate);
     if (status > 0) b.statusPoints = status;
@@ -185,6 +187,7 @@ function credits(state: GameState): void {
     event(state, 'colony.passive_credits', 'colony', {
       subsidy,
       relay_bonus: levelOf(state, UPLINK_STATION) * relay,
+      total,
     });
   }
 }

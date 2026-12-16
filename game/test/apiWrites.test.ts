@@ -100,7 +100,8 @@ describe.each(goldens)('$name', ({ name, overrides, runs }) => {
             const outcome = act(run.state, step.type === 'sol' ? { type: 'endSol' } : step);
             if (outcome.ok) run.state = outcome.state;
           }
-          continue;
+          // The cantina recordings read their screens after the step, the older ones before it.
+          if (!name.startsWith('api-cantina')) continue;
         }
         for (const call of calls) {
           const store = memorySessionStore(JSON.stringify(session));

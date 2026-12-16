@@ -32,8 +32,8 @@ const gain = (state: GameState, resourceId: number, amount: number): void => {
   state.resources[stockKey(resourceId)] += amount;
 };
 
-const trade = (state: GameState, event: string): void => {
-  state.events.push({ tick: state.tick, event, area: 'trade' });
+const trade = (state: GameState, event: string, params?: Record<string, unknown>): void => {
+  state.events.push({ tick: state.tick, event, area: 'trade', ...(params ? { params } : {}) });
 };
 
 function needAp(state: GameState, cost: number, error: string): void {
@@ -90,7 +90,12 @@ export function acceptOffer(state: GameState, rollKey: number, characterSlug: st
     if (characters[characterSlug]?.game_role === 'bar_trade') unlockCodex(state, characterSlug);
     meet(state, characterSlug);
   }
-  trade(state, 'trade.bar_accepted');
+  trade(state, 'trade.bar_accepted', {
+    give_resource_id: offer.giveResourceId,
+    give_amount: offer.giveAmount,
+    get_resource_id: offer.getResourceId,
+    get_amount: amount,
+  });
 }
 
 /** Success chance in percent. */
@@ -322,7 +327,12 @@ export function converse(state: GameState, character: string, ap: number): void 
     row.level += 1;
     row.apSpent = 0;
   }
-  state.events.push({ tick: state.tick, event: 'colony.pathdepth_invested', area: 'colony' });
+  state.events.push({
+    tick: state.tick,
+    event: 'colony.pathdepth_invested',
+    area: 'colony',
+    params: { kind: 'character', key: character, ap_spend: ap, level: row.level, leveled_up: row.level > level },
+  });
 }
 
 /** Tomas gives advice every few Sols, free of AP, straight into a knowledge. */

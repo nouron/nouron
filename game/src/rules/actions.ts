@@ -245,7 +245,12 @@ function place(state: GameState, { buildingId, q, r }: { buildingId: number; q: 
   spendAp(state, apCost);
   state.resources.regolith -= cost.regolith;
   state.resources.compounds -= cost.compounds;
-  log(state, 'colony.building_placed');
+  log(state, 'colony.building_placed', 'colony', state.tick, {
+    building_id: buildingId,
+    instance_id: existing
+      ? existing.instanceId
+      : Math.max(0, ...state.buildings.filter((b) => b.buildingId === buildingId).map((b) => b.instanceId)),
+  });
   return {};
 }
 
@@ -285,7 +290,8 @@ function investOnce(state: GameState, buildingId: number, instanceId: number): b
   spendAp(state, 1);
   state.resources.regolith -= regolith;
 
-  const leveledUp = row.apSpent >= needed;
+  const apSpent = row.apSpent;
+  const leveledUp = apSpent >= needed;
   if (leveledUp) {
     const voucher = activeVoucher(state);
     if (voucher) voucher.consumed = true;
@@ -300,7 +306,13 @@ function investOnce(state: GameState, buildingId: number, instanceId: number): b
       meet(state, 'bartender');
     }
   }
-  log(state, 'colony.building_invested');
+  log(state, 'colony.building_invested', 'colony', state.tick, {
+    building_id: buildingId,
+    instance_id: row.instanceId,
+    ap_spend: apSpent,
+    level_up: leveledUp,
+    new_level: row.level,
+  });
   if (leveledUp && isCc) {
     const zone = colonyZone(state.tiles, row.level);
     for (const t of state.tiles) t.isColonyZone = zone.has(`${t.q},${t.r}`);
@@ -336,7 +348,12 @@ function repair(state: GameState, a: { buildingId: number; instanceId: number })
   row.statusPoints = statusValue(Math.min(row.statusPoints + sp, max));
   state.resources.regolith -= regolith;
   spendAp(state, 1);
-  log(state, 'colony.building_repaired');
+  log(state, 'colony.building_repaired', 'colony', state.tick, {
+    building_id: a.buildingId,
+    instance_id: row.instanceId,
+    status_points: row.statusPoints,
+    max_status_points: max,
+  });
   return {};
 }
 

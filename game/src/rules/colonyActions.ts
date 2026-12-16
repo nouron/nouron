@@ -48,7 +48,7 @@ export function salvageFind(state: GameState, q: number, r: number): void {
   state.resources.regolith += rg;
   tile.eventType = null;
   tile.isDeepScanned = false;
-  state.events.push({ tick: state.tick, event: 'colony.tile_salvaged', area: 'colony' });
+  state.events.push({ tick: state.tick, event: 'colony.tile_salvaged', area: 'colony', params: { completed: true } });
 }
 
 /** One stipend per Sol; its trust counts at the next Sol change. */

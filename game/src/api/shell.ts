@@ -1,4 +1,5 @@
 // GET /shell and GET /sol/remaining-ap: the header of every in-run screen (ShellStateService).
+import { unreadNexus } from './log.ts';
 import { buildingById, config } from '../data.ts';
 import { apAvailable, apTotal } from '../rules/ap.ts';
 import { freeSupply, levelOf, reservesFirstLevel, workplaces } from '../rules/economy.ts';
@@ -218,7 +219,7 @@ function shell({ session, t }: Ctx) {
     bar_built: active !== null && built(active, BAR),
     hangar_built: active !== null && built(active, HANGAR),
     sciencelab_built: active !== null && built(active, SCIENCELAB),
-    unread_nexus_count: run ? Math.max(0, run.state.events.length - run.nexusReadUpTo) : 0,
+    unread_nexus_count: run ? unreadNexus(run) : 0,
   };
   if (!state) return { body: base };
 
