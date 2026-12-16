@@ -5,6 +5,8 @@ import { parseSession, type Session, type SessionStore, settle } from './session
 export interface Deps {
   store: SessionStore;
   texts: Texts;
+  /** Replaces the lookup in `texts`; the parity tests record keys instead of texts. */
+  translate?: Translate;
   newSeed(): number;
   /** The date as the lobby shows it. */
   today(): string;
@@ -62,7 +64,7 @@ function match(routes: Routes, method: string, pathname: string) {
 }
 
 export function createLocalApi(deps: Deps, routes: Routes): LocalApi {
-  const t = translator(deps.texts);
+  const t = deps.translate ?? translator(deps.texts);
   let session: Session | null = null;
   let queue: Promise<unknown> = Promise.resolve();
   let solRunning = false;

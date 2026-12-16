@@ -2,6 +2,8 @@
 import configJson from './data/config.json' with { type: 'json' };
 import reference from './data/reference.json' with { type: 'json' };
 
+export { reference };
+
 export const config = configJson;
 
 interface BuildingOverrides {

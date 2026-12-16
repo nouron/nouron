@@ -300,7 +300,7 @@ function taskLabel(key: string, target: number, t: Translate): string {
   return t(`run.${key}`, replace);
 }
 
-function phaseProgress(state: GameState, t: Translate) {
+export function phaseProgress(state: GameState, t: Translate) {
   if (state.run.status !== 'active') return { phase: 1, criteria: [] };
   if (state.run.phase === 1) return { phase: 1, criteria: phase1Labels(state, t) };
 
