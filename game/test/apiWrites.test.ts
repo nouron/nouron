@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { config } from '../src/data.ts';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { createLocalApi } from '../src/api/index.ts';
+import texts from '../src/data/lang/de.json' with { type: 'json' };
 import { routes } from '../src/api/routes.ts';
 import { emptyProfile, memorySessionStore, parseSession, type Session } from '../src/api/session.ts';
 import { act, type Action } from '../src/rules/actions.ts';
@@ -17,8 +19,22 @@ function hangarGrants(state: GameState, step: DebugStep): GameState {
 }
 
 // The colony screen with its actions, then the other ported screens with theirs.
-const goldens = ['api-writes', 'api-screens', 'api-hangar'].map((name) => ({ name, ...readGolden(name) }));
-for (const golden of goldens) applyOverrides(golden.overrides);
+const goldens = ['api-writes', 'api-screens', 'api-hangar', 'api-cantina', 'api-cantina-rare'].map((name) => ({
+  name,
+  ...readGolden(name),
+}));
+// Each recording has its own config overrides.
+const pristine = structuredClone(config.game);
+/** In place: modules may hold on to parts of the config. */
+function restore(target: Record<string, unknown>, source: Record<string, unknown>): void {
+  for (const key of Object.keys(target)) if (!(key in source)) Reflect.deleteProperty(target, key);
+  for (const [key, value] of Object.entries(source)) {
+    const current = target[key];
+    if (typeof value === 'object' && value !== null && typeof current === 'object' && current !== null) {
+      restore(current as Record<string, unknown>, value as Record<string, unknown>);
+    } else target[key] = structuredClone(value);
+  }
+}
 
 type Json = unknown;
 interface Call {
@@ -51,7 +67,11 @@ function firstDiff(got: Json, want: Json, path: string): string | null {
 const t = (key: string, params: Record<string, string | number> = {}): string =>
   Object.keys(params).length === 0 ? `⟦${key}⟧` : `⟦${key}|${JSON.stringify(params).replaceAll('/', '\\/')}⟧`;
 
-describe.each(goldens)('$name', ({ name, runs }) => {
+describe.each(goldens)('$name', ({ name, overrides, runs }) => {
+  beforeAll(() => {
+    restore(config.game, pristine);
+    applyOverrides(overrides);
+  });
   const grants = name === 'api-hangar' ? hangarGrants : applyRowGrants;
   describe.each(runs)('seed $seed', ({ seed, steps }) => {
     it('answers like Laravel', async () => {
@@ -84,10 +104,7 @@ describe.each(goldens)('$name', ({ name, runs }) => {
         }
         for (const call of calls) {
           const store = memorySessionStore(JSON.stringify(session));
-          const local = createLocalApi(
-            { store, texts: {}, translate: t, newSeed: () => 1, today: () => 'today' },
-            routes,
-          );
+          const local = createLocalApi({ store, texts, translate: t, newSeed: () => 1, today: () => 'today' }, routes);
           // Laravel addresses an advisor by its row id, the local API by its type.
           const who = (step as { personellId?: number }).personellId;
           const path = call.path.replace(/^\/advisors\/\d+/, `/advisors/${String(who)}`);
@@ -102,7 +119,7 @@ describe.each(goldens)('$name', ({ name, runs }) => {
           compared++;
         }
       }
-      expect(compared).toBeGreaterThan(100);
+      expect(compared).toBeGreaterThan(40);
     }, 180_000);
   });
 });

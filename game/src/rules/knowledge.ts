@@ -98,10 +98,31 @@ export function knowledgeBlocker(state: GameState, id: number): string | null {
  * Bonus AP from the cantina: straight into the knowledge, past the pool and the per-Sol cap, over
  * several levels if they suffice. What no gate lets through lapses.
  */
-export function investBonus(state: GameState, id: number, points: number): void {
-  if (knowledgeBlocker(state, id) !== null) {
-    state.events.push({ tick: state.tick, event: 'knowledge.bonus_lapsed', area: 'knowledge' });
-    return;
+export function investBonus(state: GameState, id: number, points: number, source?: string): BonusResult {
+  const key = Object.entries(config.knowledge).find(([, k]) => k.id === id)?.[0] ?? null;
+  const record = (event: string, result: BonusResult): BonusResult => {
+    state.events.push({
+      tick: state.tick,
+      event,
+      area: 'knowledge',
+      params: { ...(source ? { source } : {}), ...result },
+    });
+    return result;
+  };
+  const refused = knowledgeBlocker(state, id);
+  if (refused !== null) {
+    const level = state.knowledge.find((k) => k.researchId === id)?.level ?? 0;
+    return record('knowledge.bonus_lapsed', {
+      accepted: false,
+      knowledge_id: id,
+      knowledge_key: key,
+      ap_invested: 0,
+      level_before: level,
+      level,
+      leveled_up: false,
+      ap_forfeited: Math.max(0, points),
+      block_reason: refused,
+    });
   }
   const { costs, research } = definition(id);
   const levelBefore = state.knowledge.find((k) => k.researchId === id)?.level ?? 0;
@@ -111,27 +132,58 @@ export function investBonus(state: GameState, id: number, points: number): void 
     state.knowledge.push(row);
   }
   let remaining = points;
+  let total = points;
+  let reason: string | null = null;
   while (remaining > 0) {
     const threshold = apForLevelup(state, costs, row.level);
     // A bar already over the threshold (a discount lowered it) carries on like bonus AP.
     if (row.apSpent > threshold) {
       remaining += row.apSpent - threshold;
+      total += row.apSpent - threshold;
       row.apSpent = threshold;
     }
     const need = threshold - row.apSpent;
     if (need > remaining) {
       row.apSpent += remaining;
+      remaining = 0;
       break;
     }
     row.apSpent = threshold;
     remaining -= need;
-    if (levelupBlocker(state, id) !== null) break;
+    reason = levelupBlocker(state, id);
+    if (reason !== null) break;
     levelup(state, id);
-    if (remaining > 0 && knowledgeBlocker(state, id) !== null) break;
+    if (remaining > 0) {
+      reason = knowledgeBlocker(state, id);
+      if (reason !== null) break;
+    }
   }
-  const event = row.level > levelBefore ? 'knowledge.bonus_breakthrough' : 'knowledge.bonus_progress';
-  state.events.push({ tick: state.tick, event, area: 'knowledge' });
+  const leveledUp = row.level > levelBefore;
+  return record(leveledUp ? 'knowledge.bonus_breakthrough' : 'knowledge.bonus_progress', {
+    accepted: true,
+    knowledge_id: id,
+    knowledge_key: key,
+    ap_invested: Math.min(Math.max(0, points), total - remaining),
+    level_before: levelBefore,
+    level: row.level,
+    leveled_up: leveledUp,
+    ap_forfeited: reason !== null ? remaining : 0,
+    block_reason: reason,
+  });
 }
+
+/** Outcome of bonus AP, in the shape the screens show (KnowledgeBonusResult). */
+export type BonusResult = {
+  accepted: boolean;
+  knowledge_id: number;
+  knowledge_key: string | null;
+  ap_invested: number;
+  level_before: number;
+  level: number;
+  leveled_up: boolean;
+  ap_forfeited: number;
+  block_reason: string | null;
+};
 
 function investBlocker(state: GameState, id: number, ap: number): string | null {
   const { maxLevel, research } = definition(id);

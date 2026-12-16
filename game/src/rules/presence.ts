@@ -7,7 +7,7 @@ import { levelOf } from './economy.ts';
 import { BAR } from './ids.ts';
 
 /** Places guest offers are laid out on, in order. */
-const OFFER_SPOTS = ['spot_1', 'spot_2', 'spot_3', 'spot_4', 'spot_5'];
+export const OFFER_SPOTS = ['spot_1', 'spot_2', 'spot_3', 'spot_4', 'spot_5'];
 const ENCOUNTER_CHARACTERS: Record<string, string | null> = { wager: 'gambler', auction: 'scrap_dealer' };
 
 interface Figure {
@@ -19,7 +19,7 @@ interface Figure {
 const seedText = (state: GameState): string => reduceSeed(BigInt(state.seed)).toString();
 
 /** The character who takes this spot in this run. */
-function spotCharacter(state: GameState, spot: string): string | null {
+export function spotCharacter(state: GameState, spot: string): string | null {
   const hotspots: Partial<Record<string, { characters?: string[] }>> = config.cantina_hotspots;
   const choices = hotspots[spot]?.characters ?? [];
   return choices[crc32(seedText(state) + spot) % choices.length] ?? null;

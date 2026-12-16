@@ -167,8 +167,7 @@ function outcome(state: GameState, concern: Concern, knowledgeId: number | null,
   const rules = config.game.bar.concern;
   const seed = concernSeed(state, concern);
   const tick = BigInt(state.tick);
-  const successChance: Partial<Record<string, number>> = rules.success_chance;
-  const success = seededInt(seed * 6113n + tick * 191n, 0, 999) < Math.round((successChance[concern.slug] ?? 0) * 1000);
+  const success = concernSucceeds(state, concern);
 
   switch (concern.slug) {
     case 'smuggler':
@@ -178,7 +177,7 @@ function outcome(state: GameState, concern: Concern, knowledgeId: number | null,
       voucher(state, rules.information_broker.discount_ap, null);
       break;
     case 'mechanic':
-      if (knowledgeId !== null) investBonus(state, knowledgeId, rules.mechanic.ap_bonus);
+      if (knowledgeId !== null) investBonus(state, knowledgeId, rules.mechanic.ap_bonus, 'mechanic');
       break;
     case 'doctor': {
       const amounts: Partial<Record<string, number>> = rules.doctor.compounds_amount_per_level;
@@ -210,6 +209,13 @@ function outcome(state: GameState, concern: Concern, knowledgeId: number | null,
       break;
     }
   }
+}
+
+/** Whether the character's request works out on this Sol. */
+export function concernSucceeds(state: GameState, concern: Concern): boolean {
+  const chances: Partial<Record<string, number>> = config.game.bar.concern.success_chance;
+  const roll = seededInt(concernSeed(state, concern) * 6113n + BigInt(state.tick) * 191n, 0, 999);
+  return roll < Math.round((chances[concern.slug] ?? 0) * 1000);
 }
 
 const concernSeed = (state: GameState, concern: Concern): bigint =>
@@ -271,7 +277,7 @@ export function resolveInformation(state: GameState, createdTick: number, knowle
     state.cantina.navVoucherActive = true;
     used.navDiscount = true;
   } else if (boost && target !== null) {
-    investBonus(state, target, (veteran ? rules.veteran : rules.ai_researcher).knowledge_boost_ap);
+    investBonus(state, target, (veteran ? rules.veteran : rules.ai_researcher).knowledge_boost_ap, found.slug);
     if (veteran) used.veteranKnowledge = true;
     else used.researcherKnowledge = true;
   }
@@ -331,5 +337,5 @@ export function talkToBartender(state: GameState, knowledgeId: number): void {
 
   bartender.adviceCount += 1;
   bartender.lastTick = state.tick;
-  investBonus(state, knowledgeId, config.game.bartender.ap_bonus);
+  investBonus(state, knowledgeId, config.game.bartender.ap_bonus, BARTENDER);
 }

@@ -1,5 +1,6 @@
 import type { Routes } from './index.ts';
 import { actionRoutes } from './actions.ts';
+import { cantinaRoutes } from './cantina.ts';
 import { advisorRoutes } from './advisors.ts';
 import { commandCenterRoutes } from './commandCenter.ts';
 import { hangarRoutes } from './hangar.ts';
@@ -21,4 +22,5 @@ export const routes: Routes = {
   ...hangarRoutes,
   ...nexusDbRoutes,
   ...settingsRoutes,
+  ...cantinaRoutes,
 };
