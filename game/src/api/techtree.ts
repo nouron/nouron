@@ -176,7 +176,7 @@ export function effectsAt(key: string, level: number) {
 const sciencelabBuilt = (state: GameState): boolean =>
   state.buildings.some((b) => b.buildingId === SCIENCELAB && b.level > 0);
 
-function roughProgress(apSpent: number, threshold: number): number | null {
+export function roughProgress(apSpent: number, threshold: number): number | null {
   if (apSpent <= 0 || threshold <= 0) return null;
   const bands: readonly number[] = config.game.knowledge_rough_progress_bands;
   const index = bands.findIndex((upper) => apSpent / threshold < upper);

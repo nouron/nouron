@@ -25,6 +25,8 @@ export interface Ctx {
 export interface Res {
   status?: number;
   body: unknown;
+  /** Save the session although the answer is a refusal: looking into the cantina seats today's guests. */
+  keep?: boolean;
 }
 
 /** Keyed by "METHOD /path/:param". */
@@ -85,7 +87,7 @@ export function createLocalApi(deps: Deps, routes: Routes): LocalApi {
       deps,
     });
     const status = res.status ?? 200;
-    if (status < 400) {
+    if (status < 400 || res.keep) {
       settle(draft, deps.today());
       const json = JSON.stringify(draft);
       if (json !== JSON.stringify(session)) {

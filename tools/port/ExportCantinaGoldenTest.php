@@ -6,9 +6,11 @@ use App\Models\User;
 use App\Services\AdvisorService;
 use App\Services\OnboardingService;
 use App\Services\TickService;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
+use Illuminate\Translation\Translator;
 use Laravel\Sanctum\Sanctum;
 
 require_once __DIR__.'/ExportSolGoldenTest.php';
@@ -42,6 +44,173 @@ class ExportCantinaGoldenTest extends ExportSolGoldenTest
     ];
 
     private bool $rare = false;
+
+    private bool $screen = false;
+
+    private int $apiStep = 0;
+
+    /** @var list<array{method: string, path: string, body: mixed, status: int, response: mixed}> */
+    private array $calls = [];
+
+    public function test_export_api_cantina(): void
+    {
+        $this->recordScreen('api-cantina', array_merge(self::OVERRIDES, self::CANTINA_OVERRIDES), range(501, 504));
+    }
+
+    public function test_export_api_cantina_rare(): void
+    {
+        $this->rare = true;
+        $this->recordScreen('api-cantina-rare', array_merge(self::OVERRIDES, self::CANTINA_OVERRIDES, self::RARE_OVERRIDES), range(601, 602));
+    }
+
+    private function recordScreen(string $name, array $overrides, array $seeds): void
+    {
+        $this->screen = true;
+        app()->instance('translator', new class(app('translation.loader'), 'de') extends Translator
+        {
+            public function get($key, array $replace = [], $locale = null, $fallback = true)
+            {
+                $real = parent::get($key, $replace, $locale, $fallback);
+                if (is_array($real)) {
+                    return $real;
+                }
+
+                return '⟦'.$key.($replace === [] ? '' : '|'.json_encode($replace, JSON_UNESCAPED_UNICODE)).'⟧';
+            }
+
+            public function has($key, $locale = null, $fallback = true)
+            {
+                return parent::get($key, [], $locale, $fallback) !== '⟦'.$key.'⟧' && $this->exists($key);
+            }
+
+            private function exists(string $key): bool
+            {
+                [$file, $item] = array_pad(explode('.', $key, 2), 2, null);
+                $lines = require lang_path("de/{$file}.php");
+
+                return $item !== null && Arr::get($lines, $item) !== null;
+            }
+        });
+        config($overrides);
+        config(['game.bypass.ap_checks' => false, 'game.bypass.resource_costs' => false,
+            'game.bypass.supply_checks' => false, 'game.bypass.victory' => false]);
+        app()->instance(TickService::class, new TickService(0));
+        $runs = [];
+        foreach ($seeds as $seed) {
+            DB::table('user_preferences')->delete();
+            $this->apiStep = 0;
+            $this->calls = [];
+            $runs[] = $this->playCantinaRun($seed);
+        }
+        file_put_contents(base_path("game/test/golden/{$name}.json"),
+            json_encode(['overrides' => $overrides, 'runs' => $runs], JSON_THROW_ON_ERROR)."\n");
+        $this->assertCount(count($seeds), $runs);
+    }
+
+    public function postJson($uri, array $data = [], array $headers = [], $options = 0)
+    {
+        $path = substr($uri, strlen('/api/v1'));
+        $local = $this->screen ? $this->localPath($path) : null;
+        $response = parent::postJson($uri, $data, $headers, $options);
+        if ($local !== null) {
+            $this->calls[] = ['method' => 'POST', 'path' => $local, 'body' => (object) $data,
+                'status' => $response->status(), 'response' => $response->json()];
+        }
+
+        return $response;
+    }
+
+    /** The path with the database id replaced by the id the local API uses; null for paths not recorded. */
+    private function localPath(string $path): ?string
+    {
+        if (str_starts_with($path, '/colony/bar/talk-to-bartender') || str_starts_with($path, '/colony/path-depth/character/')) {
+            return $path;
+        }
+        $tables = ['accept' => 'bar_offers', 'negotiate' => 'bar_offers', 'accept-encounter' => 'bar_encounters',
+            'concern' => 'bar_concerns', 'information-encounter' => 'bar_information_encounters'];
+        if (preg_match('#^/colony/bar/([a-z-]+)/(\d+)$#', $path, $m) === 1) {
+            return "/colony/bar/{$m[1]}/".($this->names[$tables[$m[1]]][(int) $m[2]] ?? 999999);
+        }
+        if (preg_match('#^/colony/merchant/buy/(\d+)$#', $path, $m) === 1) {
+            return '/colony/merchant/buy/'.($this->itemNames()[(int) $m[1]] ?? 999999);
+        }
+        if (preg_match('#^/colony/merchant/visit/(\d+)/open$#', $path, $m) === 1) {
+            return '/colony/merchant/visit/'.($this->visitNames()[(int) $m[1]] ?? 999999).'/open';
+        }
+
+        return null;
+    }
+
+    private function visitNames(): array
+    {
+        return $this->rows('merchant_visits')->pluck('tick_start', 'id')->map(fn ($t) => (int) $t)->all();
+    }
+
+    private function itemNames(): array
+    {
+        $names = [];
+        foreach ($this->visitNames() as $id => $start) {
+            foreach (DB::table('merchant_items')->where('visit_id', $id)->orderBy('id')->pluck('id') as $i => $item) {
+                $names[$item] = $start * 10 + $i;
+            }
+        }
+
+        return $names;
+    }
+
+    private function screenRead(): array
+    {
+        $response = $this->getJson('/api/v1/cantina');
+        $body = $response->json();
+        if ($response->status() === 200) {
+            $visits = $this->visitNames();
+            $items = $this->itemNames();
+            $offer = fn ($id) => (int) $this->names['bar_offers'][(int) $id];
+            $only = fn (?array $row, array $keys) => $row === null ? null : array_intersect_key($row, array_flip($keys));
+            $body['offers'] = array_map(fn ($o) => ['id' => $offer($o['id']),
+                'visit_id' => $o['visit_id'] === null ? null : ($visits[$o['visit_id']] ?? null)]
+                + $only($o, ['give_resource_id', 'give_amount', 'get_resource_id', 'get_amount', 'expires_tick', 'is_accepted', 'is_negotiated']), $body['offers']);
+            foreach (['offerTerms', 'offerDialogs', 'negotiatedOffers', 'offerSpots'] as $key) {
+                $mapped = [];
+                foreach ($body[$key] as $id => $value) {
+                    if (isset($this->names['bar_offers'][(int) $id])) {
+                        $mapped[$offer($id)] = $value;
+                    }
+                }
+                $body[$key] = $mapped === [] ? [] : (object) $mapped;
+            }
+            foreach (['encounter' => ['bar_encounters', ['type', 'give_resource_id', 'give_amount', 'credits_amount', 'duration_ticks', 'expires_tick', 'is_accepted', 'resolved', 'ends_tick']],
+                'concern' => ['bar_concerns', ['character_slug', 'created_tick', 'expires_tick', 'is_resolved']],
+                'informationEncounter' => ['bar_information_encounters', ['character_slug', 'outcome_key', 'created_tick', 'expires_tick', 'is_resolved']]] as $key => [$table, $keys]) {
+                if ($body[$key] !== null) {
+                    $body[$key] = ['id' => (int) $this->names[$table][$body[$key]['id']]] + $only($body[$key], $keys);
+                }
+            }
+            if ($body['merchantVisit'] !== null) {
+                $body['merchantVisit'] = ['id' => $visits[$body['merchantVisit']['id']]]
+                    + $only($body['merchantVisit'], ['tick_start', 'tick_end', 'was_visited']);
+            }
+            $body['merchantItems'] = array_map(fn ($i) => ['id' => $items[$i['id']], 'visit_id' => $visits[$i['visit_id']]]
+                + $only($i, ['item_type', 'cost_credits', 'sold', 'price_credits']), $body['merchantItems']);
+        }
+
+        return ['method' => 'GET', 'path' => '/cantina', 'body' => null, 'status' => $response->status(), 'response' => $body];
+    }
+
+    private function apiCalls(): array
+    {
+        if (! $this->screen) {
+            return [];
+        }
+        if ($this->apiStep++ % 3 === 0
+            && DB::table('runs')->where('user_id', self::USER)->where('status', 'active')->exists()) {
+            $this->calls[] = $this->screenRead();
+        }
+        $calls = $this->calls;
+        $this->calls = [];
+
+        return ['api' => $calls];
+    }
 
     public function test_export_sols(): void
     {
@@ -119,7 +288,7 @@ class ExportCantinaGoldenTest extends ExportSolGoldenTest
             $step = $script[$i] ?? $this->cantinaStep();
             $result = $this->apply($step);
             $recorded[] = ['step' => $step, 'result' => $result,
-                'state' => $this->snapshot() + $this->solState($runId) + $this->cantinaState()];
+                'state' => $this->snapshot() + $this->solState($runId) + $this->cantinaState() + $this->apiCalls()];
             if (DB::table('runs')->where('id', $runId)->value('status') !== 'active') {
                 break;
             }

@@ -2,7 +2,7 @@
 import { buildingById, config } from '../data.ts';
 import { act, type Action } from '../rules/actions.ts';
 import { levelOf } from '../rules/economy.ts';
-import { COMMAND_CENTER, SCIENCELAB, UPLINK_STATION } from '../rules/ids.ts';
+import { COMMAND_CENTER, SCIENCELAB, TRADING_POST, UPLINK_STATION } from '../rules/ids.ts';
 import { curveYield, knowledgeLevel } from '../rules/knowledge.ts';
 import { phaseProgress } from '../rules/solReport.ts';
 import { applyToPrice, tradeAdvantage } from '../rules/trade.ts';
@@ -14,7 +14,6 @@ import type { Translate } from './i18n.ts';
 import type { Ctx, Res, Routes } from './index.ts';
 import { colonistsOverview } from './shell.ts';
 
-const TRADING_POST = 43;
 const MINUS = '−';
 const ROMAN: Partial<Record<string, string>> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V' };
 const roman = (n: number): string => ROMAN[String(n)] ?? String(n);
