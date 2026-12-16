@@ -17,3 +17,12 @@ foreach (['resources', 'buildings', 'personell', 'researches', 'ships', 'buildin
     $reference[$table] = require database_path("seeders/data/{$table}.php");
 }
 writeJson('src/data/reference.json', $reference);
+
+// The texts as GET /api/v1/locale/{lang} serves them.
+foreach (['de', 'en'] as $lang) {
+    $texts = [];
+    foreach (glob(lang_path($lang.'/*.php')) as $file) {
+        $texts[basename($file, '.php')] = require $file;
+    }
+    writeJson("src/data/lang/{$lang}.json", $texts);
+}

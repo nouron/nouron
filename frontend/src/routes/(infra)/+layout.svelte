@@ -6,7 +6,8 @@
 	import { page } from '$app/state';
 	import DebugBar from '#lib/components/DebugBar.svelte';
 	import FeedbackButton from '#lib/components/FeedbackButton.svelte';
-	import { logout, token } from '#lib/stores/auth.ts';
+	import ComingSoon from '#lib/components/ComingSoon.svelte';
+	import { LOCAL, logout, token } from '#lib/stores/auth.ts';
 	import { refreshShell, shell } from '#lib/stores/shell.ts';
 	import { t } from '#lib/i18n.ts';
 
@@ -46,7 +47,7 @@
 							<a class="menu-item" href="/settings">{t('colony.user_nav_settings')}</a>
 							<a class="menu-item" href="/codex">{t('colony.user_nav_codex')}</a>
 							{#if $shell.is_admin}<a class="menu-item" href="/admin/feedback">{t('feedback.admin_title')}</a>{/if}
-							<button class="menu-item" onclick={logout}>{t('colony.user_nav_logout')}</button>
+							<button class="menu-item" hidden={LOCAL} onclick={logout}>{t('colony.user_nav_logout')}</button>
 						</div>
 					{/if}
 				</div>
@@ -56,7 +57,9 @@
 {/if}
 
 {#key page.url.pathname}
-	<main class="infra-main">{@render children()}</main>
+	<main class="infra-main">
+		{#if LOCAL && !/^\/(lobby$|run\/)/.test(page.url.pathname)}<ComingSoon />{:else}{@render children()}{/if}
+	</main>
 {/key}
 
 {#if $shell}<FeedbackButton />{/if}
