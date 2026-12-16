@@ -33,7 +33,7 @@ class ExportColonyGoldenTest extends ExportSolGoldenTest
         $this->assertCount(8, $runs);
     }
 
-    private function playColonyRun(int $seed): array
+    protected function playColonyRun(int $seed): array
     {
         $this->useTick(0);
         app(OnboardingService::class)->resetColonyToSol1(self::USER, self::COLONY, $seed);
@@ -66,7 +66,7 @@ class ExportColonyGoldenTest extends ExportSolGoldenTest
         return ['seed' => (string) $seed, 'steps' => $recorded];
     }
 
-    private function colonyStep(): array
+    protected function colonyStep(): array
     {
         $tiles = DB::table('colony_tiles')->where('colony_id', self::COLONY)->orderBy('ring')->orderBy('q')->orderBy('r')->get();
         $aim = function (\Closure $open) use ($tiles) {

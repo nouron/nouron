@@ -131,6 +131,14 @@ function supplyBreakdown(state: GameState) {
   };
 }
 
+export function colonistsOverview(state: GameState) {
+  const free = freeSupply(state);
+  const colonists = Math.max(0, state.resources.supply);
+  const jobs = Math.max(0, state.resources.supply - free);
+  const employed = Math.min(colonists, jobs);
+  return { colonists, employed, free: colonists - employed, unfilled: Math.max(0, jobs - colonists) };
+}
+
 function apBreakdown(state: GameState) {
   const perRank: Partial<Record<string, number>> = config.game.advisor.ap_per_rank;
   const advisor = state.advisors
@@ -216,20 +224,13 @@ function shell({ session, t }: Ctx) {
 
   const trust = trustView(state);
   const overview = supplyBreakdown(state);
-  const colonists = Math.max(0, overview.cap);
-  const jobs = Math.max(0, overview.cap - overview.free);
   return {
     body: {
       ...base,
       trust,
       colony_ap: apAvailable(state),
       supply_breakdown: overview,
-      colonists_overview: {
-        colonists,
-        employed: Math.min(colonists, jobs),
-        free: colonists - Math.min(colonists, jobs),
-        unfilled: Math.max(0, jobs - colonists),
-      },
+      colonists_overview: colonistsOverview(state),
       staffing_share: staffingShare(state),
       resource_flow: resourceFlow(state),
       ap_breakdown: apBreakdown(state),

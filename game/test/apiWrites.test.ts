@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest';
+import { createLocalApi } from '../src/api/index.ts';
+import { routes } from '../src/api/routes.ts';
+import { emptyProfile, memorySessionStore, parseSession, type Session } from '../src/api/session.ts';
+import { act, type Action } from '../src/rules/actions.ts';
+import { newRun } from '../src/rules/newRun.ts';
+import { applyOverrides, applyRowGrants, type DebugStep, readGolden } from './replayHelpers.ts';
+
+const golden = readGolden('api-writes');
+applyOverrides(golden.overrides);
+
+type Json = unknown;
+interface Call {
+  method: string;
+  path: string;
+  body: Json;
+  status: number;
+  response: Json;
+}
+
+const DB_COLUMNS = new Set(['id', 'colony_id', 'created_at', 'updated_at']);
+const isObject = (v: Json): v is Record<string, Json> => typeof v === 'object' && v !== null;
+
+/** The first place where two JSON values differ. */
+function firstDiff(got: Json, want: Json, path: string): string | null {
+  if (isObject(got) && isObject(want)) {
+    for (const key of new Set([...Object.keys(got), ...Object.keys(want)])) {
+      if (/\.tiles?(\.\d+)?$/.test(path) && DB_COLUMNS.has(key)) continue;
+      const diff = firstDiff(got[key], want[key], `${path}.${key}`);
+      if (diff) return diff;
+    }
+    return null;
+  }
+  // Laravel's run id comes from its database; the local run is number 1.
+  if (typeof want === 'string' && path.endsWith('.result_url')) want = want.replace(/\d+$/, '1');
+  return got === want ? null : `${path}: got ${JSON.stringify(got)}, PHP ${JSON.stringify(want)}`;
+}
+
+/** Texts as the recorder's translator writes them: the key and its parameters. */
+const t = (key: string, params: Record<string, string | number> = {}): string =>
+  Object.keys(params).length === 0 ? `⟦${key}⟧` : `⟦${key}|${JSON.stringify(params)}⟧`;
+
+describe.each(golden.runs)('local API actions, seed $seed', ({ seed, steps }) => {
+  it('answers like Laravel', async () => {
+    let session: Session = {
+      run: {
+        id: 1,
+        state: newRun(BigInt(seed)),
+        name: '',
+        startedAt: 'x',
+        endedAt: null,
+        lastSolDeltas: null,
+        nexusReadUpTo: 0,
+      },
+      profile: emptyProfile(),
+    };
+    let compared = 0;
+    for (const [index, recorded] of steps.entries()) {
+      const { api: calls } = recorded.state as { api: Call[] };
+      const step = recorded.step as Action | DebugStep | { type: 'dismiss' };
+      if (calls.length === 0) {
+        const run = session.run;
+        if (!run || step.type === 'dismiss') throw new Error(`step ${String(index)} has no call`);
+        if (step.type === 'grant') run.state = applyRowGrants(run.state, step);
+        else {
+          const outcome = act(run.state, step.type === 'sol' ? { type: 'endSol' } : step);
+          if (outcome.ok) run.state = outcome.state;
+        }
+        continue;
+      }
+      for (const call of calls) {
+        const store = memorySessionStore(JSON.stringify(session));
+        const local = createLocalApi(
+          { store, texts: {}, translate: t, newSeed: () => 1, today: () => 'today' },
+          routes,
+        );
+        const got = await local.handle(call.method, call.path, call.body);
+        const label = `step ${String(index)} ${call.method} ${call.path} ${JSON.stringify(call.body)} `;
+        expect(firstDiff(JSON.parse(JSON.stringify(got.body)), call.response, label)).toBeNull();
+        expect(got.status, label).toBe(call.status);
+        session = parseSession(await store.load());
+        compared++;
+      }
+    }
+    expect(compared).toBeGreaterThan(100);
+  }, 180_000);
+});

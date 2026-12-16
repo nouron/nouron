@@ -211,7 +211,25 @@ function findView(state: GameState, tile: Tile, t: Translate) {
   return { type, rg: def.rg, ap_total: def.ap, false: type === 'find_false', action: { ...action, text } };
 }
 
-export function tileViews(state: GameState, t: Translate) {
+/** One tile as the action endpoints answer it. */
+export function tileView(state: GameState, tile: Tile, t: Translate) {
+  return {
+    q: tile.q,
+    r: tile.r,
+    ring: tile.ring,
+    tile_type: tile.tileType,
+    event_type: tile.isDeepScanned ? tile.eventType : null,
+    is_colony_zone: tile.isColonyZone ? 1 : 0,
+    is_explored: tile.isExplored,
+    is_deep_scanned: tile.isDeepScanned,
+    resource_amount: tile.resourceAmount,
+    resource_max: tile.resourceMax,
+    has_signal: tile.eventType !== null && tile.isExplored && !tile.isDeepScanned,
+    find: findView(state, tile, t),
+  };
+}
+
+export function tileViews(state: GameState, t: Translate, withDeposits = true) {
   const ccLevel = levelOf(state, COMMAND_CENTER);
   const now = colonyZone(state.tiles, ccLevel);
   const next = colonyZone(state.tiles, ccLevel + 1);
@@ -223,21 +241,7 @@ export function tileViews(state: GameState, t: Translate) {
     .sort((a, b) => a.ring - b.ring || a.q - b.q || a.r - b.r)
     .map((tile) => {
       const key = `${String(tile.q)},${String(tile.r)}`;
-      const view = {
-        q: tile.q,
-        r: tile.r,
-        ring: tile.ring,
-        tile_type: tile.tileType,
-        event_type: tile.isDeepScanned ? tile.eventType : null,
-        is_colony_zone: tile.isColonyZone ? 1 : 0,
-        is_explored: tile.isExplored,
-        is_deep_scanned: tile.isDeepScanned,
-        resource_amount: tile.resourceAmount,
-        resource_max: tile.resourceMax,
-        has_signal: tile.eventType !== null && tile.isExplored && !tile.isDeepScanned,
-        find: findView(state, tile, t),
-        next_zone: next.has(key) && !now.has(key),
-      };
+      const view = { ...tileView(state, tile, t), next_zone: next.has(key) && !now.has(key) };
       const max = limits[tile.tileType] ?? 0;
       const worked = state.buildings.some(
         (b) =>
@@ -247,7 +251,7 @@ export function tileViews(state: GameState, t: Translate) {
           b.tileY === tile.r &&
           (b.pendingUntilTick ?? -1) < state.tick,
       );
-      if (!worked || max <= 0) return view;
+      if (!withDeposits || !worked || max <= 0) return view;
       const left = Math.min(tile.resourceAmount ?? max, max);
       const base = fresh[tile.tileType] ?? 0;
       const rate = left > 0 && base > 0 ? base + bonus : 0;
