@@ -99,7 +99,7 @@ const merchantSchema = z.object({
   ),
 });
 
-const stateSchema = z.object({
+export const stateSchema = z.object({
   version: z.literal(SAVE_VERSION),
   /** Decimal string: run seeds go up to 2^63 and do not fit a JSON number. */
   seed: z.string().regex(/^\d+$/),
