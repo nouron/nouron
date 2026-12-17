@@ -30,3 +30,5 @@ export function localApi(lang) {
 }
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
+// The savegame lives in IndexedDB; ask the browser not to evict it when space runs short.
+navigator.storage?.persist?.();
