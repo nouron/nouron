@@ -4,15 +4,15 @@
 	import '#lib/styles/infra.css';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import BottomNav from '#lib/components/BottomNav.svelte';
 	import DebugBar from '#lib/components/DebugBar.svelte';
 	import FeedbackButton from '#lib/components/FeedbackButton.svelte';
 	import ComingSoon from '#lib/components/ComingSoon.svelte';
-	import { LOCAL, logout, token } from '#lib/stores/auth.ts';
+	import { LOCAL, token } from '#lib/stores/auth.ts';
 	import { refreshShell, shell } from '#lib/stores/shell.ts';
-	import { t } from '#lib/i18n.ts';
 
 	let { children } = $props();
-	let open = $state(false);
+	let feedback = $state<FeedbackButton>();
 
 	$effect(() => {
 		if (!$token) goto('/login');
@@ -22,37 +22,9 @@
 	});
 </script>
 
-<svelte:window onclick={() => (open = false)} />
-
 {#if $shell}
 	<header class="infra-header">
-		<nav>
-			<a href="/lobby" class="infra-brand">Nouron</a>
-			<div class="right">
-				{#if $shell.in_active_run}
-					<a href="/colony" class="plain"><i class="bi bi-hexagon"></i><span class="infra-nav-label"> {t('colony.nav_colony')}</span></a>
-				{/if}
-				<div class="user">
-					<button
-						class="plain"
-						aria-expanded={open}
-						onclick={(e) => {
-							e.stopPropagation();
-							open = !open;
-						}}>{$shell.username}</button
-					>
-					{#if open}
-						<div class="menu">
-							<a class="menu-item" href="/lobby">{t('lobby.nav_runs')}</a>
-							<a class="menu-item" href="/settings">{t('colony.user_nav_settings')}</a>
-							<a class="menu-item" href="/codex">{t('colony.user_nav_codex')}</a>
-							{#if $shell.is_admin}<a class="menu-item" href="/admin/feedback">{t('feedback.admin_title')}</a>{/if}
-							<button class="menu-item" hidden={LOCAL} onclick={logout}>{t('colony.user_nav_logout')}</button>
-						</div>
-					{/if}
-				</div>
-			</div>
-		</nav>
+		<nav><a href="/lobby" class="infra-brand">Nouron</a></nav>
 	</header>
 {/if}
 
@@ -62,70 +34,28 @@
 	</main>
 {/key}
 
-{#if $shell && !LOCAL}<FeedbackButton />{/if}
-{#if $shell?.is_admin}<DebugBar />{/if}
+{#if $shell}
+	{#if !LOCAL}<FeedbackButton bind:this={feedback} floating={false} />{/if}
+	<div class="bottom-chrome">
+		<BottomNav s={$shell} infra onfeedback={() => feedback?.open()} />
+		{#if $shell.is_admin}<DebugBar docked />{/if}
+	</div>
+{/if}
 
 <style>
 	nav {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
 		height: 56px;
 	}
-	.right {
-		display: flex;
-		align-items: center;
-		gap: var(--space-md);
-	}
-	.plain {
-		background: none;
-		border: none;
-		font: inherit;
-		font-size: var(--text-nav-size, 0.9rem);
-		color: var(--color-text-secondary);
-		text-decoration: none;
-		cursor: pointer;
-	}
-	.plain i {
-		margin-right: 0.3rem;
-	}
-	.plain:hover {
-		color: var(--color-text-primary);
-	}
-	.user {
-		position: relative;
-	}
-	.menu {
-		position: absolute;
+	.bottom-chrome {
+		position: fixed;
+		bottom: 0;
+		left: 0;
 		right: 0;
-		top: 2rem;
-		min-width: 200px;
-		background: var(--color-bg);
-		border: 1px solid var(--color-border);
-		border-radius: 6px;
-		box-shadow: var(--shadow-dropdown, 0 4px 12px rgba(0, 0, 0, 0.1));
-		padding: var(--space-xs) 0;
-		display: flex;
-		flex-direction: column;
-		z-index: 500;
+		z-index: 200;
 	}
-	.menu-item {
-		padding: 0.6rem 1rem;
-		font: inherit;
-		font-size: 0.875rem;
-		color: var(--color-text-primary);
-		text-decoration: none;
-		background: none;
-		border: none;
-		text-align: left;
-		cursor: pointer;
-	}
-	.menu-item:hover {
-		background: var(--color-surface);
-	}
-	@media (max-width: 599px) {
-		.infra-nav-label {
-			display: none;
-		}
+	main {
+		padding-bottom: 96px !important;
 	}
 </style>

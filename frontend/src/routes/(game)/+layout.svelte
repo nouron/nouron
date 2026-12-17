@@ -1,12 +1,11 @@
 <script lang="ts">
-	// Frame of every in-run screen: header, resource rail (left overlay), page, bottom navigation (+ admin debug bar), page transition.
+	// Frame of every in-run screen: header (with the materials row), page, bottom navigation (+ admin debug bar), page transition.
 	import '#lib/styles/resources.css';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import BottomNav from '#lib/components/BottomNav.svelte';
 	import AppHeader from '#lib/components/AppHeader.svelte';
 	import DebugBar from '#lib/components/DebugBar.svelte';
-	import ResourceRail from '#lib/components/ResourceRail.svelte';
 	import FeedbackButton from '#lib/components/FeedbackButton.svelte';
 	import ComingSoon from '#lib/components/ComingSoon.svelte';
 	import { LOCAL, token } from '#lib/stores/auth.ts';
@@ -60,9 +59,7 @@
 </script>
 
 {#if $shell}
-	<AppHeader s={$shell} onfeedback={() => feedback?.open()} />
-	<!-- Fixed left overlay; kept outside the {#key} so its state survives page changes. -->
-	<ResourceRail s={$shell} />
+	<AppHeader s={$shell} />
 {/if}
 
 {#key page.url.pathname + page.url.search + ':' + $solEpoch}
@@ -75,7 +72,7 @@
 	<FeedbackButton bind:this={feedback} floating={false} />
 	<!-- Fixed bottom chrome: navigation, with the collapsible admin debug bar underneath. -->
 	<div class="bottom-chrome">
-		<BottomNav s={$shell} />
+		<BottomNav s={$shell} onfeedback={() => feedback?.open()} />
 		{#if $shell.is_admin}<DebugBar docked />{/if}
 	</div>
 {/if}

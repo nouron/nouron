@@ -122,10 +122,7 @@
 
 {#if d}
 	<div class="lobby">
-		<hgroup class="lobby-page-header">
-			<h1 class="lobby-page-title">{t('lobby.page_title')}</h1>
-			<p class="lobby-page-subtitle">{t('lobby.page_subtitle')}</p>
-		</hgroup>
+		<h1 class="sr-only">{t('lobby.page_title')}</h1>
 
 		{#if d.active.length}
 			<h2 class="lobby-section-heading">{t('lobby.active_runs')}</h2>
@@ -219,10 +216,6 @@
 			</div>
 		{:else}
 			<p class="lobby-hs-empty">{t('lobby.highscore_no_runs')}</p>
-		{/if}
-
-		{#if !d.active.length && !d.pending.length && !d.finished.length}
-			<div class="lobby-empty"><p>{t('lobby.no_runs')}</p></div>
 		{/if}
 	</div>
 {/if}

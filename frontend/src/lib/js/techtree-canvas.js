@@ -31,7 +31,8 @@
         BEND = 10;
     var NARROW_MAX = 720;
     var MIN_S = 0.2,
-        MAX_S = 2.5;
+        MAX_S = 2.5,
+        TOP = 44; // height of the tab row laid over the top of the stage
     var FONT = 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 
     function rowY(r) {
@@ -764,10 +765,11 @@
             // when it is shorter than the viewport it stays centred.
             var pad = 14,
                 th = H * view.s;
-            view.ty = th + 2 * pad <= vh ? (vh - th) / 2 : Math.min(pad, Math.max(vh - th - pad, view.ty));
+            view.ty = th + TOP + pad <= vh ? TOP + (vh - TOP - th) / 2 : Math.min(TOP, Math.max(vh - th - pad, view.ty));
         }
         function startScale() {
-            return MODE === 'narrow' ? Math.min(1.1, Math.max(0.85, vw / 400)) : Math.min(1.1, Math.max(0.8, vw / W));
+            // Phones: one column, with the neighbouring columns' nodes peeking in from both edges.
+            return MODE === 'narrow' ? Math.min(1.1, Math.max(0.7, (vw / 2 - 22) / (PITCH - NW))) : Math.min(1.1, Math.max(0.8, vw / W));
         }
         function rootNode() {
             for (var i = 0; i < IDS.length; i++) if (N[IDS[i]].isRoot) return N[IDS[i]];
@@ -776,11 +778,15 @@
         function startView() {
             var s = startScale(),
                 cx = W * s <= vw ? W / 2 : rootNode().x;
-            return { s: s, tx: vw / 2 - cx * s, ty: 14 };
+            return { s: s, tx: vw / 2 - cx * s, ty: TOP };
         }
         function overviewView() {
-            var s = Math.min(vw / W, vh / H) * 0.98;
-            return { s: s, tx: (vw - W * s) / 2, ty: (vh - H * s) / 2 };
+            // Fit the nodes, not the canvas margins around them.
+            var x0 = XS[0] - NW - 16,
+                w = XS[XS.length - 1] + NW + 16 - x0,
+                // Phones: all columns across the full width, the tree scrolls vertically. Wide: the whole tree at once.
+                s = MODE === 'narrow' ? vw / w : Math.min(vw / w, (vh - TOP) / H);
+            return { s: s, tx: (vw - w * s) / 2 - x0 * s, ty: TOP + Math.max(0, (vh - TOP - H * s) / 2) };
         }
         function animateTo(t) {
             cancelAnimationFrame(anim);

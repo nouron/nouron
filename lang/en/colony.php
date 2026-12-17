@@ -167,7 +167,7 @@ return [
     // ── Onboarding — Nexus Briefing (INNN, event_type = 'onboarding.nexus_briefing') ──
 
     'onboarding_nexus_briefing_title' => 'Concession activated — Colony :colony',
-    'onboarding_nexus_briefing_body' => 'Command Center and Harvester operational. Starting capital: 3,000 CR — Nexus loan, repayment pending. Regolith reserve: 200 RG. Colony viability under continuous assessment. Subsidies active until further notice.',
+    'onboarding_nexus_briefing_body' => 'Command Center and Harvester operational. Starting capital: 3,000 CR — Nexus loan, repayment pending. Regolith reserve: 300 RG. Colony viability under continuous assessment. Subsidies active until further notice.',
 
     // ── Onboarding — Inline trigger explanations ──────────────────────────────
 
@@ -920,4 +920,7 @@ return [
     'knowledge_result_plain' => 'What :name gave you flows into :knowledge.',
     'knowledge_result_breakthrough' => 'Breakthrough: :knowledge reaches level :level',
     'knowledge_result_forfeited' => 'The remaining :ap AP lapse — the knowledge is waiting on :reason.',
+    'hangar_empty_bay' => 'No ship here yet. Request one from Nexus to start flying missions.',
+    'hangar_empty_apron' => 'This is where the drone Nexus gives you will land. Nothing to request.',
+    'nav_menu' => 'Menu',
 ];

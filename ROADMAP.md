@@ -77,6 +77,7 @@ Größere Layout-Umbauten, erst nach Design-Entwurf (`game-designer` + `ui-speci
 - **Entwürfe (Stand):** UI-Umbau `docs/superpowers/specs/2026-11-08-ui-umbau-entwurf.md` (10 Owner-Fragen, 6 kleine PRs vorgeschlagen); Kenntnis-Ziehung `docs/superpowers/specs/2026-11-08-kenntnis-ziehung-entwurf.md` (Wiedervorlage zu F6, Empfehlung: erst nach stabiler Eröffnungs-Messung)
 - [x] **Sidebar auf Mobil als Vollbild-Popup** — umgesetzt (`MobileSheet.svelte`, Kolonie und Techtree; geprüft 2026-11-24)
 - [x] **Ressourcenleiste links** — umgesetzt (`ResourceRail.svelte`, ein- und ausklappbar; Owner 2026-11-23: darf die Karte überlagern, Karte wird nicht verschoben)
+- [x] **Ressourcenleiste oben** (Owner 2026-12-17, ersetzt die Leiste links): feste Zeile über die volle Breite im Header, nicht einklappbar. Zusammen mit eigener unterer Navigation außerhalb eines Runs, Sol-Knopf mit Sol-Zahl und Benutzermenü unten.
 - [x] **Navigation unten als Kacheln** — umgesetzt (`BottomNav.svelte`, Desktop und Mobil gleich, Untermenüs als Aufklapper; passt seit 2026-11-23 ab 320 px)
 
 ### Pacing & Balance (aktiv — vorher unter „zurückgestellt“ einsortiert)

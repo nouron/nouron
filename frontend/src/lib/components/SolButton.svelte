@@ -36,7 +36,7 @@
 	};
 
 	/** All AP of this Sol are spent: the outline pulses gently to point at the next step. */
-	let { ready = false }: { ready?: boolean } = $props();
+	let { ready = false, sol }: { ready?: boolean; sol: number | null } = $props();
 
 	let confirmAp = $state<number | null>(null);
 	let loading = $state(false);
@@ -178,10 +178,11 @@
 	class:btn-sol--ready={ready && !loading}
 	onclick={handleClick}
 	disabled={loading}
-	aria-label={t('colony.next_sol_button')}
+	aria-label="Sol {sol}: {t('colony.next_sol_button')}"
+	title={t('colony.next_sol_button')}
 >
+	<span class="btn-sol__num">Sol {sol}</span>
 	<i class="bi bi-skip-forward-fill" aria-hidden="true"></i>
-	<span class="btn-sol__label">{t('colony.next_sol_button')}</span>
 </button>
 
 {#if confirmAp !== null}
@@ -387,19 +388,35 @@
 
 <style>
 	.btn-sol {
-		display: inline-flex;
+		display: flex;
+		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: 0.3rem;
-		padding: 0.2rem 0.65rem;
-		font: 600 0.8rem var(--font-body);
+		gap: 1px;
+		flex-shrink: 0;
+		width: 52px;
+		height: 52px;
+		padding: 0;
+		margin: 0;
+		font: 600 1.05rem/1 var(--font-body);
 		color: #fff;
 		background: var(--color-accent);
-		border: 1px solid var(--color-accent);
-		border-radius: var(--radius-sm);
-		white-space: nowrap;
+		border: 0;
+		border-radius: 0;
+		/* Cut corners bottom-left and top-right. */
+		clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
 		cursor: pointer;
 		transition: opacity var(--duration-fast);
+	}
+	.btn-sol:focus-visible {
+		outline: 2px solid #fff;
+		outline-offset: -5px;
+	}
+	.btn-sol__num {
+		font-size: 0.62rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		font-variant-numeric: tabular-nums;
 	}
 	.btn-sol:hover {
 		opacity: 0.88;
@@ -423,16 +440,6 @@
 	@media (prefers-reduced-motion: reduce) {
 		.btn-sol--ready {
 			animation: none;
-		}
-	}
-	/* Phones: icon only (the Sol label sits right above it). */
-	@media (max-width: 599px) {
-		.btn-sol {
-			min-height: 34px;
-			min-width: 56px;
-		}
-		.btn-sol__label {
-			display: none;
 		}
 	}
 </style>

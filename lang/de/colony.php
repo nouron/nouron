@@ -168,7 +168,7 @@ return [
     // ── Onboarding — Nexus-Briefing (INNN, event_type = 'onboarding.nexus_briefing') ──
 
     'onboarding_nexus_briefing_title' => 'Konzession aktiviert — Kolonie :colony',
-    'onboarding_nexus_briefing_body' => 'Kommandozentrale und Harvester betriebsbereit. Startkapital: 3.000 CR — Nexus-Darlehen, Rückzahlung ausstehend. Regolith-Reserve: 200 RG. Lebensfähigkeit der Kolonie wird laufend bewertet. Subventionen bis auf Weiteres aktiv.',
+    'onboarding_nexus_briefing_body' => 'Kommandozentrale und Harvester betriebsbereit. Startkapital: 3.000 CR — Nexus-Darlehen, Rückzahlung ausstehend. Regolith-Reserve: 300 RG. Lebensfähigkeit der Kolonie wird laufend bewertet. Subventionen bis auf Weiteres aktiv.',
 
     // ── Onboarding — Inline-Trigger-Erklärungen ───────────────────────────────
 
@@ -918,4 +918,7 @@ return [
     'knowledge_result_plain' => 'Was :name dir mitgibt, fließt in :knowledge.',
     'knowledge_result_breakthrough' => 'Durchbruch: :knowledge erreicht Stufe :level',
     'knowledge_result_forfeited' => 'Die übrigen :ap AP verfallen — die Kenntnis wartet auf :reason.',
+    'hangar_empty_bay' => 'Hier steht noch kein Schiff. Fordere eines bei Nexus an, dann kannst du Missionen fliegen.',
+    'hangar_empty_apron' => 'Hier landet die Drohne, die Nexus dir schenkt. Du musst nichts anfordern.',
+    'nav_menu' => 'Menü',
 ];

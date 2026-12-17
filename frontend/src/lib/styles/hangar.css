@@ -1241,3 +1241,15 @@
     font-size: 0.72rem;
     color: #4a6b4c;
 }
+
+/* An empty bay gives its space to the text and the next step, not to a placeholder. */
+.hangar-icon-area.hangar-icon-area--empty {
+    flex: 0 0 9rem;
+    min-height: 0;
+}
+
+.hangar-info .hangar-subtitle {
+    white-space: normal;
+    line-height: 1.35;
+    color: var(--color-text-secondary);
+}

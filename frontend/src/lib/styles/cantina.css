@@ -535,9 +535,9 @@
 
 .cantina-empty-hint {
     position: absolute;
-    top: 50%;
+    bottom: 3rem;
     left: 50%;
-    transform: translate(-50%, -50%);
+    transform: translateX(-50%);
     box-sizing: border-box;
     width: max-content;
     max-width: min(90vw, 26rem);

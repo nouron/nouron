@@ -60,6 +60,8 @@ function lobby(ctx: Ctx): Res {
 function create({ session, t, deps }: Ctx): Res {
   if (open(session.run)) return answer(false, t('run.new_run_active_exists'));
   const { profile }: { profile: Profile } = session;
+  // Like Laravel (resetColonyToSol1 drops the user's preferences row): hints come back with every run.
+  profile.dismissed = [];
   session.run = {
     id: profile.nextRunId++,
     state: newRun(BigInt(deps.newSeed())),
