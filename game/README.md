@@ -73,16 +73,18 @@ npm run dev:local                        # dev server without Laravel
 npm run build:local                      # static site in frontend/build, images included
 ```
 
+`build:local` also writes a service worker: after the first visit the app starts without server or network. Browsers
+only allow that on HTTPS or `localhost`.
+
 Texts come from `src/data/lang/*.json`; after a change in `lang/` run `php tools/port/export-data.php`.
 Connected so far: lobby, run result, colony screen with all its actions, ending a Sol, advisors, techtree, command
-center, hangar, cantina with merchant, log, codex, data archive, settings (name and hints). The other screens show a
+center, hangar, cantina with merchant, log, codex, data archive, settings (name, hints, language). The other screens show a
 placeholder.
 
 ## Not ported yet
 
 - Left out on purpose: the ruin expedition (PHP never generates ruins) and the level-down of knowledge (no screen
   offers it)
-- PWA, fonts and icon font without CDN
 
 A run can be lost and won. It is not yet the full game.
 

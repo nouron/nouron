@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-17
+
+- Offline-Portierung 6f: Der Offline-Build ist eine installierbare App (PWA) und startet ohne Netz. Schrift und Icon-Font liegen lokal statt auf CDNs (auch online), Sprachwechsel Deutsch/Englisch funktioniert offline.
+
 ## 2026-12-16
 
 - Offline-Portierung: Entwurf für die Anbindung des Frontends (Etappe 6) geschrieben.
