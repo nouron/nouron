@@ -62,7 +62,7 @@
 	</main>
 {/key}
 
-{#if $shell}<FeedbackButton />{/if}
+{#if $shell && !LOCAL}<FeedbackButton />{/if}
 {#if $shell?.is_admin}<DebugBar />{/if}
 
 <style>

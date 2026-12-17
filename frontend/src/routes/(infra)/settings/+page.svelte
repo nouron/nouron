@@ -122,7 +122,6 @@
 			<p class="help">{t('settings.onboarding_help')}</p>
 		</section>
 
-		{#if !LOCAL}
 		<section>
 			<h2><i class="bi bi-translate"></i> {t('settings.language')}</h2>
 			<form onsubmit={(e) => save('locale', { locale: d!.locale }, e).then((ok) => ok && useLocale(d!.locale))}>
@@ -135,7 +134,6 @@
 				<Button type="submit" disabled={busy || d.locale === currentLocale}>{t('settings.save')}</Button>
 			</form>
 		</section>
-		{/if}
 	</div>
 {/if}
 

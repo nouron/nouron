@@ -1,4 +1,5 @@
 /* Tokens: docs/design-system is binding (CLAUDE.md); never redefine values here. */
+@import "bootstrap-icons/font/bootstrap-icons.min.css";
 @import "../../docs/design-system/styles.css";
 @import "./lib/styles/controls.css";
 

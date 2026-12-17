@@ -7,7 +7,7 @@
 		"dev": "vite dev",
 		"build": "vite build",
 		"dev:local": "VITE_LOCAL=1 vite dev",
-		"build:local": "VITE_LOCAL=1 vite build && cp -r ../public/img build/img",
+		"build:local": "VITE_LOCAL=1 vite build && cp -r ../public/img build/img && node scripts/build-sw.mjs",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
@@ -26,5 +26,8 @@
 	"imports": {
 		"#lib": "./src/lib/index.js",
 		"#lib/*": "./src/lib/*"
+	},
+	"dependencies": {
+		"bootstrap-icons": "1.11.3"
 	}
 }

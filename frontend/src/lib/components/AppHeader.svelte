@@ -2,7 +2,7 @@
 	// Slim header: logo, trust, AP ring, Sol (label + end-Sol button), user menu; below it the hint bar.
 	// Materials live in the left overlay ResourceRail. Navigation lives in BottomNav.
 	import { t } from '#lib/i18n.ts';
-	import { logout } from '#lib/stores/auth.ts';
+	import { LOCAL, logout } from '#lib/stores/auth.ts';
 	import type { Shell } from '#lib/stores/shell.ts';
 	import HintBar from './HintBar.svelte';
 	import ResourceBar from './ResourceBar.svelte';
@@ -65,11 +65,14 @@
 					<div class="menu">
 						{#each userNav as u (u.href)}<a href={u.href} class="menu-item"><i class="bi {u.icon}"></i> {u.label}</a
 							>{/each}
-						<button class="menu-item" onclick={onfeedback}
-							><i class="bi bi-chat-left-text"></i> {t('feedback.button')}</button
-						>
-						<div class="divider"></div>
-						<button class="menu-item" onclick={logout}><i class="bi bi-power"></i> {t('colony.user_nav_logout')}</button>
+						<!-- Offline there is no server to send feedback to and no account to leave. -->
+						{#if !LOCAL}
+							<button class="menu-item" onclick={onfeedback}
+								><i class="bi bi-chat-left-text"></i> {t('feedback.button')}</button
+							>
+							<div class="divider"></div>
+							<button class="menu-item" onclick={logout}><i class="bi bi-power"></i> {t('colony.user_nav_logout')}</button>
+						{/if}
 					</div>
 				{/if}
 			</div>
