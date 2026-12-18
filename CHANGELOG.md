@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-18
+
+- Handy-UI-Überarbeitung in master übernommen (#539), Details im Block vom 2026-12-17.
+
 ## 2026-12-17
 
 - UI-Überarbeitung Handy: Ressourcen als feste Zeile oben, Sol-Zahl im quadratischen Sol-Knopf, Benutzermenü unten, eigene untere Navigation für Runs/Codex/Einstellungen, keine Seitenüberschriften, Reiter ohne Knopf-Optik, Hinweise einzeilig mit Laufschrift, Karte zoomt nicht mehr von selbst raus.
