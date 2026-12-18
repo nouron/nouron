@@ -73,8 +73,7 @@
 
 {#if firstVisit}<FirstVisit screen="nexusdb" />{/if}
 <div class="nexusdb-page">
-	<h2 class="screen-heading">{t('colony.nav_nexusdb')}</h2>
-	<p class="nexusdb-intro">{t('nexusdb.page_subtitle')}</p>
+	<h1 class="sr-only">{t('colony.nav_nexusdb')}</h1>
 	<div class="nexusdb-tabs" role="tablist">
 		{#each TABS as k (k)}
 			<button role="tab" aria-selected={tab === k} class:active={tab === k} onclick={() => (tab = k)}>{t(`nexusdb.tab_${k}`)}</button>

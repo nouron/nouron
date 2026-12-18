@@ -63,11 +63,11 @@ A second pass added the **Dialog** (`dialogs.css`'s `.sol-modal` — beveled cor
 - **Corners are cut, not rounded (game-UI layer, test branch 2026-11-16).** `corner-shape: bevel` is set globally, so every `border-radius` is a straight 45° cut and borders, shadows and focus rings follow it. Three sizes: `--bevel-sm` 5px (chips, small square buttons), `--bevel-md` 9px (buttons, cut top right + bottom left), `--bevel-lg` 20px (dialogs, same two corners). Chips are cut-corner tags (`--radius-pill` is now 5px), no longer pills. True circles (dots, AP ring, portraits) write `corner-shape: round` next to their `50%`. Browsers without `corner-shape` fall back to today's small rounded corners. The intent is Swiss-clean with a technical edge: white stays the dominant surface, no gradients, no glow, no dark panels — the sci-fi comes from shape and motion only.
 - **Dialogs:** one frame for all (list in `controls.css`): white, 1px anthracite hairline, large cut top right + bottom left, a short accent bar at the top left that draws in on open, blurred scrim. No coloured title bar. The bar breaks up towards the right into four ever shorter pieces. **Actions end a dialog:** buttons stand at the bottom edge of a dialog, popup or dialog column; anything that explains a button (outcome, expiry, notes) stands above it.
 - **Typed text (`Typed.svelte`):** spoken lines and short system notes (cantina dialogue, first-visit notes, discoveries) reveal character by character behind an accent block cursor, done within about 1.3 s. Never for numbers, labels or controls. The full text is in the DOM from the start, so nothing jumps.
-- **Small details, used sparingly:** page titles settle in from a wider tracking; level and progress tracks fill from zero; a single scan line passes down a portrait (cantina cards and advisor cards on hover, the portrait of an opened cantina dialog and the advisor cards once on arrival). Shape and motion only, no new colours.
+- **Small details, used sparingly:** page titles settle in from a wider tracking; level and progress tracks fill from zero; a single scan line passes down a portrait (cantina cards and advisor cards on hover, the portrait of an opened cantina dialog once; on the advisor card in view it repeats slowly, owner 2026-12-11). Shape and motion only, no new colours.
 - **Cantina figures:** every figure in the scene is the same plain portrait card (the portrait its dialog shows; unknown guests use the stranger), no name label, no pulse ring.
 - **Transparency & blur:** reserved for modal/dialog scrims (`rgba(26,26,30,.55–.78)` + `backdrop-filter: blur(2–3px)`) and the Cantina surface panel — never for everyday surfaces.
 - **Imagery:** illustrated/hand-drawn WebP artwork (buildings, advisor portraits, NPC characters, starfields, cantina scenes) — no photography, no pixel art. Warm-neutral, painterly, 2× HiDPI-delivered. See `docs/adr/0001-graphics-asset-format.md` in the source repo for the full spec.
-- **Layout:** slim top bar (wordmark left; right: trust, AP ring, Sol counter with the End-Sol button below it, user menu) + a hint bar below it, a resource rail as a transparent left overlay holding the materials only (expanded in the colony, collapsed to a handle elsewhere; toggles on click/tap only, never on hover; chips are subtle glass tags, opaque fallback for reduced transparency; never shifts page content) and a fixed tile navigation at the bottom of every in-run screen (groups with a sub-row that opens above the bar); content area uses generous section spacing (32px between sections). Lobby is a centered 56rem column. Colony view is a two-column grid (canvas + fixed 320px sidebar) that stacks on mobile.
+- **Layout:** slim top bar (wordmark left; right: trust, AP ring, square End-Sol button with the Sol number inside), below it a full-width materials row (icon + amount, always visible), below that a one-line hint bar (ticker when the text does not fit, expandable). Bottom navigation in a run: colony, lab, cantina, hangar, data archive, menu. Outside a run (lobby, codex, settings) the bottom navigation carries those destinations instead.
 - **Responsive breakpoints (fixed set, do not add more):** mobile ≤599px, tablet ≤767px, desktop ≥768px, wide ≥900px. The bottom navigation is identical on desktop and mobile (no nav-specific breakpoints).
 
 ## Interaction patterns
@@ -75,7 +75,7 @@ A second pass added the **Dialog** (`dialogs.css`'s `.sol-modal` — beveled cor
 Rules that came out of the owner's play-tests in November 2026. They apply to every new or reworked screen.
 
 **Header (always visible in a run)**
-- Sol, trust and AP live in the header, top right — the three values a player checks before every decision. Materials stay in the left rail.
+- Sol, trust and AP live in the header, top right — the three values a player checks before every decision. Materials sit in the row directly below.
 - **AP ring:** a ring with one segment per AP of the current Sol; spent segments turn grey, remaining ones stay accent red, the number in the middle is what is left. Never a bare "3 / 4" text.
 - **Trust** shows its band as a word plus its AP effect ("Stabil ±0 AP"), not a number; the number appears only once the lab is built.
 - **End-Sol button** sits under the Sol counter. It pulses once no AP are left; on phones it shrinks to its icon. Ending a Sol with unspent AP still asks first, because the AP are lost.
@@ -90,8 +90,11 @@ Rules that came out of the owner's play-tests in November 2026. They apply to ev
 - **Rare refusals** from the server appear as a quiet grey line on the card, never as a banner or alert.
 - **Locked cards** dim their content only, not the panel; the lock line stays fully readable.
 
-**Resource rail and hints**
-- The rail never pushes or resizes page content. If it covers something, collapse it, move it lower or make it more opaque.
+**Materials row and hints**
+- Nothing floats over page content: materials are a row in the header.
+- No visible page titles: the bottom navigation says where the player is (keep an `sr-only` h1).
+- Tabs are plain text with an underline on the active one, never button chrome.
+- On phones, the actions of a sheet or card sit at the bottom.
 - A hint that leads somewhere is a link and ends in an arrow ("→").
 
 **Numbers**
@@ -122,7 +125,7 @@ Everything else in `components/` maps to a family explicitly named in `docs/desi
 
 - The production hex-grid canvas (`colony-hexgrid.js`) is a hand-rolled SVG rendering engine with live tile state, animations and click handling; the UI kit's Colony screen approximates it with a small static hex layout for demonstration, not a port of that engine.
 - In the React kit the "End Sol" trigger is a normal `Button` with a `Dialog` confirm step. The live game has its own `SolButton.svelte` (pulse at 0 AP, confirm for unspent AP, animated Sol report).
-- The React kit still shows the resource bar as a row under the navbar, a top navigation with tabs, AP chips per category and a hire dialog. All four are superseded: see "Layout" and "Interaction patterns" above.
+- The React kit still shows a top navigation with tabs, AP chips per category and a hire dialog. All three are superseded: see "Layout" and "Interaction patterns" above.
 - Stylesheets in `frontend/src/lib/styles/` were swept for unused classes on 2026-11-15. Two families look unused to a text search but are built at runtime and must stay: `comm-nexus-badge--*` (server sends the class) and `sol-report__line--*` (tone appended in code).
 - Advisors, Techtree, Hangar, and Cantina screens were read for tone/asset reference but not built out as full UI-kit screens (time-boxed to Lobby + Colony); their controls are still covered by the shared `components/`.
 

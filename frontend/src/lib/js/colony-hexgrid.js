@@ -342,14 +342,14 @@ function initHexGrid(container, tiles, opts = {}) {
         return { tile: t, px, py };
     });
 
-    // On mobile, clip the viewBox to the colony zone + one hex margin so ring 3
-    // is partially visible ("hinted") while the colony zone fills most of the screen.
-    const hasCZ = czMinPx !== Infinity;
-    const margin = SIZE * 1.1;
-    const vbMinPx = isMobile && hasCZ ? czMinPx - margin : minPx;
-    const vbMaxPx = isMobile && hasCZ ? czMaxPx + margin : maxPx;
-    const vbMinPy = isMobile && hasCZ ? czMinPy - margin : minPy;
-    const vbMaxPy = isMobile && hasCZ ? czMaxPy + margin : maxPy;
+    // On mobile the zoom level is fixed (the starting colony plus a hinted ring), centred on the command
+    // center at 0/0. More explored tiles are reached by dragging; the map never zooms out by itself.
+    const spanX = SIZE * 4.1;
+    const spanY = SIZE * 4.0;
+    const vbMinPx = isMobile ? -spanX : minPx;
+    const vbMaxPx = isMobile ? spanX : maxPx;
+    const vbMinPy = isMobile ? -spanY : minPy;
+    const vbMaxPy = isMobile ? spanY : maxPy;
 
     const svgW = vbMaxPx - vbMinPx + SIZE * Math.sqrt(3) + PADDING * 2;
     const svgH = vbMaxPy - vbMinPy + SIZE * 2 + PADDING * 2;
@@ -361,9 +361,9 @@ function initHexGrid(container, tiles, opts = {}) {
     let panY = opts.panState?.y ?? 0;
 
     // Clamp bounds: leftmost/rightmost tile edges within SVG coordinate space
-    const panXMin = minPx + offX - PADDING;
+    const panXMin = Math.min(0, minPx + offX - PADDING);
     const panXMax = Math.max(0, maxPx + offX + SIZE * Math.sqrt(3) + PADDING - svgW);
-    const panYMin = minPy + offY - PADDING;
+    const panYMin = Math.min(0, minPy + offY - PADDING);
     const panYMax = Math.max(0, maxPy + offY + SIZE * 2 + PADDING - svgH);
     panX = Math.max(panXMin, Math.min(panX, panXMax));
     panY = Math.max(panYMin, Math.min(panY, panYMax));
@@ -815,8 +815,8 @@ function createHexTile(cx, cy, size, tile, building, opts, buildingsByTile) {
         const inTransit = !!building.in_transit;
         const levelSuffix = isBuilt ? ` ${building.level}` : '';
         const badgeText = inTransit ? `${abbr} →` : abbr + levelSuffix;
-        const badgeW = isBuilt ? 28 : 22;
-        const badgeH = 12;
+        const badgeW = isBuilt ? 34 : 27;
+        const badgeH = 14;
         const bx = cx - badgeW / 2;
         const by = cy + size * 0.28;
 
@@ -838,18 +838,18 @@ function createHexTile(cx, cy, size, tile, building, opts, buildingsByTile) {
         // were too much — only the in-tile label reads condition now). Same tier
         // thresholds as EncounterService::resolveOutcome() (game.encounter.*).
         const labelColor = isBuilt ? conditionLabelColor(building, opts) : '#fff';
-        g.appendChild(svgText(cx, by + badgeH / 2 + 0.5, badgeText, 8, labelColor, 700));
+        g.appendChild(svgText(cx, by + badgeH / 2 + 0.5, badgeText, 10, labelColor, 700));
 
         // Colonists the building occupies (bottom-left): number in a grey dot.
         if ((building.workplaces ?? 0) > 0) {
             const kx = cx - size * 0.38;
-            const ky = cy + size * 0.38;
-            const kol = svgCircle(kx, ky, 5, '#64748b', '#fff');
+            const ky = cy - size * 0.38; // upper left: the label badge owns the bottom edge
+            const kol = svgCircle(kx, ky, 6.5, '#64748b', '#fff');
             const kolTitle = document.createElementNS('http://www.w3.org/2000/svg', 'title');
             kolTitle.textContent = `Kolonisten: ${building.workplaces}`;
             kol.appendChild(kolTitle);
             g.appendChild(kol);
-            g.appendChild(svgText(kx, ky, String(building.workplaces), 7, '#fff', 700));
+            g.appendChild(svgText(kx, ky, String(building.workplaces), 9, '#fff', 700));
         }
 
         // Red warning dot (top-right of badge) when condition < 10%

@@ -20,7 +20,7 @@
 {#if loadError}<p class="error" role="alert">{loadError}</p>{/if}
 
 <div class="codex">
-	<h2><i class="bi bi-journal-bookmark"></i> {t('colony.codex_heading')}</h2>
+	<h1 class="sr-only">{t('colony.codex_heading')}</h1>
 	<p class="muted">{t('colony.codex_page_intro')}</p>
 
 	{#each characters as c (c.slug)}

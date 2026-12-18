@@ -4,14 +4,31 @@
 	import { tick } from 'svelte';
 	import { page } from '$app/state';
 	import { t } from '#lib/i18n.ts';
+	import { LOCAL, logout } from '#lib/stores/auth.ts';
 	import type { Shell } from '#lib/stores/shell.ts';
 
-	let { s }: { s: Shell } = $props();
+	let { s, infra = false, onfeedback }: { s: Shell; infra?: boolean; onfeedback?: () => void } = $props();
 
-	type Item = { key: string; icon: string; label: string; href: string; locked?: string; badge?: number };
+	type Item = { key: string; icon: string; label: string; href: string; locked?: string; badge?: number; action?: () => void };
 	type Group = Item & { children?: Item[] };
 
-	const groups = $derived<Group[]>([
+	// Lobby, codex, settings: everything that is about the player, not the running colony.
+	const menu = $derived<Item[]>([
+		{ key: 'runs', icon: 'bi-list-check', label: t('lobby.nav_runs'), href: '/lobby' },
+		{ key: 'codex', icon: 'bi-journal-bookmark', label: t('colony.nav_codex'), href: '/codex' },
+		{ key: 'settings', icon: 'bi-gear', label: t('colony.user_nav_settings'), href: '/settings' },
+		...(s.is_admin ? [{ key: 'admin', icon: 'bi-shield', label: t('feedback.admin_title'), href: '/admin/feedback' }] : []),
+		// Offline there is no server to send feedback to and no account to leave.
+		...(!LOCAL && onfeedback
+			? [{ key: 'feedback', icon: 'bi-chat-left-text', label: t('feedback.button'), href: '', action: onfeedback }]
+			: []),
+		...(!LOCAL ? [{ key: 'logout', icon: 'bi-power', label: t('colony.user_nav_logout'), href: '', action: logout }] : [])
+	]);
+
+	const groups = $derived<Group[]>(infra ? [
+		...(s.in_active_run ? [{ key: 'colony', icon: 'bi-hexagon', label: t('colony.nav_group_colony'), href: '/colony' }] : []),
+		...menu
+	] : [
 		{
 			key: 'colony',
 			icon: 'bi-hexagon',
@@ -52,10 +69,10 @@
 					href: '/comm-log',
 					badge: s.unread_nexus_count
 				},
-				{ key: 'nexusdb', icon: 'bi-database', label: t('colony.nav_nexusdb'), href: '/nexus-db' },
-				{ key: 'codex', icon: 'bi-journal-bookmark', label: t('colony.nav_codex'), href: '/codex' }
+				{ key: 'nexusdb', icon: 'bi-database', label: t('colony.nav_nexusdb'), href: '/nexus-db' }
 			]
-		}
+		},
+		{ key: 'menu', icon: 'bi-person-circle', label: t('colony.nav_menu'), href: '', children: menu }
 	]);
 
 	let openKey = $state<string | null>(null);
@@ -100,7 +117,11 @@
 />
 
 {#snippet tile(item: Item, active: boolean)}
-	{#if item.locked}
+	{#if item.action}
+		<button type="button" class="tile" onclick={item.action}>
+			<i class="bi {item.icon}" aria-hidden="true"></i><span class="label">{item.label}</span>
+		</button>
+	{:else if item.locked}
 		<button
 			type="button"
 			class="tile locked"
@@ -269,6 +290,20 @@
 			margin-left: 0.1em;
 		}
 	}
+	@media (max-width: 359px) {
+		.tile {
+			font-size: 0.58rem;
+		}
+	}
+	/* The menu can hold up to six entries (admin, feedback, logout online): wrap in rows of three. */
+	.subnav .tile {
+		white-space: normal;
+		text-align: center;
+		overflow-wrap: anywhere;
+	}
+	.subnav .label {
+		height: auto;
+	}
 	.badge {
 		position: absolute;
 		top: 2px;
@@ -292,6 +327,7 @@
 		left: 0;
 		right: 0;
 		display: flex;
+		flex-wrap: wrap;
 		justify-content: center;
 		gap: var(--space-xs);
 		margin: 0;
@@ -303,10 +339,11 @@
 		animation: ds-slide-fade-in var(--duration-fast) ease-out;
 	}
 	.subnav li {
-		flex: 1 1 0;
+		flex: 1 1 calc(33% - var(--space-xs));
 		max-width: 10rem;
 		min-width: 0;
 		display: flex;
+		flex-direction: column;
 	}
 	.sr-only {
 		position: absolute;

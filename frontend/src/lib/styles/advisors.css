@@ -875,3 +875,139 @@ dialog.advisor-dialog h3 {
         backdrop-filter: none;
     }
 }
+
+/* ── Fact grid, typing, scan line, action drawer (owner 2026-12) ──────────── */
+
+.advisor-person {
+    margin: 0.1rem 0 0.5rem;
+    font-size: 0.8rem;
+    color: var(--color-text-secondary);
+}
+
+.advisor-facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem 0.75rem;
+    margin: 0;
+}
+
+.advisor-facts dt {
+    font-size: 0.6rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--color-text-secondary);
+}
+
+.advisor-facts dd {
+    margin: 0.1rem 0 0;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: var(--color-text-primary);
+}
+
+.advisor-card--current .advisor-person,
+.advisor-card--current .advisor-facts dd {
+    animation: advisor-type 0.5s steps(24) both;
+}
+.advisor-card--current .advisor-facts > div:nth-child(2) dd { animation-delay: 0.15s; }
+.advisor-card--current .advisor-facts > div:nth-child(3) dd { animation-delay: 0.3s; }
+.advisor-card--current .advisor-facts > div:nth-child(4) dd { animation-delay: 0.45s; }
+
+@keyframes advisor-type {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+}
+
+/* Scan line: the shared portrait scan (controls.css), repeating slowly on the card in view. */
+.advisor-card--current:not(.advisor-card--locked) .advisor-portrait::after {
+    animation: advisor-scan 7s linear infinite;
+}
+
+@keyframes advisor-scan {
+    0% { top: 0; opacity: 0; }
+    8%, 85% { opacity: 0.55; }
+    100% { top: 100%; opacity: 0; }
+}
+
+.advisor-actions {
+    display: flex;
+    flex-direction: column;
+    margin-top: auto;
+    padding-top: 0.75rem;
+}
+
+.advisor-actions .btn-hire--full {
+    justify-content: space-between;
+    transition: transform 0.12s ease, opacity 0.15s;
+}
+
+.advisor-actions .btn-hire--full:active:not(:disabled),
+.advisor-actions .btn-hire--done {
+    transform: scale(0.96);
+}
+
+.advisor-actions .btn-hire--full.btn-hire--done {
+    justify-content: center;
+    background: var(--color-success-bg);
+    border-color: var(--color-success);
+    color: var(--color-success-fg);
+    cursor: default;
+}
+
+.advisor-drawer {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 0.45s cubic-bezier(0.33, 1, 0.68, 1);
+}
+@starting-style {
+    .advisor-drawer {
+        grid-template-rows: 0fr;
+    }
+}
+.advisor-drawer > div {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.btn-fire--full {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 0.5rem;
+    background: #fff;
+}
+
+.advisor-note {
+    margin: 0.5rem 0 0;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    color: var(--color-text-secondary);
+}
+
+.advisor-note--locked {
+    margin: 0;
+    text-align: center;
+}
+
+.advisor-card--locked .advisor-info > .advisor-actions {
+    opacity: 1;
+    filter: none;
+}
+
+@media (min-width: 768px) {
+    .advisor-info {
+        flex-basis: auto;
+        min-height: 19rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .advisor-card--current .advisor-person,
+    .advisor-card--current .advisor-facts dd,
+    .advisor-card--current .advisor-portrait::after {
+        animation: none;
+    }
+    .advisor-drawer {
+        transition: none;
+    }
+}

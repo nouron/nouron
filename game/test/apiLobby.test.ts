@@ -56,6 +56,22 @@ describe('local lobby', () => {
     expect(res.body).toHaveProperty('errors.name');
   });
 
+  it('brings dismissed hints back in the next run', async () => {
+    const store = memorySessionStore();
+    const api = createLocalApi({ store, texts: {}, newSeed: () => 41, today: () => '17.12.2026' }, routes);
+    await api.handle('POST', '/run/new', {});
+    await api.handle('POST', '/lobby/start', {});
+    const session = JSON.parse((await store.load()) ?? '') as { profile: { dismissed: string[] } };
+    session.profile.dismissed = ['hint_repair', 'visit_hangar', 'built_bar', 'harvester_move_shown'];
+    await store.save(JSON.stringify(session));
+
+    const again = createLocalApi({ store, texts: {}, newSeed: () => 42, today: () => '17.12.2026' }, routes);
+    await again.handle('POST', '/lobby/1/abandon', {});
+    await again.handle('POST', '/run/new', {});
+    const after = JSON.parse((await store.load()) ?? '') as { profile: { dismissed: string[] } };
+    expect(after.profile.dismissed).toEqual([]);
+  });
+
   it('refuses a second run while one is open', async () => {
     const api = setup();
     await api.handle('POST', '/run/new', {});

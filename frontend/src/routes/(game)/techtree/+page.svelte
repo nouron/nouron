@@ -77,7 +77,6 @@
 		phases_update?: { phases: Record<string, { items: Partial<Tech>[] }>; edges: Edge[] };
 	};
 	type Canvas = {
-		zoom(f: number): void;
 		start(): void;
 		overview(): void;
 		select(key: string): void;
@@ -102,6 +101,7 @@
 
 	let phases = $state<Phases>({});
 	let edges: Edge[] = [];
+	let view = $state('start');
 	let selected = $state<Tech | null>(null);
 	const apAvailable = $derived($shell?.colony_ap ?? 0);
 	let loadError = $state('');
@@ -583,18 +583,20 @@
 		<!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role (same as Blade: focusable canvas, list below is the accessible path) -->
 		<canvas class="techtree-canvas" bind:this={canvas} tabindex="0" role="img" aria-label={t('techtree.canvas_label')}
 		></canvas>
-		<div class="techtree-controls">
-			<button class="tt-btn tt-btn--sq" type="button" onclick={() => tree?.zoom(1.3)} aria-label={t('techtree.zoom_in')}
-				>+</button
-			>
-			<button
-				class="tt-btn tt-btn--sq"
-				type="button"
-				onclick={() => tree?.zoom(1 / 1.3)}
-				aria-label={t('techtree.zoom_out')}>&minus;</button
-			>
-			<button class="tt-btn" type="button" onclick={() => tree?.start()}>{t('techtree.view_start')}</button>
-			<button class="tt-btn" type="button" onclick={() => tree?.overview()}>{t('techtree.view_overview')}</button>
+		<div class="techtree-tabs" role="group">
+			{#each [['start', 'techtree.view_start'], ['overview', 'techtree.view_overview']] as [key, label] (key)}
+				<button
+					type="button"
+					class="plain-tab"
+					class:plain-tab--active={view === key}
+					aria-pressed={view === key}
+					onclick={() => {
+						view = key;
+						if (key === 'start') tree?.start();
+						else tree?.overview();
+					}}>{t(label)}</button
+				>
+			{/each}
 		</div>
 		<div class="techtree-dots" bind:this={dots} hidden role="group" aria-label={t('techtree.columns_label')}></div>
 	</div>

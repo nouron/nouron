@@ -116,42 +116,58 @@
     font-weight: 700;
 }
 
+.hint-bar__text.hint-bar__link {
+    overflow: hidden;
+    white-space: nowrap;
+}
+
 .hint-bar__marquee {
+    display: inline-block;
+}
+
+.hint-bar__marquee--run {
+    animation: hint-bar-ticker var(--hint-time) linear infinite alternate;
+}
+
+@keyframes hint-bar-ticker {
+    0%,
+    15% {
+        transform: translateX(0);
+    }
+    85%,
+    100% {
+        transform: translateX(var(--hint-shift));
+    }
+}
+
+.hint-bar--open .hint-bar__text.hint-bar__link {
+    white-space: normal;
+}
+.hint-bar--open .hint-bar__marquee {
     display: inline;
 }
 
-/* Long hints on phones: two lines, the chevron opens the rest. */
 .hint-bar__more {
-    display: none;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    min-height: 32px;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
 }
-@media (max-width: 640px) {
-    .hint-bar__text {
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        line-clamp: 2;
-        overflow: hidden;
-        min-width: 0;
-    }
-    .hint-bar--open .hint-bar__text {
-        display: block;
-    }
-    .hint-bar__more {
-        display: inline-flex;
-        flex-shrink: 0;
-        align-items: center;
-        justify-content: center;
-        width: 32px;
-        min-height: 32px;
-        margin: 0;
-        padding: 0;
-        background: none;
-        border: 0;
-        color: inherit;
-        cursor: pointer;
-    }
-    .hint-bar--open .hint-bar__more .bi {
-        transform: rotate(180deg);
+.hint-bar--open .hint-bar__more .bi {
+    transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hint-bar__marquee--run {
+        animation: none;
     }
 }
 

@@ -1430,3 +1430,22 @@ dialog.discovery-dialog {
     }
 }
 
+
+/* Phone sheet: what can be tapped sits at the bottom, within reach of the thumb. */
+.mobile-sheet__body:has(> .tile-panel-action-strip) {
+    display: flex;
+    flex-direction: column;
+}
+.mobile-sheet__body > .tile-panel-action-strip {
+    order: 99;
+    position: sticky;
+    top: auto;
+    bottom: 0;
+    z-index: 5;
+    margin-top: auto;
+    background: #fff;
+}
+.mobile-sheet__body > .tile-panel-action-strip:has(.tile-actions > *) {
+    border-top: 1px solid var(--color-border);
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+}

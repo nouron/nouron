@@ -1,6 +1,6 @@
 <script lang="ts">
-	// Resource chips + breakdown popups. Rendered twice: vertically inside ResourceRail (materials; popups open to the
-	// right of the rail) and, with `top`, in the header (Sol, trust, AP ring; popups open below the chip).
+	// Resource chips + breakdown popups. Rendered twice in AppHeader: with `top` next to the logo (trust, AP ring) and
+	// without it as the full-width materials row below. Popups open below the chip.
 	import { t } from '#lib/i18n.ts';
 	import type { Shell } from '#lib/stores/shell.ts';
 
@@ -267,39 +267,18 @@
 	const apLeft = $derived(s.colony_ap ?? 0);
 	const apSegments = $derived(Math.max(s.ap_breakdown?.total ?? 0, apLeft, 1));
 
-	// Place a popup right of the rail panel (position: fixed escapes the panel's scroll clipping).
-	// Vertically clamped between the header and the bottom chrome; falls back to covering the panel when too narrow.
+	// Place a popup below its chip, kept inside the viewport (position: fixed).
 	function place(el: HTMLElement) {
 		const host = el.parentElement!.getBoundingClientRect();
-		if (top) {
-			// Header: below the chip, right-aligned to it, kept inside the viewport.
-			const w = Math.min(280, window.innerWidth - 16);
-			el.style.width = `${w}px`;
-			el.style.left = `${Math.max(8, Math.min(host.right - w, window.innerWidth - w - 8))}px`;
-			el.style.top = `${host.bottom + 6}px`;
-			return;
-		}
-		const panel = el.closest('.rail-panel')!.getBoundingClientRect();
-		const root = getComputedStyle(document.documentElement);
-		const headerH = parseFloat(root.getPropertyValue('--app-header-h')) || 0;
-		const bottom = parseFloat(root.getPropertyValue('--app-bottom-h')) || 0;
-		let left = panel.right + 8;
-		let width = Math.min(280, window.innerWidth - left - 8);
-		if (width < 200) {
-			left = 8;
-			width = Math.min(280, window.innerWidth - 16);
-		}
-		el.style.left = `${left}px`;
-		el.style.width = `${width}px`;
-		const h = el.offsetHeight;
-		const max = window.innerHeight - bottom - 8 - h;
-		el.style.top = `${Math.max(headerH + 8, Math.min(host.top, max))}px`;
+		const w = Math.min(280, window.innerWidth - 16);
+		el.style.width = `${w}px`;
+		el.style.left = `${Math.max(8, Math.min(host.left + host.width / 2 - w / 2, window.innerWidth - w - 8))}px`;
+		el.style.top = `${host.bottom + 6}px`;
 	}
 </script>
 
 <div class="chips resource-bar" class:chips--top={top}>
-	{#each chips as chip, ci (chip.key)}
-		{#if chip.dividerBefore && ci > 0 && !top}<span class="res-divider" aria-hidden="true"></span>{/if}
+	{#each chips as chip (chip.key)}
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div
 			class="rc"
@@ -650,15 +629,53 @@
 		}
 	}
 
-	.res-divider {
-		width: auto;
-		height: 1px;
-		margin: 2px 6px;
-		align-self: stretch;
+	/* Materials row: one equal cell per resource, icon + amount. The abbreviation stays for screen readers. */
+	.chips:not(.chips--top) {
+		flex-direction: row;
+		gap: 0;
+		justify-content: center;
 	}
-	@media (pointer: coarse) {
+	.chips:not(.chips--top) .rc {
+		flex: 1 1 0;
+		max-width: 9rem;
+		min-width: 0;
+		display: flex;
+	}
+	.chips:not(.chips--top) .chip-btn {
+		justify-content: center;
+		gap: 3px;
+		min-height: 34px;
+		padding: 0 2px;
+		border-radius: 0;
+		corner-shape: round;
+		background: transparent !important;
+		text-shadow: none;
+		font-size: 0.75rem;
+	}
+	.chips:not(.chips--top) .chip-btn:global(.res-chip--warning) {
+		background: var(--color-warning-bg) !important;
+	}
+	.chips:not(.chips--top) .chip-btn:global(.res-chip--danger) {
+		background: var(--color-danger-bg) !important;
+	}
+	.chips:not(.chips--top) .res-abbr {
+		font-size: 0 !important;
+		gap: 0 !important;
+	}
+	.chips:not(.chips--top) .res-abbr::before {
+		width: 20px !important;
+		height: 20px !important;
+	}
+
+	@media (max-width: 359px) {
 		.chips:not(.chips--top) .chip-btn {
-			min-height: 44px;
+			gap: 1px;
+			padding: 0;
+			font-size: 0.66rem;
+		}
+		.chips:not(.chips--top) .res-abbr::before {
+			width: 14px !important;
+			height: 14px !important;
 		}
 	}
 

@@ -633,3 +633,16 @@
 .techtree-toast--info {
     background: #14532d;
 }
+
+/* Start / overview as plain tabs over the top of the stage. */
+.techtree-tabs {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.92);
+    border-bottom: 1px solid var(--color-border);
+}

@@ -56,7 +56,7 @@
 
 {#if d}
 	<div class="settings">
-		<h1><i class="bi bi-person-circle"></i> {d.username}</h1>
+		<h1 class="sr-only">{d.username}</h1>
 		{#if !LOCAL}
 		<dl>
 			<dt>{t('settings.profile_email')}</dt>

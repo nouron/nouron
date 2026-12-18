@@ -1,7 +1,13 @@
 # Changelog
 
+## 2026-12-18
+
+- Handy-UI-Überarbeitung in master übernommen (#539), Details im Block vom 2026-12-17.
+
 ## 2026-12-17
 
+- UI-Überarbeitung Handy: Ressourcen als feste Zeile oben, Sol-Zahl im quadratischen Sol-Knopf, Benutzermenü unten, eigene untere Navigation für Runs/Codex/Einstellungen, keine Seitenüberschriften, Reiter ohne Knopf-Optik, Hinweise einzeilig mit Laufschrift, Karte zoomt nicht mehr von selbst raus.
+- UI aus dem Godot-Versuch übernommen: Berater-Karte als Faktenraster mit Animationen, Techtree mit Reitern Start/Übersicht. Behoben: Startreserve im Nexus-Briefing (300 RG), offline kamen ausgeblendete Hinweise im nächsten Run nicht wieder.
 - Offline-Portierung 6f: Der Offline-Build ist eine installierbare App (PWA) und startet ohne Netz. Schrift und Icon-Font liegen lokal statt auf CDNs (auch online), Sprachwechsel Deutsch/Englisch funktioniert offline.
 - Offline-Build: Abmelden und Feedback ausgeblendet (kein Server), Browser wird gebeten, den Spielstand nicht zu löschen. ROADMAP: zwei Owner-Ideen aus dem Playtest (Bergung über mehrere Sole, AP-Kosten für Zulage und Nexus-Import).
 

@@ -258,3 +258,34 @@ html:root :is(.sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .det
     color: var(--color-anthracite);
     border-bottom: 1px solid var(--color-border);
 }
+
+/* Tabs are text with an underline on the active one; never button chrome. */
+.plain-tab {
+    min-height: 44px;
+    margin: 0;
+    padding: 0 var(--space-md);
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0 !important;
+    corner-shape: round;
+    box-shadow: none;
+    font: inherit;
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+}
+.plain-tab--active {
+    color: var(--color-accent);
+    border-bottom-color: var(--color-accent);
+    font-weight: 600;
+}
+
+.sr-only {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

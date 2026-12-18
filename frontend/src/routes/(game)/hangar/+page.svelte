@@ -383,7 +383,7 @@
 	{#if data.firstVisit}<FirstVisit screen="hangar" />{/if}
 	<div class="hangar-page" {@attach carousel.attach}>
 		<div class="hangar-header">
-			<h2>{t('colony.hangar_title')}</h2>
+			<h1 class="sr-only">{t('colony.hangar_title')}</h1>
 			{#if data.slots.length}
 				<!-- Facts about the whole hangar stand here once, not on every ship card. -->
 				<span class="hangar-slot-badge">
@@ -506,7 +506,7 @@
 						{#each data.slots as slot, i (slot.bay)}
 							{@const ship = slot.ship}
 							<div class="hangar-card" class:hangar-card--current={i === carousel.index}>
-								<div class="hangar-icon-area" class:hangar-icon-area--image={ship && SHIP_KEY[ship.ship_id]}>
+								<div class="hangar-icon-area" class:hangar-icon-area--image={ship && SHIP_KEY[ship.ship_id]} class:hangar-icon-area--empty={!ship}>
 									<span class="hangar-bay-label">{bayLabel(slot.bay)}</span>
 									{#if ship && SHIP_KEY[ship.ship_id]}
 										<!-- Parked ship, b/w drawing on white (public/img/ships/<key>.webp, made with tools/image-gen). -->
@@ -547,24 +547,17 @@
 
 								<div class="hangar-info">
 									<div class="hangar-name-row">
-										<span class="hangar-name">{ship ? shipLabel(ship.name) : '—'}</span>
+										<span class="hangar-name">{ship ? shipLabel(ship.name) : bayLabel(slot.bay)}</span>
 									</div>
 
 									{#if !ship}
-										<span class="hangar-subtitle">{t('colony.hangar_empty')}</span>
+										<span class="hangar-subtitle">{t(!slot.open ? 'colony.hangar_empty' : slot.bay === 0 ? 'colony.hangar_empty_apron' : 'colony.hangar_empty_bay')}</span>
 										{#if !slot.open}
 											<span class="hangar-status-chip hangar-status-chip--empty"
 												>{t('colony.hangar_bay_locked', { level: slot.required_level ?? '' })}</span
 											>
-										{:else if slot.bay === 0}
-											<!-- Apron: reserved for the gift drone -->
-											<span class="hangar-status-chip hangar-status-chip--empty">{t('colony.hangar_apron_reserved')}</span>
-										{:else}
+										{:else if slot.bay !== 0}
 											<div style="display:contents">
-												<div class="hangar-stat-row">
-													<span class="hangar-stat-label">{t('colony.hangar_slot_count')}</span>
-													<span class="hangar-status-chip hangar-status-chip--empty">{t('colony.hangar_empty')}</span>
-												</div>
 												<div class="hangar-nexus-request-wrap">
 													<button class="btn-hangar-nexus-request" onclick={() => openRequest(slot.bay)} disabled={loading[slot.bay]}>
 														<svg

@@ -18,7 +18,6 @@
 	import ApUpgradeButton from '#lib/components/ApUpgradeButton.svelte';
 	import Typed from '#lib/components/Typed.svelte';
 	import EntityChip from '#lib/components/EntityChip.svelte';
-	import { notifyTileTap } from '#lib/stores/rail.ts';
 	import { isPhone } from '#lib/stores/viewport.ts';
 	import MobileSheet from '#lib/components/MobileSheet.svelte';
 	import TileTerrain from './TileTerrain.svelte';
@@ -187,7 +186,6 @@
 	}
 
 	function onTileClick(tile: Tile) {
-		notifyTileTap(); // phones: folds the resource rail in
 		// Move mode: a click only selects (the renderer shows the preview arrow); pressing
 		// and holding a valid target does the move. Invalid targets still get feedback.
 		if (harvesterMoveMode) {

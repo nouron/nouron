@@ -55,7 +55,7 @@
 {#if loadError}<p class="error load-error" role="alert">{loadError}</p>{/if}
 
 <div class="comm-log-page">
-	<h2 class="screen-heading">{t('comm_log.page_title')}</h2>
+	<h1 class="sr-only">{t('comm_log.page_title')}</h1>
 	<nav class="comm-tabs" aria-label={t('comm_log.page_title')}>
 		<a href="/comm-log" class="comm-tab" class:comm-tab-active={tab === 'log'}><i class="bi bi-journal-text"></i> {t('comm_log.tab_log')}</a>
 		<a href="/comm-log?tab=nexus" class="comm-tab" class:comm-tab-active={tab === 'nexus'}>
