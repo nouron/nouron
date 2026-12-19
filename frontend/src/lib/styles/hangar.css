@@ -1253,3 +1253,10 @@
     line-height: 1.35;
     color: var(--color-text-secondary);
 }
+
+/* Side by side, the lifted card would be cut off by the carousel (same as the advisor cards). */
+@media (min-width: 900px) {
+    .hangar-card.hangar-card--current {
+        transform: none;
+    }
+}

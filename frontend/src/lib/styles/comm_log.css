@@ -364,3 +364,9 @@
         gap: 0.4rem;
     }
 }
+
+@media (max-width: 599px) {
+    .comm-entry-label {
+        white-space: normal;
+    }
+}

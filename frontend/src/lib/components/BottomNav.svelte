@@ -1,6 +1,6 @@
 <script lang="ts">
-	// Bottom navigation (UI rework 1B): five tiles, desktop and mobile alike.
-	// Groups with a sub-navigation (Colony, Data archive) open a tile row directly above the bar.
+	// Bottom navigation: two bars (colony / account), desktop and mobile alike. The route picks the bar, the rightmost
+	// tile swaps them by sliding. Groups with a sub-navigation open a tile row directly above the bar.
 	import { tick } from 'svelte';
 	import { page } from '$app/state';
 	import { t } from '#lib/i18n.ts';
@@ -25,19 +25,28 @@
 		...(!LOCAL ? [{ key: 'logout', icon: 'bi-power', label: t('colony.user_nav_logout'), href: '', action: logout }] : [])
 	]);
 
-	const groups = $derived<Group[]>(infra ? [
-		...(s.in_active_run ? [{ key: 'colony', icon: 'bi-hexagon', label: t('colony.nav_group_colony'), href: '/colony' }] : []),
-		...menu
-	] : [
+	// Offline and for non-admins the account bar fits as it is; server-only entries share one tile to keep it at five.
+	const account = $derived.by<Group[]>(() => {
+		const main = menu.slice(0, 3);
+		const more = menu.slice(3);
+		return more.length
+			? [...main, { key: 'more', icon: 'bi-three-dots', label: t('colony.nav_menu'), href: '', children: more }]
+			: main;
+	});
+
+	const colony = $derived<Group[]>([
 		{
 			key: 'colony',
 			icon: 'bi-hexagon',
 			label: t('colony.nav_group_colony'),
 			href: '',
+			badge: s.unread_nexus_count,
 			children: [
-				{ key: 'cc', icon: 'bi-diagram-2', label: t('command_center.nav_label'), href: '/command-center' },
+				{ key: 'cc', icon: 'bi-diagram-2', label: t('command_center.nav_label').replace('zentrale', '\u00ADzentrale'), href: '/command-center' },
 				{ key: 'map', icon: 'bi-map', label: t('colony.nav_map'), href: '/colony' },
-				{ key: 'advisors', icon: 'bi-people', label: t('colony.nav_advisors'), href: '/advisors' }
+				{ key: 'advisors', icon: 'bi-people', label: t('colony.nav_advisors'), href: '/advisors' },
+				{ key: 'log', icon: 'bi-journal-text', label: t('colony.nav_log'), href: '/comm-log', badge: s.unread_nexus_count },
+				{ key: 'nexusdb', icon: 'bi-database', label: t('colony.nav_nexusdb'), href: '/nexus-db' }
 			]
 		},
 		{ key: 'techtree', icon: 'bi-diagram-3', label: t('colony.nav_techtree'), href: '/techtree' },
@@ -54,26 +63,20 @@
 			label: t('colony.nav_hangar'),
 			href: '/hangar',
 			locked: s.hangar_built ? undefined : t('colony.nav_hangar_locked')
-		},
-		{
-			key: 'archive',
-			icon: 'bi-archive',
-			label: t('colony.nav_group_archive'),
-			href: '',
-			badge: s.unread_nexus_count,
-			children: [
-				{
-					key: 'log',
-					icon: 'bi-journal-text',
-					label: t('colony.nav_log'),
-					href: '/comm-log',
-					badge: s.unread_nexus_count
-				},
-				{ key: 'nexusdb', icon: 'bi-database', label: t('colony.nav_nexusdb'), href: '/nexus-db' }
-			]
-		},
-		{ key: 'menu', icon: 'bi-person-circle', label: t('colony.nav_menu'), href: '', children: menu }
+		}
 	]);
+
+	// Manual swap; the next route change falls back to the bar of that screen.
+	let override = $state<'colony' | 'account' | null>(null);
+	const bar = $derived(override ?? (infra ? 'account' : 'colony'));
+	const groups = $derived(bar === 'account' ? account : colony);
+	// Both bars sit side by side in one sliding track.
+	const panes = $derived([
+		{ name: 'colony', groups: colony },
+		{ name: 'account', groups: account }
+	]);
+	// Without a running run there is no colony to switch to.
+	const canSwap = $derived(!infra || s.in_active_run);
 
 	let openKey = $state<string | null>(null);
 	let root = $state<HTMLElement>();
@@ -91,16 +94,23 @@
 		root?.querySelector<HTMLElement>(`#subnav-${g.key} a, #subnav-${g.key} button`)?.focus();
 	}
 
+	function swap() {
+		override = bar === 'colony' ? 'account' : 'colony';
+		// Coming from an account screen, open the colony group right away: the map stays two taps away.
+		openKey = infra && override === 'colony' ? 'colony' : null;
+	}
+
 	function close(returnFocus: boolean) {
 		const key = openKey;
 		openKey = null;
 		if (returnFocus && key) root?.querySelector<HTMLElement>(`[data-trigger="${key}"]`)?.focus();
 	}
 
-	// Close the sub-navigation after every route change.
+	// After every route change: close the sub-navigation and show the screen's own bar again.
 	$effect(() => {
 		void page.url.pathname;
 		openKey = null;
+		override = null;
 	});
 </script>
 
@@ -141,36 +151,61 @@
 {/snippet}
 
 <nav class="bottom-nav" aria-label={t('colony.nav_main_aria')} bind:this={root}>
-	{#each groups as g (g.key)}
-		{@const active = groupActive(g)}
-		<div class="slot">
-			{#if g.children}
-				<button
-					type="button"
-					class="tile"
-					class:active
-					data-trigger={g.key}
-					aria-current={active ? 'true' : undefined}
-					aria-expanded={openKey === g.key}
-					aria-controls="subnav-{g.key}"
-					onclick={() => toggle(g)}
-				>
-					<i class="bi {g.icon}" aria-hidden="true"></i><span class="label"
-						>{g.label}<i class="bi bi-caret-up-fill caret" class:flipped={openKey === g.key} aria-hidden="true"></i></span
-					>
-					{#if g.badge}<span class="badge">{g.badge}</span>{/if}
-				</button>
-				{#if openKey === g.key}
-					<ul class="subnav" id="subnav-{g.key}" aria-label={g.label}>
-						{#each g.children as c (c.key)}
-							<li>{@render tile(c, here(c.href))}</li>
-						{/each}
-					</ul>
-				{/if}
-			{:else}
-				{@render tile(g, here(g.href))}
-			{/if}
+	<div class="viewport">
+		<div class="track" class:track--account={bar === 'account'}>
+			{#each panes as pane (pane.name)}
+				<div class="pane" inert={pane.name !== bar}>
+					{#each pane.groups as g (g.key)}
+						{@const active = groupActive(g)}
+						<div class="slot">
+							{#if g.children}
+								<button
+									type="button"
+									class="tile"
+									class:active
+									data-trigger={g.key}
+									aria-current={active ? 'true' : undefined}
+									aria-expanded={openKey === g.key}
+									aria-controls="subnav-{g.key}"
+									onclick={() => toggle(g)}
+								>
+									<i class="bi {g.icon}" aria-hidden="true"></i><span class="label"
+										>{g.label}<i class="bi bi-caret-up-fill caret" class:flipped={openKey === g.key} aria-hidden="true"
+										></i></span
+									>
+									{#if g.badge}<span class="badge">{g.badge}</span>{/if}
+								</button>
+							{:else}
+								{@render tile(g, here(g.href))}
+							{/if}
+						</div>
+					{/each}
+				</div>
+			{/each}
 		</div>
+	</div>
+	{#if canSwap}
+		<div class="slot slot--swap">
+			<button
+				type="button"
+				class="tile swap"
+				data-bar={bar}
+				aria-label={bar === 'colony' ? t('colony.nav_menu') : t('colony.nav_group_colony')}
+				onclick={swap}
+			>
+				<i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+			</button>
+		</div>
+	{/if}
+	<!-- Outside the sliding track, which would clip it. -->
+	{#each groups as g (g.key)}
+		{#if g.children && openKey === g.key}
+			<ul class="subnav" id="subnav-{g.key}" aria-label={g.label}>
+				{#each g.children as c (c.key)}
+					<li>{@render tile(c, here(c.href))}</li>
+				{/each}
+			</ul>
+		{/if}
 	{/each}
 </nav>
 
@@ -179,16 +214,37 @@
 		position: relative;
 		display: flex;
 		justify-content: center;
-		gap: var(--space-xs);
 		min-height: 64px;
 		padding: 4px var(--space-sm) calc(4px + env(safe-area-inset-bottom));
 		background: var(--color-navbar-bg);
 		border-top: 1px solid var(--color-navbar-border);
 		box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.04);
 	}
+	/* 4px headroom: the active tile's accent line sits above the tile. */
+	/* Five equal fields on both levels: four in the sliding pane, the fifth for the swap tile. */
+	.viewport {
+		flex: 0 1 36rem;
+		min-width: 0;
+		overflow: hidden;
+		margin-top: -4px;
+		padding-top: 4px;
+	}
+	.track {
+		display: flex;
+		height: 100%;
+		transition: translate 0.3s var(--ease-out);
+	}
+	.track--account {
+		translate: -100% 0;
+	}
+	.pane {
+		flex: 0 0 100%;
+		min-width: 0;
+		display: flex;
+		justify-content: center;
+	}
 	.slot {
-		flex: 1 1 0;
-		max-width: 9rem;
+		flex: 0 0 25%;
 		min-width: 0;
 		display: flex;
 	}
@@ -241,19 +297,16 @@
 	}
 	.tile:hover {
 		color: var(--color-text-primary);
-		background: rgba(0, 0, 0, 0.04);
 	}
 	.tile.active {
 		color: var(--color-accent);
 		font-weight: 600;
-		background: var(--color-accent-tint);
 	}
 	.tile.locked {
 		opacity: 0.45;
 		cursor: not-allowed;
 	}
 	.tile.locked:hover {
-		background: none;
 		color: #4a4a58;
 	}
 	.label {
@@ -271,15 +324,15 @@
 	.caret.flipped {
 		transform: rotate(180deg);
 	}
+	/* The swap tile is not a destination: set apart by a divider. */
+	.slot--swap {
+		flex: 0 1 9rem;
+		border-left: 1px solid var(--color-navbar-border);
+	}
 	@media (max-width: 480px) {
 		.bottom-nav {
-			gap: 0;
 			padding-left: 2px;
 			padding-right: 2px;
-		}
-		/* Slots as wide as their label: "Datenarchiv" needs more than "Labor". */
-		.slot {
-			flex: 1 1 auto;
 		}
 		.tile {
 			min-width: 0;
@@ -295,15 +348,6 @@
 			font-size: 0.58rem;
 		}
 	}
-	/* The menu can hold up to six entries (admin, feedback, logout online): wrap in rows of three. */
-	.subnav .tile {
-		white-space: normal;
-		text-align: center;
-		overflow-wrap: anywhere;
-	}
-	.subnav .label {
-		height: auto;
-	}
 	.badge {
 		position: absolute;
 		top: 2px;
@@ -315,6 +359,7 @@
 		height: 1.1rem;
 		padding: 0 0.25em;
 		border-radius: var(--radius-round);
+		corner-shape: round;
 		background: var(--color-danger);
 		color: #fff;
 		font-size: 0.65rem;
@@ -327,11 +372,9 @@
 		left: 0;
 		right: 0;
 		display: flex;
-		flex-wrap: wrap;
 		justify-content: center;
-		gap: var(--space-xs);
 		margin: 0;
-		padding: 4px var(--space-sm);
+		padding: 2px;
 		list-style: none;
 		background: var(--color-navbar-bg);
 		border-top: 1px solid var(--color-navbar-border);
@@ -339,11 +382,25 @@
 		animation: ds-slide-fade-in var(--duration-fast) ease-out;
 	}
 	.subnav li {
-		flex: 1 1 calc(33% - var(--space-xs));
-		max-width: 10rem;
+		flex: 0 1 9rem;
+		width: 20%;
 		min-width: 0;
 		display: flex;
 		flex-direction: column;
+	}
+	/* Lower than the main bar; a long label may take a second line. */
+	.subnav .tile {
+		min-height: 44px;
+		gap: 0;
+		white-space: normal;
+		text-align: center;
+	}
+	.subnav .tile .bi:first-child {
+		font-size: 1.05rem;
+	}
+	.subnav .label {
+		height: auto;
+		line-height: 1.1;
 	}
 	.sr-only {
 		position: absolute;

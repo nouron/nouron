@@ -184,6 +184,7 @@
             });
             BANDS = bandNums.map(function (b, i) {
                 return {
+                    num: b,
                     label: (opts.bandLabels && opts.bandLabels[b]) || '',
                     top: tops[i],
                     bot: i + 1 < tops.length ? tops[i + 1] : H,
@@ -204,6 +205,7 @@
                 n.status = d.status;
                 n.pulse = !!d.pulse;
                 n.mark = !!d.mark;
+                n.tag = d.tag || '';
             });
         }
 
@@ -561,8 +563,12 @@
             // Three states, told apart by lightness/opacity/stroke/marker only (never by hue):
             // locked = pale fill + faded category border + padlock, available = white + category border,
             // built = category tint + bar on the left. Active/hover only thickens the border.
-            ctx.globalAlpha = alpha * (locked ? 0.6 : 1);
+            // Opaque base: the faint tier name must not shine through a pale box.
             notchPath(x0, y0, x1, y1, NOTCH);
+            ctx.fillStyle = P.bg;
+            ctx.globalAlpha = 1;
+            ctx.fill();
+            ctx.globalAlpha = alpha * (locked ? 0.6 : 1);
             ctx.fillStyle = locked ? P.surface : built ? c.bg : P.raised;
             ctx.fill();
             ctx.globalAlpha = alpha;
@@ -587,6 +593,13 @@
             ctx.fillText(fitText(n.sub, 400, 12.5, NW * 2 - 24), n.x, n.y + 16);
             ctx.globalAlpha = alpha;
             if (n.mark) drawMark(x1 - 12, y0 + 10);
+            // Command Center level above the one the tier name states.
+            if (n.tag) {
+                ctx.font = '700 11px ' + FONT;
+                ctx.textAlign = 'right';
+                ctx.fillStyle = P.text2;
+                ctx.fillText(n.tag, x1 - NOTCH - 2, y0 + 13);
+            }
             ctx.globalAlpha = 1;
         }
 
@@ -642,6 +655,21 @@
                 ctx.fillRect(bx0, b.top, bw, 1.5 / view.s);
             });
 
+            // Tier names: faint, under arrows and boxes, pinned to the left edge while panning.
+            ctx.font = '700 ' + 15 / view.s + 'px ' + FONT;
+            ctx.textBaseline = 'top';
+            ctx.textAlign = 'left';
+            ctx.fillStyle = P.text2;
+            ctx.globalAlpha = 0.45;
+            BANDS.forEach(function (b) {
+                // Nothing to show once the band has all but left the viewport.
+                if (!b.label || view.ty + b.bot * view.s < TOP + 28) return;
+                // Follow the top of the viewport inside the own band, so the name of a tall band stays visible.
+                var y = Math.min(Math.max(b.top, (TOP - view.ty) / view.s), b.bot - 28 / view.s);
+                ctx.fillText(b.label.toUpperCase(), (10 - view.tx) / view.s, y + 8 / view.s);
+            });
+            ctx.globalAlpha = 1;
+
             var rel = relatedSets(activeId());
             // Edges whose source prerequisite is not met are drawn pale and first, met ones on top.
             function baseAlpha(e) {
@@ -686,36 +714,40 @@
                 });
             }
 
-            // Band marks stay at the left edge while panning.
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            ctx.font = '700 11px ' + FONT;
-            ctx.textBaseline = 'middle';
-            ctx.textAlign = 'left';
-            BANDS.forEach(function (b) {
-                var top = view.ty + b.top * view.s,
-                    bot = view.ty + b.bot * view.s;
-                if (bot < 0 || top > vh || !b.label) return;
-                var label = b.label.toUpperCase(),
-                    tw = ctx.measureText(label).width + 20;
-                var y = Math.min(Math.max(top + 12, 10), bot - 34),
-                    x = 12;
-                ctx.beginPath();
-                ctx.moveTo(x, y);
-                ctx.lineTo(x + tw - 7, y);
-                ctx.lineTo(x + tw, y + 7);
-                ctx.lineTo(x + tw, y + 24);
-                ctx.lineTo(x, y + 24);
-                ctx.closePath();
-                ctx.fillStyle = P.anth;
-                ctx.fill();
-                ctx.fillStyle = '#ffffff';
-                ctx.fillText(label, x + 10, y + 12.5);
-            });
             updateDots();
+            updateBand();
             if (hasPulse && !reduced) requestDraw();
         }
         function requestDraw() {
             if (!raf) raf = requestAnimationFrame(draw);
+        }
+
+        // ── Tiers ──
+        var curBand = null;
+        // The band just below the tab row is the one the tabs mark (a low band like T0 ends soon after).
+        function updateBand() {
+            if (!opts.onBand) return;
+            var wy = (TOP + 40 - view.ty) / view.s,
+                num = null;
+            BANDS.forEach(function (b) {
+                if (wy >= b.top) num = b.num;
+            });
+            if (num === null && BANDS.length) num = BANDS[0].num;
+            if (num !== curBand) {
+                curBand = num;
+                opts.onBand(num);
+            }
+        }
+        function goToBand(num) {
+            BANDS.forEach(function (b) {
+                if (b.num !== num) return;
+                var from = view.ty;
+                view.ty = TOP - b.top * view.s;
+                clampView();
+                var ty = view.ty;
+                view.ty = from;
+                animateTo({ s: view.s, tx: view.tx, ty: ty });
+            });
         }
 
         // ── Column dots (narrow screens) ──
@@ -763,9 +795,14 @@
             view.tx = Math.min(vw - m, Math.max(m - W * view.s, view.tx));
             // Vertical: never drag the tree away from the viewport edges (no empty space above/below);
             // when it is shorter than the viewport it stays centred.
+            // Exception at the bottom: the last tier can still be brought to the top (tier tabs).
             var pad = 14,
-                th = H * view.s;
-            view.ty = th + TOP + pad <= vh ? TOP + (vh - TOP - th) / 2 : Math.min(TOP, Math.max(vh - th - pad, view.ty));
+                th = H * view.s,
+                last = BANDS.length ? TOP - BANDS[BANDS.length - 1].top * view.s : TOP;
+            view.ty =
+                th + TOP + pad <= vh
+                    ? TOP + (vh - TOP - th) / 2
+                    : Math.min(TOP, Math.max(Math.min(vh - th - pad, last), view.ty));
         }
         function startScale() {
             // Phones: one column, with the neighbouring columns' nodes peeking in from both edges.
@@ -779,14 +816,6 @@
             var s = startScale(),
                 cx = W * s <= vw ? W / 2 : rootNode().x;
             return { s: s, tx: vw / 2 - cx * s, ty: TOP };
-        }
-        function overviewView() {
-            // Fit the nodes, not the canvas margins around them.
-            var x0 = XS[0] - NW - 16,
-                w = XS[XS.length - 1] + NW + 16 - x0,
-                // Phones: all columns across the full width, the tree scrolls vertically. Wide: the whole tree at once.
-                s = MODE === 'narrow' ? vw / w : Math.min(vw / w, (vh - TOP) / H);
-            return { s: s, tx: (vw - w * s) / 2 - x0 * s, ty: TOP + Math.max(0, (vh - TOP - H * s) / 2) };
         }
         function animateTo(t) {
             cancelAnimationFrame(anim);
@@ -1145,12 +1174,7 @@
                 requestDraw();
             },
             focusNode: focusNode,
-            start: function () {
-                animateTo(startView());
-            },
-            overview: function () {
-                animateTo(overviewView());
-            },
+            goToBand: goToBand,
             zoom: function (factor) {
                 zoomAt(vw / 2, vh / 2, factor, true);
             },

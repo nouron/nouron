@@ -261,7 +261,10 @@
 		return out;
 	});
 
-	const chips = $derived(allChips.filter((c) => (keys ? keys.includes(c.key) : !HEADER_KEYS.includes(c.key))));
+	// With `keys` the chips follow that order.
+	const chips = $derived(
+		keys ? keys.flatMap((k) => allChips.filter((c) => c.key === k)) : allChips.filter((c) => !HEADER_KEYS.includes(c.key))
+	);
 
 	// AP ring: one segment per AP of this Sol's budget (bonus AP can exceed it), spent ones first (clockwise from the top).
 	const apLeft = $derived(s.colony_ap ?? 0);
@@ -287,7 +290,7 @@
 		>
 			<button
 				type="button"
-				class={top && chip.key === 'ap' ? 'ap-ring' : `${chip.cls} chip-btn`}
+				class={top && chip.key === 'ap' ? 'ap-ring no-lift' : `${chip.cls} chip-btn${top ? ' no-lift' : ''}`}
 				class:chip-btn--stack={chip.stack}
 				class:ap-ring--empty={apLeft === 0}
 				aria-expanded={open === chip.key}
@@ -557,13 +560,34 @@
 		align-items: center;
 		gap: var(--space-sm);
 	}
-	/* Above the hint bar that follows in the header. */
-	.chips--top .rail-popup {
-		z-index: 500;
-	}
+	/* Trust: a square the size of the Sol button (icon over band word); the name stays for screen readers. */
 	.chips--top .chip-btn {
-		width: auto;
+		width: 52px;
+		height: 52px;
+		justify-content: center;
+		align-items: center;
+		gap: 2px;
+		padding: 0;
 		border-radius: var(--radius-sm);
+		/* "Euphorisch" must fit the square. */
+		font-size: 0.52rem;
+		letter-spacing: -0.02em;
+	}
+	.chips--top .chip-btn .ap-label {
+		display: flex;
+		font-size: 0;
+	}
+	.chips--top .chip-btn .ap-label::before {
+		width: 24px;
+		height: 24px;
+	}
+	.chips--top .res-amount--split {
+		justify-content: center;
+		width: auto;
+	}
+	/* The AP effect is in the popup. */
+	.chips--top .res-amount--split span:last-child {
+		display: none;
 	}
 	.chips--top .chip-btn:global(.res-chip--sol) {
 		width: 100%;
@@ -623,10 +647,6 @@
 		.chips--top {
 			gap: var(--space-xs);
 		}
-		/* Phones: band word only; the AP effect is in the popup. */
-		.chips--top .res-amount--split span:last-child {
-			display: none;
-		}
 	}
 
 	/* Materials row: one equal cell per resource, icon + amount. The abbreviation stays for screen readers. */
@@ -682,7 +702,8 @@
 	/* Popup: opaque (it holds table rows), fixed so the scrolling panel cannot clip it; coordinates set by place(). */
 	.rail-popup {
 		position: fixed;
-		z-index: 1;
+		/* Above the hint bar and everything else inside the header. */
+		z-index: 500;
 		background: var(--color-bg);
 		border: 1px solid var(--color-border);
 		border-radius: 6px;

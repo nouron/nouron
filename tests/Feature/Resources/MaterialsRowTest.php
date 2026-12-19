@@ -22,7 +22,7 @@ class MaterialsRowTest extends TestCase
     public function test_header_shows_trust_ap_and_sol_and_the_row_leaves_them_out(): void
     {
         $header = $this->src('lib/components/AppHeader.svelte');
-        $this->assertStringContainsString("keys={['trust', 'ap']} top", $header);
+        $this->assertStringContainsString("keys={['ap', 'trust']} top", $header);
         $this->assertStringContainsString('<SolButton ready={s.colony_ap === 0} sol={s.current_sol} />', $header);
 
         $bar = $this->src('lib/components/ResourceBar.svelte');

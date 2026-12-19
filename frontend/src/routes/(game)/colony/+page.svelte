@@ -606,16 +606,7 @@
 		setTimeout(() => dot.remove(), 450);
 	}
 
-	// ── Map header ──────────────────────────────────────────────────────────
-
-	const findCounters = $derived.by(() => {
-		const tiles = data?.tiles ?? [];
-		return t('colony.find_header', {
-			signals: tiles.filter((x) => x.has_signal || x.find).length,
-			scanned: tiles.filter((x) => x.find).length,
-			open: tiles.reduce((sum, x) => sum + (x.find && !x.find.false ? x.find.rg : 0), 0)
-		});
-	});
+	// ── Map legend ──────────────────────────────────────────────────────────
 
 	const legend: [string, string][] = [
 		['buildable', 'legend_buildable'],
@@ -708,24 +699,19 @@
 
 			{#if data}
 				<div class="canvas-info-bar">
-					<span class="find-counters"><ResText text={findCounters} /></span>
-					<details class="hex-legend">
-						<summary class="info-bar-btn">{t('colony.legend_title')}</summary>
-						<ul class="hex-legend__list">
-							{#each legend as [mod, label] (mod)}
-								<li class="hex-legend__item">
-									<span
-										class="hex-legend__swatch hex-legend__swatch--{mod}"
-										class:hex-legend__swatch--scene={swatchScene[mod]}
-										style:background-image={swatchScene[mod] ? `url(${BACKEND_URL}/img/tiles/${swatchScene[mod]}.webp)` : undefined}
-										>{swatchText[mod] ?? ''}</span
-									>
-									<span>{t(`colony.${label}`)}</span>
-								</li>
-							{/each}
-						</ul>
-						<p class="hex-legend__help">{t('colony.find_help', { total: data.findTotal })}</p>
-					</details>
+					<ul class="hex-legend" aria-label={t('colony.legend_title')}>
+						{#each legend as [mod, label] (mod)}
+							<li class="hex-legend__item">
+								<span
+									class="hex-legend__swatch hex-legend__swatch--{mod}"
+									class:hex-legend__swatch--scene={swatchScene[mod]}
+									style:background-image={swatchScene[mod] ? `url(${BACKEND_URL}/img/tiles/${swatchScene[mod]}.webp)` : undefined}
+									>{swatchText[mod] ?? ''}</span
+								>
+								<span>{t(`colony.${label}`)}</span>
+							</li>
+						{/each}
+					</ul>
 				</div>
 			{/if}
 		</div>

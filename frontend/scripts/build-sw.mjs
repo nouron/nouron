@@ -11,8 +11,10 @@ const files = readdirSync(root, { recursive: true })
 	.filter((file) => statSync(file).isFile() && relative(root, file) !== 'sw.js')
 	.sort()
 	.map((file) => {
-		const url = '/' + relative(root, file);
+		let url = '/' + relative(root, file);
 		hash.update(url).update(readFileSync(file));
+		// Static servers redirect /index.html; a redirected response cannot answer a navigation.
+		if (url === '/index.html') url = '/';
 		return url;
 	});
 const cache = 'nouron-' + hash.digest('hex').slice(0, 12);
@@ -31,7 +33,7 @@ self.addEventListener('activate', (e) =>
 );
 self.addEventListener('fetch', (e) => {
 	if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-	const key = e.request.mode === 'navigate' ? '/index.html' : e.request;
+	const key = e.request.mode === 'navigate' ? '/' : e.request;
 	e.respondWith(caches.match(key, { ignoreSearch: true }).then((hit) => hit ?? fetch(e.request)));
 });
 `

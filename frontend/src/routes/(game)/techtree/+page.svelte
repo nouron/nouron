@@ -39,7 +39,7 @@
 		status: 'built' | 'available' | 'locked';
 		grid_row: number;
 		grid_col: number;
-		req_cc: number;
+		req_cc: number | null;
 		band: number;
 		required_desc: string | null;
 		required_list: string[];
@@ -77,8 +77,7 @@
 		phases_update?: { phases: Record<string, { items: Partial<Tech>[] }>; edges: Edge[] };
 	};
 	type Canvas = {
-		start(): void;
-		overview(): void;
+		goToBand(band: number): void;
 		select(key: string): void;
 		clearSelection(): void;
 		resize(): void;
@@ -101,7 +100,9 @@
 
 	let phases = $state<Phases>({});
 	let edges: Edge[] = [];
-	let view = $state('start');
+	// Tiers T0..Tn = the Command-Center bands that hold at least one entry.
+	let tiers = $state<number[]>([]);
+	let tier = $state(0);
 	let selected = $state<Tech | null>(null);
 	const apAvailable = $derived($shell?.colony_ap ?? 0);
 	let loadError = $state('');
@@ -125,7 +126,7 @@
 		return Object.fromEntries(
 			Object.keys(phases).map((n) => [
 				n,
-				Number(n) === 0 ? t('techtree.band_start') : t('techtree.band_cc', { level: n })
+				Number(n) === 0 ? 'T0' : `T${n} · ${t('techtree.band_cc', { level: n })}`
 			])
 		);
 	}
@@ -305,6 +306,10 @@
 		}
 		// Band = phase number; set above (writing state while rendering is not allowed).
 		phases = data.phases;
+		tiers = Object.keys(phases)
+			.map(Number)
+			.filter((n) => phases[n].items.length)
+			.sort((a, b) => a - b);
 		firstVisit = data.first_visit;
 		await tick();
 		fit();
@@ -329,9 +334,12 @@
 				sub: statusLabel(item.ref),
 				status: item.ref.status,
 				pulse: item.ref.pulse,
-				mark: hasBonusProgress(item.ref)
+				mark: hasBonusProgress(item.ref),
+				tag:
+					(item.ref.req_cc ?? 0) > item.ref.band ? t('techtree.node_from_cc', { level: item.ref.req_cc! }) : ''
 			}),
-			onSelect: selectByKey
+			onSelect: selectByKey,
+			onBand: (band: number) => (tier = band)
 		});
 	}
 
@@ -584,17 +592,13 @@
 		<canvas class="techtree-canvas" bind:this={canvas} tabindex="0" role="img" aria-label={t('techtree.canvas_label')}
 		></canvas>
 		<div class="techtree-tabs" role="group">
-			{#each [['start', 'techtree.view_start'], ['overview', 'techtree.view_overview']] as [key, label] (key)}
+			{#each tiers as n (n)}
 				<button
 					type="button"
 					class="plain-tab"
-					class:plain-tab--active={view === key}
-					aria-pressed={view === key}
-					onclick={() => {
-						view = key;
-						if (key === 'start') tree?.start();
-						else tree?.overview();
-					}}>{t(label)}</button
+					class:plain-tab--active={tier === n}
+					aria-pressed={tier === n}
+					onclick={() => tree?.goToBand(n)}>T{n}</button
 				>
 			{/each}
 		</div>

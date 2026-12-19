@@ -1,8 +1,16 @@
 # Changelog
 
+## 2026-12-19
+
+- UI-Durchgang über alle Screens: Schließen-Kreuze mittig, Reiter der Nexus-DB passen auf schmale Handys, Cantina passt am Desktop in den Bildschirm, Hangar-Karte nicht mehr abgeschnitten; kleine Umbrüche (Legende, Einstellungen, Sol-Abfrage, Protokoll).
+
 ## 2026-12-18
 
+- Handy-Feinschliff: Karte größer und seitlich wischbar, Legende transparent, Navigationsleisten schieben beim Umschalten, Untermenü einzeilig, Techtree mit Reitern T0–T4 (Koloniedenkmal jetzt in T4), „Run-Übersicht“ heißt „Runs“.
+- Offline-Build behoben: Das Protokoll stürzte ab zwei Einträgen mit Fehler 500 ab. Reiter in der Nexus-DB sind gerade und gleich breit.
 - Handy-UI-Überarbeitung in master übernommen (#539), Details im Block vom 2026-12-17.
+- Offline-Build behoben: Die Seite lud hinter einem Server mit Umleitung (`npx serve`) nach dem ersten Besuch nicht mehr (Service Worker).
+- UI nach Handy-Test: untere Leiste schaltet zwischen Kolonie- und Menü-Leiste (Datenarchiv unter Kolonie), Header-Popups liegen oben, Vertrauen als Quadrat ohne Hover-Lift, Hinweise über den Ressourcen, Legende immer sichtbar und kompakt.
 
 ## 2026-12-17
 

@@ -343,8 +343,9 @@ function initHexGrid(container, tiles, opts = {}) {
     });
 
     // On mobile the zoom level is fixed (the starting colony plus a hinted ring), centred on the command
-    // center at 0/0. More explored tiles are reached by dragging; the map never zooms out by itself.
-    const spanX = SIZE * 4.1;
+    // center at 0/0. Outer tiles are reached by swiping (snaps left / centre / right) and dragging up or down;
+    // the map never zooms out by itself.
+    const spanX = SIZE * 3.2;
     const spanY = SIZE * 4.0;
     const vbMinPx = isMobile ? -spanX : minPx;
     const vbMaxPx = isMobile ? spanX : maxPx;
@@ -463,23 +464,67 @@ function initHexGrid(container, tiles, opts = {}) {
         }
     }
 
-    // Touch-drag pan (mobile only): lets the user slide the grid to reach ring 3+ tiles.
+    // Horizontal pages for swiping: left edge, centre, right edge (only those that exist).
+    const pages = isMobile ? [...new Set([panXMin, Math.max(panXMin, Math.min(0, panXMax)), panXMax])] : [];
+    const nearestPage = (x) => pages.reduce((best, p, i) => (Math.abs(p - x) < Math.abs(pages[best] - x) ? i : best), 0);
+    const dots = document.createElement('div');
+    dots.className = 'hex-dots';
+    let anim = 0;
+    const applyView = () => {
+        svg.setAttribute('viewBox', `${panX} ${panY} ${svgW} ${svgH}`);
+        if (opts.panState) {
+            opts.panState.x = panX;
+            opts.panState.y = panY;
+        }
+        const on = nearestPage(panX);
+        Array.from(dots.children).forEach((d, i) => d.classList.toggle('on', i === on));
+    };
+    const goToPage = (i) => {
+        const to = pages[Math.max(0, Math.min(i, pages.length - 1))];
+        const from = panX;
+        const t0 = performance.now();
+        cancelAnimationFrame(anim);
+        const step = (now) => {
+            const p = Math.max(0, Math.min(1, (now - t0) / 240));
+            panX = from + (to - from) * (1 - Math.pow(1 - p, 3));
+            applyView();
+            if (p < 1) anim = requestAnimationFrame(step);
+        };
+        anim = requestAnimationFrame(step);
+    };
+    if (pages.length > 1) {
+        pages.forEach((_, i) => {
+            const d = document.createElement('button');
+            d.type = 'button';
+            d.setAttribute('aria-label', `${i + 1} / ${pages.length}`);
+            d.addEventListener('click', () => goToPage(i));
+            dots.appendChild(d);
+        });
+    }
+
+    // Touch pan (mobile only): one gesture either swipes to the next page or scrolls up and down.
     if (isMobile) {
         let touchStartX,
             touchStartY,
             touchStartPanX,
             touchStartPanY,
-            touchMoved = false;
+            touchTime,
+            axis = null;
+        // Swallows the click a mouse-like drag ends with. Touch often sends none, so the next touch removes it.
+        const swallow = (ev) => ev.stopPropagation();
 
         svg.addEventListener(
             'touchstart',
             (e) => {
                 if (e.touches.length !== 1) return;
+                cancelAnimationFrame(anim);
+                svg.removeEventListener('click', swallow, true);
                 touchStartX = e.touches[0].clientX;
                 touchStartY = e.touches[0].clientY;
                 touchStartPanX = panX;
                 touchStartPanY = panY;
-                touchMoved = false;
+                touchTime = e.timeStamp;
+                axis = null;
             },
             { passive: true },
         );
@@ -490,16 +535,12 @@ function initHexGrid(container, tiles, opts = {}) {
                 if (e.touches.length !== 1) return;
                 const dx = e.touches[0].clientX - touchStartX;
                 const dy = e.touches[0].clientY - touchStartY;
-                if (!touchMoved && Math.hypot(dx, dy) < 6) return;
-                touchMoved = true;
+                if (!axis && Math.hypot(dx, dy) < 6) return;
+                axis ??= Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
                 const scale = svgW / (svg.clientWidth || svgW);
-                panX = Math.max(panXMin, Math.min(touchStartPanX - dx * scale, panXMax));
-                panY = Math.max(panYMin, Math.min(touchStartPanY - dy * scale, panYMax));
-                svg.setAttribute('viewBox', `${panX} ${panY} ${svgW} ${svgH}`);
-                if (opts.panState) {
-                    opts.panState.x = panX;
-                    opts.panState.y = panY;
-                }
+                if (axis === 'x') panX = Math.max(panXMin, Math.min(touchStartPanX - dx * scale, panXMax));
+                else panY = Math.max(panYMin, Math.min(touchStartPanY - dy * scale, panYMax));
+                applyView();
                 e.preventDefault();
             },
             { passive: false },
@@ -507,11 +548,14 @@ function initHexGrid(container, tiles, opts = {}) {
 
         svg.addEventListener(
             'touchend',
-            () => {
-                if (touchMoved) {
-                    // Suppress the synthetic click that fires after a drag gesture.
-                    svg.addEventListener('click', (e) => e.stopPropagation(), { once: true, capture: true });
-                }
+            (e) => {
+                if (!axis) return;
+                // Suppress the synthetic click that fires after a drag gesture.
+                svg.addEventListener('click', swallow, { once: true, capture: true });
+                if (axis !== 'x') return;
+                const dx = e.changedTouches[0].clientX - touchStartX;
+                const flick = Math.abs(dx) > 40 && e.timeStamp - touchTime < 300;
+                goToPage(flick ? nearestPage(touchStartPanX) + (dx < 0 ? 1 : -1) : nearestPage(panX));
             },
             { passive: true },
         );
@@ -519,6 +563,8 @@ function initHexGrid(container, tiles, opts = {}) {
 
     container.innerHTML = '';
     container.appendChild(svg);
+    if (dots.children.length) container.appendChild(dots);
+    applyView();
 }
 
 function createHexTile(cx, cy, size, tile, building, opts, buildingsByTile) {
