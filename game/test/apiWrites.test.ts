@@ -52,7 +52,7 @@ const isObject = (v: Json): v is Record<string, Json> => typeof v === 'object' &
 function firstDiff(got: Json, want: Json, path: string): string | null {
   if (isObject(got) && isObject(want)) {
     for (const key of new Set([...Object.keys(got), ...Object.keys(want)])) {
-      if ((/\.tiles?(\.\d+)?$/.test(path) || path.endsWith('.advisor')) && DB_COLUMNS.has(key)) continue;
+      if ((/\.(tiles?|entries)(\.\d+)?$/.test(path) || path.endsWith('.advisor')) && DB_COLUMNS.has(key)) continue;
       const diff = firstDiff(got[key], want[key], `${path}.${key}`);
       if (diff) return diff;
     }

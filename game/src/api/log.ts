@@ -209,14 +209,14 @@ function describe(e: Event, t: Translate, texts: Texts): Segment[] {
 }
 
 /** Neighbouring entries of one Sol that belong together become one line. */
-function collapse(events: Event[]): Event[] {
+function collapse<E extends Event>(events: E[]): E[] {
   const key = (e: Event): string | null =>
     e.event === 'colony.tile_explored'
       ? `${String(e.tick)}:explored`
       : e.event === 'colony.building_invested'
         ? `${String(e.tick)}:${String(e.params?.building_id)}:${String(e.params?.instance_id)}`
         : null;
-  const result: Event[] = [];
+  const result: E[] = [];
   let previous: string | null = null;
   for (const e of events) {
     const current = key(e);
@@ -238,8 +238,18 @@ function commLog({ session, query, t, deps }: Ctx): Res {
   const { run } = session;
   if (!run) return { status: 404, body: { message: 'Not Found' } };
   const { texts } = deps;
-  const newest = [...run.state.events].reverse().sort((a, b) => b.tick - a.tick);
-  const entry = (e: Event) => ({ sol: e.tick, event: e.event, area: e.area, segments: describe(e, t, texts) });
+  // The pages key their lists by id; offline that is the position in the save.
+  const newest = run.state.events
+    .map((e, i) => ({ ...e, id: i + 1 }))
+    .reverse()
+    .sort((a, b) => b.tick - a.tick);
+  const entry = (e: Event & { id?: number }) => ({
+    id: e.id,
+    sol: e.tick,
+    event: e.event,
+    area: e.area,
+    segments: describe(e, t, texts),
+  });
 
   if (query.tab === 'nexus') {
     run.nexusReadUpTo = run.state.events.length;

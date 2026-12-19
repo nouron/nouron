@@ -183,7 +183,7 @@
       "required_building_id": 25,
       "required_building_level": 5,
       "row": 1,
-      "column": 2,
+      "column": 3,
       "max_level": 1,
       "ap_for_levelup": 8,
       "max_status_points": 20,
@@ -191,7 +191,7 @@
       "supply_cost": 2,
       "is_instanced": 0,
       "is_active": 1,
-      "phase": 5,
+      "phase": 4,
       "max_instances": null
     },
     {

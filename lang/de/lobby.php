@@ -42,7 +42,7 @@ return [
     'abandon_confirm' => 'Run wirklich abbrechen? Er gilt dann als gescheitert und kann nicht fortgesetzt werden.',
     'abandon_success' => 'Run abgebrochen.',
     'abandon_not_active' => 'Dieser Run ist nicht mehr aktiv.',
-    'nav_runs' => 'Run-Übersicht',
+    'nav_runs' => 'Runs',
 
     // Colony rename (moved here from the removed colony/index screen)
     'rename_label' => 'Kolonienname',

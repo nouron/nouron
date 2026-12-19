@@ -198,12 +198,10 @@ return [
     'legend_research' => 'Knowledge',
     'legend_ship' => 'Ships',
     'legend_advisor' => 'Advisors',
-    'band_start' => 'Start',
     'band_cc' => 'CC Lv :level',
+    'node_from_cc' => 'from CC :level',
     'zoom_in' => 'Zoom in',
     'zoom_out' => 'Zoom out',
-    'view_start' => 'Start',
-    'view_overview' => 'Overview',
     'column_n' => 'Column :n of :total',
     'columns_label' => 'Columns',
     // Lab preview (no Analytics Lab yet): neutral notice, knowledge nodes show title only

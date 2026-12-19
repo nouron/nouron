@@ -42,7 +42,7 @@ return [
     'abandon_confirm' => 'Really abandon this run? It will be marked as failed and cannot be continued.',
     'abandon_success' => 'Run abandoned.',
     'abandon_not_active' => 'This run is no longer active.',
-    'nav_runs' => 'Run overview',
+    'nav_runs' => 'Runs',
 
     // Colony rename (moved here from the removed colony/index screen)
     'rename_label' => 'Colony name',

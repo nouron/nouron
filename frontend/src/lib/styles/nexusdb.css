@@ -121,10 +121,11 @@
 }
 
 .nexusdb-tabs button {
-    flex: 1 0 auto;
+    flex: 1 1 0;
     min-height: 44px;
     margin: 0;
-    padding: 0 0.45rem;
+    min-width: 0;
+    padding: 0;
     background: none;
     border: 0;
     border-bottom: 2px solid transparent;

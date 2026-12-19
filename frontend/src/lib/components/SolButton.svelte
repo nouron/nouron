@@ -164,8 +164,8 @@
 
 	const counterValue = (g: Group, li: number) => counters[`${g.key}:${li}`] ?? g.lines[li].from ?? '';
 
-	// The button lives inside the header's stacking context (z-index 100), so its overlays
-	// would sit below the bottom navigation (200). Moving them to <body> lets z-index 9999 apply.
+	// The button lives inside the header's stacking context (z-index 250), so its overlays
+	// would be trapped below page overlays (MobileSheet 300, toasts). Moving them to <body> lets z-index 9999 apply.
 	function portal(node: HTMLElement) {
 		document.body.appendChild(node);
 		return { destroy: () => node.remove() };
@@ -174,7 +174,7 @@
 
 <button
 	type="button"
-	class="btn-sol"
+	class="btn-sol no-lift"
 	class:btn-sol--ready={ready && !loading}
 	onclick={handleClick}
 	disabled={loading}
@@ -417,9 +417,6 @@
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
 		font-variant-numeric: tabular-nums;
-	}
-	.btn-sol:hover {
-		opacity: 0.88;
 	}
 	.btn-sol:disabled {
 		opacity: 0.5;
