@@ -134,7 +134,7 @@
     clip-path: none;
     box-shadow: none;
     font: inherit;
-    font-size: 0.78rem;
+    font-size: min(0.78rem, 2.9vw); /* five equal fields: the longest label must fit on 320px */
     color: var(--color-text-secondary);
     cursor: pointer;
 }

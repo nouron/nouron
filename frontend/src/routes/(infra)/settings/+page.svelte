@@ -169,6 +169,11 @@
 		font-size: var(--text-h4-size, 1rem);
 		margin: 0 0 var(--space-sm);
 	}
+	@media (max-width: 599px) {
+		h2 {
+			letter-spacing: 0.08em;
+		}
+	}
 	select {
 		display: block;
 		width: 100%;

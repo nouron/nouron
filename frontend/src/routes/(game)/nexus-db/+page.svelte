@@ -92,7 +92,7 @@
 		<div class="nexusdb-accordion">
 			{#each buildings as b (b.key)}
 				<details class="nexusdb-item">
-					<summary class="nexusdb-item-title"><span>{b.label}{#if b.is_path}<small class="nexusdb-path"> · {t('colony.focus_' + b.key)}</small>{/if}</span></summary>
+					<summary class="nexusdb-item-title"><span>{b.label}{#if b.is_path}<small class="nexusdb-path">{' · ' + t('colony.focus_' + b.key)}</small>{/if}</span></summary>
 					<div class="nexusdb-item-body">
 						<p>{b.description}</p>
 						{#if b.is_path}<p class="nexusdb-focus-note">{t('nexusdb.building_focus_note')}</p>{/if}

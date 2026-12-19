@@ -991,3 +991,11 @@
         display: none;
     }
 }
+
+/* Desktop: the 16:9 scene must fit between header and bottom nav, so its width follows the free height. */
+@media (min-width: 768px) {
+    .cantina-viewport {
+        max-width: max(40rem, calc((100dvh - 15rem) * 16 / 9));
+        margin-inline: auto;
+    }
+}

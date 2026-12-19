@@ -169,6 +169,8 @@
     align-items: center;
     gap: 0.35rem;
     min-width: 0;
+    hyphens: auto;
+    overflow-wrap: anywhere;
 }
 
 .hex-legend__swatch {

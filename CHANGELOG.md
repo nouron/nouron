@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-19
+
+- UI-Durchgang über alle Screens: Schließen-Kreuze mittig, Reiter der Nexus-DB passen auf schmale Handys, Cantina passt am Desktop in den Bildschirm, Hangar-Karte nicht mehr abgeschnitten; kleine Umbrüche (Legende, Einstellungen, Sol-Abfrage, Protokoll).
+
 ## 2026-12-18
 
 - Handy-Feinschliff: Karte größer und seitlich wischbar, Legende transparent, Navigationsleisten schieben beim Umschalten, Untermenü einzeilig, Techtree mit Reitern T0–T4 (Koloniedenkmal jetzt in T4), „Run-Übersicht“ heißt „Runs“.
