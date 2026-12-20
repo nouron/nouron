@@ -5,6 +5,7 @@ import { createLocalApi, type Deps } from '../src/api/index.ts';
 import { routes } from '../src/api/routes.ts';
 import { memorySessionStore, parseSession, type Session, type SessionStore } from '../src/api/session.ts';
 import { apAvailable } from '../src/rules/ap.ts';
+import { recordRegolith } from '../src/rules/ledger.ts';
 import type { GameState } from '../src/state.ts';
 import type { Profile } from './profile.ts';
 
@@ -37,6 +38,9 @@ const lang = (locale: string): unknown =>
 export class BotSession {
   sol = 0;
   log: LogEntry[] = [];
+  /** Regolith bookings per Sol by tag; amounts are positive. */
+  regolithLedger: Partial<Record<number, { in: Record<string, number>; out: Record<string, number> }>> = {};
+  regolithStartStock = 0;
   blockedThisSol: string[] = [];
   lambdaAp: number | null = null;
   regolithHold = 0;
@@ -75,12 +79,28 @@ export class BotSession {
       const res = await bot.call('POST', path);
       if (res.status >= 400) throw new Error(`${path} answered ${res.status}: ${JSON.stringify(res.body)}`);
     }
+    bot.regolithStartStock = bot.state.resources.regolith;
     return bot;
   }
 
   // A new API per call: it caches the session, and the bot writes into the store itself (seating).
-  private call(method: string, path: string, body?: unknown) {
-    return createLocalApi(this.deps, routes).handle(method, path, body);
+  private async call(method: string, path: string, body?: unknown) {
+    const bookings: [string, number][] = [];
+    recordRegolith((tag, delta) => bookings.push([tag, delta]));
+    try {
+      const res = await createLocalApi(this.deps, routes).handle(method, path, body);
+      // A rejected request saves nothing.
+      if (res.status < 400) for (const [tag, delta] of bookings) this.book(tag, delta);
+      return res;
+    } finally {
+      recordRegolith(null);
+    }
+  }
+
+  private book(tag: string, delta: number): void {
+    const row = (this.regolithLedger[this.sol] ??= { in: {}, out: {} });
+    const side = delta > 0 ? row.in : row.out;
+    side[tag] = (side[tag] ?? 0) + Math.abs(delta);
   }
 
   get state(): GameState {

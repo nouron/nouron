@@ -7,6 +7,7 @@ import { levelOf } from './economy.ts';
 import { TRADING_POST, UPLINK_STATION } from './ids.ts';
 import { curveYield, knowledgeLevel } from './knowledge.ts';
 import { RESOURCE_KEYS } from './levelDown.ts';
+import { booked } from './ledger.ts';
 
 export type Channel = 'bar' | 'merchant' | 'nexus';
 
@@ -80,6 +81,7 @@ export function nexusImportDeliveries(state: GameState): void {
   for (const { resourceId, amount } of state.nexusImports.filter(due)) {
     const key = RESOURCE_KEYS.get(resourceId as 3);
     if (key) state.resources[key] += amount;
+    if (key === 'regolith') booked('import', amount);
     log(state, 'colony.nexus_import_delivered');
   }
   state.nexusImports = state.nexusImports.filter((i) => !due(i));

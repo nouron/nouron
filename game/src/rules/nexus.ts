@@ -4,6 +4,7 @@ import { config } from '../data.ts';
 import type { GameState } from '../state.ts';
 import { levelOf } from './economy.ts';
 import { UPLINK_STATION } from './ids.ts';
+import { booked } from './ledger.ts';
 
 const log = (state: GameState, event: string): void => {
   state.events.push({ tick: state.tick, event, area: 'colony' });
@@ -32,6 +33,7 @@ export function deliver(state: GameState): void {
     throw new RuleError('delivery_missing_goods');
   }
   resources.regolith -= task.packet_regolith;
+  booked('nexus_delivery', -task.packet_regolith);
   resources.organics -= task.packet_organics;
   resources.compounds -= task.packet_compounds;
   log(state, 'colony.nexus_delivery');

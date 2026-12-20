@@ -7,6 +7,7 @@ import { levelOf, supplyCap } from './economy.ts';
 import { COMMAND_CENTER, HANGAR, UPLINK_STATION } from './ids.ts';
 import { findInFlight } from './findFlight.ts';
 import { dailySpent, recordDaily } from './knowledge.ts';
+import { booked } from './ledger.ts';
 
 const FREE_SCAN_KEY = 'free_scan';
 const FINDS = ['find_small', 'find_medium', 'find_large'] as const;
@@ -46,6 +47,7 @@ export function salvageFind(state: GameState, q: number, r: number): void {
   if (apAvailable(state) < ap) fail('no_nav_ap');
   spendAp(state, ap);
   state.resources.regolith += rg;
+  booked('find_self', rg);
   tile.eventType = null;
   tile.isDeepScanned = false;
   state.events.push({ tick: state.tick, event: 'colony.tile_salvaged', area: 'colony', params: { completed: true } });

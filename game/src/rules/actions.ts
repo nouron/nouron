@@ -48,6 +48,7 @@ import { buyItem, openMerchant } from './merchant.ts';
 import { deliver, repay } from './nexus.ts';
 import { economyTick } from './tick.ts';
 import { importCompounds, importDelayed } from './trade.ts';
+import { booked } from './ledger.ts';
 
 export type Action =
   | { type: 'explore'; q: number; r: number }
@@ -244,6 +245,7 @@ function place(state: GameState, { buildingId, q, r }: { buildingId: number; q: 
   }
   spendAp(state, apCost);
   state.resources.regolith -= cost.regolith;
+  booked('build_place', -cost.regolith);
   state.resources.compounds -= cost.compounds;
   log(state, 'colony.building_placed', 'colony', state.tick, {
     building_id: buildingId,
@@ -289,6 +291,7 @@ function investOnce(state: GameState, buildingId: number, instanceId: number): b
   row.apCapSpent = spentToday + 1;
   spendAp(state, 1);
   state.resources.regolith -= regolith;
+  booked(isCc ? 'cc_upgrade' : 'build_levelup', -regolith);
 
   const apSpent = row.apSpent;
   const leveledUp = apSpent >= needed;
@@ -347,6 +350,7 @@ function repair(state: GameState, a: { buildingId: number; instanceId: number })
 
   row.statusPoints = statusValue(Math.min(row.statusPoints + sp, max));
   state.resources.regolith -= regolith;
+  booked('repair', -regolith);
   spendAp(state, 1);
   log(state, 'colony.building_repaired', 'colony', state.tick, {
     building_id: a.buildingId,

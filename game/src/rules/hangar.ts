@@ -10,6 +10,7 @@ import { COMMAND_CENTER, HANGAR } from './ids.ts';
 import { investBonus, type KnowledgeKey, knowledgeLevel } from './knowledge.ts';
 import { completeFindFlight, FIND_MISSION, planFindFlight } from './findFlight.ts';
 import { yieldFactor } from './training.ts';
+import { booked } from './ledger.ts';
 
 export type Difficulty = 'easy' | 'normal' | 'hard';
 type Ship = GameState['ships'][number];
@@ -264,7 +265,8 @@ function payRewards(
   multiplier: number,
   factor: number,
   researchId: number | undefined,
-): void {
+): Record<string, number> {
+  const paid: Record<string, number> = {};
   const table = reward.loot_table;
   const picked = table ? (table[seededInt(seed, 0, table.length - 1)] ?? {}) : reward;
   for (const [type, raw] of Object.entries(picked)) {
@@ -279,8 +281,13 @@ function payRewards(
     if (type === 'reveal_tiles') revealTiles(state, value);
     else if (type === 'research_ap') {
       if (researchId !== undefined) investBonus(state, researchId, value);
-    } else state.resources[type as 'credits' | 'regolith' | 'compounds' | 'organics'] += value;
+    } else {
+      state.resources[type as 'credits' | 'regolith' | 'compounds' | 'organics'] += value;
+      if (type === 'regolith') booked(table ? 'mission_loot' : 'mission_ore', value);
+      paid[type] = value;
+    }
   }
+  return paid;
 }
 
 /** Wear, abort and resolution of every ship that is out, bay by bay (PHP reads them in the order of its bay index). */
@@ -316,12 +323,13 @@ export function hangarMissions(state: GameState): void {
     } else {
       success = !entry || seededInt(seed + 1n, 0, 9999) / 10000 <= successChance(state, entry, mission.difficulty);
     }
+    let rewards: Record<string, number> = {};
     if (mission.key === FIND_MISSION) {
       // Paid above.
     } else if (success) {
       const multiplier = rules.reward_multiplier[mission.difficulty];
       const factor = yieldFactor(state, mission.key);
-      if (entry) payRewards(state, entry.reward, seed, multiplier, factor, mission.researchId);
+      if (entry) rewards = payRewards(state, entry.reward, seed, multiplier, factor, mission.researchId);
     } else if (mission.difficulty === 'hard') {
       ship.statusPoints = statusValue(Math.max(0, status - rules.hard_fail_extra_wear));
     }
@@ -330,6 +338,7 @@ export function hangarMissions(state: GameState): void {
     mission.succeeded = success;
     log(state, success ? 'hangar.mission_completed' : 'hangar.mission_failed', {
       mission_key: mission.key,
+      ...(success ? { rewards } : {}),
       ...(!success && mission.key === FIND_MISSION ? { find_missing: true } : {}),
     });
   }

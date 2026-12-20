@@ -96,6 +96,8 @@ raised encounter odds and shortened targets; `test/hangarSols.test.ts` does the 
 
 `npm run bot -- --seeds=1,2 --profiles=default,focus --openings=labor,hangar,cantina --engine=utility`
 
-Plays through the local API like a player; `--until-sol=21` stops early, `--out=<dir>` writes one JSON
-report per run. `--compare=<report.json>` replays a report of the PHP bot and shows the first
-differing action.
+Plays through the local API like a player; `--until-sol=21` stops early, `--jobs=N` sets how many runs
+play side by side. `--out=<dir>` writes one JSON report per run, with the figures the PHP tools read
+(`tools/phase1-budget.php`, `tools/ap-idle.php`, `tools/playtest-wins.py`). `--compare=<report.json>`
+replays a report of the PHP bot and shows where actions or figures differ. Every Regolith booking in
+the core names its source (`src/rules/ledger.ts`); `test/bot.test.ts` fails on one that does not.

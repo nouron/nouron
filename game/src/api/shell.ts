@@ -113,7 +113,7 @@ function resourceFlow(state: GameState) {
   };
 }
 
-function supplyBreakdown(state: GameState) {
+export function supplyBreakdown(state: GameState) {
   const reserved = state.buildings
     .filter(reservesFirstLevel)
     .reduce((sum, b) => sum + buildingById(b.buildingId).supplyCost, 0);

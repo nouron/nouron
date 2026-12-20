@@ -1,6 +1,7 @@
 import { buildingById, config } from '../data.ts';
 import type { GameState } from '../state.ts';
 import { buildingConfig } from './economy.ts';
+import { booked } from './ledger.ts';
 
 export const RESOURCE_KEYS = new Map([
   [3, 'regolith'],
@@ -33,6 +34,9 @@ export function levelDown(state: GameState, b: GameState['buildings'][number], h
   const cost = buildingConfig(b.buildingId)?.build_cost ?? {};
   for (const [id, key] of RESOURCE_KEYS) {
     const base = cost[String(id)];
-    if (base !== undefined) state.resources[key] += Math.max(1, Math.floor(base * pct));
+    if (base === undefined) continue;
+    const returned = Math.max(1, Math.floor(base * pct));
+    state.resources[key] += returned;
+    if (key === 'regolith') booked('recycle', returned);
   }
 }

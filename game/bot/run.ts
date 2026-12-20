@@ -1,11 +1,14 @@
-// Lets the bot play: node --experimental-strip-types bot/run.ts --seeds=1,2 --openings=labor,hangar
-//   --profiles=default,focus --engine=utility [--until-sol=N] [--out=dir]
-// --compare=report.json replays one PHP report and shows the first differing action.
+// Lets the bot play: npm run bot -- --seeds=1,2 --openings=labor,hangar --profiles=default,focus
+//   --engine=utility [--until-sol=N] [--out=dir] [--jobs=N]
+// --compare=report.json[,...] replays PHP reports and shows where actions or figures differ.
+import { execFile } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { parseArgs } from 'node:util';
-import { actionKey, firstDifference } from './compare.ts';
+import { availableParallelism } from 'node:os';
+import { parseArgs, promisify } from 'node:util';
+import { actionKey, differences, firstDifference, REPORT_KEYS } from './compare.ts';
 import { rules } from './legacy.ts';
 import { play } from './loop.ts';
+import { RunReport } from './report.ts';
 import { namedProfile, type Engine, type Opening, type Profile } from './profile.ts';
 import { BotSession, type LogEntry } from './session.ts';
 import { utilityRules } from './utility.ts';
@@ -19,65 +22,117 @@ const { values } = parseArgs({
     'until-sol': { type: 'string' },
     compare: { type: 'string' },
     out: { type: 'string' },
+    jobs: { type: 'string', default: String(Math.min(12, availableParallelism())) },
   },
 });
-const until = values['until-sol'] ? Number(values['until-sol']) : undefined;
+const fixedUntil = values['until-sol'] ? Number(values['until-sol']) : undefined;
+let until = fixedUntil;
 
-async function run(seed: number, profile: Profile): Promise<BotSession> {
+async function run(seed: number, profile: Profile) {
   const bot = await BotSession.boot(seed, profile);
-  await play(bot, profile.engine === 'utility' ? utilityRules(bot) : rules(profile), until);
-  return bot;
+  const report = new RunReport();
+  const engine = profile.engine === 'utility' ? utilityRules(bot) : rules(profile);
+  await play(bot, engine, until, (b) => {
+    report.snapshot(b);
+  });
+  const truncated = until !== undefined && bot.active ? until : undefined;
+  return { bot, data: report.build(bot, truncated) };
 }
 
-function result(bot: BotSession) {
-  const { run: state } = bot.state;
-  return {
-    status: state.status,
-    fail_reason: state.failReason,
-    sol: bot.sol,
-    phase2_start_sol: state.phase2StartTick,
-    objectives: state.objectives.map((o) => ({ key: o.taskKey, done: o.completedAt !== null })),
-    score: state.score,
-  };
+interface Reference {
+  seed: number;
+  profile: string;
+  opening: Opening;
+  engine: Engine;
+  truncated_at_sol?: number;
+  log: LogEntry[];
 }
 
 if (values.compare) {
-  const report = JSON.parse(readFileSync(values.compare, 'utf8')) as {
-    seed: number;
-    profile: string;
-    opening: Opening;
-    engine: Engine;
-    log: LogEntry[];
-  };
-  const profile = namedProfile(report.profile.split('.')[0] ?? '', report.opening, report.engine);
-  const bot = await run(report.seed, profile);
-  const expected = report.log.filter((e) => until === undefined || e.sol <= until).map(actionKey);
-  const got = bot.log.map(actionKey);
-  const at = firstDifference(expected, got);
-  if (at === null) console.log(`identical: ${expected.length} actions`);
-  else {
-    console.log(`differs at action ${at} of ${expected.length}`);
-    console.log('php', expected.slice(Math.max(0, at - 3), at + 3));
-    console.log('ts ', got.slice(Math.max(0, at - 3), at + 3));
-    process.exitCode = 1;
-  }
-} else {
-  for (const name of values.profiles.split(',')) {
-    for (const opening of values.openings.split(',') as Opening[]) {
-      for (const seed of values.seeds.split(',').map(Number)) {
-        const bot = await run(seed, namedProfile(name, opening, values.engine as Engine));
-        const summary = result(bot);
-        const done = summary.objectives.filter((o) => o.done).length;
-        console.log(
-          `${name}/${opening} seed ${seed}: ${summary.status} ${summary.fail_reason ?? ''} sol ${summary.sol}, ` +
-            `phase 2 ${String(summary.phase2_start_sol ?? '-')}, objectives ${done}/${summary.objectives.length}, score ${String(summary.score ?? 0)}`,
-        );
-        if (values.out) {
-          mkdirSync(values.out, { recursive: true });
-          const report = { seed, profile: name, opening, engine: values.engine, ...summary, log: bot.log };
-          writeFileSync(`${values.out}/${name}-${opening}-${seed}.json`, JSON.stringify(report));
-        }
+  for (const file of values.compare.split(',')) {
+    const reference = JSON.parse(readFileSync(file, 'utf8')) as Reference & Record<string, unknown>;
+    const profile = namedProfile(reference.profile.split('.')[0] ?? '', reference.opening, reference.engine);
+    until = fixedUntil ?? reference.truncated_at_sol;
+    const { bot, data } = await run(reference.seed, profile);
+    const expected = reference.log.filter((e) => until === undefined || e.sol <= until).map(actionKey);
+    const got = bot.log.map(actionKey);
+    const at = firstDifference(expected, got);
+    const figures = REPORT_KEYS.flatMap((key) =>
+      differences(reference[key], (data as Record<string, unknown>)[key], key, 4),
+    );
+    if (at === null && figures.length === 0) console.log(`identical: ${expected.length} actions and all figures`);
+    else {
+      console.log(`${file} differs`);
+      if (at !== null) {
+        console.log(`action ${at} of ${expected.length}`);
+        console.log('php', expected.slice(Math.max(0, at - 3), at + 3));
+        console.log('ts ', got.slice(Math.max(0, at - 3), at + 3));
       }
+      for (const line of figures.slice(0, 12)) console.log(line);
+      process.exitCode = 1;
     }
   }
+} else {
+  const cells = values.profiles
+    .split(',')
+    .flatMap((name) =>
+      values.openings
+        .split(',')
+        .flatMap((opening) =>
+          values.seeds.split(',').map((seed) => ({ name, opening: opening as Opening, seed: Number(seed) })),
+        ),
+    );
+  if (cells.length > 1 && Number(values.jobs) > 1) await inParallel(cells, Number(values.jobs));
+  else for (const cell of cells) await single(cell);
+}
+
+interface Cell {
+  name: string;
+  opening: Opening;
+  seed: number;
+}
+
+async function single({ name, opening, seed }: Cell): Promise<void> {
+  const engine = values.engine as Engine;
+  const { data } = await run(seed, namedProfile(name, opening, engine));
+  const done = data.objectives.filter((o) => o.completed_at !== null).length;
+  const { status, fail_reason: reason, sols, score } = data.outcome;
+  console.log(
+    `${name}/${opening} seed ${seed}: ${status} ${reason ?? ''} sol ${sols}, ` +
+      `phase 2 ${String(data.phase2_start_sol ?? '-')}, objectives ${done}/${data.objectives.length}, score ${score}`,
+  );
+  if (!values.out) return;
+  mkdirSync(values.out, { recursive: true });
+  // PHP's file names and keys: the tools in tools/ pick reports up by them.
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace('T', '_').slice(0, 15);
+  const prefix = engine === 'legacy' ? name : `${name}.${engine}`;
+  const report = { seed, profile: name, opening, engine, ...data };
+  writeFileSync(`${values.out}/${prefix}-${opening}-${seed}-${stamp}.json`, JSON.stringify(report));
+}
+
+/** One process per run: a full run is all computing, so this is what makes a batch fast. */
+async function inParallel(cells: Cell[], jobs: number): Promise<void> {
+  const queue = cells.values();
+  const shared = [
+    `--engine=${values.engine}`,
+    ...(values.out ? [`--out=${values.out}`] : []),
+    ...(values['until-sol'] ? [`--until-sol=${values['until-sol']}`] : []),
+  ];
+  const worker = async () => {
+    for (const { name, opening, seed } of queue) {
+      const args = [`--profiles=${name}`, `--openings=${opening}`, `--seeds=${String(seed)}`, ...shared];
+      try {
+        const { stdout } = await promisify(execFile)(process.execPath, [
+          ...process.execArgv,
+          import.meta.filename,
+          ...args,
+        ]);
+        process.stdout.write(stdout);
+      } catch (error) {
+        console.error(`${name}/${opening} seed ${String(seed)} failed: ${String(error)}`);
+        process.exitCode = 1;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: jobs }, worker));
 }
