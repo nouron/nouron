@@ -29,5 +29,5 @@ A tall, lean woman with closely cropped white hair and a face that seems compose
 - **Frequency:** occasional
 
 ## Artwork
-- **File:** public/img/characters/veteran.webp
+- **File:** frontend/static/img/characters/veteran.webp
 - **Prompt:** .prompts/images/characters/veteran.prompt.md

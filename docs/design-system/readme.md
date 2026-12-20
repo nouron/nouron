@@ -105,7 +105,7 @@ Rules that came out of the owner's play-tests in November 2026. They apply to ev
 - **Bootstrap Icons** (`bootstrap-icons@1.11.3`, CDN) is the system's only icon set — loaded via one `<link>` in `frontend/src/app.html`, used as `<i class="bi bi-hexagon">` inline glyphs throughout the navbar, entity chips, and status indicators. No custom icon font, no SVG icon sprite.
 - **SVG** is reserved for structural UI (the hex-grid canvas, clip-paths) — never for illustrated artwork.
 - **No emoji, no unicode-symbol icons** except a single ⚠ on warning badges and a decorative "⬡" (hollow hex) glyph used as an empty-state placeholder.
-- Illustrated game-object icons (resources, buildings, ships, advisor portraits) are hand-drawn WebP images, not part of the icon font — see `assets/` for samples copied from the source repo (`public/img/buildings`, `public/img/advisors`, `public/img/characters`).
+- Illustrated game-object icons (resources, buildings, ships, advisor portraits) are hand-drawn WebP images, not part of the icon font — see `assets/` for samples copied from the source repo (`frontend/static/img/buildings`, `frontend/static/img/advisors`, `frontend/static/img/characters`).
 
 ## Logo
 

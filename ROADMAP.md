@@ -32,6 +32,7 @@ Erledigt 2026-11-05/06 (PR #452, #454): Nexus-DB als Asset-Datenbank (T55/T56), 
 ### Offline-Spiel: Portierung nach TypeScript (Owner-Entscheidung 2026-12-13)
 
 - [ ] **PHP vollständig entfernen** (Owner 2026-12-20): Plan `docs/superpowers/plans/2026-12-20-php-entfernen.md`; danach Ersatz für CI, Hooks und Werkzeuge in TypeScript. Stand: Etappen 1, 2 und 4 erledigt; offen 3 und 5 (zusammen).
+- [ ] **Typ-Check in `game/` beschleunigen:** `npm run typecheck` braucht lokal mehrere Minuten und über 3 GB, weil die Tests große Vergleichsaufzeichnungen als JSON-Module importieren (112 MB). Abhilfe wie in `test/bot.test.ts`: zur Laufzeit mit `readFileSync` lesen.
 Spec `docs/superpowers/specs/2026-12-13-offline-typescript-port-design.md`, ADR 0008, Stand in `game/README.md`.
 Etappen 1 bis 3 (Fundament, neuer Lauf, Wirtschaft) erledigt; Etappe 4 (Sol-Wechsel) mit Begegnungen und
 Run-Fortschritt bis Sieg und Niederlage. Aus Etappe 5 sind Hangar mit Schiffen und Missionen, Cantina, Händler,

@@ -29,5 +29,5 @@ status: draft | artwork_pending | complete
 - **Frequency:** rare | occasional | frequent | permanent
 
 ## Artwork
-- **File:** public/img/characters/[slug].webp
+- **File:** frontend/static/img/characters/[slug].webp
 - **Prompt:** .prompts/images/characters/[slug].prompt.md

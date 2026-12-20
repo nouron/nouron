@@ -29,6 +29,6 @@ A weathered man in his mid-fifties with a short grey beard and a face read like 
 - **Frequency:** occasional
 
 ## Artwork
-- **File:** public/img/characters/merchant.webp
+- **File:** frontend/static/img/characters/merchant.webp
 - **Prompt:** .prompts/images/characters/merchant.prompt.md
 </content>

@@ -29,5 +29,5 @@ A tall, gaunt woman with long whitish hair tied back, and a narrow, expressive f
 - **Frequency:** occasional
 
 ## Artwork
-- **File:** public/img/characters/preacher.webp
+- **File:** frontend/static/img/characters/preacher.webp
 - **Prompt:** .prompts/images/characters/preacher.prompt.md

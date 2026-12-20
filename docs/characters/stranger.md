@@ -29,5 +29,5 @@ A medium-height person with even, hard-to-place features and a calm, unmoving ga
 - **Frequency:** rare
 
 ## Artwork
-- **File:** public/img/characters/stranger.webp
+- **File:** frontend/static/img/characters/stranger.webp
 - **Prompt:** .prompts/images/characters/stranger.prompt.md

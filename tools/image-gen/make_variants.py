@@ -23,7 +23,9 @@ from PIL import Image, ImageFilter
 
 SCRIPT_DIR = Path(__file__).parent
 PROJECT_ROOT = SCRIPT_DIR.parent.parent
-IMG_DIR = PROJECT_ROOT / "public" / "img"
+IMG_DIR = PROJECT_ROOT / "frontend" / "static" / "img"
+# Raw generator output (generate.py), not versioned.
+RAW_DIR = PROJECT_ROOT / "public" / "img"
 VARIANTS_DIR = SCRIPT_DIR / "variants"
 
 
@@ -39,7 +41,7 @@ def load_variants_config(category: str) -> dict:
 def find_master(category: str, name: str) -> Path | None:
     """Prefer a raw generator output (public/img/_<category>/), fall back to
     whatever is currently published (covers assets that predate this tool)."""
-    raw_dir = IMG_DIR / f"_{category}"
+    raw_dir = RAW_DIR / f"_{category}"
     for ext in ("webp", "png"):
         candidate = raw_dir / f"{name}.{ext}"
         if candidate.exists():
@@ -114,7 +116,7 @@ def main():
     if args.file:
         names = [args.file]
     else:
-        raw_dir = IMG_DIR / f"_{args.category}"
+        raw_dir = RAW_DIR / f"_{args.category}"
         # Non-empty suffixes (e.g. "_sm", "_lg") mark derived output files, not base
         # character names — skip them here or "bartender_sm.webp" gets treated as
         # its own character and spawns "bartender_sm_sm.webp" etc.

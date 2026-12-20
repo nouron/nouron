@@ -29,5 +29,5 @@ A medium-height woman with an athletic, compact build and a calm, watchful expre
 - **Frequency:** occasional
 
 ## Artwork
-- **File:** public/img/characters/mercenary.webp
+- **File:** frontend/static/img/characters/mercenary.webp
 - **Prompt:** .prompts/images/characters/mercenary.prompt.md

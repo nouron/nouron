@@ -29,5 +29,5 @@ A medium-height man with sun-darkened skin and a face that looks a few years old
 - **Frequency:** occasional
 
 ## Artwork
-- **File:** public/img/characters/smuggler.webp
+- **File:** frontend/static/img/characters/smuggler.webp
 - **Prompt:** .prompts/images/characters/smuggler.prompt.md

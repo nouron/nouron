@@ -51,7 +51,7 @@ Tiles sind SVG-Polygone in `colony-hexgrid.js`. Illustrierte Tile-Texturen werde
 ### Ablagestruktur (public/)
 
 ```
-public/img/
+frontend/static/img/
   icons/         -- Ressourcen-Icons, UI-Icons
   buildings/     -- Gebäude-Illustrationen (1536 px, Detailansichten)
   buildings/map/ -- freigestellte Gebäude für die Kartenfelder (192 px, aus den Illustrationen erzeugt)
