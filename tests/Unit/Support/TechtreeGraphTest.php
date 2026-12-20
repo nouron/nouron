@@ -118,8 +118,8 @@ class TechtreeGraphTest extends TestCase
     {
         $nodes = TechtreeGraph::nodes($this->seedTechtree());
         $this->assertNull($nodes['building-25']['ccLevel'], 'the Command Center has no CC requirement');
-        $this->assertSame(1, $nodes['building-27']['ccLevel']);   // harvester: CC Lv1 direct
-        $this->assertSame(1, $nodes['building-41']['ccLevel']);   // bioFacility via harvester
+        $this->assertNull($nodes['building-27']['ccLevel']);      // harvester: stands from Sol 1, no requirement
+        $this->assertNull($nodes['building-41']['ccLevel']);      // bioFacility only needs the harvester
         $this->assertSame(2, $nodes['building-31']['ccLevel']);   // sciencelab: CC Lv2 direct
         $this->assertSame(1, $nodes['research-90']['ccLevel']);   // construction via the Command Center itself (2026-11-26)
         $this->assertSame(2, $nodes['ship-85']['ccLevel']);       // drone via hangar

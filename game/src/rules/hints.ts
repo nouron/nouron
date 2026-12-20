@@ -74,7 +74,7 @@ function canPlace(state: GameState, id: number): boolean {
 function pathChoiceOpen(state: GameState): boolean {
   if (!placed(state, AGRARDOME)) return false;
   const cc = levelOf(state, COMMAND_CENTER);
-  const required = Math.min(...PATHS.map((p) => buildingById(p.id).requiredBuildingLevel));
+  const required = Math.min(...PATHS.map((p) => buildingById(p.id).requiredBuildingLevel ?? 0));
   const standing = state.buildings.filter((b) => b.tileX !== null && PATHS.some((p) => p.id === b.buildingId));
   return cc >= Math.max(1, required) && cc >= standing.length + 1 + config.game.path_building_gate.cc_level_offset;
 }

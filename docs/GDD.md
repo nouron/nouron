@@ -277,7 +277,7 @@ Ausgaben: Berater-Anstellung, -Beförderung und -Unterhalt (§13), Schiffsanfrag
 |----|------------|-----------|-----------|-----------|---------------|
 | 25 | commandCenter | Kommandozentrale | Command Center | 5 | — |
 | 28 | housingComplex | Wohnhabitat | Residential Habitat | 3 (× 6 Instanzen) | CC Lv1 |
-| 27 | harvester | Harvester | Harvester | 1 (1 Instanz) | CC Lv1 |
+| 27 | harvester | Harvester | Harvester | 1 (1 Instanz) | — (steht ab Spielbeginn) |
 | 41 | bioFacility | Agrardom | Agrarian Dome | 3 | CC Lv1 + Harvester Lv1 (**Pflichtgebäude vor CC Lv2**, siehe unten) |
 | 31 | sciencelab | Analytik-Labor | Analytics Lab | 5 | CC Lv2, Teil der **Pfadwahl** (siehe unten) |
 | 46 | infirmary | Krankenstation | Medical Station | 3 | CC Lv3 |

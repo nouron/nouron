@@ -115,7 +115,7 @@ function presentAdvantage(state: GameState, data: ReturnType<typeof advantage>, 
   const post = data.sources.find((s) => s.key === 'trading_post');
   if (post && post.percent <= 0) {
     const percent = Math.round(config.buildings.tradingPost.merchant_price_bonus * 100);
-    const cc = buildingById(TRADING_POST).requiredBuildingLevel;
+    const cc = buildingById(TRADING_POST).requiredBuildingLevel ?? 0;
     if (channel !== 'bar') hints.push(t('colony.trade_hint_trading_post_tier', { tier: roman(2), percent }));
     else hints.push(t('colony.trade_hint_trading_post_bar', { cc, percent }));
   }

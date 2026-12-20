@@ -192,7 +192,7 @@ function place(state: GameState, { buildingId, q, r }: { buildingId: number; q: 
   }
 
   const isPath = PATH_ADVISORS.has(buildingId);
-  const neededCc = building.requiredBuildingId === COMMAND_CENTER ? building.requiredBuildingLevel : 0;
+  const neededCc = building.requiredBuildingId === COMMAND_CENTER ? (building.requiredBuildingLevel ?? 0) : 0;
   if (levelOf(state, COMMAND_CENTER) < neededCc && !isPath) fail('build_cc_required');
   if (isPath && !agrardomPlaced(state)) fail('agrardom_required');
   if (pathGateBlocks(state, buildingId)) fail('path_building_gate');

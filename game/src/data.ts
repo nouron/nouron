@@ -20,8 +20,8 @@ export interface Building {
   name: string;
   phase: number;
   apForLevelup: number;
-  requiredBuildingId: number;
-  requiredBuildingLevel: number;
+  requiredBuildingId: number | null;
+  requiredBuildingLevel: number | null;
   decayRate: number;
   supplyCost: number;
   maxStatusPoints: number;

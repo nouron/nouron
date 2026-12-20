@@ -103,7 +103,7 @@ function placeFailure(ctx: Ctx, state: GameState, id: number, error: string): Re
       return fail(error, t('colony.error_insufficient_resources'), { cost: Object.fromEntries(listed) });
     }
     case 'build_cc_required': {
-      const level = buildingById(id).requiredBuildingLevel;
+      const level = buildingById(id).requiredBuildingLevel ?? 0;
       return fail(error, t('colony.build_locked_cc', { level }), { required_cc_level: level });
     }
     case 'path_building_gate': {
