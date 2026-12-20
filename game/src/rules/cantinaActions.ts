@@ -15,6 +15,7 @@ import { RESOURCE_KEYS } from './levelDown.ts';
 import { present, presentCharacters } from './presence.ts';
 import { foodNeed } from './tick.ts';
 import { applyToAmount, consulRank, tradeAdvantage } from './trade.ts';
+import { booked } from './ledger.ts';
 
 const CREDITS = 1;
 const BARTENDER = 'bartender';
@@ -28,8 +29,10 @@ const stockKey = (resourceId: number) =>
 
 const stock = (state: GameState, resourceId: number): number => state.resources[stockKey(resourceId)];
 
-const gain = (state: GameState, resourceId: number, amount: number): void => {
-  state.resources[stockKey(resourceId)] += amount;
+const gain = (state: GameState, resourceId: number, amount: number, tag: string): void => {
+  const key = stockKey(resourceId);
+  state.resources[key] += amount;
+  if (key === 'regolith') booked(tag, amount);
 };
 
 const trade = (state: GameState, event: string, params?: Record<string, unknown>): void => {
@@ -81,8 +84,8 @@ export function acceptOffer(state: GameState, rollKey: number, characterSlug: st
   if (offer.fromMerchant && offer.giveResourceId === rules.sell_resource_id) {
     if (balance - offer.giveAmount < rules.sell_reserve_multiplier * foodNeed(state)) fail('bar_offer_reserve_floor');
   }
-  gain(state, offer.giveResourceId, -offer.giveAmount);
-  gain(state, offer.getResourceId, amount);
+  gain(state, offer.giveResourceId, -offer.giveAmount, offer.fromMerchant ? 'merchant_sell' : 'cantina_sell');
+  gain(state, offer.getResourceId, amount, offer.fromMerchant ? 'merchant_buy' : 'cantina_guest');
   offer.accepted = true;
   payAp(state, cost);
   if (characterSlug !== null) {
@@ -142,7 +145,10 @@ export function acceptEncounter(state: GameState, createdTick: number): void {
   }
 
   payAp(state, cost);
-  if (giveResourceId !== null) gain(state, giveResourceId, -(giveAmount ?? 0));
+  if (giveResourceId !== null) {
+    const tag = encounter.type === 'wager' ? 'wager' : `cantina_${encounter.type}`;
+    gain(state, giveResourceId, -(giveAmount ?? 0), tag);
+  }
   encounter.accepted = true;
   if (encounter.type === 'contract') {
     encounter.endsTick = state.tick + (encounter.durationTicks ?? 0);
@@ -191,7 +197,9 @@ function outcome(state: GameState, concern: Concern, knowledgeId: number | null,
     }
     case 'prospector': {
       const { regolith_min: min, regolith_max: max } = rules.prospector;
-      if (success) state.resources.regolith += seededInt(seed * 2n + tick * 3n, min, max);
+      const found = success ? seededInt(seed * 2n + tick * 3n, min, max) : 0;
+      state.resources.regolith += found;
+      booked('cantina_concern', found);
       break;
     }
     case 'mercenary': {

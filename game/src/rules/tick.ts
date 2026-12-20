@@ -13,6 +13,7 @@ import { nexusImportDeliveries } from './trade.ts';
 
 const RES_ORGANICS = 5;
 import { curveYield, type KnowledgeKey, knowledgeLevel } from './knowledge.ts';
+import { booked } from './ledger.ts';
 
 /** PHP round(): halves away from zero (Math.round goes towards +infinity). */
 const round = (value: number): number => Math.sign(value) * Math.round(Math.abs(value));
@@ -62,6 +63,10 @@ function harvest(state: GameState, share: number): void {
     const credited = producing ? round((base + geology) * share) : 0;
     if (producing) geology = 0;
     state.resources.regolith += credited;
+    // The geology share is what the bonus added after staffing rounding.
+    const own = producing ? round(base * share) : 0;
+    booked('harvester_base', own);
+    booked('geology', credited - own);
     tile.resourceMax = deposit;
     tile.resourceAmount = Math.max(0, remaining - credited);
   }
@@ -86,7 +91,10 @@ function production(state: GameState): void {
     if (!building || building.level <= 0 || !running(state, building.pendingUntilTick)) continue;
     for (const [id, key] of RESOURCE_KEYS) {
       const curve = outputs?.[String(id)];
-      if (curve) state.resources[key] += round(curveYield(curve, building.level) * share);
+      if (!curve) continue;
+      const amount = round(curveYield(curve, building.level) * share);
+      state.resources[key] += amount;
+      if (key === 'regolith') booked('production', amount);
     }
   }
 }

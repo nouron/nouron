@@ -60,10 +60,16 @@ export async function playSol(b: BotSession, rules: Rule[]): Promise<void> {
   throw new Error(`too many actions on Sol ${b.sol}`);
 }
 
-export async function play(b: BotSession, rules: Rule[], untilSol?: number): Promise<void> {
+export async function play(
+  b: BotSession,
+  rules: Rule[],
+  untilSol?: number,
+  beforeSolEnd?: (b: BotSession) => void,
+): Promise<void> {
   const max = config.game.run.tick_limit + 5;
   while (b.active && b.sol < max) {
     await playSol(b, rules);
+    beforeSolEnd?.(b);
     await b.nextSol();
     if (untilSol !== undefined && b.sol >= untilSol) return;
   }

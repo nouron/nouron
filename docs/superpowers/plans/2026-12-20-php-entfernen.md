@@ -44,8 +44,9 @@ CI, Commit- und Schutz-Hooks und Werkzeuge entstehen als eigener Schritt nach Et
 ## Offen
 
 - **Bot-Umfang: erledigt.** Portiert sind die Regel-Liste und die Nutzwert-Bewertung (mit ihr liefen die letzten
-  Messungen). Nicht portiert: die Vergleichsmodi `shadow`/`adapter` und die ausführlichen Berichtskennzahlen
-  (`RunReport`); `npm run bot` schreibt Ergebnis und Aktionsprotokoll.
+  Messungen). Die Balance-Kennzahlen (`game/bot/report.ts`) sind portiert und stimmen mit
+  den PHP-Berichten überein. Nicht portiert, weil niemand sie liest: die Vergleichsmodi `shadow`/`adapter`,
+  `decisions`/`utility_summary` und `place_null_reasons`.
 - **Offene PHP-Fehler aus der ROADMAP** (Hungerzähler beim neuen Lauf, Anliegen ohne Kenntniswahl,
   Fach-Deckel nach Nexus-Sanktion) entscheiden, sobald PHP weg ist: in `game/` beheben oder streichen.
 - **Spielstand:** ändert sich die Kartenform (Etappe 6), bleiben gespeicherte Läufe bei der alten Karte.

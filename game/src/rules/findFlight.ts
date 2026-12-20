@@ -2,6 +2,7 @@
 import { RuleError } from '../action.ts';
 import { config } from '../data.ts';
 import type { GameState } from '../state.ts';
+import { booked } from './ledger.ts';
 
 export const FIND_MISSION = 'mission_find_salvage';
 
@@ -43,6 +44,7 @@ export function completeFindFlight(state: GameState, target: { q: number; r: num
   const type = tile?.eventType ?? null;
   if (!tile?.isDeepScanned || !isFind(type) || !canCarry(shipId, type)) return false;
   state.resources.regolith += config.game.finds.types[type].rg;
+  booked('find_flight', config.game.finds.types[type].rg);
   tile.eventType = null;
   tile.isDeepScanned = false;
   return true;
