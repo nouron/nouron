@@ -16,10 +16,10 @@
 	import { t } from '#lib/i18n.ts';
 	import { clickBatcher } from '#lib/js/clickBatch.ts';
 	import ApUpgradeButton from '#lib/components/ApUpgradeButton.svelte';
-	import Typed from '#lib/components/Typed.svelte';
 	import EntityChip from '#lib/components/EntityChip.svelte';
 	import { isPhone } from '#lib/stores/viewport.ts';
 	import MobileSheet from '#lib/components/MobileSheet.svelte';
+	import Typed from '#lib/components/Typed.svelte';
 	import TileTerrain from './TileTerrain.svelte';
 	import LeveldownDialog, { type LeveldownResult } from './LeveldownDialog.svelte';
 	import type { ActionResult, AvailableBuilding, Building, ColonyData, Tile } from './types.ts';
@@ -1027,7 +1027,7 @@
 									</div>
 								</div>
 							{/if}
-							{#if b.description}<p class="building-detail-description">{b.description}</p>{/if}
+							{#if b.description}<p class="building-detail-description"><Typed text={b.description} /></p>{/if}
 
 							{#if b.required_list?.length}
 								<div class="detail-row">
@@ -1047,12 +1047,13 @@
 								</p>
 							{/if}
 
-							{#if canLevelUp(b) && (b.levelup_cost ?? 0) > 0}
+							<!-- Before the first AP the upgrade button shows the cost; only afterwards is there something to add. -->
+							{#if canLevelUp(b) && (b.levelup_cost ?? 0) > 0 && b.ap_spend > 0}
 								<p class="tile-building-levelup-cost">
 									<span>{t('colony.levelup_cost_label')}</span>
 									<Res res="RG" amount={b.levelup_cost} />
 									<span
-										>{b.ap_spend > 0 ? t('colony.levelup_cost_already_paid') : t('colony.levelup_cost_suffix')}</span
+										>{t('colony.levelup_cost_already_paid')}</span
 									>
 								</p>
 							{/if}

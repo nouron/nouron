@@ -73,6 +73,19 @@ class TechtreeApiTest extends TestCase
         return collect($response->json('phases'))->flatMap(fn ($p) => $p['items'])->all();
     }
 
+    /** The graph picks each node's picture from its key, so every type needs one. */
+    public function test_every_item_carries_its_reference_key(): void
+    {
+        Sanctum::actingAs(User::find(self::USER_ID));
+
+        $items = collect($this->getJson('/api/v1/techtree')->assertOk()->json('phases'))->flatMap(fn ($p) => $p['items']);
+
+        foreach (['building' => 'building_', 'research' => 'knowledge_', 'ship' => 'ship_', 'personell' => 'techs_'] as $type => $prefix) {
+            $item = $items->firstWhere('type', $type);
+            $this->assertStringStartsWith($prefix, (string) $item['key'], $type);
+        }
+    }
+
     public function test_techtree_without_sciencelab_answers_preview(): void
     {
         $this->withoutLab();

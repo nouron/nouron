@@ -1415,3 +1415,39 @@ dialog.discovery-dialog {
     border-top: 1px solid var(--color-border);
     padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
 }
+
+/* Phone sheet: short facts in two columns, like the advisor card. */
+.tile-panel--sheet .tile-building {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem 1rem;
+    align-content: start;
+}
+.tile-panel--sheet .tile-building > * {
+    grid-column: 1 / -1;
+    margin: 0;
+    min-width: 0;
+}
+.tile-panel--sheet .tile-building > :is(.detail-row, p[class^="tile-building-"]) {
+    grid-column: auto;
+}
+.tile-panel--sheet .tile-building > p[class^="tile-building-"] {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+}
+.tile-panel--sheet .tile-building > p[class^="tile-building-"] > span:first-child {
+    font-size: 0.64rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-text-secondary, #9a9aa4);
+}
+.tile-panel--sheet .building-detail-img-wrap {
+    aspect-ratio: auto;
+    height: 30dvh;
+}
+.tile-panel--sheet .building-detail-img {
+    object-fit: contain;
+}

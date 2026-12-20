@@ -188,8 +188,8 @@
 }
 .techtree-dots button {
     pointer-events: auto;
-    width: 36px;
-    height: 36px;
+    width: 24px;
+    height: 24px;
     margin: 0;
     padding: 0;
     border: 0;
@@ -200,17 +200,15 @@
 }
 .techtree-dots button::before {
     content: "";
-    width: 10px;
-    height: 10px;
-    border-radius: var(--radius-pill);
-    background: var(--tt-border-strong);
-    transition:
-        width 0.2s ease,
-        background 0.2s ease;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    corner-shape: round;
+    background: #ccc;
+    transition: background 0.15s;
 }
 .techtree-dots button.on::before {
-    width: 26px;
-    background: var(--tt-accent);
+    background: var(--color-accent);
 }
 
 /* Text alternative for the canvas: visually hidden, still keyboard / screen-reader reachable */
@@ -265,7 +263,25 @@
 .tech-panel.tech-panel--sheet .detail-x,
 .tech-panel.tech-panel--sheet .detail-title,
 .tech-panel.tech-panel--sheet .detail-close {
-    display: none;
+    display: none !important; /* beats the close-cross rule in controls.css */
+}
+
+.tech-panel.tech-panel--sheet .detail-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    align-content: start;
+}
+.tech-panel.tech-panel--sheet .detail-body > :not(.detail-row),
+.tech-panel.tech-panel--sheet .detail-body > .detail-row--instances {
+    grid-column: 1 / -1;
+}
+.tech-panel.tech-panel--sheet .detail-body > .detail-row {
+    margin-top: 0;
+    min-width: 0;
+}
+.tech-panel.tech-panel--sheet .detail-inner .building-detail-img {
+    max-height: 32dvh;
 }
 
 .tech-panel .detail-inner {
@@ -652,4 +668,27 @@
     flex: 1 1 0;
     min-width: 0;
     padding: 0;
+}
+
+/* Phone sheet: the picture box follows the picture, requirements take a full row (the two effect columns sit side by side). */
+.tech-panel.tech-panel--sheet .detail-inner .building-detail-img-wrap {
+    aspect-ratio: auto;
+}
+.tech-panel.tech-panel--sheet .detail-body > .detail-row--wide {
+    grid-column: 1 / -1;
+}
+.tech-panel.tech-panel--sheet .res-chip,
+.tile-panel--sheet .detail-row .res-chip {
+    white-space: normal;
+}
+
+/* Whole picture, never a crop. */
+.tech-panel.tech-panel--sheet .detail-inner .building-detail-img {
+    object-fit: contain;
+}
+/* The boxes are tall enough to run under the dots: fade them out there. */
+.techtree-dots {
+    bottom: 0;
+    padding-bottom: 6px;
+    background: linear-gradient(transparent, var(--color-bg, #fff) 70%);
 }

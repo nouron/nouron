@@ -2,7 +2,7 @@
 	// Port of partials/encounter-notice-bar + partials/hint-bar.
 	import '#lib/styles/hints.css';
 	import { t } from '#lib/i18n.ts';
-	import { dismissHint, type Shell } from '#lib/stores/shell.ts';
+	import type { Shell } from '#lib/stores/shell.ts';
 
 	let { s }: { s: Shell } = $props();
 
@@ -42,6 +42,14 @@
 	</div>
 {/each}
 
+{#snippet marquee(text: string)}
+	<span
+		class="hint-bar__marquee"
+		class:hint-bar__marquee--run={overflow > 0 && !expanded}
+		style="--hint-shift: -{overflow}px; --hint-time: {6 + overflow / 25}s">{text}</span
+	>
+{/snippet}
+
 <div class="hint-bar-stack">
 	{#if completed}
 		<div class="hint-bar hint-bar--done">
@@ -53,31 +61,26 @@
 		{#key s.active_hint.key}
 			<div class="hint-bar hint-bar--enter" class:hint-bar--open={expanded}>
 				<span class="hint-bar__icon" aria-hidden="true" title={t('colony.hint_not_mandatory')}>!</span>
-				<a
-					class="hint-bar__text hint-bar__link"
-					href={s.active_hint.target_url}
-					title={t('colony.hint_not_mandatory')}
-					{@attach measure}
-					><span
-						class="hint-bar__marquee"
-						class:hint-bar__marquee--run={overflow > 0 && !expanded}
-						style="--hint-shift: -{overflow}px; --hint-time: {6 + overflow / 25}s">{s.active_hint.text}</span
-					></a
-				>
 				{#if overflow > 0 || expanded}
+					<!-- A cut-off hint opens first; its arrow then leads to the screen. -->
 					<button
-						class="hint-bar__more plain"
+						class="hint-bar__text hint-bar__link hint-bar__toggle plain"
 						type="button"
 						aria-expanded={expanded}
-						aria-label={t('colony.hint_expand')}
-						onclick={() => (expanded = !expanded)}><i class="bi bi-chevron-down" aria-hidden="true"></i></button
+						onclick={() => (expanded = !expanded)}
+						{@attach measure}>{@render marquee(s.active_hint.text)}</button
+					>
+					{#if expanded}
+						<a class="hint-bar__go" href={s.active_hint.target_url} aria-label={t('colony.hint_go')}>→</a>
+					{/if}
+				{:else}
+					<a
+						class="hint-bar__text hint-bar__link"
+						href={s.active_hint.target_url}
+						title={t('colony.hint_not_mandatory')}
+						{@attach measure}>{@render marquee(s.active_hint.text)}</a
 					>
 				{/if}
-				<button
-					class="hint-bar__dismiss"
-					aria-label={t('techtree.detail_close')}
-					onclick={() => s.active_hint && dismissHint(s.active_hint.key)}>×</button
-				>
 			</div>
 		{/key}
 	{/if}

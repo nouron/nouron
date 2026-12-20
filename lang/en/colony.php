@@ -9,7 +9,6 @@ return [
     'invest_ap' => 'Invest AP',
     'tile_colonists' => 'Needs colonists',
     'levelup_cost_label' => 'Cost:',
-    'levelup_cost_suffix' => 'due with the first AP',
     'levelup_cost_already_paid' => 'already paid',
     'build_cost_erect' => 'build',
     'build_cost_first_level' => 'level 1',
@@ -133,7 +132,7 @@ return [
     'onboarding_hint_spend_ap_hangar' => 'There isn\'t enough Regolith for new construction right now. The Hangar has find flights, missions and ship maintenance waiting.',
     'onboarding_hint_spend_ap_blocked' => 'Nothing sensible left to build today — Regolith or the AP cap sets the limit. End the Sol; the Regolith keeps coming.',
     // Svelte frontend (ADR 0006): nav labels, formerly hardcoded in layouts/colony.blade.php
-    'hint_expand' => 'Show full hint',
+    'hint_go' => 'Open screen',
     'nav_colony' => 'Colony',
     'local_coming_soon' => 'This area is not in the offline version yet.',
     'nav_advisors' => 'Advisors',

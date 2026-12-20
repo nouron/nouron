@@ -379,7 +379,18 @@
 		background: var(--color-navbar-bg);
 		border-top: 1px solid var(--color-navbar-border);
 		box-shadow: var(--shadow-flyout);
-		animation: ds-slide-fade-in var(--duration-fast) ease-out;
+		animation: subnav-up 0.2s var(--ease-out);
+	}
+	/* Comes out from behind the main nav: the clip keeps the part still below its top edge hidden. */
+	@keyframes subnav-up {
+		from {
+			translate: 0 100%;
+			clip-path: inset(-20px 0 100% 0);
+		}
+		to {
+			translate: 0 0;
+			clip-path: inset(-20px 0 0 0);
+		}
 	}
 	.subnav li {
 		flex: 0 1 9rem;

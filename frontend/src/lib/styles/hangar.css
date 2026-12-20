@@ -120,16 +120,11 @@
     }
 
     .hangar-card {
-        width: 100vw;
+        width: calc(100vw - 4rem);
         max-width: none;
         min-height: 0;
         max-height: none;
         height: auto; /* stretched by the track's align-items: stretch; the fixed desktop height would overflow the page under the tab bar */
-        border-radius: 0;
-        border-left: none;
-        border-right: none;
-        border-top: none;
-        box-shadow: none;
     }
 
     /* Larger info panel text */

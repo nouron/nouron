@@ -9,7 +9,6 @@ return [
     'invest_ap' => 'Ausbauen',
     'tile_colonists' => 'Braucht Kolonisten',
     'levelup_cost_label' => 'Kosten:',
-    'levelup_cost_suffix' => 'fällig mit dem ersten AP',
     'levelup_cost_already_paid' => 'bereits bezahlt',
     // T9 (Owner-Regel 2026-09-25): Platzieren bezahlt Errichtung + Stufe 1 in einem.
     'build_cost_erect' => 'Bau',
@@ -134,7 +133,7 @@ return [
     'onboarding_hint_spend_ap_hangar' => 'Für Neubau reicht das Regolith gerade nicht. Im Hangar warten Fundflüge, Missionen und die Wartung der Schiffe.',
     'onboarding_hint_spend_ap_blocked' => 'Heute lässt sich nichts mehr sinnvoll bauen — Regolith oder AP-Deckel setzen die Grenze. Beende den Sol, das Regolith kommt von selbst.',
     // Svelte frontend (ADR 0006): nav labels, formerly hardcoded in layouts/colony.blade.php
-    'hint_expand' => 'Ganzen Hinweis zeigen',
+    'hint_go' => 'Zum Bildschirm',
     'nav_colony' => 'Kolonie',
     'local_coming_soon' => 'Dieser Bereich kommt in der Offline-Version noch.',
     'nav_advisors' => 'Berater',

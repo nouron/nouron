@@ -151,7 +151,6 @@ return [
     'detail_advisor_link' => 'Manage in Advisor screen',
 
     // ── Instanced buildings + ships ───────────────────────────────────────────
-    'detail_instances' => 'Instances',
     // Instance list in the techtree detail panel (A43, GDD techtree §11.4)
     'detail_instance_list' => 'On the map',
     'detail_instance_level' => 'Level :level / :max',
@@ -198,7 +197,6 @@ return [
     'legend_research' => 'Knowledge',
     'legend_ship' => 'Ships',
     'legend_advisor' => 'Advisors',
-    'band_cc' => 'CC Lv :level',
     'node_from_cc' => 'from CC :level',
     'zoom_in' => 'Zoom in',
     'zoom_out' => 'Zoom out',

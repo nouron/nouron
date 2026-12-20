@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-20
+
+- UI-Paket nach Handy-Test: Karte näher gezoomt, Untermenü fährt aus der Navigation hoch, Hinweisleiste ohne Chevron und X, Berater- und Hangar-Karten deuten die Nachbarn an, Gebäude-/Kenntnis-Popups lassen Kopf und Navigation frei (zweispaltig, Scan-Linie, ohne doppelte Angaben), Labor-Boxen mit Bildern (neue Kenntnis-Grafiken), Tier-Namen nur T0–T4, Mausrad scrollt statt zu zoomen, Zwei-Finger-Zoom abgeschaltet.
+
 ## 2026-12-19
 
 - UI-Durchgang über alle Screens: Schließen-Kreuze mittig, Reiter der Nexus-DB passen auf schmale Handys, Cantina passt am Desktop in den Bildschirm, Hangar-Karte nicht mehr abgeschnitten; kleine Umbrüche (Legende, Einstellungen, Sol-Abfrage, Protokoll).

@@ -2,7 +2,7 @@
  * Techtree canvas renderer (framework-free).
  *
  * Draws the techtree on a 16 px grid: notched boxes, 10 px stripe edges routed orthogonally
- * (downwards/sideways only, arrival from above, shared trunks per source/colour/style), pan/pinch/wheel
+ * (downwards/sideways only, arrival from above, shared trunks per source/colour/style), pan/wheel-scroll
  * zoom via pointer events, and — on narrow screens — snap-swiping between the four columns.
  *
  * Data comes from the server (App\Support\TechtreeGraph): every node carries its grid cell
@@ -21,7 +21,7 @@
     // ── Grid and sizes (multiples of 16 so stripes run on grid lines) ──
     var G = 16,
         NW = 96,
-        NH = 32,
+        NH = 80, // half height; a multiple of the routing grid G
         NOTCH = 14,
         PITCH = 320,
         COL0 = 224;
@@ -196,6 +196,18 @@
             buildDots();
         }
 
+        var pictures = {};
+        function picture(url) {
+            if (!pictures[url]) {
+                pictures[url] = new Image();
+                pictures[url].onload = function () {
+                    requestDraw();
+                };
+                pictures[url].src = url;
+            }
+            return pictures[url];
+        }
+
         function refreshText() {
             IDS.forEach(function (id) {
                 var n = N[id],
@@ -206,6 +218,7 @@
                 n.pulse = !!d.pulse;
                 n.mark = !!d.mark;
                 n.tag = d.tag || '';
+                n.img = d.image ? picture(d.image) : null;
             });
         }
 
@@ -378,7 +391,7 @@
                 var n = N[id],
                     gx = n.x / G,
                     gy = n.y / G;
-                for (var dx = -6; dx <= 6; dx++) for (var dy = -2; dy <= 2; dy++) blocked[(gy + dy) * GW + gx + dx] = 1;
+                for (var dx = -6; dx <= 6; dx++) for (var dy = -NH / G; dy <= NH / G; dy++) blocked[(gy + dy) * GW + gx + dx] = 1;
             });
             var order = EDGES.slice().sort(function (a, b) {
                 return (
@@ -585,12 +598,23 @@
             ctx.stroke();
             ctx.globalAlpha = alpha;
             if (locked) drawLock(x0 + 11, y0 + 7);
+            // The picture fills the upper part; multiply lets its white paper take the box colour.
+            var pic = n.img && n.img.complete && n.img.naturalWidth ? n.img : null;
+            if (pic) {
+                var side = NH * 2 - 56;
+                ctx.save();
+                ctx.globalCompositeOperation = 'multiply';
+                ctx.globalAlpha = alpha * (locked ? 0.4 : 1);
+                ctx.drawImage(pic, n.x - side / 2, y0 + 6, side, side);
+                ctx.restore();
+            }
+            var baseline = pic ? y1 - 31 : n.y - 3;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'alphabetic';
             ctx.fillStyle = locked ? P.text2 : P.text;
-            ctx.fillText(fitText(n.label, 600, 16, NW * 2 - 24), n.x, n.y - 3);
+            ctx.fillText(fitText(n.label, 600, 16, NW * 2 - 24), n.x, baseline);
             ctx.fillStyle = locked ? P.text2 : c.fg;
-            ctx.fillText(fitText(n.sub, 400, 12.5, NW * 2 - 24), n.x, n.y + 16);
+            ctx.fillText(fitText(n.sub, 400, 12.5, NW * 2 - 24), n.x, baseline + 19);
             ctx.globalAlpha = alpha;
             if (n.mark) drawMark(x1 - 12, y0 + 10);
             // Command Center level above the one the tier name states.
@@ -918,14 +942,8 @@
             var r = cv.getBoundingClientRect();
             return [e.clientX - r.left, e.clientY - r.top];
         }
-        function pinchState() {
-            var ks = Object.keys(ptrs),
-                a = ptrs[ks[0]],
-                b = ptrs[ks[1]];
-            return { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2 };
-        }
-
         function onDown(e) {
+            if (nPtr) return; // one finger only: no pinch zoom
             cancelAnimationFrame(anim);
             var p = local(e);
             ptrs[e.pointerId] = p;
@@ -933,19 +951,12 @@
             try {
                 cv.setPointerCapture(e.pointerId);
             } catch (x) {}
-            if (nPtr === 1) {
-                moved = false;
-                lock = null;
-                samples = [{ t: e.timeStamp, x: p[0] }];
-                downPt = p.slice();
-                g0 = { tx: view.tx, ty: view.ty, px: p[0], py: p[1] };
-                cv.classList.add('drag');
-            } else if (nPtr === 2) {
-                var st = pinchState();
-                g0 = { s: view.s, tx: view.tx, ty: view.ty, d: st.d, mx: st.mx, my: st.my };
-                moved = true;
-                lock = null;
-            }
+            moved = false;
+            lock = null;
+            samples = [{ t: e.timeStamp, x: p[0] }];
+            downPt = p.slice();
+            g0 = { tx: view.tx, ty: view.ty, px: p[0], py: p[1] };
+            cv.classList.add('drag');
         }
         function onMove(e) {
             var p = local(e);
@@ -965,16 +976,6 @@
                         samples.push({ t: e.timeStamp, x: p[0] });
                         while (samples.length > 2 && e.timeStamp - samples[0].t > 120) samples.shift();
                     }
-                } else if (nPtr === 2 && g0) {
-                    var st = pinchState(),
-                        ns = Math.min(MAX_S, Math.max(MIN_S, (g0.s * st.d) / g0.d));
-                    var wx = (g0.mx - g0.tx) / g0.s,
-                        wy = (g0.my - g0.ty) / g0.s;
-                    view.s = ns;
-                    view.tx = st.mx - wx * ns;
-                    view.ty = st.my - wy * ns;
-                    clampView();
-                    requestDraw();
                 }
                 return;
             }
@@ -997,13 +998,6 @@
             if (nPtr === 0) {
                 cv.classList.remove('drag');
                 g0 = null;
-            } else if (nPtr === 1) {
-                var k = Object.keys(ptrs)[0],
-                    q = ptrs[k];
-                g0 = { tx: view.tx, ty: view.ty, px: q[0], py: q[1] };
-                downPt = q.slice();
-                moved = true;
-                lock = null;
             }
             if (swiped && view.s >= startScale() * 0.8) {
                 var a = samples[0],
@@ -1025,12 +1019,16 @@
                 requestDraw();
             }
         }
+        // The wheel scrolls, it never zooms. Ctrl+wheel stays the browser's own page zoom.
         function onWheel(e) {
+            if (e.ctrlKey) return;
             e.preventDefault();
             cancelAnimationFrame(anim);
-            var p = local(e),
-                dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
-            zoomAt(p[0], p[1], Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0016)), false);
+            var k = e.deltaMode === 1 ? 16 : 1;
+            view.tx -= e.deltaX * k;
+            view.ty -= e.deltaY * k;
+            clampView();
+            requestDraw();
         }
         // Nearest node in a direction: primary-axis distance plus a penalty for drifting off the axis,
         // so left/right prefers the same row and up/down the same column.

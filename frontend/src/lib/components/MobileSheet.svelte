@@ -1,9 +1,9 @@
 <script lang="ts">
-	// Full-screen detail sheet for phones (< 600 px): replaces the side panel there. Plain role="dialog" (not a native
-	// <dialog>) on purpose, so toasts (z-index 500) stay visible above it. Covers header, rail and bottom navigation
-	// completely (z-index 300 > bottom chrome 200), so there is exactly one place to act and one way out (X / Esc).
+	// Detail sheet for phones (< 600 px): replaces the side panel there. Plain role="dialog" (not a native
+	// <dialog>) on purpose, so toasts (z-index 500) stay visible above it. It fills the room between the header rows
+	// and the bottom navigation, which both stay in reach, hence not modal.
 	import { tick, untrack, type Snippet } from 'svelte';
-	import { pushState } from '$app/navigation';
+	import { beforeNavigate, pushState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { t } from '#lib/i18n.ts';
 
@@ -24,13 +24,23 @@
 		children: Snippet;
 	} = $props();
 
-	let sheet = $state<HTMLElement>();
 	let closeBtn = $state<HTMLButtonElement>();
 	let opener: HTMLElement | null = null;
 	const titleId = `sheet-title-${Math.random().toString(36).slice(2, 8)}`;
 
-	const FOCUSABLE =
-		'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+	// The header's height changes with the hint bar, so it is measured, not assumed.
+	let insets = $state('');
+	$effect(() => {
+		if (!open) return;
+		const header = document.querySelector('.app-header');
+		const nav = document.querySelector('.bottom-nav');
+		const measure = () =>
+			(insets = `top: ${Math.max(0, header?.getBoundingClientRect().bottom ?? 0)}px; bottom: ${nav ? window.innerHeight - nav.getBoundingClientRect().top : 0}px`);
+		const ro = new ResizeObserver(measure);
+		for (const el of [header, nav, document.body]) if (el) ro.observe(el);
+		measure();
+		return () => ro.disconnect();
+	});
 
 	// Open/close side effects: remember opener, lock body scroll, move focus in; undo on close.
 	$effect(() => {
@@ -51,6 +61,10 @@
 	// `onTop` turns true once our entry is the current one (page.state updates after pushState).
 	let pushed = false;
 	let onTop = false;
+	// Leaving by the navigation below the sheet: the history.back() of the cleanup would cancel that move.
+	beforeNavigate((nav) => {
+		if (nav.type !== 'popstate') pushed = onTop = false;
+	});
 	$effect(() => {
 		if (!open) return;
 		untrack(() => pushState('', { ...page.state, sheet: titleId }));
@@ -71,34 +85,19 @@
 	});
 
 	function onKeydown(e: KeyboardEvent) {
-		if (!open || !sheet) return;
-		if (e.key === 'Escape') {
-			// A native modal on top (leveldown/confirm) handles its own Esc.
-			if (document.querySelector('dialog[open]')) return;
-			e.preventDefault();
-			e.stopPropagation();
-			onclose();
-		} else if (e.key === 'Tab') {
-			const items = [...sheet.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.offsetParent !== null);
-			if (!items.length) return;
-			const first = items[0];
-			const last = items[items.length - 1];
-			const active = document.activeElement;
-			if (e.shiftKey && (active === first || !sheet.contains(active))) {
-				e.preventDefault();
-				last.focus();
-			} else if (!e.shiftKey && (active === last || !sheet.contains(active))) {
-				e.preventDefault();
-				first.focus();
-			}
-		}
+		if (!open || e.key !== 'Escape') return;
+		// A native modal on top (leveldown/confirm) handles its own Esc.
+		if (document.querySelector('dialog[open]')) return;
+		e.preventDefault();
+		e.stopPropagation();
+		onclose();
 	}
 </script>
 
 <svelte:window onkeydowncapture={onKeydown} />
 
 {#if open}
-	<div class="mobile-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} bind:this={sheet}>
+	<div class="mobile-sheet" role="dialog" aria-labelledby={titleId} style={insets}>
 		<header class="mobile-sheet__head">
 			<h2 id={titleId} class="mobile-sheet__title">{title}</h2>
 			<button type="button" class="mobile-sheet__close" bind:this={closeBtn} onclick={onclose} aria-label={t('colony.sheet_close')}>
@@ -115,11 +114,10 @@
 	.mobile-sheet {
 		position: fixed;
 		inset: 0;
-		z-index: 300;
+		z-index: 190; /* below the header (250) and the navigation: their popovers open over the sheet */
 		display: flex;
 		flex-direction: column;
 		background: #fff;
-		padding-top: env(safe-area-inset-top);
 		animation: sheet-in 160ms ease-out;
 	}
 	.mobile-sheet__head {
@@ -129,7 +127,7 @@
 		gap: var(--space-sm, 0.5rem);
 		flex-shrink: 0;
 		padding: 0 0.5rem 0 1rem;
-		min-height: 56px;
+		min-height: 48px;
 		border-bottom: 2px solid var(--color-accent);
 	}
 	.mobile-sheet__title {
@@ -160,7 +158,6 @@
 		min-height: 0;
 		overflow-y: auto;
 		overscroll-behavior: contain;
-		padding-bottom: env(safe-area-inset-bottom);
 	}
 	@keyframes sheet-in {
 		from {

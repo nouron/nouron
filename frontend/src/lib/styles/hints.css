@@ -146,21 +146,6 @@
 .hint-bar--open .hint-bar__marquee {
     display: inline;
 }
-
-.hint-bar__more {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    min-height: 32px;
-    margin: 0;
-    padding: 0;
-    background: none;
-    border: 0;
-    color: inherit;
-    cursor: pointer;
-}
 .hint-bar--open .hint-bar__more .bi {
     transform: rotate(180deg);
 }
@@ -169,25 +154,6 @@
     .hint-bar__marquee--run {
         animation: none;
     }
-}
-
-.hint-bar__dismiss {
-    flex-shrink: 0;
-    background: none;
-    border: none;
-    padding: 0 0.2rem;
-    font-size: 1rem;
-    line-height: 1;
-    color: #92400e;
-    cursor: pointer;
-    /* Override PicoCSS button margin/padding */
-    margin: 0;
-    box-shadow: none;
-    min-width: unset;
-}
-
-.hint-bar__dismiss:hover {
-    color: #78350f;
 }
 
 /* ── First-visit popup (Techtree/Nexus-DB/Cantina/Hangar) ────────────────────
@@ -260,3 +226,32 @@
     background: #f4f4f5;
 }
 
+
+.hint-bar__toggle {
+    margin: 0;
+    padding: 0;
+    min-height: 32px;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    font: inherit;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+}
+.hint-bar__toggle .hint-bar__marquee::after {
+    content: none;
+}
+.hint-bar__go {
+    flex-shrink: 0;
+    min-width: 32px;
+    line-height: 32px;
+    text-align: center;
+    font-weight: 700;
+    color: #78350f;
+    text-decoration: none;
+}
+
+.hint-bar__toggle:hover {
+    text-decoration: none;
+}

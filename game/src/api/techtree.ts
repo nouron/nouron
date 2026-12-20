@@ -269,7 +269,7 @@ function item(state: GameState, node: (typeof nodes)[number], t: Translate) {
     unlocks_next_level: effects(level + 1),
     effects_current_level: effects(level),
     max_level: maxLevel,
-    key: building ? row.name : null,
+    key: row.name,
     image_slug: building ? imageSlug(row.name) : null,
     hire_cost: advisorKey ? (advisors[advisorKey]?.credits ?? null) : null,
     is_instanced: row.is_instanced === 1,

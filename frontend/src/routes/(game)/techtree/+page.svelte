@@ -11,6 +11,7 @@
 	import { api, ApiError, BACKEND_URL } from '#lib/stores/auth.ts';
 	import { refreshShell, setAp, shell } from '#lib/stores/shell.ts';
 	import MobileSheet from '#lib/components/MobileSheet.svelte';
+	import Typed from '#lib/components/Typed.svelte';
 	import { isPhone } from '#lib/stores/viewport.ts';
 	import FirstVisit from '#lib/components/FirstVisit.svelte';
 	import ApUpgradeButton from '#lib/components/ApUpgradeButton.svelte';
@@ -122,11 +123,31 @@
 			.flatMap((n) => phases[n].items);
 	}
 
+	/** Portraits as on the advisor screen; the other types are named after their key. */
+	const PORTRAITS: Record<string, string> = {
+		techs_engineer: 'construction_master_male',
+		techs_scientist: 'analyst_female',
+		techs_pilot: 'pilot_male',
+		techs_trader: 'trader_female',
+		techs_strategist: 'strategist_male'
+	};
+	function pictureOf(tech: Tech) {
+		const path =
+			tech.type === 'building'
+				? tech.image_slug && `buildings/${tech.image_slug}`
+				: tech.type === 'personell'
+					? tech.key && PORTRAITS[tech.key] && `advisors/${PORTRAITS[tech.key]}`
+					: tech.type === 'ship'
+						? tech.key?.replace(/^ship_/, 'ships/')
+						: tech.key?.replace(/^knowledge_/, 'knowledge/');
+		return path ? `${BACKEND_URL}/img/${path}.webp` : null;
+	}
+
 	function bandLabels() {
 		return Object.fromEntries(
 			Object.keys(phases).map((n) => [
 				n,
-				Number(n) === 0 ? 'T0' : `T${n} · ${t('techtree.band_cc', { level: n })}`
+				`T${n}`
 			])
 		);
 	}
@@ -334,6 +355,7 @@
 				sub: statusLabel(item.ref),
 				status: item.ref.status,
 				pulse: item.ref.pulse,
+				image: pictureOf(item.ref),
 				mark: hasBonusProgress(item.ref),
 				tag:
 					(item.ref.req_cc ?? 0) > item.ref.band ? t('techtree.node_from_cc', { level: item.ref.req_cc! }) : ''
@@ -405,7 +427,7 @@
 
 {#snippet effects(tech: Tech)}
 	{#if tech.required_list?.length}
-		<div class="detail-row">
+		<div class="detail-row detail-row--wide">
 			<span class="detail-row-label">{t('techtree.detail_required')}</span>
 			{@render chipList(tech.required_list.map((text) => ({ text })))}
 		</div>
@@ -449,12 +471,12 @@
 				</div>
 			{/if}
 
-			{#if tech.image_slug}
+			{#if pictureOf(tech)}
 				<div class="building-detail-wrap">
 					<div class="building-detail-img-wrap">
 						<img
 							class="building-detail-img"
-							src="{BACKEND_URL}/img/buildings/{tech.image_slug}.webp"
+							src={pictureOf(tech)}
 							alt={tech.name}
 							onerror={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = 'hidden')}
 						/>
@@ -462,7 +484,7 @@
 				</div>
 			{/if}
 			{#if tech.description}
-				<p class="building-detail-description">{tech.description}</p>
+				<p class="building-detail-description"><Typed text={tech.description} /></p>
 			{/if}
 
 			<div class="detail-body">
@@ -470,12 +492,6 @@
 					{@render effects(tech)}
 					<a href="/advisors" class="detail-cta-link">{t('techtree.detail_advisor_link')} &rarr;</a>
 				{:else if tech.type === 'building'}
-					{#if tech.is_instanced && tech.instances.length > 0}
-						<div class="detail-row">
-							<span class="detail-row-label">{t('techtree.detail_instances')}</span>
-							<span class="detail-instance-count">{instanceCountLabel(tech)}</span>
-						</div>
-					{/if}
 					{#if tech.instances.length > 0}
 						<div class="detail-row detail-row--instances">
 							<span class="detail-row-label">{t('techtree.detail_instance_list')}</span>

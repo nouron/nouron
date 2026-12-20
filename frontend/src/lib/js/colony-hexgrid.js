@@ -345,8 +345,8 @@ function initHexGrid(container, tiles, opts = {}) {
     // On mobile the zoom level is fixed (the starting colony plus a hinted ring), centred on the command
     // center at 0/0. Outer tiles are reached by swiping (snaps left / centre / right) and dragging up or down;
     // the map never zooms out by itself.
-    const spanX = SIZE * 3.2;
-    const spanY = SIZE * 4.0;
+    const spanX = SIZE * 2.7;
+    const spanY = SIZE * 3.5;
     const vbMinPx = isMobile ? -spanX : minPx;
     const vbMaxPx = isMobile ? spanX : maxPx;
     const vbMinPy = isMobile ? -spanY : minPy;

@@ -73,7 +73,9 @@ class TechtreeDetailPanelMarkupTest extends TestCase
     {
         $page = $this->page();
 
-        $this->assertStringContainsString('<span class="detail-instance-count">{instanceCountLabel(tech)}</span>', $page);
+        // Shown once, as the status chip in the head; no second "Instances" row (Owner 2026-12-20).
+        $this->assertStringContainsString('return instanceCountLabel(tech);', $page);
+        $this->assertStringNotContainsString('detail-instance-count', $page);
         $this->assertStringContainsString('${placed} / ${tech.max_instances}', $page, 'count is placed / max_instances');
         $this->assertStringNotContainsString('instance_count', $page);
     }

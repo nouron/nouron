@@ -13,7 +13,13 @@ export class Carousel {
 
 	constructor(
 		count: number,
-		private opts = { breakpoint: 900, cardMaxWidth: 320, swipeMin: 40, gapPx: 16 }
+		private opts: { breakpoint: number; cardMaxWidth: number; swipeMin: number; gapPx: number; peek?: number } = {
+			breakpoint: 900,
+			cardMaxWidth: 320,
+			swipeMin: 40,
+			gapPx: 16,
+			peek: 32 // per side; matches `width: calc(100vw - 4rem)` of the cards below 768px
+		}
 	) {
 		this.count = count;
 	}
@@ -46,11 +52,12 @@ export class Carousel {
 
 	get trackStyle(): string {
 		if (!this.mobile) return '';
-		// Below 768px cards are full-bleed; above, min(100vw - 48px, cardMaxWidth) with arrows.
+		// Below 768px the current card is centred with its neighbours peeking in; above, min(100vw - 48px, cardMaxWidth) with arrows.
 		const w = window.innerWidth;
-		const card = w < 768 ? w : Math.min(w - 48, this.opts.cardMaxWidth);
-		const offset = this.index * (card + this.opts.gapPx) - (this.#dragging ? this.#dx : 0);
-		return `transform: translateX(-${offset}px)` + (this.#dragging ? '; transition: transform 0s' : '');
+		const peek = w < 768 ? (this.opts.peek ?? 0) : 0;
+		const card = w < 768 ? w - 2 * peek : Math.min(w - 48, this.opts.cardMaxWidth);
+		const offset = this.index * (card + this.opts.gapPx) - peek - (this.#dragging ? this.#dx : 0);
+		return `transform: translateX(${-offset}px)` + (this.#dragging ? '; transition: transform 0s' : '');
 	}
 
 	touchstart = (e: TouchEvent) => {
