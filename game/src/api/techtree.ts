@@ -59,7 +59,7 @@ function ccLevelFor(row: Row, seen: Set<number>): number | null {
 const nodes = (() => {
   const placed = active.flatMap(([type, rows]) =>
     rows
-      .filter((row) => row.phase >= 1 || (type === 'building' && row.id === COMMAND_CENTER))
+      .filter((row) => row.phase >= 1 || (type === 'building' && (row.id === COMMAND_CENTER || row.id === HARVESTER)))
       .map((row) => ({
         type,
         row,

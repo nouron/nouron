@@ -15,6 +15,9 @@ final class TechtreeGraph
 {
     public const COMMAND_CENTER_ID = 25;
 
+    /** Stands from Sol 1 on: drawn beside the Command Center in band 0, without an arrow. */
+    public const HARVESTER_ID = 27;
+
     private const TYPES = ['building', 'research', 'ship', 'personell'];
 
     /** @return string key such as "building-25" */
@@ -24,7 +27,7 @@ final class TechtreeGraph
     }
 
     /**
-     * Placed nodes (phase > 0, plus the Command Center as band 0) with their global grid cell.
+     * Placed nodes (phase > 0, plus Command Center and Harvester as band 0) with their global grid cell.
      *
      * @return array<string, array{key: string, type: string, id: int, band: int, gridRow: int, gridCol: int, ccLevel: int|null}>
      */
@@ -35,14 +38,15 @@ final class TechtreeGraph
             foreach ($techtree[$type] ?? [] as $id => $tech) {
                 $band = (int) ($tech['phase'] ?? 0);
                 $isCc = $type === 'building' && (int) $id === self::COMMAND_CENTER_ID;
-                if ($band < 1 && ! $isCc) {
+                $atStart = $isCc || ($type === 'building' && (int) $id === self::HARVESTER_ID);
+                if ($band < 1 && ! $atStart) {
                     continue;
                 }
                 $placed[] = [
                     'key' => self::key($type, (int) $id),
                     'type' => $type,
                     'id' => (int) $id,
-                    'band' => $isCc ? 0 : $band,
+                    'band' => $atStart ? 0 : $band,
                     'row' => (int) ($tech['row'] ?? 0),
                     'col' => (int) ($tech['column'] ?? 1),
                 ];

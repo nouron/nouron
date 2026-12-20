@@ -215,7 +215,7 @@ class TechtreeControllerTest extends TestCase
 
         $pageData = $response->json();
         $this->assertArrayHasKey('phases', $pageData);
-        // Band 0 is the Command Center itself, bands 1-5 are the CC levels.
+        // Band 0 holds what stands from Sol 1 on (Harvester, Command Center), bands 1-5 are the CC levels.
         $this->assertCount(6, $pageData['phases']);
         $this->assertArrayHasKey('edges', $pageData);
 
@@ -224,7 +224,7 @@ class TechtreeControllerTest extends TestCase
             $this->assertArrayHasKey('cc_level', $pageData['phases'][$n]);
             $this->assertArrayHasKey('items', $pageData['phases'][$n]);
         }
-        $this->assertSame([25], array_column($pageData['phases'][0]['items'], 'id'));
+        $this->assertSame([27, 25], array_column($pageData['phases'][0]['items'], 'id'));
     }
 
     public function test_index_phase_items_have_required_fields(): void

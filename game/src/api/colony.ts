@@ -337,7 +337,7 @@ function available({ session, t }: Ctx) {
 
   const reason = (id: number): string | null => {
     const data = buildingById(id);
-    const neededCc = data.requiredBuildingId === COMMAND_CENTER ? data.requiredBuildingLevel : 0;
+    const neededCc = data.requiredBuildingId === COMMAND_CENTER ? (data.requiredBuildingLevel ?? 0) : 0;
     if (cc < neededCc) return t('colony.build_locked_cc', { level: neededCc });
     if (!PATHS.has(id)) return null;
     if (!agrardome) return t('colony.error_agrardom_required');
