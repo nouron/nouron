@@ -91,3 +91,11 @@ A run can be lost and won. It is not yet the full game.
 `endSol` as a whole is compared with `POST /sol/next` (the full `game:tick`) by `test/sols.test.ts`, with
 raised encounter odds and shortened targets; `test/hangarSols.test.ts` does the same with a hangar.
 `test/phase2.test.ts` adds random phase 2 situations.
+
+## Playtest bot
+
+`npm run bot -- --seeds=1,2 --profiles=default,focus --openings=labor,hangar,cantina --engine=utility`
+
+Plays through the local API like a player; `--until-sol=21` stops early, `--out=<dir>` writes one JSON
+report per run. `--compare=<report.json>` replays a report of the PHP bot and shows the first
+differing action.

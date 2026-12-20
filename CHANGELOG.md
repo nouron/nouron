@@ -2,6 +2,7 @@
 
 ## 2026-12-20
 
+- Playtest-Bot nach TypeScript portiert (`game/bot/`, `npm run bot`): beide Strategien spielen Aktion für Aktion wie der PHP-Bot, ein voller Lauf dauert Sekunden.
 - Techtree verdichtet: Harvester steht in T0 und braucht keine Kommandozentrale mehr als Voraussetzung; Leitstelle, Verteidigung, Drohne, Agrardom und Agronomie rücken nach oben. PHP-Entfernung geplant und begonnen (Tests für bisher ungeprüfte Regeln in `game/`).
 - UI-Paket nach Handy-Test: Karte näher gezoomt, Untermenü fährt aus der Navigation hoch, Hinweisleiste ohne Chevron und X, Berater- und Hangar-Karten deuten die Nachbarn an, Gebäude-/Kenntnis-Popups lassen Kopf und Navigation frei (zweispaltig, Scan-Linie, ohne doppelte Angaben), Labor-Boxen mit Bildern (neue Kenntnis-Grafiken), Tier-Namen nur T0–T4, Mausrad scrollt statt zu zoomen, Zwei-Finger-Zoom abgeschaltet.
 

@@ -87,7 +87,7 @@ function nexusImport(state: GameState, t: Translate) {
   };
 }
 
-function openTask(state: GameState, taskKey: string, event: string, interval: number) {
+export function openTask(state: GameState, taskKey: string, event: string, interval: number) {
   const objective = state.run.objectives.find((o) => o.taskKey === taskKey && o.completedAt === null);
   const past = state.events.filter((e) => e.event === event);
   if (!objective || past.length >= objective.target) return null;
@@ -96,7 +96,7 @@ function openTask(state: GameState, taskKey: string, event: string, interval: nu
   return { done: past.length, target: objective.target, interval, next_tick: nextTick, ready: nextTick <= state.tick };
 }
 
-function creditsNet(state: GameState): number {
+export function creditsNet(state: GameState): number {
   const running = levelOf(state, COMMAND_CENTER) > 0;
   const income = running
     ? config.game.credits.nexus_subsidy +

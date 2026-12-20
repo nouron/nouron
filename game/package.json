@@ -6,9 +6,10 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.core.json && tsc -p tsconfig.json",
-    "lint": "eslint . && prettier --check src test",
-    "format": "prettier --write src test",
-    "check": "npm run typecheck && npm run lint && npm test"
+    "lint": "eslint . && prettier --check src test bot",
+    "format": "prettier --write src test bot",
+    "check": "npm run typecheck && npm run lint && npm test",
+    "bot": "node --experimental-strip-types --disable-warning=ExperimentalWarning bot/run.ts"
   },
   "dependencies": {
     "zod": "^4.6.7"
