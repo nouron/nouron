@@ -17,7 +17,7 @@
 
     /* Box-shaped buttons get the signature cut. !important because some twenty
        stylesheets each set their own 4px radius. */
-    :is(button, .btn-link, a[role="button"]):not(:is(.tile, .plain, .menu-item, .link-btn, .preview-reason-link, .detail-cta-link, .logo, .infra-brand, .comm-tab, .sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .detail-x, .mobile-sheet__close, .hint-bar__dismiss)) {
+    :is(button, .btn-link, a[role="button"]):not(:is(.tile, .plain, .menu-item, .link-btn, .preview-reason-link, .detail-cta-link, .logo, .infra-brand, .comm-tab, .sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .detail-x, .mobile-sheet__close, .hint-bar__dismiss, .plain-tab, [role="tab"])) {
         border-radius: 0 var(--ctl-bevel, var(--bevel-md)) 0 var(--ctl-bevel, var(--bevel-md)) !important;
     }
 
@@ -51,12 +51,12 @@
 }
 
 @media (hover: hover) {
-    :root :is(button, .btn-link, a[role="button"]):not(:is(.tile, .plain, .menu-item, .link-btn, .preview-reason-link, .detail-cta-link, .logo, .infra-brand, .comm-tab, .sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .detail-x, .mobile-sheet__close, .hint-bar__dismiss)):hover:not(:disabled) {
+    :root :is(button, .btn-link, a[role="button"]):not(:is(.tile, .plain, .menu-item, .link-btn, .preview-reason-link, .detail-cta-link, .logo, .infra-brand, .comm-tab, .sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .detail-x, .mobile-sheet__close, .hint-bar__dismiss, .no-lift, .plain-tab, [role="tab"])):hover:not(:disabled) {
         translate: 0 -1px;
     }
 }
 
-:root :is(button, .btn-link, a[role="button"]):not(:is(.tile, .plain, .menu-item, .link-btn, .preview-reason-link, .detail-cta-link, .logo, .infra-brand, .comm-tab, .sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .detail-x, .mobile-sheet__close, .hint-bar__dismiss)):active:not(:disabled) {
+:root :is(button, .btn-link, a[role="button"]):not(:is(.tile, .plain, .menu-item, .link-btn, .preview-reason-link, .detail-cta-link, .logo, .infra-brand, .comm-tab, .sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .detail-x, .mobile-sheet__close, .hint-bar__dismiss, .plain-tab, [role="tab"])):active:not(:disabled) {
     translate: 0 1px;
     transition-duration: var(--duration-press);
 }
@@ -116,8 +116,9 @@ dialog.advisor-dialog,
 /* Close crosses: drawn (two hairlines in ::before), not typed, so the cross sits dead centre in every font
    and can turn a quarter on hover without moving the button itself. The glyph in the markup is hidden. */
 html:root :is(.sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .mobile-sheet__close, .hint-bar__dismiss, .detail-x) {
-    display: inline-grid !important;
-    place-items: center;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
     font-size: 0 !important;
     min-width: 1.75rem;
     min-height: 1.75rem;
@@ -288,4 +289,36 @@ html:root :is(.sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .det
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+}
+
+/* Phone detail sheets show their facts like the advisor card does: a scan line over the picture, values typed in. */
+/* Own rules, not added to the :is() lists above: the extra class would raise their specificity over the
+   advisor card's own portrait layout. */
+.mobile-sheet .building-detail-img-wrap {
+    position: relative;
+    overflow: hidden;
+}
+.mobile-sheet .building-detail-img-wrap::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+    background: var(--color-accent);
+    opacity: 0;
+    pointer-events: none;
+    animation: advisor-scan 7s linear infinite;
+}
+.mobile-sheet :is(.detail-row, .tile-building > p) > :not(.detail-row-label, :first-child) {
+    animation: advisor-type 0.5s steps(24) 0.15s backwards; /* no clip left behind: popovers open out of these rows */
+}
+@keyframes advisor-scan {
+    0% { top: 0; opacity: 0; }
+    8%, 85% { opacity: 0.55; }
+    100% { top: 100%; opacity: 0; }
+}
+@keyframes advisor-type {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
 }

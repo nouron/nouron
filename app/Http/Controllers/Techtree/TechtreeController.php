@@ -194,7 +194,7 @@ class TechtreeController extends BaseController
                     'max_level' => $type === 'research'
                         ? (ResearchService::maxKnowledgeLevel((int) $id) ?: null)
                         : (isset($tech['max_level']) ? (int) $tech['max_level'] : null),
-                    'key' => $type === 'building' ? $tech['name'] : null,
+                    'key' => $tech['name'],
                     'image_slug' => $type === 'building' ? self::buildingImageSlug($tech['name']) : null,
                     'hire_cost' => isset($advisorCfg['credits']) ? (int) $advisorCfg['credits'] : null,
                     'is_instanced' => (bool) ($tech['is_instanced'] ?? false),

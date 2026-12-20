@@ -146,15 +146,10 @@
     }
 
     .advisor-card {
-        width: 100vw;
+        width: calc(100vw - 4rem);
         max-width: none;
         min-height: 0;
         max-height: none;
-        border-radius: 0;
-        border-left: none;
-        border-right: none;
-        border-top: none;
-        box-shadow: none;
     }
 }
 
@@ -914,20 +909,9 @@ dialog.advisor-dialog h3 {
 .advisor-card--current .advisor-facts > div:nth-child(3) dd { animation-delay: 0.3s; }
 .advisor-card--current .advisor-facts > div:nth-child(4) dd { animation-delay: 0.45s; }
 
-@keyframes advisor-type {
-    from { clip-path: inset(0 100% 0 0); }
-    to { clip-path: inset(0 0 0 0); }
-}
-
 /* Scan line: the shared portrait scan (controls.css), repeating slowly on the card in view. */
 .advisor-card--current:not(.advisor-card--locked) .advisor-portrait::after {
     animation: advisor-scan 7s linear infinite;
-}
-
-@keyframes advisor-scan {
-    0% { top: 0; opacity: 0; }
-    8%, 85% { opacity: 0.55; }
-    100% { top: 100%; opacity: 0; }
 }
 
 .advisor-actions {

@@ -121,10 +121,11 @@
 }
 
 .nexusdb-tabs button {
-    flex: 1 0 auto;
+    flex: 1 1 0;
     min-height: 44px;
     margin: 0;
-    padding: 0 0.45rem;
+    min-width: 0;
+    padding: 0;
     background: none;
     border: 0;
     border-bottom: 2px solid transparent;
@@ -133,7 +134,7 @@
     clip-path: none;
     box-shadow: none;
     font: inherit;
-    font-size: 0.78rem;
+    font-size: min(0.78rem, 2.9vw); /* five equal fields: the longest label must fit on 320px */
     color: var(--color-text-secondary);
     cursor: pointer;
 }

@@ -11,6 +11,7 @@
 	import { api, ApiError, BACKEND_URL } from '#lib/stores/auth.ts';
 	import { refreshShell, setAp, shell } from '#lib/stores/shell.ts';
 	import MobileSheet from '#lib/components/MobileSheet.svelte';
+	import Typed from '#lib/components/Typed.svelte';
 	import { isPhone } from '#lib/stores/viewport.ts';
 	import FirstVisit from '#lib/components/FirstVisit.svelte';
 	import ApUpgradeButton from '#lib/components/ApUpgradeButton.svelte';
@@ -39,7 +40,7 @@
 		status: 'built' | 'available' | 'locked';
 		grid_row: number;
 		grid_col: number;
-		req_cc: number;
+		req_cc: number | null;
 		band: number;
 		required_desc: string | null;
 		required_list: string[];
@@ -77,8 +78,7 @@
 		phases_update?: { phases: Record<string, { items: Partial<Tech>[] }>; edges: Edge[] };
 	};
 	type Canvas = {
-		start(): void;
-		overview(): void;
+		goToBand(band: number): void;
 		select(key: string): void;
 		clearSelection(): void;
 		resize(): void;
@@ -101,7 +101,9 @@
 
 	let phases = $state<Phases>({});
 	let edges: Edge[] = [];
-	let view = $state('start');
+	// Tiers T0..Tn = the Command-Center bands that hold at least one entry.
+	let tiers = $state<number[]>([]);
+	let tier = $state(0);
 	let selected = $state<Tech | null>(null);
 	const apAvailable = $derived($shell?.colony_ap ?? 0);
 	let loadError = $state('');
@@ -121,11 +123,31 @@
 			.flatMap((n) => phases[n].items);
 	}
 
+	/** Portraits as on the advisor screen; the other types are named after their key. */
+	const PORTRAITS: Record<string, string> = {
+		techs_engineer: 'construction_master_male',
+		techs_scientist: 'analyst_female',
+		techs_pilot: 'pilot_male',
+		techs_trader: 'trader_female',
+		techs_strategist: 'strategist_male'
+	};
+	function pictureOf(tech: Tech) {
+		const path =
+			tech.type === 'building'
+				? tech.image_slug && `buildings/${tech.image_slug}`
+				: tech.type === 'personell'
+					? tech.key && PORTRAITS[tech.key] && `advisors/${PORTRAITS[tech.key]}`
+					: tech.type === 'ship'
+						? tech.key?.replace(/^ship_/, 'ships/')
+						: tech.key?.replace(/^knowledge_/, 'knowledge/');
+		return path ? `${BACKEND_URL}/img/${path}.webp` : null;
+	}
+
 	function bandLabels() {
 		return Object.fromEntries(
 			Object.keys(phases).map((n) => [
 				n,
-				Number(n) === 0 ? t('techtree.band_start') : t('techtree.band_cc', { level: n })
+				`T${n}`
 			])
 		);
 	}
@@ -305,6 +327,10 @@
 		}
 		// Band = phase number; set above (writing state while rendering is not allowed).
 		phases = data.phases;
+		tiers = Object.keys(phases)
+			.map(Number)
+			.filter((n) => phases[n].items.length)
+			.sort((a, b) => a - b);
 		firstVisit = data.first_visit;
 		await tick();
 		fit();
@@ -329,9 +355,13 @@
 				sub: statusLabel(item.ref),
 				status: item.ref.status,
 				pulse: item.ref.pulse,
-				mark: hasBonusProgress(item.ref)
+				image: pictureOf(item.ref),
+				mark: hasBonusProgress(item.ref),
+				tag:
+					(item.ref.req_cc ?? 0) > item.ref.band ? t('techtree.node_from_cc', { level: item.ref.req_cc! }) : ''
 			}),
-			onSelect: selectByKey
+			onSelect: selectByKey,
+			onBand: (band: number) => (tier = band)
 		});
 	}
 
@@ -397,7 +427,7 @@
 
 {#snippet effects(tech: Tech)}
 	{#if tech.required_list?.length}
-		<div class="detail-row">
+		<div class="detail-row detail-row--wide">
 			<span class="detail-row-label">{t('techtree.detail_required')}</span>
 			{@render chipList(tech.required_list.map((text) => ({ text })))}
 		</div>
@@ -441,12 +471,12 @@
 				</div>
 			{/if}
 
-			{#if tech.image_slug}
+			{#if pictureOf(tech)}
 				<div class="building-detail-wrap">
 					<div class="building-detail-img-wrap">
 						<img
 							class="building-detail-img"
-							src="{BACKEND_URL}/img/buildings/{tech.image_slug}.webp"
+							src={pictureOf(tech)}
 							alt={tech.name}
 							onerror={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = 'hidden')}
 						/>
@@ -454,7 +484,7 @@
 				</div>
 			{/if}
 			{#if tech.description}
-				<p class="building-detail-description">{tech.description}</p>
+				<p class="building-detail-description"><Typed text={tech.description} /></p>
 			{/if}
 
 			<div class="detail-body">
@@ -462,12 +492,6 @@
 					{@render effects(tech)}
 					<a href="/advisors" class="detail-cta-link">{t('techtree.detail_advisor_link')} &rarr;</a>
 				{:else if tech.type === 'building'}
-					{#if tech.is_instanced && tech.instances.length > 0}
-						<div class="detail-row">
-							<span class="detail-row-label">{t('techtree.detail_instances')}</span>
-							<span class="detail-instance-count">{instanceCountLabel(tech)}</span>
-						</div>
-					{/if}
 					{#if tech.instances.length > 0}
 						<div class="detail-row detail-row--instances">
 							<span class="detail-row-label">{t('techtree.detail_instance_list')}</span>
@@ -584,17 +608,13 @@
 		<canvas class="techtree-canvas" bind:this={canvas} tabindex="0" role="img" aria-label={t('techtree.canvas_label')}
 		></canvas>
 		<div class="techtree-tabs" role="group">
-			{#each [['start', 'techtree.view_start'], ['overview', 'techtree.view_overview']] as [key, label] (key)}
+			{#each tiers as n (n)}
 				<button
 					type="button"
 					class="plain-tab"
-					class:plain-tab--active={view === key}
-					aria-pressed={view === key}
-					onclick={() => {
-						view = key;
-						if (key === 'start') tree?.start();
-						else tree?.overview();
-					}}>{t(label)}</button
+					class:plain-tab--active={tier === n}
+					aria-pressed={tier === n}
+					onclick={() => tree?.goToBand(n)}>T{n}</button
 				>
 			{/each}
 		</div>

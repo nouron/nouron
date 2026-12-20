@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Header: logo, trust, AP ring, end-Sol button; below it the materials row and the hint bar.
+	// Header: logo, AP ring, trust, end-Sol button; below it the hint bar and the materials row.
 	// Navigation, including the user menu, lives in BottomNav.
 	import type { Shell } from '#lib/stores/shell.ts';
 	import HintBar from './HintBar.svelte';
@@ -26,25 +26,26 @@
 		<a href="/" class="logo">Nouron</a>
 
 		<div class="right">
-			<ResourceBar {s} keys={['trust', 'ap']} top bind:open />
+			<ResourceBar {s} keys={['ap', 'trust']} top bind:open />
 			{#if s.in_active_run}
 				<SolButton ready={s.colony_ap === 0} sol={s.current_sol} />
 			{/if}
 		</div>
 	</div>
 
+	<HintBar {s} />
+
 	{#if s.in_active_run}
 		<div class="materials"><ResourceBar {s} bind:open /></div>
 	{/if}
-
-	<HintBar {s} />
 </header>
 
 <style>
 	.app-header {
 		position: sticky;
 		top: 0;
-		z-index: 100;
+		/* Above the bottom chrome (200) and page panels, so header popups are never covered; MobileSheet (300) stays on top. */
+		z-index: 250;
 		background: var(--color-navbar-bg);
 	}
 	.topbar {
@@ -76,6 +77,10 @@
 	.materials {
 		border-top: 1px solid var(--color-navbar-border);
 		border-bottom: 1px solid var(--color-navbar-border);
+	}
+	/* A visible hint already draws the line between itself and the materials. */
+	.app-header :global(.hint-bar-stack:not(:empty) + .materials) {
+		border-top: 0;
 	}
 	@media (max-width: 599px) {
 		.topbar {

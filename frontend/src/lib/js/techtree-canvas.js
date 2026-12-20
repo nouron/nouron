@@ -2,7 +2,7 @@
  * Techtree canvas renderer (framework-free).
  *
  * Draws the techtree on a 16 px grid: notched boxes, 10 px stripe edges routed orthogonally
- * (downwards/sideways only, arrival from above, shared trunks per source/colour/style), pan/pinch/wheel
+ * (downwards/sideways only, arrival from above, shared trunks per source/colour/style), pan/wheel-scroll
  * zoom via pointer events, and — on narrow screens — snap-swiping between the four columns.
  *
  * Data comes from the server (App\Support\TechtreeGraph): every node carries its grid cell
@@ -21,7 +21,7 @@
     // ── Grid and sizes (multiples of 16 so stripes run on grid lines) ──
     var G = 16,
         NW = 96,
-        NH = 32,
+        NH = 80, // half height; a multiple of the routing grid G
         NOTCH = 14,
         PITCH = 320,
         COL0 = 224;
@@ -184,6 +184,7 @@
             });
             BANDS = bandNums.map(function (b, i) {
                 return {
+                    num: b,
                     label: (opts.bandLabels && opts.bandLabels[b]) || '',
                     top: tops[i],
                     bot: i + 1 < tops.length ? tops[i + 1] : H,
@@ -195,6 +196,18 @@
             buildDots();
         }
 
+        var pictures = {};
+        function picture(url) {
+            if (!pictures[url]) {
+                pictures[url] = new Image();
+                pictures[url].onload = function () {
+                    requestDraw();
+                };
+                pictures[url].src = url;
+            }
+            return pictures[url];
+        }
+
         function refreshText() {
             IDS.forEach(function (id) {
                 var n = N[id],
@@ -204,6 +217,8 @@
                 n.status = d.status;
                 n.pulse = !!d.pulse;
                 n.mark = !!d.mark;
+                n.tag = d.tag || '';
+                n.img = d.image ? picture(d.image) : null;
             });
         }
 
@@ -376,7 +391,7 @@
                 var n = N[id],
                     gx = n.x / G,
                     gy = n.y / G;
-                for (var dx = -6; dx <= 6; dx++) for (var dy = -2; dy <= 2; dy++) blocked[(gy + dy) * GW + gx + dx] = 1;
+                for (var dx = -6; dx <= 6; dx++) for (var dy = -NH / G; dy <= NH / G; dy++) blocked[(gy + dy) * GW + gx + dx] = 1;
             });
             var order = EDGES.slice().sort(function (a, b) {
                 return (
@@ -561,8 +576,12 @@
             // Three states, told apart by lightness/opacity/stroke/marker only (never by hue):
             // locked = pale fill + faded category border + padlock, available = white + category border,
             // built = category tint + bar on the left. Active/hover only thickens the border.
-            ctx.globalAlpha = alpha * (locked ? 0.6 : 1);
+            // Opaque base: the faint tier name must not shine through a pale box.
             notchPath(x0, y0, x1, y1, NOTCH);
+            ctx.fillStyle = P.bg;
+            ctx.globalAlpha = 1;
+            ctx.fill();
+            ctx.globalAlpha = alpha * (locked ? 0.6 : 1);
             ctx.fillStyle = locked ? P.surface : built ? c.bg : P.raised;
             ctx.fill();
             ctx.globalAlpha = alpha;
@@ -579,14 +598,32 @@
             ctx.stroke();
             ctx.globalAlpha = alpha;
             if (locked) drawLock(x0 + 11, y0 + 7);
+            // The picture fills the upper part; multiply lets its white paper take the box colour.
+            var pic = n.img && n.img.complete && n.img.naturalWidth ? n.img : null;
+            if (pic) {
+                var side = NH * 2 - 56;
+                ctx.save();
+                ctx.globalCompositeOperation = 'multiply';
+                ctx.globalAlpha = alpha * (locked ? 0.4 : 1);
+                ctx.drawImage(pic, n.x - side / 2, y0 + 6, side, side);
+                ctx.restore();
+            }
+            var baseline = pic ? y1 - 31 : n.y - 3;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'alphabetic';
             ctx.fillStyle = locked ? P.text2 : P.text;
-            ctx.fillText(fitText(n.label, 600, 16, NW * 2 - 24), n.x, n.y - 3);
+            ctx.fillText(fitText(n.label, 600, 16, NW * 2 - 24), n.x, baseline);
             ctx.fillStyle = locked ? P.text2 : c.fg;
-            ctx.fillText(fitText(n.sub, 400, 12.5, NW * 2 - 24), n.x, n.y + 16);
+            ctx.fillText(fitText(n.sub, 400, 12.5, NW * 2 - 24), n.x, baseline + 19);
             ctx.globalAlpha = alpha;
             if (n.mark) drawMark(x1 - 12, y0 + 10);
+            // Command Center level above the one the tier name states.
+            if (n.tag) {
+                ctx.font = '700 11px ' + FONT;
+                ctx.textAlign = 'right';
+                ctx.fillStyle = P.text2;
+                ctx.fillText(n.tag, x1 - NOTCH - 2, y0 + 13);
+            }
             ctx.globalAlpha = 1;
         }
 
@@ -642,6 +679,21 @@
                 ctx.fillRect(bx0, b.top, bw, 1.5 / view.s);
             });
 
+            // Tier names: faint, under arrows and boxes, pinned to the left edge while panning.
+            ctx.font = '700 ' + 15 / view.s + 'px ' + FONT;
+            ctx.textBaseline = 'top';
+            ctx.textAlign = 'left';
+            ctx.fillStyle = P.text2;
+            ctx.globalAlpha = 0.45;
+            BANDS.forEach(function (b) {
+                // Nothing to show once the band has all but left the viewport.
+                if (!b.label || view.ty + b.bot * view.s < TOP + 28) return;
+                // Follow the top of the viewport inside the own band, so the name of a tall band stays visible.
+                var y = Math.min(Math.max(b.top, (TOP - view.ty) / view.s), b.bot - 28 / view.s);
+                ctx.fillText(b.label.toUpperCase(), (10 - view.tx) / view.s, y + 8 / view.s);
+            });
+            ctx.globalAlpha = 1;
+
             var rel = relatedSets(activeId());
             // Edges whose source prerequisite is not met are drawn pale and first, met ones on top.
             function baseAlpha(e) {
@@ -686,36 +738,40 @@
                 });
             }
 
-            // Band marks stay at the left edge while panning.
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            ctx.font = '700 11px ' + FONT;
-            ctx.textBaseline = 'middle';
-            ctx.textAlign = 'left';
-            BANDS.forEach(function (b) {
-                var top = view.ty + b.top * view.s,
-                    bot = view.ty + b.bot * view.s;
-                if (bot < 0 || top > vh || !b.label) return;
-                var label = b.label.toUpperCase(),
-                    tw = ctx.measureText(label).width + 20;
-                var y = Math.min(Math.max(top + 12, 10), bot - 34),
-                    x = 12;
-                ctx.beginPath();
-                ctx.moveTo(x, y);
-                ctx.lineTo(x + tw - 7, y);
-                ctx.lineTo(x + tw, y + 7);
-                ctx.lineTo(x + tw, y + 24);
-                ctx.lineTo(x, y + 24);
-                ctx.closePath();
-                ctx.fillStyle = P.anth;
-                ctx.fill();
-                ctx.fillStyle = '#ffffff';
-                ctx.fillText(label, x + 10, y + 12.5);
-            });
             updateDots();
+            updateBand();
             if (hasPulse && !reduced) requestDraw();
         }
         function requestDraw() {
             if (!raf) raf = requestAnimationFrame(draw);
+        }
+
+        // ── Tiers ──
+        var curBand = null;
+        // The band just below the tab row is the one the tabs mark (a low band like T0 ends soon after).
+        function updateBand() {
+            if (!opts.onBand) return;
+            var wy = (TOP + 40 - view.ty) / view.s,
+                num = null;
+            BANDS.forEach(function (b) {
+                if (wy >= b.top) num = b.num;
+            });
+            if (num === null && BANDS.length) num = BANDS[0].num;
+            if (num !== curBand) {
+                curBand = num;
+                opts.onBand(num);
+            }
+        }
+        function goToBand(num) {
+            BANDS.forEach(function (b) {
+                if (b.num !== num) return;
+                var from = view.ty;
+                view.ty = TOP - b.top * view.s;
+                clampView();
+                var ty = view.ty;
+                view.ty = from;
+                animateTo({ s: view.s, tx: view.tx, ty: ty });
+            });
         }
 
         // ── Column dots (narrow screens) ──
@@ -763,9 +819,14 @@
             view.tx = Math.min(vw - m, Math.max(m - W * view.s, view.tx));
             // Vertical: never drag the tree away from the viewport edges (no empty space above/below);
             // when it is shorter than the viewport it stays centred.
+            // Exception at the bottom: the last tier can still be brought to the top (tier tabs).
             var pad = 14,
-                th = H * view.s;
-            view.ty = th + TOP + pad <= vh ? TOP + (vh - TOP - th) / 2 : Math.min(TOP, Math.max(vh - th - pad, view.ty));
+                th = H * view.s,
+                last = BANDS.length ? TOP - BANDS[BANDS.length - 1].top * view.s : TOP;
+            view.ty =
+                th + TOP + pad <= vh
+                    ? TOP + (vh - TOP - th) / 2
+                    : Math.min(TOP, Math.max(Math.min(vh - th - pad, last), view.ty));
         }
         function startScale() {
             // Phones: one column, with the neighbouring columns' nodes peeking in from both edges.
@@ -779,14 +840,6 @@
             var s = startScale(),
                 cx = W * s <= vw ? W / 2 : rootNode().x;
             return { s: s, tx: vw / 2 - cx * s, ty: TOP };
-        }
-        function overviewView() {
-            // Fit the nodes, not the canvas margins around them.
-            var x0 = XS[0] - NW - 16,
-                w = XS[XS.length - 1] + NW + 16 - x0,
-                // Phones: all columns across the full width, the tree scrolls vertically. Wide: the whole tree at once.
-                s = MODE === 'narrow' ? vw / w : Math.min(vw / w, (vh - TOP) / H);
-            return { s: s, tx: (vw - w * s) / 2 - x0 * s, ty: TOP + Math.max(0, (vh - TOP - H * s) / 2) };
         }
         function animateTo(t) {
             cancelAnimationFrame(anim);
@@ -889,14 +942,8 @@
             var r = cv.getBoundingClientRect();
             return [e.clientX - r.left, e.clientY - r.top];
         }
-        function pinchState() {
-            var ks = Object.keys(ptrs),
-                a = ptrs[ks[0]],
-                b = ptrs[ks[1]];
-            return { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2 };
-        }
-
         function onDown(e) {
+            if (nPtr) return; // one finger only: no pinch zoom
             cancelAnimationFrame(anim);
             var p = local(e);
             ptrs[e.pointerId] = p;
@@ -904,19 +951,12 @@
             try {
                 cv.setPointerCapture(e.pointerId);
             } catch (x) {}
-            if (nPtr === 1) {
-                moved = false;
-                lock = null;
-                samples = [{ t: e.timeStamp, x: p[0] }];
-                downPt = p.slice();
-                g0 = { tx: view.tx, ty: view.ty, px: p[0], py: p[1] };
-                cv.classList.add('drag');
-            } else if (nPtr === 2) {
-                var st = pinchState();
-                g0 = { s: view.s, tx: view.tx, ty: view.ty, d: st.d, mx: st.mx, my: st.my };
-                moved = true;
-                lock = null;
-            }
+            moved = false;
+            lock = null;
+            samples = [{ t: e.timeStamp, x: p[0] }];
+            downPt = p.slice();
+            g0 = { tx: view.tx, ty: view.ty, px: p[0], py: p[1] };
+            cv.classList.add('drag');
         }
         function onMove(e) {
             var p = local(e);
@@ -936,16 +976,6 @@
                         samples.push({ t: e.timeStamp, x: p[0] });
                         while (samples.length > 2 && e.timeStamp - samples[0].t > 120) samples.shift();
                     }
-                } else if (nPtr === 2 && g0) {
-                    var st = pinchState(),
-                        ns = Math.min(MAX_S, Math.max(MIN_S, (g0.s * st.d) / g0.d));
-                    var wx = (g0.mx - g0.tx) / g0.s,
-                        wy = (g0.my - g0.ty) / g0.s;
-                    view.s = ns;
-                    view.tx = st.mx - wx * ns;
-                    view.ty = st.my - wy * ns;
-                    clampView();
-                    requestDraw();
                 }
                 return;
             }
@@ -968,13 +998,6 @@
             if (nPtr === 0) {
                 cv.classList.remove('drag');
                 g0 = null;
-            } else if (nPtr === 1) {
-                var k = Object.keys(ptrs)[0],
-                    q = ptrs[k];
-                g0 = { tx: view.tx, ty: view.ty, px: q[0], py: q[1] };
-                downPt = q.slice();
-                moved = true;
-                lock = null;
             }
             if (swiped && view.s >= startScale() * 0.8) {
                 var a = samples[0],
@@ -996,12 +1019,16 @@
                 requestDraw();
             }
         }
+        // The wheel scrolls, it never zooms. Ctrl+wheel stays the browser's own page zoom.
         function onWheel(e) {
+            if (e.ctrlKey) return;
             e.preventDefault();
             cancelAnimationFrame(anim);
-            var p = local(e),
-                dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
-            zoomAt(p[0], p[1], Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0016)), false);
+            var k = e.deltaMode === 1 ? 16 : 1;
+            view.tx -= e.deltaX * k;
+            view.ty -= e.deltaY * k;
+            clampView();
+            requestDraw();
         }
         // Nearest node in a direction: primary-axis distance plus a penalty for drifting off the axis,
         // so left/right prefers the same row and up/down the same column.
@@ -1145,12 +1172,7 @@
                 requestDraw();
             },
             focusNode: focusNode,
-            start: function () {
-                animateTo(startView());
-            },
-            overview: function () {
-                animateTo(overviewView());
-            },
+            goToBand: goToBand,
             zoom: function (factor) {
                 zoomAt(vw / 2, vh / 2, factor, true);
             },

@@ -152,7 +152,6 @@ return [
     'detail_advisor_link' => 'Im Berater-Screen verwalten',
 
     // ── Instanced buildings + ships ───────────────────────────────────────────
-    'detail_instances' => 'Instanzen',
     // Instanzliste im Techtree-Detailpanel (A43, GDD techtree §11.4)
     'detail_instance_list' => 'Auf der Karte',
     'detail_instance_level' => 'Stufe :level / :max',
@@ -200,12 +199,9 @@ return [
     'legend_research' => 'Kenntnisse',
     'legend_ship' => 'Schiffe',
     'legend_advisor' => 'Berater',
-    'band_start' => 'Start',
-    'band_cc' => 'CC Stufe :level',
+    'node_from_cc' => 'ab CC :level',
     'zoom_in' => 'Vergrößern',
     'zoom_out' => 'Verkleinern',
-    'view_start' => 'Start',
-    'view_overview' => 'Übersicht',
     'column_n' => 'Spalte :n von :total',
     'columns_label' => 'Spalten',
     // Lab preview (no Analytics Lab yet): neutral notice, knowledge nodes show title only

@@ -38,12 +38,14 @@
     margin: 0 0 0.5rem;
 }
 .sol-dialog__actions {
+    flex-wrap: wrap;
     display: flex;
     gap: 0.75rem;
     justify-content: flex-end;
     margin-top: 1.5rem;
 }
 .sol-btn {
+    white-space: nowrap;
     font-size: 0.875rem;
     font-weight: 600;
     padding: 0.45rem 1.1rem;

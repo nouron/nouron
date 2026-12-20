@@ -16,10 +16,10 @@
 	import { t } from '#lib/i18n.ts';
 	import { clickBatcher } from '#lib/js/clickBatch.ts';
 	import ApUpgradeButton from '#lib/components/ApUpgradeButton.svelte';
-	import Typed from '#lib/components/Typed.svelte';
 	import EntityChip from '#lib/components/EntityChip.svelte';
 	import { isPhone } from '#lib/stores/viewport.ts';
 	import MobileSheet from '#lib/components/MobileSheet.svelte';
+	import Typed from '#lib/components/Typed.svelte';
 	import TileTerrain from './TileTerrain.svelte';
 	import LeveldownDialog, { type LeveldownResult } from './LeveldownDialog.svelte';
 	import type { ActionResult, AvailableBuilding, Building, ColonyData, Tile } from './types.ts';
@@ -606,16 +606,7 @@
 		setTimeout(() => dot.remove(), 450);
 	}
 
-	// ── Map header ──────────────────────────────────────────────────────────
-
-	const findCounters = $derived.by(() => {
-		const tiles = data?.tiles ?? [];
-		return t('colony.find_header', {
-			signals: tiles.filter((x) => x.has_signal || x.find).length,
-			scanned: tiles.filter((x) => x.find).length,
-			open: tiles.reduce((sum, x) => sum + (x.find && !x.find.false ? x.find.rg : 0), 0)
-		});
-	});
+	// ── Map legend ──────────────────────────────────────────────────────────
 
 	const legend: [string, string][] = [
 		['buildable', 'legend_buildable'],
@@ -708,24 +699,19 @@
 
 			{#if data}
 				<div class="canvas-info-bar">
-					<span class="find-counters"><ResText text={findCounters} /></span>
-					<details class="hex-legend">
-						<summary class="info-bar-btn">{t('colony.legend_title')}</summary>
-						<ul class="hex-legend__list">
-							{#each legend as [mod, label] (mod)}
-								<li class="hex-legend__item">
-									<span
-										class="hex-legend__swatch hex-legend__swatch--{mod}"
-										class:hex-legend__swatch--scene={swatchScene[mod]}
-										style:background-image={swatchScene[mod] ? `url(${BACKEND_URL}/img/tiles/${swatchScene[mod]}.webp)` : undefined}
-										>{swatchText[mod] ?? ''}</span
-									>
-									<span>{t(`colony.${label}`)}</span>
-								</li>
-							{/each}
-						</ul>
-						<p class="hex-legend__help">{t('colony.find_help', { total: data.findTotal })}</p>
-					</details>
+					<ul class="hex-legend" aria-label={t('colony.legend_title')}>
+						{#each legend as [mod, label] (mod)}
+							<li class="hex-legend__item">
+								<span
+									class="hex-legend__swatch hex-legend__swatch--{mod}"
+									class:hex-legend__swatch--scene={swatchScene[mod]}
+									style:background-image={swatchScene[mod] ? `url(${BACKEND_URL}/img/tiles/${swatchScene[mod]}.webp)` : undefined}
+									>{swatchText[mod] ?? ''}</span
+								>
+								<span>{t(`colony.${label}`)}</span>
+							</li>
+						{/each}
+					</ul>
 				</div>
 			{/if}
 		</div>
@@ -1041,7 +1027,7 @@
 									</div>
 								</div>
 							{/if}
-							{#if b.description}<p class="building-detail-description">{b.description}</p>{/if}
+							{#if b.description}<p class="building-detail-description"><Typed text={b.description} /></p>{/if}
 
 							{#if b.required_list?.length}
 								<div class="detail-row">
@@ -1061,12 +1047,13 @@
 								</p>
 							{/if}
 
-							{#if canLevelUp(b) && (b.levelup_cost ?? 0) > 0}
+							<!-- Before the first AP the upgrade button shows the cost; only afterwards is there something to add. -->
+							{#if canLevelUp(b) && (b.levelup_cost ?? 0) > 0 && b.ap_spend > 0}
 								<p class="tile-building-levelup-cost">
 									<span>{t('colony.levelup_cost_label')}</span>
 									<Res res="RG" amount={b.levelup_cost} />
 									<span
-										>{b.ap_spend > 0 ? t('colony.levelup_cost_already_paid') : t('colony.levelup_cost_suffix')}</span
+										>{t('colony.levelup_cost_already_paid')}</span
 									>
 								</p>
 							{/if}
