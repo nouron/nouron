@@ -1,5 +1,5 @@
 import { writable } from 'svelte/store';
-import { api } from '#lib/stores/auth.ts';
+import { api } from '#lib/stores/api.ts';
 import { useLocale } from '#lib/i18n.ts';
 
 type Flow = { sources: Record<string, number>; net: number; consumption?: number; upkeep?: number };

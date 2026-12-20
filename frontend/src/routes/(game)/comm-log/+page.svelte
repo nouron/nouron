@@ -3,7 +3,7 @@
 	// Port of resources/views/comm_log/index.blade.php (ADR 0006 stage 4e): Protokoll and Nexus-Funk tabs.
 	import '#lib/styles/comm_log.css';
 	import { page } from '$app/state';
-	import { api, ApiError } from '#lib/stores/auth.ts';
+	import { api, ApiError } from '#lib/stores/api.ts';
 	import { refreshShell } from '#lib/stores/shell.ts';
 	import { t } from '#lib/i18n.ts';
 	import EntityChip from '#lib/components/EntityChip.svelte';

@@ -2,15 +2,12 @@
 	// Port of resources/views/user/show.blade.php + settings.blade.php (ADR 0006 stage 5b): one page.
 	import { onMount } from 'svelte';
 	import Button from '#lib/components/Button.svelte';
-	import { api, LOCAL } from '#lib/stores/auth.ts';
+	import { api } from '#lib/stores/api.ts';
 	import { locale as currentLocale, t, useLocale } from '#lib/i18n.ts';
 
 	type Data = {
 		username: string;
 		display_name: string;
-		email: string;
-		role: string;
-		registration: string | null;
 		onboarding_hints: boolean;
 		locale: string;
 		supported_locales: string[];
@@ -21,7 +18,6 @@
 	let alert = $state<{ type: 'success' | 'error'; text: string } | null>(null);
 	let errors = $state<Record<string, string[]>>({});
 	let busy = $state(false);
-	const pw = $state({ current_password: '', password: '', password_confirmation: '' });
 
 	onMount(async () => {
 		d = await api<Data>('/settings');
@@ -57,17 +53,6 @@
 {#if d}
 	<div class="settings">
 		<h1 class="sr-only">{d.username}</h1>
-		{#if !LOCAL}
-		<dl>
-			<dt>{t('settings.profile_email')}</dt>
-			<dd>{d.email}</dd>
-			<dt>{t('settings.profile_role')}</dt>
-			<dd>{t(`settings.role_${d.role}`)}</dd>
-			{#if d.registration}<dt>{t('settings.profile_registered')}</dt>
-				<dd>{new Date(d.registration).toLocaleDateString(currentLocale)}</dd>{/if}
-		</dl>
-		{/if}
-
 		<section>
 			<h2><i class="bi bi-person"></i> {t('settings.display_name_title')}</h2>
 			<form onsubmit={(e) => save('name', { display_name: d!.display_name }, e)}>
@@ -79,32 +64,6 @@
 				<Button type="submit" disabled={busy}>{t('settings.save')}</Button>
 			</form>
 		</section>
-
-		{#if !LOCAL}
-		<section>
-			<h2><i class="bi bi-lock"></i> {t('settings.password_title')}</h2>
-			<form
-				onsubmit={(e) =>
-					save('password', pw, e).then((ok) => ok && Object.assign(pw, { current_password: '', password: '', password_confirmation: '' }))}
-			>
-				<label
-					>{t('settings.password_current')}
-					<input type="password" bind:value={pw.current_password} required autocomplete="current-password" aria-invalid={!!errors.current_password} />
-					{@render error('current_password')}
-				</label>
-				<label
-					>{t('settings.password_new')}
-					<input type="password" bind:value={pw.password} required autocomplete="new-password" aria-invalid={!!errors.password} />
-					{@render error('password')}
-				</label>
-				<label
-					>{t('settings.password_confirmation')}
-					<input type="password" bind:value={pw.password_confirmation} required autocomplete="new-password" />
-				</label>
-				<Button type="submit" disabled={busy}>{t('settings.password_title')}</Button>
-			</form>
-		</section>
-		{/if}
 
 		<section>
 			<h2><i class="bi bi-info-circle"></i> {t('settings.onboarding_title')}</h2>
@@ -145,18 +104,6 @@
 		display: flex;
 		align-items: center;
 		gap: var(--space-sm);
-	}
-	dl {
-		display: grid;
-		grid-template-columns: auto 1fr;
-		gap: var(--space-xs) var(--space-md);
-		margin: 0 0 var(--space-lg);
-	}
-	dt {
-		color: var(--color-text-secondary);
-	}
-	dd {
-		margin: 0;
 	}
 	section {
 		border: 1px solid var(--color-border);

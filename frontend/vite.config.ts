@@ -4,10 +4,10 @@ import { createReadStream, existsSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 
-// Offline dev server: the images Laravel would serve, straight from ../public/img.
+// Dev server: the game images, straight from ../public/img.
 const localImages: Plugin = {
 	name: 'nouron-local-images',
-	apply: () => process.env.VITE_LOCAL === '1',
+	apply: 'serve',
 	configureServer(server) {
 		const root = resolve('../public/img');
 		server.middlewares.use('/img', (req, res, next) => {
@@ -21,12 +21,6 @@ const localImages: Plugin = {
 };
 
 export default defineConfig({
-	resolve: {
-		alias:
-			process.env.VITE_LOCAL === '1'
-				? []
-				: [{ find: '#lib/local.js', replacement: resolve('src/lib/local-stub.js') }]
-	},
 	plugins: [
 		localImages,
 		sveltekit({
@@ -40,7 +34,6 @@ export default defineConfig({
 			adapter: adapter({ fallback: 'index.html' })
 		})
 	],
-	// Design tokens come straight from docs/design-system; while Blade and Svelte coexist,
-	// legacy framework-free JS/CSS (techtree canvas, AP bar) is shared from public/ instead of copied.
+	// Design tokens come straight from docs/design-system; 	// images come from ../public, the game core from ../game.
 	server: { fs: { allow: ['../docs/design-system', '../public', '../game'] } }
 });

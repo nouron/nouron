@@ -3,7 +3,7 @@
 	import '#lib/styles/lobby.css';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { api, ApiError } from '#lib/stores/auth.ts';
+	import { api, ApiError } from '#lib/stores/api.ts';
 	import { refreshShell } from '#lib/stores/shell.ts';
 	import { t } from '#lib/i18n.ts';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';

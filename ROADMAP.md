@@ -2,7 +2,7 @@
 
 Stand: 2026-11-06
 
-Aktueller Stand: Laravel 12 + MySQL 8, Phase 3 („Das Spiel zeigen“) abgeschlossen, Singleplayer Roguelike Mini-4X. **Fokus (Owner-Entscheidung 2026-09-30): Closed Beta** — gehostet, ca. 10–20 eingeladene Tester. Parallel läuft die Pacing-/Eröffnungs-Arbeit (T30, T35, T36) mit Handtests und Bot-Messungen. `PlaytestBot`/`game:playtest` bleibt das Balance-Werkzeug, ergänzt um menschliches Feedback. **Vor jedem Bot-Batch beim Owner nachfragen** (Dauer, Läufe).
+Aktueller Stand: Laravel 12 + MySQL 8, Phase 3 („Das Spiel zeigen“) abgeschlossen, Singleplayer Roguelike Mini-4X. **Zurückgestellt seit 2026-12-20:** Online-Elemente sind aus dem Frontend entfernt (Online-Zusatz bleibt für später offen), Hosting wird nach der PHP-Entfernung besprochen. Die folgenden Closed-Beta-Punkte ruhen. **Früherer Fokus (Owner-Entscheidung 2026-09-30): Closed Beta** — gehostet, ca. 10–20 eingeladene Tester. Parallel läuft die Pacing-/Eröffnungs-Arbeit (T30, T35, T36) mit Handtests und Bot-Messungen. `PlaytestBot`/`game:playtest` bleibt das Balance-Werkzeug, ergänzt um menschliches Feedback. **Vor jedem Bot-Batch beim Owner nachfragen** (Dauer, Läufe).
 
 Abgeschlossene Arbeit liegt in den Archiv-Dateien:
 - `docs/roadmap-archiv-migration.md` — Laminas → Laravel Migration (ehem. Phase 1b)
@@ -31,7 +31,7 @@ Erledigt 2026-11-05/06 (PR #452, #454): Nexus-DB als Asset-Datenbank (T55/T56), 
 
 ### Offline-Spiel: Portierung nach TypeScript (Owner-Entscheidung 2026-12-13)
 
-- [ ] **PHP vollständig entfernen** (Owner 2026-12-20): Plan `docs/superpowers/plans/2026-12-20-php-entfernen.md`; danach Ersatz für CI, Hooks und Werkzeuge in TypeScript.
+- [ ] **PHP vollständig entfernen** (Owner 2026-12-20): Plan `docs/superpowers/plans/2026-12-20-php-entfernen.md`; danach Ersatz für CI, Hooks und Werkzeuge in TypeScript. Stand: Etappen 1, 2 und 4 erledigt; offen 3 und 5 (zusammen).
 Spec `docs/superpowers/specs/2026-12-13-offline-typescript-port-design.md`, ADR 0008, Stand in `game/README.md`.
 Etappen 1 bis 3 (Fundament, neuer Lauf, Wirtschaft) erledigt; Etappe 4 (Sol-Wechsel) mit Begegnungen und
 Run-Fortschritt bis Sieg und Niederlage. Aus Etappe 5 sind Hangar mit Schiffen und Missionen, Cantina, Händler,

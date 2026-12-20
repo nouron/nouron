@@ -1,12 +1,15 @@
 # Nouron Frontend (SvelteKit, ADR 0006)
 
-Spike stage 0: SPA (adapter-static) talking to the Laravel JSON API via Sanctum bearer token.
+Static SPA. The game core in `../game` runs in the browser and answers the frontend's calls (`src/lib/local.js`);
+the save game lives in IndexedDB. No server, no account.
 
 ```
 source ~/.nvm/nvm.sh   # Node 22
-npm install
-VITE_API_URL=http://localhost:8000/api/v1 npm run dev   # default API URL if unset
+(cd ../game && npm ci)  # the core's dependencies
+npm ci
+npm run dev             # http://localhost:5173
+npm run build           # static site in build/, images and service worker included
 ```
 
-Laravel side: `php artisan migrate` (adds `personal_access_tokens`), CORS origin via `FRONTEND_URL` (default `http://localhost:5173`).
-Login with e-mail + password (testdata: `bart@nouron.de` / `test123`).
+After the first visit of a build the app starts without server or network. Browsers only allow that on HTTPS or
+`localhost`.

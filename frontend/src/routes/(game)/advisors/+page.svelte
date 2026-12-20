@@ -3,7 +3,7 @@
 	// Port of resources/views/advisors/index.blade.php + public/js/advisors.js (ADR 0006 stage 4a).
 	import '#lib/styles/advisors.css';
 	import { onMount } from 'svelte';
-	import { api, ApiError, BACKEND_URL } from '#lib/stores/auth.ts';
+	import { api, ApiError } from '#lib/stores/api.ts';
 	import { refreshShell, setAp, setHint, shell, type Shell } from '#lib/stores/shell.ts';
 	import { t } from '#lib/i18n.ts';
 	import { Carousel } from '#lib/carousel.svelte.ts';
@@ -73,7 +73,7 @@
 	function portraitStyle(key: string) {
 		const p = PORTRAITS[key];
 		if (!p) return '';
-		const url = `${BACKEND_URL}/img/advisors/${p}`;
+		const url = `/img/advisors/${p}`;
 		return `background-image: image-set(url('${url}.webp') 1x, url('${url}_lg.webp') 2x)`;
 	}
 	function effects(s: Slot) {

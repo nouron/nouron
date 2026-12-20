@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Port of resources/views/user/codex.blade.php (ADR 0006 stage 4e): what the player learned about each figure.
 	import { onMount } from 'svelte';
-	import { api, ApiError } from '#lib/stores/auth.ts';
+	import { api, ApiError } from '#lib/stores/api.ts';
 	import { characterRole, t } from '#lib/i18n.ts';
 
 	type Character = { slug: string; name: string | null; role: string | null; unlocked: number[]; max_entries: number };

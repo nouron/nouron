@@ -4,35 +4,19 @@
 	import { tick } from 'svelte';
 	import { page } from '$app/state';
 	import { t } from '#lib/i18n.ts';
-	import { LOCAL, logout } from '#lib/stores/auth.ts';
 	import type { Shell } from '#lib/stores/shell.ts';
 
-	let { s, infra = false, onfeedback }: { s: Shell; infra?: boolean; onfeedback?: () => void } = $props();
+	let { s, infra = false }: { s: Shell; infra?: boolean } = $props();
 
-	type Item = { key: string; icon: string; label: string; href: string; locked?: string; badge?: number; action?: () => void };
+	type Item = { key: string; icon: string; label: string; href: string; locked?: string; badge?: number };
 	type Group = Item & { children?: Item[] };
 
 	// Lobby, codex, settings: everything that is about the player, not the running colony.
-	const menu = $derived<Item[]>([
+	const account = $derived<Group[]>([
 		{ key: 'runs', icon: 'bi-list-check', label: t('lobby.nav_runs'), href: '/lobby' },
 		{ key: 'codex', icon: 'bi-journal-bookmark', label: t('colony.nav_codex'), href: '/codex' },
-		{ key: 'settings', icon: 'bi-gear', label: t('colony.user_nav_settings'), href: '/settings' },
-		...(s.is_admin ? [{ key: 'admin', icon: 'bi-shield', label: t('feedback.admin_title'), href: '/admin/feedback' }] : []),
-		// Offline there is no server to send feedback to and no account to leave.
-		...(!LOCAL && onfeedback
-			? [{ key: 'feedback', icon: 'bi-chat-left-text', label: t('feedback.button'), href: '', action: onfeedback }]
-			: []),
-		...(!LOCAL ? [{ key: 'logout', icon: 'bi-power', label: t('colony.user_nav_logout'), href: '', action: logout }] : [])
+		{ key: 'settings', icon: 'bi-gear', label: t('colony.user_nav_settings'), href: '/settings' }
 	]);
-
-	// Offline and for non-admins the account bar fits as it is; server-only entries share one tile to keep it at five.
-	const account = $derived.by<Group[]>(() => {
-		const main = menu.slice(0, 3);
-		const more = menu.slice(3);
-		return more.length
-			? [...main, { key: 'more', icon: 'bi-three-dots', label: t('colony.nav_menu'), href: '', children: more }]
-			: main;
-	});
 
 	const colony = $derived<Group[]>([
 		{
@@ -127,11 +111,7 @@
 />
 
 {#snippet tile(item: Item, active: boolean)}
-	{#if item.action}
-		<button type="button" class="tile" onclick={item.action}>
-			<i class="bi {item.icon}" aria-hidden="true"></i><span class="label">{item.label}</span>
-		</button>
-	{:else if item.locked}
+	{#if item.locked}
 		<button
 			type="button"
 			class="tile locked"
