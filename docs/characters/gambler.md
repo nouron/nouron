@@ -29,5 +29,5 @@ A lean woman with sharp facial features, lively dark eyes and a smile that comes
 - **Frequency:** frequent
 
 ## Artwork
-- **File:** public/img/characters/gambler.webp
+- **File:** frontend/static/img/characters/gambler.webp
 - **Prompt:** .prompts/images/characters/gambler.prompt.md

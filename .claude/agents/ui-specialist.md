@@ -26,7 +26,7 @@ Responsives Spiel-UI für Nouron bauen: SvelteKit-SPA in `frontend/` (Svelte 5 m
 - `docs/GDD.md`, `ROADMAP.md`, `CHANGELOG.md` NICHT anfassen.
 
 ## TDD-Hinweis
-Kein JS-Testrunner im Frontend. Braucht eine UI-Interaktion einen neuen API-Endpoint/Response-Contract: Contract mit backend-coder/game-developer klären, die schreiben dort den Test zuerst (`tests/Feature/Api/`). Frontend-Änderungen im Browser verifizieren (Playwright aus dem Scratchpad, `tools/uicheck/uicheck` mit Wegwerf-DB).
+Kein JS-Testrunner im Frontend. Braucht eine UI-Interaktion einen neuen API-Endpoint/Response-Contract: Contract mit backend-coder/game-developer klären, die schreiben dort den Test zuerst (`tests/Feature/Api/`). Frontend-Änderungen im Browser verifizieren (Playwright aus dem Scratchpad, `tools/uicheck/uicheck`: eigener Dev-Server auf Port 5199).
 
 ## Aufbau
 - `frontend/src/routes/(game)/` — Seiten im laufenden Run (Layout mit AppHeader + Ressourcenleiste; ohne gestarteten Run → `/lobby`)
@@ -36,7 +36,7 @@ Kein JS-Testrunner im Frontend. Braucht eine UI-Interaktion einen neuen API-Endp
 - `frontend/src/lib/stores/shell.ts` — Kopfdaten (`GET /api/v1/shell`): `refreshShell()`, `setAp()`, `setHint()`
 - `frontend/src/lib/components/` — AppHeader, SolButton, HintBar, ApUpgradeButton, EntityChip, FirstVisit, Button, DebugBar, …
 - `frontend/src/lib/styles/` — Seiten-CSS; `frontend/src/lib/js/` — framework-freie Zeichner (`colony-hexgrid.js`, `techtree-canvas.js`, `ap-bar.js`)
-- Bilder liegen weiter in Laravels `public/img/`, im Frontend über `BACKEND_URL` laden.
+- Bilder liegen in `frontend/static/img/`, im Frontend als `/img/…` laden.
 
 ## Spiel-UI-Muster
 - **Ressourcenleiste live halten**: Jede Aktion, die AP/Ressourcen ändert, danach `refreshShell()` (oder `setAp()` mit dem Wert aus der Antwort). Sonst hinkt die Kopfzeile bis zum nächsten Laden hinterher — häufigster Review-Fund.

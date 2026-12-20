@@ -29,5 +29,5 @@ A medium-height woman with dark hair tied back that never quite comes fully clea
 - **Frequency:** frequent
 
 ## Artwork
-- **File:** public/img/characters/mechanic.webp
+- **File:** frontend/static/img/characters/mechanic.webp
 - **Prompt:** .prompts/images/characters/mechanic.prompt.md

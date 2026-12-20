@@ -29,5 +29,5 @@ A large woman, now somewhat stooped, with white, unkempt hair and a deeply furro
 - **Frequency:** occasional
 
 ## Artwork
-- **File:** public/img/characters/founder.webp
+- **File:** frontend/static/img/characters/founder.webp
 - **Prompt:** .prompts/images/characters/founder.prompt.md

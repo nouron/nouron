@@ -56,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 
     <div class="hs-canvas-wrap" id="hs-canvas">
-        <img id="hs-image" src="/public/img/cantina/cantina-interior.webp" alt="Cantina Interior" draggable="false">
+        <img id="hs-image" src="/frontend/static/img/cantina/cantina-interior.webp" alt="Cantina Interior" draggable="false">
     </div>
 
     <div class="hs-coords-bar">

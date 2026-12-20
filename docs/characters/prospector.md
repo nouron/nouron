@@ -29,5 +29,5 @@ A compact, weathered woman with broad shoulders and a face deeply bronzed by sun
 - **Frequency:** occasional
 
 ## Artwork
-- **File:** public/img/characters/prospector.webp
+- **File:** frontend/static/img/characters/prospector.webp
 - **Prompt:** .prompts/images/characters/prospector.prompt.md

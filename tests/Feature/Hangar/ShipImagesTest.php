@@ -10,7 +10,7 @@ class ShipImagesTest extends TestCase
     public function test_every_ship_type_has_an_image(): void
     {
         foreach (array_keys(config('ships')) as $key) {
-            $this->assertFileExists(public_path("img/ships/{$key}.webp"), "ship image missing for '{$key}'");
+            $this->assertFileExists(base_path("frontend/static/img/ships/{$key}.webp"), "ship image missing for '{$key}'");
         }
     }
 }

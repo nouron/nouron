@@ -29,5 +29,5 @@ A tall man with carefully trimmed grey hair and a well-kept beard. His face is e
 - **Frequency:** rare
 
 ## Artwork
-- **File:** public/img/characters/corporate_rep.webp
+- **File:** frontend/static/img/characters/corporate_rep.webp
 - **Prompt:** .prompts/images/characters/corporate_rep.prompt.md

@@ -5,7 +5,7 @@
 	"type": "module",
 	"scripts": {
 		"dev": "vite dev",
-		"build": "vite build && cp -r ../public/img build/img && node scripts/build-sw.mjs",
+		"build": "vite build && node scripts/build-sw.mjs",
 		"dev:local": "vite dev",
 		"build:local": "npm run build",
 		"preview": "vite preview",

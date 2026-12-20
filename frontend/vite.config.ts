@@ -1,28 +1,9 @@
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
-import { createReadStream, existsSync, statSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { defineConfig, type Plugin } from 'vite';
-
-// Dev server: the game images, straight from ../public/img.
-const localImages: Plugin = {
-	name: 'nouron-local-images',
-	apply: 'serve',
-	configureServer(server) {
-		const root = resolve('../public/img');
-		server.middlewares.use('/img', (req, res, next) => {
-			const file = resolve(root, '.' + decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname));
-			if (!file.startsWith(root + '/') || !existsSync(file) || !statSync(file).isFile()) return next();
-			if (file.endsWith('.webp')) res.setHeader('Content-Type', 'image/webp');
-			if (file.endsWith('.svg')) res.setHeader('Content-Type', 'image/svg+xml');
-			createReadStream(file).pipe(res);
-		});
-	}
-};
+import { defineConfig } from 'vite';
 
 export default defineConfig({
 	plugins: [
-		localImages,
 		sveltekit({
 			compilerOptions: {
 				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.
@@ -34,6 +15,6 @@ export default defineConfig({
 			adapter: adapter({ fallback: 'index.html' })
 		})
 	],
-	// Design tokens come straight from docs/design-system; 	// images come from ../public, the game core from ../game.
-	server: { fs: { allow: ['../docs/design-system', '../public', '../game'] } }
+	// Design tokens come straight from docs/design-system; 	// the game core from ../game.
+	server: { fs: { allow: ['../docs/design-system', '../game'] } }
 });

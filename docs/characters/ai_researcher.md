@@ -29,5 +29,5 @@ A gaunt man with a pale complexion and slightly reddened eyes, as though he has 
 - **Frequency:** occasional
 
 ## Artwork
-- **File:** public/img/characters/ai_researcher.webp
+- **File:** frontend/static/img/characters/ai_researcher.webp
 - **Prompt:** .prompts/images/characters/ai_researcher.prompt.md

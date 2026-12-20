@@ -36,7 +36,7 @@ database/migrations/  -- Schema-Migrationen
 data/sql/
   testdata.sql -- Fixtures (INSERT + UPDATE, nur Spielerseite; Referenzdaten: database/seeders/data/)
 routes/api.php        -- JSON-API für das Frontend (routes/web.php leitet nur auf das Frontend um)
-public/img/           -- Spielgrafiken (vom Frontend über die Laravel-URL geladen)
+frontend/static/img/  -- Spielgrafiken
 frontend/             -- SvelteKit-App
   src/routes/         -- Seiten: (game) im Lauf, (infra) Lobby/Ergebnis/Einstellungen
   src/lib/            -- components/, stores/, styles/, js/ (Hexfeld- und Techtree-Zeichner), i18n.ts

@@ -29,5 +29,5 @@ A stocky, broad-shouldered man with closely cropped grey hair and a distinctive 
 - **Frequency:** permanent
 
 ## Artwork
-- **File:** public/img/characters/bartender.webp
+- **File:** frontend/static/img/characters/bartender.webp
 - **Prompt:** .prompts/images/characters/bartender.prompt.md

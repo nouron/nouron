@@ -29,5 +29,5 @@ A large, heavy-set man with a round, ruddy face and a broad grin that rarely ful
 - **Frequency:** frequent
 
 ## Artwork
-- **File:** public/img/characters/scrap_dealer.webp
+- **File:** frontend/static/img/characters/scrap_dealer.webp
 - **Prompt:** .prompts/images/characters/scrap_dealer.prompt.md

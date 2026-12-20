@@ -29,5 +29,5 @@ A medium-height woman with shoulder-length, greying dark hair that is often half
 - **Frequency:** frequent
 
 ## Artwork
-- **File:** public/img/characters/doctor.webp
+- **File:** frontend/static/img/characters/doctor.webp
 - **Prompt:** .prompts/images/characters/doctor.prompt.md
