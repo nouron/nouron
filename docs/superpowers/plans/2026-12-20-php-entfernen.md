@@ -43,8 +43,9 @@ CI, Commit- und Schutz-Hooks und Werkzeuge entstehen als eigener Schritt nach Et
 
 ## Offen
 
-- **Bot-Umfang (vor Etappe 2):** Der PHP-Bot hat eine alte Regel-Strategie und eine neuere Nutzwert-Strategie.
-  Nur die tatsächlich genutzte portieren; welche das ist, vorher am Code prüfen.
+- **Bot-Umfang: erledigt.** Portiert sind die Regel-Liste und die Nutzwert-Bewertung (mit ihr liefen die letzten
+  Messungen). Nicht portiert: die Vergleichsmodi `shadow`/`adapter` und die ausführlichen Berichtskennzahlen
+  (`RunReport`); `npm run bot` schreibt Ergebnis und Aktionsprotokoll.
 - **Offene PHP-Fehler aus der ROADMAP** (Hungerzähler beim neuen Lauf, Anliegen ohne Kenntniswahl,
   Fach-Deckel nach Nexus-Sanktion) entscheiden, sobald PHP weg ist: in `game/` beheben oder streichen.
 - **Spielstand:** ändert sich die Kartenform (Etappe 6), bleiben gespeicherte Läufe bei der alten Karte.

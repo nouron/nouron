@@ -59,7 +59,7 @@ function definition(id: number) {
   return { costs, maxLevel: Math.max(0, ...Object.keys(costs).map(Number)), research };
 }
 
-function apForLevelup(state: GameState, costs: Partial<Record<string, number>>, level: number): number {
+export function apForLevelup(state: GameState, costs: Partial<Record<string, number>>, level: number): number {
   const curve: Record<string, number> = config.buildings.sciencelab.knowledge_ap_cost_reduction_per_lv;
   const cost = costs[String(level + 1)];
   if (cost === undefined) return 0;

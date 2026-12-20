@@ -38,7 +38,7 @@ export const applyToAmount = (amount: number, basisPoints: number): number =>
 export const applyToPrice = (price: number, basisPoints: number): number =>
   price <= 0 ? price : Math.max(1, Math.trunc((price * (10000 - basisPoints) + 5000) / 10000));
 
-function unitPrice(state: GameState, resourceId: number): number {
+export function unitPrice(state: GameState, resourceId: number): number {
   const delayed: Partial<Record<string, number>> = config.game.economy.delayed_import_price;
   const base = delayed[String(resourceId)] ?? config.game.economy.compound_import_price;
   return applyToPrice(base, tradeAdvantage(state, 'nexus'));

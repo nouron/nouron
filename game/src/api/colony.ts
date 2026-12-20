@@ -111,7 +111,7 @@ const shipEntry = (shipId: number) => {
   return { key: entry[0], rules: entry[1] };
 };
 
-function findAction(state: GameState, tile: Tile, type: string) {
+export function findAction(state: GameState, tile: Tile, type: string) {
   if (type !== 'find_small' && type !== 'find_medium' && type !== 'find_large') {
     return { action: 'none', reason: 'false' };
   }
