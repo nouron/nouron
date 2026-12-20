@@ -4,7 +4,7 @@
 	// Port of resources/views/nexusdb/index.blade.php (ADR 0006 stage 4e): the core concepts in short.
 	import '#lib/styles/nexusdb.css';
 	import { onMount } from 'svelte';
-	import { api } from '#lib/stores/auth.ts';
+	import { api } from '#lib/stores/api.ts';
 	import { t } from '#lib/i18n.ts';
 	import FirstVisit from '#lib/components/FirstVisit.svelte';
 

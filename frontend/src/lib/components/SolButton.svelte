@@ -4,7 +4,7 @@
 	// Sol report (groups with counters) → optional phase success → phase progress → "Sol N starts".
 	import '#lib/styles/sol.css';
 	import { t } from '#lib/i18n.ts';
-	import { api, ApiError } from '#lib/stores/auth.ts';
+	import { api, ApiError } from '#lib/stores/api.ts';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { refreshShell, solEpoch } from '#lib/stores/shell.ts';

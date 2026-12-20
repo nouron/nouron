@@ -5,7 +5,6 @@
 	// portrait | relationship | interaction; 768–899px portrait | stacked body.
 	// Phones (all dialogs): compact header (thumbnail + name), interaction, then relationship.
 	import type { Snippet } from 'svelte';
-	import { BACKEND_URL } from '#lib/stores/auth.ts';
 	import { characterRole } from '#lib/i18n.ts';
 
 	let {
@@ -15,7 +14,7 @@
 		children,
 		relation
 	}: { slug: string; name: string; role?: string; children: Snippet; relation?: Snippet } = $props();
-	const src = $derived(`${BACKEND_URL}/img/characters/${slug}`);
+	const src = $derived(`/img/characters/${slug}`);
 </script>
 
 <div class="cantina-dialog" class:cantina-dialog--relation={!!relation}>

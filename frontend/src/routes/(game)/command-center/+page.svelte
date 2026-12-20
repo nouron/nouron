@@ -6,7 +6,7 @@
 	import '#lib/styles/colony-view.css';
 	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
-	import { api, ApiError } from '#lib/stores/auth.ts';
+	import { api, ApiError } from '#lib/stores/api.ts';
 	import { refreshShell } from '#lib/stores/shell.ts';
 	import { t } from '#lib/i18n.ts';
 	import EntityChip from '#lib/components/EntityChip.svelte';

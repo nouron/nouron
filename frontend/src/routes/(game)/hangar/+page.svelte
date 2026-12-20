@@ -5,7 +5,7 @@
 	import '#lib/styles/hangar.css';
 	import '#lib/styles/dialogs.css';
 	import { onMount } from 'svelte';
-	import { api, ApiError, BACKEND_URL } from '#lib/stores/auth.ts';
+	import { api, ApiError } from '#lib/stores/api.ts';
 	import { refreshShell, setAp } from '#lib/stores/shell.ts';
 	import { t } from '#lib/i18n.ts';
 	import { Carousel } from '#lib/carousel.svelte.ts';
@@ -510,7 +510,7 @@
 									<span class="hangar-bay-label">{bayLabel(slot.bay)}</span>
 									{#if ship && SHIP_KEY[ship.ship_id]}
 										<!-- Parked ship, b/w drawing on white (public/img/ships/<key>.webp, made with tools/image-gen). -->
-										<img class="hangar-ship-img" src="{BACKEND_URL}/img/ships/{SHIP_KEY[ship.ship_id]}.webp" alt={shipLabel(ship.name)} />
+										<img class="hangar-ship-img" src="/img/ships/{SHIP_KEY[ship.ship_id]}.webp" alt={shipLabel(ship.name)} />
 									{:else if ship}
 										<svg
 											class="hangar-icon-placeholder"

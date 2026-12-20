@@ -8,7 +8,7 @@
 
 	import { onMount, tick } from 'svelte';
 	import { fly, fade } from 'svelte/transition';
-	import { api, ApiError, BACKEND_URL } from '#lib/stores/auth.ts';
+	import { api, ApiError } from '#lib/stores/api.ts';
 	import { refreshShell, setAp, shell } from '#lib/stores/shell.ts';
 	import MobileSheet from '#lib/components/MobileSheet.svelte';
 	import Typed from '#lib/components/Typed.svelte';
@@ -140,7 +140,7 @@
 					: tech.type === 'ship'
 						? tech.key?.replace(/^ship_/, 'ships/')
 						: tech.key?.replace(/^knowledge_/, 'knowledge/');
-		return path ? `${BACKEND_URL}/img/${path}.webp` : null;
+		return path ? `/img/${path}.webp` : null;
 	}
 
 	function bandLabels() {

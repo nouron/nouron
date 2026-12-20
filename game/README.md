@@ -61,25 +61,13 @@ The offers, events and visits of the game state are named by their Sol, not by r
 The exporters `ExportTradeGoldenTest` (`--filter test_export_trade`, ~4 minutes) and `ExportCantinaGoldenTest`
 (`--filter test_export_cantina`, ~13 minutes) record these.
 
-## Offline build of the frontend
+## The frontend on top of the core
 
-`src/api/` answers the frontend's `/api/v1` calls from a session (current run and profile, stored in IndexedDB).
+`src/api/` answers the frontend's calls from a session (current run and profile, stored in IndexedDB).
 `test/apiReads.test.ts` and `test/apiWrites.test.ts` compare status and body with recordings of Laravel.
-
-```bash
-npm ci                                   # in game/
-cd ../frontend && npm ci
-npm run dev:local                        # dev server without Laravel
-npm run build:local                      # static site in frontend/build, images included
-```
-
-`build:local` also writes a service worker: after the first visit the app starts without server or network. Browsers
-only allow that on HTTPS or `localhost`.
+How to start it: `../frontend/README.md`.
 
 Texts come from `src/data/lang/*.json`; after a change in `lang/` run `php tools/port/export-data.php`.
-Connected so far: lobby, run result, colony screen with all its actions, ending a Sol, advisors, techtree, command
-center, hangar, cantina with merchant, log, codex, data archive, settings (name, hints, language). The other screens show a
-placeholder.
 
 ## Not ported yet
 

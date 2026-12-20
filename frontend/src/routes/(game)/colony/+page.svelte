@@ -11,7 +11,7 @@
 	import { onMount, tick } from 'svelte';
 	import { fade, fly } from 'svelte/transition';
 	import { page } from '$app/state';
-	import { api, ApiError, BACKEND_URL } from '#lib/stores/auth.ts';
+	import { api, ApiError } from '#lib/stores/api.ts';
 	import { refreshShell, setAp, setHint, shell, type Shell } from '#lib/stores/shell.ts';
 	import { t } from '#lib/i18n.ts';
 	import { clickBatcher } from '#lib/js/clickBatch.ts';
@@ -163,9 +163,9 @@
 			harvesterMoveMode,
 			harvesterBuilding: harvesterMoveMode ? harvesterBuilding() : null,
 			tileYields: data.tileYields,
-			tileTextureBase: `${BACKEND_URL}/img/tiles`,
-			iconBase: `${BACKEND_URL}/img/icons`,
-			buildingImageBase: `${BACKEND_URL}/img/buildings/map`,
+			tileTextureBase: `/img/tiles`,
+			iconBase: `/img/icons`,
+			buildingImageBase: `/img/buildings/map`,
 			repairDisplayThreshold: data.repairDisplayThreshold,
 			damagedThresholdPct: data.damagedThresholdPct,
 			criticalThresholdPct: data.criticalThresholdPct,
@@ -705,7 +705,7 @@
 								<span
 									class="hex-legend__swatch hex-legend__swatch--{mod}"
 									class:hex-legend__swatch--scene={swatchScene[mod]}
-									style:background-image={swatchScene[mod] ? `url(${BACKEND_URL}/img/tiles/${swatchScene[mod]}.webp)` : undefined}
+									style:background-image={swatchScene[mod] ? `url(/img/tiles/${swatchScene[mod]}.webp)` : undefined}
 									>{swatchText[mod] ?? ''}</span
 								>
 								<span>{t(`colony.${label}`)}</span>
@@ -1016,7 +1016,7 @@
 									<div class="building-detail-img-wrap">
 										<img
 											class="building-detail-img"
-											src="{BACKEND_URL}/img/buildings/{b.image_slug}.webp"
+											src="/img/buildings/{b.image_slug}.webp"
 											alt={b.label}
 											onerror={(e) => {
 												const img = e.currentTarget as HTMLImageElement;

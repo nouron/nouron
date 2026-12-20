@@ -38,16 +38,16 @@ data/sql/
 routes/api.php        -- JSON-API für das Frontend (routes/web.php leitet nur auf das Frontend um)
 public/img/           -- Spielgrafiken (vom Frontend über die Laravel-URL geladen)
 frontend/             -- SvelteKit-App
-  src/routes/         -- Seiten: (game) im Lauf, (infra) Lobby/Ergebnis/Einstellungen, (auth) Login
+  src/routes/         -- Seiten: (game) im Lauf, (infra) Lobby/Ergebnis/Einstellungen
   src/lib/            -- components/, stores/, styles/, js/ (Hexfeld- und Techtree-Zeichner), i18n.ts
 ```
 
-Schichtung: `Svelte-Seite → /api/v1 → Controller → Service → Eloquent Model → MySQL`
+Schichtung im Frontend: `Svelte-Seite → api() → game/src/api → game/src/rules` (Spielstand im Browser). Die Laravel-API bedient das Frontend nicht mehr; sie wird entfernt (`docs/superpowers/plans/2026-12-20-php-entfernen.md`).
 
 ## Technische Hinweise
 
 - `config/game.php` und `config/buildings.php` sind **canonical source of truth** für alle Spielwerte — GDD folgt Config, nicht umgekehrt
-- Frontend: SvelteKit (`frontend/`, Node 22) — Texte kommen aus `lang/*` über `GET /api/v1/locale/{lang}`, im Code via `t('datei.key')`; kein Blade, kein Alpine, kein PicoCSS mehr (entfernt 2026-11-02); nur der `bootstrap-icons`-Font bleibt. Lokal: `php artisan serve --port=8001` + in `frontend/` `VITE_API_URL=http://localhost:8001/api/v1 npm run dev`
+- Frontend: SvelteKit (`frontend/`, Node 22) — läuft ohne Server, der TS-Spielkern in `game/` antwortet im Browser. Texte: `lang/*`, nach Änderungen `php tools/port/export-data.php`; im Code via `t('datei.key')`; kein Blade, kein Alpine, kein PicoCSS; nur der `bootstrap-icons`-Font bleibt. Lokal: in `frontend/` `npm run dev`
 - Referenzdaten (resources, buildings, building_costs, personell, researches, ships) kommen aus `ReferenceDataSeeder` (Upsert, Daten in `database/seeders/data/*.php`, danach `game:sync-config`); `TestSeeder` = `ReferenceDataSeeder` + Fixtures aus `data/sql/testdata.sql` (regex-filtered: nur INSERT/UPDATE Statements, nur Spielerseite)
 - Techtree-Koordinaten phase-lokal (Zeile/Spalte innerhalb Phase), nicht global
 - Trust-Events (`game.trust.*`): Keys `encounter_won`, `encounter_lost`, `colony_threatened` (nicht `combat_*`)
@@ -112,7 +112,7 @@ Bei reaktivierten/bestehenden Dateien mit Coverage-Lücke (siehe `bin/phpunit --
 - Owner: Mario (tech.mario@outlook.de)
 - **Balance-Arbeit** (Kosten, AP, Einnahmen, Pacing, Bot-Messungen): zuerst Skill `nouron-balance-pass` und `docs/superpowers/specs/2026-10-16-phase1-pacing-entscheidungen.md` lesen — messen vor rechnen, eine Änderung pro Messung.
 - **Begriffe:** `GLOSSAR.md` (Spielbegriff ↔ Code-Schlüssel ↔ Bedeutung) zuerst lesen. Berichte an den Owner nennen den **Spielbegriff** (Labor, Baustelle, AP-Deckel), den Code-Schlüssel höchstens einmal in Klammern. Neue Entität oder Mechanik bekommt einen Glossar-Eintrag (eine Zeile, ein Satz, keine Zahlen).
-- **Agenten-Aufträge:** Briefing-Vorlage in `.claude/agents/README.md` verwenden; Browser-Checks mit `tools/uicheck/uicheck` (Wegwerf-DB), nie gegen die Dev-DB.
+- **Agenten-Aufträge:** Briefing-Vorlage in `.claude/agents/README.md` verwenden; Browser-Checks mit `tools/uicheck/uicheck` (eigener Dev-Server auf Port 5199).
 
 ### Pre-commit Lint-Hook
 

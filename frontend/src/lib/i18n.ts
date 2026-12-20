@@ -1,6 +1,4 @@
-import { API_URL, LOCAL } from '#lib/stores/auth.ts';
-
-// lang/{lang}/*.php from Laravel (GET /api/v1/locale/{lang}) — the backend stays the single source.
+// The texts of game/src/data/lang, loaded once per page load.
 let dict: Record<string, unknown> = {};
 
 const KEY = 'nouron.locale';
@@ -8,12 +6,7 @@ const KEY = 'nouron.locale';
 export const locale = localStorage.getItem(KEY) ?? 'de';
 
 export async function loadLocale(lang = locale): Promise<void> {
-	if (LOCAL) {
-		dict = await (await import('#lib/local.js')).loadTexts(lang);
-		return;
-	}
-	const res = await fetch(`${API_URL}/locale/${lang}`, { headers: { Accept: 'application/json' } });
-	if (res.ok) dict = await res.json();
+	dict = await (await import('#lib/local.js')).loadTexts(lang);
 }
 
 /** Switch to the player's language: texts are read once per render, so reload the app. */

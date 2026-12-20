@@ -7,7 +7,7 @@
 	import '#lib/styles/cantina.css';
 	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
-	import { api, ApiError, BACKEND_URL } from '#lib/stores/auth.ts';
+	import { api, ApiError } from '#lib/stores/api.ts';
 	import { refreshShell, setAp, shell } from '#lib/stores/shell.ts';
 	import { t } from '#lib/i18n.ts';
 	import FirstVisit from '#lib/components/FirstVisit.svelte';
@@ -128,7 +128,7 @@
 	// Which guest a slot brings (data/cantina_hotspots.json, characterAssignment); offers and events share the five, cycled.
 	// Where a figure stands in the picture is separate: seatOf below.
 	const SPOTS = ['spot_1', 'spot_2', 'spot_3', 'spot_4', 'spot_5'];
-	const portrait = (slug: string) => `${BACKEND_URL}/img/characters/${slug}`;
+	const portrait = (slug: string) => `/img/characters/${slug}`;
 
 	let d = $state<Data | null>(null);
 	let loadError = $state('');

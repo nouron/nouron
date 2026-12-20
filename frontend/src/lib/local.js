@@ -1,5 +1,5 @@
-// Offline build (VITE_LOCAL=1): the game core in ../game answers instead of Laravel.
-// Plain JS with local.d.ts beside it: svelte-check must not need game/node_modules. Other builds get local-stub.js.
+// Connects the frontend to the game core in ../game.
+// Plain JS with local.d.ts beside it: svelte-check must not need game/node_modules.
 import { createLocalApi } from '../../../game/src/api/index.ts';
 import { routes } from '../../../game/src/api/routes.ts';
 import { indexedDbSessionStore } from '../../../game/src/browser/sessionStore.ts';

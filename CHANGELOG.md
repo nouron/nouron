@@ -4,6 +4,7 @@
 
 - Playtest-Bot nach TypeScript portiert (`game/bot/`, `npm run bot`): beide Strategien spielen Aktion für Aktion wie der PHP-Bot, ein voller Lauf dauert Sekunden.
 - Der TS-Bot schreibt auch die Balance-Kennzahlen (Werte je Sol, Regolith-Bilanz, Projektdauern) mit denselben Schlüsseln wie PHP; `tools/phase1-budget.php`, `ap-idle.php` und `playtest-wins.py` lesen seine Berichte, Stapel laufen parallel.
+- Online-Teile aus dem Frontend entfernt (Login, Registrierung, Feedback, Admin- und Debug-Leiste, Server-Modus): es gibt nur noch den Build ohne Server, `npm run dev` genügt (`dev:local` bleibt). `tools/uicheck` prüft gegen einen eigenen Dev-Server.
 - Techtree verdichtet: Harvester steht in T0 und braucht keine Kommandozentrale mehr als Voraussetzung; Leitstelle, Verteidigung, Drohne, Agrardom und Agronomie rücken nach oben. PHP-Entfernung geplant und begonnen (Tests für bisher ungeprüfte Regeln in `game/`).
 - UI-Paket nach Handy-Test: Karte näher gezoomt, Untermenü fährt aus der Navigation hoch, Hinweisleiste ohne Chevron und X, Berater- und Hangar-Karten deuten die Nachbarn an, Gebäude-/Kenntnis-Popups lassen Kopf und Navigation frei (zweispaltig, Scan-Linie, ohne doppelte Angaben), Labor-Boxen mit Bildern (neue Kenntnis-Grafiken), Tier-Namen nur T0–T4, Mausrad scrollt statt zu zoomen, Zwei-Finger-Zoom abgeschaltet.
 
