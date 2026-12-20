@@ -2,7 +2,7 @@
 
 Stand: 2026-11-06
 
-Aktueller Stand: Laravel 12 + MySQL 8, Phase 3 („Das Spiel zeigen“) abgeschlossen, Singleplayer Roguelike Mini-4X. **Zurückgestellt seit 2026-12-20:** Online-Elemente sind aus dem Frontend entfernt (Online-Zusatz bleibt für später offen), Hosting wird nach der PHP-Entfernung besprochen. Die folgenden Closed-Beta-Punkte ruhen. **Früherer Fokus (Owner-Entscheidung 2026-09-30): Closed Beta** — gehostet, ca. 10–20 eingeladene Tester. Parallel läuft die Pacing-/Eröffnungs-Arbeit (T30, T35, T36) mit Handtests und Bot-Messungen. `PlaytestBot`/`game:playtest` bleibt das Balance-Werkzeug, ergänzt um menschliches Feedback. **Vor jedem Bot-Batch beim Owner nachfragen** (Dauer, Läufe).
+Aktueller Stand: Laravel 12 + MySQL 8, Phase 3 („Das Spiel zeigen“) abgeschlossen, Singleplayer Roguelike Mini-4X. **Owner-Entscheidung 2026-12-20: Online-Betrieb und Closed Beta (gehostet, Einladungen, Konten) sind gestrichen;** das Spiel läuft lokal im Browser, ein Online-Zusatz bleibt für später offen, Hosting wird nach der PHP-Entfernung besprochen. Parallel läuft die Pacing-/Eröffnungs-Arbeit (T30, T35, T36) mit Handtests und Bot-Messungen. `PlaytestBot`/`game:playtest` bleibt das Balance-Werkzeug, ergänzt um menschliches Feedback. **Vor jedem Bot-Batch beim Owner nachfragen** (Dauer, Läufe).
 
 Abgeschlossene Arbeit liegt in den Archiv-Dateien:
 - `docs/roadmap-archiv-migration.md` — Laminas → Laravel Migration (ehem. Phase 1b)
@@ -15,13 +15,12 @@ Abgeschlossene Arbeit liegt in den Archiv-Dateien:
 | # | Thema | Nächster Schritt | Entscheidet |
 |---|---|---|---|
 | 1 | Sieg kommt zu früh (A45, T35, T61) | M6 (2026-11-26): Siege `aimless` 18, `default` 20, `focus` 22 von 24, Median Sol 73–75; Ziel für ungezieltes Spiel ~50 %: Owner entscheidet über Nacheichung, siehe `docs/superpowers/specs/2026-11-26-bot-profile-gelegentlich-und-pfadtreue.md` (Messhistorie) | Owner (Batches vorher freigeben) |
-| 2 | Closed Beta: Betrieb | R4 Deployment, R6 Backups, R7 Monitoring (Nightwatch vs. Sentry), R20 Passwort-Reset, R17 Tester-Anleitung | Owner |
-| 3 | Closed Beta: Spielerlebnis | R13 Durchspiel-Runs, R14 Intro-Seite, C17/Onboarding-Texte | Owner |
-| 4 | Restliche Spielgrafiken (T62) | Icons für Funde und Ereignisfelder, Sicherheitszentrale, Hangar-Tor (Higgsfield-Credits) | Owner |
-| 5 | Offene UI-Entscheidungen | Finale-Dialog hell oder dunkel, AP-Chip-Farben je Bereich | Owner |
-| 6 | Organika (T36), Vertrauens-Messung (T59 M-T1), Pfad-Vertiefung (T41) | je nach Ergebnis von Punkt 1 | Owner |
+| 2 | Durchspielen und Einstieg | R13 Durchspiel-Runs, R14 Intro-Seite, C17/Onboarding-Texte | Owner |
+| 3 | Restliche Spielgrafiken (T62) | Icons für Funde und Ereignisfelder, Sicherheitszentrale, Hangar-Tor (Higgsfield-Credits) | Owner |
+| 4 | Offene UI-Entscheidungen | Finale-Dialog hell oder dunkel, AP-Chip-Farben je Bereich | Owner |
+| 5 | Organika (T36), Vertrauens-Messung (T59 M-T1), Pfad-Vertiefung (T41) | je nach Ergebnis von Punkt 1 | Owner |
 
-Erledigt 2026-11-02: Frontend-Migration auf SvelteKit (ADR 0006, PR #444, Stufen 0–5e) — alle Bildschirme im neuen Frontend, Blade/Alpine/PicoCSS entfernt, Laravel ist reine JSON-API. **Offen (Stufe 5f, eigener Schritt):** Auslieferung (`play.nouron.de` + API, gehört zu R4) und Prüfung, ob der Login-Token im `localStorage` für die Beta reicht.
+Erledigt 2026-11-02: Frontend-Migration auf SvelteKit (ADR 0006, PR #444, Stufen 0–5e) — alle Bildschirme im neuen Frontend, Blade/Alpine/PicoCSS entfernt, Laravel ist reine JSON-API. Auslieferung und Login entfallen (Owner 2026-12-20, Online gestrichen).
 
 Erledigt 2026-11-05/06 (PR #452, #454): Nexus-DB als Asset-Datenbank (T55/T56), Owner-Feedback zu Nexus-DB, Zielvereinbarungen, Ressourcenleiste und Hint-Leiste, Hex-Baufortschritt als Uhrzeiger, Techtree-Überarbeitung (Berater unter ihren Fokus-Gebäuden, Knotenzustände, blasse Kanten, reduzierte Legende), Begriff „Fokus-Gebäude“ einheitlich.
 
@@ -188,9 +187,9 @@ Diese Punkte laufen seit Oktober aktiv (Handtests, Bot-Messungen, Specs) und geh
   - [x] ✅ 2026-10-24 Popups (Toasts) erscheinen mittig unten statt rechts oben und verdecken „Sol beenden“ nicht mehr (Pkt 24)
   - [x] ✅ 2026-10-24 Sol-Bericht-Text zu Kolonisten lautet jetzt „:cap Kolonisten, davon :used beschäftigt“ (Pkt 1)
 
-### Closed Beta — Vorbereitung (Priorität, Owner-Entscheidung 2026-09-30)
+### Vorbereitung für Spieler (früher „Closed Beta“; Online-Teile gestrichen 2026-12-20)
 
-**Rahmen:** gehostet im Browser, ca. 10–20 eingeladene Freunde, jede Form von Feedback erwünscht. Einzelne Mechaniken dürfen unfertig sein — aber Spieler müssen Runs starten und erfolgreich bis zum Ende durchspielen können und dabei Spaß haben. Alles, was dafür nicht nötig ist, liegt unter **„Nach der Beta"** (unten). Reihenfolge: P0-1 und P0-4 zuerst, dann P0-2/P0-3, dann P1.
+**Rahmen (ursprünglich, Owner 2026-09-30):** gehostet im Browser, ca. 10–20 eingeladene Freunde; seit 2026-12-20 ohne Hosting, Einladungen und Konten. Einzelne Mechaniken dürfen unfertig sein — aber Spieler müssen Runs starten und erfolgreich bis zum Ende durchspielen können und dabei Spaß haben. Alles, was dafür nicht nötig ist, liegt unter **„Nach der Beta"** (unten). Reihenfolge: P0-1 und P0-4 zuerst, dann P0-2/P0-3, dann P1.
 
 **Beta-Start-Kriterium (Definition of Done):** alle P0-Punkte erledigt, mindestens 3 menschliche Durchspiel-Runs ohne Blocker (R13), Server läuft mit Backup.
 
@@ -213,15 +212,9 @@ Befund 2026-09-26: Sieg im Median bei Sol 31 statt im Korridor Sol 85–95; 3 Zi
 - [ ] **R2 Abnahme-Batch Run-Bogen** (nach R1/A45b/T9/T18/A44) — Bot-Batch über alle Profile, ≥8 Seeds: Sieg-Median im Korridor, Bot-Siegquote ca. 50 % für nicht gezielt spielende Profile (default/thrifty) ist gewollt — Menschen sollen 70–80 % schaffen (Owner 2026-10-02), nicht auf hohe Bot-Quote tunen; jedes Ziel in mindestens einem Profil erreichbar, keine Ziele, die ohne Zutun erfüllt werden, keine Karte mit Regolith-Sackgasse vor Sol 60. Ergebnis in CHANGELOG festhalten. — Mittel
   - **Hinweis (R5b, 2026-10-05):** Der Spiel-RNG hängt nur noch an `runs.rng_seed` (statt an Kolonie-/Run-IDs). Alle früheren Bot-Stichproben mit gleichen Seeds sind damit ungültig; der letzte Stand (default, Seeds 1–8: Siege bei 1, 2, 3, 4, 6) stammt zudem von vor der letzten Bar-Wurf-Änderung und ist ebenfalls veraltet. Eine neue Baseline-Stichprobe gehört zu R2.
 
-#### P0-2 — Hosting & Betrieb (existiert noch nicht)
+#### P0-2/P0-3 — Hosting, Betrieb, Zugang (gestrichen 2026-12-20)
 
-- [ ] **R4 Server & Deployment** — **Laravel Cloud, Region EU-Frankfurt** (ADR 0005), Domain `app.nouron.de` (`www.nouron.de` bleibt Landingpage), Custom Domain + automatisches SSL. Build-/Deploy-Commands (`composer install --no-dev`, `npm run build`, `config:cache`, `php artisan migrate --force`), Env-Variablen aus `.env.production.example`, Anleitung in `docs/deployment.md`; DB-Ablauf (Migration + `ReferenceDataSeeder` bei jedem Deploy) in `docs/deployment-db.md`. Frische Produktions-DB, keine Dev-/Testdaten. Owner-Account mit `role = admin` per Einmal-Kommando anlegen (Debug-Leiste, R10). **Produktion nie seeden** (`DatabaseSeeder` verweigert Produktion bereits, R3). Scale-to-Zero erlaubt; **vor Buchung Preise live prüfen** (Budget 20 €/Monat, Starter-Plan Log-Retention nur 1 Tag). — Mittel
-- [ ] **R6 Backups** (nach R5b) — Laravel-Cloud-Snapshots (täglich) nutzen, Aufbewahrung konfigurieren (≥ 7 Tage), Restore einmal real testen (Restore nur in neuen Cluster, Umschalten per Deploy) und Export-Weg dokumentieren. — Klein
-- [ ] **R7 Fehler-Monitoring** — **offen: Laravel Nightwatch** (plattformnah, Laravel-Cloud-Integration, Preis/Gratis-Kontingent ungeklärt) **vs. Sentry** (unabhängiger Fehler-Tracker mit Mail-Alerts). Entscheidung vor Umsetzung; Ziel: Benachrichtigung bei Exceptions, `LOG_STACK` anpassen, damit Beta-Fehler auffallen, bevor sie gemeldet werden (Starter-Plan: Log-Retention nur 1 Tag). — Klein
-
-#### P0-3 — Zugang
-
-- [ ] **R20 Mail-basierter Passwort-Reset** (nach R4 + Mail-Dienst) — Laravel-Standard „Passwort vergessen" mit Reset-Link per E-Mail; setzt einen Mail-Dienst (SMTP/Anbieter) auf dem Server voraus. Für die Beta nicht zwingend (R10 deckt den Notfall ab). — Mittel
+R4 Server & Deployment, R6 Backups, R7 Fehler-Monitoring und R20 Passwort-Reset entfallen mit dem Online-Betrieb (Wortlaut in der Git-Historie). Kommt ein Online-Zusatz, werden sie neu geplant.
 
 #### P1 — Spielerlebnis & Feedback
 
@@ -231,7 +224,7 @@ Befund 2026-09-26: Sieg im Median bei Sol 31 statt im Korridor Sol 85–95; 3 Zi
 - [ ] Onboarding-Hinweistexte und Sol-1–4-Budgetrechnung (`gdd/onboarding.md` §16.2/§16.5) auf einen Pool und die neuen Grundwerte — siehe auch **C17** (dieselbe Baustelle, engere Fassung)
 - [x] **R16 Unfertiges nicht kaputt wirken lassen** — UI-Durchgang: Stellen, die auf nicht implementierte Mechaniken verweisen (z. B. Uplink-Station Lv2/Lv3-Texte, Kommandozentrale-Dashboard, A1), ausblenden oder als „in Arbeit" kennzeichnen. — Klein **Erledigt 2026-11-03:** Uplink-Beschreibung (Handelsverbindungen, Abschlussübertragung Lv3) und Handelsposten-Text (Konsul-Effizienz) auf die tatsächlich wirkenden Effekte gekürzt; das Kommandozentrale-Dashboard ist vollständig. Die ungenutzte Lang-Taste `lobby.coming_soon` bleibt.
 - [x] **T44 Spracheinstellung** (Owner-Wunsch 2026-10-25, erledigt 2026-10-25) — Spieler wählen in den Einstellungen Deutsch oder Englisch (`user_preferences.locale`, Middleware `SetUserLocale`); ohne Auswahl gilt `APP_LOCALE`. Offen: einige Seiten haben noch hart codierte deutsche Texte (z. B. die Einstellungsseite selbst) und erscheinen daher auch in der englischen Version teils deutsch. — Klein
-- [ ] **R17 Beta-Einladung & Tester-Anleitung** — **Entwurf liegt vor** (`docs/beta/tester-anleitung.md`, 2026-10-23; offen: Link, Invite-Code, Kanal, Daten-Reset-Policy, Browser/Geräte, bekannte Fehler). Ursprünglich: kurzer Text für Tester (Link, Invite-Code, was testen, wie Feedback geben, bekannte Einschränkungen) + Kommunikationskanal (z. B. Discord/Signal-Gruppe). — Klein
+- ~~**R17 Beta-Einladung & Tester-Anleitung**~~ gestrichen 2026-12-20 (Online); Entwurf bleibt in `docs/beta/tester-anleitung.md`.
 
 ## Nach der Beta (zurückgestellt)
 
