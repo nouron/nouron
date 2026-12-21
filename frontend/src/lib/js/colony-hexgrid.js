@@ -345,8 +345,8 @@ function initHexGrid(container, tiles, opts = {}) {
     // On mobile the zoom level is fixed (the starting colony plus a hinted ring), centred on the command
     // center at 0/0. Outer tiles are reached by swiping (snaps left / centre / right) and dragging up or down;
     // the map never zooms out by itself.
-    const spanX = SIZE * 2.7;
-    const spanY = SIZE * 3.5;
+    const spanX = SIZE * 2.45;
+    const spanY = SIZE * 3.2;
     const vbMinPx = isMobile ? -spanX : minPx;
     const vbMaxPx = isMobile ? spanX : maxPx;
     const vbMinPy = isMobile ? -spanY : minPy;
@@ -362,10 +362,13 @@ function initHexGrid(container, tiles, opts = {}) {
     let panY = opts.panState?.y ?? 0;
 
     // Clamp bounds: leftmost/rightmost tile edges within SVG coordinate space
-    const panXMin = Math.min(0, minPx + offX - PADDING);
-    const panXMax = Math.max(0, maxPx + offX + SIZE * Math.sqrt(3) + PADDING - svgW);
-    const panYMin = Math.min(0, minPy + offY - PADDING);
-    const panYMax = Math.max(0, maxPy + offY + SIZE * 2 + PADDING - svgH);
+    // A hex is drawn around its centre (half a width, one SIZE of height), so the edge sits that far out;
+    // the same padding then shows on every side.
+    const halfW = (SIZE * Math.sqrt(3)) / 2;
+    const panXMin = Math.min(0, minPx + offX - halfW - PADDING);
+    const panXMax = Math.max(0, maxPx + offX + halfW + PADDING - svgW);
+    const panYMin = Math.min(0, minPy + offY - SIZE - PADDING);
+    const panYMax = Math.max(0, maxPy + offY + SIZE + PADDING - svgH);
     panX = Math.max(panXMin, Math.min(panX, panXMax));
     panY = Math.max(panYMin, Math.min(panY, panYMax));
 
