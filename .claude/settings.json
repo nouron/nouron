@@ -33,7 +33,7 @@
           {
             "type": "command",
             "command": "cd \"$CLAUDE_PROJECT_DIR\" && python3 .claude/hooks/guards.py",
-            "statusMessage": "Schutz-Check (Dev-DB, Bot-Läufe)..."
+            "statusMessage": "Schutz-Check (Bot-Läufe)..."
           }
         ]
       }

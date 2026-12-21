@@ -41,7 +41,6 @@ Falls `git push` Branch-Protection-Warnung zurückgibt: **sofort stoppen**, kein
 | Refactor | `refactor/<name>` | `refactor/colony-service` |
 | Docs/GDD | `docs/<name>` | `docs/gdd-kenntnisse` |
 | Chore | `chore/<name>` | `chore/remove-jquery` |
-| DB-Migration | `db/<name>` | `db/colony-tiles-schema` |
 
 ## Commit-Message-Konvention
 

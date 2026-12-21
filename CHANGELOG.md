@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-21
+
+- PHP ist entfernt: Laravel-App, Datenbank, Tests und PHP-Werkzeuge sind gelöscht (letzter Stand: Git-Tag `letzter-php-stand`). Spielwerte liegen als TypeScript mit Kommentaren in `game/src/data/config/`, Texte als JSON in `game/src/data/lang/`; CI, Pre-commit-Hook, Claude-Hooks, Agenten und Doku laufen nur noch gegen `game/` und `frontend/`.
+- Aufzeichnungen des PHP-Spiels bleiben als Regressionstests; `UPDATE_GOLDENS=1` nimmt sie nach bewussten Regeländerungen aus dem TS-Kern neu auf.
+- Der Typ-Check in `game/` ist schnell geworden (rund 20 Sekunden statt mehrerer Minuten), weil die Replay-Aufzeichnungen zur Laufzeit gelesen statt als JSON-Module importiert werden.
+- `phase1-budget` und `ap-idle` nach TypeScript portiert (`npm run budget`, `npm run idle`), Ausgabe identisch zu PHP.
+
 ## 2026-12-20
 
 - Playtest-Bot nach TypeScript portiert (`game/bot/`, `npm run bot`): beide Strategien spielen Aktion für Aktion wie der PHP-Bot, ein voller Lauf dauert Sekunden.

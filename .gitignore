@@ -7,13 +7,9 @@
 .metadata
 
 .venv/
-vendor/
 node_modules/
-bin/**
 tmp/**
 tmp/**/*
-test/report/*
-.phpunit.result.cache
 
 local.properties
 .classpath
@@ -39,9 +35,6 @@ public/img/_*/
 # Image generation prompts — not part of the codebase
 .prompts/
 
-# Coverage output (bin/phpunit --coverage-html)
-.coverage/
-
 # Local tool state (Aider, Antigravity) — not part of the codebase
 .aider*
 .antigravity-plugin/
@@ -52,5 +45,15 @@ __pycache__/
 # Local scratch notes
 scratch_log.txt
 
-# Owner approval marker for game:playtest (.claude/hooks/guards.py)
+# Owner approval marker for the bot runner (.claude/hooks/guards.py)
 .claude/.bot-approved
+
+# Bot reports and other local run output
+/storage/
+
+# Leftovers of the PHP days (local only)
+.coverage/
+vendor/
+bin/
+bootstrap/
+.phpunit.result.cache

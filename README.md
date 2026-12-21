@@ -1,119 +1,36 @@
 # Nouron — A Free Space Opera Browsergame
 
-Nouron is a sci-fi strategy browsergame built with PHP 8.2, Laravel 12, MySQL 8, Alpine.js and PicoCSS. The application is in active development with a completed core architecture (Phase 3, 2026).
+Nouron is a single-player sci-fi strategy game (roguelike mini-4X): keep a small, poor colony alive. It runs offline in the browser — a SvelteKit app (`frontend/`) on top of the game rules in TypeScript (`game/`). There is no server and no database; the save lives in the browser (IndexedDB).
 
 ## Quickstart
 
-**Requirements:** PHP 8.2+ (CI uses 8.4) with `pdo_mysql`, MySQL 8.0, Composer, Node.js/npm
-
-Any operating system works; how you install PHP and MySQL is up to you (native, Docker, Homebrew, …). Database setup and an example environment (Windows 11 with WSL2): `docs/dev-setup-mysql.md`.
+**Requirements:** Node.js 22 and npm.
 
 ```bash
-# After cloning, install dependencies
-composer install
+# Install dependencies (once)
+(cd game && npm ci) && (cd frontend && npm ci)
 
-# Copy environment file and adjust as needed
-cp .env.example .env
-php artisan key:generate
+# Start the game locally (http://localhost:5173)
+cd frontend && npm run dev
 
-# Create the database and seed test data
-php artisan migrate:fresh --seed
-
-# Start local dev server
-php artisan serve
-
-# Run tests (Feature suite — needs the local MySQL test database, see docs/dev-setup-mysql.md)
-php artisan test --testsuite=Feature
+# Checks before a commit
+(cd game && npm run check)        # types, lint, tests of the rules
+(cd frontend && npm run check)    # svelte-check
 ```
 
-### Test accounts
+More: `frontend/README.md` (app), `game/README.md` (rules, bot, recordings), `docs/` (design, ADRs, game reference).
 
-After seeding, the database contains Simpsons test characters. All accounts share the same password:
+### Balance values
 
-| Username | Email | Password | Role |
-|----------|-------|----------|------|
-| `Bart` | `bart@nouron.de` | `test123` | admin — Colony "Springfield" |
-| `Homer` | `homer@nouron.de` | `test123` | player |
-| `Marge` | `marge@nouron.de` | `test123` | player |
-| `Lisa` | `lisa@nouron.de` | `test123` | player |
+All tunable values live in `game/src/data/config/*.ts` (with their history as comments); the lookup tables are in `docs/game-reference.md`. Texts are in `game/src/data/lang/{de,en}.json`.
 
-### Resetting game state
+### Playtest bot
 
-```bash
-php artisan migrate:fresh --seed
-```
+`cd game && npm run bot -- --seeds=1,2 --openings=labor,hangar,cantina --engine=utility --out=../storage/logs/playtest/<batch>`, then `npm run budget -- --dir=…` and `npm run idle -- --dir=…`. Details: `game/README.md`.
 
-### Database
+### The PHP version
 
-Nouron runs on MySQL 8 everywhere (local, CI, production). Local setup without Docker: see `docs/dev-setup-mysql.md`. The schema is a single baseline migration, the reference data comes from the idempotent `ReferenceDataSeeder`. The test suite uses the separate database `nouron_test`.
-
-### Useful Artisan commands
-
-```bash
-# Sync ship/building/knowledge values from config files to the database
-php artisan game:sync-config
-
-# Preview sync changes without writing
-php artisan game:sync-config --dry-run
-
-# Manually trigger a game tick (dev/testing — in-game this is triggered by the player)
-php artisan game:tick
-
-# Simulate a game tick and show a before/after diff — no DB writes
-php artisan game:tick-dry-run
-
-# Simulate for a single colony only
-php artisan game:tick-dry-run --colony=1
-
-# Drop all tables, run migrations, and seed (dev only — asks for confirmation)
-php artisan db:reset
-
-# Seed a demo colony state for the logged-in user's colony (useful for UI testing)
-php artisan colony:seed-demo
-```
-
-### Sol trigger
-
-In solo mode the player manually advances the game by clicking "Nächsten Sol starten" in the UI — there is no fixed scheduler. The `game:tick` command can be used from the terminal for dev/testing purposes.
-
-> **Note:** The Laravel scheduler (`routes/console.php`) still contains a legacy `dailyAt('03:00')` entry. This will be replaced once the Run system and the in-game trigger are implemented (see GDD §2).
-
-## Environment & Dev Settings
-
-Copy `.env.example` to `.env`. The most relevant settings for local development:
-
-### Game Bypass Flags
-
-These flags disable specific game rule checks so you can test individual systems freely. All default to `false` (rules enforced).
-
-| Flag | What it bypasses |
-|------|-----------------|
-| `GAME_BYPASS_AP=true` | Navigation, Economy and Construction AP checks |
-| `GAME_BYPASS_RESOURCES=true` | Resource cost checks when building/researching |
-| `GAME_BYPASS_SUPPLY=true` | Supply capacity checks for buildings, ships and advisors |
-
-**Common test scenarios:**
-
-```bash
-# Free-click everything (no checks at all) — fastest way to explore the game
-GAME_BYPASS_AP=true
-GAME_BYPASS_RESOURCES=true
-GAME_BYPASS_SUPPLY=true
-
-# Test AP behaviour with real checks active
-GAME_BYPASS_AP=false
-GAME_BYPASS_RESOURCES=true
-GAME_BYPASS_SUPPLY=true
-
-# Test Supply behaviour with real checks active
-GAME_BYPASS_AP=true
-GAME_BYPASS_RESOURCES=true
-GAME_BYPASS_SUPPLY=false
-```
-
-> **Note:** All bypass flags are blocked in production — the app will refuse to start if any flag is `true` when `APP_ENV=production`.
-
-> **Deprecated:** `GAME_DEV_MODE=true` still works as a shortcut (sets all three flags) but logs a deprecation warning. Use the individual flags instead.
+Until 2026-12-20 the game was a Laravel application. The last PHP state is the git tag `letzter-php-stand`.
 
 ## Bug Tracker
 
@@ -142,7 +59,6 @@ All graphics and texts are licensed (unless otherwise noted) under Creative Comm
 * (en) http://creativecommons.org/licenses/by-nc-sa/3.0/de/deed.en
 
 This project uses third-party frameworks and libraries with their own licenses:
-* [Laravel](https://laravel.com/)
-* [Alpine.js](https://alpinejs.dev/)
-* [PicoCSS](https://picocss.com/)
+* [Svelte](https://svelte.dev/) / [SvelteKit](https://svelte.dev/docs/kit)
+* [Zod](https://zod.dev/)
 * [Bootstrap Icons](https://icons.getbootstrap.com/) (fonts only)

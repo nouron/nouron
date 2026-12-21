@@ -1,10 +1,10 @@
-// Game data exported from the PHP sources (tools/port/export-data.php).
-import configJson from './data/config.json' with { type: 'json' };
+// Game data: values in data/config (with their balance history), reference rows in data/reference.json.
+import configData from './data/config.ts';
 import reference from './data/reference.json' with { type: 'json' };
 
 export { reference };
 
-export const config = configJson;
+export const config = configData;
 
 interface BuildingOverrides {
   id: number;

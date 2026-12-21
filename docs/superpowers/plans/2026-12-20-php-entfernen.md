@@ -1,6 +1,6 @@
 # Plan: PHP vollständig entfernen
 
-Stand 2026-12-20, freigegeben. Grundlage: ADR 0008.
+**Erledigt 2026-12-21** (Etappen 1–5; Etappe 6, breitere Karte, steht noch aus). Stand 2026-12-20, freigegeben. Grundlage: ADR 0008.
 
 ## Entscheidungen (Owner, 2026-12-20)
 

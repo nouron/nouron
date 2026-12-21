@@ -71,7 +71,7 @@ Gefahren sind klein, lokal und richten sich gegen die Kolonie selbst statt gegen
 
 > Es gibt keine eigene „defensive" AP-Kategorie — alle AP stammen aus einem gemeinsamen Pool (§13.1). Das Prinzip lautet daher: **Vorsorge kostet AP, das sonst in Wachstum fließen würde** — nicht als Strafe, sondern als Konkurrenz um denselben Pool.
 
-**Navigation-AP** (Domäne des Raumfahrers): fließt entweder in ring-gestaffelte Tile-Erkundung (Kosten steigen mit dem Ring, `colony.explore_cost_per_ring`) oder in den Dispatch von Hangar-Schiffen auf Außenmissionen (AP und Organika-Proviant je Sol Distanz, `config/missions.php`). Wer eine Mission entsendet, deckt in diesem Sol weniger neues Terrain auf — eine echte, rein zivile Opportunitätskostenentscheidung.
+**Navigation-AP** (Domäne des Raumfahrers): fließt entweder in ring-gestaffelte Tile-Erkundung (Kosten steigen mit dem Ring, `colony.explore_cost_per_ring`) oder in den Dispatch von Hangar-Schiffen auf Außenmissionen (AP und Organika-Proviant je Sol Distanz, `game/src/data/config/missions.ts`). Wer eine Mission entsendet, deckt in diesem Sol weniger neues Terrain auf — eine echte, rein zivile Opportunitätskostenentscheidung.
 
 **Bau-AP** (Domäne des Baumeisters): fließt entweder in Gebäudeausbau (Wachstum) oder in Reparatur beschädigter Gebäude (Vorsorge gegen die Kolonistengefahren aus §9). Ein gut gewartetes Gebäude übersteht ein Ereignis fast unbeschadet, ein vernachlässigtes nimmt Schaden — Reparatur kostet je Punkt weniger AP als Ausbau, sie konkurriert nur mit ihm um denselben Pool.
 
@@ -163,7 +163,7 @@ php artisan game:tick --tick=N  # erzwingt Tick-Nummer N (nur für Tests)
 - Artisan-Command: `app/Console/Commands/GameTick.php`
 - Tick-Berechnung: `app/Services/TickService.php`
 - Tick-Counter: `runs.current_tick` (DB-Spalte, Integer, pro Run)
-- Konfiguration: `config/game.php → tick`
+- Konfiguration: `game/src/data/config/game.ts → tick`
 - Alle Schritte eines Ticks laufen in einer einzigen DB-Transaktion (atomar)
 
 ### Reihenfolge der Tick-Phasen
@@ -194,7 +194,7 @@ php artisan game:tick --tick=N  # erzwingt Tick-Nummer N (nur für Tests)
 | 5  | Organika | Organics | Or | Ja |
 | 12 | Vertrauen | Trust | V | Nein |
 
-Startwerte pro Lauf: siehe `config/game.php`; siehe auch `docs/game-reference.md#ressourcen-startwerte`.
+Startwerte pro Lauf: siehe `game/src/data/config/game.ts`; siehe auch `docs/game-reference.md#ressourcen-startwerte`.
 
 Alle Ressourcen gehören der einen Kolonie des Spielers; das Spiel unterscheidet nicht zwischen „Spieler-" und „Kolonie-Ressourcen". Kolonisten tragen intern den Code-Schlüssel `supply` (siehe §6 und `GLOSSAR.md`).
 
@@ -224,7 +224,7 @@ Daraus folgt zwingend `Preis(Regolith) < Preis(Organika) < Preis(Werkstoffe)` un
 
 | Ressource | Gebäude früh (Rohbau) | Gebäude spät (High-Tech) | Schiffe | Reparatur |
 |-----------|----------------------|--------------------------|---------|-----------|
-| Regolith | Ja (außer CC + Harvester) | Ja (außer CC + Harvester) | Nein | Ja (außer CC + Harvester); pro Reparatur-Schritt siehe config/game.php |
+| Regolith | Ja (außer CC + Harvester) | Ja (außer CC + Harvester) | Nein | Ja (außer CC + Harvester); pro Reparatur-Schritt siehe game/src/data/config/game.ts |
 | Werkstoffe | Nein | Ja (Akzent, nicht Hauptkosten) | Nein | Nein |
 | Organika | Nein | Nein | Nein | Nein |
 | Credits | Nein | Nein | **Ja — nur Credits** (Nexus-Anfrage) | Nein |
@@ -246,7 +246,7 @@ Werkstoffe können **nicht lokal produziert** werden — die Kolonie ist zu klei
 
 > **Werkstoffe sind eine eigene Ressource.** Sie tragen die dritte Achse des Tauschdreiecks (§4a), die Lv1-Funktion der Uplink-Station (§4), den qualitativen Rang-3-Vorteil des Konsuls (§12), zwei Missionsbelohnungen (§8b) und eine Run-Aufgabe (§15); Credits können keine dieser Rollen übernehmen.
 
-> **Designprinzip Knappheit:** Werkstoffe sind das „Salz", Regolith das „Mehl". Späte/High-Tech-Gebäude verlangen Werkstoffe nur als **Akzent**, nie als Hauptkosten — denn jeder Werkstoff ist eine harte Credits-Ausgabe über den Import (siehe `config/game.php` für exakte Kosten). Die Knappheit erzwingt eine Credits-Allokations-Entscheidung (Werkstoff-Import vs. Schiffsanfragen vs. Berater), bleibt aber durch den garantierten Nexus-Import planbar statt zum Glücksspiel zu werden.
+> **Designprinzip Knappheit:** Werkstoffe sind das „Salz", Regolith das „Mehl". Späte/High-Tech-Gebäude verlangen Werkstoffe nur als **Akzent**, nie als Hauptkosten — denn jeder Werkstoff ist eine harte Credits-Ausgabe über den Import (siehe `game/src/data/config/game.ts` für exakte Kosten). Die Knappheit erzwingt eine Credits-Allokations-Entscheidung (Werkstoff-Import vs. Schiffsanfragen vs. Berater), bleibt aber durch den garantierten Nexus-Import planbar statt zum Glücksspiel zu werden.
 
 ### Credits-Einnahmen
 
@@ -271,7 +271,7 @@ Ausgaben: Berater-Anstellung, -Beförderung und -Unterhalt (§13), Schiffsanfrag
 
 ### Gebäude (Phase 3 — vollständige Liste)
 
-13 Gebäude (`config/buildings.php`; Max-Level je Instanz, Wohnhabitat zusätzlich max. 6 Instanzen, alle übrigen genau eine Instanz):
+13 Gebäude (`game/src/data/config/buildings.ts`; Max-Level je Instanz, Wohnhabitat zusätzlich max. 6 Instanzen, alle übrigen genau eine Instanz):
 
 | ID | Config-Key | Name (DE) | Name (EN) | Max-Level | Voraussetzung |
 |----|------------|-----------|-----------|-----------|---------------|
@@ -325,20 +325,20 @@ Das Baumenü zeigt auch Gebäude, die der Spieler noch nicht platzieren darf, un
 
 ### Baukosten & Level-Up-Kosten
 
-Der Hex-Bau-Flow zieht Ressourcen ab (canonical source: `config/buildings.php → build_cost` / `regolith_per_levelup`, in die `building_costs`-Tabelle gesynct via `game:sync-config`). Drei getrennte Kosten-Achsen:
+Der Hex-Bau-Flow zieht Ressourcen ab (canonical source: `game/src/data/config/buildings.ts → build_cost` / `regolith_per_levelup`, in die `building_costs`-Tabelle gesynct via `game:sync-config`). Drei getrennte Kosten-Achsen:
 
 **1. Errichten (Tile leer → Level 1, Einmal-Abzug):** Beim Platzieren zahlt der Spieler die Errichtungskosten **und** das Level-Up-Regolith für Stufe 1 in einer Zahlung; die Stufe 0→1 kostet danach nur noch AP.
-- **Regolith** für alle Gebäude außer CC + Harvester (Kosten gestaffelt nach Gebäudetyp und Verfügbarkeitspfad; siehe `config/buildings.php → build_cost`).
+- **Regolith** für alle Gebäude außer CC + Harvester (Kosten gestaffelt nach Gebäudetyp und Verfügbarkeitspfad; siehe `game/src/data/config/buildings.ts → build_cost`).
 - **Werkstoffe** nur für späte/High-Tech-Gebäude **ab CC Lv3+**, als knapper Akzent, nicht als Hauptkosten (jeder Werkstoff ist eine harte Credits-Ausgabe über den Import, §3). Uplink-Station Lv1, Analytik-Labor und Hangar sind **werkstofffrei** (Uplink-Station ist das Import-Gate, würde eine Zirkelschluss-Regel erzeugen; die Pfad-Gebäude erhalten dieselbe Behandlung zur Pfad-Parität). Siehe `docs/game-reference.md#gebäude-baukosten` für exakte Werte.
 - **Kolonisten-Gate:** Bau nur möglich, wenn genug freie Kolonisten für die Arbeitsplätze des Gebäudes da sind (`supply_cost`, §6). Kein Abzug — reine Belegungsprüfung.
 
 **2. Level-Up (jedes Level, flach — keine Eskalation):**
 - **Regolith:** Ein fester, flacher Betrag je Level, gleich für alle Gebäude außer CC und Harvester (`game.build.levelup_regolith_flat`, `docs/game-reference.md`). Bewusst keine pro-Level-Steigerung. Abzug erst beim **Abschluss** des Level-Ups (`ap_spend ≥ ap_for_levelup`), nicht pro AP-Klick → AP-Invest bleibt reibungsarm.
-- **CC-Upgrade (Sonderfall):** skaliert mit dem Ziel-Level, das CC ist der zentrale Progressionshebel. Er bleibt eine bewusste Regolith-Investition und kostet **zusätzlich steigende AP je Stufe** (siehe `config/buildings.php`, `docs/game-reference.md`) — AP ist die Währung des Tempos. Zusammen mit dem Stufen-Gate (§13 „Slot-System") entscheidet die CC, wie schnell die Kolonie in die Tiefe wachsen darf.
+- **CC-Upgrade (Sonderfall):** skaliert mit dem Ziel-Level, das CC ist der zentrale Progressionshebel. Er bleibt eine bewusste Regolith-Investition und kostet **zusätzlich steigende AP je Stufe** (siehe `game/src/data/config/buildings.ts`, `docs/game-reference.md`) — AP ist die Währung des Tempos. Zusammen mit dem Stufen-Gate (§13 „Slot-System") entscheidet die CC, wie schnell die Kolonie in die Tiefe wachsen darf.
 - Harvester: **kein Level-Up** (§13.5). Er liefert ein festes Regolith-Grundeinkommen je Standort; Wachstum kommt aus Kenntnissen (`geology`), Funden, Missionen und Handel.
 
 **3. Reparatur (laufender Dauer-Sink):**
-- **Ein AP je Klick, ein Klick stellt mehrere Status-Punkte her, Regolith je wiederhergestelltem Punkt** (`config/game.php → repair`). Fehlen weniger Punkte, als ein Klick herstellt, werden nur diese wiederhergestellt und bezahlt; der AP bleibt. Decay läuft bis Run-Ende → Reparatur hält Regolith über den gesamten Run relevant (Errichtungs-/Level-Up-Kosten allein versiegen nach Vollausbau).
+- **Ein AP je Klick, ein Klick stellt mehrere Status-Punkte her, Regolith je wiederhergestelltem Punkt** (`game/src/data/config/game.ts → repair`). Fehlen weniger Punkte, als ein Klick herstellt, werden nur diese wiederhergestellt und bezahlt; der AP bleibt. Decay läuft bis Run-Ende → Reparatur hält Regolith über den gesamten Run relevant (Errichtungs-/Level-Up-Kosten allein versiegen nach Vollausbau).
 - **Hartes Gate:** kein Regolith → Reparatur-Button gesperrt, Tooltip verweist auf Harvester-Reparatur. Kein Negativ-Saldo, kein Schuldensystem.
 - **CC + Harvester ausgenommen** (AP-only) → die Regolith-Quelle bleibt immer reparierbar, die Decay-Spirale ist ein erholbarer Rückschlag, kein Hard-Deadlock.
 
@@ -358,15 +358,15 @@ Alle vier Aktionen finden ausschließlich im Tile-Panel der Kolonieansicht statt
 Die Leitstelle ist ein auf 1 Instanz begrenztes Infrastrukturgebäude (CC Lv2, max. Lv3). Sie ist kein Pfadwahl-Kandidat und unterliegt keinem Pfadwahl-Bau-Gate. Sie öffnet **keinen Berater-Slot** — sie trägt sich vollständig über ihre drei unabhängigen Effekte:
 
 **Passiv — Vertrauen-Bonus:**
-Ein Bonus pro Level (kumulativ). Thematisch: "Die Bevölkerung fühlt sich durch Schutzinfrastruktur sicherer." Bewusst niedriger als andere Wohlfahrts-Gebäude — Sicherheitsinfrastruktur ist utilitaristisch, kein Luxus-Bonus. Exakte Werte: `config/buildings.php`.
+Ein Bonus pro Level (kumulativ). Thematisch: "Die Bevölkerung fühlt sich durch Schutzinfrastruktur sicherer." Bewusst niedriger als andere Wohlfahrts-Gebäude — Sicherheitsinfrastruktur ist utilitaristisch, kein Luxus-Bonus. Exakte Werte: `game/src/data/config/buildings.ts`.
 
 **Passiv — Event-Dämpfung:**
-Wenn der Hub aktiv ist, rückt jedes negative Vertrauens-Ereignis um einen festen Betrag näher an null (absolut, kein Prozentsatz; ein kleiner Malus kann ganz entfallen; siehe `config/buildings.php → trust_event_mitigation`). Gilt für alle negativen Ereignisse, vor allem `encounter_lost` und `colony_threatened`, nicht für die Hungerstrafe. Thematisch: "Der Hub sorgt nicht dafür, dass Vorfälle ausbleiben — er verhindert, dass sie eskalieren."
+Wenn der Hub aktiv ist, rückt jedes negative Vertrauens-Ereignis um einen festen Betrag näher an null (absolut, kein Prozentsatz; ein kleiner Malus kann ganz entfallen; siehe `game/src/data/config/buildings.ts → trust_event_mitigation`). Gilt für alle negativen Ereignisse, vor allem `encounter_lost` und `colony_threatened`, nicht für die Hungerstrafe. Thematisch: "Der Hub sorgt nicht dafür, dass Vorfälle ausbleiben — er verhindert, dass sie eskalieren."
 
 **Passiv — Level-Down-Recycling:**
-Wenn ein Gebäude durch Decay ein Level verliert, gibt die Kolonie automatisch einen kleinen Anteil der Errichtungskosten zurück (Regolith, Werkstoffe). Das Recycling gibt es erst ab Leitstellen-Stufe 3. Der Anteil liegt bewusst deutlich unter dem Reparaturwert, damit kein Anreiz entsteht, Verfall absichtlich zu provozieren. Exakte Prozentsätze: `config/buildings.php`.
+Wenn ein Gebäude durch Decay ein Level verliert, gibt die Kolonie automatisch einen kleinen Anteil der Errichtungskosten zurück (Regolith, Werkstoffe). Das Recycling gibt es erst ab Leitstellen-Stufe 3. Der Anteil liegt bewusst deutlich unter dem Reparaturwert, damit kein Anreiz entsteht, Verfall absichtlich zu provozieren. Exakte Prozentsätze: `game/src/data/config/buildings.ts`.
 
-> **TODO Balance:** Alle drei Effekte (trust-Bonus, Event-Dämpfungsbetrag, Recycling-%) nach erstem Playtest kalibrieren (siehe `config/buildings.php`). Compounds-Anforderung ist akzeptiert: Hub ist kein Progression-Gate (CC Lv3 hat kein Pflichtgebäude), sondern ein optionaler Resilienz-Baustein. In runs mit schlechtem Trade-Zugang kann der Hub später kommen — das verzögert nichts Zwingendes.
+> **TODO Balance:** Alle drei Effekte (trust-Bonus, Event-Dämpfungsbetrag, Recycling-%) nach erstem Playtest kalibrieren (siehe `game/src/data/config/buildings.ts`). Compounds-Anforderung ist akzeptiert: Hub ist kein Progression-Gate (CC Lv3 hat kein Pflichtgebäude), sondern ein optionaler Resilienz-Baustein. In runs mit schlechtem Trade-Zugang kann der Hub später kommen — das verzögert nichts Zwingendes.
 
 ---
 
@@ -384,7 +384,7 @@ Die Uplink-Station ist das einzige Kommunikationsgebäude der Kolonie — 1 Inst
 
 **Baukosten Lv1:** Ausschließlich Regolith + Credits — keine Werkstoffe, um einen Zirkelschluss zu vermeiden (Werkstoffe über Nexus anfordern setzt das Gebäude voraus).
 
-> **Offene Ideen (nicht umgesetzt):** häufigerer Besuch des Reisenden Händlers ab Lv2; Run-Abschluss-Aktion „Kolonialbericht" mit Meta-Bonus für den nächsten Run (Lv3). Baukosten und Effekt-Parameter: siehe `config/buildings.php`.
+> **Offene Ideen (nicht umgesetzt):** häufigerer Besuch des Reisenden Händlers ab Lv2; Run-Abschluss-Aktion „Kolonialbericht" mit Meta-Bonus für den nächsten Run (Lv3). Baukosten und Effekt-Parameter: siehe `game/src/data/config/buildings.ts`.
 
 ---
 
@@ -399,11 +399,11 @@ Jede Ausbaustufe schaltet einen zusätzlichen Handelskanal frei, kumulativ: Stuf
 
 **Stufe III (A13):** Stufe III senkt den **Preis** des Nexus-Direktimports (Werkstoffe sowie die verzögerten Importe von Regolith und Organika). Ausdrücklich **nicht** die Lieferzeit: sie bleibt eine reine Uplink-Station-Frage (siehe Direktimport-Abschnitt oben). Der Nexus-Kanal hat bewusst nur diese zwei Quellen (Handelsposten, `trade`) und keinen Konsul-Anteil; damit bleibt sein Vorteil klein genug, dass der Nexus auch im besten Fall der teurere Fallback über dem lokalen Preisniveau bleibt. Hier wirkt der Vorteil als Preisnachlass in genau der angezeigten Höhe.
 
-Exakter Rabattsatz: `config/buildings.php` → `merchant_price_bonus`.
+Exakter Rabattsatz: `game/src/data/config/buildings.ts` → `merchant_price_bonus`.
 
-**Zusätzlich — Kenntnis-Preisbonus:** Die `trade`-Kenntnis liefert unabhängig vom Handelsposten einen eigenen Preis-Bonus auf den Handelskanälen (Cantina-Angebote, Corvans Sonderinventar, Nexus-Kanäle). Beide Quellen stacken additiv im Handelsvorteil (§12), ohne Ausschluss. Exakte Werte: `config/knowledge.php` → `trade.trade_price_bonus_per_lv`.
+**Zusätzlich — Kenntnis-Preisbonus:** Die `trade`-Kenntnis liefert unabhängig vom Handelsposten einen eigenen Preis-Bonus auf den Handelskanälen (Cantina-Angebote, Corvans Sonderinventar, Nexus-Kanäle). Beide Quellen stacken additiv im Handelsvorteil (§12), ohne Ausschluss. Exakte Werte: `game/src/data/config/knowledge.ts` → `trade.trade_price_bonus_per_lv`.
 
-> **TODO Balance:** Baukosten und Decay nach erstem Playtest festlegen (siehe `config/buildings.php`).
+> **TODO Balance:** Baukosten und Decay nach erstem Playtest festlegen (siehe `game/src/data/config/buildings.ts`).
 
 ---
 
@@ -416,7 +416,7 @@ Jedes Koloniegebäude hat ein `status_points`-Feld. Das Maximum (`max_status_poi
 - **Leveled** — ein Objekt auf einem Tile, wird stufenweise ausgebaut (z.B. CC Lv1→5, Agrardom). Ein Klick auf das Tile → "Ausbauen". (Der Harvester ist **nicht** leveled — `max_level = 1`, §13.5.)
 - **Instanced** — jede Einheit ist ein eigenes Objekt auf einem eigenen Tile (z.B. Wohnhabitat max. 6 Einheiten). Jede Instanz kann separat auf Lv1–3 ausgebaut werden und hat eigene Status-Points.
 
-Das Config-Flag `is_instanced` in `config/buildings.php` steuert das Verhalten. In der DB haben Instanced Buildings eine `instance_id` als Teil des zusammengesetzten PK (`colony_id + building_id + instance_id`).
+Das Config-Flag `is_instanced` in `game/src/data/config/buildings.ts` steuert das Verhalten. In der DB haben Instanced Buildings eine `instance_id` als Teil des zusammengesetzten PK (`colony_id + building_id + instance_id`).
 
 Das UI-Verb ist immer identisch: **"Tile ausbauen"** — ob Leveled oder Instanced darunterliegt, ist ein Implementierungsdetail das der Spieler nicht sieht. "Neues Wohnhabitat bauen" bedeutet: neues Tile mit Instanz Lv1 belegen. "Wohnhabitat ausbauen" bedeutet: bestehende Instanz von Lv1 auf Lv2 heben.
 
@@ -442,7 +442,7 @@ Die Kommandozentrale schaltet durch Level-Upgrades zusätzliche **Terrain-Tiles*
 
 **Freischalt-Logik:** Tiles werden in Ringfolge (Ring 1 zuerst, dann Ring 2, dann Ring 3) und innerhalb eines Rings in fester Reihenfolge (Tile-ID-Reihenfolge) freigeschaltet. Regolith-Tiles (`regolith_*`) und unpassierbare Tiles (`terrain_impassable`) werden dabei übersprungen und zählen nicht — sie bleiben dauerhaft Exploration Zone.
 
-Colony-Zone-Expansion (Tiles pro CC-Level): siehe `config/game.php → colony_zone_expansion`.
+Colony-Zone-Expansion (Tiles pro CC-Level): siehe `game/src/data/config/game.ts → colony_zone_expansion`.
 
 **Maximum:** Die Kolonie-Zone reicht bis zu einem festen Limit (siehe config oben). Bei vollständigem Ausbau aller anderen Gebäude bleiben je nach Konstellation noch Slots für Wohnhabitate — die Knappheit ist bewusst: Wohnhabitate konkurrieren mit Produktionsgebäuden um denselben Tile-Pool.
 
@@ -461,7 +461,7 @@ Die CC-Startposition ist pro Run zufällig. Das erzeugt unterschiedliche Ausgang
 - **Erschließen** (CC-Level): Die Kommandozentrale macht angrenzendes Gelände *bebaubar* (erweitert die Kolonie-Zone). Sie deckt das Tile **nicht** automatisch auf — ein neu erschlossenes Zone-Tile bleibt im Fog, bis es erkundet oder bebaut wird.
 - **Erkunden** (Navigation-AP): Erkundungsaktion oder Erkundungsflug lüften den Nebel und finden Ressourcen/Signale. Erkunden ist die einzige Quelle von Tile-Wissen.
 
-Die AP-Kosten pro erkundetem Tile steigen mit dem Ring (`config/game.php → colony.explore_cost_per_ring`): Die inneren Ringe kosten gleich wenig, der äußerste Ring mehr. Den Großteil der Bremse trägt der kleine Tagespool selbst; die teurere Außenkante erhält das Profil „nah billig, fern teuer" und verlangsamt das vollständige Aufdecken der Karte bewusst — eine Pauschalrate würde die Karte zu schnell enthüllen und den Spannungswert des Fog of War zunichtemachen. Ab einer `cartography`-Stufe ist die erste Erkundung je Sol kostenlos (§13.3), Lenns Gutschein macht eine einzelne Erkundung kostenlos (§12). Ring 1 ist beim Run-Start bereits automatisch erkundet; der Kostensatz greift praktisch nur für nachträglich erschlossene Tiles.
+Die AP-Kosten pro erkundetem Tile steigen mit dem Ring (`game/src/data/config/game.ts → colony.explore_cost_per_ring`): Die inneren Ringe kosten gleich wenig, der äußerste Ring mehr. Den Großteil der Bremse trägt der kleine Tagespool selbst; die teurere Außenkante erhält das Profil „nah billig, fern teuer" und verlangsamt das vollständige Aufdecken der Karte bewusst — eine Pauschalrate würde die Karte zu schnell enthüllen und den Spannungswert des Fog of War zunichtemachen. Ab einer `cartography`-Stufe ist die erste Erkundung je Sol kostenlos (§13.3), Lenns Gutschein macht eine einzelne Erkundung kostenlos (§12). Ring 1 ist beim Run-Start bereits automatisch erkundet; der Kostensatz greift praktisch nur für nachträglich erschlossene Tiles.
 
 Daraus folgt:
 - **Kolonie-Zone-Tiles** sind baubar, aber ggf. noch im Fog (`is_colony_zone=1, is_explored=0`). **Bauen auf einem solchen Tile deckt es auf** ("siedeln → sehen"). Der Spieler kann optional vorher per Navigation-AP erkunden, um vor dem Bauen zu sehen, was dort liegt (z.B. Gefahrenzone).
@@ -492,7 +492,7 @@ Organika entsteht nicht auf Tiles (biologische Materialien kommen auf Planeten n
 Organika wird **nicht** in Bau- oder Schiffskosten verwendet (§3 Verwendungsmatrix). Ihre Sinks (implementiert):
 
 1. **Verpflegung (laufend):** Zielregel (Owner-Entscheidung): **1 Organika versorgt 1 Kolonisten pro Sol**, und verpflegt werden **alle Kolonisten**, nicht nur die beschäftigten. *Umsetzungsstand:* Der Code rechnet noch mit einem Teiler und der Zahl der beschäftigten Kolonisten (`game.food.supply_per_eater`, `ResourcesService::foodNeed()`); die Angleichung samt Produktions-Abstimmung steht aus (ROADMAP T36, T43-G7). Tick-Reihenfolge: Produktion → Verpflegung → Vertrauen (Schritt 3a). Deckt der Vorrat den Bedarf → Bonus-Vertrauen, Hunger-Streak zurückgesetzt. Reicht der Vorrat nicht → verfügbarer Rest wird verbraucht, Hunger-Streak wächst, und ein Trust-Malus nach Anteil der Unversorgten greift (`TrustService::hungerPenalty`) — kein weicher Einmal-Tick, sondern Druck über die AP: weniger Vertrauen → tiefere Stufe → AP-Abzug → weniger Spielraum, die Versorgung zu reparieren (die Produktion selbst bleibt seit T59 unberührt). Sättigung setzt den Streak (und damit den Malus) sofort zurück. Macht den Agrardom zum Pflichtgebäude.
-2. **Missions-Proviant (einmalig):** Hangar-Dispatch (`HangarService::dispatchShip`) kostet beim Start Organika je Sol Distanz (Crew-Verpflegung) **und** AP je Sol Distanz; bei Mangel an beidem wird die Entsendung blockiert. (Config `config/missions.php → organika_per_sol` / `nav_ap_per_sol`.)
+2. **Missions-Proviant (einmalig):** Hangar-Dispatch (`HangarService::dispatchShip`) kostet beim Start Organika je Sol Distanz (Crew-Verpflegung) **und** AP je Sol Distanz; bei Mangel an beidem wird die Entsendung blockiert. (Config `game/src/data/config/missions.ts → organika_per_sol` / `nav_ap_per_sol`.)
 3. **Handel:** Organika ist in der Cantina gegen Credits verkaufbar (`bar.base_prices`).
 
 Drei handelbare Kolonieressourcen (Regolith, Werkstoffe, Organika) erhalten bewusst das Catan-Tauschdreieck — mit nur zwei kollabiert die Handelstiefe.
@@ -509,7 +509,7 @@ Events können sich auf der Kolonieoberfläche abspielen (z.B. Meteoriteneinschl
 
 ### Tile-Typ-Katalog
 
-Tile-Typen definieren die **Mechanik** eines Tiles — nicht sein Aussehen. Die visuelle Darstellung hängt vom Planetentyp ab (Theme-Schicht, unabhängig vom Tile-Typ). Definitionen in `config/tile_types.php`.
+Tile-Typen definieren die **Mechanik** eines Tiles — nicht sein Aussehen. Die visuelle Darstellung hängt vom Planetentyp ab (Theme-Schicht, unabhängig vom Tile-Typ). Definitionen in `game/src/data/config/tile_types.ts`.
 
 **Terrain-Tiles:**
 
@@ -536,7 +536,7 @@ Zwei unabhängige Achsen, je drei Stufen: Ertrag (Rg pro Sol, `y1`-`y3`) und Mä
 
 Zu Run-Beginn wird ein fester Pool von Signalen auf Außenring-Felder verteilt (`game.finds.start_pool`); was jeder Typ bringt, steht in `game.finds.types`. Das Signal bleibt bis zum Tiefenscan verborgen (§4a „Signale, Tiefenscan, Bergung").
 
-Die weiteren `event_*`-Typen in `config/tile_types.php` (Wrack, Ruine, Bunker, Sonde, Kristall, Auslass, Höhle, Depot, Signal, Anomalie) werden von der Kartengenerierung nicht gesetzt. Die Missionen, die ein Ruinen-Tile als Ziel brauchen, sind im Normalbetrieb daher nicht erreichbar (ROADMAP T31).
+Die weiteren `event_*`-Typen in `game/src/data/config/tile_types.ts` (Wrack, Ruine, Bunker, Sonde, Kristall, Auslass, Höhle, Depot, Signal, Anomalie) werden von der Kartengenerierung nicht gesetzt. Die Missionen, die ein Ruinen-Tile als Ziel brauchen, sind im Normalbetrieb daher nicht erreichbar (ROADMAP T31).
 
 ### Planetentypen
 
@@ -597,7 +597,7 @@ Was ein Pfad liefert, ist deshalb ein **Vorsprung von 1–2 CC-Leveln** in seine
 
 ### Vertiefung: dieselbe Struktur in allen drei Pfadgebäuden
 
-> **Status: umgesetzt (T41), alle Werte Platzhalter** (`config/path_depth.php`, nicht gemessen). Umsetzungsplan und offene Fragen: `docs/superpowers/specs/2026-10-23-pfad-vertiefung.md`.
+> **Status: umgesetzt (T41), alle Werte Platzhalter** (`game/src/data/config/path_depth.ts`, nicht gemessen). Umsetzungsplan und offene Fragen: `docs/superpowers/specs/2026-10-23-pfad-vertiefung.md`.
 
 Jedes Pfadgebäude bietet mehrere **Dinge**, und jedes Ding lässt sich in fünf Stufen vertiefen. Bei den Kenntnissen ist das längst so: sieben Kenntnisse, jede in Stufen erforschbar (§10); jede hängt an ihrem eigenen Gebäude, das Labor macht die Forschung schneller und genauer. Cantina und Hangar bekommen dieselbe Bauart:
 
@@ -662,7 +662,7 @@ Der Harvester (Regolith) und der Agrardom (Organika) sind der **gemeinsame Socke
 
 **Mechanik: Organika-Verkauf als Angebotstyp des Reisenden Händlers.** Neben Kauf (Credits→Ressource) und Tausch (Ressource↔Ressource) gibt es den **Verkauf** (Organika→Credits), eng gefasst nur für Organika — Regolith- und Werkstoff-Verkauf bleiben außen vor, damit kein Umweg zur Regolith-Beschaffung entsteht.
 
-- **Preis:** deutlich unter dem Kaufpreis der Gegenrichtung, damit Arbitrage unattraktiv bleibt (`config/game.php`).
+- **Preis:** deutlich unter dem Kaufpreis der Gegenrichtung, damit Arbitrage unattraktiv bleibt (`game/src/data/config/game.ts`).
 - **Reserve-Untergrenze:** Verkaufslose nur, solange der Bestand über einer Mindestreserve liegt (Vielfaches des Sol-Bedarfs `food_need`) — schützt die Hunger-Spirale (§3/§4a) vor Leerverkauf.
 - **Zugang:** Corvan (Kanal 2, §12) bringt die Verkaufslose bei jedem Besuch mit. Bar-gated (Cantina Lv1+), aber nicht Konsul-exklusiv — der Konsul verbessert die Konditionen der Kaufangebote und kündigt Corvans Besuche vorab an (Marktbericht, §12); weder Besuchsrhythmus noch Verkaufserlöse skaliert er. Das ist die Pfad-C-Prämie: wer früh in den Konsul investiert, plant besser und kauft günstiger, während alle Pfade Zugang haben, ohne dass der Konsul zur passiven Einnahmequelle wird.
 
@@ -730,8 +730,8 @@ Der Harvester ist das einzige **bewegliche** Gebäude des Spiels (§4 „Harvest
 **Erschöpfung der Vorkommen.** Ein Regolith-Tile trägt einen Harvester eine begrenzte Zeit, dann sinkt der Ertrag:
 
 - `colony_tiles.resource_max` / `resource_amount` — Startvorkommen und Restvorkommen je Tile
-- zwei unabhängige Achsen — Ertrag (Frischwert je Sol) und Mächtigkeit (Gesamtvorkommen), je drei Stufen kombiniert (`config/game.php → harvester`, siehe „Ressource-Tiles" oben) — ein Tile kann also hohen Ertrag bei geringer Mächtigkeit haben oder umgekehrt, nie beides maximal zugleich
-- die Verlege-Vorschau mit Ertragsvergleich und die distanzabhängigen Verlegekosten (`config/game.php`)
+- zwei unabhängige Achsen — Ertrag (Frischwert je Sol) und Mächtigkeit (Gesamtvorkommen), je drei Stufen kombiniert (`game/src/data/config/game.ts → harvester`, siehe „Ressource-Tiles" oben) — ein Tile kann also hohen Ertrag bei geringer Mächtigkeit haben oder umgekehrt, nie beides maximal zugleich
+- die Verlege-Vorschau mit Ertragsvergleich und die distanzabhängigen Verlegekosten (`game/src/data/config/game.ts`)
 
 Damit entsteht die gewollte Schleife: fördern → Ertrag sinkt → Umzug lohnt → ein Sol Produktion und einige AP kosten → neues Tile. **Erkundung bekommt einen konkreten wirtschaftlichen Zweck**, weil man wissen muss, wo das nächste ergiebige Tile liegt, *bevor* der Umzug erzwungen ist.
 
@@ -745,7 +745,7 @@ Ein Tile fördert **konstant zum Frischwert**, bis das Vorkommen aufgebraucht is
 
 **Konstante Förderrate:** Der Ertrag fällt nicht mit sinkendem Restvorkommen ab; eine konstante Rate ist für den Spieler berechenbar. Als Vorwarnung zeigt das Tile-Panel einen serverseitig berechneten „≈N Sole bis Erschöpfung"-Countdown (serverseitig, weil Geologie-Bonus und Besetzungsanteil nur dort zuverlässig bekannt sind). Herleitung: `docs/superpowers/specs/2026-08-10-harvester-constant-yield-design.md`.
 
-**Der eigentliche Regler ist die Umzugsgebühr, nicht die Kurve.** Verlegekosten sind pro Hex gesetzt (`config/game.php`) und machen einen Umzug samt Zielkundschaftung zu einer spürbaren Investition. Spielziel: mehrfache Umzüge pro Run, aber nicht als Routine — die Verlegung ist eine wiederkehrende Entscheidung, kein automatisches Refresh.
+**Der eigentliche Regler ist die Umzugsgebühr, nicht die Kurve.** Verlegekosten sind pro Hex gesetzt (`game/src/data/config/game.ts`) und machen einen Umzug samt Zielkundschaftung zu einer spürbaren Investition. Spielziel: mehrfache Umzüge pro Run, aber nicht als Routine — die Verlegung ist eine wiederkehrende Entscheidung, kein automatisches Refresh.
 
 **Sichtbarkeit für den Spieler.** Die Schleife funktioniert nur, wenn der Spieler *vor* dem Erschöpfen ein Ziel kennt. Dafür startet die Kolonie mit zwei vorerkundeten Ausweich-Vorkommen (Ring 3, „Nexus-Scout"-Fund) — ein garantiertes Gegensatzpaar aus hohem Ertrag/geringer Mächtigkeit und niedrigem Ertrag/großer Mächtigkeit, damit die erste Verlege-Entscheidung ein echter Tradeoff ist, nicht nur ein einzelnes bekanntes Ziel. Ein Onboarding-Hint warnt zusätzlich, sobald das Restvorkommen des aktiven Tiles unter die Schwelle `game.harvester.low_regolith_warning_pct` fällt, und erkundete, nicht erschöpfte Ausweich-Tiles sind auf der Hex-Karte markiert. Gegen Ertragssorgen („zu wenig Regolith bei Sol N") wird nicht an `fresh_yield`/`resource_max` gedreht, solange nicht mehrere Messpunkte über verschiedene Tile-Typen und Pfadwahlen vorliegen — das Umzugs-Timing ist der Hebel.
 
@@ -766,7 +766,7 @@ Dazu kommt das **Vorfeld**: Es existiert ab Stufe 1, gehört nur der Geschenk-Dr
 
 ### Datenmodell: `max_level` und `max_instances`
 
-`buildings` führt beide Deckel als getrennte, nullable Felder (`NULL` = unbegrenzt): `max_level` ist der Level-Deckel je Instanz, `max_instances` der Instanz-Deckel instanzierter Gebäude. Gepflegt in `config/buildings.php`, in die DB gesynct via `game:sync-config`; `ColonyController::placeBuilding()` prüft `max_instances`, die Techtree-Gates `max_level`. Decay wird je Instanz verarbeitet (`processBuildingDecay()` filtert nach `instance_id`).
+`buildings` führt beide Deckel als getrennte, nullable Felder (`NULL` = unbegrenzt): `max_level` ist der Level-Deckel je Instanz, `max_instances` der Instanz-Deckel instanzierter Gebäude. Gepflegt in `game/src/data/config/buildings.ts`, in die DB gesynct via `game:sync-config`; `ColonyController::placeBuilding()` prüft `max_instances`, die Techtree-Gates `max_level`. Decay wird je Instanz verarbeitet (`processBuildingDecay()` filtert nach `instance_id`).
 
 ---
 
@@ -799,11 +799,11 @@ produzierte Menge = Σ curve[1..aktuelles Level] × besetzungsanteil
 
 ### Konfiguration
 
-- `config/game.php → production_curve[41]` — Agrardom-Kurve (der Eintrag für den Harvester, 27, ist inert und wird nicht gelesen).
-- `config/game.php → harvester` — Frischwert je Tile-Typ, Vorkommen, Verlegekosten; `geology_harvester_bonus_per_level`, `agronomy_agrardom_bonus_per_level` — Kenntnis-Boni.
+- `game/src/data/config/game.ts → production_curve[41]` — Agrardom-Kurve (der Eintrag für den Harvester, 27, ist inert und wird nicht gelesen).
+- `game/src/data/config/game.ts → harvester` — Frischwert je Tile-Typ, Vorkommen, Verlegekosten; `geology_harvester_bonus_per_level`, `agronomy_agrardom_bonus_per_level` — Kenntnis-Boni.
 - Kumulierte Gesamtwerte je Level: `docs/game-reference.md#ressourcenproduktion`.
 
-Ein neues Produktionsgebäude braucht einen Eintrag in `production_curve` und ein `max_level` in `config/buildings.php`, sonst läuft die Kurve unbegrenzt am letzten definierten Wert weiter (Deckel via `GameTick::cumulativeCurveYield()`).
+Ein neues Produktionsgebäude braucht einen Eintrag in `production_curve` und ein `max_level` in `game/src/data/config/buildings.ts`, sonst läuft die Kurve unbegrenzt am letzten definierten Wert weiter (Deckel via `GameTick::cumulativeCurveYield()`).
 
 ---
 
@@ -821,7 +821,7 @@ freie_kolonisten = wohnraum − laufende_last
 
 `laufende_last` ist die Zahl der **Arbeitsplätze** der Kolonie; jeder Arbeitsplatz bindet einen Kolonisten. Der zweite Summand ist die **Reserve**: Ein platziertes, noch nicht fertiggestelltes Gebäude belegt bereits die Arbeitsplätze seiner ersten Ausbaustufe (siehe „Supply als Bau-Gate" unten).
 
-Exakte Faktoren und ein Rechenbeispiel: `docs/game-reference.md` Abschnitt 10 (Wohnraum-Formel) / `config/game.php → supply`.
+Exakte Faktoren und ein Rechenbeispiel: `docs/game-reference.md` Abschnitt 10 (Wohnraum-Formel) / `game/src/data/config/game.ts → supply`.
 
 ### Die drei Begrenzungsachsen
 
@@ -840,7 +840,7 @@ Daraus folgt die Strategie-Abwägung:
 | **Breit** (viele Gebäude auf niedrigem Level) | AP (Errichten kostet nur die halben Levelup-Kosten, §13.3), Kolonisten (nur 1 Level je Gebäude) | Bauplatz, Instandhaltung (Decay zählt pro Gebäudetyp, level-unabhängig) |
 | **Tief** (wenige Gebäude hoch) | Bauplatz, Instandhaltung | AP (Kostenkurve wächst mit dem Level), Kolonisten (Level × Arbeitsplatzbedarf) |
 
-> **Warum die Spreizung des Arbeitsplatzbedarfs (`supply_cost`) trägt:** Die Nennwerte sind bewusst gespreizt, aber weil sie mit dem Level multipliziert werden, ist die effektive Spreizung weit größer. Produktionsgebäude brauchen wenige Arbeitsplätze, Dienstleistungsgebäude viele. Ein hoch ausgebautes Analytik-Labor kann so viele Kolonisten binden wie mehrere niedriger ausgebaute Produktionsgebäude zusammen. Das ist die eigentliche Kompositionsentscheidung des Supply-Systems — Exakte Werte: `config/buildings.php` (`supply_cost`) / `docs/game-reference.md`.
+> **Warum die Spreizung des Arbeitsplatzbedarfs (`supply_cost`) trägt:** Die Nennwerte sind bewusst gespreizt, aber weil sie mit dem Level multipliziert werden, ist die effektive Spreizung weit größer. Produktionsgebäude brauchen wenige Arbeitsplätze, Dienstleistungsgebäude viele. Ein hoch ausgebautes Analytik-Labor kann so viele Kolonisten binden wie mehrere niedriger ausgebaute Produktionsgebäude zusammen. Das ist die eigentliche Kompositionsentscheidung des Supply-Systems — Exakte Werte: `game/src/data/config/buildings.ts` (`supply_cost`) / `docs/game-reference.md`.
 
 > **Warum es Wohnraum als Cap gibt:** Der Wohnraum trägt neben Bauplatz, AP-Rate und Verfall eine eigene Rolle: Er ist die einzige Begrenzung der **Tiefe**. Zusätzlich hängen mehrere Mechaniken daran — die Verpflegung (Bedarf hängt an den Kolonisten, §4a; an ihnen hängt die Hunger→Vertrauen-Spirale), das **Wohnhabitat** (sonst ohne Funktion — ohne Wohnraum ein leeres Gebäude) und der CC-Ausbau. Kenntnisse speisen den Wohnraum nicht (siehe „Wohnraum-Quellen").
 
@@ -867,10 +867,10 @@ Ein Gebäude kann nur platziert oder um eine weitere Ausbaustufe erweitert werde
 
 Der Beitrag der Kommandozentrale ist flach: Er hängt nur davon ab, dass sie steht, nicht von ihrer Ausbaustufe. Ein Stufenverlust der Kommandozentrale senkt den Wohnraum daher nicht; Wohnraumverlust entsteht nur über Wohnhabitate.
 
-**Startsituation:** CC Lv1 liefert einen Basis-Cap, ohne Wohnhabitate. Erster Tutorial-Schritt: Wohnhabitat bauen → Cap erhöht sich. Genaue Werte: `config/game.php` / `docs/game-reference.md` Abschnitt 10.
-**Hard-Cap:** ein absolutes Kolonisten-Maximum, siehe `config/game.php → supply.cap_max`.
+**Startsituation:** CC Lv1 liefert einen Basis-Cap, ohne Wohnhabitate. Erster Tutorial-Schritt: Wohnhabitat bauen → Cap erhöht sich. Genaue Werte: `game/src/data/config/game.ts` / `docs/game-reference.md` Abschnitt 10.
+**Hard-Cap:** ein absolutes Kolonisten-Maximum, siehe `game/src/data/config/game.ts → supply.cap_max`.
 
-> **Tile-Budget:** Ein fester Anteil der Kolonie-Tiles ist für Nicht-CC-Gebäude reserviert, der Rest für Wohnhabitate — bei voller Belegung ist kein weiteres Wohnhabitat mehr möglich, ohne ein anderes Gebäude zu opfern. Exakte Tile-Zahlen: `config/game.php → colony_zone_expansion`. Bewusste Designentscheidung für Knappheit.
+> **Tile-Budget:** Ein fester Anteil der Kolonie-Tiles ist für Nicht-CC-Gebäude reserviert, der Rest für Wohnhabitate — bei voller Belegung ist kein weiteres Wohnhabitat mehr möglich, ohne ein anderes Gebäude zu opfern. Exakte Tile-Zahlen: `game/src/data/config/game.ts → colony_zone_expansion`. Bewusste Designentscheidung für Knappheit.
 
 > **Designabsicht:** CC (flach) und Wohnhabitate sind die einzigen Cap-Quellen. Wer tiefer ausbauen will, muss zuerst Wohnraum investieren. Ob der Hard-Cap ohne Kenntnis-Anteil überhaupt noch erreichbar ist, klärt die Neumessung (Annahme: eher nein, er wirkt dann nur noch als Sicherheitsgrenze).
 
@@ -881,7 +881,7 @@ Der Beitrag der Kommandozentrale ist flach: Er hängt nur davon ab, dass sie ste
 | Limiter | Mechanik |
 |---------|---------|
 | Hangar-Buchten | Eine Halle; max. Schiffe = Buchten (= Stufe) plus das Vorfeld für die Geschenk-Drohne |
-| Credits | Nexus-Anfragen für Schiffe kosten Credits pro Schiff (Kosten und Typ in `config/ships.php`) |
+| Credits | Nexus-Anfragen für Schiffe kosten Credits pro Schiff (Kosten und Typ in `game/src/data/config/ships.ts`) |
 | Lieferzeit | Schiffe werden nicht sofort geliefert — die längsten Typen brauchen mehrere Sole Lieferzeit |
 | Navigation-AP | Außenmissions-Dispatch kostet AP je Sol Distanz (§8b) — mehr parallele Missionen = mehr AP-Verbrauch |
 
@@ -899,11 +899,11 @@ Der Beitrag der Kommandozentrale ist flach: Er hängt nur davon ab, dass sie ste
 
 **Gebäude** (individueller Arbeitsplatzbedarf):
 
-Jedes Gebäude hat einen individuellen Arbeitsplatzbedarf (`supply_cost`; gering für Produktionsgebäude, höher für Infrastruktur und High-Tech). Exakte Werte: `config/buildings.php`.
+Jedes Gebäude hat einen individuellen Arbeitsplatzbedarf (`supply_cost`; gering für Produktionsgebäude, höher für Infrastruktur und High-Tech). Exakte Werte: `game/src/data/config/buildings.ts`.
 
 > **Pfadwahl-Kostenbalancing:** Die drei Pfad-Gebäude (Analytik-Labor / Hangar / Cantina) sind bewusst unterschiedlich kalibriert um echte Abwägungen zu erzeugen. Jedes hat eine Schwachachse (Ressource oder Kolonisten) und eine Stärkeachse (wo es effizient ist). Die Kosten drücken diese Unterschiede aus — wer Supply-begrenzt ist, hat den einfacheren Weg über einen Pfad; wer Regolith-begrenzt ist, einen anderen. Das Ziel: Kein Pfad ist dominant, alle sind gleich tragfähig bei unterschiedlichen Startbedingungen.
 > 
-> Aktuelle Kosten: `config/buildings.php` (für die drei Pfad-Gebäude).
+> Aktuelle Kosten: `game/src/data/config/buildings.ts` (für die drei Pfad-Gebäude).
 
 > Der Arbeitsplatzbedarf ist **sol-rate-unabhängig** — sie beschreiben eine permanente Kapazitäts-Belegung, keine Fluss-Größe.
 
@@ -926,19 +926,19 @@ Die drei Entropie-Vektoren wirken unterschiedlich (Details in §7):
 | Entität | Mechanismus | Auslöser | Gegenmaßnahme |
 |---------|-------------|----------|---------------|
 | Gebäude | Passiver Decay (`decay_rate` SP/Sol) | Zeitablauf | Repair-AP investieren |
-| Schiffe | Verschleiß (`wear_per_sol` aus config/ships.php) | Aktiver Einsatz (Außenmissionen) | Reparatur (nur AP, pro Klick) |
+| Schiffe | Verschleiß (`wear_per_sol` aus game/src/data/config/ships.ts) | Aktiver Einsatz (Außenmissionen) | Reparatur (nur AP, pro Klick) |
 | Kenntnisse | **kein Decay** — permanentes Wissen | — | — |
 
 ### Konfiguration
 
-`config/game.php → supply`:
+`game/src/data/config/game.ts → supply`:
 
 ```php
 'supply' => [
     // cap_commandcenter, cap_housingcomplex, cap_max: siehe docs/game-reference.md
     // Abschnitt 10 (Wohnraum-Formel)
     // Design: Kenntnisse speisen den Wohnraum nicht (Code-Rest: knowledge_cap_per_level, T43-H4)
-    // Berater binden keine Kolonisten — Upkeep läuft über Credits (config/game.php → advisor)
+    // Berater binden keine Kolonisten — Upkeep läuft über Credits (game/src/data/config/game.ts → advisor)
     // Schiffe binden keine Kolonisten: siehe „Schiffe und Kolonisten" oben
 ],
 ```
@@ -1010,7 +1010,7 @@ Entropie ist ein übergreifendes Designprinzip: Ohne aktive Pflege degradiert di
 
 Gebäude verfallen ohne aktive Pflege. Jedes Exemplar hat individuelle Werte für `max_status_points` und `decay_rate` (SP/Sol, intern SP/Tick), die in den Stammdaten-Tabellen (`buildings`) gespeichert sind.
 
-**Fraktionaler Decay:** Die `decay_rate` ist ein Dezimalwert, gestaffelt in Klassen von "Robust" (langsamster Verfall) bis "Fragil" (schnellster Verfall) — siehe `config/buildings.php` bzw. die vollständige Tabelle in `docs/game-reference.md#4-gebäude-decay-raten--status-points`. Pro Sol wird dieser Wert von den `status_points` des Exemplars abgezogen. Ein ganzer SP geht erst verloren, wenn sich genug Verlust akkumuliert hat.
+**Fraktionaler Decay:** Die `decay_rate` ist ein Dezimalwert, gestaffelt in Klassen von "Robust" (langsamster Verfall) bis "Fragil" (schnellster Verfall) — siehe `game/src/data/config/buildings.ts` bzw. die vollständige Tabelle in `docs/game-reference.md#4-gebäude-decay-raten--status-points`. Pro Sol wird dieser Wert von den `status_points` des Exemplars abgezogen. Ein ganzer SP geht erst verloren, wenn sich genug Verlust akkumuliert hat.
 
 ```
 Beispiel (Formel-Illustration, nicht die aktuelle Klasse "Robust"):
@@ -1030,7 +1030,7 @@ max_status_points=5, decay_rate=0.5
 >
 > ⚠️ BALANCE CONCERN: Ein sinkender Wohnraum-Beitrag durch Level-Down braucht eine Dämpfung gegen eine Verfalls-Kaskade (Vertrauen sinkt → mehr Verfall → noch weniger Vertrauen). Diese Dämpfung ist noch ungeklärt und muss vor einer tieferen Verzahnung beider Systeme geklärt werden.
 
-> **Manuelle Reparatur:** kostet Construction-AP und Regolith pro Schritt. Hartes Gate — ohne Regolith ist der Reparatur-Button gesperrt. CC und Harvester sind regolithfrei reparierbar (AP-only, Bootstrap-Schutz). Vollständige Kosten-Regeln siehe §4 „Baukosten & Level-Up-Kosten" und `config/game.php`.
+> **Manuelle Reparatur:** kostet Construction-AP und Regolith pro Schritt. Hartes Gate — ohne Regolith ist der Reparatur-Button gesperrt. CC und Harvester sind regolithfrei reparierbar (AP-only, Bootstrap-Schutz). Vollständige Kosten-Regeln siehe §4 „Baukosten & Level-Up-Kosten" und `game/src/data/config/game.ts`.
 
 > **Keine Notreparatur:** Es gibt keine automatische Reparatur kritischer Strukturen. Wer CC oder Wohnhabitat verfallen lässt, verliert Stufen (siehe oben); die Gegenmaßnahme ist die normale Reparatur.
 
@@ -1055,7 +1055,7 @@ Genaue `decay_rate`-Werte pro Gebäude und berechnete Verlustzeitspannen: siehe 
 
 > Konkrete Werte per Migration in die Stammdaten-Tabelle (`buildings.decay_rate`). **Kenntnisse haben kein Decay-System** — `researches.decay_rate` ist für alle `knowledge_*`-Einträge 0 und wird im Tick-Loop übersprungen (GDD §10). **Schiffe haben keinen Zeit-Decay** — ihr Verschleiß läuft über Außenmissionen (siehe "Schiffs-Verschleiß" unten).
 
-**Minimum:** Jede Entität hat einen Mindestwert für max_status_points; siehe `config/buildings.php`.
+**Minimum:** Jede Entität hat einen Mindestwert für max_status_points; siehe `game/src/data/config/buildings.ts`.
 
 > ⚠️ **Gnadenfrist** (kein Decay für neue Schiffe/Gebäude für X Sole): vorerst nicht implementiert. Kann in einer späteren Phase evaluiert werden.
 
@@ -1063,13 +1063,13 @@ Genaue `decay_rate`-Werte pro Gebäude und berechnete Verlustzeitspannen: siehe 
 
 Die folgenden Spalten sind im Schema vorhanden und werden vom Decay-System genutzt:
 
-- `buildings`: Spalten `max_status_points INTEGER` und `decay_rate REAL` — Werte aus `config/buildings.php`; Sync via `php artisan game:sync-techs`
+- `buildings`: Spalten `max_status_points INTEGER` und `decay_rate REAL` — Werte aus `game/src/data/config/buildings.ts`; Sync via `php artisan game:sync-techs`
 - `colony_buildings.status_points REAL` — aktueller Zustandswert des Gebäudes
 - `colony_ships.status_points REAL` — Verschleißzustand des Schiffes (sinkt pro Sol auf Außenmission, nicht durch Zeit)
 
 ### Konfiguration
 
-Die Verfallsraten stehen je Gebäude in `config/buildings.php` (`decay_rate`, `max_status_points`), der Schiffs-Verschleiß je Schiffstyp in `config/ships.php` (`wear_per_sol`), die Reparaturkosten in `config/game.php → repair` und `ship_repair`.
+Die Verfallsraten stehen je Gebäude in `game/src/data/config/buildings.ts` (`decay_rate`, `max_status_points`), der Schiffs-Verschleiß je Schiffstyp in `game/src/data/config/ships.ts` (`wear_per_sol`), die Reparaturkosten in `game/src/data/config/game.ts → repair` und `ship_repair`.
 
 ### Designabsicht
 
@@ -1087,10 +1087,10 @@ Schiffe verfallen **nicht durch Zeitablauf**, sondern durch aktiven Einsatz. Der
 
 ```
 Pro Tick, je Schiff mit ship_state = 'dispatched':
-colony_ships.status_points -= wear_per_sol (je Schiffstyp, config/ships.php)
+colony_ships.status_points -= wear_per_sol (je Schiffstyp, game/src/data/config/ships.ts)
 ```
 
-Jeder Schiffstyp hat eine unterschiedliche Verschleiß-Rate pro Sol im Einsatz. Leichte Typen (Drohne) verschleißen schneller; schwere oder gepanzerte Typen (Korvette) sind robuster. Exakte `wear_per_sol`-Werte: `config/ships.php`.
+Jeder Schiffstyp hat eine unterschiedliche Verschleiß-Rate pro Sol im Einsatz. Leichte Typen (Drohne) verschleißen schneller; schwere oder gepanzerte Typen (Korvette) sind robuster. Exakte `wear_per_sol`-Werte: `game/src/data/config/ships.ts`.
 
 **Recall als Schonungs-Entscheidung:** Da Verschleiß pro Sol unterwegs anfällt, spart ein vorzeitiger Rückruf reale SP — Missionsertrag gegen Schiffszustand abwägen. Beim Dispatch selbst fällt kein Verschleiß an (dort wirken bereits Navigation-AP und Organika als Kosten).
 
@@ -1102,7 +1102,7 @@ Jeder Schiffstyp hat eine unterschiedliche Verschleiß-Rate pro Sol im Einsatz. 
 
 > ⚠️ BALANCE CONCERN: `wear_per_sol`-Richtwerte sind ungetestet. Zielgröße: eine 3-Sol-Mission kostet etwa einen bis zwei Reparatur-Klicks (Drohne; seit der AP-Skala stellt ein Klick mehrere SP her, der Anteil am kleineren Pool bleibt ungefähr gleich — gerechnet, nicht gemessen). Fühlt sich Verschleiß im Playtest wie Rauschen an → Werte ×1,5; frisst er den Construction-Pool → Drohne auf 1,0 senken.
 
-**Reparatur:** Fixkosten pro Klick — AP gegen Statuswiederherstellung, gedeckelt auf die maximalen Status-Points. Die Reparatur kostet nur AP, weder Regolith noch Credits, und gilt je Schiff, auch auf dem Vorfeld. Gleiche Interaktion wie Gebäude-Reparatur, damit sich „Reparieren" spielweit konsistent anfühlt; der AP-Verbrauch wird vorab als Chip am Button angezeigt. Werte: `config/game.php → ship_repair`, Tabelle in `docs/game-reference.md`. Eine passive Reparatur im Dock gibt es bewusst nicht; sie käme erst, wenn die Messung zeigt, dass Schiffe sonst dauerhaft warten.
+**Reparatur:** Fixkosten pro Klick — AP gegen Statuswiederherstellung, gedeckelt auf die maximalen Status-Points. Die Reparatur kostet nur AP, weder Regolith noch Credits, und gilt je Schiff, auch auf dem Vorfeld. Gleiche Interaktion wie Gebäude-Reparatur, damit sich „Reparieren" spielweit konsistent anfühlt; der AP-Verbrauch wird vorab als Chip am Button angezeigt. Werte: `game/src/data/config/game.ts → ship_repair`, Tabelle in `docs/game-reference.md`. Eine passive Reparatur im Dock gibt es bewusst nicht; sie käme erst, wenn die Messung zeigt, dass Schiffe sonst dauerhaft warten.
 
 > **Designabsicht:** Schiffe, die viel fliegen, brauchen Wartung. Das erzeugt eine natürliche Kosten-Nutzen-Entscheidung: Intensive Missionsnutzung ist teuer in AP, die sonst in Gebäude fließen könnten.
 
@@ -1140,7 +1140,7 @@ Schiffe werden **nicht selbst gebaut**. Die Kolonie verfügt nicht über Werftka
 
 > **Hinweis Namenskollision:** Die "Konsul-Verhandlung" hier ist **risikofrei** — mehr AP kauft einen garantiert niedrigeren Preis, kein Fehlschlag möglich. Nicht zu verwechseln mit der **"Cantina-Verhandlung (Risiko-Handel)"** in §12 Kanal 1 — dort kann die Verhandlung scheitern und das Angebot geht komplett verloren. Zwei unterschiedliche Mechaniken, bewusst unterschiedlich benannt.
 
-**Lieferzeiten Nexus-Anfrage:** je Schiffstyp gestaffelt — Drohne am schnellsten, Korvette am langsamsten (`config/game.php → hangar`).
+**Lieferzeiten Nexus-Anfrage:** je Schiffstyp gestaffelt — Drohne am schnellsten, Korvette am langsamsten (`game/src/data/config/game.ts → hangar`).
 
 **Nexus-Kredit** erst ab CC Lv2 verfügbar. Nutzung erzeugt kleinen Trust-Abzug ("Die Kolonisten machen sich Sorgen über wachsende Schulden").
 
@@ -1170,7 +1170,7 @@ Nicht zugewiesene Schiffe (`pending`) erscheinen als separate Karten am Ende des
 
 ### Außenmissionen — Missionskatalog
 
-> **Status: Implementiert** — `config/missions.php`, `HangarService::dispatchShip()`/`getMissionCatalogFor()`, `GameTick::processHangarMissions()`. `mission_ruin_expedition` zahlt Credits; der Almanach-Unlock folgt mit §17.
+> **Status: Implementiert** — `game/src/data/config/missions.ts`, `HangarService::dispatchShip()`/`getMissionCatalogFor()`, `GameTick::processHangarMissions()`. `mission_ruin_expedition` zahlt Credits; der Almanach-Unlock folgt mit §17.
 
 Außenmissionen sind der einzige aktive Einsatz von Schiffen (§7 Schiffs-Verschleiß). Jede Mission ist ein ziviler Auftrag — Erkundung, Logistik, Bergung, Schutzdienst. Es gibt keine Gegner und keinen Kampf (§9-Designlinie): Das Risiko einer Mission ist ausschließlich physisch — Verschleiß pro Sol unterwegs und der automatische Abbruch bei 0 SP.
 
@@ -1178,7 +1178,7 @@ Außenmissionen sind der einzige aktive Einsatz von Schiffen (§7 Schiffs-Versch
 
 Beim Dispatch fallen einmalig an (beide Kosten gaten den Start, AP-Chip-Konvention: alle Kosten vorab als Chips am Button):
 
-- **Navigation-AP:** nach Entfernungstabelle (`config/missions.php → ap_by_distance`; nahe Missionen kosten gleich wenig, lange spürbar mehr). `cartography` senkt ab einer Stufe die langen Missionen um einen AP, nie unter einen AP (§13.3).
+- **Navigation-AP:** nach Entfernungstabelle (`game/src/data/config/missions.ts → ap_by_distance`; nahe Missionen kosten gleich wenig, lange spürbar mehr). `cartography` senkt ab einer Stufe die langen Missionen um einen AP, nie unter einen AP (§13.3).
 - **Organika:** `sol_distance` × Faktor als Proviant & Betriebsstoffe (`organika_per_sol`; gilt einheitlich auch für die unbemannte Drohne — eine Ausnahme würde Drohnen-Missionen zum kostenlosen Optimalpfad machen)
 - Einzelne Missionen haben Zusatzkosten (z.B. Hilfsgüter-Fracht), im Katalog vermerkt.
 
@@ -1188,7 +1188,7 @@ Beim Dispatch fallen einmalig an (beide Kosten gaten den Start, AP-Chip-Konventi
 
 #### Schwierigkeit & Erfolgschance
 
-> **Status: Implementiert** — Werte in `config/game.php` → `missions.difficulty` und `config/missions.php` → `difficulties` pro Katalogeintrag.
+> **Status: Implementiert** — Werte in `game/src/data/config/game.ts` → `missions.difficulty` und `game/src/data/config/missions.ts` → `difficulties` pro Katalogeintrag.
 
 Eine Außenmission hat keinen garantierten Ausgang mehr, sondern eine Erfolgschance. Beim Dispatch wählt der Spieler zwischen zwei der drei Schwierigkeitsstufen — leicht, normal, schwer — die für die jeweilige Mission im Katalog hinterlegt sind. Eine höhere Stufe senkt die Basis-Erfolgschance, hebt aber im Erfolgsfall die Belohnung an: der Spieler tauscht Sicherheit gegen Ertrag, statt dass die Mission selbst über den Ertrag entscheidet.
 
@@ -1213,7 +1213,7 @@ Scheitert eine Mission, entfällt die Belohnung vollständig — das Schiff kehr
 | `mission_ruin_expedition` | Ruinen-Expedition | Frachter o. Korvette | tiefengescanntes Ruinen-Tile (im Normalbetrieb nicht erreichbar, §4a) |
 | `mission_long_range_expedition` | Fernexpedition | Drohne | Kartografie Lv3 |
 
-Exakte Kosten (Navigation-AP, Organika-Proviant, Zusatzmaterialien), Distanzen, Belohnungen und Effekte pro Mission: siehe `config/missions.php`.
+Exakte Kosten (Navigation-AP, Organika-Proviant, Zusatzmaterialien), Distanzen, Belohnungen und Effekte pro Mission: siehe `game/src/data/config/missions.ts`.
 
 **Schiffsrollen:** Drohne = Information (Tiles, Scans, Daten), Frachter = Güter, Korvette = Schutzdienste und Bergung. Nicht jede Mission steht jedem Schiff offen — das gibt der Akquise-Entscheidung (§8b Akquise-Pfade) strategisches Gewicht.
 
@@ -1229,7 +1229,7 @@ Exakte Kosten (Navigation-AP, Organika-Proviant, Zusatzmaterialien), Distanzen, 
 Organika-Kosten der Mission = Basis − (Level über Gate − 1), Minimum 1 pro Sol
 ```
 
-Navigation-AP skalieren nicht mit dem Gate-Kenntnislevel (die AP-Staffel ist das Raumfahrer-Progressionsgate, §13); die einzige AP-Senkung ist der `cartography`-Abzug auf lange Missionen (Kostenmodell oben). Missionen ohne Kenntnis-Gate skalieren nicht. Begründung: Kostensenkung statt Belohnungserhöhung funktioniert für alle Belohnungstypen einheitlich (auch Tiles, Scans, Almanach — nicht bezifferbar), lässt Balance-Deckel unberührt, und erhält den Organika-Sink. Exakte Skalierungswerte und Basis-Kosten: `config/missions.php`.
+Navigation-AP skalieren nicht mit dem Gate-Kenntnislevel (die AP-Staffel ist das Raumfahrer-Progressionsgate, §13); die einzige AP-Senkung ist der `cartography`-Abzug auf lange Missionen (Kostenmodell oben). Missionen ohne Kenntnis-Gate skalieren nicht. Begründung: Kostensenkung statt Belohnungserhöhung funktioniert für alle Belohnungstypen einheitlich (auch Tiles, Scans, Almanach — nicht bezifferbar), lässt Balance-Deckel unberührt, und erhält den Organika-Sink. Exakte Skalierungswerte und Basis-Kosten: `game/src/data/config/missions.ts`.
 
 **Wiederholbarkeit:** Missionen sind wiederholbar; Ausnahme: Ruinen-Expedition ist einmalig pro enthülltem Ruinen-Tile. Die natürliche Drossel für alles andere ist die Kostentrias AP + Organika + Verschleiß (Reparatur: nur AP, §7).
 
@@ -1316,7 +1316,7 @@ Damit werden zugleich die in §14 markierten Trust-Events mit Anwendungsfällen 
 
 > **Trigger-Kalibrierung bei koloniweitem Wirkbereich:** Die Sturm-Trigger-Chance skaliert nicht mit der Gebäudeanzahl (`base_chance`/`chance_cap`, kein `chance_per_building`) — sonst wäre die Koloniegröße doppelt eingepreist (Häufigkeit **und** Schadenssumme). Rechenweg im Kommentar zu `game.encounter.storm.*`. **Offen:** `damaged_sp_loss_pct`/`critical_threshold_pct` sind einzelziel-kalibriert; die Regolith-Startreserve (§13.7 „Phase-1-Pacing") ist gegen koloniweite Stürme mit mehreren gleichzeitigen Kritisch-Treffern noch nicht neu gerechnet — nach dem nächsten PlaytestBot-Batch prüfen.
 
-**Additives Risiko-Modell — `health`-Kenntnis und Krankenstation:** Die `health`-Kenntnis trägt wie die Krankenstation additiv zur Seuchenausbruch-Risikoreduktion bei — beide Werte werden gemeinsam gegen denselben Wirkungsdeckel (`plague_risk_reduction_cap`) summiert, kein Konkurrenz-/Stack-Ausschluss (Präzedenzfall: additive Kombination mehrerer unabhängiger Quellen auf denselben Effekt ist Projektstandard, siehe `construction`+`trade` auf dem Rabatt-Pool für AP-Kosten, §13.3). Exakte Werte: `config/game.php` → `health_plague_risk_reduction_per_lv`.
+**Additives Risiko-Modell — `health`-Kenntnis und Krankenstation:** Die `health`-Kenntnis trägt wie die Krankenstation additiv zur Seuchenausbruch-Risikoreduktion bei — beide Werte werden gemeinsam gegen denselben Wirkungsdeckel (`plague_risk_reduction_cap`) summiert, kein Konkurrenz-/Stack-Ausschluss (Präzedenzfall: additive Kombination mehrerer unabhängiger Quellen auf denselben Effekt ist Projektstandard, siehe `construction`+`trade` auf dem Rabatt-Pool für AP-Kosten, §13.3). Exakte Werte: `game/src/data/config/game.ts` → `health_plague_risk_reduction_per_lv`.
 
 ### Vorwarnung & Protokollierung
 
@@ -1387,14 +1387,14 @@ Neben der eigenen Forschung gibt es **zweckgebundene Bonus-AP** aus der Cantina:
 
 **Was der Spieler ohne Labor sieht (Labor-Vorschau):** Der Techtree ist sichtbar und erforschbar; jede Kenntnis, deren Gebäude steht, nimmt AP an, mit dem Grund-Deckel. Den Fortschritt einer Kenntnis zeigt er nur grob, in Worten statt Zahlen, und ohne Effekte künftiger Stufen; erreichte Stufen und ihren Effekt dagegen genau, denn eine wirkende Stufe darf nicht versteckt sein (angezeigte Zahl = wirkende Zahl). Das Labor bringt die genaue Sicht (Fortschritt in AP, Effektwerte, Vertrauenszahl, Prognosen) und das höhere Tempo, nicht erst die Forschung. So bleibt das Labor die schnelle, planbare Kenntnis-Quelle, und jede Kolonie forscht trotzdem in den Kenntnissen ihrer Gebäude.
 
-> **Kosten-Kurve:** `levelup_costs` für Kenntnisse steigen mit jedem Level (progressive Kurve). Einzelne Level-Kosten sind in `config/knowledge.php` definiert. Das Design-Ziel: Kenntnisforschung soll mehrere Sole beanspruchen, auch früh im Run, um das System zu geben Breite vs. Tiefe Lebensfähigkeit auszulösen.
+> **Kosten-Kurve:** `levelup_costs` für Kenntnisse steigen mit jedem Level (progressive Kurve). Einzelne Level-Kosten sind in `game/src/data/config/knowledge.ts` definiert. Das Design-Ziel: Kenntnisforschung soll mehrere Sole beanspruchen, auch früh im Run, um das System zu geben Breite vs. Tiefe Lebensfähigkeit auszulösen.
 > **Wichtig:** Diese Kostenkurve ist an `game.ap.base`/`advisor.ap_per_rank` gekoppelt — bei Änderung dort erneut gegen die AP/Sol-Rate prüfen, nicht isoliert betrachten.
 
 ### Effekte wirken direkt aus dem Kenntnis-Level
 
 Kenntnis-Effekte werden **automatisch** wirksam, sobald die Kenntnis das nötige Level erreicht hat — ohne dass sie einem Berater zugewiesen werden muss. Es gibt keine Berater-Zuweisung, keine Zuweisungs-UI und keine Slot-Beschränkung für Kenntnis-Effekte.
 
-Bereits implementierte Effekte (`config/knowledge.php`):
+Bereits implementierte Effekte (`game/src/data/config/knowledge.ts`):
 
 - `geology` erhöht den Harvester-Ertrag je Level (`game.geology_harvester_bonus_per_level`, §13.7) und senkt das Risiko Geologischer Instabilität (§9).
 - `agronomy` erhöht die Agrardom-Produktion je Level (`game.agronomy_agrardom_bonus_per_level`).
@@ -1407,7 +1407,7 @@ Bereits implementierte Effekte (`config/knowledge.php`):
 - `agronomy`, `health`, `defense` wirken auf das Vertrauen (§14), siehe `trust_per_lv`.
 - Höhere Stufen des Analytik-Labors senken die AP-Kosten von Kenntnis-Levelups (§13.3) — kein Kenntnis-, sondern ein Gebäudeeffekt, hier der Vollständigkeit halber.
 
-Nicht jede Kenntnis trägt zwingend einen mechanischen Effekt dieser Art — einen einheitlichen Beitrag zum Wohnraum gibt es nicht (§6). Welche Kenntnis welchen Effekt trägt und in welcher Höhe, ist ausschließlich in `config/knowledge.php` gepflegt; Lookup-Tabelle: `docs/game-reference.md#kenntnisse-7-levelup-kosten-effekte`.
+Nicht jede Kenntnis trägt zwingend einen mechanischen Effekt dieser Art — einen einheitlichen Beitrag zum Wohnraum gibt es nicht (§6). Welche Kenntnis welchen Effekt trägt und in welcher Höhe, ist ausschließlich in `game/src/data/config/knowledge.ts` gepflegt; Lookup-Tabelle: `docs/game-reference.md#kenntnisse-7-levelup-kosten-effekte`.
 
 > **TODO Design:** Weitere Kenntnis-Effekte (insbesondere für Kenntnisse ohne eigenen mechanischen Effekt bislang) sind offen für spätere Balancing-Passes — nach Playtest, wenn klar ist, welche Lücken am meisten drücken.
 
@@ -1456,11 +1456,11 @@ Der Handelsort ist die **Bar/Cantina**; dazu kommt der Nexus-Direktimport an der
 
 ### Kanal 1: Bar/Cantina (primär, früh, informell)
 
-Die Bar ist ab CC Lv2 verfügbar. Sie ist der Ort des Handels — verkörpert durch den Reisenden Händler **Corvan Ashe** (`docs/characters/merchant.md`, Kanal 2/`MerchantService`) — und erst in zweiter Hinsicht der Ort für Events und Missionen (übrige Cantina-Charaktere aus `config/characters.php`).
+Die Bar ist ab CC Lv2 verfügbar. Sie ist der Ort des Handels — verkörpert durch den Reisenden Händler **Corvan Ashe** (`docs/characters/merchant.md`, Kanal 2/`MerchantService`) — und erst in zweiter Hinsicht der Ort für Events und Missionen (übrige Cantina-Charaktere aus `game/src/data/config/characters.ts`).
 
 **Zwei Angebotsquellen, klar getrennt:**
 
-1. **Corvan — der strukturierte Credits-Handel.** Corvan erscheint regelmäßig (Intervall `config/game.php → merchant`) und bringt bei jedem Besuch zwei Ebenen mit:
+1. **Corvan — der strukturierte Credits-Handel.** Corvan erscheint regelmäßig (Intervall `game/src/data/config/game.ts → merchant`) und bringt bei jedem Besuch zwei Ebenen mit:
    - **Alltagsgeschäft (bei jedem Besuch):** Commodity-Handel gegen Credits — Kauf (Credits→Ressource, mit Losgröße an die Zahlungsfähigkeit der Kolonie gebunden) und Verkauf (Organika→Credits, mehrere Lose je Besuch, §4b „Pfad-C-Hebel"). Ein unerschwingliches Kaufangebot entfällt einfach, es gibt keinen Barter-Fallback.
    - **Kuratiertes Sonderinventar (Sub-Chance je Besuch):** AP-Pakete, Schiffe, Information, Einmal-Items — die Kategorie-Tabelle unter Kanal 2.
 2. **Anonyme Gästerotation — überwiegend Tauschhandel.** Pro Sol erscheinen 0–2 Gäste (Dax, Voss, …), jeder mit einem Ressource↔Ressource-Angebot, das 2–4 Sole gültig ist (abhängig vom Bar-Level). Eine seltene Ausnahme (T10, „Eher sollte man Regolith verkaufen um Credits zu bekommen, statt andersrum"): gelegentlich bietet ein Gast statt eines Tauschs einen Regolith-Verkauf gegen Credits an — deutlich seltener als die normale Tauschrotation und unabhängig von Corvan.
@@ -1473,7 +1473,7 @@ Die Bar ist ab CC Lv2 verfügbar. Sie ist der Ort des Handels — verkörpert du
 
 **Cantina-Verhandlung (Risiko-Handel)** steht für beide Angebotsquellen zur Verfügung (unten).
 
-Der Spieler entscheidet pro Angebot: annehmen oder ablehnen. **Annehmen kostet AP** aus dem gemeinsamen Pool (§13.1) — der Handel konkurriert damit direkt mit Bau und Kenntnissen um dieselbe Kapazität. Exakte Kosten: siehe `config/game.php`.
+Der Spieler entscheidet pro Angebot: annehmen oder ablehnen. **Annehmen kostet AP** aus dem gemeinsamen Pool (§13.1) — der Handel konkurriert damit direkt mit Bau und Kenntnissen um dieselbe Kapazität. Exakte Kosten: siehe `game/src/data/config/game.ts`.
 
 > ⚠️ **Kein Handelsvertrag:** Eine passive Cr/Sol-Einnahme allein durch Konsul und Cantina gibt es nicht — bedingungslos und ohne weiteres Zutun wäre sie stärker als die Hebel von Analytiker (Kenntnis-Boni) und Raumfahrer (Missions-Erträge) und verletzte die Paritäts-Anforderung (§4b). Corvans Alltagsgeschäft (Kauf/Verkauf) bleibt an die Cantina Lv1+ gekoppelt und erzeugt weiterhin kein passives Einkommen — Kauf- und Tauschangebote kosten Credits oder sind ressourcenneutral. Der Ersatz für den Pfad-C-Credits-Hebel ist der **Cantina-Begegnungspool** direkt unten — bewusst keine Dauereinnahme, sondern eine Zufallsbegegnung.
 
@@ -1515,7 +1515,7 @@ Dafür bekommt jede der beiden Figuren einen kleinen **Ausgangs-Pool** (vier Ein
 
 **Auswahl bei der Begegnung:** Solange bei der jeweiligen Figur noch mindestens ein mechanischer Ausgang offen ist, wird aus allen noch verfügbaren Einträgen gezogen (mechanisch und erzählerisch gemischt, nicht garantiert mechanisch beim ersten Antreffen — das hielte die Überraschung). Sind beide mechanischen Ausgänge einer Figur bereits verbraucht, zieht jede weitere Begegnung nur noch aus den beiden erzählerischen Einträgen. Innerhalb eines Ausgangs-Typs rotieren die Dialogvarianten, statt bei jedem Ziehen zufällig zu wiederholen — vermeidet den unmittelbaren Eindruck von Wiederholung.
 
-> **Scope dieser Konzeptrunde:** Nur die Pool-Struktur (vier Ausgänge, Run-Deckel pro Typ, Auswahlregel) ist hier festgelegt. Exakte Formelwerte (Puffer-Stärke, Fortschrittsschub-Höhe, Navigation-Rabatt-Höhe) folgen `config/game.php`/`config/knowledge.php` bei der Implementierung, nicht dem GDD (ADR 0004). Die konkreten Dialogvarianten je Ausgang sind Content-Arbeit (`content-writer`, `lang/de/*.php`).
+> **Scope dieser Konzeptrunde:** Nur die Pool-Struktur (vier Ausgänge, Run-Deckel pro Typ, Auswahlregel) ist hier festgelegt. Exakte Formelwerte (Puffer-Stärke, Fortschrittsschub-Höhe, Navigation-Rabatt-Höhe) folgen `game/src/data/config/game.ts`/`game/src/data/config/knowledge.ts` bei der Implementierung, nicht dem GDD (ADR 0004). Die konkreten Dialogvarianten je Ausgang sind Content-Arbeit (`content-writer`, `lang/de/*.php`).
 
 **Charakter-Kodex — Meta-Ebene über den ganzen Cantina-Cast:** Zusätzlich zu den spielwirksamen Begegnungsausgängen oben bekommt **jede** der fünfzehn Cantina-Figuren (`config('characters')`, alle `game_role`-Typen) eine kleine Reihe rein erzählerischer Lore-Einträge — Hintergrundgeschichte, Motive, Andeutungen jenseits dessen, was der Charakterbogen ohnehin zeigt. Bewusst **ohne jede Spielmechanik-Wirkung**: kein Ressourcen-, AP-, Kenntnis- oder Preis-Effekt, nur Text. Der Kodex ist außerdem **run-übergreifend persistent** (analog zum `user_preferences`-Muster) — einmal freigeschaltete Einträge bleiben über das Ende eines Runs und den Start eines neuen hinweg erhalten, weil er den Spieler-Account und nicht die einzelne Kolonie beschreibt.
 
@@ -1545,13 +1545,13 @@ Höchstens ein Rat je Sol. Ob er heute fällig ist, sieht der Spieler vorab: Tom
 
 **Bar-Level-Progression:**
 
-Höhere Bar-Level erhöhen die Angebots-Gültigkeit (Dauer) und die maximale Anzahl gleichzeitig aktiver Angebote. Details: siehe `config/buildings.php`.
+Höhere Bar-Level erhöhen die Angebots-Gültigkeit (Dauer) und die maximale Anzahl gleichzeitig aktiver Angebote. Details: siehe `game/src/data/config/buildings.ts`.
 
-Zusätzlich zum Bar-Level selbst erhöht die Kenntnis **Handel** (`trade`) ab einem bestimmten Level die Zahl gleichzeitig aktiver Angebots-Slots weiter — der Effekt wirkt direkt aus dem Kenntnis-Level, ohne dass ein Berater zugewiesen sein muss (§10). Details: `config/knowledge.php → trade.bar_offer_boost_per_lv`, `docs/game-reference.md#kenntnisse-7-levelup-kosten-effekte`.
+Zusätzlich zum Bar-Level selbst erhöht die Kenntnis **Handel** (`trade`) ab einem bestimmten Level die Zahl gleichzeitig aktiver Angebots-Slots weiter — der Effekt wirkt direkt aus dem Kenntnis-Level, ohne dass ein Berater zugewiesen sein muss (§10). Details: `game/src/data/config/knowledge.ts → trade.bar_offer_boost_per_lv`, `docs/game-reference.md#kenntnisse-7-levelup-kosten-effekte`.
 
 **Konsul (advisor_trader) — Rang-Effekte:**
 
-Der Konsul trägt zum gemeinsamen AP-Pool bei (Beitrag steigt mit Rang), verbessert die Gäste-Häufigkeit und Preiskonditionen, schaltet die Cantina-Verhandlung frei (Chance und Aufschlag steigen mit Rang) und erhöht die Wahrscheinlichkeit von Werkstoffen in Credits→Ressource-Angeboten bei höheren Rängen. Exakte Werte pro Rang: siehe `config/advisors.php` und `config/game.php → bar`.
+Der Konsul trägt zum gemeinsamen AP-Pool bei (Beitrag steigt mit Rang), verbessert die Gäste-Häufigkeit und Preiskonditionen, schaltet die Cantina-Verhandlung frei (Chance und Aufschlag steigen mit Rang) und erhöht die Wahrscheinlichkeit von Werkstoffen in Credits→Ressource-Angeboten bei höheren Rängen. Exakte Werte pro Rang: siehe `game/src/data/config/advisors.ts` und `game/src/data/config/game.ts → bar`.
 
 **Kein AP-Rabatt — die Domäne „Wirtschaft" besteht aus Handlungen.** Der Domänen-Beitrag des Konsuls (§13.1) ist bewusst nicht als Prozentrabatt auf AP-Kosten von Handelsgeschäften angelegt: Boni senken nur Projektkosten (§13.3), und Handlungs-AP sind so klein, dass ein Prozentrabatt an der Rundung scheitert oder — über feste Abzüge — nur verdecktes „mehr AP" wäre. Der Konsul-Beitrag liegt auf der *Qualität* der Handlungen: bessere Konditionen, Verhandlungschance, Planungsvorsprung (Marktbericht), günstigere Schiffsverhandlung.
 
@@ -1599,7 +1599,7 @@ Zusätzlich zu **Annehmen** (feste Konditionen, garantiert, `ap_cost_accept`) gi
 
 Der Erwartungsvorsprung soll bewusst klein bleiben — in vielen Lagen ist der Unterschied nur wenige Prozent —, sodass die Wahl vor allem eine Frage der Risikoneigung ist. Fällt Verhandeln im Playtest dennoch zu dominant oder zu selten aus, ist die sanfteste Stellschraube die Erfolgschance; ein AP-Aufpreis für Verhandeln käme erst danach in Frage, weil er AP-Rechnerei in den Dialog trägt.
 
-Exakte Chancen, Aufschläge und AP-Kosten: siehe `config/game.php → bar` (`negotiate_success_chance` / `negotiate_bonus` / `ap_cost_*`), `trade`-Chance-Bonus: `config/knowledge.php`.
+Exakte Chancen, Aufschläge und AP-Kosten: siehe `game/src/data/config/game.ts → bar` (`negotiate_success_chance` / `negotiate_bonus` / `ap_cost_*`), `trade`-Chance-Bonus: `game/src/data/config/knowledge.ts`.
 
 > ⚠️ BALANCE CONCERN: Verhandeln muss je Konstellation mal besser, mal schlechter als Annehmen sein — auch für den höchsten Konsul-Rang. Zu hohe Chance oder zu großer Aufschlag macht es dominant, zu geringe macht es zum toten Button; beides ist über Rang, Handelsvorteil und Bedarf gegeneinander abzugleichen. Nach dem nächsten Bot-Batch kalibrieren (mindestens 6–10 Seeds) — der Bot kennt keinen Bedarf und keine Risikoneigung, sein Verhandlungsverhalten ist nur ein grober Indikator.
 
@@ -1611,11 +1611,11 @@ Exakte Chancen, Aufschläge und AP-Kosten: siehe `config/game.php → bar` (`neg
 
 ### Kanal 2: Reisender Händler (selten, hochwertig)
 
-Implementiert über `MerchantService` + `config/game.php → merchant`; Spawn-Check in `GameTick` (Schritt 14).
+Implementiert über `MerchantService` + `game/src/data/config/game.ts → merchant`; Spawn-Check in `GameTick` (Schritt 14).
 
 Ein reisender Händler erscheint gelegentlich bei der Kolonie für eine begrenzte Anzahl Sole. Er bietet seltene Waren an — keine Standardressourcen, sondern Shortcuts und Chancen die im normalen Spielverlauf nicht erreichbar sind.
 
-**Erscheinungsfrequenz:** Erscheint gelegentlich nach einer Startup-Phase (Kolonie soll sich erst etablieren). Regelmäßige Besuche danach, aber unregelmäßig genug um Roguelike-Druck zu erzeugen (kein garantiertes Angebot). Der Rhythmus ist vom Konsul unabhängig; der Konsul kündigt die Besuche nur an (Marktbericht, Kanal 1). Details: `config/game.php → merchant`.
+**Erscheinungsfrequenz:** Erscheint gelegentlich nach einer Startup-Phase (Kolonie soll sich erst etablieren). Regelmäßige Besuche danach, aber unregelmäßig genug um Roguelike-Druck zu erzeugen (kein garantiertes Angebot). Der Rhythmus ist vom Konsul unabhängig; der Konsul kündigt die Besuche nur an (Marktbericht, Kanal 1). Details: `game/src/data/config/game.ts → merchant`.
 
 **Inventar:** 3–4 Items pro Besuch (Mobile-optimiert, kein Scrollen nötig).
 
@@ -1742,12 +1742,12 @@ Boni senken die **AP-Kosten von Projekten** oder heben ihren **Deckel je Sol** u
 
 | Quelle | Wirkt auf | Form | Wo |
 |---|---|---|---|
-| Kenntnis `construction` | Gebäude-Levelups ab Mindesthöhe (praktisch die Kommandozentrale) | AP-Abzug auf einzelnen Kenntnisstufen | `ProjectBonusService::buildingApDiscount()`, `config/knowledge.php → construction.ap_cost_reduction_per_lv` |
+| Kenntnis `construction` | Gebäude-Levelups ab Mindesthöhe (praktisch die Kommandozentrale) | AP-Abzug auf einzelnen Kenntnisstufen | `ProjectBonusService::buildingApDiscount()`, `game/src/data/config/knowledge.ts → construction.ap_cost_reduction_per_lv` |
 | Cantina-Gutschein (Charakter-Anliegen, §12) | nächste abgeschlossene Ausbaustufe | einmaliger AP-Abzug | `ProjectBonusService::activeBuildingDiscountVoucherAp()` |
-| Analytik-Labor — Domänen-Effizienzbonus „Wissen" | alle Kenntnis-Levelups | AP-Abzug auf höheren Laborstufen | `config/buildings.php → sciencelab.knowledge_ap_cost_reduction_per_lv` |
-| Kenntnis `cartography` | lange Missionen; erste Erkundung je Sol | AP-Abzug ab einer Mindestentfernung; Häufigkeit (kostenlos) | `config/knowledge.php → cartography.mission_ap_reduction`, `free_explore_from_level` |
-| Uplink-Station | erster Tiefenscan je Sol | Häufigkeit (kostenlos) | `config/game.php → finds.free_scan_uplink_level` |
-| Berater-Rang | Bau, Forschung, Training | Fach-Deckel (Tempo, 13.2), kein Kosten-Rabatt | `config/game.php → advisor.cap_bonus_per_rank` |
+| Analytik-Labor — Domänen-Effizienzbonus „Wissen" | alle Kenntnis-Levelups | AP-Abzug auf höheren Laborstufen | `game/src/data/config/buildings.ts → sciencelab.knowledge_ap_cost_reduction_per_lv` |
+| Kenntnis `cartography` | lange Missionen; erste Erkundung je Sol | AP-Abzug ab einer Mindestentfernung; Häufigkeit (kostenlos) | `game/src/data/config/knowledge.ts → cartography.mission_ap_reduction`, `free_explore_from_level` |
+| Uplink-Station | erster Tiefenscan je Sol | Häufigkeit (kostenlos) | `game/src/data/config/game.ts → finds.free_scan_uplink_level` |
+| Berater-Rang | Bau, Forschung, Training | Fach-Deckel (Tempo, 13.2), kein Kosten-Rabatt | `game/src/data/config/game.ts → advisor.cap_bonus_per_rank` |
 | Koloniereife (CC-Level) | — | **geplant** (ROADMAP Stufe 3) | — |
 
 **Bau-Projekt-Rabatt-Pool:** Bau ← `construction`, dazu die Cantina-Gutscheine. `trade` gehört nicht dazu: Handelsgeschick beschleunigt keinen Gebäudeausbau, die Kenntnis wirkt auf Handelskonditionen (§12). Weil gewöhnliche Ausbaustufen zu klein für dauerhafte Rabatte sind, ruht die Progressionsachse „Bau-Beschleunigung als Zeitgewinn" vor allem auf dem Fach-Deckel des Baumeisters; der `construction`-Rabatt macht die großen Kommandozentralen-Schritte billiger.
@@ -1815,7 +1815,7 @@ Die Profile sind bewusst gegensätzlich: **Analytik** bringt den Sockel schnelle
 
 ### 13.6 AP-Zahlensatz
 
-Die AP-Struktur ist Owner-Entscheidung: Grundwert des gemeinsamen Pools (`config/game.php → ap.base`), Berater-Beitrag je Rang zum Pool (`advisor.ap_per_rank`) und zum Fach-Deckel (`advisor.cap_bonus_per_rank`), Projektkosten je Stufe und absolute, additive Boni (§13.3). Der Grundwert ist gegen die Instandhaltungslast breiter Kolonien (§4c „im Zweifel Instanz") kalibriert, damit alle drei Pfade ohne strukturelle Enge machbar bleiben — auch Pfad B mit seinen laufenden Kosten.
+Die AP-Struktur ist Owner-Entscheidung: Grundwert des gemeinsamen Pools (`game/src/data/config/game.ts → ap.base`), Berater-Beitrag je Rang zum Pool (`advisor.ap_per_rank`) und zum Fach-Deckel (`advisor.cap_bonus_per_rank`), Projektkosten je Stufe und absolute, additive Boni (§13.3). Der Grundwert ist gegen die Instandhaltungslast breiter Kolonien (§4c „im Zweifel Instanz") kalibriert, damit alle drei Pfade ohne strukturelle Enge machbar bleiben — auch Pfad B mit seinen laufenden Kosten.
 
 **Kleine Zahlen, jeder AP zählt (AP-Skala, Owner 2026-11-13).** Alle AP-Werte — Pool, Deckel, Projektkosten, Handlungen — sind kleine ganze Zahlen. Ein einzelner AP soll sich wertvoll anfühlen (ein spürbarer Anteil des Tagespools), und ein Ausbauschritt soll wenige Klicks brauchen, nicht Dutzende. Die Skala wurde so verkleinert, dass das **Tempo in Sol** erhalten bleibt: Projektkosten und Deckel schrumpften im selben Verhältnis. Daraus folgen drei Regeln:
 - **Jeder Rang ist eine sichtbare Zahl** (13.2), kein Bruchteil.
@@ -1844,11 +1844,11 @@ Der gemeinsame Pool hat einen Basiswert und wächst mit Berater-Rängen; der Bei
 
 **Early-Game-Tempo:** Breite Kolonien früh (billige erste Level) über tiefe Spezialisierung, kombiniert mit den Wohnraum-Grenzen aus §6 — zusammen das Breite/Tiefe-Dreieck ohne optimalen Pfad. Befristete AP-Boni oder Vorbau in der Startkolonie sind keine Alternative: erstere wirken dort, wo ohnehin wenig Instandhaltung nötig ist, letzterer zerstört die Lernmomente aus §16.
 
-**Kenntnisse** haben eigene, steigende Kosten je Level (`config/knowledge.php`) — sie skalieren parallel zum Pool-Wachstum.
+**Kenntnisse** haben eigene, steigende Kosten je Level (`game/src/data/config/knowledge.ts`) — sie skalieren parallel zum Pool-Wachstum.
 
 #### Handlungs-AP
 
-Sofort-Handlungen (Handel, Erkundung, Dispatch, Bergung, Anliegen, Umzug) sind gegen den gemeinsamen Pool kalibriert: deutlich billiger als Projekte, aber nicht kostenlos — sie konkurrieren um denselben Pool. Die meisten kosten einen AP; teurer sind nur die Fälle, deren Preisunterschied eine Entscheidung trägt: der äußerste Erkundungsring, größere Funde bei der Selbstbergung, lange Missionen (Tabelle nach Entfernung) und heikle Anliegen. Werte: `config/game.php` (Handel, Erkundung, Funde, Anliegen), `config/missions.php` (`ap_by_distance`). Handels-AP (`bar.ap_cost_accept`/`ap_cost_negotiate`) sind gegen den gemeinsamen Pool gesetzt.
+Sofort-Handlungen (Handel, Erkundung, Dispatch, Bergung, Anliegen, Umzug) sind gegen den gemeinsamen Pool kalibriert: deutlich billiger als Projekte, aber nicht kostenlos — sie konkurrieren um denselben Pool. Die meisten kosten einen AP; teurer sind nur die Fälle, deren Preisunterschied eine Entscheidung trägt: der äußerste Erkundungsring, größere Funde bei der Selbstbergung, lange Missionen (Tabelle nach Entfernung) und heikle Anliegen. Werte: `game/src/data/config/game.ts` (Handel, Erkundung, Funde, Anliegen), `game/src/data/config/missions.ts` (`ap_by_distance`). Handels-AP (`bar.ap_cost_accept`/`ap_cost_negotiate`) sind gegen den gemeinsamen Pool gesetzt.
 
 > **Die Regel „Gelegenheiten sind durch Verfügbarkeit begrenzt" (13.2) ist ohne neue Mechanik erfüllt.** Missionen sind durch Schiffszahl und Rundlaufzeit begrenzt, Bar-Angebote durch `guest_count` und `level_max_concurrent`. Zusammen binden sie einen kleinen Teil des Pools — genau der beabsichtigte Deckel.
 
@@ -1887,7 +1887,7 @@ Berater-Slots öffnen nicht allein über CC-Level, sondern analog zu den Pfad-Ge
 
 **Reihenfolge-Auflösung:** Der Slot, den ein Pfad-Gebäude belegt, ergibt sich aus der **Baureihenfolge** dieses Gebäudes relativ zu den anderen beiden — nicht aus dem Gebäudetyp selbst. Werden (im seltenen Fall ausreichender Ressourcen-Reserven) zwei Pfad-Gebäude im selben Sol fertiggestellt, entscheidet ein fixer, nicht spielerseitig beeinflussbarer Tie-Break in der Reihenfolge **Sciencelab → Hangar → Cantina** (aufsteigend nach `building_id`: 31 < 44 < 52). Dieser Tie-Break ist ein reines Implementierungsdetail ohne Spielerrelevanz außerhalb des Edge-Case.
 
-> **Kostenbalancing der Pfad-Gebäude:** Die drei Pfad-Gebäude sind in Regolith und Arbeitsplatzbedarf gleich bepreist (`config/buildings.php`, §13.7 G4). Die Pfade unterscheiden sich über ihren Hebel-Mechanismus (§4b) und ihre AP-Kostenklasse, nicht über den Baupreis. Schiffe kosten kein Supply (§6).
+> **Kostenbalancing der Pfad-Gebäude:** Die drei Pfad-Gebäude sind in Regolith und Arbeitsplatzbedarf gleich bepreist (`game/src/data/config/buildings.ts`, §13.7 G4). Die Pfade unterscheiden sich über ihren Hebel-Mechanismus (§4b) und ihre AP-Kostenklasse, nicht über den Baupreis. Schiffe kosten kein Supply (§6).
 
 ---
 
@@ -1945,17 +1945,17 @@ Der Raumfahrer trägt zum gemeinsamen AP-Pool bei — diese AP decken die Tile-E
 
 Jeder Berater hat einen von drei Rängen. Der Rang bestimmt, wie stark der Berater den gemeinsamen AP-Pool erhöht (§13.1), wie hoch sein **Fach-Deckel** ist (13.2: Baumeister → Bau, Analytiker → Forschung, Raumfahrer → Training; der Konsul hat keinen, sein Rang wirkt auf Verhandlung und Konditionen, §12) und wie hoch sein laufender Upkeep in Credits ist. Jeder Rang bringt genau eine sichtbare Zahl: Die Einstellung erhöht Pool und Fach-Deckel um je einen Punkt, Rang 2 den Fach-Deckel, Rang 3 den Pool. Der Pool-Beitrag ist unabhängig von der Domäne des Beraters.
 
-Exakte Werte (AP-Bonus je Rang, Fach-Deckel je Rang, Upkeep, Rang-Aufstiegs-Schwellen in aktiven Ticks, Beförderungskosten): siehe `config/game.php → advisor` und `docs/game-reference.md#5-berater-advisors-hire-kosten--ap-beiträge`.
+Exakte Werte (AP-Bonus je Rang, Fach-Deckel je Rang, Upkeep, Rang-Aufstiegs-Schwellen in aktiven Ticks, Beförderungskosten): siehe `game/src/data/config/game.ts → advisor` und `docs/game-reference.md#5-berater-advisors-hire-kosten--ap-beiträge`.
 
-**Einstellungskosten (Rang 1) — typ-spezifisch:** Baumeister ist der günstigste Einstieg (Kernanforderung Tag 1); Analytiker, Raumfahrer und Konsul sind höher gestaffelt, gekoppelt an ihre spätere Verfügbarkeit (Analytiker erst ab CC Lv2, Raumfahrer voller Nutzen erst mit Hangar, Konsul mittlere Priorität). Exakte Beträge: `config/advisors.php`, `docs/game-reference.md`.
+**Einstellungskosten (Rang 1) — typ-spezifisch:** Baumeister ist der günstigste Einstieg (Kernanforderung Tag 1); Analytiker, Raumfahrer und Konsul sind höher gestaffelt, gekoppelt an ihre spätere Verfügbarkeit (Analytiker erst ab CC Lv2, Raumfahrer voller Nutzen erst mit Hangar, Konsul mittlere Priorität). Exakte Beträge: `game/src/data/config/advisors.ts`, `docs/game-reference.md`.
 
-**Beförderung** kostet beim Erreichen von Rang 2 bzw. Rang 3 zusätzlich zum laufenden Upkeep einen einmaligen Credits-Betrag (`config/game.php → advisor.promotion_costs`).
+**Beförderung** kostet beim Erreichen von Rang 2 bzw. Rang 3 zusätzlich zum laufenden Upkeep einen einmaligen Credits-Betrag (`game/src/data/config/game.ts → advisor.promotion_costs`).
 
 **Beförderung ist eine aktive Entscheidung, kein Automatismus (Owner-Entscheidung F3).** Sobald ein Berater den `active_ticks`-Schwellwert für den nächsten Rang erreicht hat, steht die Beförderung bereit — der Spieler löst sie selbst aus, wann er will, und kann sie beliebig lange hinauszögern, um den höheren Upkeep und die Einmalkosten erst zu tragen, wenn die Kolonie es sich leisten kann. Das folgt demselben Grundsatz wie an anderer Stelle im AP-/Berater-System: aktive Entscheidungen statt automatischer Fortschritt.
 
 - **Upkeep** wird jeden Sol von den Colony-Credits abgezogen, solange der Berater `colony_id` gesetzt hat (Berater ist aktiv zugewiesen).
-- **Rang-Aufstieg:** Bereitschaft wird nach ausreichend kumulierten `active_ticks` erreicht (`config/game.php → advisor.rank_thresholds`); der Vollzug bleibt manuell, siehe oben.
-- Alle Werte stehen in `config/game.php → advisor` (Einstellungskosten, AP-Bonus, Upkeep, Rang-Thresholds, Beförderungskosten).
+- **Rang-Aufstieg:** Bereitschaft wird nach ausreichend kumulierten `active_ticks` erreicht (`game/src/data/config/game.ts → advisor.rank_thresholds`); der Vollzug bleibt manuell, siehe oben.
+- Alle Werte stehen in `game/src/data/config/game.ts → advisor` (Einstellungskosten, AP-Bonus, Upkeep, Rang-Thresholds, Beförderungskosten).
 
 > **UI-Anforderung:** Die Berater-Verwaltung zeigt für jeden aktiven Berater: Rang, AP-Beitrag/Sol, Fach-Deckel (falls vorhanden), laufender Upkeep (Cr/Sol) und `active_ticks` zum nächsten Rang-Aufstieg. Diese Werte müssen auf einen Blick lesbar sein; die Beförderungsvorschau nennt, welche Zahl der nächste Rang erhöht.
 
@@ -1992,7 +1992,7 @@ availableAP = poolAP − lockedAP(tick)
 
 Ein einziger Pool je Kolonie (13.1). `AP_bonus(rank)` ist der Beitrag jedes aktuell zugewiesenen Beraters, unabhängig von seiner Domäne — vier Berater erhöhen denselben Pool viermal. AP-Locks verfallen automatisch zum nächsten Sol; der Pool wird täglich vollständig erneuert.
 
-Der Grundwert des gemeinsamen Pools steht in `config/game.php → ap.base` (Owner-Entscheidung, §13.6). Vertrauen und Seuche (§9, §14) wirken als **Summanden**, nicht als Faktoren: Das Vertrauensband addiert oder zieht einen festen AP-Betrag ab, eine laufende Seuche zieht einen festen AP-Betrag ab (der Pool fällt dabei nie unter null). Jeder Summand ist eine eigene Zeile im AP-Zufluss, siehe `AdvisorService::getApBreakdown`. Exakter Wert: `docs/game-reference.md#9-action-points-ap`.
+Der Grundwert des gemeinsamen Pools steht in `game/src/data/config/game.ts → ap.base` (Owner-Entscheidung, §13.6). Vertrauen und Seuche (§9, §14) wirken als **Summanden**, nicht als Faktoren: Das Vertrauensband addiert oder zieht einen festen AP-Betrag ab, eine laufende Seuche zieht einen festen AP-Betrag ab (der Pool fällt dabei nie unter null). Jeder Summand ist eine eigene Zeile im AP-Zufluss, siehe `AdvisorService::getApBreakdown`. Exakter Wert: `docs/game-reference.md#9-action-points-ap`.
 
 ### AP-Verbrauch
 
@@ -2017,7 +2017,7 @@ Der Grundwert des gemeinsamen Pools steht in `config/game.php → ap.base` (Owne
 
 ### Test-Schalter
 
-Zum Testen einzelner Systeme lassen sich Prüfungen per `.env` abschalten: `GAME_BYPASS_AP`, `GAME_BYPASS_RESOURCES` und `GAME_BYPASS_SUPPLY` (alle standardmäßig aus; `config/game.php → bypass`). Der alte Sammelschalter `GAME_DEV_MODE` ist veraltet. In Produktion sind die Schalter gesperrt.
+Zum Testen einzelner Systeme lassen sich Prüfungen per `.env` abschalten: `GAME_BYPASS_AP`, `GAME_BYPASS_RESOURCES` und `GAME_BYPASS_SUPPLY` (alle standardmäßig aus; `game/src/data/config/game.ts → bypass`). Der alte Sammelschalter `GAME_DEV_MODE` ist veraltet. In Produktion sind die Schalter gesperrt.
 
 ---
 
@@ -2056,7 +2056,7 @@ Dieses Konzept — "Fog of Information" — ist analog zum Fog of War in der Exp
 ---
 ### 13.7 Regolith-Zahlensatz, hergeleitet
 
-Von der Designabsicht her hergeleitet statt aus Bestandswerten fortgeschrieben. Der Satz ist Owner-Entscheidung; die Werte stehen in `config/buildings.php` und `config/game.php`, Lookup in `docs/game-reference.md`. Dieses Kapitel hält die Herleitung fest, damit Playtest-Befunde gegen die richtige Stellschraube laufen.
+Von der Designabsicht her hergeleitet statt aus Bestandswerten fortgeschrieben. Der Satz ist Owner-Entscheidung; die Werte stehen in `game/src/data/config/buildings.ts` und `game/src/data/config/game.ts`, Lookup in `docs/game-reference.md`. Dieses Kapitel hält die Herleitung fest, damit Playtest-Befunde gegen die richtige Stellschraube laufen.
 
 > **Status:** Die Herleitung rechnet noch mit einem Pfad-B-Dauerhebel (Frachter-Versorgungsfahrten), einem zweiten Harvester als Option und einem Rampen-Zyklusmittel. Nichts davon gilt mehr: Pfad B liefert Regolith nur über den einmaligen Fundpool (Bergungsflüge), es gibt genau einen Harvester, und er fördert konstant. Die Neuherleitung läuft als Regolith-Budget-Modell (ROADMAP T31, `docs/superpowers/specs/2026-10-14-regolith-wirtschaft-budget-modell.md`); die Zahlen unten sind bis dahin Rechenbeispiele, keine Sollwerte.
 >
@@ -2098,7 +2098,7 @@ Jede Zahl unten ist auf eine dieser Aussagen zurückführbar. Wo das nicht gelin
 | `knowledge.credits` | 0 | Credits-Lücke von Pfad A (§4b) |
 | Hebel-Zielgröße | 14,1 Rg/Sol reif, ~9,5 im Run-Mittel | Bilanz unten, Punkt 4 |
 
-Die **Preisrelation** aus der Knappheitsordnung (§3) ist tragend, auch wenn die konkreten `bar.base_prices` Feintuning sind: Steht der Überschuss teurer als der Mangel, funktioniert der Cantina-Hebel nicht. Regolith < Organika < Werkstoffe; der Abstand Organika→Werkstoffe muss „deutlich knapper" abbilden (`config/game.php`).
+Die **Preisrelation** aus der Knappheitsordnung (§3) ist tragend, auch wenn die konkreten `bar.base_prices` Feintuning sind: Steht der Überschuss teurer als der Mangel, funktioniert der Cantina-Hebel nicht. Regolith < Organika < Werkstoffe; der Abstand Organika→Werkstoffe muss „deutlich knapper" abbilden (`game/src/data/config/game.ts`).
 
 **Zur Reparatur — Regolith je Punkt, AP je Klick.** Reparatur kostet 1 Regolith je SP. Ein Klick kostet einen AP und stellt mehrere SP wieder her (`game.repair.sp_per_click`; seit der AP-Skala 2026-11-13, damit die Instandhaltung im kleinen Pool denselben Anteil behält wie zuvor). Fehlen weniger SP, werden nur diese wiederhergestellt und mit Regolith bezahlt; der AP bleibt. Damit gilt:
 
@@ -2183,7 +2183,7 @@ Gemeinsam übersteigen A und B die benötigte Hebelhöhe um ~29 % — wenn beide
 
 **Ziel:** Phase 1 ist der **Grundaufbau** (`checkPhase1Completion()`: CC Lv2, Agrardom, Harvester, Wohnhabitat, Uplink-Station und das erste Pfadgebäude stehen, jeweils mindestens Lv1, dazu zwei Berater) und endet für den Minimum-Spieler (nur die Pflichtgebäude) im Median um Sol 12–13, für Menschen mit Extras um Sol 14–16; als harte Grenze gilt Fail State 4 (Sol 20, §18.2). Am Phase-1-Ende bleibt ein Regolith-Puffer für ein bis zwei Extra-Gebäude oder -Stufen, damit es nicht nur eine richtige Bauabfolge gibt. Die Zeit kommt aus dem AP-Deckel (13.2), nicht aus höheren Regolith-Kosten. Wer schon in Phase 1 CC Lv3 oder Pfadgebäude-Tiefe erreicht, hatte zu viele Ressourcen übrig — Lv3 in Phase 1 ist ausdrücklich nicht gewollt. CC Lv3 ist der Auftakt von Phase 2; Pfadgebäude Lv2/Lv3, das zweite Pfadgebäude und der dritte Berater gehören ebenfalls dorthin. Credits sind für die zwei Ersteinstellungen nicht bindend (Startkapital reicht).
 
-**Taktgeber CC (Regolith plus steigende AP):** Die Kommandozentrale kostet weiterhin Regolith (Ziel-Level × Faktor) und **zusätzlich steigende AP je Ausbaustufe** (`config/buildings.php`, Werte in `docs/game-reference.md`). Zusammen mit dem Stufen-Gate (§13 „Slot-System": Gebäude-Stufe N braucht CC-Stufe ≥ N) ist die CC damit der eine sichtbare Engpass der Kolonie-Entwicklung: Wer Tiefe will, muss zuerst Regolith und AP für die CC aufbringen.
+**Taktgeber CC (Regolith plus steigende AP):** Die Kommandozentrale kostet weiterhin Regolith (Ziel-Level × Faktor) und **zusätzlich steigende AP je Ausbaustufe** (`game/src/data/config/buildings.ts`, Werte in `docs/game-reference.md`). Zusammen mit dem Stufen-Gate (§13 „Slot-System": Gebäude-Stufe N braucht CC-Stufe ≥ N) ist die CC damit der eine sichtbare Engpass der Kolonie-Entwicklung: Wer Tiefe will, muss zuerst Regolith und AP für die CC aufbringen.
 
 **Bedarfskette Phase 1, günstigster Pfad** (Kommandozentrale, Harvester und Wohnhabitat existieren als Sol-1-Bootstrap auf Lv1; Agrardom und Pfadgebäude werden neu errichtet und starten auf Level 0):
 
@@ -2271,7 +2271,7 @@ Der Spieler erlebt Vertrauen nicht als Zahl, sondern als **Stufe** mit fester AP
 | Unruhig | kleiner Abzug |
 | Aufruhr | großer Abzug |
 
-Die Stufen sind nicht gleich breit: Stabil ist eng um den Grundwert gelegt, damit schon ein paar Vertrauensquellen spürbar werden; Aufruhr ist ein schmaler Rand kurz vor der Niederlage. Grenzen und AP-Beträge: `config/game.php → trust.bands`, Tabelle in `docs/game-reference.md` Abschnitt 14.
+Die Stufen sind nicht gleich breit: Stabil ist eng um den Grundwert gelegt, damit schon ein paar Vertrauensquellen spürbar werden; Aufruhr ist ein schmaler Rand kurz vor der Niederlage. Grenzen und AP-Beträge: `game/src/data/config/game.ts → trust.bands`, Tabelle in `docs/game-reference.md` Abschnitt 14.
 
 **Regel (Owner 2026-11-14):** keine Faktoren. Quellen sind kleine ganze Zahlen und werden addiert; die Stufe gibt einen festen AP-Betrag. Angezeigte Zahl = wirkende Zahl.
 
@@ -2289,7 +2289,7 @@ Vertrauen wird einmal pro Sol **neu berechnet** — nicht akkumuliert. Das Vertr
 vertrauen = clamp(Grundwert + Σ(Gebäudeeffekte) + Σ(Kenntniseffekte) + clamp(Σ(Schiffseffekte), ±Schiffsdeckel) + Ereigniseffekte + Hungerstrafe, Untergrenze, Obergrenze)
 ```
 
-Exakte Werte: `config/game.php → trust` / `docs/game-reference.md` Abschnitt 14.
+Exakte Werte: `game/src/data/config/game.ts → trust` / `docs/game-reference.md` Abschnitt 14.
 
 `colony_resources.amount` (resource_id=12) wird nach der Berechnung auf den neuen Wert gesetzt. Weil jeder Sol neu summiert, wirkt eine Quelle genau so lange, wie sie besteht: Ein Gebäude trägt bei, solange es steht; ein Ereignis, solange sein Profil läuft.
 
@@ -2315,7 +2315,7 @@ Jedes gebaute Exemplar eines Vertrauensgebäudes trägt mit einem fixen Wert pro
 | 52 | bar (Cantina) | positiv |
 | 53 | securityHub (Leitstelle) | positiv, am schwächsten |
 
-Exakte Werte pro Level: `config/buildings.php → trust_per_lv` / `docs/game-reference.md`.
+Exakte Werte pro Level: `game/src/data/config/buildings.ts → trust_per_lv` / `docs/game-reference.md`.
 
 **Negative Vertrauensgebäude:**
 
@@ -2335,7 +2335,7 @@ Schiffe tragen zum Vertrauen bei, solange sie einer Kolonie zugewiesen sind (d.h
 | 37 | korvette | neutral |
 | 47 | frachter | positiv |
 
-Exakte Werte: `config/ships.php → trust_per_unit` / `docs/game-reference.md`.
+Exakte Werte: `game/src/data/config/ships.ts → trust_per_unit` / `docs/game-reference.md`.
 
 **Rationale:** Der Frachter steht für Handel und Versorgung — die Kolonisten sehen ihn als Zeichen normaler Aktivität. Die Korvette ist neutral: Kolonisten begrüßen ein Mindestmaß an Schutz, empfinden ein einzelnes Schiff aber nicht als Bedrohung. Drohnen sind unbemannte Geräte ohne emotionale Wirkung.
 
@@ -2345,7 +2345,7 @@ Exakte Werte: `config/ships.php → trust_per_unit` / `docs/game-reference.md`.
 ship_vertrauen = clamp(Σ(ship_amount × vertrauen_per_ship), −Schiffsdeckel, +Schiffsdeckel)
 ```
 
-Exakter Deckel: `config/game.php → trust.ships_cap` / `docs/game-reference.md` Abschnitt 14.
+Exakter Deckel: `game/src/data/config/game.ts → trust.ships_cap` / `docs/game-reference.md` Abschnitt 14.
 
 ### Einflussfaktoren: Forschungen
 
@@ -2357,7 +2357,7 @@ Forschungen tragen mit einem Pauschalwert pro Level bei (unabhängig von status_
 | health | Gesundheit & Wohlbefinden | positiv, am stärksten |
 | defense | Verteidigung & Überlebenstaktik | positiv |
 
-Alle anderen Kenntnisse (construction, cartography, geology, trade) haben keinen direkten Vertrauenseffekt — sie sind neutrale Werkzeuge. Exakte Werte: `config/knowledge.php → trust_per_lv`.
+Alle anderen Kenntnisse (construction, cartography, geology, trade) haben keinen direkten Vertrauenseffekt — sie sind neutrale Werkzeuge. Exakte Werte: `game/src/data/config/knowledge.ts → trust_per_lv`.
 
 **Rationale:** Agronomie und Gesundheit verbessern spürbar das koloniale Wohlbefinden. Verteidigung als Kenntnis schafft Sicherheit und stärkt dadurch das Vertrauen der Kolonisten — "Sicherheit schafft Vertrauen". Eine gut ausgebaute, zivile Sicherheitsvorsorge (Sturm-Risiko-Reduktion, der andere `defense`-Effekt) wird durchgängig positiv gerahmt, ohne Trade-off-Zwang. (Präzedenzfall: `geology` hat ebenfalls zwei Vorteile ohne Vertrauensmalus.)
 
@@ -2371,7 +2371,7 @@ Was sich ändert: Der Spieler kann eingenommene Credits — ob aus Relaisvergüt
 
 Aktive Aktion des Direktors: Ein Teil der Kolonie-Credits kann jederzeit direkt an die Kolonisten ausgeschüttet werden — eine spürbare, bewusst gewählte Ausgabe, die zeigt, dass es der Siedlung wirtschaftlich gut genug geht, um sie unmittelbar zu beteiligen. Anders als Vertrauensgebäude oder Kenntnisse (permanente Dauerboni) ist die Zulage ein **reaktiver Hebel**: kein Dauerzustand, sondern eine situative Entscheidung — z. B. um vor einem kritischen Sol (Nexus-Meilenstein §15, drohende Vertrauens-Fail-Schwelle §15) Vertrauen zu stabilisieren, auf Kosten von Credits, die sonst in Ausbau, Berater-Upkeep oder Handel geflossen wären.
 
-**Staffelung:** drei Stufen (Klein, Mittel, Groß), jeweils mit eigenem Event-Key (`stipend_small`, `stipend_medium`, `stipend_large`) — Kosten und Vertrauens-Bonus steigen mit der Stufe. Exakte Beträge: `docs/game-reference.md` Abschnitt 12–13 / `config/game.php → trust.events` und `stipend.tiers`.
+**Staffelung:** drei Stufen (Klein, Mittel, Groß), jeweils mit eigenem Event-Key (`stipend_small`, `stipend_medium`, `stipend_large`) — Kosten und Vertrauens-Bonus steigen mit der Stufe. Exakte Beträge: `docs/game-reference.md` Abschnitt 12–13 / `game/src/data/config/game.ts → trust.events` und `stipend.tiers`.
 
 Die Wirkung folgt der Standard-Event-Logik (siehe "Einflussfaktoren: Ereignisse" unten): sie wirkt im ersten Sol voll und klingt danach je nach Nachwirkungsprofil aus (Standard: nur dieser eine Sol).
 
@@ -2396,7 +2396,7 @@ Vertrauens-Malus = −max(Grundmalus, Unversorgte / Bedarf × Stärke)
 
 Der Malus gilt, solange der Hunger anhält, richtet sich nach dem Fehlbedarf des letzten Sol-Wechsels (gespeichert an der Kolonie) und verfällt beim ersten satten Sol. Er wird in `TrustService::calculateTrust` als eigener Summand addiert, nicht über die Event-Tabelle. Die Dauer allein verschärft ihn nicht.
 
-Hunger entsteht von selbst, wenn die Kolonie ihrer Versorgung davonwächst: Jeder Arbeitsplatz bringt Bedarf, der Agrardom hat eine feste Obergrenze. Der Sol-Bericht nennt die Zahl der Unversorgten und warnt schon vorher, wenn der Bedarf die Ernte übersteigt. Die Produktion bleibt unberührt (keine Spirale über die Nahrung); Hunger führt vorerst nicht bis zur Niederlage (Owner 2026-11-30). Exakte Werte: `config/game.php → food` (`hunger_share_malus`, `hunger_base_malus`) / `docs/game-reference.md` Abschnitt 15.
+Hunger entsteht von selbst, wenn die Kolonie ihrer Versorgung davonwächst: Jeder Arbeitsplatz bringt Bedarf, der Agrardom hat eine feste Obergrenze. Der Sol-Bericht nennt die Zahl der Unversorgten und warnt schon vorher, wenn der Bedarf die Ernte übersteigt. Die Produktion bleibt unberührt (keine Spirale über die Nahrung); Hunger führt vorerst nicht bis zur Niederlage (Owner 2026-11-30). Exakte Werte: `game/src/data/config/game.ts → food` (`hunger_share_malus`, `hunger_base_malus`) / `docs/game-reference.md` Abschnitt 15.
 
 ### Einflussfaktoren: Ereignisse (Events)
 
@@ -2419,9 +2419,9 @@ Events sind nach Kategorie gruppiert: Bauwesen/Forschung (Gebäude-Stufe oder Ke
 
 Standard: Ein Ereignis wirkt einen Sol; mit einem Nachwirkungsprofil (s. o.) klingt es länger aus. Mehrere Ereignisse desselben Typs im selben Auslöse-Sol zählen nur einmal — es gilt der stärkste Wert.
 
-Die konkreten Vertrauenseffekte pro Event-Typ (Malus für Fehlschläge und Zwischenfälle, Bonus für Erfolg oder Zuwendung) stehen in `config/game.php → trust.events.*` — exakte Werte nach erstem Playtest kalibrieren.
+Die konkreten Vertrauenseffekte pro Event-Typ (Malus für Fehlschläge und Zwischenfälle, Bonus für Erfolg oder Zuwendung) stehen in `game/src/data/config/game.ts → trust.events.*` — exakte Werte nach erstem Playtest kalibrieren.
 
-> **TODO:** Exakte Vertrauenswerte für Begegnungs-Events nach §9-Ausarbeitung kalibrieren. Event-Keys sind in `TrustService` als `game.trust.events.*` angelegt (CLAUDE.md Korrekturen-Sektion); Werte nach erstem Playtest festsetzen. Die **Leitstelle** rückt `encounter_lost`, `colony_threatened` und alle anderen negativen Ereignisse um einen festen Betrag näher an null, wenn aktiv — das macht ihre genauen Werte doppelt relevant. Exakter Betrag: `config/buildings.php` (securityHub, `trust_event_mitigation`).
+> **TODO:** Exakte Vertrauenswerte für Begegnungs-Events nach §9-Ausarbeitung kalibrieren. Event-Keys sind in `TrustService` als `game.trust.events.*` angelegt (CLAUDE.md Korrekturen-Sektion); Werte nach erstem Playtest festsetzen. Die **Leitstelle** rückt `encounter_lost`, `colony_threatened` und alle anderen negativen Ereignisse um einen festen Betrag näher an null, wenn aktiv — das macht ihre genauen Werte doppelt relevant. Exakter Betrag: `game/src/data/config/buildings.ts` (securityHub, `trust_event_mitigation`).
 
 **Rationale für neue Events:**
 - Handelsbeschränkungen gibt es nicht, ein Ereignis `trade_blocked` existiert nicht. `treaty_signed` ist angelegt, wird aber derzeit von keiner Spielregel ausgelöst (Verträge kommen frühestens mit den Cantina-Vereinbarungen, ROADMAP Ideenpool).
@@ -2445,7 +2445,7 @@ Jede Stufe gibt einen **festen AP-Betrag**, der zum Pool addiert bzw. abgezogen 
 
 > ⚠️ BALANCE CONCERN: Ein AP-Abzug bei niedrigem Vertrauen macht Krisen selbstverstärkend (weniger AP → weniger Reparaturen → mehr Decay). Das ist vertretbar (Entropie als Spielprinzip), braucht aber einen Ausweg: Vertrauensgebäude, Verpflegung und Kolonisten-Zulagen funktionieren trotz Abzug (AP wird nicht negativ), und es gibt keinen Produktionsabzug, der die Versorgung zusätzlich drückt.
 
-Exakte Werte: `config/game.php → trust.bands`, Tabelle in `docs/game-reference.md` Abschnitt 14.
+Exakte Werte: `game/src/data/config/game.ts → trust.bands`, Tabelle in `docs/game-reference.md` Abschnitt 14.
 
 #### Wohnraum
 
@@ -2455,7 +2455,7 @@ Vertrauen beeinflusst den Wohnraum **nicht**. Das Kolonisten-System ist ein sepa
 
 **Kein neues Schema erforderlich.** `colony_resources.amount` (resource_id=12) speichert den aktuellen Vertrauenswert als Integer innerhalb der Skala aus "Wertebereich" oben. Das ist ausreichend — Vertrauen ist ein Zustand, keine akkumulierte Menge.
 
-**Die Konfiguration** steht produktiv in `config/game.php` unter dem Schlüssel `trust` (Umbenennung von `moral`→`trust` abgeschlossen). Die vollständigen Werte (min, max, base, bands, ships_cap, event_profiles, events; Quellen je Entität in `config/buildings.php`, `config/knowledge.php`, `config/ships.php`) sind dort implementiert — `config/game.php` ist die einzige Quelle der Wahrheit für alle Zahlenwerte. Dieses Dokument beschreibt die Semantik; die konkreten Zahlen stehen in der Konfigurationsdatei.
+**Die Konfiguration** steht produktiv in `game/src/data/config/game.ts` unter dem Schlüssel `trust` (Umbenennung von `moral`→`trust` abgeschlossen). Die vollständigen Werte (min, max, base, bands, ships_cap, event_profiles, events; Quellen je Entität in `game/src/data/config/buildings.ts`, `game/src/data/config/knowledge.ts`, `game/src/data/config/ships.ts`) sind dort implementiert — `game/src/data/config/game.ts` ist die einzige Quelle der Wahrheit für alle Zahlenwerte. Dieses Dokument beschreibt die Semantik; die konkreten Zahlen stehen in der Konfigurationsdatei.
 
 ### Sol-Integration
 
@@ -2475,7 +2475,7 @@ Die Reihenfolge ist bewusst: Der neue Vertrauenswert (und damit die AP-Wirkung s
 
 Vollständig implementiert, kein offener TODO mehr:
 
-1. `config/game.php` — `trust`-Block produktiv (alle Werte, siehe oben).
+1. `game/src/data/config/game.ts` — `trust`-Block produktiv (alle Werte, siehe oben).
 2. `app/Services/TrustService.php` — berechnet den Vertrauenswert je Kolonie.
 3. Tick-Integration in Schritt 9 (siehe unten) — schreibt `colony_resources` (res_id=12).
 4. `app/Services/AdvisorService.php` — AP-Berechnung berücksichtigt den AP-Zuschlag bzw. -Abzug der Vertrauensstufe als Summand (`getApBreakdown`).
@@ -2530,7 +2530,7 @@ Startet direkt nach Phase 1. Auftakt ist der Ausbau der Kommandozentrale auf Lv3
 
 **Runlänge:** Die Frist beträgt 100 Sole (`run.tick_limit`). Ein Sieg um Sol 70–85 gelingt nur mit einem sehr guten Run und etwas Glück; realistisch fällt der Sieg zwischen Sol 85 und 95 (Owner-Vorgabe, Korridor-Tabelle in §18.4). Das ist lang genug für strategische Tiefe und kurz genug für Wiederholbarkeit. Dieser Korridor ist auch die Referenzgröße für alle AP- und Ressourcen-Balancingwerte.
 
-**Konfiguration:** Jeder Run ist über `config/game.php → run` konfigurierbar: Frist (Gesamtsole), Aufgabenpool und -parameter, Kontrollpunkte der Nexus-Leiter, Countdown und Score-Gewichte.
+**Konfiguration:** Jeder Run ist über `game/src/data/config/game.ts → run` konfigurierbar: Frist (Gesamtsole), Aufgabenpool und -parameter, Kontrollpunkte der Nexus-Leiter, Countdown und Score-Gewichte.
 
 ---
 
@@ -2587,7 +2587,7 @@ Die Ziehung hängt am Run-Seed, an der Eröffnung und an der Config. Balance-Mes
 | Einsatzbreite (`task_mission_variety`) | langfristig (Fokus Hangar) | Exploration/Navigation | Verschiedene Missionsarten mindestens einmal erfolgreich: verlangt mehrere Schiffstypen und Kenntnisse, Wiederholen bringt nichts |
 | Stammrunde (`task_cantina_circle`) | langfristig (Fokus Cantina) | Soziales | Summe der Beziehungsstufen der engsten Figuren, je Figur gedeckelt: verlangt regelmäßige Gespräche mit mehreren Menschen |
 
-**Quelle der Wahrheit:** Alle Aufgaben-Parameter (Zeithorizont, Kategorie, Typ Zähler/Serie, Zielwert, Schwellen, Serienlänge) liegen in `config/game.php → run.tasks` und werden über `RunTaskCatalog` gelesen. Die Aufgaben-Beschriftung im UI wird aus denselben Werten gebaut, die angezeigte Zahl ist also die gemessene. Die aktuellen Werte stehen in `docs/game-reference.md#18-run-struktur` und sind vorläufig bis zur Kalibrierung. Die Kalibrier-Historie steht in §18.4.
+**Quelle der Wahrheit:** Alle Aufgaben-Parameter (Zeithorizont, Kategorie, Typ Zähler/Serie, Zielwert, Schwellen, Serienlänge) liegen in `game/src/data/config/game.ts → run.tasks` und werden über `RunTaskCatalog` gelesen. Die Aufgaben-Beschriftung im UI wird aus denselben Werten gebaut, die angezeigte Zahl ist also die gemessene. Die aktuellen Werte stehen in `docs/game-reference.md#18-run-struktur` und sind vorläufig bis zur Kalibrierung. Die Kalibrier-Historie steht in §18.4.
 
 > **Fokus-Aufgaben:** Je Eröffnung sind eine mittelfristige und eine langfristige eigene Aufgabe vorgesehen (Spec `docs/superpowers/specs/2026-11-27-eroeffnungsziele.md`). Beide sind umgesetzt; die Zielwerte der langfristigen sind vorläufig und ungemessen.
 
@@ -2649,7 +2649,7 @@ Kommunikationskanal: ausschließlich der Nexus-Funk. Nexus sendet keine Dialogfe
 Nexus würde Kolonien belohnen, die ihre Milestone-Ziele übertreffen:
 - Credits-Transfer ("Nexus genehmigt Betriebsmittelzulage")
 - Temporärer AP-Boost eines Berater-Typs für 3 Sole
-- Aufgaben-Variante wird leicht entspannt (moderater Zielwert-Abschlag, siehe `config/game.php`)
+- Aufgaben-Variante wird leicht entspannt (moderater Zielwert-Abschlag, siehe `game/src/data/config/game.ts`)
 
 #### Sanktionen (wenn der Spieler hinter Plan liegt)
 
@@ -2690,7 +2690,7 @@ Genau vier Fail States — kanonische Definition, Warnstufen und Auslösung in *
 - Schulden akkumulieren durch: Startkapital (Vorschuss, initialer `nexus_debt`), Nexus-Deals (Schiffskauf auf Nexus-Kredit, §8b) und — Owner-Entscheidung F3 — jedes Berater-Upkeep-Defizit, das die Credits nicht mehr deckt können: Credits werden dabei auf 0 geklemmt statt negativ zu werden, das Defizit fließt stattdessen in `nexus_debt`. `nexus_debt` ist damit das alleinige Schulden-Ledger der Kolonie; Credits selbst bleiben immer nutzbares, nicht-negatives Kapital (§13.1).
 - Keine Zinsen
 - **Tilgung nur über das Run-Ziel „Nexus-Darlehen ablösen“** (Aufgabenpool oben): Der Spieler zahlt Raten aus den Credits; nach jeder Rate steht die Schuld auf dem planmäßigen Stand und nie unter null. Rückstände (Unterhaltsdefizit, Schiff auf Nexus-Kredit) werden auf die nächste Rate aufgeschlagen. Ohne dieses Ziel kann die Schuld nur wachsen; Einkommen tilgt sie nie automatisch.
-- Schuldenlimit: fester Wert (`config/game.php`), als Balken im UI kommuniziert („Nexus-Kredit: X / Cap"), Farbwechsel bei moderaten und hohen Schwellen
+- Schuldenlimit: fester Wert (`game/src/data/config/game.ts`), als Balken im UI kommuniziert („Nexus-Kredit: X / Cap"), Farbwechsel bei moderaten und hohen Schwellen
 - Lose Kopplung mit Vertrauen: kein automatischer Zusammenhang, der Spieler managt beide Achsen aktiv. Ein Schiffskauf auf Kredit löst einen einmaligen kleinen Trust-Malus aus (`nexus_credit`-Event).
 
 ---
@@ -2751,7 +2751,7 @@ Ein Modal bietet keinen Platz für die spätere Erweiterung (Highscores, Run-Lis
 ### Implementierungshinweise
 
 - Tabellen: `runs` (Phase, `current_tick`, Status, `fail_reason`, `nexus_debt`, `phase2_start_tick`, Score) und `run_objectives` (aktive Aufgaben des Runs)
-- `config/game.php → run`: Tick-Limit, Score-Formel-Gewichte, `run.tasks` (Aufgaben-Parameter, gelesen über `RunTaskCatalog`), `run.nexus_checkpoints` (Kontrollpunkt-Leiter) und `run.countdown_sols_before_limit` (Countdown).
+- `game/src/data/config/game.ts → run`: Tick-Limit, Score-Formel-Gewichte, `run.tasks` (Aufgaben-Parameter, gelesen über `RunTaskCatalog`), `run.nexus_checkpoints` (Kontrollpunkt-Leiter) und `run.countdown_sols_before_limit` (Countdown).
 - `run_objectives.best_streak_value`: bester Serienstand je Serien-Aufgabe im Run, zählt für die Kontrollpunkte als Fortschritt
 - Run-Struktur läuft als Schritt 15 nach der Tick-Transaktion (`GameTick.php`): Phase-1-Check, Objective-Fortschritt, Nexus-Interventionen, Sieg-/Fail-Prüfung
 - Nexus-Interventionen erzeugen Nexus-Funk-Nachrichten mit `sender = 'nexus'`
@@ -2781,7 +2781,7 @@ Ein Modal bietet keinen Platz für die spätere Erweiterung (Highscores, Run-Lis
 
 Jeder Run von Nouron hat ein klares, kommunizierbares Ende. Das Ende ist keine Überraschung — weder Sieg noch Niederlage trifft den Spieler unvorbereitet. Alle Konsequenzen haben Vorwarnstufen. Das Spielprinzip "Konsequenzen für Fehlentscheidungen" (§1) bedeutet nicht "unangekündigte Strafe", sondern "rechtzeitig spürbarer Druck".
 
-**Kanonische Quelle:** `app/Services/RunProgressService.php` und `config/game.php → run`. Dieser GDD-Abschnitt dokumentiert die Design-Intention; Zahlen folgen der Config, nicht umgekehrt.
+**Kanonische Quelle:** `app/Services/RunProgressService.php` und `game/src/data/config/game.ts → run`. Dieser GDD-Abschnitt dokumentiert die Design-Intention; Zahlen folgen der Config, nicht umgekehrt.
 
 ---
 
@@ -2819,7 +2819,7 @@ Vier Fail States. Alle werden am Ende der Tick-Phase 5 geprüft, nach dem Object
 
 #### Fail State 1 — Vertrauenskollaps
 
-**Bedingung:** `trust < config('game.run.trust_fail_threshold')` — eine Grenze knapp über dem unteren Skalenende, tief in der Stufe Aufruhr, siehe `config/game.php → run.trust_fail_threshold`.
+**Bedingung:** `trust < config('game.run.trust_fail_threshold')` — eine Grenze knapp über dem unteren Skalenende, tief in der Stufe Aufruhr, siehe `game/src/data/config/game.ts → run.trust_fail_threshold`.
 
 **Auslösung:** Instant in demselben Tick, in dem der Vertrauenswert unter die Fail-Schwelle fällt. Kein Streak erforderlich.
 
@@ -2834,7 +2834,7 @@ Begründung gegen eine Streak-Mechanikverzögerung: Trust unter der Fail-Schwell
 | Trust nahe der Fail-Schwelle (im Aufruhr) | Nexus-Funk-Warnung, einmalig pro Run: "Direktor, die Lage ist kritisch. Sofortige Maßnahmen erforderlich." (entfällt, wenn im selben Tick bereits der Fail State greift) |
 | Trust unter der Fail-Schwelle | Fail State — Run endet sofort |
 
-Exakte Schwellwerte: `config/game.php → run.trust_fail_threshold`, `run.trust_warning.nexus_warning`, `trust.bands`.
+Exakte Schwellwerte: `game/src/data/config/game.ts → run.trust_fail_threshold`, `run.trust_warning.nexus_warning`, `trust.bands`.
 
 > ⚠️ BALANCE CONCERN: Ob eine Kolonie die Fail-Schwelle erreichen kann, ist offen: Hunger wirkt seit 2026-11-30 nach Anteil der Unversorgten (ROADMAP T59a, ungemessen) und soll vorerst nicht zur Niederlage führen (Owner). Zielbild „Niederlagen durch Vertrauen in wenigen Läufen, nur nach langer Vernachlässigung“ (Annahme).
 
@@ -2989,7 +2989,7 @@ Die Countdown-Meldung gehört nicht in diese Leiter. Sie hängt allein an der Ge
 | Gezielt gespielte Aufgabe typisch erst nach Sol 85 | Zielwert dieser Aufgabe in `run.tasks` senken |
 | Aufgabe wird ohne gezieltes Spiel vor Sol ~90 erreicht | Zielwert dieser Aufgabe in `run.tasks` erhöhen |
 
-**Aufgaben-Ziele: Kalibrierregeln (Werte in `config/game.php → run.tasks`):**
+**Aufgaben-Ziele: Kalibrierregeln (Werte in `game/src/data/config/game.ts → run.tasks`):**
 
 - **Grundregel für jede Aufgabe (§15 Aufgabenpool):** Ohne gezieltes Spiel frühestens um Sol ~90 oder gar nicht, mit gezieltem Spiel um Sol 70–85. Gemessen wird mit dem PlaytestBot: einmal mit einer Strategie, die gezielt auf die Aufgabe spielt, einmal mit einer, die sie ignoriert. Beide Messungen brauchen eine ausreichend große Seed-Stichprobe.
 - **`task_expedition_coverage`** misst erfolgreiche Außenmissionen ab Schwierigkeit „normal". Eine Messung „alle Tiles der Kolonie-Zone erkundet“ taugt nicht: Sie hängt vor allem am CC-Ausbau (die letzte Zonen-Kachel wird erst mit einer späten CC-Stufe frei), nicht an Erkundungsentscheidungen, und ihr Zielwert läge am mathematischen Maximum. Leichte Missionen zählen nicht, sonst wird die Aufgabe über risikoarmes Routine-Dispatching nebenbei erfüllt.
@@ -3001,7 +3001,7 @@ Die Countdown-Meldung gehört nicht in diese Leiter. Sie hängt allein an der Ge
 - **Vorläufig bis zur nächsten Kalibrier-Messung (Annahme, nicht final kalibriert):** alle Zielwerte. Für die drei umgebauten Aufgaben und die neu gesetzte Ingenieursleistung gibt es nur Herleitungen aus älteren Läufen (Spec 2026-11-25). Für `task_colony_prosperity` kommt hinzu, dass die Trust-Ökonomie selbst noch nicht kalibriert ist und T61 sie verschieben wird.
 - **`task_nexus_repayment`** ersetzt die Kreditreserve (Owner 2026-11-29); Summe, Rate und Abstand liegen in `run.tasks`.
 
-**Credits-Ökonomie — Break-even-Regel:** Der Berater-Unterhalt (`advisor.upkeep`, steigend mit dem Rang) muss spätestens mit ausgebauter Uplink-Station tragbar sein, unabhängig davon, ob die Cantina gebaut wurde — die Cantina liefert kein dediziertes Dauereinkommen (§12 Kanal 1). Strukturelles Einkommen ist damit für alle drei Pfade gleich: `nexus_subsidy` (flat, bedingungslos) und die Relaisvergütung (`relay_bonus_per_uplink_level`). Herleitung mit vier Beratern (Werte `config/game.php`):
+**Credits-Ökonomie — Break-even-Regel:** Der Berater-Unterhalt (`advisor.upkeep`, steigend mit dem Rang) muss spätestens mit ausgebauter Uplink-Station tragbar sein, unabhängig davon, ob die Cantina gebaut wurde — die Cantina liefert kein dediziertes Dauereinkommen (§12 Kanal 1). Strukturelles Einkommen ist damit für alle drei Pfade gleich: `nexus_subsidy` (flat, bedingungslos) und die Relaisvergütung (`relay_bonus_per_uplink_level`). Herleitung mit vier Beratern (Werte `game/src/data/config/game.ts`):
 
 | Rang | Upkeep (4 Berater) | Einkommen, Uplink Lv0 | Einkommen, Uplink Lv2 | Einkommen, Uplink Lv3 (max.) |
 |------|---------------------|------------------------|-------------------------|---------------------------------|

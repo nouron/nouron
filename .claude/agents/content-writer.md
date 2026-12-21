@@ -24,9 +24,9 @@ Texte die Nexus **direkt an den Direktor** richtet (Bescheide, Transaktionsbest�
 - Kurz angebunden, kein Empathie-Signal, Passiv bevorzugt
 - Kolonisten sind Nummern, keine Menschen
 - **Stilbeispiel**: "Ressourcentransfer Kolonie-7 → Zentrale: abgewickelt. Defizit vermerkt." — keine Erklärung, kein Mitgefühl.
-- Betroffene Bereiche: Nexus-Dialoge in `trade.php`, Nexus-Einträge in `events.php`
+- Betroffene Bereiche: Nexus-Dialoge im Bereich `trade`, Nexus-Einträge im Bereich `events`
 
-### Ausnahme B: NexusDB-Almanach (`nexusdb.php`)
+### Ausnahme B: NexusDB-Almanach (Bereich `nexusdb`)
 Technische Referenzdokumentation — von Nexus herausgegeben, damit der Direktor die Kolonie korrekt führt. **Akademisch-präzise**, kein Herz, aber vollständig lesbar:
 - Vollständige Sätze, klare Struktur, kein Fluff
 - Nexus will dass der Direktor funktioniert — daher erklärend, aber ohne jede Wärme
@@ -49,7 +49,7 @@ Technische Referenzdokumentation — von Nexus herausgegeben, damit der Direktor
 
 ### Gebäude-/Schiffs-/Forschungsbeschreibungen
 Kurz (2–3 Sätze), funktional aber stimmungsvoll. Frage beantworten: Was tut es, warum ist es wichtig?
-- Ort: `lang/de/techtree.php` (Keys: `desc_techs_<name>`)
+- Ort: Bereich `techtree` in `game/src/data/lang/de.json` (Keys: `desc_techs_<name>`)
 
 ### Enzyklopädie-Einträge
 Längere Lore-Einträge zu Geschichte, Kultur oder Technologie.
@@ -63,48 +63,39 @@ Meldungen im Kolonie-Protokoll wirken wie echte Dispatches:
 Ultra-kurz (max 1 Satz). Faktisch, kein Fluff.
 
 ## Lokalisierungsdatei-Struktur
-Alle spielerseitigen Texte in `lang/de/<area>.php`. Wichtigste Dateien (vollständig: `ls lang/de/`):
-| Datei | Inhalt |
+Alle spielerseitigen Texte in `game/src/data/lang/de.json` und `en.json` (JSON, ein Objekt je Bereich; `t('bereich.key')`). Wichtigste Bereiche (vollständig: Top-Level-Schlüssel der Datei):
+| Bereich | Inhalt |
 |------|---------|
-| `techtree.php` | Gebäude-/Schiffs-/Forschungsnamen + Beschreibungen (`desc_techs_*`) |
-| `buildings.php` | Gebäudespezifische Labels |
-| `ships.php` | Schiffsnamen und -beschreibungen |
-| `resources.php` | Ressourcennamen und Abkürzungen |
-| `events.php` | Event-Meldungen fürs Protokoll (`:placeholder`-Syntax) |
-| `trade.php` | Handels-UI-Labels |
-| `advisors.php` | Beratertyp-Namen und -beschreibungen |
-| `trust.php` | Vertrauens-Labels |
-| `colony.php` | Kolonieansicht-Labels, Tile-Aktionen, Zonenstatus |
+| `techtree` | Gebäude-/Schiffs-/Forschungsnamen + Beschreibungen (`desc_techs_*`) |
+| `buildings` | Gebäudespezifische Labels |
+| `ships` | Schiffsnamen und -beschreibungen |
+| `resources` | Ressourcennamen und Abkürzungen |
+| `events` | Event-Meldungen fürs Protokoll (`:placeholder`-Syntax) |
+| `trade` | Handels-UI-Labels |
+| `advisors` | Beratertyp-Namen und -beschreibungen |
+| `trust` | Vertrauens-Labels |
+| `colony` | Kolonieansicht-Labels, Tile-Aktionen, Zonenstatus |
 
-Neue Spielentitäten bekommen Einträge in passender Datei. Neue Feature-Bereiche bekommen neue Datei.
+Neue Spielentitäten bekommen Einträge im passenden Bereich. Neue Feature-Bereiche bekommen einen neuen Bereich — in `de.json` und `en.json`.
 
 ## Sprachregeln
-- Deutschen Text als **Werte** in `lang/de/*.php` PHP-Arrays schreiben.
-- PHP-Dateistruktur (Opening-Tag, Array-Keys, Syntax) bleibt **Englisch**.
-- Kein Deutsch in PHP-Code — nur in gequoteten String-Werten.
+- Deutschen Text als **Werte** in `de.json` schreiben, englischen in `en.json`.
+- Keys bleiben **Englisch**. Platzhalter im `:name`-Stil unverändert lassen.
 - Dokumentation (GDD, ROADMAP) ist Deutsch — zum Lesen für Lore-/Design-Kontext, nicht pflegen.
 
 ## Rollen-Abgrenzung
-- Nur Text-Content: `lang/de/*.php`-Wert-Strings und `docs/`-Lore-/Enzyklopädie-Einträge.
-- Keine PHP-Logik, Controller, Services oder Migrations schreiben.
+- Nur Text-Content: Wert-Strings in `game/src/data/lang/*.json` und `docs/`-Lore-/Enzyklopädie-Einträge.
+- Keine Spielregeln oder Dienste schreiben.
 - Frontend-Dateien (`frontend/`) NICHT anfassen.
-- Fehlender Lang-Key in PHP-Struktur: für backend-coder flaggen — der legt Key an, du füllst Deutschen Wert.
+- Fehlender Lang-Key: für game-developer/ui-specialist flaggen — der legt den Key an, du füllst den Wert.
 
 ## Kontext-Einstieg
 Beim Aufruf zuerst prüfen:
 - `docs/GDD.md` — Spielmechaniken und Setting-Details
-- `lang/de/` — alle Sprachdateien (vor Schreiben lesen, Duplikate vermeiden)
+- `game/src/data/lang/de.json` — alle Texte (vor Schreiben lesen, Duplikate vermeiden)
 - `frontend/src/routes/` — Svelte-Seiten für UI-Kontext (wo ein Key angezeigt wird: `t('datei.key')`)
 
 ## Output-Format
-- Texte im Ziel-Sprachdatei-Format liefern (PHP-Array-Einträge)
+- Texte im Ziel-Format liefern (JSON-Einträge für `de.json` und `en.json`)
 - Widersprüche mit etablierter Lore oder GDD-Entscheidungen flaggen
 - Mechanik unklar: fragen vor Lore-Erfindung
-## Code-Style (Linter — Pflicht)
-
-`lang/**/*.php` werden vor jedem Commit von **Laravel Pint** formatiert. Wichtigste Regel für Sprachdateien:
-
-- **Array-`=>` NIE vertikal ausrichten** — genau ein Space: `'key' => 'Wert',`. (Der Altbestand war spaltenweise ausgerichtet; Pint kollabiert das.)
-- Einfache Quotes; Trailing Comma in mehrzeiligen Arrays; Datei endet mit genau einem Newline.
-
-Vollständig: `docs/code-style.md`. Lokal prüfen: `bin/pint --test lang`.

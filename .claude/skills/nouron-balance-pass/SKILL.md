@@ -10,11 +10,11 @@ Verfahren für jede Balancing- oder Pacing-Arbeit. Hintergrund: Am 2026-10-16 kr
 ## Vor allem anderen lesen
 
 1. Das aktuelle Entscheidungsdokument (z. B. `docs/superpowers/specs/2026-10-16-phase1-pacing-entscheidungen.md`): Ziel, Entscheidungen mit Status/Auslöser, fixierte Größen, offene Variablen, Messhistorie.
-2. `config/game.php`, `config/buildings.php` sind die Quelle für Werte (nicht GDD, nicht Memory).
+2. `game/src/data/config/game.ts`, `game/src/data/config/buildings.ts` sind die Quelle für Werte (nicht GDD, nicht Memory).
 
 ## Ablauf
 
-1. **Baseline messen, nicht rechnen.** Neuesten Batch auswerten: `php tools/phase1-budget.php --dir=storage/logs/playtest/<batch>`. Liefert pro Eröffnung Phase-1-Ende, AP je Bot-Regel, Rg-Senken, Rg-Puffer. Gibt es keinen frischen Batch, zuerst einen fahren (siehe Messprotokoll, nur mit Freigabe).
+1. **Baseline messen, nicht rechnen.** Neuesten Batch auswerten: `npm run budget -- --dir=../storage/logs/playtest/<batch>` (in `game/`; Leerlauf-AP und Meilensteine: `npm run idle -- --dir=…`). Liefert pro Eröffnung Phase-1-Ende, AP je Bot-Regel, Rg-Senken, Rg-Puffer. Gibt es keinen frischen Batch, zuerst einen fahren (siehe Messprotokoll, nur mit Freigabe).
 2. **Bot-Fehler von Balance-Wand trennen.** Vor jedem Hebel prüfen: Baut der Bot Pflicht-Gebäude nicht (fehlende Regel), verbraucht er eine knappe Ressource für Nicht-Pflichtiges (myopische Regel) oder hortet er (unbegrenzte Instanz)? Erst wenn der Bot das Ziel nachweislich anpeilt, ist ein Ergebnis eine Balance-Aussage. Siehe Memory `feedback_zero_rule_gap_pattern` und `feedback_playtest_balance_investigation_method`.
 3. **Kausale Aussagen belegen, nicht nur korrelieren.** "X fehlt, wenn Y" ist noch keine Ursache: vor einem Fix den Entscheidungsweg eines Einzelfalls im Log bis zur Wahl verfolgen oder per Eingriff prüfen (2026-10-16: der Housing-Instanz-Fix griff in keinem Lauf). Den wirksamen Wert prüfen (der Bot stellt den Baumeister in Sol 0 ein, der Deckel ist base+Bonus).
 4. **Gerechnet und gemessen trennen.** Jede Zahl im Gespräch trägt ein Etikett. Zahlen aus Agenten oder eigener Rechnung sind Annahmen, bis sie gegen Reports geprüft sind. Dem Owner keine Entscheidung auf Basis nur gerechneter Zahlen vorlegen.
@@ -28,20 +28,16 @@ Verfahren für jede Balancing- oder Pacing-Arbeit. Hintergrund: Am 2026-10-16 kr
 Vor jedem Batch die Freigabe des Owners mit Dauerschätzung einholen, danach `touch .claude/.bot-approved` (gilt 3 Stunden).
 
 ```
-PLAYTEST_PROCESS_TIMEOUT=2700 nohup php artisan game:playtest --engine=utility \
-  --openings=labor,hangar,cantina --seeds=1,2,3,4,5,6,7,8 --until-sol=25 --concurrency=24 \
-  --batch=YYYYMMDD_mN > $CLAUDE_JOB_DIR/tmp/mN.log 2>&1 &
-php tools/phase1-budget.php --dir=storage/logs/playtest/YYYYMMDD_mN
+cd game
+npm run bot -- --engine=utility --openings=labor,hangar,cantina --seeds=1,2,3,4,5,6,7,8 \
+  --until-sol=25 --jobs=12 --out=../storage/logs/playtest/YYYYMMDD_mN
+npm run budget -- --dir=../storage/logs/playtest/YYYYMMDD_mN
 ```
 
-- Seit T58d (2026-11-21) hat jeder Batch einen eigenen Ordner (`--batch=NAME`, Standard: UTC-Zeitstempel). Abbrechen mit Strg+C; derselbe `--batch`-Name setzt fort und überspringt Läufe mit Bericht. Der nächste Lauf startet, sobald einer frei wird (keine Wellen); nach jedem Lauf eine Fortschrittszeile mit Restzeit.
-- 24 Läufe bis Sol 25 dauern mit `--concurrency=24` auf der 24-Kerne-Maschine ca. 1,5–5 min.
-- Währenddessen keine PHPUnit-Läufe, Migrationen oder Seeds (gleiche DB). Nie `migrate:fresh` gegen die Dev-DB.
-- Hintergrundlauf mit `nohup ... &`, dann Monitor/Polling-Schleife; `run_in_background` kann fälschlich "low memory" melden.
-- Je Zelle genau die erwartete Zahl Berichte im Batch-Ordner prüfen. Maße wie das Rg-Minimum aus der Config ableiten (`tools/phase1-budget.php --min=auto`), nie fest verdrahten. (`--since` gilt nur noch für alte, flach abgelegte Berichte.)
-- PHPUnit parallel zu Batches nur gegen eine Wegwerf-DB: `TEST_TOKEN=9 LARAVEL_PARALLEL_TESTING=1 php bin/phpunit …`.
-- Bot-Testreihe: `php tools/bot-tests.php` (Fortschritt, Strg+C, `--resume`, langsamste Tests zuerst, ca. 2 min mit 20 Prozessen).
-- Wert-Sweeps ohne Code: Config-Zeile per `sed` ändern, Batch fahren, danach `git checkout config/game.php`. Immer prüfen, dass die Config danach sauber ist.
+- Jeder Batch hat einen eigenen Ordner (`--out=…`); `storage/` ist nicht im Git. Ein voller Lauf dauert ca. 13 s, 24 Läufe bis Sol 25 mit `--jobs=12` deutlich unter einer Minute bis wenige Minuten.
+- Je Zelle genau die erwartete Zahl Berichte im Batch-Ordner prüfen. Maße wie das Rg-Minimum aus der Config ableiten (`npm run budget`, Standard `--min=auto`), nie fest verdrahten.
+- Wert-Sweeps ohne Code: Config-Zeile in `game/src/data/config/game.ts` ändern, Batch fahren, danach `git checkout game/src/data/config/game.ts`. Immer prüfen, dass die Config danach sauber ist.
+- Siege je Profil: `python3 tools/playtest-wins.py <batch> [<alter batch>]`.
 - Kleine Bot-/UI-Fixes ohne Batch abschließen; Batches nur bei Balance-Änderungen.
 
 ## Nach Wertänderungen

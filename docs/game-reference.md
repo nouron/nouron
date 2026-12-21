@@ -45,8 +45,8 @@ Diese Datei ist ein **Hand-Maintained Snapshot** — keine automatische Generier
 
 > **Labor-AP-Deckel pro Kenntnis und Sol** (T43-G1, `game.knowledge_ap_cap_per_sol.base` = 1; `null` schaltet aus): Deckel = `base` + Fach-Deckel des Analytikers (`game.advisor.cap_bonus_per_rank`, +1/+2/+2, also 2/3/3; ohne Analytiker 1); gilt für AP aus dem gemeinsamen Pool via `ResearchService::invest()`, nicht für zweckgebundene Bonus-AP (`investBonus`, z. B. Barkeeper); Fehlercode `knowledge_ap_cap`; Zähler in `colony_daily_ap` (`DailyApCapService`, wird von Training und Gespräch mitgenutzt), Reset mit dem Sol-Wechsel.
 > **Stille Forschung** (seit 2026-11-11, Spec `2026-11-11-tomas-rat-rueckmeldung`): zweckgebundene Bonus-AP (`ResearchService::investBonus`: Tomas, Sarka, Deva, Lenn) lassen die Kenntnis beim Erreichen der Schwelle selbst aufsteigen, auch ohne Labor; Überschuss trägt in die nächste Stufe, ist die gesperrt, verfällt der Rest mit Grund. Die Labor-Voraussetzung entfällt dabei, die zweite Gebäude-Voraussetzung, das CC-Gate (`knowledge_cc_level_cap`) und die Höchststufe gelten. Auch Daten-Sweep-AP (`mission_data_sweep`, `research_ap`) folgen dieser Regel; kann die Zielkenntnis bei Rückkehr nichts aufnehmen, verfallen sie mit Protokoll-Eintrag. **Grobe Fortschrittsworte ohne Labor** (`game.knowledge_rough_progress_bands` = 0,34 / 0,67, **Vorschlag**): Anteil der Schwelle unter 0,34 = Wort 1, unter 0,67 = Wort 2, sonst Wort 3; bei 0 kein Wort.
-> **Kenntnis-Höchststufe und Gebäude-Voraussetzungen** (seit 2026-11-11): Höchststufe einer Kenntnis = letzter Schlüssel ihrer `levelup_costs` in `config/knowledge.php` (derzeit 5); darüber kein Aufstieg und keine Investition (Fehlercode `max_level`). Labor-Aufstieg, Techtree-Anzeige und stille Forschung prüfen beide Gebäude-Voraussetzungen gleich (z. B. Kartografie: Labor + Hangar); stille Forschung lässt nur das Labor weg.
-> Max Level für alle Nicht-CC-Gebäude seit dem Ausbaustufen-System (2026-08-26, `config/buildings.php`). Wohnhabitat: Level 3 **pro Instanz**, 6 Instanzen. Depot/Lagerhalle ist seit 2026-06-22 entfernt.
+> **Kenntnis-Höchststufe und Gebäude-Voraussetzungen** (seit 2026-11-11): Höchststufe einer Kenntnis = letzter Schlüssel ihrer `levelup_costs` in `game/src/data/config/knowledge.ts` (derzeit 5); darüber kein Aufstieg und keine Investition (Fehlercode `max_level`). Labor-Aufstieg, Techtree-Anzeige und stille Forschung prüfen beide Gebäude-Voraussetzungen gleich (z. B. Kartografie: Labor + Hangar); stille Forschung lässt nur das Labor weg.
+> Max Level für alle Nicht-CC-Gebäude seit dem Ausbaustufen-System (2026-08-26, `game/src/data/config/buildings.ts`). Wohnhabitat: Level 3 **pro Instanz**, 6 Instanzen. Depot/Lagerhalle ist seit 2026-06-22 entfernt.
 
 ---
 
@@ -136,7 +136,7 @@ Alle levelup via Analytik-Labor. Keine Credits-Kosten (=0). Alle Kurven glockenf
 
 ## 6b. Pfad-Vertiefung (T41, vorläufig)
 
-Alle Werte Platzhalter (Owner 2026-10-24), nicht per Bot gemessen. Quelle: `config/path_depth.php`. Stufe pro Lauf, Tabelle `colony_path_levels`.
+Alle Werte Platzhalter (Owner 2026-10-24), nicht per Bot gemessen. Quelle: `game/src/data/config/path_depth.ts`. Stufe pro Lauf, Tabelle `colony_path_levels`.
 
 | Art | AP für Stufe 1/2/3/4/5 | Σ AP | Deckel-Gebäude |
 |---|---|---|---|
@@ -147,7 +147,7 @@ Gerechnete Sol (Kosten ÷ Tagesmaximum, ohne Übertrag): Training Lv1–5 bei De
 
 - **Gebäude-Deckel** (`path_depth.building_gate`, nur Missionsfamilien): Stufe 1–2 ab Hangarstufe 1, Stufe 3–4 ab 2, Stufe 5 ab 3. Figuren haben seit 2026-11-13 keinen Gebäude-Deckel mehr.
 - **Hangar-Ertrag:** Faktor 1 + 0,05 × Familienstufe auf skalierbare Belohnungstypen.
-- **Familien:** exploration, salvage, supply, trade, protection (Zuordnung in `config/path_depth.php`).
+- **Familien:** exploration, salvage, supply, trade, protection (Zuordnung in `game/src/data/config/path_depth.ts`).
 - **Training-Sol-Limit** (T43-G2, `path_depth.training_ap_cap_per_sol.base` = 1 + Fach-Deckel des Raumfahrers +1/+2/+2, also 1 / 2 / 3 / 3; `null` schaltet aus): je Familie und Sol, Zählerschlüssel `training:<Familie>` in `colony_daily_ap` (`DailyApCapService`); Fehlercode `training_ap_cap`. Im Hangar gibt es keine zweckgebundenen Bonus-AP, daher keine Ausnahme.
 - **Freischaltung nach Hangarstufe** (T43-G3, `path_depth.family_unlock_hangar_level`, **Platzhalter**, Designer-Annahme vom Owner bestätigt): exploration und salvage ab Stufe 1, supply und trade ab 2, protection ab 3; Fehlercode `training_locked`. Zusätzlich gilt weiter der Gebäude-Deckel je Familienstufe.
 - **Cantina:** Investition, wenn die Figur im Lauf getroffen wurde oder heute in der Cantina sitzt (Tomas immer; seit 2026-11-13, `CantinaPresenceService`: Gast-Angebote auf den Hotspots, Wette/Auktion, Story-Begegnung, Anliegen, Informations-Begegnung). Das erste Gespräch legt die Beziehung an.
@@ -293,7 +293,7 @@ Credit-Belohnungen am 2026-09-30 verdoppelt (Owner, `task_credit_reserve`: Credi
 
 ## Hangar-Missionen: Schwierigkeit
 
-Werte aus `config/game.php` → `missions.difficulty` (Platzhalter-Größenordnung, Nachjustierung nach Playtest, siehe GDD §8b).
+Werte aus `game/src/data/config/game.ts` → `missions.difficulty` (Platzhalter-Größenordnung, Nachjustierung nach Playtest, siehe GDD §8b).
 
 | Stufe | Basis-Erfolgschance | Reward-Multiplikator |
 |---|---|---|
@@ -310,7 +310,7 @@ Werte aus `config/game.php` → `missions.difficulty` (Platzhalter-Größenordnu
 
 ### Mission → Schwierigkeitsstufen
 
-Aus `config/missions.php` → `catalog[*].difficulties`. Jede Mission bietet genau zwei der drei Stufen zur Wahl.
+Aus `game/src/data/config/missions.ts` → `catalog[*].difficulties`. Jede Mission bietet genau zwei der drei Stufen zur Wahl.
 
 | Key | Name | Schiff | Verfügbare Stufen |
 |---|---|---|---|
@@ -593,7 +593,7 @@ Trigger-Chancen ramp linear von 0 bis volle Stärke über erste 15 Sol.
 | **Geologische Instabilität** | 0.15% × Sol seit Harv-Umzug | — | 5% |
 | **Seuchenausbruch** (Plague) | 5% (nur wenn Hungerserie ≥ 3 oder Vertrauen < 15) | — | — |
 
-> **Sturm-Re-Kalibrierung 2026-09-03:** Seit dem Wechsel auf koloniweiten Wirkbereich (GDD §9) trifft ein ausgelöster Sturm ALLE Colony-Zone-Gebäude gleichzeitig statt eines einzelnen — die Gesamtschwere skaliert dadurch bereits von selbst mit der Gebäudeanzahl. Ein zusätzlicher `chance_per_building`-Term hätte dasselbe Kolonie-Größen-Signal doppelt eingepreist (Trigger-Häufigkeit UND Schadenssumme). `chance_per_building` wurde daher entfernt und `base_chance` gesenkt, damit die erwartete Schadenssumme/Sol für eine typische Mid-/Lategame-Kolonie (5-12 Gebäude) grob auf dem alten, gedeckelten Einzelziel-Niveau bleibt statt mit der Gebäudeanzahl zu explodieren. Platzhalter-Größenordnung, Nachjustierung nach Playtest — siehe `config/game.php` (`game.encounter.storm.*`) für den Rechenweg-Kommentar.
+> **Sturm-Re-Kalibrierung 2026-09-03:** Seit dem Wechsel auf koloniweiten Wirkbereich (GDD §9) trifft ein ausgelöster Sturm ALLE Colony-Zone-Gebäude gleichzeitig statt eines einzelnen — die Gesamtschwere skaliert dadurch bereits von selbst mit der Gebäudeanzahl. Ein zusätzlicher `chance_per_building`-Term hätte dasselbe Kolonie-Größen-Signal doppelt eingepreist (Trigger-Häufigkeit UND Schadenssumme). `chance_per_building` wurde daher entfernt und `base_chance` gesenkt, damit die erwartete Schadenssumme/Sol für eine typische Mid-/Lategame-Kolonie (5-12 Gebäude) grob auf dem alten, gedeckelten Einzelziel-Niveau bleibt statt mit der Gebäudeanzahl zu explodieren. Platzhalter-Größenordnung, Nachjustierung nach Playtest — siehe `game/src/data/config/game.ts` (`game.encounter.storm.*`) für den Rechenweg-Kommentar.
 
 > **Sturmfront (2026-12-02):** `encounter.storm.warning_sols` 2 (Vorlauf zwischen Warnung und Einschlag), `encounter.storm.unsecured_tier_penalty` 1 (ungesicherte Gebäude eine Ausgangsstufe härter), `encounter.secure.ap_per_building` 1, `encounter.secure.cap_per_sol` 2. Solange eine Front unterwegs ist, wird kein zweiter Sturm gewürfelt.
 
@@ -691,7 +691,7 @@ Der Pool umfasst 11 Aufgabentypen, pro Run werden 3 gezogen: genau eine der eige
 
 **Kalibrierregel (Owner 2026-09-26):** Ohne gezieltes Spiel frühestens Sol ~90 oder gar nicht; gezielt Sol 70–85 (mittelfristig vorn, langfristig hinten im Korridor). Kein Mindest-Sol.
 
-#### Ist-Stand (Code, `config/game.php → run.tasks`, Stand 2026-11-26)
+#### Ist-Stand (Code, `game/src/data/config/game.ts → run.tasks`, Stand 2026-11-26)
 
 Alle Parameter liegen in `run.tasks` und werden über `RunTaskCatalog` gelesen. Forschungsvorsprung, Expertenstab, Selbstversorgung und Ingenieursleistung sind seit 2026-11-26 neu definiert bzw. neu gesetzt und **ungemessen bis M5**; die übrigen vier sind Kontrollen (Stand R1, 2026-10-01).
 
@@ -724,7 +724,7 @@ Herleitung (Annahme, grob; Details in der Spec §3):
 
 #### Nexus-Kontrollpunkte (Phase-2-Sol, nicht Gesamt-Sol)
 
-Ist-Stand (Code, `config/game.php → run.nexus_checkpoints`, Stand 2026-09-26; **vorläufig, Kalibrier-Batch läuft**). Steigende Leiter (Owner 2026-09-26), Prüfung auf **Fortschritt statt Erfüllung**. `requirements` listet je Anforderung einen Mindest-Fortschritt in Prozent (`≥`, ganzzahlig, keine Rundung; 100 = erfüllt). Jede Anforderung muss durch eine **andere** Aufgabe erfüllt werden. Bei Serien-Aufgaben zählt die **beste bisherige Serie** (`best_streak_value`). Geprüft wird einmal, genau am jeweiligen Phase-2-Sol. `run.nexus_milestones` ist entfernt.
+Ist-Stand (Code, `game/src/data/config/game.ts → run.nexus_checkpoints`, Stand 2026-09-26; **vorläufig, Kalibrier-Batch läuft**). Steigende Leiter (Owner 2026-09-26), Prüfung auf **Fortschritt statt Erfüllung**. `requirements` listet je Anforderung einen Mindest-Fortschritt in Prozent (`≥`, ganzzahlig, keine Rundung; 100 = erfüllt). Jede Anforderung muss durch eine **andere** Aufgabe erfüllt werden. Bei Serien-Aufgaben zählt die **beste bisherige Serie** (`best_streak_value`). Geprüft wird einmal, genau am jeweiligen Phase-2-Sol. `run.nexus_milestones` ist entfernt.
 
 | Phase-2-Sol | `requirements` | Bedeutung | Folge bei Verfehlen (`event`) |
 |---|---|---|---|

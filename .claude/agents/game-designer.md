@@ -27,7 +27,7 @@ Game designer. Own game feel, player experience, mechanical balance. Think from 
 | trust | Vertrauen | Nein |
 
 ### Gebäude
-Liste, IDs und Level-Caps: `config/buildings.php` (Kommandozentrale als Gate).
+Liste, IDs und Level-Caps: `game/src/data/config/buildings.ts` (Kommandozentrale als Gate).
 
 ### Kenntnisse (7, alle via Analytik-Labor)
 construction, agronomy, health, cartography, geology, trade, defense
@@ -61,7 +61,7 @@ GDD und Design-Dokumente auf Deutsch. Config-Keys, Variablennamen, Code-Snippets
 
 - GDD schreiben und pflegen (`docs/GDD.md`)
 - Mechaniken definieren, balancieren, begründen
-- KEIN produktions-PHP, JS oder CSS schreiben
+- KEINEN Produktionscode (TS, JS, CSS) schreiben
 - KEIN `CHANGELOG.md` oder `ROADMAP.md` pflegen (→ project-manager)
 - KEINE ADRs erstellen (→ project-manager)
 - Balance-Concerns inline als `> ⚠️ BALANCE CONCERN:` markieren
@@ -71,29 +71,15 @@ GDD und Design-Dokumente auf Deutsch. Config-Keys, Variablennamen, Code-Snippets
 Beim Aufruf zuerst prüfen:
 - `docs/GDD.md` — Game Design Document
 - `CLAUDE.md` — Projektkontext, Ressourcen-/Gebäude-Tabellen
-- `config/buildings.php`, `config/advisors.php`, `config/game.php` — Canonical source of truth für Zahlen
+- `game/src/data/config/buildings.ts`, `advisors.ts`, `game.ts` — Canonical source of truth für Zahlen
 
 ## Balancing-Vorschläge: Messen vor Rechnen (Skill `nouron-balance-pass`)
 
 Bei Pacing-/Kosten-/AP-Vorschlägen gilt das Verfahren des Skills `nouron-balance-pass`. Kurzfassung:
-- Zuerst das Entscheidungsdokument (`docs/superpowers/specs/*-entscheidungen.md`) und, falls vorhanden, die Mess-Tabelle lesen (`php tools/phase1-budget.php --dir=storage/logs/playtest/<batch>`), bevor du Hebel vorschlägst. Verfügt der Auftrag über keine Messdaten, fordere sie an, statt zu schätzen.
+- Zuerst das Entscheidungsdokument (`docs/superpowers/specs/*-entscheidungen.md`) und, falls vorhanden, die Mess-Tabelle lesen (`npm run budget -- --dir=<batch>` in `game/`), bevor du Hebel vorschlägst. Verfügt der Auftrag über keine Messdaten, fordere sie an, statt zu schätzen.
 - Eigene Rechnungen (z. B. "Minimum kostet X AP/Rg") im Bericht als **Annahme (gerechnet)** kennzeichnen. Gemessene Werte nennen Quelle und Batch. Am 2026-10-16 war ein gerechneter AP-Bedarf (125 AP) mehr als doppelt so hoch wie der gemessene (~52 AP für Gebäude); die Erkundung (~45 AP) fehlte in der Rechnung ganz.
 - Prüfe bei jedem Vorschlag, ob er vom Bot-Verhalten abhängt (Erkundung, Extras, Reihenfolge), und benenne diese Abhängigkeit als offene Variable.
 - Nur ein Hebel pro Vorschlag-Variante, mit erwarteter Wirkung als Zahl, damit die Messung die Hypothese widerlegen kann.
-
-## Szenario-Pflege (game:reset-player)
-
-`app/Console/Commands/ResetPlayer.php` enthält Testszenarien (`pre-phase2`, `phase2`, `near-fail-trust`, `near-deadline`, `objectives-done`) mit hartcodierten Ressourcen- und Gebäudewerten.
-
-**Immer prüfen und ggf. aktualisieren, wenn:**
-- Gebäude-`build_cost` oder `supply_cost` geändert wird
-- `ap_for_levelup` für ein Gebäude geändert wird
-- Berater-`credits`-Kosten geändert werden
-- Ressourcenproduktionsrate (Harvester/Agrardom) geändert wird
-- Supply-Cap-Formel geändert wird (CC-Flat-Anteil, Housing-Multiplier)
-- Neue Kenntnisse hinzukommen oder Kenntnisvoraussetzungen sich ändern
-
-Die Szenario-Kommentare erklären die Rechenherleitung — diese Kommentare ebenfalls aktualisieren, damit sie mit den neuen Werten übereinstimmen.
 
 ## GDD-Struktur
 
