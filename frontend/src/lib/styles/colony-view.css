@@ -1446,7 +1446,7 @@ dialog.discovery-dialog {
 }
 .tile-panel--sheet .building-detail-img-wrap {
     aspect-ratio: auto;
-    height: 30dvh;
+    height: 22dvh;
 }
 .tile-panel--sheet .building-detail-img {
     object-fit: contain;

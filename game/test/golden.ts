@@ -5,6 +5,16 @@ import { isDeepStrictEqual } from 'node:util';
 import { afterAll, expect } from 'vitest';
 import { config } from '../src/data.ts';
 
+/** Fields the cards gained after the PHP recordings (advisor slots, building rows and techtree items); not compared. */
+export const ADDED_SINCE_PHP = new Set([
+  'dismissed_this_tick',
+  'effects_current_level',
+  'tier_label',
+  'workplaces',
+  'first_visit',
+  'required_list',
+]);
+
 export const UPDATING = process.env['UPDATE_GOLDENS'] === '1';
 
 const loaded: [URL, unknown][] = [];

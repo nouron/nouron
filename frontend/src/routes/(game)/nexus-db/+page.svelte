@@ -6,7 +6,7 @@
 	import { onMount } from 'svelte';
 	import { api } from '#lib/stores/api.ts';
 	import { t } from '#lib/i18n.ts';
-	import FirstVisit from '#lib/components/FirstVisit.svelte';
+	import InfoSheet from '#lib/components/InfoSheet.svelte';
 
 	const CONCEPTS = ['focus', 'supply', 'trust', 'sol', 'ap', 'decay', 'repair', 'nexus', 'colonists'];
 	type BuildingEntry = {
@@ -71,7 +71,7 @@
 			.join(' + ') || t('nexusdb.building_cost_free');
 </script>
 
-{#if firstVisit}<FirstVisit screen="nexusdb" />{/if}
+{#if firstVisit}<InfoSheet screen="nexusdb" ondismiss={() => (firstVisit = false)} />{/if}
 <div class="nexusdb-page">
 	<h1 class="sr-only">{t('colony.nav_nexusdb')}</h1>
 	<div class="nexusdb-tabs" role="tablist">

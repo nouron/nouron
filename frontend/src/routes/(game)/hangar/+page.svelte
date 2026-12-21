@@ -11,10 +11,14 @@
 	import { Carousel } from '#lib/carousel.svelte.ts';
 	import ApUpgradeButton, { type ApRow } from '#lib/components/ApUpgradeButton.svelte';
 	import '#lib/styles/comm_log.css'; // tab bar (.comm-tabs / .comm-tab), shared with the log
-	import FirstVisit from '#lib/components/FirstVisit.svelte';
+	import InfoCard from '#lib/components/InfoCard.svelte';
+	import EntityInfo from '#lib/components/EntityInfo.svelte';
+	import '#lib/styles/flipcard.css';
 
 	type Readiness = { ready: boolean; wear: number; sp_after: number; repair_ap: number };
 	type Ship = {
+		description?: string;
+		required_list?: string[];
 		ship_id: number;
 		name: string;
 		level: number;
@@ -170,7 +174,18 @@
 	async function load() {
 		const r = await api<Data>('/hangar');
 		d = r;
-		carousel.count = r.slots.length;
+		showInfo = r.firstVisit && !infoDismissed;
+		carousel.count = r.slots.length + (showInfo ? 1 : 0);
+	}
+	// The first-visit explanation is the first card of the carousel until it is confirmed.
+	let back = $state<Record<number, boolean>>({});
+	let showInfo = $state(false);
+	let infoDismissed = false;
+	const off = $derived(showInfo ? 1 : 0);
+	function dismissInfo() {
+		infoDismissed = true;
+		showInfo = false;
+		carousel.count -= 1;
 	}
 
 	// ── Nexus request ───────────────────────────────────────────────────────
@@ -380,7 +395,6 @@
 
 {#if d}
 	{@const data = d}
-	{#if data.firstVisit}<FirstVisit screen="hangar" />{/if}
 	<div class="hangar-page" {@attach carousel.attach}>
 		<div class="hangar-header">
 			<h1 class="sr-only">{t('colony.hangar_title')}</h1>
@@ -503,10 +517,27 @@
 					ontouchend={carousel.touchend}
 				>
 					<div class="carousel-track" style={carousel.trackStyle}>
+						{#if showInfo}
+							<InfoCard screen="hangar" class="hangar-card {carousel.index === 0 ? 'hangar-card--current' : ''}" ondismiss={dismissInfo} />
+						{/if}
 						{#each data.slots as slot, i (slot.bay)}
 							{@const ship = slot.ship}
-							<div class="hangar-card" class:hangar-card--current={i === carousel.index}>
-								<div class="hangar-icon-area" class:hangar-icon-area--image={ship && SHIP_KEY[ship.ship_id]} class:hangar-icon-area--empty={!ship}>
+							<div class="hangar-card" class:hangar-card--current={i + off === carousel.index}>
+							<div class="advisor-flip hangar-flip" class:advisor-flip--back={back[slot.bay]}>
+							<div class="advisor-face advisor-face--front hangar-front" inert={back[slot.bay]}>
+								<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (a ship's picture turns the card; keyboard users get the button below) -->
+								<div
+									class="hangar-icon-area"
+									class:hangar-icon-area--image={ship && SHIP_KEY[ship.ship_id]}
+									class:hangar-icon-area--empty={!ship}
+									class:hangar-icon-area--flippable={!!ship}
+									onclick={() => ship && (back[slot.bay] = true)}
+								>
+									{#if ship}
+										<button type="button" class="advisor-face__hint plain" aria-label={t('advisors.ui_flip_details', { name: shipLabel(ship.name) })} onclick={(e) => { e.stopPropagation(); back[slot.bay] = true; }}>
+											<i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+										</button>
+									{/if}
 									<span class="hangar-bay-label">{bayLabel(slot.bay)}</span>
 									{#if ship && SHIP_KEY[ship.ship_id]}
 										<!-- Parked ship, b/w drawing on white (public/img/ships/<key>.webp, made with tools/image-gen). -->
@@ -543,12 +574,10 @@
 											<rect x="14" y="14" width="7" height="7" rx="1" />
 										</svg>
 									{/if}
+									<div class="card-caption"><h3 class="card-caption__title">{ship ? shipLabel(ship.name) : bayLabel(slot.bay)}</h3></div>
 								</div>
 
 								<div class="hangar-info">
-									<div class="hangar-name-row">
-										<span class="hangar-name">{ship ? shipLabel(ship.name) : bayLabel(slot.bay)}</span>
-									</div>
 
 									{#if !ship}
 										<span class="hangar-subtitle">{t(!slot.open ? 'colony.hangar_empty' : slot.bay === 0 ? 'colony.hangar_empty_apron' : 'colony.hangar_empty_bay')}</span>
@@ -649,23 +678,41 @@
 									{/if}
 								</div>
 							</div>
+							<!-- Back: what the ship is (same facts as its techtree card), the picture faintly behind. -->
+							<div class="advisor-face advisor-face--back" inert={!back[slot.bay]}>
+								{#if ship}
+									{#if SHIP_KEY[ship.ship_id]}<div class="advisor-ghost hangar-ghost" style="background-image: url('/img/ships/{SHIP_KEY[ship.ship_id]}.webp')"></div>{/if}
+									<button class="advisor-flipback plain" type="button" aria-label={t('advisors.ui_flip_back')} onclick={() => (back[slot.bay] = false)}>
+										<i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+									</button>
+									<div class="hangar-back">
+										<h3 class="advisor-name hangar-back__title">{shipLabel(ship.name)}</h3>
+										<EntityInfo description={ship.description} required={ship.required_list ?? []} />
+									</div>
+								{/if}
+							</div>
+							</div>
+							</div>
 						{/each}
 					</div>
 				</div>
 				<button
 					class="carousel-arrow"
 					onclick={carousel.next}
-					disabled={carousel.index >= data.slots.length - 1}
+					disabled={carousel.index >= carousel.count - 1}
 					aria-label={t('colony.hangar_next_bay')}>&#8250;</button
 				>
 			</div>
 
 			<div class="carousel-dots">
+				{#if showInfo}
+					<button class="carousel-dot" class:carousel-dot--active={carousel.index === 0} onclick={() => carousel.goTo(0)} aria-label={t('colony.first_visit_hangar_title')}></button>
+				{/if}
 				{#each data.slots as slot, i (slot.bay)}
 					<button
 						class="carousel-dot"
-						class:carousel-dot--active={i === carousel.index}
-						onclick={() => carousel.goTo(i)}
+						class:carousel-dot--active={i + off === carousel.index}
+						onclick={() => carousel.goTo(i + off)}
 						aria-label={bayLabel(slot.bay)}
 					></button>
 				{/each}

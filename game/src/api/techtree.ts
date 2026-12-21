@@ -5,7 +5,7 @@ import { apAvailable, capBonus } from '../rules/ap.ts';
 import { COMMAND_CENTER, HANGAR, HARVESTER, SCIENCELAB } from '../rules/ids.ts';
 import { knowledgeProgress } from '../rules/knowledge.ts';
 import type { GameState } from '../state.ts';
-import { imageSlug, unlocksAt } from './colony.ts';
+import { imageSlug, tierLabel, unlocksAt, workplacesOf } from './colony.ts';
 import type { Translate } from './i18n.ts';
 import type { Ctx, Res, Routes } from './index.ts';
 
@@ -265,7 +265,7 @@ function item(state: GameState, node: (typeof nodes)[number], t: Translate) {
     description:
       type === 'personell'
         ? t(`advisors.${advisorKey ?? ''}_desc`)
-        : t(`techtree.desc_techs_${row.name.replace(/^(building|knowledge|ship)_/, '')}`),
+        : t(`${DESC_AREA[type]}.${row.name.replace(/^(building|knowledge|ship)_/, '')}_desc`),
     unlocks_next_level: effects(level + 1),
     effects_current_level: effects(level),
     max_level: maxLevel,
@@ -277,6 +277,8 @@ function item(state: GameState, node: (typeof nodes)[number], t: Translate) {
     instance_count: building ? rows : 0,
     max_instances: building ? (configured[id] ?? null) : null,
     instances: building ? instances(state, id) : [],
+    tier_label: building ? tierLabel(id, level, t) : null,
+    workplaces: building && own ? workplacesOf(own) : 0,
     menu_buildable: building !== null && id !== COMMAND_CENTER && id !== HARVESTER,
     acquire_hint: id === HARVESTER && building ? t('techtree.detail_harvester_acquire_hint') : null,
     hangar_cap:
@@ -377,6 +379,9 @@ function order({ session, t, params, body }: Ctx): Res {
     },
   };
 }
+
+/** Where a card's factual text lives; the narrative text (`techtree.desc_techs_*`) belongs to the data archive. */
+const DESC_AREA = { building: 'buildings', research: 'knowledge', ship: 'ships' } as const;
 
 export const techtreeRoutes: Routes = {
   'GET /techtree': ({ session, t }) => {

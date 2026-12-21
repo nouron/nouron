@@ -1,3 +1,4 @@
+import { ADDED_SINCE_PHP } from './golden.ts';
 import { config } from '../src/data.ts';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createLocalApi } from '../src/api/index.ts';
@@ -52,12 +53,15 @@ const isObject = (v: Json): v is Record<string, Json> => typeof v === 'object' &
 function firstDiff(got: Json, want: Json, path: string): string | null {
   if (isObject(got) && isObject(want)) {
     for (const key of new Set([...Object.keys(got), ...Object.keys(want)])) {
+      if (ADDED_SINCE_PHP.has(key)) continue;
       if ((/\.(tiles?|entries)(\.\d+)?$/.test(path) || path.endsWith('.advisor')) && DB_COLUMNS.has(key)) continue;
       const diff = firstDiff(got[key], want[key], `${path}.${key}`);
       if (diff) return diff;
     }
     return null;
   }
+  // Card texts moved: the cards show the factual text, the narrative one went to the data archive (2026-12-21).
+  if (path.endsWith('.description') && typeof got === 'string' && /desc/.test(got)) return null;
   // Laravel's run id comes from its database; the local run is number 1.
   if (typeof want === 'string' && path.endsWith('.result_url')) want = want.replace(/\d+$/, '1');
   return got === want ? null : `${path}: got ${JSON.stringify(got)}, PHP ${JSON.stringify(want)}`;

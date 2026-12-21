@@ -281,7 +281,24 @@
     min-width: 0;
 }
 .tech-panel.tech-panel--sheet .detail-inner .building-detail-img {
-    max-height: 32dvh;
+    max-height: 22dvh;
+}
+/* Phone card: keep the spacing tight so most knowledge fits without scrolling. */
+.tech-panel.tech-panel--sheet .detail-inner {
+    padding: 0 1.25rem 1rem;
+    min-height: 0;
+}
+.tech-panel.tech-panel--sheet .detail-head {
+    margin-bottom: 0.5rem;
+}
+.tech-panel.tech-panel--sheet .detail-subhead {
+    margin: 0 0 0.5rem;
+}
+.tech-panel.tech-panel--sheet .detail-inner .building-detail-img-wrap {
+    margin-bottom: 0.5rem;
+}
+.tech-panel.tech-panel--sheet .detail-body {
+    gap: 0.6rem 1rem;
 }
 
 .tech-panel .detail-inner {
@@ -691,4 +708,48 @@
     bottom: 0;
     padding-bottom: 6px;
     background: linear-gradient(transparent, var(--color-bg, #fff) 70%);
+}
+
+/* Full-bleed picture in the sheet: the caption takes the detail's side padding itself. */
+.tech-panel--sheet .card-caption {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+}
+
+/* Phone card: type and status line left out, like on the colony card (owner 2026-12-21). */
+.tech-panel.tech-panel--sheet .detail-head {
+    display: none;
+}
+
+.tech-panel.tech-panel--sheet .detail-body {
+    margin-top: 0.7rem;
+}
+
+/* Desktop panel shows the card's content: name lies over the picture (caption), so type badge and title go;
+   the close cross stays as panel chrome. */
+.tech-panel:not(.tech-panel--sheet) .detail-badges,
+.tech-panel:not(.tech-panel--sheet) .detail-title {
+    display: none;
+}
+.tech-panel:not(.tech-panel--sheet) .detail-head {
+    justify-content: flex-end;
+    margin-bottom: 0.5rem;
+}
+.tech-panel .tech-panel__x {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    z-index: 4;
+}
+.tech-panel .building-detail-img-wrap {
+    position: relative; /* the caption lies over its foot */
+}
+.tech-panel .building-detail-img-wrap .card-caption {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+}
+/* The advisor card has its own turn symbol top right: the cross goes top left. */
+.tech-panel .tech-panel__x {
+    right: auto;
+    left: 0.6rem;
 }

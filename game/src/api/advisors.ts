@@ -96,6 +96,8 @@ function slots(state: GameState, t: Translate) {
       is_path_open: false,
       preview_advisor_key: null,
       path_choices: [],
+      // Dismissed in this very Sol: hiring is refused until the next one (rules/actions.ts).
+      dismissed_this_tick: state.dismissed.some((d) => d.personellId === id && d.tick === state.tick),
     };
   });
 }
@@ -152,7 +154,14 @@ export const advisorRoutes: Routes = {
   'GET /advisors': ({ session, t }) => {
     if (!session.run) return notFound;
     const upkeep: Partial<Record<string, number>> = config.game.advisor.upkeep;
-    return { body: { ...screen(session.run.state, t), junior_upkeep: upkeep['1'] ?? 10 } };
+    const { profile } = session;
+    return {
+      body: {
+        ...screen(session.run.state, t),
+        junior_upkeep: upkeep['1'] ?? 10,
+        first_visit: profile.hintsEnabled && !profile.dismissed.includes('visit_advisors'),
+      },
+    };
   },
   'POST /advisors/hire': change(
     ({ body }) => ({ type: 'hire', personellId: Number((body as { personell_id?: unknown }).personell_id) }),

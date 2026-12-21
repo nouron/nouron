@@ -1255,3 +1255,85 @@
         transform: none;
     }
 }
+
+/* Card look (same as the advisor, building and knowledge cards): the name sits over the foot of the picture. */
+.hangar-icon-area .card-caption {
+    padding: 2rem 0.85rem 0.55rem;
+}
+.hangar-icon-area--empty .hangar-bay-label {
+    display: none; /* the caption already names the bay */
+}
+.hangar-info {
+    border-top: none; /* no fixed line under the picture */
+}
+.hangar-icon-area--image {
+    flex-basis: 47%; /* room for the caption below the drawing */
+}
+.hangar-icon-area--empty .card-caption {
+    background: none; /* grey ground: no white fade */
+    padding-top: 0;
+}
+.hangar-icon-area--empty {
+    padding-bottom: 2.6rem;
+}
+
+/* ── Ship card turns over (picture side / facts side), shared flip look in flipcard.css ──────────────────────────── */
+.hangar-card {
+    position: relative;
+    perspective: 1400px;
+    overflow: visible;
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+}
+.hangar-card.hangar-card--current {
+    border-color: transparent;
+    box-shadow: none;
+}
+.hangar-flip.advisor-flip {
+    border: 1px solid #e4e4ef;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(26, 26, 46, 0.06);
+}
+.hangar-card--current .hangar-flip.advisor-flip {
+    border-color: #c0c0d8;
+}
+.hangar-flip .advisor-face {
+    border-radius: 11px;
+}
+.hangar-front.advisor-face--front {
+    background: #fff;
+    justify-content: flex-start;
+    cursor: default;
+}
+.hangar-flip .advisor-face--back {
+    background: #fff;
+}
+.hangar-icon-area--flippable {
+    cursor: pointer;
+}
+.hangar-ghost {
+    background-size: contain;
+    background-position: center;
+}
+.hangar-back {
+    position: relative;
+    z-index: 2;
+    padding: 2.6rem 1.25rem 1rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.hangar-front .hangar-icon-area .card-caption {
+    position: absolute; /* the advisor face keeps its caption in the flow; here it lies over the picture */
+}
+
+/* First-visit card in the carousel: keeps its own frame (the stage rules above make .hangar-card see-through). */
+.hangar-card.info-card,
+.hangar-card.hangar-card--current.info-card {
+    background: #fff;
+    border: 1px solid #c0c0d8;
+    box-shadow: 0 2px 8px rgba(26, 26, 46, 0.06);
+}
