@@ -2,6 +2,7 @@
 
 ## 2026-12-21
 
+- Hinweisleiste: lange Hinweise laufen als Endlosschleife von rechts nach links (Trennpunkt dazwischen) statt hin und her. Techtree: Berater-Bilder werden nicht mehr in der Breite gestaucht (Seitenverhältnis bleibt).
 - ROADMAP: Idee „Nachbarschaftsregel fürs Erkunden“ (Fog-of-War light) zurückgestellt aufgenommen.
 - Handy-Karte: Wischgrenzen links/rechts und oben/unten sind symmetrisch (links wurde das äußerste Feld abgeschnitten), die Ausgangsansicht ist eine Stufe näher.
 - Breitere Karte (Etappe 6): Ring 3 ist links und rechts voll gefüllt, dazu je Seite ein Ring-4-Bogen (selten mit Lücke) mit ein paar zusätzlichen Funden. Die neuen Randfelder sind erkundbar (Ring 4 kostet 3 AP, mehr mit der Entfernung) und nie bebaubar oder in der Kolonie-Zone; nur der Harvester darf auf ihr Regolith ziehen (Verlegen: 1 AP je Hex ab seiner Position). Gespeicherte Läufe behalten die alte Karte; die PHP-Aufzeichnungen laufen weiter auf der alten Karte.

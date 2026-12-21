@@ -605,7 +605,11 @@
                 ctx.save();
                 ctx.globalCompositeOperation = 'multiply';
                 ctx.globalAlpha = alpha * (locked ? 0.4 : 1);
-                ctx.drawImage(pic, n.x - side / 2, y0 + 6, side, side);
+                // Keep the picture's proportions (advisor portraits are upright): fit it into the square area.
+                var fit = Math.min(side / pic.naturalWidth, side / pic.naturalHeight);
+                var pw = pic.naturalWidth * fit,
+                    ph = pic.naturalHeight * fit;
+                ctx.drawImage(pic, n.x - pw / 2, y0 + 6 + (side - ph) / 2, pw, ph);
                 ctx.restore();
             }
             var baseline = pic ? y1 - 31 : n.y - 3;

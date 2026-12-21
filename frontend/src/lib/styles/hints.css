@@ -125,18 +125,26 @@
     display: inline-block;
 }
 
+.hint-bar__copy {
+    display: inline-block;
+}
+
+/* Endless ticker: two copies run left by exactly one copy (text plus separator), then start over. */
+.hint-bar__marquee--run .hint-bar__copy::after {
+    content: '•';
+    padding: 0 1em;
+}
+
 .hint-bar__marquee--run {
-    animation: hint-bar-ticker var(--hint-time) linear infinite alternate;
+    animation: hint-bar-ticker var(--hint-time) linear infinite;
 }
 
 @keyframes hint-bar-ticker {
-    0%,
-    15% {
+    from {
         transform: translateX(0);
     }
-    85%,
-    100% {
-        transform: translateX(var(--hint-shift));
+    to {
+        transform: translateX(var(--hint-loop));
     }
 }
 
