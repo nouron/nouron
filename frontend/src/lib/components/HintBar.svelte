@@ -12,13 +12,22 @@
 	let timer: ReturnType<typeof setTimeout>;
 	let expanded = $state(false);
 
-	// One line: a hint that does not fit scrolls through as a ticker, a short one stands still.
+	// One line: a hint that does not fit runs through as an endless ticker (right to left, a separator between
+	// the repeats); a short one stands still. `loop` is the width of one text plus separator.
 	let overflow = $state(0);
+	let loop = $state(0);
+	const running = $derived(overflow > 0 && !expanded);
 	function measure(el: HTMLElement) {
-		const inner = el.firstElementChild as HTMLElement;
-		const ro = new ResizeObserver(() => (overflow = Math.max(0, inner.scrollWidth - el.clientWidth)));
+		const ro = new ResizeObserver(() => {
+			const copy = el.querySelector<HTMLElement>('.hint-bar__copy');
+			const txt = el.querySelector<HTMLElement>('.hint-bar__txt');
+			if (!copy || !txt) return;
+			overflow = Math.max(0, txt.offsetWidth - el.clientWidth);
+			loop = copy.offsetWidth;
+		});
 		ro.observe(el);
-		ro.observe(inner);
+		const copy = el.querySelector('.hint-bar__copy');
+		if (copy) ro.observe(copy);
 		return () => ro.disconnect();
 	}
 
@@ -45,8 +54,12 @@
 {#snippet marquee(text: string)}
 	<span
 		class="hint-bar__marquee"
-		class:hint-bar__marquee--run={overflow > 0 && !expanded}
-		style="--hint-shift: -{overflow}px; --hint-time: {6 + overflow / 25}s">{text}</span
+		class:hint-bar__marquee--run={running}
+		style="--hint-loop: -{loop}px; --hint-time: {Math.max(4, loop / 35)}s"
+		><span class="hint-bar__copy"><span class="hint-bar__txt">{text}</span></span>{#if running}<span
+				class="hint-bar__copy"
+				aria-hidden="true"><span class="hint-bar__txt">{text}</span></span
+			>{/if}</span
 	>
 {/snippet}
 
