@@ -12,7 +12,7 @@ import config from '../src/data/config.ts';
 
 const { values } = parseArgs({
   options: {
-    dir: { type: 'string', default: 'storage/logs/playtest' },
+    dir: { type: 'string', default: '../storage/logs/playtest' },
     since: { type: 'string' },
     engine: { type: 'string', default: 'utility' },
     profile: { type: 'string' },

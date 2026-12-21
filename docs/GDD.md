@@ -1069,7 +1069,7 @@ Die folgenden Spalten sind im Schema vorhanden und werden vom Decay-System genut
 
 ### Konfiguration
 
-Die Verfallsraten stehen je Gebäude in `game/src/data/config/buildings.ts` (`decay_rate`, `max_status_points`), der Schiffs-Verschleiß je Schiffstyp in game/src/data/config/ships.ts` (`wear_per_sol`), die Reparaturkosten in game/src/data/config/game.ts → repair` und `ship_repair`.
+Die Verfallsraten stehen je Gebäude in `game/src/data/config/buildings.ts` (`decay_rate`, `max_status_points`), der Schiffs-Verschleiß je Schiffstyp in `game/src/data/config/ships.ts` (`wear_per_sol`), die Reparaturkosten in `game/src/data/config/game.ts → repair` und `ship_repair`.
 
 ### Designabsicht
 
@@ -1188,7 +1188,7 @@ Beim Dispatch fallen einmalig an (beide Kosten gaten den Start, AP-Chip-Konventi
 
 #### Schwierigkeit & Erfolgschance
 
-> **Status: Implementiert** — Werte in game/src/data/config/game.ts` → `missions.difficulty` und game/src/data/config/missions.ts` → `difficulties` pro Katalogeintrag.
+> **Status: Implementiert** — Werte in `game/src/data/config/game.ts` → `missions.difficulty` und `game/src/data/config/missions.ts` → `difficulties` pro Katalogeintrag.
 
 Eine Außenmission hat keinen garantierten Ausgang mehr, sondern eine Erfolgschance. Beim Dispatch wählt der Spieler zwischen zwei der drei Schwierigkeitsstufen — leicht, normal, schwer — die für die jeweilige Mission im Katalog hinterlegt sind. Eine höhere Stufe senkt die Basis-Erfolgschance, hebt aber im Erfolgsfall die Belohnung an: der Spieler tauscht Sicherheit gegen Ertrag, statt dass die Mission selbst über den Ertrag entscheidet.
 
@@ -1515,7 +1515,7 @@ Dafür bekommt jede der beiden Figuren einen kleinen **Ausgangs-Pool** (vier Ein
 
 **Auswahl bei der Begegnung:** Solange bei der jeweiligen Figur noch mindestens ein mechanischer Ausgang offen ist, wird aus allen noch verfügbaren Einträgen gezogen (mechanisch und erzählerisch gemischt, nicht garantiert mechanisch beim ersten Antreffen — das hielte die Überraschung). Sind beide mechanischen Ausgänge einer Figur bereits verbraucht, zieht jede weitere Begegnung nur noch aus den beiden erzählerischen Einträgen. Innerhalb eines Ausgangs-Typs rotieren die Dialogvarianten, statt bei jedem Ziehen zufällig zu wiederholen — vermeidet den unmittelbaren Eindruck von Wiederholung.
 
-> **Scope dieser Konzeptrunde:** Nur die Pool-Struktur (vier Ausgänge, Run-Deckel pro Typ, Auswahlregel) ist hier festgelegt. Exakte Formelwerte (Puffer-Stärke, Fortschrittsschub-Höhe, Navigation-Rabatt-Höhe) folgen game/src/data/config/game.ts`/game/src/data/config/knowledge.ts` bei der Implementierung, nicht dem GDD (ADR 0004). Die konkreten Dialogvarianten je Ausgang sind Content-Arbeit (`content-writer`, `lang/de/*.php`).
+> **Scope dieser Konzeptrunde:** Nur die Pool-Struktur (vier Ausgänge, Run-Deckel pro Typ, Auswahlregel) ist hier festgelegt. Exakte Formelwerte (Puffer-Stärke, Fortschrittsschub-Höhe, Navigation-Rabatt-Höhe) folgen `game/src/data/config/game.ts`/`game/src/data/config/knowledge.ts` bei der Implementierung, nicht dem GDD (ADR 0004). Die konkreten Dialogvarianten je Ausgang sind Content-Arbeit (`content-writer`, `lang/de/*.php`).
 
 **Charakter-Kodex — Meta-Ebene über den ganzen Cantina-Cast:** Zusätzlich zu den spielwirksamen Begegnungsausgängen oben bekommt **jede** der fünfzehn Cantina-Figuren (`config('characters')`, alle `game_role`-Typen) eine kleine Reihe rein erzählerischer Lore-Einträge — Hintergrundgeschichte, Motive, Andeutungen jenseits dessen, was der Charakterbogen ohnehin zeigt. Bewusst **ohne jede Spielmechanik-Wirkung**: kein Ressourcen-, AP-, Kenntnis- oder Preis-Effekt, nur Text. Der Kodex ist außerdem **run-übergreifend persistent** (analog zum `user_preferences`-Muster) — einmal freigeschaltete Einträge bleiben über das Ende eines Runs und den Start eines neuen hinweg erhalten, weil er den Spieler-Account und nicht die einzelne Kolonie beschreibt.
 
@@ -1551,7 +1551,7 @@ Zusätzlich zum Bar-Level selbst erhöht die Kenntnis **Handel** (`trade`) ab ei
 
 **Konsul (advisor_trader) — Rang-Effekte:**
 
-Der Konsul trägt zum gemeinsamen AP-Pool bei (Beitrag steigt mit Rang), verbessert die Gäste-Häufigkeit und Preiskonditionen, schaltet die Cantina-Verhandlung frei (Chance und Aufschlag steigen mit Rang) und erhöht die Wahrscheinlichkeit von Werkstoffen in Credits→Ressource-Angeboten bei höheren Rängen. Exakte Werte pro Rang: siehe game/src/data/config/advisors.ts` und game/src/data/config/game.ts → bar`.
+Der Konsul trägt zum gemeinsamen AP-Pool bei (Beitrag steigt mit Rang), verbessert die Gäste-Häufigkeit und Preiskonditionen, schaltet die Cantina-Verhandlung frei (Chance und Aufschlag steigen mit Rang) und erhöht die Wahrscheinlichkeit von Werkstoffen in Credits→Ressource-Angeboten bei höheren Rängen. Exakte Werte pro Rang: siehe `game/src/data/config/advisors.ts` und `game/src/data/config/game.ts → bar`.
 
 **Kein AP-Rabatt — die Domäne „Wirtschaft" besteht aus Handlungen.** Der Domänen-Beitrag des Konsuls (§13.1) ist bewusst nicht als Prozentrabatt auf AP-Kosten von Handelsgeschäften angelegt: Boni senken nur Projektkosten (§13.3), und Handlungs-AP sind so klein, dass ein Prozentrabatt an der Rundung scheitert oder — über feste Abzüge — nur verdecktes „mehr AP" wäre. Der Konsul-Beitrag liegt auf der *Qualität* der Handlungen: bessere Konditionen, Verhandlungschance, Planungsvorsprung (Marktbericht), günstigere Schiffsverhandlung.
 
@@ -1599,7 +1599,7 @@ Zusätzlich zu **Annehmen** (feste Konditionen, garantiert, `ap_cost_accept`) gi
 
 Der Erwartungsvorsprung soll bewusst klein bleiben — in vielen Lagen ist der Unterschied nur wenige Prozent —, sodass die Wahl vor allem eine Frage der Risikoneigung ist. Fällt Verhandeln im Playtest dennoch zu dominant oder zu selten aus, ist die sanfteste Stellschraube die Erfolgschance; ein AP-Aufpreis für Verhandeln käme erst danach in Frage, weil er AP-Rechnerei in den Dialog trägt.
 
-Exakte Chancen, Aufschläge und AP-Kosten: siehe game/src/data/config/game.ts → bar` (`negotiate_success_chance` / `negotiate_bonus` / `ap_cost_*`), `trade`-Chance-Bonus: game/src/data/config/knowledge.ts`.
+Exakte Chancen, Aufschläge und AP-Kosten: siehe `game/src/data/config/game.ts → bar` (`negotiate_success_chance` / `negotiate_bonus` / `ap_cost_*`), `trade`-Chance-Bonus: `game/src/data/config/knowledge.ts`.
 
 > ⚠️ BALANCE CONCERN: Verhandeln muss je Konstellation mal besser, mal schlechter als Annehmen sein — auch für den höchsten Konsul-Rang. Zu hohe Chance oder zu großer Aufschlag macht es dominant, zu geringe macht es zum toten Button; beides ist über Rang, Handelsvorteil und Bedarf gegeneinander abzugleichen. Nach dem nächsten Bot-Batch kalibrieren (mindestens 6–10 Seeds) — der Bot kennt keinen Bedarf und keine Risikoneigung, sein Verhandlungsverhalten ist nur ein grober Indikator.
 
@@ -1848,7 +1848,7 @@ Der gemeinsame Pool hat einen Basiswert und wächst mit Berater-Rängen; der Bei
 
 #### Handlungs-AP
 
-Sofort-Handlungen (Handel, Erkundung, Dispatch, Bergung, Anliegen, Umzug) sind gegen den gemeinsamen Pool kalibriert: deutlich billiger als Projekte, aber nicht kostenlos — sie konkurrieren um denselben Pool. Die meisten kosten einen AP; teurer sind nur die Fälle, deren Preisunterschied eine Entscheidung trägt: der äußerste Erkundungsring, größere Funde bei der Selbstbergung, lange Missionen (Tabelle nach Entfernung) und heikle Anliegen. Werte: game/src/data/config/game.ts` (Handel, Erkundung, Funde, Anliegen), game/src/data/config/missions.ts` (`ap_by_distance`). Handels-AP (`bar.ap_cost_accept`/`ap_cost_negotiate`) sind gegen den gemeinsamen Pool gesetzt.
+Sofort-Handlungen (Handel, Erkundung, Dispatch, Bergung, Anliegen, Umzug) sind gegen den gemeinsamen Pool kalibriert: deutlich billiger als Projekte, aber nicht kostenlos — sie konkurrieren um denselben Pool. Die meisten kosten einen AP; teurer sind nur die Fälle, deren Preisunterschied eine Entscheidung trägt: der äußerste Erkundungsring, größere Funde bei der Selbstbergung, lange Missionen (Tabelle nach Entfernung) und heikle Anliegen. Werte: `game/src/data/config/game.ts` (Handel, Erkundung, Funde, Anliegen), `game/src/data/config/missions.ts` (`ap_by_distance`). Handels-AP (`bar.ap_cost_accept`/`ap_cost_negotiate`) sind gegen den gemeinsamen Pool gesetzt.
 
 > **Die Regel „Gelegenheiten sind durch Verfügbarkeit begrenzt" (13.2) ist ohne neue Mechanik erfüllt.** Missionen sind durch Schiffszahl und Rundlaufzeit begrenzt, Bar-Angebote durch `guest_count` und `level_max_concurrent`. Zusammen binden sie einen kleinen Teil des Pools — genau der beabsichtigte Deckel.
 
@@ -2056,7 +2056,7 @@ Dieses Konzept — "Fog of Information" — ist analog zum Fog of War in der Exp
 ---
 ### 13.7 Regolith-Zahlensatz, hergeleitet
 
-Von der Designabsicht her hergeleitet statt aus Bestandswerten fortgeschrieben. Der Satz ist Owner-Entscheidung; die Werte stehen in game/src/data/config/buildings.ts` und game/src/data/config/game.ts`, Lookup in `docs/game-reference.md`. Dieses Kapitel hält die Herleitung fest, damit Playtest-Befunde gegen die richtige Stellschraube laufen.
+Von der Designabsicht her hergeleitet statt aus Bestandswerten fortgeschrieben. Der Satz ist Owner-Entscheidung; die Werte stehen in `game/src/data/config/buildings.ts` und `game/src/data/config/game.ts`, Lookup in `docs/game-reference.md`. Dieses Kapitel hält die Herleitung fest, damit Playtest-Befunde gegen die richtige Stellschraube laufen.
 
 > **Status:** Die Herleitung rechnet noch mit einem Pfad-B-Dauerhebel (Frachter-Versorgungsfahrten), einem zweiten Harvester als Option und einem Rampen-Zyklusmittel. Nichts davon gilt mehr: Pfad B liefert Regolith nur über den einmaligen Fundpool (Bergungsflüge), es gibt genau einen Harvester, und er fördert konstant. Die Neuherleitung läuft als Regolith-Budget-Modell (ROADMAP T31, `docs/superpowers/specs/2026-10-14-regolith-wirtschaft-budget-modell.md`); die Zahlen unten sind bis dahin Rechenbeispiele, keine Sollwerte.
 >
@@ -2455,7 +2455,7 @@ Vertrauen beeinflusst den Wohnraum **nicht**. Das Kolonisten-System ist ein sepa
 
 **Kein neues Schema erforderlich.** `colony_resources.amount` (resource_id=12) speichert den aktuellen Vertrauenswert als Integer innerhalb der Skala aus "Wertebereich" oben. Das ist ausreichend — Vertrauen ist ein Zustand, keine akkumulierte Menge.
 
-**Die Konfiguration** steht produktiv in `game/src/data/config/game.ts` unter dem Schlüssel `trust` (Umbenennung von `moral`→`trust` abgeschlossen). Die vollständigen Werte (min, max, base, bands, ships_cap, event_profiles, events; Quellen je Entität in game/src/data/config/buildings.ts`, game/src/data/config/knowledge.ts`, game/src/data/config/ships.ts`) sind dort implementiert — game/src/data/config/game.ts` ist die einzige Quelle der Wahrheit für alle Zahlenwerte. Dieses Dokument beschreibt die Semantik; die konkreten Zahlen stehen in der Konfigurationsdatei.
+**Die Konfiguration** steht produktiv in `game/src/data/config/game.ts` unter dem Schlüssel `trust` (Umbenennung von `moral`→`trust` abgeschlossen). Die vollständigen Werte (min, max, base, bands, ships_cap, event_profiles, events; Quellen je Entität in `game/src/data/config/buildings.ts`, `game/src/data/config/knowledge.ts`, `game/src/data/config/ships.ts`) sind dort implementiert — `game/src/data/config/game.ts` ist die einzige Quelle der Wahrheit für alle Zahlenwerte. Dieses Dokument beschreibt die Semantik; die konkreten Zahlen stehen in der Konfigurationsdatei.
 
 ### Sol-Integration
 

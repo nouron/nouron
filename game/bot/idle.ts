@@ -8,7 +8,7 @@ import { parseArgs } from 'node:util';
 
 const { values } = parseArgs({
   options: {
-    dir: { type: 'string', default: 'storage/logs/playtest' },
+    dir: { type: 'string', default: '../storage/logs/playtest' },
     profile: { type: 'string' },
     engine: { type: 'string', default: 'utility' },
     from: { type: 'string', default: '12' },
