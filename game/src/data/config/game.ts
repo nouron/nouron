@@ -41,13 +41,20 @@ export default {
   // CC (ring 0). AP scale 2026-11-13 (spec §11.3, profile kept): rings 1 and 2 cost
   // the same, ring 3 more — the smaller pool sets the reveal pace.
   colony: {
-    explore_cost_per_ring: { 1: 1, 2: 1, 3: 2 },
+    explore_cost_per_ring: { 1: 1, 2: 1, 3: 2, 4: 2 },
     explore_cost_default: 1,
+    // Wider map (owner 2026-12-20, stage 6): the left and right wings of ring 3 are filled up and a ring-4 arc
+    // is added on each side. These tiles are scenery: explorable and with finds, but never buildable and never
+    // part of the colony zone. A wing tile is every ring tile whose horizontal position |q + r/2| reaches the
+    // given minimum; ring-4 tiles drop out at random (a gap) with the given chance.
+    scenery: { ring3_min_x: 2, ring4_min_x: 3, ring4_gap_pct: 10 },
   },
 
   // T30 Pool v1 (Spec §11.3): fixed start pool of hidden finds, same size every run.
   finds: {
     start_pool: { find_large: 1, find_medium: 1, find_small: 3, find_false: 2 },
+    // Extra finds hidden on the scenery tiles (stage 6), on top of the start pool.
+    scenery_pool: { find_small: 2, find_false: 1 },
     types: {
       // Self-salvage AP (AP scale 2026-11-13 §11.3: 1 / 2 / 2).
       find_small: { rg: 4, ap: 1 },

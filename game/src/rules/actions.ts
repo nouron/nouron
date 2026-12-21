@@ -172,6 +172,7 @@ function place(state: GameState, { buildingId, q, r }: { buildingId: number; q: 
     fail('tile_has_find');
   }
 
+  if (tile.isScenery) fail('tile_not_buildable');
   const isHarvester = buildingId === HARVESTER;
   if (isHarvester) {
     if (!tile.isExplored) fail('not_explored');

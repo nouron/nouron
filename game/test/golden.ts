@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { afterAll, expect } from 'vitest';
+import { config } from '../src/data.ts';
 
 export const UPDATING = process.env['UPDATE_GOLDENS'] === '1';
 
@@ -43,4 +44,18 @@ export function matchGolden(actual: unknown, recorded: unknown, record: (value: 
   if (isDeepStrictEqual(now, recorded)) return;
   record(now);
   changed = true;
+}
+
+/**
+ * The recordings were made on the old map. The wider map (stage 6, scenery.test.ts) is switched off for them:
+ * no scenery tiles, no extra finds, no ring-4 explore cost. Vitest isolates every test file, so call it in each.
+ */
+export function useOldMap(): void {
+  const { scenery, explore_cost_per_ring: perRing } = config.game.colony;
+  scenery.ring3_min_x = 99;
+  scenery.ring4_min_x = 99;
+  for (const type of Object.keys(config.game.finds.scenery_pool)) {
+    (config.game.finds.scenery_pool as Record<string, number>)[type] = 0;
+  }
+  Reflect.deleteProperty(perRing, 4);
 }

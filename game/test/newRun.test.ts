@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { newRun } from '../src/rules/newRun.ts';
 import { parseSave } from '../src/state.ts';
 import golden from './golden/new-run.json' with { type: 'json' };
+import { useOldMap } from './golden.ts';
+
+useOldMap();
 
 const byPosition = (a: { ring: number; q: number; r: number }, b: { ring: number; q: number; r: number }) =>
   a.ring - b.ring || a.q - b.q || a.r - b.r;
@@ -52,6 +55,7 @@ describe('Sol-1 state parity with PHP', () => {
         tileType: t.tile_type,
         eventType: t.event_type,
         isColonyZone: t.is_colony_zone === 1,
+        isScenery: false,
         isExplored: t.is_explored === 1,
         isDeepScanned: t.is_deep_scanned === 1,
         resourceAmount: t.resource_amount,

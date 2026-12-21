@@ -19,6 +19,8 @@ const tileSchema = z.object({
   tileType: z.string(),
   eventType: z.string().nullable(),
   isColonyZone: z.boolean(),
+  /** Wider-map ground: explorable, with finds, but never buildable and never in the colony zone. */
+  isScenery: z.boolean().default(false),
   isExplored: z.boolean(),
   isDeepScanned: z.boolean(),
   resourceAmount: int.nullable(),

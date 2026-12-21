@@ -6,6 +6,7 @@ import type { Tile } from '../state.ts';
 
 const RING3_FRONTIER_COUNT = 9;
 const FIND_SALT = 0x46494e44n;
+const SCENERY_SALT = 0x5343454en;
 /** Largest first: the large find gets the ring-3 preference. */
 const FIND_ORDER = ['find_large', 'find_medium', 'find_small', 'find_false'] as const;
 
@@ -96,6 +97,7 @@ function tile(q: number, r: number, ring: number, tileType: string, isExplored =
     tileType,
     eventType: null,
     isColonyZone: false,
+    isScenery: false,
     isExplored,
     isDeepScanned: false,
     resourceAmount: resourceMax,
@@ -126,6 +128,32 @@ export function outerRingTiles(seed: bigint): Tile[] {
   return [...inner, ...frontier.map((f) => tile(f.q, f.r, 3, f.tileType, f.explored))];
 }
 
+/**
+ * The wider map: the wings of ring 3 that the frontier left open and an arc of ring 4 on each side. Own generator,
+ * so the old map stays as it was. The mix is that of ring 3, but regolith becomes plain ground: nothing here can
+ * be built on, a harvester included. Ring-4 tiles drop out now and then.
+ */
+export function sceneryTiles(seed: bigint, existing: readonly Tile[]): Tile[] {
+  const { ring3_min_x: min3, ring4_min_x: min4, ring4_gap_pct: gap } = config.game.colony.scenery;
+  const rng = generator(seed ^ SCENERY_SALT);
+  const taken = new Set(existing.map((t) => `${t.q},${t.r}`));
+  const result: Tile[] = [];
+  for (const [ring, min] of [
+    [3, min3],
+    [4, min4],
+  ] as const) {
+    for (const [q, r] of ringCoords(ring)) {
+      if (Math.abs(q + r / 2) < min || taken.has(`${q},${r}`)) continue;
+      // Always draw, so that the stream does not depend on which tiles exist.
+      const [roll, comboRoll, gapRoll] = [rng.getInt(0, 99), rng.getInt(0, 99), rng.getInt(0, 99)];
+      if (ring === 4 && gapRoll < gap) continue;
+      const type = tileTypeFor(3, roll, comboRoll);
+      result.push({ ...tile(q, r, ring, type.startsWith('regolith_') ? 'terrain_empty' : type), isScenery: true });
+    }
+  }
+  return result;
+}
+
 /** Places the hidden finds; own generator so the map stream stays untouched. */
 export function assignFinds(tiles: readonly Tile[], seed: bigint): Tile[] {
   const result = tiles.map((t) => ({ ...t, eventType: null as string | null }));
@@ -141,11 +169,31 @@ export function assignFinds(tiles: readonly Tile[], seed: bigint): Tile[] {
   return result;
 }
 
+/** Hides the extra finds on the scenery tiles; a third generator, so the start-pool finds stay where they were. */
+function assignSceneryFinds(tiles: readonly Tile[], seed: bigint): Tile[] {
+  const result = tiles.map((t) => ({ ...t, eventType: null as string | null }));
+  const types = FIND_ORDER.flatMap((type) =>
+    Array<string>((config.game.finds.scenery_pool as Partial<Record<string, number>>)[type] ?? 0).fill(type),
+  );
+  const candidates = result.filter((t) => t.tileType === 'terrain_empty');
+  const rng = generator(seed ^ SCENERY_SALT ^ FIND_SALT);
+  for (let i = candidates.length - 1; i > 0; i--) swap(candidates, i, rng.getInt(0, i));
+  candidates.slice(0, types.length).forEach((t, k) => (t.eventType = at(types, k)));
+  return result;
+}
+
+/** Everything outside the core: the old outer ring with its finds plus the scenery with its extra finds. */
+export function mapTiles(seed: bigint): Tile[] {
+  const outer = outerRingTiles(seed);
+  return [...assignFinds(outer, seed), ...assignSceneryFinds(sceneryTiles(seed, outer), seed)];
+}
+
 /** Keys "q,r" of the buildable zone for a command center level. Ring 0 always belongs to it. */
 export function colonyZone(tiles: readonly Tile[], ccLevel: number): Set<string> {
   const target = config.game.colony_zone_expansion.slice(0, Math.max(0, ccLevel)).reduce((a, b) => a + b, 0);
-  const types = new Map(tiles.map((t) => [`${t.q},${t.r}`, t.tileType]));
-  const maxRing = Math.max(0, ...tiles.map((t) => t.ring));
+  const ground = tiles.filter((t) => !t.isScenery);
+  const types = new Map(ground.map((t) => [`${t.q},${t.r}`, t.tileType]));
+  const maxRing = Math.max(0, ...ground.map((t) => t.ring));
 
   const zone = new Set(['0,0']);
   for (let ring = 1; ring <= maxRing && zone.size - 1 < target; ring++) {
