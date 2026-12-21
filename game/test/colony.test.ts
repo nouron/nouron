@@ -1,7 +1,8 @@
 import { describe, it } from 'vitest';
 import type { GameState } from '../src/state.ts';
-import golden from './golden/colony.json' with { type: 'json' };
-import { applyOverrides, applyRowGrants, replaySols } from './replayHelpers.ts';
+import { applyOverrides, applyRowGrants, replaySols, readGolden } from './replayHelpers.ts';
+
+const golden = readGolden('colony');
 
 /** The same shape as ExportColonyGoldenTest::tileState(). */
 const tileState = (state: GameState) => ({

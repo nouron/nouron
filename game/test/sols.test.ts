@@ -1,6 +1,7 @@
 import { describe, it } from 'vitest';
-import golden from './golden/sols.json' with { type: 'json' };
-import { applyOverrides, replaySols } from './replayHelpers.ts';
+import { applyOverrides, replaySols, readGolden } from './replayHelpers.ts';
+
+const golden = readGolden('sols');
 
 applyOverrides(golden.overrides);
 

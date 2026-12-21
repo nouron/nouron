@@ -1,7 +1,7 @@
 // Rules no recording against the PHP game ever reaches. Expected values come from the PHP rule tests
 // and the config, so these stay meaningful once PHP is gone.
 import { describe, expect, it } from 'vitest';
-import config from '../src/data/config.json' with { type: 'json' };
+import config from '../src/data/config.ts';
 import { act, type Action } from '../src/rules/actions.ts';
 import { hintList } from '../src/rules/hints.ts';
 import { BAR, COMMAND_CENTER, HANGAR, HARVESTER, SCIENCELAB } from '../src/rules/ids.ts';

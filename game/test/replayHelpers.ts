@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 // Shared by the replay tests: the recorders' debug steps and the state shape they record.
 import { expect } from 'vitest';
 import { config } from '../src/data.ts';
@@ -6,6 +5,7 @@ import { act, type Action } from '../src/rules/actions.ts';
 import { advisorId, apAvailable } from '../src/rules/ap.ts';
 import { statusValue } from '../src/rules/economy.ts';
 import { newRun } from '../src/rules/newRun.ts';
+import { loadGolden, matchGolden } from './golden.ts';
 import { economyTick } from '../src/rules/tick.ts';
 import type { GameState } from '../src/state.ts';
 
@@ -169,7 +169,8 @@ export function replaySols(
   beforeStep?: (expected: unknown) => void,
 ): void {
   let state = newRun(BigInt(seed));
-  steps.forEach(({ step, result, state: expected }, index) => {
+  steps.forEach((recording, index) => {
+    const { step, result, state: expected } = recording;
     beforeStep?.(expected);
     const current = step as Action | DebugStep;
     const before = state;
@@ -194,15 +195,15 @@ export function replaySols(
       const recorded = result as { ok: boolean; error?: string };
       if (recorded.ok && (current.type === 'resolveConcern' || current.type === 'resolveInformation'))
         delete recorded.error;
-      expect(actual, label).toEqual(recorded);
+      matchGolden(actual, recorded, (v) => (recording.result = v), label);
     }
-    expect({ ...snapshot(state, before), ...solState(state), ...extra(state, before) }, label).toEqual(expected);
+    const now = { ...snapshot(state, before), ...solState(state), ...extra(state, before) };
+    matchGolden(now, expected, (v) => (recording.state = v), label);
   });
 }
 
-/** Reads a big recording at run time: imported, tsc would infer a type from megabytes of JSON. */
 export function readGolden(name: string) {
-  return JSON.parse(readFileSync(new URL(`./golden/${name}.json`, import.meta.url), 'utf8')) as {
+  return loadGolden(name) as {
     overrides: Parameters<typeof applyOverrides>[0];
     runs: { seed: Parameters<typeof replaySols>[0]; steps: Parameters<typeof replaySols>[1] }[];
   };

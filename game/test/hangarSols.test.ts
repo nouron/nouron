@@ -1,9 +1,9 @@
 import { describe, it } from 'vitest';
-import golden from './golden/hangar.json' with { type: 'json' };
-import rewards from './golden/hangar-rewards.json' with { type: 'json' };
 import { hangarDebug, hangarState } from './hangarHelpers.ts';
-import { applyOverrides, replaySols } from './replayHelpers.ts';
+import { applyOverrides, replaySols, readGolden } from './replayHelpers.ts';
 
+const golden = readGolden('hangar');
+const rewards = readGolden('hangar-rewards');
 applyOverrides(golden.overrides);
 
 describe('hangar parity with PHP', () => {

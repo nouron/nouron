@@ -1,8 +1,9 @@
 import { describe, it } from 'vitest';
 import type { GameState } from '../src/state.ts';
-import golden from './golden/hangar-salvage.json' with { type: 'json' };
 import { hangarDebug, hangarState } from './hangarHelpers.ts';
-import { applyOverrides, type DebugStep, replaySols } from './replayHelpers.ts';
+import { applyOverrides, type DebugStep, replaySols, readGolden } from './replayHelpers.ts';
+
+const golden = readGolden('hangar-salvage');
 
 applyOverrides(golden.overrides);
 
