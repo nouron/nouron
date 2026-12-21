@@ -1,3 +1,4 @@
+import { ADDED_SINCE_PHP } from './golden.ts';
 import { describe, expect, it } from 'vitest';
 import { createLocalApi } from '../src/api/index.ts';
 import { routes } from '../src/api/routes.ts';
@@ -34,6 +35,7 @@ const isObject = (v: Json): v is Record<string, Json> => typeof v === 'object' &
 function firstDiff(got: Json, want: Json, path: string): string | null {
   if (isObject(got) && isObject(want)) {
     for (const key of new Set([...Object.keys(got), ...Object.keys(want)])) {
+      if (ADDED_SINCE_PHP.has(key)) continue;
       if (path.includes('/colony .tiles.') && DB_COLUMNS.has(key)) continue;
       const diff = firstDiff(got[key], want[key], `${path}.${key}`);
       if (diff) return diff;

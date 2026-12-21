@@ -36,6 +36,15 @@ Technische Referenzdokumentation — von Nexus herausgegeben, damit der Direktor
 - **Spielerrolle**: Kolonie-Direktor — verantwortlich für wenige hundert Kolonisten, kein Flottenkommandant
 - **Sprache**: UI-Texte Deutsch (primär), Englisch für interne Keys und Code
 
+## Schlichte UI-Texte (Fehler, Hinweise, Buttons, Chips)
+
+Gilt für alles Spielerseitige außer Nexus-Texten (Ausnahmen A/B), Lore und Codex:
+- **Direkt ansprechen, positiv formulieren.** Sag, was der Spieler tun kann oder was fehlt. Beispiel: „Alle Berater-Slots sind belegt“ statt „Kein freier Berater-Slot“; „Dafür fehlen AP“ statt „Nicht genug AP verfügbar“.
+- **Keine doppelten Verneinungen** („ohne X bleibt Y nicht freigeschaltet“). Stattdessen: „X wird benötigt, um Y freizuschalten.“
+- **Kein „lässt sich (nicht) …“, kein Amtsdeutsch** („erforderlich“, „Inbetriebnahme“, „bezeichnet“). Stattdessen: „kannst du“, „braucht“, „Alle AP sind aufgebraucht“.
+- **Einheitliche Begriffe:** „Nicht freigeschaltet“ (nie „Gesperrt“) für Dinge, die noch nicht verfügbar sind; „gesperrt“ nur, wenn eine Regel etwas blockiert (z. B. Neubau bei Unterbesetzung).
+- Kurz: ein Gedanke pro Satz, höchstens zwei Sätze.
+
 ## Spielkontext
 - Singleplayer Roguelike Mini-4X, tick-basiert (1 Tick = 1 Spieltag), Runs mit konkreten Zielen
 - Ressourcen: Credits, Supply, Regolith, Compounds, Organics, Trust (Vertrauen)

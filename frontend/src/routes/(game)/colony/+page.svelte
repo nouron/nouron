@@ -19,6 +19,8 @@
 	import EntityChip from '#lib/components/EntityChip.svelte';
 	import { isPhone } from '#lib/stores/viewport.ts';
 	import MobileSheet from '#lib/components/MobileSheet.svelte';
+	import EntityInfo from '#lib/components/EntityInfo.svelte';
+	import { cardTitle } from '#lib/cardTitle.ts';
 	import Typed from '#lib/components/Typed.svelte';
 	import TileTerrain from './TileTerrain.svelte';
 	import LeveldownDialog, { type LeveldownResult } from './LeveldownDialog.svelte';
@@ -209,8 +211,7 @@
 		if (building) return t('colony.build_mode_title');
 		if (!tile) return '';
 		if (!b) return tileHeading(tile);
-		const lvl = b.level > 0 ? (b.tier_label ? ` ${roman(b.level)} – ${b.tier_label}` : ` | ${b.level}`) : '';
-		return buildingLabel(b.building_key) + lvl;
+		return cardTitle(buildingLabel(b.building_key), b.level, b.tier_label);
 	}
 
 	// Sheet without content (tile vanished, nothing selected) closes itself.
@@ -1024,28 +1025,24 @@
 												img.src = PLACEHOLDER;
 											}}
 										/>
+										{#if $isPhone}
+											<div class="card-caption">
+												<h3 class="card-caption__title">{sheetTitle(tile, b, false, false)}</h3>
+											</div>
+										{/if}
 									</div>
 								</div>
 							{/if}
-							{#if b.description}<p class="building-detail-description"><Typed text={b.description} /></p>{/if}
-
-							{#if b.required_list?.length}
-								<div class="detail-row">
-									<span class="detail-row-label">{t('techtree.detail_required')}</span>
-									<ul class="detail-list detail-list--chips">
-										{#each b.required_list as part, idx (idx)}
-											<li><span class="res-chip res-chip--neutral">{part}</span></li>
-										{/each}
-									</ul>
-								</div>
-							{/if}
-
-							{#if (b.workplaces ?? 0) > 0}
-								<p class="tile-building-colonists">
-									<span>{t('colony.tile_colonists')}</span>
-									<Res res="Sup" amount={b.workplaces} />
-								</p>
-							{/if}
+							<EntityInfo
+								description={b.description}
+								required={b.required_list ?? []}
+								colonists={b.workplaces ?? 0}
+								level={b.level}
+								maxLevel={b.max_level}
+								condition={{ sp: Math.trunc(b.status_points), max: b.max_status_points ?? 20 }}
+								now={b.effects_current_level ?? []}
+								next={b.unlocks_next_level ?? []}
+							/>
 
 							<!-- Before the first AP the upgrade button shows the cost; only afterwards is there something to add. -->
 							{#if canLevelUp(b) && (b.levelup_cost ?? 0) > 0 && b.ap_spend > 0}
@@ -1055,11 +1052,6 @@
 									<span
 										>{t('colony.levelup_cost_already_paid')}</span
 									>
-								</p>
-							{/if}
-							{#if canLevelUp(b) && b.unlocks_next_level?.length}
-								<p class="tile-building-unlocks">
-									{t('techtree.detail_unlocks_next_level')}: {b.unlocks_next_level.map((l) => l.text).join(', ')}
 								</p>
 							{/if}
 							{#if canLevelUp(b) && b.first_level_prepaid}
@@ -1127,6 +1119,10 @@
 				onclose={() => (sheetOpen = false)}
 				returnFocus={() => gridEl}
 				bodyClass="tile-panel tile-panel--sheet"
+				card
+				fit={!(selectedBuilding?.image_slug && !buildMode && !harvesterMoveMode)}
+				bottom
+				captioned={!!selectedBuilding?.image_slug && !buildMode && !harvesterMoveMode}
 			>
 				{@render panel()}
 			</MobileSheet>

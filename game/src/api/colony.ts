@@ -52,7 +52,7 @@ export function unlocksAt(buildingId: number, level: number, t: Translate) {
   return names.map((name) => ({ text: label(name, t), chip: null }));
 }
 
-function tierLabel(buildingId: number, level: number, t: Translate): string | null {
+export function tierLabel(buildingId: number, level: number, t: Translate): string | null {
   const entry = Object.entries<{ id: number; tiers?: readonly number[] }>(config.buildings).find(
     ([, b]) => b.id === buildingId,
   );
@@ -61,6 +61,10 @@ function tierLabel(buildingId: number, level: number, t: Translate): string | nu
 }
 
 const apCap = (state: GameState) => config.game.build.ap_cap_per_sol.base + capBonus(state, 'engineer');
+
+/** Colonists a building binds. */
+export const workplacesOf = (b: Building) =>
+  (reservesFirstLevel(b) ? 1 : b.level) * buildingById(b.buildingId).supplyCost;
 
 /** One building as the colony screen knows it; the action endpoints answer with the same row. */
 export function buildingRow(state: GameState, b: Building, t: Translate) {
@@ -87,11 +91,12 @@ export function buildingRow(state: GameState, b: Building, t: Translate) {
     label: label(data.name, t),
     image_slug: imageSlug(data.name),
     description: description(data.name, t),
+    effects_current_level: unlocksAt(b.buildingId, b.level, t),
     unlocks_next_level: unlocksAt(b.buildingId, b.level + 1, t),
     required_list: data.requiredBuildingId
       ? [`${label(buildingById(data.requiredBuildingId).name, t)} Stufe ${String(data.requiredBuildingLevel || 1)}`]
       : [],
-    workplaces: (reservesFirstLevel(b) ? 1 : b.level) * data.supplyCost,
+    workplaces: workplacesOf(b),
     in_transit: b.pendingUntilTick !== null && b.pendingUntilTick >= state.tick,
     levelup_cost: reservesFirstLevel(b) ? 0 : levelupRegolith(b.buildingId, b.level + 1),
     first_level_prepaid: reservesFirstLevel(b),

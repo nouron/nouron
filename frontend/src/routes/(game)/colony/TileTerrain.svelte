@@ -31,9 +31,6 @@
 <div class="tile-terrain">
 	<div class="tile-status-chips">
 		{#if !built}
-			{#if !tile.is_explored && !tile.is_colony_zone && !tile.next_zone}
-				<span class="chip chip--locked">{t('colony.chip_locked')}</span>
-			{/if}
 			{#if !tile.is_explored && tile.is_colony_zone}
 				<span class="chip chip--fog">{t('colony.chip_unexplored')}</span>
 			{/if}
@@ -53,8 +50,6 @@
 				<p class="tile-zone-line tile-zone-line--soon">{t('colony.zone_soon')}</p>
 			{:else if tile.is_explored}
 				<p class="tile-zone-line tile-zone-line--outside">{t('colony.zone_outside')}</p>
-			{:else}
-				<p class="tile-zone-line tile-zone-line--fog">{t('colony.zone_unexplored')}</p>
 			{/if}
 		</div>
 	{/if}

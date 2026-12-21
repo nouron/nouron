@@ -47,7 +47,8 @@ export type Building = ApRow & {
 	image_slug: string | null;
 	description: string | null;
 	required_list: string[];
-	unlocks_next_level: { text?: string }[];
+	unlocks_next_level: { text?: string; chip?: { cls: string; abbr: string; value: string | number } }[];
+	effects_current_level: { text?: string; chip?: { cls: string; abbr: string; value: string | number } }[];
 	workplaces: number;
 	in_transit: boolean;
 	levelup_cost: number;

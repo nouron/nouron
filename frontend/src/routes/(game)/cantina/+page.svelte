@@ -10,7 +10,7 @@
 	import { api, ApiError } from '#lib/stores/api.ts';
 	import { refreshShell, setAp, shell } from '#lib/stores/shell.ts';
 	import { t } from '#lib/i18n.ts';
-	import FirstVisit from '#lib/components/FirstVisit.svelte';
+	import InfoSheet from '#lib/components/InfoSheet.svelte';
 	import CantinaDialog from './CantinaDialog.svelte';
 	import Typed from '#lib/components/Typed.svelte';
 	import KnowledgeResultLine, { type KnowledgeResult } from './KnowledgeResultLine.svelte';
@@ -131,6 +131,7 @@
 	const portrait = (slug: string) => `/img/characters/${slug}`;
 
 	let d = $state<Data | null>(null);
+	let infoDone = $state(false);
 	let loadError = $state('');
 	let activeModal = $state<string | null>(null);
 	// Met when the page loaded: someone met in this visit keeps their seat until the next Sol.
@@ -840,7 +841,7 @@
 
 {#if d && scene}
 	{@const data = d}
-	{#if data.firstVisit}<FirstVisit screen="cantina" />{/if}
+	{#if data.firstVisit && !infoDone}<InfoSheet screen="cantina" ondismiss={() => (infoDone = true)} />{/if}
 	<div class="bar-page">
 		{#if data.barLevel < 1}
 			<p>{t('colony.bar_no_building')}</p>

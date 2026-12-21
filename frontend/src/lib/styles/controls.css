@@ -201,7 +201,7 @@ main :is(h1, h2) {
     right: 0;
     top: 0;
     height: 2px;
-    background: var(--color-accent);
+    background: #c4c4ce; /* light grey: a quiet detail, not a signal */
     opacity: 0;
     pointer-events: none;
 }
@@ -305,7 +305,7 @@ html:root :is(.sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .det
     right: 0;
     top: 0;
     height: 2px;
-    background: var(--color-accent);
+    background: #c4c4ce; /* light grey: a quiet detail, not a signal */
     opacity: 0;
     pointer-events: none;
     animation: advisor-scan 7s linear infinite;
@@ -321,4 +321,26 @@ html:root :is(.sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .det
 @keyframes advisor-type {
     from { clip-path: inset(0 100% 0 0); }
     to { clip-path: inset(0 0 0 0); }
+}
+
+/* Card look on phones: the name sits over the foot of the picture, like the advisor card's caption. */
+.card-caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 2rem 0 0.7rem; /* the picture already sits inside the body's side padding, so the name lines up with the text below */
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.94) 1.5rem);
+}
+.card-caption__title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+}
+
+.card-caption__sub {
+    margin: 0.15rem 0 0;
+    font-size: 0.8rem;
+    color: var(--color-text-secondary);
 }

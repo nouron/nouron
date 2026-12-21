@@ -11,9 +11,13 @@
 	import { api, ApiError } from '#lib/stores/api.ts';
 	import { refreshShell, setAp, shell } from '#lib/stores/shell.ts';
 	import MobileSheet from '#lib/components/MobileSheet.svelte';
+	import EntityInfo from '#lib/components/EntityInfo.svelte';
+	import AdvisorCard, { type Slot as AdvisorSlot, type Result as AdvisorResult } from '#lib/components/AdvisorCard.svelte';
+	import { setHint, type Shell } from '#lib/stores/shell.ts';
+	import { cardTitle } from '#lib/cardTitle.ts';
 	import Typed from '#lib/components/Typed.svelte';
 	import { isPhone } from '#lib/stores/viewport.ts';
-	import FirstVisit from '#lib/components/FirstVisit.svelte';
+	import InfoSheet from '#lib/components/InfoSheet.svelte';
 	import ApUpgradeButton from '#lib/components/ApUpgradeButton.svelte';
 	import { t } from '#lib/i18n.ts';
 	import { clickBatcher } from '#lib/js/clickBatch.ts';
@@ -44,6 +48,8 @@
 		band: number;
 		required_desc: string | null;
 		required_list: string[];
+		tier_label?: string | null;
+		workplaces?: number;
 		description: string | null;
 		unlocks_next_level: EffectLine[];
 		effects_current_level: EffectLine[];
@@ -217,6 +223,32 @@
 
 	const colonyLink = (params: Record<string, number>) =>
 		`/colony?${new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]))}`;
+
+	/** The condition shows in the card's facts when exactly one instance stands; with several, the list below tells. */
+	const singleInstanceCondition = (tech: Tech) => {
+		const only = tech.instances?.length === 1 ? tech.instances[0] : null;
+		return only && only.level > 0 ? { sp: only.status_points, max: only.max_status_points } : null;
+	};
+	const cardName = (tech: Tech) => (tech.type === 'building' ? cardTitle(tech.name, tech.level, tech.tier_label ?? null) : tech.name);
+
+	// An advisor opens as the same card as on the advisor screen; its slot comes from there.
+	let advisorSlots = $state<AdvisorSlot[]>([]);
+	let juniorUpkeep = $state(10);
+	$effect(() => {
+		if (selected?.type !== 'personell') return;
+		api<{ slots: AdvisorSlot[]; junior_upkeep: number }>('/advisors').then((d) => {
+			advisorSlots = d.slots;
+			juniorUpkeep = d.junior_upkeep;
+		});
+	});
+	const advisorSlot = $derived(selected?.type === 'personell' ? advisorSlots.find((s) => s.personell_id === selected?.id) : undefined);
+	function applyAdvisor(res: AdvisorResult) {
+		if (res.slots) advisorSlots = res.slots;
+		if (res.apAvailable !== undefined) setAp(res.apAvailable);
+		if ('activeHint' in res) setHint(res.activeHint as Shell['active_hint']);
+		refreshShell();
+		void loadTree();
+	}
 
 	const showSubhead = (tech: Tech) =>
 		(tech.type === 'building' && !tech.is_instanced && tech.level > 0) || (tech.type === 'research' && tech.level > 0);
@@ -446,7 +478,7 @@
 	{/if}
 {/snippet}
 
-{#if firstVisit}<FirstVisit screen="techtree" />{/if}
+{#if firstVisit}<InfoSheet screen="techtree" ondismiss={() => (firstVisit = false)} />{/if}
 
 {#snippet detail(tech: Tech)}
 		<div class="detail-inner detail-cat-{tech.type}">
@@ -464,13 +496,6 @@
 
 			<h3 class="detail-title">{tech.name}</h3>
 
-			{#if showSubhead(tech)}
-				<div class="detail-subhead">
-					<span class="detail-subhead-label">{t('techtree.detail_level')}</span>
-					<span class="detail-subhead-value">{tech.level}{tech.max_level ? ' / ' + tech.max_level : ''}</span>
-				</div>
-			{/if}
-
 			{#if pictureOf(tech)}
 				<div class="building-detail-wrap">
 					<div class="building-detail-img-wrap">
@@ -480,11 +505,23 @@
 							alt={tech.name}
 							onerror={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = 'hidden')}
 						/>
+						<div class="card-caption"><h3 class="card-caption__title">{cardName(tech)}</h3></div>
 					</div>
 				</div>
 			{/if}
-			{#if tech.description}
-				<p class="building-detail-description"><Typed text={tech.description} /></p>
+			{#if tech.type === 'personell'}
+				{#if tech.description}<p class="building-detail-description"><Typed text={tech.description} /></p>{/if}
+			{:else}
+				<EntityInfo
+					description={tech.description}
+					required={tech.required_list ?? []}
+					colonists={tech.workplaces ?? 0}
+					level={tech.type === 'research' || tech.type === 'building' ? tech.level : null}
+					maxLevel={tech.max_level}
+					condition={singleInstanceCondition(tech)}
+					now={tech.effects_current_level ?? []}
+					next={tech.unlocks_next_level ?? []}
+				/>
 			{/if}
 
 			<div class="detail-body">
@@ -515,7 +552,6 @@
 							</ul>
 						</div>
 					{/if}
-					{@render effects(tech)}
 					{#if canBuildMore(tech)}
 						<a href={colonyLink({ build: tech.id })} class="detail-cta-link">{t('techtree.detail_colony_link')} &rarr;</a>
 					{/if}
@@ -524,7 +560,6 @@
 					{/if}
 				{:else if tech.type === 'research' && preview}
 					<!-- Without a lab (2026-11-26): researchable with its own building, progress as words; the lab adds numbers. -->
-					{@render effects(tech)}
 					{#if hasBonusProgress(tech)}
 						<div class="detail-row preview-bonus" data-bonus-progress>
 							<span class="detail-row-label">{t('techtree.preview_bonus_label')}</span>
@@ -534,11 +569,7 @@
 							</span>
 						</div>
 					{/if}
-					{#if tech.status === 'locked'}
-						<div class="preview-reason">
-							<p><strong>{t('techtree.preview_reason_label')}:</strong> {tech.required_list?.join(', ')}</p>
-						</div>
-					{:else if tech.investable}
+					{#if tech.status !== 'locked' && tech.investable}
 						<div class="detail-ap-section">
 							<button type="button" class="tile-action-btn" disabled={apAvailable <= 0 || tech.cap_reached} onclick={() => investAp(tech)}>
 								<span class="tile-action-btn__body">{t('techtree.detail_ap_invest')}</span>
@@ -554,7 +585,6 @@
 						</div>
 					{/if}
 				{:else if tech.type === 'research'}
-					{@render effects(tech)}
 					{#if tech.ap_for_levelup > 0 && tech.status !== 'locked'}
 						<div class="detail-ap-section">
 							<ApUpgradeButton
@@ -584,7 +614,6 @@
 							<span>{tech.level}{tech.hangar_cap ? ' / ' + tech.hangar_cap : ''}</span>
 						</div>
 					{/if}
-					{@render effects(tech)}
 				{/if}
 			</div>
 
@@ -643,19 +672,40 @@
 
 	{#if selected}
 		{#if $isPhone}
-			<!-- Phones: full-screen sheet like the colony detail (close button, Esc, focus trap). -->
+			<!-- Phones: card sheet like the colony detail. One sheet for every type (swapping sheets would close the new one
+			     through the history entry of the old one); an advisor brings its own card. -->
 			<MobileSheet
 				open={true}
-				title={selected.name}
+				title={cardName(selected)}
 				onclose={() => closeDetail()}
 				returnFocus={() => canvas}
-				bodyClass="tech-panel tech-panel--sheet"
+				bodyClass={selected.type === 'personell' ? '' : 'tech-panel tech-panel--sheet'}
+				card
+				fit
+				bare={selected.type === 'personell'}
+				captioned={selected.type === 'personell' || !!pictureOf(selected)}
 			>
-				{@render detail(selected)}
+				{#if selected.type === 'personell'}
+					{#if advisorSlot}
+						<div class="techtree-advisor-card">
+							<AdvisorCard slot={advisorSlot} {juniorUpkeep} onapply={applyAdvisor} />
+						</div>
+					{/if}
+				{:else}
+					{@render detail(selected)}
+				{/if}
 			</MobileSheet>
 		{:else}
+			<!-- Desktop: side panel, same content as the phone card (only the close cross is panel chrome). -->
 			<aside class="tech-panel" transition:fly={{ x: 300, duration: 200 }}>
-				{@render detail(selected)}
+				{#if selected.type === 'personell' && advisorSlot}
+					<button class="detail-x tech-panel__x" onclick={() => closeDetail()} aria-label={t('techtree.detail_close')}>&#215;</button>
+					<div class="techtree-advisor-card">
+						<AdvisorCard slot={advisorSlot} {juniorUpkeep} onapply={applyAdvisor} />
+					</div>
+				{:else}
+					{@render detail(selected)}
+				{/if}
 			</aside>
 		{/if}
 	{/if}

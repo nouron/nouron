@@ -129,27 +129,66 @@
         flex-shrink: 0;
     }
 
-    .carousel-wrapper {
+    .advisors-page .carousel-wrapper {
         flex: 1;
         min-height: 0;
         margin-bottom: 0;
         align-items: stretch;
     }
 
-    .carousel-viewport {
+    /* Air above and below the cards; the dots sit under them, outside the card area. */
+    .advisors-page .carousel-viewport {
         min-height: 0;
+        padding: 0.75rem 0;
+        box-sizing: border-box;
     }
 
-    .carousel-track {
-        min-height: 100%;
+    /* A definite height: the cards fill it and their content shrinks, instead of pushing past the dots. */
+    .advisors-page .carousel-track {
+        height: 100%;
+        min-height: 0;
         align-items: stretch;
     }
 
-    .advisor-card {
+    /* `.carousel-track >` beats the later full-page height of the portrait layout: the card fills the track. */
+    .carousel-track > .advisor-card {
         width: calc(100vw - 4rem);
         max-width: none;
+        height: auto;
         min-height: 0;
         max-height: none;
+    }
+
+    /* Below the cards, not floating over their bottom edge (a later rule lays the dots over the portrait). */
+    .advisors-page .carousel-dots {
+        position: static;
+        flex-shrink: 0;
+        margin-top: 0;
+        pointer-events: auto;
+    }
+}
+
+/* Card flip after hire, promotion and dismissal (the new state is swapped in while the card stands edge-on). */
+.advisor-card--flip-out {
+    animation: advisor-flip-out 0.18s ease-in forwards;
+}
+.advisor-card--flip-in {
+    animation: advisor-flip-in 0.22s ease-out;
+}
+@keyframes advisor-flip-out {
+    from {
+        transform: perspective(900px) rotateY(0);
+    }
+    to {
+        transform: perspective(900px) rotateY(90deg);
+    }
+}
+@keyframes advisor-flip-in {
+    from {
+        transform: perspective(900px) rotateY(-90deg);
+    }
+    to {
+        transform: perspective(900px) rotateY(0);
     }
 }
 
@@ -163,9 +202,6 @@
 /* Locked card: prereq + effects sections stay visible, portrait + info content dimmed. The info panel itself is not
  * dimmed (only its children), so its white glass is as strong as on hired and vacant cards; the lock box with the
  * requirement stays readable. */
-.advisor-card--locked {
-    pointer-events: none;
-}
 
 .advisor-card--locked .advisor-portrait,
 .advisor-card--locked .advisor-info > :not(.advisor-stats):not(.advisor-effects) {
@@ -978,13 +1014,6 @@ dialog.advisor-dialog h3 {
     filter: none;
 }
 
-@media (min-width: 768px) {
-    .advisor-info {
-        flex-basis: auto;
-        min-height: 19rem;
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
     .advisor-card--current .advisor-person,
     .advisor-card--current .advisor-facts dd,
@@ -994,4 +1023,21 @@ dialog.advisor-dialog h3 {
     .advisor-drawer {
         transition: none;
     }
+}
+
+/* The advisor card opened from the techtree: the carousel is not there to size it, so the stage gets a height. */
+.techtree-advisor-card {
+    width: 100%;
+    height: min(72dvh, 620px);
+    display: flex;
+}
+.techtree-advisor-card > .advisor-card {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    flex: 1 1 auto;
+    height: 100%;
+    max-height: none;
+    min-height: 0;
+    position: relative;
 }

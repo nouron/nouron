@@ -49,7 +49,7 @@ function buildings(t: Translate) {
     return {
       key: b.name,
       label: t(`techtree.${b.name}`),
-      description: t(`buildings.${b.name.replace(/^building_/, '')}_desc`),
+      description: t(`techtree.desc_techs_${b.name.replace(/^building_/, '')}`),
       requires: {
         cc_level: req === COMMAND_CENTER ? reqLevel : null,
         building: req != null && req !== COMMAND_CENTER ? { label: label(req, t), level: reqLevel } : null,
@@ -86,7 +86,7 @@ function knowledge(t: Translate) {
     return {
       key: r.name,
       label: t(`techtree.${r.name}`),
-      description: t(`knowledge.${key}_desc`),
+      description: t(`techtree.desc_techs_${key}`),
       requires: requirements(r, t),
       max_level: levels.length,
       levels,
@@ -101,7 +101,7 @@ function ships(t: Translate) {
     return {
       key: r.name,
       label: t(`ships.${key}`),
-      description: t(`ships.${key}_desc`),
+      description: t(`techtree.desc_techs_${key}`),
       requires: requirements(r, t),
       nexus_cost: ship?.nexus_cost ?? 0,
       delivery_sols: ship?.nexus_delivery_ticks ?? 0,

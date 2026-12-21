@@ -2,6 +2,9 @@
 
 ## 2026-12-21
 
+- Ein Kartensystem für Gebäude, Kenntnisse, Berater und Hangar-Schiffe: schwebende Karte mit Name über dem Bild, gemeinsamer Info-Teil (gleiche sachliche Beschreibung in Kolonie, Labor und Hangar; erzählender Text im Nexus-Archiv), Schließen per Tippen daneben oder Wischen. Berater und Hangar-Schiffe lassen sich umdrehen; im Labor öffnet ein Berater dieselbe Karte wie auf der Berater-Seite, das Desktop-Panel zeigt denselben Inhalt. Cantina-Gespräche sind auf dem Handy eine schwebende Karte ohne X.
+- Erst-Besuch-Hinweis ist keine Leiste mehr, die die Navigation verschiebt: im Hangar und bei den Beratern erste Karte im Karussell, in Labor, Cantina und Nexus-Archiv einmalige Karte mit „Verstanden“. Scan-Linie hellgrau. Unerforschte Felder zeigen nur eine kleine Karte.
+- Berater: ein entlassener Berater ist bis zum nächsten Sol nicht wieder einstellbar (mit Anzeige); „Nicht freigeschaltet“ statt „Gesperrt“ überall, rund 20 sperrige UI-Texte umformuliert (Regel dazu im Content-Writer-Agent).
 - Hinweisleiste: lange Hinweise laufen als Endlosschleife von rechts nach links (Trennpunkt dazwischen) statt hin und her. Techtree: Berater-Bilder werden nicht mehr in der Breite gestaucht (Seitenverhältnis bleibt).
 - ROADMAP: Idee „Nachbarschaftsregel fürs Erkunden“ (Fog-of-War light) zurückgestellt aufgenommen.
 - Handy-Karte: Wischgrenzen links/rechts und oben/unten sind symmetrisch (links wurde das äußerste Feld abgeschnitten), die Ausgangsansicht ist eine Stufe näher.
