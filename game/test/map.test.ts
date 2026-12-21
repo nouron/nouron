@@ -13,6 +13,7 @@ describe('map generation parity with PHP', () => {
         tileType: t.tile_type,
         eventType: t.event_type,
         isColonyZone: false,
+        isScenery: false,
         isExplored: t.is_explored === 1,
         isDeepScanned: false,
         resourceAmount: t.resource_amount,

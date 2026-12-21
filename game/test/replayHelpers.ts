@@ -5,7 +5,9 @@ import { act, type Action } from '../src/rules/actions.ts';
 import { advisorId, apAvailable } from '../src/rules/ap.ts';
 import { statusValue } from '../src/rules/economy.ts';
 import { newRun } from '../src/rules/newRun.ts';
-import { loadGolden, matchGolden } from './golden.ts';
+import { loadGolden, matchGolden, useOldMap } from './golden.ts';
+
+useOldMap();
 import { economyTick } from '../src/rules/tick.ts';
 import type { GameState } from '../src/state.ts';
 

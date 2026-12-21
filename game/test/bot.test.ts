@@ -7,6 +7,9 @@ import { play } from '../bot/loop.ts';
 import { namedProfile, type Engine, type Opening } from '../bot/profile.ts';
 import { BotSession } from '../bot/session.ts';
 import { utilityRules } from '../bot/utility.ts';
+import { useOldMap } from './golden.ts';
+
+useOldMap();
 
 // Recorded from the PHP bot (game:playtest). After an intended change of rules or config, record anew with
 // UPDATE_BOT_LOGS=1 npx vitest run test/bot.test.ts

@@ -31,6 +31,7 @@ Erledigt 2026-11-05/06 (PR #452, #454): Nexus-DB als Asset-Datenbank (T55/T56), 
 ### Offline-Spiel: Portierung nach TypeScript (Owner-Entscheidung 2026-12-13)
 
 - [x] **PHP vollständig entfernen** (Owner 2026-12-20, erledigt 2026-12-21): Plan `docs/superpowers/plans/2026-12-20-php-entfernen.md`. Werte stehen jetzt in `game/src/data/config/*.ts`, Texte in `game/src/data/lang/*.json`; die Aufzeichnungen des PHP-Spiels bleiben als eingefrorene Tests, Neuaufnahme per `UPDATE_GOLDENS=1` (`game/README.md`). `phase1-budget` und `ap-idle` laufen als `npm run budget` / `npm run idle`.
+- [x] **Breitere Koloniekarte** (Owner 2026-12-20, erledigt 2026-12-21): Randfelder in Ring 3/4 links und rechts, siehe GDD §Exploration. Offen: Bot-Messung auf der neuen Karte (Erkundungskosten, Funde), Randfelder-Gestaltung in der Hex-Ansicht bei Bedarf.
 - [ ] **Werkzeuge aus der PHP-Zeit bei Bedarf neu schreiben** (Stand im Tag `letzter-php-stand`): Wirtschaftsmodell (`tools/economy-model.php`), Bot-Dashboard (`tools/playtest-dashboard.php`, siehe Owner-Wunsch Vergleichsansicht), Dev-Panel (`tools/dev-panel.php`), Bot-Testreihe (`tools/bot-tests.php`), Regolith-Rechner. Nichts davon wird im Moment gebraucht.
 - [ ] **Offene PHP-Fehler, die im TS-Kern mitgekommen sind, entscheiden:** Hungerzähler beim neuen Lauf, Anliegen ohne Kenntniswahl, Fach-Deckel nach Nexus-Sanktion.
 Spec `docs/superpowers/specs/2026-12-13-offline-typescript-port-design.md`, ADR 0008, Stand in `game/README.md`.
