@@ -1,5 +1,5 @@
 // What a run looked like, Sol by Sol: the figures the balance work reads (port of the PHP RunReport,
-// same keys, so tools/phase1-budget.php and tools/ap-idle.php read both).
+// same keys, so npm run budget and npm run idle read both).
 import { supplyBreakdown } from '../src/api/shell.ts';
 import { buildingById, config } from '../src/data.ts';
 import { apAvailable, apTotal } from '../src/rules/ap.ts';

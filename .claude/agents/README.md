@@ -6,41 +6,37 @@ Subagenten-Definitionen für Nouron-Projekt.
 
 | Bereich | Sprache |
 |---|---|
-| PHP-Code, JS, CSS, Kommentare im Code | **Englisch** |
+| TypeScript, JS, CSS, Kommentare im Code | **Englisch** |
 | Konfigurationskeys, DB-Spaltennamen | **Englisch** |
-| `lang/de/*.php` Werte (User-facing Strings) | **Deutsch** |
+| `game/src/data/lang/de.json` Werte (User-facing Strings) | **Deutsch** |
 | GDD, ROADMAP, CHANGELOG, ADRs | **Deutsch** |
-| Svelte-Seiten (User-facing Text) | immer via `t('key')` aus `lang/*`, nie hardcoded |
+| Svelte-Seiten (User-facing Text) | immer via `t('key')` aus `game/src/data/lang/*.json`, nie hardcoded |
 
 ## Agenten-Übersicht
 
 | Agent | Zuständig für | DARF NICHT |
 |---|---|---|
 | `game-designer` | GDD, Mechanics Design, Balancing | Produktionscode schreiben |
-| `game-developer` | Game Logic, Services, Tick-System | GDD schreiben, Frontend bauen |
-| `backend-coder` | PHP/Laravel, Controller, API-Endpoints | GDD/ROADMAP bearbeiten, Frontend bauen |
-| `ui-specialist` | SvelteKit-Frontend (`frontend/`) | PHP-Logik schreiben, lang-Werte setzen |
-| `db-migration-agent` | Schema, Migrations, MySQL, Seeders | Game Logic, lang-Dateien ändern |
+| `game-developer` | Spielregeln und lokale API im TS-Kern (`game/`), Sol-Verarbeitung, Bot | GDD schreiben, Frontend bauen |
+| `ui-specialist` | SvelteKit-Frontend (`frontend/`) | Spielregeln schreiben, lang-Werte setzen |
 | `qa-tester` | Tests, Security, Regression, Cheat-Detection | Produktionscode ändern |
 | `project-manager` | Roadmap, ADRs, Feature-Breakdown, CHANGELOG | Code schreiben, lang-Dateien ändern |
-| `content-writer` | lang/de/*.php Texte, Lore, Tooltips, INNN | Code schreiben, Frontend ändern |
+| `content-writer` | `lang`-Texte (`game/src/data/lang/*.json`), Lore, Tooltips | Code schreiben, Frontend ändern |
 
 ## Typischer Feature-Workflow
 
 ```
 1. game-designer      → Mechanic definieren, GDD aktualisieren
-2. db-migration-agent → Schema-Änderungen + Migration
-3. game-developer     → Test zuerst, dann Game Logic / Service
-4. backend-coder      → Test zuerst, dann Controller + API Endpoint
-5. ui-specialist      → Svelte-Seite gegen den `/api/v1`-Endpoint
-6. qa-tester          → Security-, Adversarial- und Regressionstests (TDD-Regel: CLAUDE.md)
-7. content-writer     → lang/de/*.php Texte, Tooltips, Lore (proaktiv bei neuen Entitäten)
-8. project-manager    → CHANGELOG-Eintrag, ROADMAP aktualisieren (auf Anfrage)
+2. game-developer     → Test zuerst, dann Regel in `game/src/rules` (+ lokale API in `game/src/api`)
+3. ui-specialist      → Svelte-Seite gegen die lokale API
+4. qa-tester          → Adversarial- und Regressionstests (TDD-Regel: CLAUDE.md)
+5. content-writer     → Lang-Texte, Tooltips, Lore (proaktiv bei neuen Entitäten)
+6. project-manager    → CHANGELOG-Eintrag, ROADMAP aktualisieren (auf Anfrage)
 ```
 
 ## Frontend-Stack
 
-SvelteKit-SPA in `frontend/` (Svelte 5, eigenes CSS auf den Design-Tokens, SVG/Canvas), Laravel als reine JSON-API unter `/api/v1` mit Sanctum-Token (ADR 0006). Kein Blade, Alpine, PicoCSS, jQuery oder Bootstrap mehr.
+SvelteKit-SPA in `frontend/` (Svelte 5, eigenes CSS auf den Design-Tokens, SVG/Canvas). Das Spiel läuft offline im Browser; der TypeScript-Kern in `game/` beantwortet die Aufrufe des Frontends (ADR 0006, ADR 0008). Es gibt keinen Server und keine Datenbank.
 
 ## Docs-Struktur
 
@@ -56,8 +52,8 @@ CHANGELOG.md            ← Release-Log pro Session (project-manager)
 Jeder Auftrag an einen Agenten enthält diese Blöcke (kurz, aber vollständig; sie fehlen sonst erfahrungsgemäß):
 
 1. **Ziel und Kontext:** eine Zeile Ziel; gemessene Fakten mit Quelle (Datei/Report), nie nur gerechnete Zahlen.
-2. **Grenzen:** welche Dateien erlaubt sind (z. B. nur `tests/Feature/Playtest/**` und `tools/`); kein Commit/Push; Dev-DB `nouron` und Port 8000 tabu, wenn der Owner spielt; nichts ändern, was der Browser ausliefert, solange der Owner spielt.
-3. **Datenbanken:** PHPUnit nur mit `TEST_TOKEN=9 LARAVEL_PARALLEL_TESTING=1 php bin/phpunit …` (Wegwerf-DB `nouron_test_test_9`); Browser-Checks mit `tools/uicheck/uicheck` (eigener Dev-Server auf Port 5199, keine Datenbank); Bot-Batches schreiben nach `nouron_playtest`; nur ein Batch gleichzeitig; `--concurrency` bewusst wählen (12, wenn der Owner parallel arbeitet).
+2. **Grenzen:** welche Dateien erlaubt sind (z. B. nur `game/bot/**` und `game/test/**`); kein Commit/Push; Port 5173 (Dev-Server des Owners) tabu; nichts ändern, was der Browser ausliefert, solange der Owner spielt.
+3. **Läufe:** Tests in `game/` mit `npm test` (oder `npx vitest run <datei>`); Browser-Checks mit `tools/uicheck/uicheck` (eigener Dev-Server auf Port 5199); Bot-Batches mit `npm run bot -- --out=<dir> --jobs=N` (Berichte nach `storage/logs/playtest/<batch>`); nur ein Batch gleichzeitig; `--jobs` bewusst wählen (wenig, wenn der Owner parallel arbeitet).
 4. **TDD:** Test zuerst, Rot bestätigen, dann Code (`CLAUDE.md`); bei UI-Aufträgen den Test **vor** der Implementierung schreiben.
 5. **Messregeln:** vorab Hypothese mit erwarteten Zahlen; eine Änderung pro Messung; Berichtszahlen als *gemessen* (Quelle) oder *gerechnet* kennzeichnen; eigene Deutungen als *Annahme* (siehe Skill `nouron-balance-pass`). Batches mit Zeitfenster in einen Ordner sortieren und je Zelle die Report-Anzahl prüfen.
 6. **Berichtsformat:** Höchstzeilen nennen, Fakten zuerst, Datei:Zeile für Fundstellen, Überraschungen als eigener Punkt, am Ende Owner-Fragen mit empfohlener Antwort.

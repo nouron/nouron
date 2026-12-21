@@ -7,10 +7,10 @@ Modes (hook input JSON arrives on stdin):
   stop   Stop hook -> reminds once (stop_hook_active guard) when the hard rules are violated.
 
 Rules (diff = PR diff for merge, branch-vs-master + working tree for stop):
-  hard  any app/, config/, lang/, frontend/, public/, database/ change needs CHANGELOG.md in the diff
-  hard  config/{game,buildings,advisors,ships,missions,knowledge}.php needs docs/game-reference.md in the diff,
+  hard  any game/ or frontend/ change needs CHANGELOG.md in the diff
+  hard  game/src/data/config/{game,buildings,advisors,ships,missions,knowledge}.ts needs docs/game-reference.md in the diff,
         or the PR body says "game-reference: nicht nötig" (merge mode only)
-  warn  mechanic-relevant change (app/, config/) without docs/GDD.md or ROADMAP.md in the diff
+  warn  mechanic-relevant change (game/src/rules, game/src/data/config) without docs/GDD.md or ROADMAP.md in the diff
 """
 
 import datetime
@@ -19,8 +19,9 @@ import re
 import subprocess
 import sys
 
-CODE = ("app/", "config/", "lang/", "frontend/", "public/", "database/")
-REF_CONFIGS = {f"config/{n}.php" for n in ("game", "buildings", "advisors", "ships", "missions", "knowledge")}
+CODE = ("game/", "frontend/")
+MECHANICS = ("game/src/rules/", "game/src/data/config/")
+REF_CONFIGS = {f"game/src/data/config/{n}.ts" for n in ("game", "buildings", "advisors", "ships", "missions", "knowledge")}
 SKIP_MARK = "game-reference: nicht nötig"
 
 
@@ -51,14 +52,14 @@ def evaluate(files, pr_body=""):
     if not code:
         return hard, warn
     if "CHANGELOG.md" not in files:
-        hard.append("CHANGELOG.md ist nicht im Diff (Code/Config/Lang geändert)")
+        hard.append("CHANGELOG.md ist nicht im Diff (Code/Config/Texte geändert)")
     if REF_CONFIGS & files and "docs/game-reference.md" not in files and SKIP_MARK not in pr_body:
         hard.append(
             "Config geändert ("
             + ", ".join(sorted(REF_CONFIGS & files))
             + ") aber docs/game-reference.md nicht — oder im PR-Text \"%s\" vermerken" % SKIP_MARK
         )
-    if any(f.startswith(("app/", "config/")) for f in code) and not ({"docs/GDD.md", "ROADMAP.md"} & files):
+    if any(f.startswith(MECHANICS) for f in code) and not ({"docs/GDD.md", "ROADMAP.md"} & files):
         warn.append("Mechanik-relevante Änderung ohne GDD.md oder ROADMAP.md im Diff — Doku-Matrix in CLAUDE.md prüfen")
     return hard, warn
 

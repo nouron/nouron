@@ -3,26 +3,14 @@
 # Pre-commit lint gate (Nouron).
 # Activated via: git config core.hooksPath .githooks
 #
-#   PHP    -> Laravel Pint (auto-fix + verify), Larastan for app/
-#   JS/CSS -> Prettier     (auto-fix + verify; frontend/ is excluded in .prettierignore)
+#   game/ -> ESLint + Prettier check (npm run lint in game/)
+#   Merge-conflict markers in any staged file abort the commit.
 #
-# Auto-fixed files are re-staged. If anything remains non-compliant (e.g. a PHP
-# syntax error Pint can't fix), the commit aborts.
-#
-# Caveat: re-staging adds the *whole* file, so partially-staged hunks (git add -p)
-# get fully committed once a fixer touches the file.
+# The frontend is checked with `npm run check` in frontend/ (svelte-check), the core with `npm run check` in game/.
 
 set -uo pipefail
 
-PINT="bin/pint"
-PHPSTAN="bin/phpstan"
-PRETTIER="node_modules/.bin/prettier"
-
 staged() { git diff --cached --name-only --diff-filter=ACM; }
-
-PHP_FILES=$(staged | grep -E '\.php$' || true)
-PHPSTAN_FILES=$(echo "$PHP_FILES" | grep -E '^app/' || true)
-ASSET_FILES=$(staged | grep -E '\.(js|css)$' | grep -vE '\.min\.(js|css)$' | grep -vE '^public/vendor/' || true)
 
 # ── Merge-Konflikt-Markierungen (alle Dateitypen) ────────────────────────────
 # Beide Markierungen müssen vorkommen: "=======" allein ist in Markdown normal.
@@ -39,50 +27,15 @@ if [ -n "$CONFLICTED" ]; then
     exit 1
 fi
 
-[ -z "$PHP_FILES$ASSET_FILES" ] && exit 0
+GAME_FILES=$(staged | grep -E '^game/.*\.(ts|js|json)$' || true)
+[ -z "$GAME_FILES" ] && exit 0
 
-fail=0
-
-# Tooling presence
-if [ -n "$PHP_FILES" ] && [ ! -x "$PINT" ]; then
-    echo "✗ Pint fehlt ($PINT) — composer install" >&2; exit 1
+if [ ! -d game/node_modules ]; then
+    echo "✗ game/node_modules fehlt — cd game && npm ci" >&2; exit 1
 fi
-if [ -n "$PHPSTAN_FILES" ] && [ ! -x "$PHPSTAN" ]; then
-    echo "✗ Larastan fehlt ($PHPSTAN) — composer install" >&2; exit 1
-fi
-if [ -n "$ASSET_FILES" ] && [ ! -x "$PRETTIER" ]; then
-    echo "✗ Prettier fehlt ($PRETTIER) — npm install" >&2; exit 1
-fi
-
-# ── PHP: Pint auto-fix, re-stage, then verify ────────────────────────────────
-if [ -n "$PHP_FILES" ]; then
-    echo "$PHP_FILES" | xargs "$PINT" --quiet
-    echo "$PHP_FILES" | xargs git add
-    if ! echo "$PHP_FILES" | xargs "$PINT" --test --quiet; then
-        echo "✗ Pint: nicht automatisch behebbare PHP-Fehler." >&2; fail=1
-    fi
-fi
-
-# ── PHP (app/): Larastan static analysis (no auto-fix) ───────────────────────
-if [ -n "$PHPSTAN_FILES" ]; then
-    if ! echo "$PHPSTAN_FILES" | xargs "$PHPSTAN" analyse --memory-limit=1G; then
-        echo "✗ Larastan: Fehler in gestagten Dateien. Kein Baseline/Ignore — Ursache beheben." >&2
-        fail=1
-    fi
-fi
-
-# ── JS/CSS: Prettier auto-fix, re-stage, then verify ─────────────────────────
-if [ -n "$ASSET_FILES" ]; then
-    echo "$ASSET_FILES" | xargs "$PRETTIER" --write --log-level warn
-    echo "$ASSET_FILES" | xargs git add
-    if ! echo "$ASSET_FILES" | xargs "$PRETTIER" --check --log-level warn; then
-        echo "✗ Prettier: JS/CSS nach Auto-Fix noch nicht konform." >&2; fail=1
-    fi
-fi
-
-if [ "$fail" -ne 0 ]; then
+if ! (cd game && npm run --silent lint); then
     echo "" >&2
-    echo "Commit abgebrochen — Lint-Fehler vor dem Commit beheben." >&2
+    echo "Commit abgebrochen — Lint-Fehler in game/ beheben (npm run format in game/ formatiert)." >&2
     exit 1
 fi
 exit 0

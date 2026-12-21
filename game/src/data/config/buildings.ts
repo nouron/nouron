@@ -29,7 +29,6 @@
  *   30 d → 0.67 | 45 d → 0.44 | 60 d → 0.33
  *
  * Note: decay_rate, max_status_points and supply_cost are also stored in the `buildings` DB table.
- * After changing values here run: php artisan game:sync-techs (to be implemented)
  *
  * Localization: lang/de/buildings.php, lang/en/buildings.php
  */
@@ -128,7 +127,7 @@ export default {
     decay_rate: 0.6,
     max_status_points: 20,
     // Gedeckelt auf 3 (2026-08-25, Ausbaustufen-Umstellung) — production_curve[41]
-    // (config/game.php) hat weiterhin Einträge für Lv4-8; die werden ab jetzt nie
+    // (config/game.ts) hat weiterhin Einträge für Lv4-8; die werden ab jetzt nie
     // erreicht und bleiben als inerte historische Daten stehen (gleiches Muster
     // wie production_curve[27] beim Harvester, siehe dortiger Kommentar).
     max_level: 3,

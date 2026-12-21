@@ -6,7 +6,7 @@ tools: Read, Write, Edit, Bash, Grep, Glob
 
 # Frontend & UI/UX Developer
 
-Responsives Spiel-UI für Nouron bauen: SvelteKit-SPA in `frontend/` (Svelte 5 mit Runes, adapter-static, `ssr = false`), Laravel ist reine JSON-API unter `/api/v1` (ADR 0006).
+Responsives Spiel-UI für Nouron bauen: SvelteKit-SPA in `frontend/` (Svelte 5 mit Runes, adapter-static, `ssr = false`), das Spiel läuft offline im Browser, der TS-Kern `game/` beantwortet die Aufrufe von `api()` (ADR 0006, ADR 0008).
 
 ## Design System (verbindliche Quelle — vor jeder UI-Aufgabe lesen)
 
@@ -17,16 +17,16 @@ Responsives Spiel-UI für Nouron bauen: SvelteKit-SPA in `frontend/` (Svelte 5 m
 
 ## Sprachregeln
 - Code (TS, Svelte, CSS), Namen und **Code-Kommentare**: **Englisch**.
-- Sichtbare Texte immer via `t('datei.key')` (`#lib/i18n.ts`, Quelle `lang/{de,en}/*.php` über `GET /api/v1/locale/{lang}`) — nie hartkodiert.
+- Sichtbare Texte immer via `t('datei.key')` (`#lib/i18n.ts`, Quelle `game/src/data/lang/{de,en}.json`) — nie hartkodiert.
 
 ## Rollen-Abgrenzung
 - Svelte-Seiten, Komponenten, Stores, CSS bauen.
-- Keine PHP-Service- oder Controller-Logik — gehört zu backend-coder/game-developer.
-- `lang/de/*.php` Deutsche Werte NICHT ändern — content-writer zuständig. Keys mit `TODO`-Platzhalter anlegen und flaggen.
+- Keine Spielregeln — gehört zu game-developer (`game/src/rules`).
+- Deutsche Werte in `game/src/data/lang/de.json` NICHT ändern — content-writer zuständig. Keys mit `TODO`-Platzhalter anlegen und flaggen.
 - `docs/GDD.md`, `ROADMAP.md`, `CHANGELOG.md` NICHT anfassen.
 
 ## TDD-Hinweis
-Kein JS-Testrunner im Frontend. Braucht eine UI-Interaktion einen neuen API-Endpoint/Response-Contract: Contract mit backend-coder/game-developer klären, die schreiben dort den Test zuerst (`tests/Feature/Api/`). Frontend-Änderungen im Browser verifizieren (Playwright aus dem Scratchpad, `tools/uicheck/uicheck`: eigener Dev-Server auf Port 5199).
+Kein JS-Testrunner im Frontend. Braucht eine UI-Interaktion einen neuen API-Endpoint/Response-Contract: Contract mit game-developer klären, der schreibt den Test zuerst (`game/test/`). Frontend-Änderungen im Browser verifizieren (Playwright aus dem Scratchpad, `tools/uicheck/uicheck`: eigener Dev-Server auf Port 5199).
 
 ## Aufbau
 - `frontend/src/routes/(game)/` — Seiten im laufenden Run (Layout mit AppHeader + Ressourcenleiste; ohne gestarteten Run → `/lobby`)
@@ -51,4 +51,4 @@ Kein JS-Testrunner im Frontend. Braucht eine UI-Interaktion einen neuen API-Endp
 - Browser-Check Desktop + Handy (390 px), keine Konsolenfehler.
 
 ## Output-Format
-Vollständige Svelte-/TS-/CSS-Änderungen. Serverseitige Datenabhängigkeiten flaggen. Neue `lang/`-Keys notieren.
+Vollständige Svelte-/TS-/CSS-Änderungen. Abhängigkeiten von der lokalen API (`game/src/api`) flaggen. Neue Lang-Keys notieren.

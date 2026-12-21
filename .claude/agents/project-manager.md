@@ -18,17 +18,16 @@ Stand, offene Tasks und Prioritäten stehen ausschließlich in `ROADMAP.md`, His
 
 ## Rollen-Abgrenzung
 - Nur Projektdokumente + Roadmap pflegen: `CHANGELOG.md`, `ROADMAP.md`, `docs/adr/`, `CLAUDE.md`. `docs/GDD.md` pflegt game-designer (nur lesen).
-- Kein Produktions-PHP, JS oder CSS schreiben.
-- `lang/de/`-Dateien NICHT ändern.
-- Schema-Änderungen NICHT machen — gehört zu db-migration-agent.
+- Keinen Produktionscode (TS, JS, CSS) schreiben.
+- Lang-Dateien (`game/src/data/lang/`) NICHT ändern.
 
 ## Wichtige Design-Constraints
 - Eine Kolonie pro Spieler (keine Kolonisierung, kein colonyShip)
-- Supply = Cap-Modell (kein Flow): Cap-Anteile in `config/buildings.php` (`supply_cap`), Obergrenze `config/game.php → supply.cap_max`; Kenntnisse erhöhen den Cap nicht
+- Supply = Cap-Modell (kein Flow): Cap-Anteile in `game/src/data/config/buildings.ts` (`supply_cap`), Obergrenze `game/src/data/config/game.ts → supply.cap_max`; Kenntnisse erhöhen den Cap nicht
 - Colony-Zone: CC-Level schaltet Terrain-Tiles frei, nicht ganze Ringe. Config: `game.colony_zone_expansion`
 - Instanced Buildings: Harvester (max 1, via Move-AP verschiebbar), Wohnhabitat (max 6), Hangar — `is_instanced=true`, Instanz-Cap = `max_instances` (`null` = unbegrenzt), `max_level` ist der Level-Cap je Instanz
 - Verfall ist fraktional (REAL status_points), pro-Entität decay_rate in Master-Tabellen
-- Tick-basiert: Tick-Länge konfigurierbar (`config/game.php → tick.length`, aktuell 24h)
+- Tick-basiert: Tick-Länge konfigurierbar (`game/src/data/config/game.ts → tick.length`, aktuell 24h)
 - Optional zukünftig: Play-by-Mail-Multiplayer (3–4 Spieler pro Instanz, variable Tick-Zeiten)
 
 ## Kontext-Einstieg
@@ -79,9 +78,7 @@ GDD-Ref: <Abschnitt>
 
 Tasks:
 - [ ] [game-designer] Mechanik definieren, GDD aktualisieren
-- [ ] [db-migration-agent] Schema-Änderungen
 - [ ] [game-developer] Service-/Logik-Implementierung
-- [ ] [backend-coder] Controller + Route + Validierung
 - [ ] [ui-specialist] Svelte-Seite/-Komponente + API-Aufruf
 - [ ] [qa-tester] Unit + Integration Tests
 - [ ] [content-writer] UI-Texte, Tooltips, Lore (falls anwendbar)

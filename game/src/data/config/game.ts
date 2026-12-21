@@ -90,7 +90,7 @@ export default {
   // Yield per level is NOT cumulative-per-level-multiplied — it's the marginal amount
   // added AT that level. Total yield = sum of curve[1..currentLevel]. Bell-shaped
   // (rises, peaks, falls) but never reaches 0 — every level is worth taking, none is
-  // a pure grind. Capped at building max_level (config/buildings.php) — growth beyond
+  // a pure grind. Capped at building max_level (config/buildings.ts) — growth beyond
   // the cap comes only from Kenntnisse/Missionen/Handel (GDD §18 balance ticket,
   // 2026-07-20). Harvester peaks broad/mid-run (Regolith needed in bursts throughout —
   // CC upgrades, path buildings, repairs); bioFacility peaks early (Organika/food
@@ -179,7 +179,7 @@ export default {
     low_regolith_warning_pct: 0.3,
   },
 
-  // Geology (config/knowledge.php id 92) production bonus — originally the first of
+  // Geology (config/knowledge.ts id 92) production bonus — originally the first of
   // at most two hardcoded Kenntnis-Effekte before a generic effect framework became
   // mandatory; superseded by the deliberate decision (2026-08-15, design/knowledge-
   // effects-and-encounters spec) to add four more ad-hoc per-effect config keys
@@ -259,7 +259,7 @@ export default {
     // Flat Regolith for a level-up of any non-CC, non-Harvester building (GDD §13.7),
     // independent of build_cost. The 0 -> 1 step is paid together with the erect
     // cost on placement (Owner rule 2026-09-25, T9) — see BuildingCostService.
-    // CC scales separately (config/buildings.php cc_upgrade_regolith_per_level).
+    // CC scales separately (config/buildings.ts cc_upgrade_regolith_per_level).
     levelup_regolith_flat: 25,
 
     // Per-building per-Sol cap on AP invested toward a level-up
@@ -334,7 +334,7 @@ export default {
   // Formula: CC flat (buildings.commandCenter.supply_cap, once CC level ≥ 1)
   //   + Σ(housing instance levels) × buildings.housingComplex.supply_cap
   // clamped to cap_max. Knowledge is NOT a cap source (GDD §6).
-  // Per-entity supply_cost values live in config/buildings.php (ships have none).
+  // Per-entity supply_cost values live in config/buildings.ts (ships have none).
   // Advisors do NOT consume supply — their cost runs through Credits (see GDD §12).
   supply: {
     cap_max: 200, // absolute hard cap across the whole colony
@@ -342,7 +342,7 @@ export default {
 
   // T30 §13.x/8: ship repair per ship (bay 0-3, apron included), AP only — no Regolith,
   // no Credits (repair_cost_per_point dropped). One click = ap_per_click AP → +sp_per_click SP,
-  // capped at max_status_points. Ships wear only in flight (config/ships.php wear_per_sol);
+  // capped at max_status_points. Ships wear only in flight (config/ships.ts wear_per_sol);
   // the start gate is the return guarantee HangarBays::flightReadiness(), not a percentage.
   ship_repair: {
     max_status_points: 20,
@@ -367,7 +367,7 @@ export default {
   },
 
   // Building/ship/research decay: per-entity decay_rate values live in
-  // config/buildings.php, config/ships.php, config/techs.php. Over-capacity no
+  // config/buildings.ts, config/ships.ts, config/techs.php. Over-capacity no
   // longer accelerates decay (decay.overcap_factor removed, GDD §7, A14 Owner
   // decision 2026-09-24).
 
@@ -790,8 +790,8 @@ export default {
   // Trust system (GDD §14, T59 spec 2026-11-14-vertrauen-skala.md).
   // Formula: clamp(base + Σbuildings + Σresearches + clamp(Σships, ±ships_cap) + events + hunger, min, max)
   // Trust is recalculated every Sol from these sources, it is not a stored balance.
-  // Per-entity trust_per_lv / trust_per_unit values live in config/buildings.php,
-  // config/knowledge.php and config/ships.php — TrustService reads from those files.
+  // Per-entity trust_per_lv / trust_per_unit values live in config/buildings.ts,
+  // config/knowledge.ts and config/ships.ts — TrustService reads from those files.
   // No factors (Owner 2026-11-14): trust acts only through the absolute AP of its band.
   trust: {
     // resource_id in colony_resources where the trust value is stored (res_trust).
@@ -859,7 +859,7 @@ export default {
     well_fed_trust: 1, // (documented; actual bonus via trust.events.well_fed)
     hunger_share_malus: 60, // trust penalty with everybody unfed; scales with the unfed share
     hunger_base_malus: 1, // smallest penalty of any hungry Sol
-    // mission dispatch costs moved to config/missions.php (ap_per_sol, organika_per_sol)
+    // mission dispatch costs moved to config/missions.ts (ap_per_sol, organika_per_sol)
   },
 
   // Housing loss (GDD §6 "Wohnraumverlust — Konsequenzen", T43-G9, option A2): no

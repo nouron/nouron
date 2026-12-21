@@ -2,7 +2,7 @@
 
 The game rules in plain TypeScript, to run Nouron offline in the browser
 (ADR 0008, `docs/superpowers/specs/2026-12-13-offline-typescript-port-design.md`).
-Not connected to the frontend yet; the PHP game is still the one you play.
+The frontend (`../frontend`) runs on it; there is no server. The former PHP game is the git tag `letzter-php-stand`.
 
 ```
 npm install
@@ -16,28 +16,24 @@ npm run check      # types, lint, tests
 | `src/state.ts`, `src/store.ts` | save format (checked with Zod), where it is kept |
 | `src/action.ts`, `src/rules/actions.ts` | player actions: all or nothing, logged in the save |
 | `src/rules/` | ported rules |
-| `src/data/` | exported from `config/` and the seeders, do not edit |
+| `src/data/` | hand-kept game data: `config/*.ts` (values, with their history as comments), `reference.json` (resources, buildings, advisors, ships), `lang/*.json` (texts), `cantina_hotspots.json` |
 | `src/browser/` | the only place that may use browser APIs |
-| `test/golden/` | recorded from the PHP game, do not edit |
+| `test/golden/` | recordings of the former PHP game; frozen regression tests |
+| `bot/` | the playtest bot and its report tools |
 
-## Keeping up with the PHP game
+## Recordings (test/golden)
 
-After rule or balance changes on the PHP side, from the repository root:
+The replay tests (`sols`, `trade`, `colony`, `hangar*`, `cantina*`, `salvage`, `training`, `hints`, `solReport`) play the recorded steps again
+and compare result and state after every step. They were recorded from the PHP game and now guard the TypeScript rules.
+After a deliberate rule change, record them anew from the TypeScript core and review the diff:
 
 ```
-php tools/port/export-data.php
-php tools/port/export-golden.php
-bin/phpunit tools/port/ExportNewRunGoldenTest.php
-bin/phpunit tools/port/ExportRunGoldenTest.php
-bin/phpunit tools/port/ExportPhase2GoldenTest.php
-bin/phpunit tools/port/ExportColonyGoldenTest.php --filter test_export_colony           # a few minutes
-bin/phpunit tools/port/ExportActionsGoldenTest.php --filter test_export_action_sequences   # ~10 minutes
-bin/phpunit tools/port/ExportSolGoldenTest.php --filter test_export_sols                 # ~7 minutes
-bin/phpunit tools/port/ExportHangarGoldenTest.php --filter test_export_hangar            # ~15 minutes, two files
+UPDATE_GOLDENS=1 npx vitest run test/sols.test.ts      # a changed step is replaced, the file is rewritten
 ```
 
-The PHPUnit exporters use the test database. `phpunit.xml` switches the AP, resource and supply
-checks off; the action exporter switches them on again.
+`test/golden.ts` does this (one step per line in the rewritten file, so git shows what moved). The older tests that import
+their golden directly (`actions`, `maps`, `new-run`, `run`, `phase2`, `objectives`, `rng`) and the API recordings
+(`api-*`) have no update mode; fix their expectations by hand.
 
 ## Ported
 
@@ -58,16 +54,13 @@ state before and after the Sol change and a translate function; recorded with la
 The offers, events and visits of the game state are named by their Sol, not by row ids: `rollKey` for an offer,
 `createdTick` for an encounter, concern or information, `tickStart` for a merchant visit.
 
-The exporters `ExportTradeGoldenTest` (`--filter test_export_trade`, ~4 minutes) and `ExportCantinaGoldenTest`
-(`--filter test_export_cantina`, ~13 minutes) record these.
-
 ## The frontend on top of the core
 
 `src/api/` answers the frontend's calls from a session (current run and profile, stored in IndexedDB).
-`test/apiReads.test.ts` and `test/apiWrites.test.ts` compare status and body with recordings of Laravel.
+`test/apiReads.test.ts` and `test/apiWrites.test.ts` compare status and body with recordings of the Laravel API.
 How to start it: `../frontend/README.md`.
 
-Texts come from `src/data/lang/*.json`; after a change in `lang/` run `php tools/port/export-data.php`.
+Texts come from `src/data/lang/*.json`, edited by hand.
 
 ## Not ported yet
 
@@ -85,7 +78,9 @@ raised encounter odds and shortened targets; `test/hangarSols.test.ts` does the 
 `npm run bot -- --seeds=1,2 --profiles=default,focus --openings=labor,hangar,cantina --engine=utility`
 
 Plays through the local API like a player; `--until-sol=21` stops early, `--jobs=N` sets how many runs
-play side by side. `--out=<dir>` writes one JSON report per run, with the figures the PHP tools read
-(`tools/phase1-budget.php`, `tools/ap-idle.php`, `tools/playtest-wins.py`). `--compare=<report.json>`
-replays a report of the PHP bot and shows where actions or figures differ. Every Regolith booking in
+play side by side. `--out=<dir>` writes one JSON report per run (`{profile}[.engine]-{opening}-{seed}-YYYYMMDD_HHMMSS.json`).
+`--compare=<report.json>` replays a report of the PHP bot and shows where actions or figures differ.
+
+Reading the reports: `npm run budget -- --dir=<dir>` (Phase-1 Regolith budget, AP per bot rule; `--min=N` overrides the
+calculated minimum), `npm run idle -- --dir=<dir>` (unspent AP and milestone Sols), `python3 ../tools/playtest-wins.py <dir>` (wins per profile). Every Regolith booking in
 the core names its source (`src/rules/ledger.ts`); `test/bot.test.ts` fails on one that does not.

@@ -29,7 +29,7 @@ export default {
   // ── Regolith resource nodes ───────────────────────────────────────────────
   // resource_id 3 = res_regolith
   // A44/H1: yield tier (y1-y3) decoupled from deposit tier (d1-d3), see
-  // config/game.php -> harvester.fresh_yield (single source of truth for
+  // config/game.ts -> harvester.fresh_yield (single source of truth for
   // the actual per-Sol value; base_yield here mirrors it for the hexview
   // move-preview badge).
 

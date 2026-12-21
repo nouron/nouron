@@ -11,7 +11,7 @@
  *              + extra_cost (knowledge scaling only applies to knowledge-gated missions)
  *
  * requires:
- *   knowledge — ['config_key' => min_level] (config/knowledge.php keys)
+ *   knowledge — ['config_key' => min_level] (config/knowledge.ts keys)
  *   target    — 'ruin_tile' | 'find_tile' (player picks a concrete tile at dispatch)
  * target_type — what the player must select in the dispatch dialog
  *   (find_salvage: the scanned find; data_sweep: the knowledge to invest in)
@@ -165,7 +165,7 @@ export default {
     // (§17), which is not implemented yet, so this uses the already-supported
     // `trust_event` reward type instead (same mechanism as mission_trade_convoy /
     // mission_aid_transport) — `encounter_won` is documented in
-    // config/game.php → trust.events as "successful protective/aid action",
+    // config/game.ts → trust.events as "successful protective/aid action",
     // which fits a perimeter patrol thematically. Swap to `encounter_prep`
     // once §17 lands; do not stack both (see GDD §8b balance concern).
     mission_perimeter_patrol: {
