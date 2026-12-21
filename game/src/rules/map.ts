@@ -130,8 +130,8 @@ export function outerRingTiles(seed: bigint): Tile[] {
 
 /**
  * The wider map: the wings of ring 3 that the frontier left open and an arc of ring 4 on each side. Own generator,
- * so the old map stays as it was. The mix is that of ring 3, but regolith becomes plain ground: nothing here can
- * be built on, a harvester included. Ring-4 tiles drop out now and then.
+ * so the old map stays as it was. The mix is that of ring 3, regolith deposits included: only the harvester can
+ * be placed here. Ring-4 tiles drop out now and then.
  */
 export function sceneryTiles(seed: bigint, existing: readonly Tile[]): Tile[] {
   const { ring3_min_x: min3, ring4_min_x: min4, ring4_gap_pct: gap } = config.game.colony.scenery;
@@ -147,8 +147,7 @@ export function sceneryTiles(seed: bigint, existing: readonly Tile[]): Tile[] {
       // Always draw, so that the stream does not depend on which tiles exist.
       const [roll, comboRoll, gapRoll] = [rng.getInt(0, 99), rng.getInt(0, 99), rng.getInt(0, 99)];
       if (ring === 4 && gapRoll < gap) continue;
-      const type = tileTypeFor(3, roll, comboRoll);
-      result.push({ ...tile(q, r, ring, type.startsWith('regolith_') ? 'terrain_empty' : type), isScenery: true });
+      result.push({ ...tile(q, r, ring, tileTypeFor(3, roll, comboRoll)), isScenery: true });
     }
   }
   return result;

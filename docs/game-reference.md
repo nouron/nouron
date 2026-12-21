@@ -361,7 +361,7 @@ Pool = `max(0, base + Σ Berater + Vertrauens-AP + Seuchen-AP)` (`AdvisorService
 | Training Lv1–5 | 3/5/6/8/10 | `path_depth.levelup_ap.mission_family` |
 | Beziehungsstufe 1–5 | 1/3/3/3/3 | `path_depth.levelup_ap.character` |
 | Gespräch kurz / lang | 1 / 2 (lang ab Cantina 3) | `path_depth.conversation_options` |
-| Feld erkunden Ring 1/2/3/4 | 1/1/2/2 (Default 1); ab `cartography` Lv4 erste Erkundung je Sol 0; Lenn-Gutschein 0 | `game.colony.explore_cost_per_ring` |
+| Feld erkunden Ring 1/2/3/4 | 1/1/2/3 (Default 1); ab `cartography` Lv4 erste Erkundung je Sol 0; Lenn-Gutschein 0 | `game.colony.explore_cost_per_ring` |
 | Tiefenscan | 1; ab Uplink-Station Lv2 erster Scan je Sol 0 | `game.finds.scan_ap`, `free_scan_uplink_level` |
 | Selbstbergung klein/mittel/groß | 1/2/2 | `game.finds.types.*.ap` |
 | Bergungsflug | 1 | `game.finds.flight.ap_cost` |

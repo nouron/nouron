@@ -2,7 +2,7 @@
 
 ## 2026-12-21
 
-- Breitere Karte (Etappe 6): Ring 3 ist links und rechts voll gefüllt, dazu je Seite ein Ring-4-Bogen (selten mit Lücke) mit ein paar zusätzlichen Funden. Die neuen Randfelder sind erkundbar (Ring-4-Kosten wie Ring 3), aber nie bebaubar und nie in der Kolonie-Zone. Gespeicherte Läufe behalten die alte Karte; die PHP-Aufzeichnungen laufen weiter auf der alten Karte.
+- Breitere Karte (Etappe 6): Ring 3 ist links und rechts voll gefüllt, dazu je Seite ein Ring-4-Bogen (selten mit Lücke) mit ein paar zusätzlichen Funden. Die neuen Randfelder sind erkundbar (Ring 4 kostet 3 AP, mehr mit der Entfernung) und nie bebaubar oder in der Kolonie-Zone; nur der Harvester darf auf ihr Regolith ziehen (Verlegen: 1 AP je Hex ab seiner Position). Gespeicherte Läufe behalten die alte Karte; die PHP-Aufzeichnungen laufen weiter auf der alten Karte.
 - PHP ist entfernt: Laravel-App, Datenbank, Tests und PHP-Werkzeuge sind gelöscht (letzter Stand: Git-Tag `letzter-php-stand`). Spielwerte liegen als TypeScript mit Kommentaren in `game/src/data/config/`, Texte als JSON in `game/src/data/lang/`; CI, Pre-commit-Hook, Claude-Hooks, Agenten und Doku laufen nur noch gegen `game/` und `frontend/`.
 - Aufzeichnungen des PHP-Spiels bleiben als Regressionstests; `UPDATE_GOLDENS=1` nimmt sie nach bewussten Regeländerungen aus dem TS-Kern neu auf.
 - Der Typ-Check in `game/` ist schnell geworden (rund 20 Sekunden statt mehrerer Minuten), weil die Replay-Aufzeichnungen zur Laufzeit gelesen statt als JSON-Module importiert werden.

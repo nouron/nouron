@@ -41,11 +41,11 @@ export default {
   // CC (ring 0). AP scale 2026-11-13 (spec §11.3, profile kept): rings 1 and 2 cost
   // the same, ring 3 more — the smaller pool sets the reveal pace.
   colony: {
-    explore_cost_per_ring: { 1: 1, 2: 1, 3: 2, 4: 2 },
+    explore_cost_per_ring: { 1: 1, 2: 1, 3: 2, 4: 3 },
     explore_cost_default: 1,
     // Wider map (owner 2026-12-20, stage 6): the left and right wings of ring 3 are filled up and a ring-4 arc
-    // is added on each side. These tiles are scenery: explorable and with finds, but never buildable and never
-    // part of the colony zone. A wing tile is every ring tile whose horizontal position |q + r/2| reaches the
+    // is added on each side. These tiles are scenery: explorable, with finds and regolith deposits, but only the
+    // harvester can be placed there (relocation costs AP per hex from its current tile); never in the colony zone. A wing tile is every ring tile whose horizontal position |q + r/2| reaches the
     // given minimum; ring-4 tiles drop out at random (a gap) with the given chance.
     scenery: { ring3_min_x: 2, ring4_min_x: 3, ring4_gap_pct: 10 },
   },
