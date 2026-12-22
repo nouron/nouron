@@ -1,5 +1,6 @@
 <script lang="ts">
 	import ResText from '#lib/components/ResText.svelte';
+	import InfoSheet from '#lib/components/InfoSheet.svelte';
 	import Res from '#lib/components/Res.svelte';
 	// Colony hex view. The SVG renderer
 	// lives in lib/js/colony-hexgrid.js.
@@ -692,9 +693,6 @@
 				</a>
 			{/if}
 
-			{#if data?.supplyCapFull}
-				<div class="supply-banner" role="alert">{t('colony.onboarding_trigger_supply_full')}</div>
-			{/if}
 
 			<div class="hex-canvas" bind:this={gridEl} tabindex="-1"></div>
 
@@ -1165,6 +1163,7 @@
 	</dialog>
 {/if}
 
+{#if data?.supplyCapFull}<InfoSheet screen="supply_full" ondismiss={() => data && (data.supplyCapFull = false)} />{/if}
 <svelte:window onkeydown={(e) => e.key === 'Escape' && (completionPopup = null)} />
 
 {#if completionPopup}

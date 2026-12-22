@@ -186,7 +186,7 @@
 /* Guidance text shown in advisor-stats for unlocked path-open slots */
 .path-open-guidance {
     font-size: 0.7rem;
-    color: #999;
+    color: var(--color-text-secondary, #6b6b7a);
     margin: 0;
     line-height: 1.4;
     font-style: italic;

@@ -89,11 +89,11 @@ Nicht gelesen: Teile von `api/actions.ts`, `log.ts` und `nexusDb.ts`, die meiste
 
 Geprüft: alle Seiten mit frischem und spätem Spielstand auf 320, 390 und 1280 px, deutsch und englisch, dazu Hinweise, Gebäude-Sheet, „Sol beenden?“-Abfrage und Tastaturreihenfolge.
 
-- [ ] **U1 Das Banner „Alle Kolonisten sind beschäftigt“ verschwindet nie.** Nachgestellt: 88 von 90 beschäftigt, 2 frei, Banner steht trotzdem. Der Merker wird nur gesetzt, nie gelöscht (`rules/tick.ts`). Als Info-Karte statt Banner zeigen.
+- [x] **U1 Das Banner „Alle Kolonisten sind beschäftigt“ verschwindet nie.** Nachgestellt: 88 von 90 beschäftigt, 2 frei, Banner steht trotzdem. Der Merker wird nur gesetzt, nie gelöscht (`rules/tick.ts`). Als Info-Karte statt Banner zeigen.
 - [ ] **U2 Die Koloniekarte ist nicht per Tastatur bedienbar:** kein Feld ist mit Tab erreichbar.
-- [ ] **U3 Die „Sol beenden?“-Abfrage ist kein echter Dialog:** ohne Dialog-Rolle, ohne Fokuswechsel, ohne Escape (`SolButton.svelte`).
-- [ ] **U4 Kommandozentrale läuft bei 320 px um 57 px über:** Zielzähler und dritter Rohstoff-Chip sind abgeschnitten.
-- [ ] **U5 Graue Schrift ist zu blass** (Kontrast 2,1 bis 2,6 statt 4,5): Zielzähler, „Zustand“ im Hangar, Sol-Trenner im Protokoll, leere Zustände, Seitenpanel-Text am Desktop.
+- [x] **U3 Die „Sol beenden?“-Abfrage ist kein echter Dialog:** ohne Dialog-Rolle, ohne Fokuswechsel, ohne Escape (`SolButton.svelte`).
+- [x] **U4 Kommandozentrale läuft bei 320 px um 57 px über:** Zielzähler und dritter Rohstoff-Chip sind abgeschnitten.
+- [x] **U5 Graue Schrift ist zu blass** (Kontrast 2,1 bis 2,6 statt 4,5): Zielzähler, „Zustand“ im Hangar, Sol-Trenner im Protokoll, leere Zustände, Seitenpanel-Text am Desktop.
 - [ ] **U6 Protokoll zeigt jeden AP-Klick als eigene Zeile** (im späten Spiel über 200 Einträge). Gleiche Einträge eines Sols zusammenfassen.
 - [ ] **U7 Gesperrte Cantina und gesperrter Hangar** (nur per Adresse erreichbar) zeigen nackten Text ohne Rand; die Cantina-Infokarte hat statt Bild ein großes „i“.
 - [ ] **U8 Berater-Karten zeigen den Platzhalter „Name folgt“.**

@@ -379,7 +379,7 @@
     flex: 1;
     gap: 0.5rem;
     padding: 2rem 1rem;
-    color: #aaa;
+    color: var(--color-text-secondary, #6b6b7a);
     text-align: center;
 }
 
@@ -799,7 +799,7 @@ dialog.leveldown-dialog .leveldown-dialog__confirm:disabled {
 
 .build-mode-empty {
     font-size: 0.82rem;
-    color: #aaa;
+    color: var(--color-text-secondary, #6b6b7a);
     margin: 0;
 }
 
@@ -1020,24 +1020,6 @@ dialog.discovery-dialog {
 }
 
 /* ── Supply-cap warning banner (Trigger 2) ───────────────────────────────── */
-
-/*
- * Amber-on-dark strip rendered directly below the onboarding hint bar when
- * the supply cap was hit during the last game tick.
- * Static server-rendered (@if), so no Alpine transition needed.
- */
-.supply-banner {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.35rem 1rem;
-    background: #92400e;
-    color: #fef3c7;
-    font-size: 0.8rem;
-    font-weight: 600;
-    text-align: center;
-    flex-shrink: 0;
-}
 
 /* ── Action toast (Triggers 4 + 5) ──────────────────────────────────────── */
 

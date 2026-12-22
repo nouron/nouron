@@ -22,6 +22,7 @@
     border-radius: 8px;
     padding: 1rem 1.1rem;
     display: block;
+    min-width: 0; /* a grid item may not grow past the screen because of its content */
 }
 
 .cc-card-title {
@@ -150,7 +151,7 @@
     font-size: 0.7rem;
     width: 1em;
     text-align: center;
-    color: #bbb;
+    color: var(--color-text-secondary, #6b6b7a);
 }
 
 .phase-criteria__item--done .phase-criteria__check {
@@ -164,7 +165,7 @@
 .phase-criteria__count {
     flex-shrink: 0;
     font-size: 0.7rem;
-    color: #aaa;
+    color: var(--color-text-secondary, #6b6b7a);
     font-variant-numeric: tabular-nums;
 }
 
@@ -197,6 +198,7 @@
 }
 
 .cc-chip-row {
+    flex-wrap: wrap;
     display: flex;
     align-items: center;
     gap: 0.4rem;
