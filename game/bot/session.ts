@@ -109,6 +109,11 @@ export class BotSession {
     return run.state;
   }
 
+  /** Run and profile as stored: what the settings screen saves and loads. */
+  get saved(): string {
+    return JSON.stringify(this.parsed);
+  }
+
   /** Keeps a change a rule made while looking, such as seating today's cantina guests. */
   async persist(): Promise<void> {
     await this.store.save(JSON.stringify(this.parsed));

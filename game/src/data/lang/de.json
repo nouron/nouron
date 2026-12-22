@@ -1564,7 +1564,13 @@
         "display_name_title": "Anzeigename ändern",
         "onboarding_title": "Onboarding-Hinweise",
         "onboarding_label": "Onboarding-Hinweise anzeigen",
-        "onboarding_help": "Wenn aktiviert, werden beim Spielstart hilfreiche Hinweise und Erklärungen eingeblendet."
+        "onboarding_help": "Wenn aktiviert, werden beim Spielstart hilfreiche Hinweise und Erklärungen eingeblendet.",
+        "save_title": "Spielstand",
+        "save_help": "Sichere den Spielstand als Datei oder lade eine gesicherte Datei. Beim Laden ersetzt die Datei den laufenden Run, die Ergebnisse früherer Runs und den Kodex.",
+        "save_download": "Spielstand sichern",
+        "save_load": "Spielstand laden",
+        "save_load_confirm": "Der aktuelle Spielstand wird durch die Datei ersetzt.",
+        "save_load_failed": "Diese Datei ist kein lesbarer Spielstand."
     },
     "ships": {
         "drone": "Drohne",

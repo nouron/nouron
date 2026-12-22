@@ -1,13 +1,31 @@
 // The settings screen, as far as it applies without an account: the player's name and the hint switch.
 // A new language takes effect with the reload the settings screen does after saving.
+import { SaveError } from '../state.ts';
 import type { Ctx, Res, Routes } from './index.ts';
+import { parseSession } from './session.ts';
 
 const LOCALES = ['de', 'en'];
 
 const saved = ({ t }: Ctx): Res => ({ body: { ok: true, message: t('settings.saved') } });
 const refused = (field: string): Res => ({ status: 422, body: { errors: { [field]: [field] } } });
 
+/** Replaces run and profile with the file's; anything it cannot read leaves the game as it is. */
+function load({ session, body, t }: Ctx): Res {
+  const save = (body as { save?: unknown } | null | undefined)?.save;
+  const failed: Res = { status: 422, body: { ok: false, message: t('settings.save_load_failed') } };
+  if (typeof save !== 'string') return failed;
+  try {
+    Object.assign(session, parseSession(save));
+  } catch (error) {
+    if (!(error instanceof SaveError)) throw error;
+    return failed;
+  }
+  return { body: { ok: true } };
+}
+
 export const settingsRoutes: Routes = {
+  'GET /save': ({ session }) => ({ body: { save: JSON.stringify(session) } }),
+  'PUT /save': load,
   'GET /settings': ({ session: { profile } }) => ({
     body: {
       username: profile.name,

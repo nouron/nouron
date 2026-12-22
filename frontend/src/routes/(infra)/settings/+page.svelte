@@ -2,6 +2,7 @@
 	// One page.
 	import { onMount } from 'svelte';
 	import Button from '#lib/components/Button.svelte';
+	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import { api } from '#lib/stores/api.ts';
 	import { locale as currentLocale, t, useLocale } from '#lib/i18n.ts';
 
@@ -39,6 +40,33 @@
 		} finally {
 			busy = false;
 		}
+	}
+
+	async function download() {
+		const { save } = await api<{ save: string }>('/save');
+		const link = document.createElement('a');
+		link.href = URL.createObjectURL(new Blob([save], { type: 'application/json' }));
+		link.download = `nouron-${new Date().toISOString().slice(0, 10)}.json`;
+		link.click();
+		URL.revokeObjectURL(link.href);
+	}
+
+	let picker = $state<HTMLInputElement>();
+	let chosen = $state<File | null>(null);
+
+	function choose(e: Event) {
+		const input = e.currentTarget as HTMLInputElement;
+		chosen = input.files?.[0] ?? null;
+		input.value = ''; // the same file again must ask again
+	}
+
+	async function load() {
+		const file = chosen!;
+		chosen = null;
+		const res = await api<Result>('/save', { method: 'PUT', body: { save: await file.text() }, allowError: true });
+		// A full reload: language, texts and the frame around the screens come from the loaded game.
+		if (res.ok) window.location.assign('/lobby');
+		else alert = { type: 'error', text: res.message ?? '' };
 	}
 </script>
 
@@ -95,7 +123,27 @@
 				<Button type="submit" disabled={busy || d.locale === currentLocale}>{t('settings.save')}</Button>
 			</form>
 		</section>
+
+		<section>
+			<h2><i class="bi bi-floppy"></i> {t('settings.save_title')}</h2>
+			<p class="help">{t('settings.save_help')}</p>
+			<div class="save-actions">
+				<Button onclick={download}>{t('settings.save_download')}</Button>
+				<Button variant="secondary" onclick={() => picker?.click()}>{t('settings.save_load')}</Button>
+				<input bind:this={picker} type="file" accept=".json,application/json" hidden onchange={choose} />
+			</div>
+		</section>
 	</div>
+{/if}
+
+{#if chosen}
+	<ConfirmDialog
+		title={t('settings.save_load')}
+		message={t('settings.save_load_confirm')}
+		confirmLabel={t('settings.save_load')}
+		oncancel={() => (chosen = null)}
+		onconfirm={load}
+	/>
 {/if}
 
 <style>
@@ -139,6 +187,11 @@
 		font-size: 0.85rem;
 		color: var(--color-text-secondary);
 		margin: var(--space-sm) 0;
+	}
+	.save-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-sm);
 	}
 	.field-error {
 		color: var(--color-danger);
