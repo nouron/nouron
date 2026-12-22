@@ -55,7 +55,7 @@ Angenommene Last: ein Spieler, ein Browser, möglicherweise mehrere Tabs.
 ### Sollte behoben werden
 
 - [ ] **C3 Falsche Fehlermeldung beim Nexus-Import:** jeder Fehler außer „zu wenig Credits“ zeigt „Uplink benötigt“, auch eine ungültige Menge (`commandCenter.ts`, `importError`).
-- [ ] **C4 Deutsche Meldung im Code:** „Kauf erfolgreich.“ (`api/cantina.ts`) erscheint auch auf Englisch.
+- [ ] **C4 Deutsche Texte stehen fest im Code** und erscheinen auch auf Englisch: Kenntnis-Effekte, „Benötigt … Stufe“ im Techtree, mehrere Protokollzeilen, „Pfad-Berater“, „Kauf erfolgreich.“ (`api/techtree.ts`, `log.ts`, `colony.ts`, `advisors.ts`, `cantina.ts`).
 - [ ] **C5 Vier Fehlercodes ohne Text** (`invalid_tier`, `unknown_resource`, `invalid_ap` bei Kenntnis und Training, `mission_not_ported`); nur durch ungültige Eingaben erreichbar.
 - [ ] **C6 Config-Werte ohne Wirkung:** `run.score_weights` (die Formel steht fest im Code), `hangar.nexus_credit_trust_penalty` (doppelt zu `trust.events.nexus_credit`), `trust.events.treaty_signed` (wird nie ausgelöst), dazu `tick`, `dev_mode`, `bypass`, `testcase`, `allow_multiple`. Wer daran dreht, ändert nichts.
 - [ ] **C7 Die Sitzplätze der Cantina** (`cantinaSeats.ts`) haben seit dem Wegfall der PHP-Tests keinen Test.
@@ -74,6 +74,16 @@ Notiz: Protokoll und Aktionsliste wachsen unbegrenzt (Sol 95: 192 KB), bei 100 S
 
 Gelesen: Spielregeln (bis auf `codex.ts`, `ledger.ts`, `map.ts`, `encounters`-nahe Ansichten nur teilweise), Befehlsseite der API, Speichern/Laden, zentrale Frontend-Helfer und Aktionen der Kolonie.
 Nicht gelesen: die Ansichts-Hälften der API (ob angezeigte Zahlen den wirkenden entsprechen), der größte Teil der Svelte-Seiten, Hexfeld- und Techtree-Zeichner, Bot.
+
+### Teil 2: angezeigte gegen wirkende Zahlen (2026-12-22)
+
+- [ ] **C13 Die Vertrauens-Vorschau für den nächsten Sol ist falsch** (`api/shell.ts`, `trustView`). Nachgestellt: nach der großen Kolonisten-Zulage sagt die Vorschau 52, tatsächlich sind es 55. Sie rechnet mit dem laufenden statt dem nächsten Sol; laut Code gilt das auch für abklingende Ereignisse.
+- [ ] **C14 Regolith-Vorschau nach einem Harvester-Ausfall um einen Sol daneben** (`api/shell.ts`): am letzten Ausfall-Sol zeigt sie 0, der nächste Sol fördert wieder (aus dem Code, nicht nachgestellt).
+- [ ] **C15 Der Sol-Bericht verschweigt neue Nexus-Schuld.** Reichen die Credits nicht für den Unterhalt, steht dort der volle Abzug; dass der Rest zur Schuld wird, fehlt (aus dem Code).
+
+Frage an den Owner: **Q2 Kostet das Versetzen des Harvesters einen Sol Förderung?** Das GDD sagt ja („ein Sol ohne Regolith-Produktion“). Das Spiel fördert beim nächsten Sol-Wechsel trotzdem (nachgestellt: Vorschau 0, gefördert 18). Entweder Regel oder GDD und Vorschau anpassen; die Regeländerung wäre eine Balance-Änderung.
+
+Nicht gelesen: Teile von `api/actions.ts`, `log.ts` und `nexusDb.ts`, die meisten Svelte-Seiten (kommen im Oberflächen-Audit), Zeichner, Bot.
 
 ## 3. Oberflächen-Audit
 

@@ -15,7 +15,7 @@ Abgeschlossene Arbeit liegt in den Archiv-Dateien:
 | # | Thema | Nächster Schritt | Entscheidet |
 |---|---|---|---|
 | 1 | Schwierigkeit nachstellen (A45, T35, T61) | M21 (2026-12-22, breite Karte, neue Sanktion): Siege `aimless` 6, `default` 18, `focus` 40 von 48 (Ziele ≤2 / ~14 / 34–38), also leicht zu leicht; Bauleistung 32 → 35 umgesetzt, M22: 3/14/37; offen: Handtest, ob 35 erreichbar ist (Spec `2026-11-30-druckkonzept-ereignisse-hunger.md`) | Owner |
-| – | Audit: Aufräumen, Code, Oberfläche (Owner 2026-12-22) | Befundliste `docs/superpowers/plans/2026-12-22-audit-todo.md`; Aufräumen erledigt (bis auf Owner-Entscheidungen), Code-Audit Teil 1 erledigt (C1/C2 behoben, C3–C12 offen; API-Ansichten, Zeichner, Bot noch ungelesen), Oberfläche offen | Owner |
+| – | Audit: Aufräumen, Code, Oberfläche (Owner 2026-12-22) | Befundliste `docs/superpowers/plans/2026-12-22-audit-todo.md`; Aufräumen erledigt (bis auf Owner-Entscheidungen), Code-Audit Teil 1 erledigt (C1/C2 behoben, C3–C15 und Q2 offen; Zeichner und Bot nicht gelesen), Oberfläche offen | Owner |
 | 2 | Durchspielen und Einstieg | R13 Durchspiel-Runs, R14 Intro-Seite, C17/Onboarding-Texte | Owner |
 | 3 | Restliche Spielgrafiken (T62) | Icons für Funde und Ereignisfelder, Sicherheitszentrale, Hangar-Tor (Higgsfield-Credits) | Owner |
 | 4 | Offene UI-Entscheidungen | Finale-Dialog hell oder dunkel, AP-Chip-Farben je Bereich | Owner |
