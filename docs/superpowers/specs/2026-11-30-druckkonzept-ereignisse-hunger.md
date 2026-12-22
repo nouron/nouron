@@ -177,3 +177,60 @@ Hypothese [A], Vergleich mit M18 (11 / 27 / 44 Siege von 48): Anfänger −2 bis
 Fronten je Run (aus den Sichern-Aktionen des Bots geschätzt, daher untere Grenze): Mittel 2,7–2,9, Streuung 0–6. Sichern-Aktionen je Run: Anfänger 5,8, 3./4. Run 11,6, gezielt 10,7. Kein Run durch Vertrauen verloren; tiefstes Vertrauen 31.
 
 Bewertung: Fronten je Run im Zielkorridor (a nicht widerlegt). Der Abstand der Verluste zwischen 3./4. Run (−12) und gezielt (−3) ist deutlich (b nicht widerlegt). Der 3./4. Run verliert **mehr** als vorhergesagt (−12 statt −3 bis −7) und trifft damit die Zielquote von rund 14; der Anfänger verliert 5 und liegt mit 6 noch über dem Ziel (höchstens 2); gezielt liegt mit 41 etwas über dem Korridor 34–38. Offen: beide Änderungen (Sturmfront, Häufigkeit) sind vermischt; Zufallsbreite bei 48 Läufen etwa ±4.
+
+## Messung M20: breitere Koloniekarte (2026-12-22)
+
+Aufbau wie M19 (144 Runs, TS-Bot, `utility`, ganzer Lauf). Zwei Batches mit demselben Code: alte Karte als Kontrolle (`20261222_m20_oldmap`, Randfelder per Config in einer Kopie abgeschaltet) und aktuelle Karte (`20261222_m20_newmap`).
+
+| Siege von 48 | M19 (PHP) | alte Karte | breite Karte |
+|---|---|---|---|
+| `aimless` | 6 | 5 | 4 |
+| `default` | 15 | 14 | 13 |
+| `focus` | 41 | 37 | 29 |
+
+Gemessen je Run: Erkundungen 19 → 32,6; letzte Erkundung Sol 8 → 17; Phase 2 ab Sol 11,4 → 14,5.
+
+AP je Regel in Phase 1 (`npm run budget`, gemessen, alte → breite Karte): Erkunden 26 → 54, AP insgesamt 65 → 84, Forschung 3–6 → 0,1, Tiefenscan 2–4 → 0–0,4; Phase 1 endet im Median Sol 11 → 14. Das Erkunden verdrängt in Phase 1 Forschung und Tiefenscan.
+
+Einordnung: Bei 48 Läufen streut die Siegzahl um etwa ±4. Die Unterschiede bei `aimless` und `default` sind Rauschen, `focus` 37 → 29 ist ein Hinweis, kein sicherer Effekt; belastbarer ist der spätere Beginn von Phase 2. Eine Hypothese wurde vor der Messung nicht notiert.
+
+Der Bot deckt jedes unerforschte Feld auf, auch die Randfelder (`exploreCandidate`, `bot/legacy.ts`); ein Spieler muss das nicht. Vermutlich überzeichnet M20 deshalb den Karteneffekt. Seit 2026-12-22 erkundet der Bot Randfelder nur, wenn keine freie Lagerstätte bekannt ist (`test/botExplore.test.ts`); geplant als M21 in zwei Schritten: erst die neue Sanktion mit altem Bot, dann mit neuem. Nächster Schritt wäre eine Wiederholung mit zurückhaltendem Erkunden: Der Schalter `exploreOnlyWhenNeeded` (Profil `lean-explore`) existiert, bremst aber alle Erkundung, nicht nur die der Randfelder.
+
+### Hypothesen M21 (notiert vor der Messung, 2026-12-22, Annahmen)
+
+- **A (neue Sanktion als Wahl, alter Bot), gegen M20:** `focus` 29 → 30–35 Siege von 48, `aimless` und `default` innerhalb der Streuung. Widerlegt, wenn `focus` unter 26 fällt.
+- **B (zusätzlich Randfelder nur bei Bedarf), gegen A:** Erkundungen je Run 32,6 → 18–25, Phase 2 im Mittel ab Sol 13 oder früher, `focus` steigt. Widerlegt, wenn die Erkundungen über 28 bleiben.
+
+### Ergebnis M21 (2026-12-22, `20261222_m21a`, `20261222_m21b`, je 144 Runs, gemessen)
+
+| | M20 | A | B | Owner-Ziel |
+|---|---|---|---|---|
+| `aimless` | 4 | 4 | 6 | höchstens 2 |
+| `default` | 13 | 13 | 18 | rund 14 |
+| `focus` | 29 | 29 | 40 | 34–38 |
+| Erkundungen je Run | 32,6 | 32,6 | 20,4 | – |
+| Phase 2 ab Sol (Mittel) | 14,5 | 14,5 | 11,4 | – |
+
+A: nicht widerlegt, aber unter der Vorhersage; die Sanktion als Wahl ändert die Siegzahlen nicht. B: wie vorhergesagt. Der Rückgang in M20 kam vom Erkundungsverhalten des Bots, nicht von der Karte. Mit zurückhaltendem Erkunden liegen die Siege wieder nahe M19 und leicht über den Zielen (Streuung etwa ±4).
+
+Sanktion (B): ausgelöst in 95 von 144 Runs, davon 62× Gebühr, 33× Berater. Der Bot zahlt immer, wenn die Credits reichen; die Aufteilung sagt nichts über die Wahl eines Spielers.
+
+### M22: Wohnraum und Bauleistung (Owner 2026-12-22)
+
+Basis M21 B (6/18/40). Gleiche 144 Läufe (Seeds 1–16), Bot unverändert. Hypothesen vor der Messung:
+
+- A (6 statt 8 Kolonisten je Wohnstufe): Siege sinken auf etwa 3/13/34.
+- B (7 Kolonisten, Wohnstufe 5 statt 4 AP): etwa 4/15/37.
+- C (bessere Variante plus Bauleistung 38 statt 32): wenige Siege weniger, vor allem gezielt; Bauleistung deutlich seltener erfüllt.
+
+Ergebnis (gemessen, je 144 Läufe; Kontrolle: 18 Läufe einer unveränderten Kopie sind identisch mit M21 B):
+
+| | M21 B | A: 6 Kol. | B: 7 Kol., 5 AP | C: B + Bauleistung 38 |
+|---|---|---|---|---|
+| Siege `aimless` / `default` / `focus` (je 48) | 6 / 18 / 40 | 14 / 25 / 39 | 11 / 28 / 36 | 7 / 23 / 34 |
+| Bauleistung erfüllt (von je 20 gestellten) | 6 / 6 / 9 | 13 / 15 / 12 | 8 / 8 / 5 | 0 / 0 / 0 |
+| Sole mit Hunger | 18 / 10 / 3 % | 11 / 8 / 4 % | 6 / 2 / 1 % | 7 / 4 / 2 % |
+
+A und B widerlegt: weniger Kolonisten je Wohnstufe machen das Spiel leichter. Beobachtet: weniger Hunger, bei A außerdem Bauleistung deutlich öfter erfüllt (zusätzliche Wohnstufen zählen mit). Die Ursache ist nicht belegt. Bauleistung 38 erreicht der Bot in keinem Lauf. Keine Werte geändert.
+
+D (8 Kolonisten, Bauleistung 35, gemessen, 144 Läufe): Siege 3 / 14 / 37 (Basis 6 / 18 / 40, Ziele ≤2 / ~14 / 34–38). Bauleistung in 0 von 60 gestellten Fällen erfüllt; kein Lauf kommt über 34 Gebäudestufen. Die Siegzahlen entsprechen also einem Ziel, das der Bot nicht erreicht; ob ein Mensch 35 erreicht, ist nicht gemessen. Owner 2026-12-22: Bauleistung 35 übernommen, Kolonisten und AP bleiben.

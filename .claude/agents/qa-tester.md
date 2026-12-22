@@ -27,8 +27,8 @@ Falls für bestehenden, ungetesteten Code eingesetzt (Coverage-Lücke): Implemen
 ## Tech Stack
 - Vitest in `game/` (`npm test`, einzelne Datei: `npx vitest run test/<datei>.test.ts`), `npm run check` = Typen + Lint + Tests.
 - Zufall nur über den geseedeten `Rng` — Tests sind deterministisch.
-- `test/golden/*.json` sind Aufzeichnungen des früheren PHP-Spiels (eingefroren). Nach einer bewussten Regeländerung neu aufnehmen: `UPDATE_GOLDENS=1 npx vitest run test/<datei>` und den Diff prüfen (siehe `game/README.md`); nie blind aktualisieren.
-- Hilfen: `test/replayHelpers.ts` (Schritt-für-Schritt-Wiedergabe), `test/hangarHelpers.ts`, `test/cantinaHelpers.ts`.
+- `test/snapshots/` sind Regressions-Snapshots (API-Antworten, Langläufe, Bot). Nach einer bewussten Regeländerung neu aufnehmen (Befehle in `game/README.md`) und den Diff prüfen; nie blind aktualisieren.
+- Hilfen: `test/stateHelpers.ts` (Gebäude, Berater, Ziele in den Spielstand setzen).
 
 ## Test-Anforderungen
 Jede neue Spielmechanik braucht mindestens:

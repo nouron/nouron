@@ -26,7 +26,7 @@ game/                   -- TypeScript-Spielkern (npm run check = Typen + Lint + 
   src/data/config/      -- Balance-Werte (game, buildings, advisors, knowledge, missions, ...) mit Kommentaren
   src/data/reference.json, lang/{de,en}.json
   bot/                  -- Playtest-Bot und Auswertung (npm run bot / budget / idle)
-  test/                 -- Vitest; test/golden/ = Aufzeichnungen des früheren PHP-Spiels
+  test/                 -- Vitest; test/snapshots/ = Regressions-Snapshots
 frontend/               -- SvelteKit-App
   src/routes/           -- Seiten: (game) im Lauf, (infra) Lobby/Ergebnis/Einstellungen
   src/lib/              -- components/, stores/, styles/, js/ (Hexfeld- und Techtree-Zeichner), i18n.ts
@@ -42,7 +42,7 @@ Schichtung im Frontend: `Svelte-Seite → api() → game/src/api → game/src/ru
 - Frontend: SvelteKit (`frontend/`, Node 22) — läuft ohne Server, der TS-Spielkern in `game/` antwortet im Browser. Lokal: in `frontend/` `npm run dev`. Texte: `game/src/data/lang/{de,en}.json` (von Hand gepflegt); im Code via `t('bereich.key')`; kein Blade, kein Alpine, kein PicoCSS; nur der `bootstrap-icons`-Font bleibt.
 - Stammdaten (Ressourcen, Gebäude, Berater, Schiffe, Gebäudekosten): `game/src/data/reference.json`; Config überschreibt die Zeilen (`game/src/data.ts`).
 - Node 22: TS-Skripte laufen mit `node --experimental-strip-types` (keine Parameter-Properties, keine Enums).
-- Aufzeichnungen `game/test/golden/` nach bewusster Regeländerung neu aufnehmen: `UPDATE_GOLDENS=1 npx vitest run test/<datei>` (siehe `game/README.md`), Diff prüfen.
+- Snapshots in `game/test/snapshots/` nach bewusster Regeländerung neu aufnehmen (API und Langläufe `npx vitest run test/<datei> -u`, Bot `UPDATE_BOT_LOGS=1`; siehe `game/README.md`), Diff prüfen.
 - Techtree-Koordinaten phase-lokal (Zeile/Spalte innerhalb Phase), nicht global
 - Trust-Events (`game.trust.*`): Keys `encounter_won`, `encounter_lost`, `colony_threatened` (nicht `combat_*`)
 - Vertrauen heißt in Code, Config und Spielstand `trust` (nie `moral`); deutscher UI-Label ist `Vertrauen`
