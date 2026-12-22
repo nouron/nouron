@@ -7,7 +7,7 @@ import { freeSupply, levelOf, reservesFirstLevel, workplaces } from '../rules/ec
 import { activeHint } from '../rules/hints.ts';
 import { BAR, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, SCIENCELAB, UPLINK_STATION } from '../rules/ids.ts';
 import { curveYield, knowledgeLevel } from '../rules/knowledge.ts';
-import { hungerTrust, organicsBalance, staffingShare, trustBreakdown } from '../rules/tick.ts';
+import { hungerTrust, nextTrust, organicsBalance, staffingShare, trustBreakdown } from '../rules/tick.ts';
 import type { GameState } from '../state.ts';
 import type { Translate } from './i18n.ts';
 import type { Ctx, Routes } from './index.ts';
@@ -50,7 +50,8 @@ function trustView(state: GameState) {
     .filter(([key, value]) => lab || key === 'base' || value !== 0)
     .map(([key, value]) => (lab ? { key, value } : { key }));
 
-  const next = bandOf(live.total).key;
+  const coming = nextTrust(state);
+  const next = bandOf(coming).key;
   return {
     band: band.key,
     ap: band.ap,
@@ -58,7 +59,7 @@ function trustView(state: GameState) {
     lab,
     sources,
     ...(lab
-      ? { total: trust, ...(live.total !== trust ? { next_total: live.total, next_band: next } : {}) }
+      ? { total: trust, ...(coming !== trust ? { next_total: coming, next_band: next } : {}) }
       : next !== band.key
         ? { next_band: next }
         : {}),
@@ -74,7 +75,8 @@ function harvesterFlow(state: GameState, share: number) {
   let geology = 0;
   for (const b of state.buildings) {
     if (b.buildingId !== HARVESTER || b.level <= 0 || b.tileX === null) continue;
-    if ((b.pendingUntilTick ?? -1) >= state.tick || (b.outageUntilTick ?? -1) >= state.tick) continue;
+    // What the next Sol delivers: a move or an outage that ends with this Sol no longer counts.
+    if ((b.pendingUntilTick ?? -1) > state.tick || (b.outageUntilTick ?? -1) > state.tick) continue;
     const tile = state.tiles.find((x) => x.q === b.tileX && x.r === b.tileY);
     const max = tile ? (limits[tile.tileType] ?? 0) : 0;
     if (!tile || max <= 0 || Math.min(tile.resourceAmount ?? max, max) <= 0) continue;

@@ -2886,7 +2886,7 @@
    "lab": true,
    "sources": [],
    "total": 50,
-   "next_total": 56,
+   "next_total": 57,
    "next_band": "stable"
   },
   "colony_ap": 8,
@@ -9364,7 +9364,7 @@
    "lab": true,
    "sources": [],
    "total": 50,
-   "next_total": 55,
+   "next_total": 59,
    "next_band": "stable"
   },
   "colony_ap": 0,

@@ -77,17 +77,27 @@ Nicht gelesen: die Ansichts-Hälften der API (ob angezeigte Zahlen den wirkenden
 
 ### Teil 2: angezeigte gegen wirkende Zahlen (2026-12-22)
 
-- [ ] **C13 Die Vertrauens-Vorschau für den nächsten Sol ist falsch** (`api/shell.ts`, `trustView`). Nachgestellt: nach der großen Kolonisten-Zulage sagt die Vorschau 52, tatsächlich sind es 55. Sie rechnet mit dem laufenden statt dem nächsten Sol; laut Code gilt das auch für abklingende Ereignisse.
-- [ ] **C14 Regolith-Vorschau nach einem Harvester-Ausfall um einen Sol daneben** (`api/shell.ts`): am letzten Ausfall-Sol zeigt sie 0, der nächste Sol fördert wieder (aus dem Code, nicht nachgestellt).
+- [x] **C13 Die Vertrauens-Vorschau für den nächsten Sol ist falsch** (`api/shell.ts`, `trustView`). Nachgestellt: nach der großen Kolonisten-Zulage sagt die Vorschau 52, tatsächlich sind es 55. Sie rechnet mit dem laufenden statt dem nächsten Sol; laut Code gilt das auch für abklingende Ereignisse.
+- [x] **C14 Regolith-Vorschau nach einem Harvester-Ausfall um einen Sol daneben** (`api/shell.ts`): am letzten Ausfall-Sol zeigt sie 0, der nächste Sol fördert wieder (aus dem Code, nicht nachgestellt).
 - [ ] **C15 Der Sol-Bericht verschweigt neue Nexus-Schuld.** Reichen die Credits nicht für den Unterhalt, steht dort der volle Abzug; dass der Rest zur Schuld wird, fehlt (aus dem Code).
 
-Frage an den Owner: **Q2 Kostet das Versetzen des Harvesters einen Sol Förderung?** Das GDD sagt ja („ein Sol ohne Regolith-Produktion“). Das Spiel fördert beim nächsten Sol-Wechsel trotzdem (nachgestellt: Vorschau 0, gefördert 18). Entweder Regel oder GDD und Vorschau anpassen; die Regeländerung wäre eine Balance-Änderung.
+- [x] **Q2 Versetzen des Harvesters:** Entscheidung: keine Förderpause, wie das Spiel es bisher macht. GDD und Vorschau angeglichen.
 
 Nicht gelesen: Teile von `api/actions.ts`, `log.ts` und `nexusDb.ts`, die meisten Svelte-Seiten (kommen im Oberflächen-Audit), Zeichner, Bot.
 
-## 3. Oberflächen-Audit
+## 3. Oberflächen-Audit (2026-12-22)
 
-Noch offen. Beim Aufräumen aufgefallen:
+Geprüft: alle Seiten mit frischem und spätem Spielstand auf 320, 390 und 1280 px, deutsch und englisch, dazu Hinweise, Gebäude-Sheet, „Sol beenden?“-Abfrage und Tastaturreihenfolge.
 
-- Viele Stilregeln setzen noch PicoCSS zurück, das es nicht mehr gibt.
-- Die Höhe der Techtree-Fläche hängt vom Zeitpunkt der Messung ab (einmal 7 px Abweichung).
+- [ ] **U1 Das Banner „Alle Kolonisten sind beschäftigt“ verschwindet nie.** Nachgestellt: 88 von 90 beschäftigt, 2 frei, Banner steht trotzdem. Der Merker wird nur gesetzt, nie gelöscht (`rules/tick.ts`). Als Info-Karte statt Banner zeigen.
+- [ ] **U2 Die Koloniekarte ist nicht per Tastatur bedienbar:** kein Feld ist mit Tab erreichbar.
+- [ ] **U3 Die „Sol beenden?“-Abfrage ist kein echter Dialog:** ohne Dialog-Rolle, ohne Fokuswechsel, ohne Escape (`SolButton.svelte`).
+- [ ] **U4 Kommandozentrale läuft bei 320 px um 57 px über:** Zielzähler und dritter Rohstoff-Chip sind abgeschnitten.
+- [ ] **U5 Graue Schrift ist zu blass** (Kontrast 2,1 bis 2,6 statt 4,5): Zielzähler, „Zustand“ im Hangar, Sol-Trenner im Protokoll, leere Zustände, Seitenpanel-Text am Desktop.
+- [ ] **U6 Protokoll zeigt jeden AP-Klick als eigene Zeile** (im späten Spiel über 200 Einträge). Gleiche Einträge eines Sols zusammenfassen.
+- [ ] **U7 Gesperrte Cantina und gesperrter Hangar** (nur per Adresse erreichbar) zeigen nackten Text ohne Rand; die Cantina-Infokarte hat statt Bild ein großes „i“.
+- [ ] **U8 Berater-Karten zeigen den Platzhalter „Name folgt“.**
+- [ ] **U9 Techtree zeigt auch auf Englisch „Stufe“** (Frontend, gehört zu C4).
+- [ ] **U10 Techtree-Zeichenfläche hat keinen sichtbaren Fokusrahmen.**
+
+Nicht geprüft: Sol-Bericht, Zielbildschirm, Ergebnis-Seite, Hangar-Dialoge, Screenreader, echtes Gerät.

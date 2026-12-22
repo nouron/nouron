@@ -2,6 +2,7 @@
 
 ## 2026-12-22
 
+- Vorschau in der Kopfleiste: Vertrauen und Regolith zeigen jetzt, was der nächste Sol bringt. GDD: Versetzen des Harvesters hat keine Förderpause (Owner).
 - Spielstand: zwei offene Tabs überschreiben sich nicht mehr; ein unlesbarer Stand zeigt eine Seite zum Sichern, Laden oder Neubeginn. Der Hinweis beim Schiffskauf auf Nexus-Kredit nennt die Fälligkeit mit der nächsten Darlehensrate.
 - Spielstand in den Einstellungen als Datei sichern und laden; `npm run scenario` erzeugt Test-Spielstände (Phase 2, kurz vor Ende, Vertrauenskrise u. a.).
 - Aufgeräumt (Audit Schritt 1): Gebäudebilder als echtes WebP (Erstdownload rund 45 MB kleiner), ungenutzte Grafiken, Stilregeln, Texte, PHP-Kommentare und überholte Dokumente entfernt; neuer Test prüft die Grafikdateien.

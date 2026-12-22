@@ -182,6 +182,23 @@ export function trustBreakdown(state: GameState) {
   return { ...parts, total: Math.max(config.game.trust.min, Math.min(config.game.trust.max, sum)) };
 }
 
+/**
+ * Trust as the next Sol will count it, if nothing else happens: events move one Sol on, and the colony eats
+ * from its stock and what it grows.
+ */
+export function nextTrust(state: GameState): number {
+  const tick = state.tick + 1;
+  const { harvest, need } = organicsBalance(state);
+  const unfed = Math.max(0, need - state.resources.organics - harvest);
+  const fed = unfed === 0;
+  return trustBreakdown({
+    ...state,
+    tick,
+    hunger: fed ? { streak: 0, unfed: 0, need: 0 } : { streak: state.hunger.streak + 1, unfed, need },
+    trustEvents: fed && need >= 1 ? [...state.trustEvents, { tick, type: 'well_fed' }] : state.trustEvents,
+  }).total;
+}
+
 function trust(state: GameState): void {
   state.trustParts = trustBreakdown(state);
   state.resources.trust = state.trustParts.total;
