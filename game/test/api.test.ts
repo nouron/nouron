@@ -81,7 +81,7 @@ describe('session', () => {
   it('does not overwrite a save it cannot read', async () => {
     const store = memorySessionStore('{"run":{"id":"broken"}}');
     const api = createLocalApi(deps(store), routes);
-    await expect(api.handle('POST', '/spend/7')).rejects.toThrow(/invalid save/);
+    expect(await api.handle('POST', '/spend/7')).toMatchObject({ status: 422, body: { error: 'save_unreadable' } });
     expect(await store.load()).toBe('{"run":{"id":"broken"}}');
   });
 

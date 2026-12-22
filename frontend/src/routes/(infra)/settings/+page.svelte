@@ -4,6 +4,7 @@
 	import Button from '#lib/components/Button.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import { api } from '#lib/stores/api.ts';
+	import { downloadSave, loadSave } from '#lib/js/saveFile.ts';
 	import { locale as currentLocale, t, useLocale } from '#lib/i18n.ts';
 
 	type Data = {
@@ -42,15 +43,6 @@
 		}
 	}
 
-	async function download() {
-		const { save } = await api<{ save: string }>('/save');
-		const link = document.createElement('a');
-		link.href = URL.createObjectURL(new Blob([save], { type: 'application/json' }));
-		link.download = `nouron-${new Date().toISOString().slice(0, 10)}.json`;
-		link.click();
-		URL.revokeObjectURL(link.href);
-	}
-
 	let picker = $state<HTMLInputElement>();
 	let chosen = $state<File | null>(null);
 
@@ -63,10 +55,7 @@
 	async function load() {
 		const file = chosen!;
 		chosen = null;
-		const res = await api<Result>('/save', { method: 'PUT', body: { save: await file.text() }, allowError: true });
-		// A full reload: language, texts and the frame around the screens come from the loaded game.
-		if (res.ok) window.location.assign('/lobby');
-		else alert = { type: 'error', text: res.message ?? '' };
+		if (!(await loadSave(file))) alert = { type: 'error', text: t('settings.save_load_failed') };
 	}
 </script>
 
@@ -128,9 +117,9 @@
 			<h2><i class="bi bi-floppy"></i> {t('settings.save_title')}</h2>
 			<p class="help">{t('settings.save_help')}</p>
 			<div class="save-actions">
-				<Button onclick={download}>{t('settings.save_download')}</Button>
+				<Button onclick={downloadSave}>{t('settings.save_download')}</Button>
 				<Button variant="secondary" onclick={() => picker?.click()}>{t('settings.save_load')}</Button>
-				<input bind:this={picker} type="file" accept=".json,application/json" hidden onchange={choose} />
+				<input bind:this={picker} type="file" accept=".json,application/json" style="display: none" onchange={choose} />
 			</div>
 		</section>
 	</div>

@@ -25,7 +25,10 @@ function open(): Promise<IDBDatabase> {
 export function indexedDbSessionStore(): SessionStore {
   let db: Promise<IDBDatabase> | null = null;
   const connect = () => (db ??= open());
+  // Web Locks need a secure context; without them only reloading before each call protects the save.
+  const locks = (globalThis.navigator as Navigator | undefined)?.locks;
   return {
+    ...(locks && { exclusive: <T>(work: () => Promise<T>) => locks.request(`${DB}-${TABLE}`, work) as Promise<T> }),
     async load() {
       const value: unknown = await done((await connect()).transaction(TABLE).objectStore(TABLE).get(KEY));
       return typeof value === 'string' ? value : null;

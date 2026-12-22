@@ -49,8 +49,8 @@ Angenommene Last: ein Spieler, ein Browser, möglicherweise mehrere Tabs.
 
 ### Muss behoben werden
 
-- [ ] **C1 Zwei offene Tabs überschreiben sich gegenseitig** (`game/src/api/index.ts`). Jeder Tab hält den Spielstand im Speicher. Nachgestellt: Tab A beendet einen Sol, Tab B ändert danach den Namen, der Sol ist weg. Fix: vor jedem Aufruf neu laden und Schreiben mit `navigator.locks` sperren (Laden kostet rund 5 ms).
-- [ ] **C2 Ein unlesbarer Spielstand sperrt das Spiel.** Lobby und Kolonie zeigen den rohen Prüffehler, die Einstellungen bleiben leer; auch „Spielstand laden“ hilft nicht. Kann nach einer Änderung am Spielstandformat im eigenen Browser passieren, dann helfen nur die Entwicklerwerkzeuge. Fix: Fehlerseite mit „Stand sichern“, „Datei laden“, „neu beginnen“. Priorität entscheidet der Owner.
+- [x] **C1 Zwei offene Tabs überschrieben sich gegenseitig.** Behoben: vor jedem Aufruf wird der Stand neu gelesen, Lesen und Schreiben laufen unter einer Sperre über alle Tabs (Web Locks). Die Sperre braucht `https` oder `localhost`. Ein zweiter Tab zeigt bis zur nächsten Aktion noch die alten Werte.
+- [x] **C2 Ein unlesbarer Spielstand sperrte das Spiel.** Behoben: eigene Seite mit „Spielstand sichern“, „Spielstand laden“ und „Neu beginnen“.
 
 ### Sollte behoben werden
 
@@ -68,7 +68,7 @@ Angenommene Last: ein Spieler, ein Browser, möglicherweise mehrere Tabs.
 - [ ] **C11 Toter Code für einen zweiten Harvester** (Koloniekarte schickt `instance_id`, die niemand liest; es gibt immer nur einen).
 - [ ] **C12 `api/cantina.ts`** (890 Zeilen) mischt Ansichten und Befehle mehrerer Figuren.
 
-Frage an den Owner: **Q1** Ein auf Nexus-Kredit gekauftes Schiff wird bei laufender Rückzahlungsaufgabe mit der nächsten Rate komplett fällig. So gewollt?
+- [x] **Q1 Kreditschiff während der Rückzahlung:** so entschieden (Spec 2026-11-29). Der Hinweis beim Kauf nennt jetzt die Fälligkeit mit der nächsten Rate.
 
 Notiz: Protokoll und Aktionsliste wachsen unbegrenzt (Sol 95: 192 KB), bei 100 Sol unkritisch.
 

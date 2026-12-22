@@ -697,6 +697,7 @@
         "hangar_standard_purchase": "Standardkauf",
         "hangar_nexus_credit": "Nexus-Kredit",
         "hangar_nexus_credit_hint": "0 CR jetzt — Nexus-Schulden steigen",
+        "hangar_nexus_credit_hint_due": "0 CR jetzt — der Preis wird mit der nächsten Darlehensrate fällig",
         "hangar_consul_ap_title": "Konsul-Verhandlung",
         "hangar_consul_required": "Für eine Verhandlung wird ein verfügbarer Konsul benötigt.",
         "hangar_consul_ap_label": "AP investieren (spart :amount CR)",
@@ -1570,6 +1571,10 @@
         "save_download": "Spielstand sichern",
         "save_load": "Spielstand laden",
         "save_load_confirm": "Der aktuelle Spielstand wird durch die Datei ersetzt.",
+        "recovery_title": "Spielstand nicht lesbar",
+        "recovery_text": "Der gespeicherte Spielstand passt nicht zu dieser Spielversion oder ist beschädigt. Sichere ihn als Datei, lade einen anderen Stand oder beginne neu.",
+        "recovery_reset": "Neu beginnen",
+        "recovery_reset_confirm": "Der gespeicherte Spielstand wird gelöscht. Sichere ihn vorher, wenn du ihn behalten willst.",
         "save_load_failed": "Diese Datei ist kein lesbarer Spielstand."
     },
     "ships": {

@@ -697,6 +697,7 @@
         "hangar_standard_purchase": "Standard purchase",
         "hangar_nexus_credit": "Nexus credit",
         "hangar_nexus_credit_hint": "0 CR now — Nexus debt increases",
+        "hangar_nexus_credit_hint_due": "0 CR now — the price falls due with the next loan instalment",
         "hangar_consul_ap_title": "Consul Negotiation",
         "hangar_consul_required": "An available Consul is required for a negotiation.",
         "hangar_consul_ap_label": "Invest AP (saves :amount CR)",
@@ -1572,6 +1573,10 @@
         "save_download": "Save to file",
         "save_load": "Load from file",
         "save_load_confirm": "The file replaces your current saved game.",
+        "recovery_title": "Save game unreadable",
+        "recovery_text": "The stored save does not fit this version of the game or is damaged. Keep a copy as a file, load another save or start over.",
+        "recovery_reset": "Start over",
+        "recovery_reset_confirm": "The stored save is deleted. Download it first if you want to keep it.",
         "save_load_failed": "This file is not a readable saved game."
     },
     "ships": {

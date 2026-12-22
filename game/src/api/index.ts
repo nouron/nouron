@@ -1,5 +1,6 @@
 // The local stand-in for Laravel's /api/v1: same paths, same JSON, answered from the session.
 import { type Texts, type Translate, translator } from './i18n.ts';
+import { SaveError } from '../state.ts';
 import { parseSession, type Session, type SessionStore, settle } from './session.ts';
 
 export interface Deps {
@@ -67,7 +68,10 @@ function match(routes: Routes, method: string, pathname: string) {
 
 export function createLocalApi(deps: Deps, routes: Routes): LocalApi {
   const t = deps.translate ?? translator(deps.texts);
-  let session: Session | null = null;
+  /** The last parsed save; another tab may have written a newer one since. */
+  let known: { json: string | null; session: Session } | null = null;
+  const exclusive = <T>(work: () => Promise<T>): Promise<T> =>
+    deps.store.exclusive ? deps.store.exclusive(work) : work();
   let queue: Promise<unknown> = Promise.resolve();
   let solRunning = false;
 
@@ -76,7 +80,22 @@ export function createLocalApi(deps: Deps, routes: Routes): LocalApi {
     const found = match(routes, method, pathname);
     if (!found) return { status: 404, body: { message: 'Not Found' } };
 
-    session ??= parseSession(await deps.store.load());
+    const json = await deps.store.load();
+    let session: Session;
+    if (known?.json === json) session = known.session;
+    else {
+      try {
+        session = parseSession(json);
+        known = { json, session };
+      } catch (error) {
+        if (!(error instanceof SaveError)) throw error;
+        // Only the way out is open: keep a copy, load a file, or start over.
+        if (method === 'GET' && pathname === '/save') return { status: 200, body: { save: json } };
+        if (pathname !== '/save') return { status: 422, body: { error: 'save_unreadable' } };
+        // A stand-in for the save routes to write into; never remembered, or the broken save would pass as empty.
+        session = parseSession(null);
+      }
+    }
     const draft = structuredClone(session);
     const res = found.route({
       session: draft,
@@ -89,10 +108,11 @@ export function createLocalApi(deps: Deps, routes: Routes): LocalApi {
     const status = res.status ?? 200;
     if (status < 400 || res.keep) {
       settle(draft, deps.today());
-      const json = JSON.stringify(draft);
-      if (json !== JSON.stringify(session)) {
-        await deps.store.save(json);
-        session = draft;
+      const next = JSON.stringify(draft);
+      // An unreadable save is replaced even by a session that looks unchanged.
+      if (next !== JSON.stringify(session) || (method !== 'GET' && pathname === '/save')) {
+        await deps.store.save(next);
+        known = { json: next, session: draft };
       }
     }
     return { status, body: res.body };
@@ -104,7 +124,7 @@ export function createLocalApi(deps: Deps, routes: Routes): LocalApi {
       // As in Laravel: a double click must not push the run two Sols forward.
       if (isSol && solRunning) return Promise.resolve({ status: 409, body: { error: 'sol_advance_in_progress' } });
       if (isSol) solRunning = true;
-      const result = queue.then(() => run(method, path, body));
+      const result = queue.then(() => exclusive(() => run(method, path, body)));
       queue = result
         .catch(() => undefined)
         .finally(() => {

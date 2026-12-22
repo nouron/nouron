@@ -12,6 +12,7 @@ import type { GameState } from '../state.ts';
 import { tileView } from './colony.ts';
 import type { Translate } from './i18n.ts';
 import type { Ctx, Res, Routes } from './index.ts';
+import { openTask } from './commandCenter.ts';
 
 type Ship = GameState['ships'][number];
 type Fields = Record<string, unknown>;
@@ -373,6 +374,7 @@ function screen({ session, t }: Ctx): Res {
       hasPilot: state.advisors.some((a) => a.personellId === config.advisors.pilot.id),
       shipCosts,
       consulApDiscount: perAp,
+      creditDueWithRate: openTask(state, 'task_nexus_repayment', 'colony.nexus_repayment', 0) !== null,
       canUseNexusCredit: levelOf(state, COMMAND_CENTER) >= config.game.hangar.nexus_credit_min_cc_level,
       hasAktivierterKonsul: rank > 0,
       verfuegbareVerhandlungsAP: rank > 0 ? apAvailable(state) : 0,
