@@ -187,9 +187,13 @@
 </button>
 
 {#if confirmAp !== null}
-	<div class="sol-overlay" use:portal>
-		<div class="sol-dialog">
-			<h3 class="sol-dialog__title">{t('colony.sol_confirm_title')}</h3>
+	<dialog
+		class="sol-dialog"
+		aria-labelledby="sol-confirm-title"
+		{@attach (d: HTMLDialogElement) => d.showModal()}
+		onclose={() => (confirmAp = null)}
+	>
+			<h3 class="sol-dialog__title" id="sol-confirm-title">{t('colony.sol_confirm_title')}</h3>
 			{#if confirmAp > 0}
 				<p class="sol-dialog__body">{t('colony.sol_confirm_body', { ap: confirmAp })}</p>
 				<p class="sol-dialog__body">{t('colony.sol_confirm_expire')}</p>
@@ -207,8 +211,7 @@
 					>{t('colony.sol_confirm_end_anyway')}</button
 				>
 			</div>
-		</div>
-	</div>
+	</dialog>
 {/if}
 
 {#if loading}

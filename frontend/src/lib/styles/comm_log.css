@@ -50,7 +50,7 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: #b0b0bc;
+    color: var(--color-text-secondary, #6b6b7a);
     margin: 1.25rem 0 0.5rem;
 }
 
@@ -121,7 +121,7 @@
 .comm-entry-collapsed {
     flex-shrink: 0;
     font-size: 0.7rem;
-    color: #999;
+    color: var(--color-text-secondary, #6b6b7a);
     background: #f0f0f4;
     padding: 0.1rem 0.45rem;
     border-radius: var(--radius-pill);
@@ -134,7 +134,7 @@
 .comm-entry-sol {
     flex-shrink: 0;
     font-size: 0.78rem;
-    color: #a0a0ac;
+    color: var(--color-text-secondary, #6b6b7a);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
@@ -288,7 +288,7 @@
 .comm-empty {
     padding: 3rem 1rem;
     text-align: center;
-    color: #a0a0ac;
+    color: var(--color-text-secondary, #6b6b7a);
     font-size: 0.9rem;
     font-family:
         system-ui,

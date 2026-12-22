@@ -324,7 +324,12 @@ function colonyData({ session, t }: Ctx) {
         .filter((x) => x.isExplored && (x.resourceMax ?? 0) > 0 && (x.resourceAmount ?? 0) > 0)
         .filter((x) => !workedKeys.has(`${String(x.q)},${String(x.r)}`))
         .map((x) => ({ q: x.q, r: x.r })),
-      supplyCapFull: state.supplyCapFull,
+      // The one-time card: latched by the rules, shown only while it is still true.
+      supplyCapFull:
+        state.supplyCapFull &&
+        freeSupply(state) <= 0 &&
+        session.profile.hintsEnabled &&
+        !session.profile.dismissed.includes('visit_supply_full'),
       findTotal: Object.values(config.game.finds.start_pool).reduce((sum, n) => sum + n, 0),
     },
   };

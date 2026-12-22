@@ -19,6 +19,12 @@
     padding: 2rem 2.5rem;
     max-width: 420px;
     width: 90%;
+    margin: auto;
+    border: 0;
+}
+.sol-dialog::backdrop {
+    background: rgba(26, 26, 30, 0.55);
+    backdrop-filter: blur(2px);
 }
 .sol-dialog__title {
     font-family: "Libre Baskerville", Baskerville, Georgia, serif;

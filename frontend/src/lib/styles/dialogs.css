@@ -83,7 +83,7 @@ dialog.sol-modal > article > header .sol-modal-close {
     border: none !important;
     box-shadow: none !important;
     cursor: pointer;
-    color: #bbb;
+    color: var(--color-text-secondary, #6b6b7a);
     font-size: 1rem;
     line-height: 1;
     width: auto !important;
