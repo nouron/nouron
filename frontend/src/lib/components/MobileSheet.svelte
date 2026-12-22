@@ -6,6 +6,7 @@
 	import { beforeNavigate, pushState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { t } from '#lib/i18n.ts';
+	import { swipeDismiss } from '#lib/swipeDismiss.ts';
 
 	let {
 		open,
@@ -99,44 +100,9 @@
 		}
 	});
 
-	// Card look: swipe the card sideways, or up once the content cannot scroll further, to dismiss it. The card follows the
-	// finger while it moves; a short swipe springs back. Plain touch events, so vertical scrolling stays with the browser.
+	// Card look: swipe the card away (lib/swipeDismiss.ts). The card follows the finger while it moves.
 	let dragX = $state(0);
-	let dragging = $state(false);
-	let startX = 0;
-	let startY = 0;
-	let axis: 'x' | 'y' | null = null;
-	let bodyEl = $state<HTMLElement>();
-
-	function onTouchStart(e: TouchEvent) {
-		if (!card || e.touches.length !== 1) return;
-		startX = e.touches[0].clientX;
-		startY = e.touches[0].clientY;
-		axis = null;
-	}
-	function onTouchMove(e: TouchEvent) {
-		if (!card || e.touches.length !== 1) return;
-		const dx = e.touches[0].clientX - startX;
-		const dy = e.touches[0].clientY - startY;
-		if (!axis && Math.max(Math.abs(dx), Math.abs(dy)) > 10) axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
-		if (axis === 'x') {
-			dragging = true;
-			dragX = dx;
-		}
-	}
-	function onTouchEnd(e: TouchEvent) {
-		if (!card) return;
-		const t0 = e.changedTouches[0];
-		const dx = t0.clientX - startX;
-		const dy = t0.clientY - startY;
-		dragging = false;
-		const atEnd = !bodyEl || bodyEl.scrollHeight - bodyEl.clientHeight - bodyEl.scrollTop < 2;
-		const closeSide = axis === 'x' && Math.abs(dx) > 90;
-		const closeUp = axis === 'y' && dy < -90 && atEnd;
-		dragX = 0;
-		axis = null;
-		if (closeSide || closeUp) onclose();
-	}
+	const swipe = swipeDismiss({ enabled: () => card, onDrag: (dx) => (dragX = dx), onDismiss: () => onclose() });
 
 	function onKeydown(e: KeyboardEvent) {
 		if (!open || e.key !== 'Escape') return;
@@ -168,11 +134,12 @@
 		<!-- svelte-ignore a11y_no_static_element_interactions (swipe is an extra way to close; Esc and the hidden close button stay) -->
 		<div
 			class="mobile-sheet__frame"
-			class:mobile-sheet__frame--drag={dragging}
+			class:mobile-sheet__frame--drag={dragX !== 0}
 			style={dragX ? `transform: translateX(${dragX}px); opacity: ${Math.max(0.35, 1 - Math.abs(dragX) / 320)}` : ''}
-			ontouchstart={onTouchStart}
-			ontouchmove={onTouchMove}
-			ontouchend={onTouchEnd}
+			ontouchstart={swipe.touchstart}
+			ontouchmove={swipe.touchmove}
+			ontouchend={swipe.touchend}
+			ontouchcancel={swipe.touchcancel}
 		>
 			<header class="mobile-sheet__head" class:mobile-sheet__head--hidden={card && captioned}>
 				<h2 id={titleId} class="mobile-sheet__title">{title}</h2>
@@ -180,7 +147,7 @@
 					<span aria-hidden="true">&#x2715;</span>
 				</button>
 			</header>
-			<div class="mobile-sheet__body {bodyClass}" bind:this={bodyEl}>
+			<div class="mobile-sheet__body {bodyClass}">
 				{@render children()}
 			</div>
 		</div>

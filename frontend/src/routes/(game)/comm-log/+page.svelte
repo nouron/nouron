@@ -31,13 +31,36 @@
 	let unread = $state(0);
 	let loaded = $state(false);
 	let loadError = $state('');
+	type Sanction = {
+		fee: number;
+		sols: number;
+		unanswered_sols: number;
+		advisors: { personell_id: number; name: string; rank: number }[];
+	};
+	let sanction = $state<Sanction | null>(null);
+	let answering = $state(false);
+	let reload = $state(0);
+
+	async function answer(choice: 'fee' | 'advisor', personellId?: number) {
+		answering = true;
+		try {
+			await api('/nexus/sanction', { method: 'POST', body: { choice, personell_id: personellId } });
+		} catch (e) {
+			loadError = String((e as Error).message ?? e);
+		}
+		answering = false;
+		reload++;
+		refreshShell();
+	}
 
 	// The layout remounts this page on a query change, so a plain load per mount is enough.
 	$effect(() => {
-		api<{ entries: Entry[]; unreadCount: number }>(`/comm-log?tab=${tab}`)
+		void reload;
+		api<{ entries: Entry[]; unreadCount: number; sanction?: Sanction | null }>(`/comm-log?tab=${tab}`)
 			.then((d) => {
 				entries = d.entries;
 				unread = d.unreadCount;
+				sanction = d.sanction ?? null;
 				loaded = true;
 				// Opening Nexus-Funk marks it read: the nav badge follows.
 				if (tab === 'nexus') refreshShell();
@@ -56,14 +79,30 @@
 
 <div class="comm-log-page">
 	<h1 class="sr-only">{t('comm_log.page_title')}</h1>
-	<nav class="comm-tabs" aria-label={t('comm_log.page_title')}>
-		<a href="/comm-log" class="comm-tab" class:comm-tab-active={tab === 'log'}><i class="bi bi-journal-text"></i> {t('comm_log.tab_log')}</a>
-		<a href="/comm-log?tab=nexus" class="comm-tab" class:comm-tab-active={tab === 'nexus'}>
-			<i class="bi bi-broadcast-pin"></i>
+	<nav class="tab-bar" aria-label={t('comm_log.page_title')}>
+		<a href="/comm-log" class="plain-tab" class:plain-tab--active={tab === 'log'} aria-current={tab === 'log' ? 'page' : undefined}>{t('comm_log.tab_log')}</a>
+		<a href="/comm-log?tab=nexus" class="plain-tab" class:plain-tab--active={tab === 'nexus'} aria-current={tab === 'nexus' ? 'page' : undefined}>
 			{t('comm_log.tab_nexus')}
 			{#if unread > 0}<span class="comm-unread-badge">{unread}</span>{/if}
 		</a>
 	</nav>
+
+	{#if sanction}
+		<section class="comm-nexus-card sanction" aria-label={t('comm_log.sanction_title')}>
+			<h2 class="sanction-title">{t('comm_log.sanction_title')}</h2>
+			<p class="comm-nexus-card-body">{t('comm_log.sanction_hint', { sols: sanction.unanswered_sols })}</p>
+			<div class="sanction-actions">
+				<button type="button" class="sol-btn sol-btn--primary" disabled={answering} onclick={() => answer('fee')}
+					>{t('comm_log.sanction_pay', { fee: sanction.fee })}</button
+				>
+				{#each sanction.advisors as a (a.personell_id)}
+					<button type="button" class="sol-btn sol-btn--ghost" disabled={answering} onclick={() => answer('advisor', a.personell_id)}
+						>{t('comm_log.sanction_withdraw', { name: a.name, sols: sanction.sols })}</button
+					>
+				{/each}
+			</div>
+		</section>
+	{/if}
 
 	{#if loaded && entries.length === 0}
 		<p class="comm-empty">{tab === 'nexus' ? t('comm_log.empty_nexus') : t('comm_log.empty_log')}</p>
@@ -114,6 +153,24 @@
 </div>
 
 <style>
+	.sanction-title {
+		font: 600 1rem system-ui, sans-serif;
+		letter-spacing: normal;
+		text-transform: none;
+		margin: 0 0 var(--space-sm);
+	}
+	.sanction-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-sm);
+	}
+	/* Long advisor names and terms wrap instead of running off the screen. */
+	.sanction-actions button {
+		min-height: 44px;
+		max-width: 100%;
+		white-space: normal;
+		text-align: left;
+	}
 	.load-error {
 		padding: var(--space-md);
 	}

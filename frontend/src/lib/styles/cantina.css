@@ -95,7 +95,7 @@
     left: 0;
     height: 100%;
     width: 100%;
-    background-image: url("../../../../public/img/cantina/cantina-interior.webp"); /* was relative to public/css */
+    background-image: url("/img/cantina/cantina-interior.webp");
     background-size: 100% 100%; /* the wrapper has the picture's ratio, so nothing is cropped or stretched */
     background-repeat: no-repeat;
     transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
@@ -395,7 +395,7 @@
 }
 
 /* Phones/narrow tablets: the same card look as the other cards: the portrait is the picture, name and role lie over its
-   foot as the caption, then the interaction, then the relationship. No close cross: tap beside the card, Esc or back. */
+   foot as the caption, then the interaction, then the relationship. No visible close cross: tap beside the card, swipe it away or press Esc. */
 @media (max-width: 767px) {
     .cantina-modal {
         background-color: #fff; /* no page text shining through */
@@ -441,8 +441,10 @@
         border-top: 1px solid var(--color-border);
         padding-top: var(--space-md);
     }
-    html:root:root .cantina-modal-close {
-        display: none !important; /* controls.css forces the cross visible with !important */
+    /* Invisible to the eye, still there for screen readers; it shows when the keyboard focuses it. */
+    .cantina-modal-close:not(:focus-visible) {
+        opacity: 0;
+        pointer-events: none;
     }
 }
 

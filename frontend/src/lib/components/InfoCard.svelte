@@ -32,7 +32,8 @@
 	}
 	/* Same picture area as the other cards: grey ground, the symbol where their drawing would be. */
 	.info-card__icon {
-		flex: 0 0 34%;
+		flex: 0 1 34%;
+		min-height: 3rem;
 		display: grid;
 		place-items: center;
 		background: #f0f0f2;

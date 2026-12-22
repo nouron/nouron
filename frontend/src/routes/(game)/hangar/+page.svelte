@@ -4,13 +4,12 @@
 	// Port of resources/views/colony/hangar.blade.php + public/js/hangar.js (ADR 0006 stage 4c).
 	import '#lib/styles/hangar.css';
 	import '#lib/styles/dialogs.css';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { api, ApiError } from '#lib/stores/api.ts';
 	import { refreshShell, setAp } from '#lib/stores/shell.ts';
 	import { t } from '#lib/i18n.ts';
 	import { Carousel } from '#lib/carousel.svelte.ts';
 	import ApUpgradeButton, { type ApRow } from '#lib/components/ApUpgradeButton.svelte';
-	import '#lib/styles/comm_log.css'; // tab bar (.comm-tabs / .comm-tab), shared with the log
 	import InfoCard from '#lib/components/InfoCard.svelte';
 	import EntityInfo from '#lib/components/EntityInfo.svelte';
 	import '#lib/styles/flipcard.css';
@@ -116,8 +115,6 @@
 	let loadError = $state('');
 	let loading = $state<Record<number, boolean>>({});
 	let error = $state<Record<number, string | null>>({});
-	// Same per-level yield for every training family: the sentence is shown once above the cards.
-	const samePct = $derived(new Set((d?.trainingFamilies ?? []).map((f) => f.yield_per_level_pct)).size === 1);
 	let trainingLoading = $state<Record<string, boolean>>({});
 	let trainingError = $state<Record<string, string>>({});
 	let pendingOpen = $state(false);
@@ -138,10 +135,10 @@
 	});
 	let rm = $state({ bay: 0, useNexusCredit: false, consulAp: 0, loading: false, error: null as string | null });
 	const carousel = new Carousel(0);
+	const training = new Carousel(0);
 
 	const shipLabel = (name: string) => (SHIP_LABEL[name] ? t(SHIP_LABEL[name]) : name);
 	const bayLabel = (bay: number) => (bay === 0 ? t('colony.hangar_apron') : t('colony.hangar_bay', { n: bay }));
-	const openBays = $derived(d?.slots.filter((s) => s.open && s.bay > 0).length ?? 0);
 	// Two tabs: dispatching is the main activity, training is the rarer one (owner 2026-11-16).
 	let tab = $state<'bays' | 'training'>('bays');
 	// Trainings that can take an AP right now (shown as a count on the tab).
@@ -176,6 +173,7 @@
 		d = r;
 		showInfo = r.firstVisit && !infoDismissed;
 		carousel.count = r.slots.length + (showInfo ? 1 : 0);
+		training.count = r.trainingFamilies.length;
 	}
 	// The first-visit explanation is the first card of the carousel until it is confirmed.
 	let back = $state<Record<number, boolean>>({});
@@ -186,6 +184,18 @@
 		infoDismissed = true;
 		showInfo = false;
 		carousel.count -= 1;
+	}
+
+	// A tap anywhere on a ship card turns it; its own buttons keep their job.
+	const onCard = (e: MouseEvent) => !(e.target as HTMLElement).closest('button, a, input, select, label');
+
+	/** Turn a ship card; the focused face becomes inert, so keyboard focus moves to the other face's button. */
+	async function turn(bay: number, toBack: boolean, card: Element | null) {
+		const hadFocus = card?.contains(document.activeElement);
+		back[bay] = toBack;
+		if (!hadFocus) return;
+		await tick();
+		card?.querySelector<HTMLElement>(toBack ? '.advisor-flipback' : '.advisor-face__hint')?.focus({ preventScroll: true });
 	}
 
 	// ── Nexus request ───────────────────────────────────────────────────────
@@ -395,90 +405,99 @@
 
 {#if d}
 	{@const data = d}
-	<div class="hangar-page" {@attach carousel.attach}>
-		<div class="hangar-header">
-			<h1 class="sr-only">{t('colony.hangar_title')}</h1>
-			{#if data.slots.length}
-				<!-- Facts about the whole hangar stand here once, not on every ship card. -->
-				<span class="hangar-slot-badge">
-					{#if data.hasPilot}<span class="hangar-pilot-badge">{t('colony.hangar_pilot_ready')}</span>{/if}
-					{t('colony.hangar_bays_free', { free: freeSlots.length, total: openBays })}
-				</span>
-			{/if}
-		</div>
+	<div class="hangar-page">
+		<h1 class="sr-only">{t('colony.hangar_title')}</h1>
 
 		{#if data.slots.length === 0}
 			<p class="hangar-none">{t('colony.hangar_none_built')}</p>
 		{:else}
-			<div class="comm-tabs hangar-tabs" role="tablist">
-				<button type="button" role="tab" class="comm-tab" class:comm-tab-active={tab === 'bays'} aria-selected={tab === 'bays'} onclick={() => (tab = 'bays')}
-					><i class="bi bi-rocket-takeoff" aria-hidden="true"></i> {t('colony.hangar_tab_bays')}</button
+			<div class="tab-bar" role="tablist">
+				<button type="button" role="tab" class="plain-tab" class:plain-tab--active={tab === 'bays'} aria-selected={tab === 'bays'} onclick={() => (tab = 'bays')}
+					>{t('colony.hangar_tab_bays')}</button
 				>
-				<button type="button" role="tab" class="comm-tab" class:comm-tab-active={tab === 'training'} aria-selected={tab === 'training'} onclick={() => (tab = 'training')}
-					><i class="bi bi-mortarboard" aria-hidden="true"></i> {t('pathdepth.ui_training_title')}
+				<button type="button" role="tab" class="plain-tab" class:plain-tab--active={tab === 'training'} aria-selected={tab === 'training'} onclick={() => (tab = 'training')}
+					>{t('pathdepth.ui_training_title')}
 					{#if trainingOpen}<span class="hangar-tab-count">{t('colony.hangar_tab_open', { n: trainingOpen })}</span>{/if}</button
 				>
 			</div>
 
 			{#if tab === 'training'}
-			<!-- Training: path depth of mission families (T41) -->
-			<section class="hangar-training">
-				<!-- The per-level yield is the same for every family today: say it once here, not on each card. -->
-				<p class="hangar-training-hint">
-					{t('pathdepth.ui_experience_label')}{#if samePct}{' · '}{t('pathdepth.ui_training_effect', { pct: data.trainingFamilies[0].yield_per_level_pct })}{/if}
-				</p>
-				<div class="hangar-training-grid">
-					{#each data.trainingFamilies as fam (fam.key)}
-						<article class="hangar-training-card" class:hangar-training-card--locked={fam.locked_until}>
-							<header class="hangar-training-head">
-								<strong>{fam.name}</strong>
-								<span class="hangar-training-level">{t('pathdepth.ui_level', { level: fam.level, max: data.trainingMaxLevel })}</span>
-							</header>
-							<div class="hangar-training-levelbar" aria-hidden="true">
-								<span style="width: {(fam.level / data.trainingMaxLevel) * 100}%"></span>
-							</div>
-							<p class="hangar-training-effect" title={t('pathdepth.ui_training_missions', { list: fam.missions.join(', ') })}>
-								{#if !samePct}<span>{t('pathdepth.ui_training_effect', { pct: fam.yield_per_level_pct })}</span>{/if}
-								<span class="hangar-training-effect-now"
-									>{fam.yield_next_pct === null
-										? t('pathdepth.ui_training_effect_max', { now: fam.yield_now_pct })
-										: samePct
-											? t('pathdepth.ui_training_effect_current', { now: fam.yield_now_pct })
-											: t('pathdepth.ui_training_effect_now', { now: fam.yield_now_pct, next: fam.yield_next_pct })}</span
-								>
-							</p>
-							<p class="hangar-training-missions">{fam.missions.join(' · ')}</p>
-							<div class="hangar-training-action">
-								{#if fam.locked_until}
-									<p class="hangar-training-lock"><i class="bi bi-lock-fill" aria-hidden="true"></i> {fam.lock_reason}</p>
-								{:else if fam.ap_for_levelup <= 0}
-									<p class="hangar-training-progress">{t('pathdepth.ui_level_max')}</p>
-								{:else}
-									<div class="hangar-training-buy">
-										<ApUpgradeButton
-											row={fam}
-											label={t('pathdepth.ui_train')}
-											blocked={!!trainingLoading[fam.key]}
-											gateReason={fam.lock_reason}
-											tipId="training-tip-{fam.key}"
-											capTip={t('pathdepth.ui_training_ap_cap_tooltip')}
-											onclick={() => investTraining(fam)}
-										/>
-										{#if fam.lock_reason}<p class="hangar-training-lock"><i class="bi bi-lock-fill" aria-hidden="true"></i> {fam.lock_reason}</p>{/if}
-										<p class="hangar-training-progress">
-											{t('pathdepth.ui_invest_progress', { spent: fam.ap_spend, needed: fam.ap_for_levelup })}{#if fam.ap_cap}{' · '}<span
-													title={t('pathdepth.ui_training_ap_today', { spent: fam.ap_cap.spent, cap: fam.ap_cap.cap })}
-													>{t('pathdepth.ui_training_ap_today_short', { spent: fam.ap_cap.spent, cap: fam.ap_cap.cap })}</span
-												>{/if}
-										</p>
+			<!-- Training: path depth of mission families (T41), one card per family, everything on the front. -->
+			<div class="carousel-wrapper" {@attach training.attach}>
+				<button class="carousel-arrow" onclick={training.prev} disabled={training.index === 0} aria-label={t('pathdepth.ui_training_prev')}
+					>&#8249;</button
+				>
+				<!-- svelte-ignore a11y_no_static_element_interactions (swipe is a touch shortcut; arrows and dots stay usable) -->
+				<div class="carousel-viewport" ontouchstart={training.touchstart} ontouchmove={training.touchmove} ontouchend={training.touchend}>
+					<div class="carousel-track" style={training.trackStyle}>
+						{#each data.trainingFamilies as fam, i (fam.key)}
+							<article
+								class="hangar-card hangar-training-card"
+								class:hangar-card--current={i === training.index}
+								class:hangar-training-card--locked={fam.locked_until}
+							>
+								<img class="hangar-training-img" src="/img/training/{fam.key}.webp" alt="" />
+								<div class="hangar-training-body">
+									<header class="hangar-training-head">
+										<h3 class="card-caption__title">{fam.name}</h3>
+										<span class="hangar-training-level">{t('pathdepth.ui_level', { level: fam.level, max: data.trainingMaxLevel })}</span>
+									</header>
+									<div class="hangar-training-levelbar" aria-hidden="true">
+										<span style="width: {(fam.level / data.trainingMaxLevel) * 100}%"></span>
 									</div>
-								{/if}
-								{#if trainingError[fam.key]}<p class="hangar-error">{trainingError[fam.key]}</p>{/if}
-							</div>
-						</article>
-					{/each}
+									<p class="hangar-training-effect">
+										<span>{t('pathdepth.ui_training_effect', { pct: fam.yield_per_level_pct })}</span>
+										<span class="hangar-training-effect-now"
+											>{fam.yield_next_pct === null
+												? t('pathdepth.ui_training_effect_max', { now: fam.yield_now_pct })
+												: t('pathdepth.ui_training_effect_current', { now: fam.yield_now_pct })}</span
+										>
+									</p>
+									<p class="hangar-training-missions">{t('pathdepth.ui_training_missions', { list: fam.missions.join(', ') })}</p>
+									<div class="hangar-training-action">
+										{#if fam.locked_until}
+											<p class="hangar-training-lock"><i class="bi bi-lock-fill" aria-hidden="true"></i> {fam.lock_reason}</p>
+										{:else if fam.ap_for_levelup <= 0}
+											<p class="hangar-training-progress">{t('pathdepth.ui_level_max')}</p>
+										{:else}
+											<div class="hangar-training-buy">
+												<ApUpgradeButton
+													row={fam}
+													label={t('pathdepth.ui_train')}
+													blocked={!!trainingLoading[fam.key]}
+													gateReason={fam.lock_reason}
+													tipId="training-tip-{fam.key}"
+													capTip={t('pathdepth.ui_training_ap_cap_tooltip')}
+													onclick={() => investTraining(fam)}
+												/>
+												{#if fam.lock_reason}<p class="hangar-training-lock"><i class="bi bi-lock-fill" aria-hidden="true"></i> {fam.lock_reason}</p>{/if}
+												<p class="hangar-training-progress">
+													{t('pathdepth.ui_invest_progress', { spent: fam.ap_spend, needed: fam.ap_for_levelup })}{#if fam.ap_cap}{' · '}<span
+															title={t('pathdepth.ui_training_ap_today', { spent: fam.ap_cap.spent, cap: fam.ap_cap.cap })}
+															>{t('pathdepth.ui_training_ap_today_short', { spent: fam.ap_cap.spent, cap: fam.ap_cap.cap })}</span
+														>{/if}
+												</p>
+											</div>
+										{/if}
+										{#if trainingError[fam.key]}<p class="hangar-error">{trainingError[fam.key]}</p>{/if}
+									</div>
+								</div>
+							</article>
+						{/each}
+					</div>
 				</div>
-			</section>
+				<button
+					class="carousel-arrow"
+					onclick={training.next}
+					disabled={training.index >= training.count - 1}
+					aria-label={t('pathdepth.ui_training_next')}>&#8250;</button
+				>
+			</div>
+			<div class="carousel-dots">
+				{#each data.trainingFamilies as fam, i (fam.key)}
+					<button class="carousel-dot" class:carousel-dot--active={i === training.index} onclick={() => training.goTo(i)} aria-label={fam.name}></button>
+				{/each}
+			</div>
 			{:else}
 				<!-- Ships delivered while no bay was free: they wait here for a few Sols, then they are gone. Rare (off-the-books deliveries). -->
 				{#each data.pendingShips as ship (ship.id)}
@@ -505,7 +524,7 @@
 				{/each}
 
 
-			<div class="carousel-wrapper">
+			<div class="carousel-wrapper" {@attach carousel.attach}>
 				<button class="carousel-arrow" onclick={carousel.prev} disabled={carousel.index === 0} aria-label={t('colony.hangar_prev_bay')}
 					>&#8249;</button
 				>
@@ -523,26 +542,21 @@
 						{#each data.slots as slot, i (slot.bay)}
 							{@const ship = slot.ship}
 							<div class="hangar-card" class:hangar-card--current={i + off === carousel.index}>
+							<div class="hangar-bay">
+							<span class="hangar-bay-label">{bayLabel(slot.bay)}</span>
+							{#if ship}
+							<div class="hangar-docked" class:hangar-docked--away={ship.ship_state !== 'docked'}>
 							<div class="advisor-flip hangar-flip" class:advisor-flip--back={back[slot.bay]}>
-							<div class="advisor-face advisor-face--front hangar-front" inert={back[slot.bay]}>
-								<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (a ship's picture turns the card; keyboard users get the button below) -->
-								<div
-									class="hangar-icon-area"
-									class:hangar-icon-area--image={ship && SHIP_KEY[ship.ship_id]}
-									class:hangar-icon-area--empty={!ship}
-									class:hangar-icon-area--flippable={!!ship}
-									onclick={() => ship && (back[slot.bay] = true)}
-								>
-									{#if ship}
-										<button type="button" class="advisor-face__hint plain" aria-label={t('advisors.ui_flip_details', { name: shipLabel(ship.name) })} onclick={(e) => { e.stopPropagation(); back[slot.bay] = true; }}>
-											<i class="bi bi-arrow-repeat" aria-hidden="true"></i>
-										</button>
-									{/if}
-									<span class="hangar-bay-label">{bayLabel(slot.bay)}</span>
-									{#if ship && SHIP_KEY[ship.ship_id]}
+							<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (keyboard users get the corner button) -->
+							<div class="advisor-face advisor-face--front hangar-front" inert={back[slot.bay]} onclick={(e) => onCard(e) && turn(slot.bay, true, e.currentTarget.parentElement)}>
+								<div class="hangar-icon-area" class:hangar-icon-area--image={SHIP_KEY[ship.ship_id]}>
+									<button type="button" class="advisor-face__hint plain" aria-label={t('advisors.ui_flip_details', { name: shipLabel(ship.name) })} onclick={(e) => turn(slot.bay, true, e.currentTarget.closest('.hangar-flip'))}>
+										<i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+									</button>
+									{#if SHIP_KEY[ship.ship_id]}
 										<!-- Parked ship, b/w drawing on white (public/img/ships/<key>.webp, made with tools/image-gen). -->
 										<img class="hangar-ship-img" src="/img/ships/{SHIP_KEY[ship.ship_id]}.webp" alt={shipLabel(ship.name)} />
-									{:else if ship}
+									{:else}
 										<svg
 											class="hangar-icon-placeholder"
 											viewBox="0 0 24 24"
@@ -557,58 +571,12 @@
 											<path d="M9 18l-2 4h10l-2-4" />
 											<line x1="9" y1="12" x2="15" y2="12" />
 										</svg>
-									{:else}
-										<svg
-											class="hangar-icon-placeholder"
-											viewBox="0 0 24 24"
-											fill="none"
-											stroke="currentColor"
-											stroke-width="1"
-											stroke-linecap="round"
-											stroke-linejoin="round"
-											aria-hidden="true"
-										>
-											<rect x="3" y="3" width="7" height="7" rx="1" />
-											<rect x="14" y="3" width="7" height="7" rx="1" />
-											<rect x="3" y="14" width="7" height="7" rx="1" />
-											<rect x="14" y="14" width="7" height="7" rx="1" />
-										</svg>
 									{/if}
-									<div class="card-caption"><h3 class="card-caption__title">{ship ? shipLabel(ship.name) : bayLabel(slot.bay)}</h3></div>
+									<div class="card-caption"><h3 class="card-caption__title">{shipLabel(ship.name)}</h3></div>
 								</div>
 
 								<div class="hangar-info">
-
-									{#if !ship}
-										<span class="hangar-subtitle">{t(!slot.open ? 'colony.hangar_empty' : slot.bay === 0 ? 'colony.hangar_empty_apron' : 'colony.hangar_empty_bay')}</span>
-										{#if !slot.open}
-											<span class="hangar-status-chip hangar-status-chip--empty"
-												>{t('colony.hangar_bay_locked', { level: slot.required_level ?? '' })}</span
-											>
-										{:else if slot.bay !== 0}
-											<div style="display:contents">
-												<div class="hangar-nexus-request-wrap">
-													<button class="btn-hangar-nexus-request" onclick={() => openRequest(slot.bay)} disabled={loading[slot.bay]}>
-														<svg
-															viewBox="0 0 20 20"
-															fill="none"
-															stroke="currentColor"
-															stroke-width="1.5"
-															stroke-linecap="round"
-															stroke-linejoin="round"
-															aria-hidden="true"
-															class="hangar-nexus-icon"
-														>
-															<circle cx="10" cy="10" r="8" />
-															<path d="M10 6v4l3 3" />
-														</svg>
-														<span>{t('colony.hangar_nexus_request')}</span>
-													</button>
-													{#if error[slot.bay]}<div class="hangar-error">{error[slot.bay]}</div>{/if}
-												</div>
-											</div>
-										{/if}
-									{:else if ship.ship_state === 'building'}
+									{#if ship.ship_state === 'building'}
 										<div style="display:contents">
 											<div class="hangar-stat-row">
 												<span class="hangar-stat-label">{t('colony.hangar_status')}</span>
@@ -679,18 +647,49 @@
 								</div>
 							</div>
 							<!-- Back: what the ship is (same facts as its techtree card), the picture faintly behind. -->
-							<div class="advisor-face advisor-face--back" inert={!back[slot.bay]}>
-								{#if ship}
+							<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (the corner button turns it back by keyboard) -->
+							<div class="advisor-face advisor-face--back" inert={!back[slot.bay]} onclick={(e) => onCard(e) && turn(slot.bay, false, e.currentTarget.parentElement)}>
 									{#if SHIP_KEY[ship.ship_id]}<div class="advisor-ghost hangar-ghost" style="background-image: url('/img/ships/{SHIP_KEY[ship.ship_id]}.webp')"></div>{/if}
-									<button class="advisor-flipback plain" type="button" aria-label={t('advisors.ui_flip_back')} onclick={() => (back[slot.bay] = false)}>
+									<button class="advisor-flipback plain" type="button" aria-label={t('advisors.ui_flip_back')} onclick={(e) => turn(slot.bay, false, e.currentTarget.closest('.hangar-flip'))}>
 										<i class="bi bi-arrow-repeat" aria-hidden="true"></i>
 									</button>
 									<div class="hangar-back">
 										<h3 class="advisor-name hangar-back__title">{shipLabel(ship.name)}</h3>
 										<EntityInfo description={ship.description} required={ship.required_list ?? []} />
 									</div>
-								{/if}
 							</div>
+							</div>
+							</div>
+							{:else}
+								<div class="hangar-bay-empty">
+										<span class="hangar-subtitle">{t(!slot.open ? 'colony.hangar_empty' : slot.bay === 0 ? 'colony.hangar_empty_apron' : 'colony.hangar_empty_bay')}</span>
+										{#if !slot.open}
+												<p class="hangar-training-lock"><i class="bi bi-lock-fill" aria-hidden="true"></i> {t('colony.hangar_bay_locked', { level: slot.required_level ?? '' })}</p>
+											{:else if slot.bay !== 0}
+											<div style="display:contents">
+												<div class="hangar-nexus-request-wrap">
+													<button class="btn-hangar-nexus-request" onclick={() => openRequest(slot.bay)} disabled={loading[slot.bay]}>
+														<svg
+															viewBox="0 0 20 20"
+															fill="none"
+															stroke="currentColor"
+															stroke-width="1.5"
+															stroke-linecap="round"
+															stroke-linejoin="round"
+															aria-hidden="true"
+															class="hangar-nexus-icon"
+														>
+															<circle cx="10" cy="10" r="8" />
+															<path d="M10 6v4l3 3" />
+														</svg>
+														<span>{t('colony.hangar_nexus_request')}</span>
+													</button>
+													{#if error[slot.bay]}<div class="hangar-error">{error[slot.bay]}</div>{/if}
+												</div>
+											</div>
+										{/if}
+								</div>
+							{/if}
 							</div>
 							</div>
 						{/each}
@@ -897,14 +896,6 @@
 <style>
 	.load-error {
 		padding: var(--space-md);
-	}
-	/* PicoCSS drew <article> as a white card with a soft shadow in Blade. */
-	.hangar-training-card {
-		background: var(--color-bg);
-		border-radius: var(--radius-sm);
-		box-shadow:
-			0 1px 3px rgba(0, 0, 0, 0.08),
-			0 0 0 1px rgba(0, 0, 0, 0.03);
 	}
 	/* Was inline style in Blade (PicoCSS muted colour). */
 	.hangar-none {

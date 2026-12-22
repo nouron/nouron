@@ -13,35 +13,9 @@
     }
 }
 
-/* ── Header bar ───────────────────────────────────────────────────────────── */
-
-.hangar-header {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    flex-wrap: wrap;
-    margin-bottom: 1.5rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--color-border);
-}
-
-.hangar-header h2 {
-    margin: 0;
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: var(--color-anthracite);
-}
-
-.hangar-slot-badge {
-    font-size: 0.78rem;
-    color: #888;
-    margin-left: auto;
-}
-
 /* ── Hangar card ──────────────────────────────────────────────────────────── */
 
 .hangar-card {
-    width: 200px;
     /* Fill as much of the viewport as possible;
        230px = nav(84) + page-padding(56) + header(58) + dots(32) */
     height: calc(100vh - var(--page-offset-card));
@@ -49,17 +23,10 @@
     min-height: 340px;
     max-height: 680px;
     border-radius: 12px;
-    border: 1px solid #e4e4ef;
-    background: #fff;
+    border: 1px solid transparent; /* the frame is drawn by the flip inside; info-card overrides below */
     display: flex;
     flex-direction: column;
-    overflow: hidden;
     flex-shrink: 0;
-    transition:
-        transform 0.2s ease,
-        box-shadow 0.2s ease,
-        border-color 0.2s ease;
-    box-shadow: 0 2px 8px rgba(26, 26, 46, 0.06);
 }
 
 @media (max-width: 899px) {
@@ -82,12 +49,6 @@
         overflow: hidden;
     }
 
-    .hangar-header {
-        padding: 0.6rem 1rem;
-        margin-bottom: 0;
-        flex-shrink: 0;
-    }
-
     /* .hangar-page prefix: must beat carousel.css whatever the load order. */
     .hangar-page .carousel-wrapper {
         flex: 1;
@@ -98,17 +59,6 @@
     .hangar-page .carousel-viewport {
         display: flex; /* the track stretches to the viewport height, the cards with it */
     }
-    /* The page itself does not scroll on phones (fixed height for the card slider), so the training tab scrolls on its own. */
-    .hangar-page .hangar-training {
-        flex: 1;
-        min-height: 0;
-        overflow-y: auto;
-    }
-    .hangar-tabs {
-        flex-shrink: 0;
-        margin-bottom: 0.75rem;
-    }
-
     /* viewport stretches to wrapper height via align-items: stretch above */
     .carousel-viewport {
         min-height: 0;
@@ -154,11 +104,6 @@
         justify-content: center;
         margin-bottom: 0.5rem;
     }
-
-    .hangar-card-footer {
-        flex-direction: column;
-        gap: 0;
-    }
 }
 
 /* Desktop: all cards side by side */
@@ -175,11 +120,39 @@
     }
 }
 
-/* Highlighted card (active index) */
-.hangar-card--current {
-    box-shadow: 0 8px 28px rgba(26, 26, 46, 0.14);
-    transform: translateY(-4px);
-    border-color: #c0c0d8;
+/* Tablet and desktop: the bays page fills exactly the room between header and bottom bar and the cards take what
+   the heading and tabs leave, so their buttons never slide under the bar. On short windows the 34rem floor keeps a card
+   usable and the page scrolls instead. */
+@media (min-width: 768px) {
+    .hangar-page:has(> .carousel-wrapper) {
+        display: flex;
+        flex-direction: column;
+        height: max(calc(100dvh - var(--page-offset-page)), 34rem);
+    }
+    .hangar-page > :not(.carousel-wrapper) {
+        flex-shrink: 0;
+    }
+    .hangar-page .carousel-wrapper {
+        flex: 1;
+        min-height: 0;
+        margin-bottom: 0;
+        align-items: stretch;
+    }
+    .hangar-page .carousel-arrow {
+        align-self: center;
+    }
+    .hangar-page .carousel-viewport {
+        display: flex;
+    }
+    .hangar-page .carousel-track {
+        flex: 1;
+        min-width: 0;
+        align-items: stretch;
+    }
+    .hangar-page .hangar-card {
+        height: auto;
+        min-height: 0;
+    }
 }
 
 /* ── Icon area — top section of card ──────────────────────────────────────── */
@@ -271,25 +244,6 @@
     background: var(--color-accent);
     border-radius: 3px;
     transition: width 0.4s ease;
-}
-
-/* ── Pilot badge (green chip) ─────────────────────────────────────────────── */
-
-.hangar-pilot-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 0.65rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    padding: 2px 8px;
-    border-radius: var(--radius-pill);
-    white-space: nowrap;
-    background: #f0faf4;
-    color: #1b7a3e;
-    border: 1px solid #b2dfca;
-    margin-bottom: 0.35rem;
 }
 
 /* ── Mission info box ─────────────────────────────────────────────────────── */
@@ -435,19 +389,6 @@
     font-size: 0.75rem;
     min-height: 1em;
     margin-top: 0.25rem;
-}
-
-/* ── Slot label (hangar bay number) ───────────────────────────────────────── */
-
-.hangar-bay-label {
-    position: absolute;
-    top: 6px;
-    right: 8px;
-    font-size: 0.6rem;
-    font-weight: 700;
-    color: #aaa;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
 }
 
 /* ── Building progress placeholder ───────────────────────────────────────── */
@@ -762,12 +703,6 @@
     min-height: 36px;
 }
 
-/* Tab bar: the tabs are buttons here (same page), links in the log. */
-.hangar-tabs .comm-tab {
-    background: none;
-    border-width: 0 0 2px;
-    cursor: pointer;
-}
 .hangar-tab-count {
     font-size: 0.72rem;
     font-weight: 600;
@@ -775,11 +710,6 @@
     border-radius: var(--radius-pill);
     background: var(--color-accent-tint);
     color: var(--color-accent);
-}
-.hangar-slot-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
 }
 
 .hangar-pending-list {
@@ -1075,151 +1005,99 @@
     }
 }
 
-/* ── Training panel (path depth of mission families, T41/T43-C1) ──────── */
-.hangar-training {
-    margin: 0 0 var(--space-4, 1rem);
-}
-
-.hangar-training-title {
-    margin-bottom: 0;
-    font-size: 1.125rem;
-}
-
-.hangar-training-hint {
-    margin: 0 0 var(--space-3, 0.75rem);
-    color: var(--color-text-muted, #666);
-    font-size: 0.875rem;
-}
-
-.hangar-training-grid {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: var(--space-3, 0.75rem);
-    align-items: stretch;
-}
-
+/* ── Training cards (path depth of mission families): small picture, everything on the front ──────────────────────── */
 .hangar-training-card {
+    background: var(--color-bg);
+    border-color: #c0c0d8;
+    overflow: hidden;
+}
+.hangar-training-img {
+    flex: 0 1 30%;
+    min-height: 4.5rem;
+    width: 100%;
+    object-fit: contain;
+    padding: 0.5rem 1rem 0;
+}
+.hangar-training-body {
+    flex: 1 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
-    margin: 0;
-    padding: var(--space-3, 0.75rem);
-    min-width: 0;
+    gap: 0.45rem;
+    padding: 0.6rem 1rem 0.9rem;
 }
-
 /* Locked: content dims, the lock line stays fully readable (design system, locked cards). */
-.hangar-training-card--locked > :not(.hangar-training-action) {
-    opacity: 0.5;
+.hangar-training-card--locked .hangar-training-img,
+.hangar-training-card--locked .hangar-training-body > :not(.hangar-training-action) {
+    opacity: 0.45;
 }
-
-.hangar-training-card > .hangar-training-head {
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: none;
+.hangar-training-head {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: baseline;
-    gap: 0.5rem;
+    gap: 0.25rem 0.5rem;
 }
-
-.hangar-training-head strong {
-    font-size: 1rem;
+.hangar-training-head h3 {
+    margin: 0;
 }
-
 .hangar-training-level,
 .hangar-training-progress,
 .hangar-training-missions {
     font-size: 0.8rem;
-    color: var(--color-text-muted, #666);
+    color: var(--color-text-secondary);
 }
-
 .hangar-training-level {
     white-space: nowrap;
 }
-
 .hangar-training-levelbar {
     height: 4px;
+    flex-shrink: 0;
     background: #e3e6ee;
     border-radius: 2px;
     overflow: hidden;
 }
-
 .hangar-training-levelbar > span {
     display: block;
     height: 100%;
     background: #2e7d32;
 }
-
 .hangar-training-effect,
 .hangar-training-missions,
 .hangar-training-progress,
 .hangar-training-lock {
     margin: 0;
 }
-
 .hangar-training-effect {
     display: flex;
     flex-direction: column;
     font-size: 0.8rem;
     line-height: 1.3;
 }
-
 .hangar-training-effect-now {
     font-weight: 600;
     color: #2e7d32;
 }
-
 .hangar-training-missions {
-    flex: 1 1 auto;
     line-height: 1.3;
 }
-
 .hangar-training-action {
     margin-top: auto;
 }
-
 .hangar-training-buy {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
 }
-
 /* The train button ends the card; progress and today's allowance stand above it. */
 .hangar-training-buy .ap-upgrade-btn {
     order: 9;
-}
-
-.hangar-training-buy .ap-upgrade-btn {
     width: 100%;
 }
-
 /* A requirement is a state, not an error: quiet grey with a lock, never danger red. */
 .hangar-training-lock {
     font-size: 0.8rem;
     line-height: 1.35;
     color: var(--color-text-secondary);
-}
-
-@media (max-width: 1100px) {
-    .hangar-training-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 700px) {
-    .hangar-training {
-        padding: 0 1rem;
-    }
-
-    .hangar-training-grid {
-        grid-template-columns: minmax(0, 1fr);
-        gap: var(--space-2, 0.5rem);
-    }
-
-    .hangar-training-missions {
-        display: none;
-    }
 }
 
 /* Mission dialog: family pill and yield note (T43-C3) */
@@ -1237,31 +1115,15 @@
     color: #4a6b4c;
 }
 
-/* An empty bay gives its space to the text and the next step, not to a placeholder. */
-.hangar-icon-area.hangar-icon-area--empty {
-    flex: 0 0 9rem;
-    min-height: 0;
-}
-
 .hangar-info .hangar-subtitle {
     white-space: normal;
     line-height: 1.35;
     color: var(--color-text-secondary);
 }
 
-/* Side by side, the lifted card would be cut off by the carousel (same as the advisor cards). */
-@media (min-width: 900px) {
-    .hangar-card.hangar-card--current {
-        transform: none;
-    }
-}
-
 /* Card look (same as the advisor, building and knowledge cards): the name sits over the foot of the picture. */
 .hangar-icon-area .card-caption {
     padding: 2rem 0.85rem 0.55rem;
-}
-.hangar-icon-area--empty .hangar-bay-label {
-    display: none; /* the caption already names the bay */
 }
 .hangar-info {
     border-top: none; /* no fixed line under the picture */
@@ -1269,48 +1131,29 @@
 .hangar-icon-area--image {
     flex-basis: 47%; /* room for the caption below the drawing */
 }
-.hangar-icon-area--empty .card-caption {
-    background: none; /* grey ground: no white fade */
-    padding-top: 0;
-}
-.hangar-icon-area--empty {
-    padding-bottom: 2.6rem;
-}
-
 /* ── Ship card turns over (picture side / facts side), shared flip look in flipcard.css ──────────────────────────── */
 .hangar-card {
     position: relative;
     perspective: 1400px;
-    overflow: visible;
-    background: transparent;
-    border-color: transparent;
-    box-shadow: none;
-}
-.hangar-card.hangar-card--current {
-    border-color: transparent;
-    box-shadow: none;
 }
 .hangar-flip.advisor-flip {
-    border: 1px solid #e4e4ef;
+    border: 1px solid #c0c0d8;
     border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(26, 26, 46, 0.06);
+    box-shadow: 0 4px 14px rgba(26, 26, 46, 0.18);
 }
-.hangar-card--current .hangar-flip.advisor-flip {
-    border-color: #c0c0d8;
-}
+
 .hangar-flip .advisor-face {
     border-radius: 11px;
 }
 .hangar-front.advisor-face--front {
     background: #fff;
     justify-content: flex-start;
-    cursor: default;
+}
+.hangar-flip .advisor-face--back {
+    cursor: pointer;
 }
 .hangar-flip .advisor-face--back {
     background: #fff;
-}
-.hangar-icon-area--flippable {
-    cursor: pointer;
 }
 .hangar-ghost {
     background-size: contain;
@@ -1336,4 +1179,74 @@
     background: #fff;
     border: 1px solid #c0c0d8;
     box-shadow: 0 2px 8px rgba(26, 26, 46, 0.06);
+}
+
+/* ── Bay card: the bay lies underneath, a ship card is put on top of it ─────────────────────────────────────────── */
+.hangar-bay {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #c0c0d8;
+    border-radius: 12px;
+    background: #fff url("/img/hangar/bay.webp") center / cover no-repeat;
+    overflow: hidden;
+}
+.hangar-bay-label {
+    align-self: flex-start;
+    margin: 0.5rem 0.75rem 0.4rem;
+    padding: 0.1rem 0.5rem;
+    background: var(--color-bg);
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+.hangar-docked {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    margin: 0 0.85rem 0.85rem;
+    perspective: 1400px;
+}
+/* Ordered or on a mission: the bay is reserved, the ship is not there. */
+.hangar-docked--away .hangar-flip.advisor-flip {
+    border-style: dashed;
+    box-shadow: none;
+}
+.hangar-docked--away .hangar-ship-img {
+    opacity: 0.3;
+}
+.hangar-bay-empty {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.85rem 1rem 1rem;
+    background: rgba(255, 255, 255, 0.94);
+}
+.hangar-bay-empty .hangar-subtitle {
+    white-space: normal;
+    color: var(--color-text-secondary);
+}
+.hangar-bay-empty .hangar-status-chip {
+    align-self: flex-start;
+}
+/* Short cards: the picture gives way, never the buttons; in the worst case the face scrolls. */
+.hangar-docked .hangar-icon-area--image {
+    flex: 0 1 47%;
+    min-height: 4.5rem;
+}
+.hangar-docked .hangar-info {
+    flex: 1 0 auto;
+}
+.hangar-front.advisor-face--front {
+    overflow-y: auto;
+}
+.hangar-status-track {
+    flex-shrink: 0;
+}
+.hangar-pending-notice .hangar-pending-select {
+    flex: 1 1 10rem;
 }
