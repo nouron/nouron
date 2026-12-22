@@ -55,7 +55,7 @@ Angenommene Last: ein Spieler, ein Browser, möglicherweise mehrere Tabs.
 ### Sollte behoben werden
 
 - [ ] **C3 Falsche Fehlermeldung beim Nexus-Import:** jeder Fehler außer „zu wenig Credits“ zeigt „Uplink benötigt“, auch eine ungültige Menge (`commandCenter.ts`, `importError`).
-- [ ] **C4 Deutsche Texte stehen fest im Code** und erscheinen auch auf Englisch: Kenntnis-Effekte, „Benötigt … Stufe“ im Techtree, mehrere Protokollzeilen, „Pfad-Berater“, „Kauf erfolgreich.“ (`api/techtree.ts`, `log.ts`, `colony.ts`, `advisors.ts`, `cantina.ts`).
+- [x] **C4 Deutsche Texte stehen fest im Code** und erscheinen auch auf Englisch: Kenntnis-Effekte, „Benötigt … Stufe“ im Techtree, mehrere Protokollzeilen, „Pfad-Berater“, „Kauf erfolgreich.“ (`api/techtree.ts`, `log.ts`, `colony.ts`, `advisors.ts`, `cantina.ts`).
 - [ ] **C5 Vier Fehlercodes ohne Text** (`invalid_tier`, `unknown_resource`, `invalid_ap` bei Kenntnis und Training, `mission_not_ported`); nur durch ungültige Eingaben erreichbar.
 - [ ] **C6 Config-Werte ohne Wirkung:** `run.score_weights` (die Formel steht fest im Code), `hangar.nexus_credit_trust_penalty` (doppelt zu `trust.events.nexus_credit`), `trust.events.treaty_signed` (wird nie ausgelöst), dazu `tick`, `dev_mode`, `bypass`, `testcase`, `allow_multiple`. Wer daran dreht, ändert nichts.
 - [ ] **C7 Die Sitzplätze der Cantina** (`cantinaSeats.ts`) haben seit dem Wegfall der PHP-Tests keinen Test.
@@ -85,6 +85,12 @@ Nicht gelesen: die Ansichts-Hälften der API (ob angezeigte Zahlen den wirkenden
 
 Nicht gelesen: Teile von `api/actions.ts`, `log.ts` und `nexusDb.ts`, die meisten Svelte-Seiten (kommen im Oberflächen-Audit), Zeichner, Bot.
 
+Beim Beheben von C4 gefunden (2026-12-22):
+
+- [x] **C16 Händler-Waren hatten keinen Namen:** die Cantina zeigte nur den Preis-Knopf. Die Namen stehen jetzt in den Sprachdateien.
+- [ ] **C17 Figurenrollen sind nur Englisch** (`config/characters.ts`, `role`) und erscheinen so auch auf Deutsch.
+- [ ] **C18 Die `label`-Werte der Händler-Waren in `config/game.ts`** liest niemand mehr (zu C6).
+
 ## 3. Oberflächen-Audit (2026-12-22)
 
 Geprüft: alle Seiten mit frischem und spätem Spielstand auf 320, 390 und 1280 px, deutsch und englisch, dazu Hinweise, Gebäude-Sheet, „Sol beenden?“-Abfrage und Tastaturreihenfolge.
@@ -97,7 +103,7 @@ Geprüft: alle Seiten mit frischem und spätem Spielstand auf 320, 390 und 1280 
 - [ ] **U6 Protokoll zeigt jeden AP-Klick als eigene Zeile** (im späten Spiel über 200 Einträge). Gleiche Einträge eines Sols zusammenfassen.
 - [ ] **U7 Gesperrte Cantina und gesperrter Hangar** (nur per Adresse erreichbar) zeigen nackten Text ohne Rand; die Cantina-Infokarte hat statt Bild ein großes „i“.
 - [ ] **U8 Berater-Karten zeigen den Platzhalter „Name folgt“.**
-- [ ] **U9 Techtree zeigt auch auf Englisch „Stufe“** (Frontend, gehört zu C4).
+- [x] **U9 Techtree zeigt auch auf Englisch „Stufe“** (Frontend, gehört zu C4).
 - [ ] **U10 Techtree-Zeichenfläche hat keinen sichtbaren Fokusrahmen.**
 
 Nicht geprüft: Sol-Bericht, Zielbildschirm, Ergebnis-Seite, Hangar-Dialoge, Screenreader, echtes Gerät.

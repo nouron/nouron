@@ -60,7 +60,7 @@
     }
    ],
    "required_list": [
-    "⟦techtree.building_bioFacility⟧ Stufe 1"
+    "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_bioFacility⟧\",\"level\":1}⟧"
    ],
    "workplaces": 0,
    "in_transit": false,
@@ -1135,9 +1135,9 @@
       "grid_col": 1,
       "req_cc": null,
       "status": "built",
-      "required_desc": "Benötigt ⟦techtree.building_bioFacility⟧ Stufe 1",
+      "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_bioFacility⟧\\\",\\\"level\\\":1}⟧\"}⟧",
       "required_list": [
-       "⟦techtree.building_bioFacility⟧ Stufe 1"
+       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_bioFacility⟧\",\"level\":1}⟧"
       ],
       "description": "⟦buildings.commandCenter_desc⟧",
       "unlocks_next_level": [
@@ -1222,9 +1222,9 @@
       "grid_col": 0,
       "req_cc": null,
       "status": "built",
-      "required_desc": "Benötigt ⟦techtree.building_harvester⟧ Stufe 1",
+      "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_harvester⟧\\\",\\\"level\\\":1}⟧\"}⟧",
       "required_list": [
-       "⟦techtree.building_harvester⟧ Stufe 1"
+       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_harvester⟧\",\"level\":1}⟧"
       ],
       "description": "⟦buildings.bioFacility_desc⟧",
       "unlocks_next_level": [],
@@ -1283,9 +1283,9 @@
       "grid_col": 1,
       "req_cc": 1,
       "status": "built",
-      "required_desc": "Benötigt ⟦techtree.building_commandCenter⟧ Stufe 1",
+      "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_commandCenter⟧\\\",\\\"level\\\":1}⟧\"}⟧",
       "required_list": [
-       "⟦techtree.building_commandCenter⟧ Stufe 1"
+       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":1}⟧"
       ],
       "description": "⟦buildings.housingComplex_desc⟧",
       "unlocks_next_level": [],
@@ -1335,9 +1335,9 @@
       "grid_col": 2,
       "req_cc": 1,
       "status": "available",
-      "required_desc": "Benötigt ⟦techtree.building_commandCenter⟧ Stufe 1",
+      "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_commandCenter⟧\\\",\\\"level\\\":1}⟧\"}⟧",
       "required_list": [
-       "⟦techtree.building_commandCenter⟧ Stufe 1"
+       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":1}⟧"
       ],
       "description": "⟦advisors.engineer_desc⟧",
       "unlocks_next_level": [],
@@ -1372,9 +1372,9 @@
       "grid_col": 3,
       "req_cc": 1,
       "status": "available",
-      "required_desc": "Benötigt ⟦techtree.building_commandCenter⟧ Stufe 1",
+      "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_commandCenter⟧\\\",\\\"level\\\":1}⟧\"}⟧",
       "required_list": [
-       "⟦techtree.building_commandCenter⟧ Stufe 1"
+       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":1}⟧"
       ],
       "description": "⟦knowledge.construction_desc⟧",
       "unlocks_next_level": [],
@@ -1417,14 +1417,14 @@
       "grid_col": 0,
       "req_cc": null,
       "status": "available",
-      "required_desc": "Benötigt ⟦techtree.building_bioFacility⟧ Stufe 1",
+      "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_bioFacility⟧\\\",\\\"level\\\":1}⟧\"}⟧",
       "required_list": [
-       "⟦techtree.building_bioFacility⟧ Stufe 1"
+       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_bioFacility⟧\",\"level\":1}⟧"
       ],
       "description": "⟦knowledge.agronomy_desc⟧",
       "unlocks_next_level": [
        {
-        "text": "Agrardom-Ertrag",
+        "text": "⟦techtree.effect_agrardom_yield⟧",
         "chip": {
          "abbr": "OR",
          "cls": "Or",
@@ -1471,14 +1471,14 @@
       "grid_col": 1,
       "req_cc": null,
       "status": "available",
-      "required_desc": "Benötigt ⟦techtree.building_harvester⟧ Stufe 1",
+      "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_harvester⟧\\\",\\\"level\\\":1}⟧\"}⟧",
       "required_list": [
-       "⟦techtree.building_harvester⟧ Stufe 1"
+       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_harvester⟧\",\"level\":1}⟧"
       ],
       "description": "⟦knowledge.geology_desc⟧",
       "unlocks_next_level": [
        {
-        "text": "Harvester-Ertrag",
+        "text": "⟦techtree.effect_harvester_yield⟧",
         "chip": {
          "abbr": "RG",
          "cls": "Rg",
@@ -1486,7 +1486,7 @@
         }
        },
        {
-        "text": "-3% Instabilitäts-Risiko",
+        "text": "-3% ⟦techtree.effect_instability_risk⟧",
         "chip": null
        }
       ],
@@ -1534,9 +1534,9 @@
       "grid_col": 0,
       "req_cc": 2,
       "status": "available",
-      "required_desc": "Benötigt ⟦techtree.building_commandCenter⟧ Stufe 2",
+      "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_commandCenter⟧\\\",\\\"level\\\":2}⟧\"}⟧",
       "required_list": [
-       "⟦techtree.building_commandCenter⟧ Stufe 2"
+       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":2}⟧"
       ],
       "description": "⟦buildings.uplinkStation_desc⟧",
       "unlocks_next_level": [],
@@ -1571,9 +1571,9 @@
       "grid_col": 1,
       "req_cc": 2,
       "status": "available",
-      "required_desc": "Benötigt ⟦techtree.building_commandCenter⟧ Stufe 2",
+      "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_commandCenter⟧\\\",\\\"level\\\":2}⟧\"}⟧",
       "required_list": [
-       "⟦techtree.building_commandCenter⟧ Stufe 2"
+       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":2}⟧"
       ],
       "description": "⟦buildings.hangar_desc⟧",
       "unlocks_next_level": [
@@ -1621,9 +1621,9 @@
       "grid_col": 2,
       "req_cc": 2,
       "status": "built",
-      "required_desc": "Benötigt ⟦techtree.building_commandCenter⟧ Stufe 2",
+      "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_commandCenter⟧\\\",\\\"level\\\":2}⟧\"}⟧",
       "required_list": [
-       "⟦techtree.building_commandCenter⟧ Stufe 2"
+       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":2}⟧"
       ],
       "description": "⟦buildings.sciencelab_desc⟧",
       "unlocks_next_level": [],
@@ -1663,9 +1663,9 @@
       "grid_col": 3,
       "req_cc": 2,
       "status": "available",
-      "required_desc": "Benötigt ⟦techtree.building_commandCenter⟧ Stufe 2",
+      "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_commandCenter⟧\\\",\\\"level\\\":2}⟧\"}⟧",
       "required_list": [
-       "⟦techtree.building_commandCenter⟧ Stufe 2"
+       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":2}⟧"
       ],
       "description": "⟦buildings.bar_desc⟧",
       "unlocks_next_level": [
@@ -1709,9 +1709,9 @@
       "grid_col": 0,
       "req_cc": 2,
       "status": "available",
-      "required_desc": "Benötigt ⟦techtree.building_commandCenter⟧ Stufe 2",
+      "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_commandCenter⟧\\\",\\\"level\\\":2}⟧\"}⟧",
       "required_list": [
-       "⟦techtree.building_commandCenter⟧ Stufe 2"
+       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":2}⟧"
       ],
       "description": "⟦buildings.securityHub_desc⟧",
       "unlocks_next_level": [
@@ -1751,9 +1751,9 @@
       "grid_col": 1,
       "req_cc": 2,
       "status": "locked",
-      "required_desc": "Benötigt ⟦techtree.building_hangar⟧ Stufe 1",
+      "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_hangar⟧\\\",\\\"level\\\":1}⟧\"}⟧",
       "required_list": [
-       "⟦techtree.building_hangar⟧ Stufe 1"
+       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
       ],
       "description": "⟦advisors.pilot_desc⟧",
       "unlocks_next_level": [],
@@ -1788,9 +1788,9 @@
       "grid_col": 2,
       "req_cc": 2,
       "status": "available",
-      "required_desc": "Benötigt ⟦techtree.building_sciencelab⟧ Stufe 1",
+      "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_sciencelab⟧\\\",\\\"level\\\":1}⟧\"}⟧",
       "required_list": [
-       "⟦techtree.building_sciencelab⟧ Stufe 1"
+       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_sciencelab⟧\",\"level\":1}⟧"
       ],
       "description": "⟦advisors.scientist_desc⟧",
       "unlocks_next_level": [],
@@ -1825,9 +1825,9 @@
       "grid_col": 3,
       "req_cc": 2,
       "status": "locked",
-      "required_desc": "Benötigt ⟦techtree.building_bar⟧ Stufe 1",
+      "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_bar⟧\\\",\\\"level\\\":1}⟧\"}⟧",
       "required_list": [
-       "⟦techtree.building_bar⟧ Stufe 1"
+       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_bar⟧\",\"level\":1}⟧"
       ],
       "description": "⟦advisors.trader_desc⟧",
       "unlocks_next_level": [],
@@ -1862,14 +1862,14 @@
       "grid_col": 0,
       "req_cc": 2,
       "status": "locked",
-      "required_desc": "Benötigt ⟦techtree.building_securityHub⟧ Stufe 1",
+      "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_securityHub⟧\\\",\\\"level\\\":1}⟧\"}⟧",
       "required_list": [
-       "⟦techtree.building_securityHub⟧ Stufe 1"
+       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_securityHub⟧\",\"level\":1}⟧"
       ],
       "description": "⟦knowledge.defense_desc⟧",
       "unlocks_next_level": [
        {
-        "text": "-3% Sturm-Risiko",
+        "text": "-3% ⟦techtree.effect_storm_risk⟧",
         "chip": null
        }
       ],
@@ -1912,9 +1912,9 @@
       "grid_col": 1,
       "req_cc": 2,
       "status": "locked",
-      "required_desc": "Benötigt ⟦techtree.building_hangar⟧ Stufe 1",
+      "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_hangar⟧\\\",\\\"level\\\":1}⟧\"}⟧",
       "required_list": [
-       "⟦techtree.building_hangar⟧ Stufe 1"
+       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
       ],
       "description": "⟦knowledge.cartography_desc⟧",
       "unlocks_next_level": [],
@@ -1957,9 +1957,9 @@
       "grid_col": 2,
       "req_cc": 2,
       "status": "locked",
-      "required_desc": "Benötigt ⟦techtree.building_hangar⟧ Stufe 1",
+      "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_hangar⟧\\\",\\\"level\\\":1}⟧\"}⟧",
       "required_list": [
-       "⟦techtree.building_hangar⟧ Stufe 1"
+       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
       ],
       "description": "⟦ships.drone_desc⟧",
       "unlocks_next_level": [],
@@ -1994,18 +1994,18 @@
       "grid_col": 3,
       "req_cc": 2,
       "status": "locked",
-      "required_desc": "Benötigt ⟦techtree.building_bar⟧ Stufe 1",
+      "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_bar⟧\\\",\\\"level\\\":1}⟧\"}⟧",
       "required_list": [
-       "⟦techtree.building_bar⟧ Stufe 1"
+       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_bar⟧\",\"level\":1}⟧"
       ],
       "description": "⟦knowledge.trade_desc⟧",
       "unlocks_next_level": [
        {
-        "text": "+2% Handelspreis-Bonus",
+        "text": "+2% ⟦techtree.effect_trade_price⟧",
         "chip": null
        },
        {
-        "text": "+1% Verhandlungs-Chance",
+        "text": "+1% ⟦techtree.effect_negotiate⟧",
         "chip": null
        }
       ],
@@ -2053,9 +2053,9 @@
       "grid_col": 1,
       "req_cc": 2,
       "status": "locked",
-      "required_desc": "Benötigt ⟦techtree.building_hangar⟧ Stufe 2",
+      "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_hangar⟧\\\",\\\"level\\\":2}⟧\"}⟧",
       "required_list": [
-       "⟦techtree.building_hangar⟧ Stufe 2"
+       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":2}⟧"
       ],
       "description": "⟦ships.freighter_desc⟧",
       "unlocks_next_level": [],
@@ -2090,9 +2090,9 @@
       "grid_col": 3,
       "req_cc": 3,
       "status": "locked",
-      "required_desc": "Benötigt ⟦techtree.building_commandCenter⟧ Stufe 3",
+      "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_commandCenter⟧\\\",\\\"level\\\":3}⟧\"}⟧",
       "required_list": [
-       "⟦techtree.building_commandCenter⟧ Stufe 3"
+       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":3}⟧"
       ],
       "description": "⟦buildings.infirmary_desc⟧",
       "unlocks_next_level": [
@@ -2132,14 +2132,14 @@
       "grid_col": 3,
       "req_cc": 3,
       "status": "locked",
-      "required_desc": "Benötigt ⟦techtree.building_infirmary⟧ Stufe 1",
+      "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_infirmary⟧\\\",\\\"level\\\":1}⟧\"}⟧",
       "required_list": [
-       "⟦techtree.building_infirmary⟧ Stufe 1"
+       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_infirmary⟧\",\"level\":1}⟧"
       ],
       "description": "⟦knowledge.health_desc⟧",
       "unlocks_next_level": [
        {
-        "text": "-3% Seuchenausbruch-Risiko",
+        "text": "-3% ⟦techtree.effect_plague_risk⟧",
         "chip": null
        }
       ],
@@ -2187,9 +2187,9 @@
       "grid_col": 0,
       "req_cc": 4,
       "status": "locked",
-      "required_desc": "Benötigt ⟦techtree.building_commandCenter⟧ Stufe 4",
+      "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_commandCenter⟧\\\",\\\"level\\\":4}⟧\"}⟧",
       "required_list": [
-       "⟦techtree.building_commandCenter⟧ Stufe 4"
+       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":4}⟧"
       ],
       "description": "⟦buildings.tradingPost_desc⟧",
       "unlocks_next_level": [],
@@ -2224,9 +2224,9 @@
       "grid_col": 1,
       "req_cc": 2,
       "status": "locked",
-      "required_desc": "Benötigt ⟦techtree.building_hangar⟧ Stufe 3",
+      "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_hangar⟧\\\",\\\"level\\\":3}⟧\"}⟧",
       "required_list": [
-       "⟦techtree.building_hangar⟧ Stufe 3"
+       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":3}⟧"
       ],
       "description": "⟦ships.corvette_desc⟧",
       "unlocks_next_level": [],
@@ -2261,9 +2261,9 @@
       "grid_col": 2,
       "req_cc": 5,
       "status": "locked",
-      "required_desc": "Benötigt ⟦techtree.building_commandCenter⟧ Stufe 5",
+      "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_commandCenter⟧\\\",\\\"level\\\":5}⟧\"}⟧",
       "required_list": [
-       "⟦techtree.building_commandCenter⟧ Stufe 5"
+       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":5}⟧"
       ],
       "description": "⟦buildings.monument_desc⟧",
       "unlocks_next_level": [],
@@ -2298,9 +2298,9 @@
       "grid_col": 3,
       "req_cc": 4,
       "status": "locked",
-      "required_desc": "Benötigt ⟦techtree.building_commandCenter⟧ Stufe 4",
+      "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_commandCenter⟧\\\",\\\"level\\\":4}⟧\"}⟧",
       "required_list": [
-       "⟦techtree.building_commandCenter⟧ Stufe 4"
+       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":4}⟧"
       ],
       "description": "⟦buildings.temple_desc⟧",
       "unlocks_next_level": [],

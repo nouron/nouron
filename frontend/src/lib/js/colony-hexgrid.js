@@ -9,25 +9,6 @@
 
 // ── Tile metadata ─────────────────────────────────────────────────────────────
 
-const TILE_LABELS = {
-    terrain_empty: 'Freies Feld',
-    terrain_hazard: 'Gefahrenzone',
-    terrain_impassable: 'Unpassierbar',
-    regolith_rich: 'Regolith (reich)',
-    regolith_normal: 'Regolith (normal)',
-    regolith_poor: 'Regolith (karg)',
-    event_wreck: 'Wrack',
-    event_ruin: 'Ruine',
-    event_bunker: 'Bunker',
-    event_probe: 'Sonde',
-    event_crystal: 'Kristallfeld',
-    event_vent: 'Thermalspalte',
-    event_cave: 'Höhle',
-    event_cache: 'Cache',
-    event_signal: 'Signal',
-    event_anomaly: 'Anomalie',
-};
-
 const TILE_COLORS = {
     terrain_empty: '#c8cdd6',
     terrain_hazard: '#e8b87a',
@@ -113,14 +94,6 @@ const BUILDING_ABBR = {
     building_securityHub: 'HUB',
     building_uplinkStation: 'UP',
     building_tradingPost: 'HP',
-};
-
-// ── Event-type display names (discovery popup) ────────────────────────────────
-
-const EVENT_TYPE_NAMES = {
-    event_ruin: 'Alte Ruinen',
-    event_crystal: 'Kristallformation',
-    event_wreck: 'Schiffswrack',
 };
 
 // ── Tile helpers ──────────────────────────────────────────────────────────────
@@ -895,7 +868,7 @@ function createHexTile(cx, cy, size, tile, building, opts, buildingsByTile) {
             const ky = cy - size * 0.38; // upper left: the label badge owns the bottom edge
             const kol = svgCircle(kx, ky, 6.5, '#64748b', '#fff');
             const kolTitle = document.createElementNS('http://www.w3.org/2000/svg', 'title');
-            kolTitle.textContent = `Kolonisten: ${building.workplaces}`;
+            kolTitle.textContent = (opts.colonistsTooltip ?? '').replace(':count', building.workplaces);
             kol.appendChild(kolTitle);
             g.appendChild(kol);
             g.appendChild(svgText(kx, ky, String(building.workplaces), 9, '#fff', 700));
@@ -1076,4 +1049,4 @@ function svgCircle(cx, cy, r, fill, stroke) {
 }
 
 // Shared with the SvelteKit colony page (ADR 0006), which imports this file as a module.
-window.NouronHexGrid = { initHexGrid, isBuildableTile, TILE_LABELS, EVENT_TYPE_NAMES };
+window.NouronHexGrid = { initHexGrid, isBuildableTile };

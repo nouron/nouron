@@ -86,23 +86,26 @@ function describe(e: Event, t: Translate, texts: Texts): Segment[] {
 
   switch (e.event) {
     case 'colony.building_placed':
-      return [building(id, null), seg(' platziert.')];
+      return [building(id, null), seg(t('comm_log.seg_placed'))];
     case 'colony.building_invested':
       return [
         amount('AP', num(p.ap_spend), 'ap'),
-        seg(' in '),
+        seg(t('comm_log.seg_in')),
         building(id, p.level_up === true ? num(p.new_level) : null),
         seg(
           p.level_up === true
-            ? ` investiert. Bau abgeschlossen — Stufe ${String(num(p.new_level))} erreicht.`
-            : ' investiert.',
+            ? t('comm_log.seg_invested_done', { level: num(p.new_level) })
+            : t('comm_log.seg_invested'),
         ),
       ];
     case 'colony.building_repaired':
       return [
         building(id, null),
         seg(
-          ` repariert (${String(Math.trunc(num(p.status_points)))} / ${String(num(p.max_status_points) || '?')} Zustand).`,
+          t('comm_log.seg_repaired', {
+            current: Math.trunc(num(p.status_points)),
+            max: num(p.max_status_points) || '?',
+          }),
         ),
       ];
     case 'colony.pathdepth_invested': {
@@ -170,7 +173,7 @@ function describe(e: Event, t: Translate, texts: Texts): Segment[] {
         p.entity_type === 'knowledge'
           ? entity('knowledge', str(p.entity_name), name(str(p.entity_name)), { level, link: '/nexus-db' })
           : building(num(p.tech_id), level);
-      return [seg('Stufe für '), chip, seg(` mangels Wartung auf ${String(level)} gesunken.`)];
+      return [seg(t('comm_log.seg_level_of')), chip, seg(t('comm_log.seg_level_down', { level }))];
     }
     case 'techtree.advisor_hired': {
       const type = str(p.advisor_type);
@@ -179,8 +182,8 @@ function describe(e: Event, t: Translate, texts: Texts): Segment[] {
       const chip = entity('advisor', type, label, { link: '/nexus-db' });
       const cost = num(p.credits_cost);
       return cost > 0
-        ? [chip, seg(' eingestellt. Kosten: '), amount('CR', -cost), seg('.')]
-        : [chip, seg(' eingestellt.')];
+        ? [chip, seg(t('comm_log.seg_hired_cost')), amount('CR', -cost), seg('.')]
+        : [chip, seg(t('comm_log.seg_hired'))];
     }
     case 'trade.bar_accepted': {
       const resource = (value: unknown): Segment => {
@@ -191,9 +194,9 @@ function describe(e: Event, t: Translate, texts: Texts): Segment[] {
       return [
         seg(`${String(num(p.give_amount))} `),
         resource(p.give_resource_id),
-        seg(` gegen ${String(num(p.get_amount))} `),
+        seg(`${t('comm_log.seg_trade_for')}${String(num(p.get_amount))} `),
         resource(p.get_resource_id),
-        seg(' getauscht.'),
+        seg(t('comm_log.seg_trade_done')),
       ];
     }
     case 'trade.merchant_purchase':
@@ -219,12 +222,16 @@ function describe(e: Event, t: Translate, texts: Texts): Segment[] {
     case 'encounter.plague_triggered':
       return [seg(desc('plague_triggered'))];
     case 'colony.passive_credits':
-      return [seg(`${t('colony.sol_report_passive_credits')}: `), amount('CR', num(p.total)), seg(' erhalten.')];
+      return [
+        seg(`${t('colony.sol_report_passive_credits')}: `),
+        amount('CR', num(p.total)),
+        seg(t('comm_log.seg_received')),
+      ];
     case 'colony.stipend_purchased':
       return [
         seg(`${t('colony.stipend_button')} (${p.tier ? t(`colony.stipend_tier_${str(p.tier)}`) : '?'}): `),
         amount('CR', -num(p.cost)),
-        seg(' ausgeschüttet.'),
+        seg(t('comm_log.seg_paid_out')),
       ];
     default:
       return [];

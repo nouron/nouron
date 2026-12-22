@@ -195,7 +195,7 @@
 		}
 		if (tech.status === 'built')
 			return tech.level > 0
-				? `Stufe ${tech.level}${tech.max_level ? '/' + tech.max_level : ''}`
+				? t('techtree.level_label', { level: tech.level }) + (tech.max_level ? '/' + tech.max_level : '')
 				: t('techtree.status_built');
 		return gate[tech.status] ?? tech.status;
 	}

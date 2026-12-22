@@ -108,7 +108,9 @@ function slots(state: GameState, t: Translate) {
             ship_id: ship.shipId,
             name: shipName(ship.shipId),
             description: t(`ships.${shipEntry(ship.shipId)?.[0] ?? ''}_desc`),
-            required_list: [`${t('techtree.building_hangar')} Stufe ${String(requiredLevel(ship.shipId))}`],
+            required_list: [
+              t('colony.level_requirement', { name: t('techtree.building_hangar'), level: requiredLevel(ship.shipId) }),
+            ],
             ship_state: ship.state,
             level: 0,
             status_points: ship.statusPoints,

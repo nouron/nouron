@@ -79,7 +79,7 @@ function knowledge(t: Translate) {
       level: Number(level),
       ap,
       effects: [
-        ...effectsAt(key, Number(level)).map((line) => line.text + (line.chip ? ` ${line.chip.value}` : '')),
+        ...effectsAt(key, Number(level), t).map((line) => line.text + (line.chip ? ` ${line.chip.value}` : '')),
         ...(trust === 0 ? [] : [t('nexusdb.effect_trust', { n: `${trust > 0 ? '+' : ''}${String(trust)}` })]),
       ],
     }));

@@ -94,7 +94,12 @@ export function buildingRow(state: GameState, b: Building, t: Translate) {
     effects_current_level: unlocksAt(b.buildingId, b.level, t),
     unlocks_next_level: unlocksAt(b.buildingId, b.level + 1, t),
     required_list: data.requiredBuildingId
-      ? [`${label(buildingById(data.requiredBuildingId).name, t)} Stufe ${String(data.requiredBuildingLevel || 1)}`]
+      ? [
+          t('colony.level_requirement', {
+            name: label(buildingById(data.requiredBuildingId).name, t),
+            level: data.requiredBuildingLevel || 1,
+          }),
+        ]
       : [],
     workplaces: workplacesOf(b),
     in_transit: b.pendingUntilTick !== null && b.pendingUntilTick >= state.tick,

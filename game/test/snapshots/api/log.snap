@@ -49,7 +49,7 @@
      },
      {
       "type": "text",
-      "value": " ausgeschüttet."
+      "value": "⟦comm_log.seg_paid_out⟧"
      }
     ],
     "icon": "bi-journal-text",
@@ -73,7 +73,7 @@
      },
      {
       "type": "text",
-      "value": " erhalten."
+      "value": "⟦comm_log.seg_received⟧"
      }
     ],
     "icon": "bi-journal-text",
@@ -87,7 +87,7 @@
     "segments": [
      {
       "type": "text",
-      "value": "Stufe für "
+      "value": "⟦comm_log.seg_level_of⟧"
      },
      {
       "type": "knowledge",
@@ -100,7 +100,7 @@
      },
      {
       "type": "text",
-      "value": " mangels Wartung auf 1 gesunken."
+      "value": "⟦comm_log.seg_level_down|{\"level\":1}⟧"
      }
     ],
     "icon": "bi-journal-text",
@@ -114,7 +114,7 @@
     "segments": [
      {
       "type": "text",
-      "value": "Stufe für "
+      "value": "⟦comm_log.seg_level_of⟧"
      },
      {
       "type": "building",
@@ -128,7 +128,7 @@
      },
      {
       "type": "text",
-      "value": " mangels Wartung auf 0 gesunken."
+      "value": "⟦comm_log.seg_level_down|{\"level\":0}⟧"
      }
     ],
     "icon": "bi-journal-text",
@@ -367,7 +367,7 @@
      },
      {
       "type": "text",
-      "value": " eingestellt. Kosten: "
+      "value": "⟦comm_log.seg_hired_cost⟧"
      },
      {
       "type": "amount",
@@ -401,7 +401,7 @@
      },
      {
       "type": "text",
-      "value": " repariert (20 / 20 Zustand)."
+      "value": "⟦comm_log.seg_repaired|{\"current\":20,\"max\":20}⟧"
      }
     ],
     "icon": "bi-journal-text",
@@ -421,7 +421,7 @@
      },
      {
       "type": "text",
-      "value": " in "
+      "value": "⟦comm_log.seg_in⟧"
      },
      {
       "type": "building",
@@ -435,7 +435,7 @@
      },
      {
       "type": "text",
-      "value": " investiert. Bau abgeschlossen — Stufe 2 erreicht."
+      "value": "⟦comm_log.seg_invested_done|{\"level\":2}⟧"
      }
     ],
     "icon": "bi-journal-text",
@@ -459,7 +459,7 @@
      },
      {
       "type": "text",
-      "value": " platziert."
+      "value": "⟦comm_log.seg_placed⟧"
      }
     ],
     "icon": "bi-journal-text",
@@ -520,7 +520,7 @@
      },
      {
       "type": "text",
-      "value": " ausgeschüttet."
+      "value": "⟦comm_log.seg_paid_out⟧"
      }
     ],
     "icon": "bi-journal-text",
@@ -544,7 +544,7 @@
      },
      {
       "type": "text",
-      "value": " erhalten."
+      "value": "⟦comm_log.seg_received⟧"
      }
     ],
     "icon": "bi-journal-text",
@@ -558,7 +558,7 @@
     "segments": [
      {
       "type": "text",
-      "value": "Stufe für "
+      "value": "⟦comm_log.seg_level_of⟧"
      },
      {
       "type": "knowledge",
@@ -571,7 +571,7 @@
      },
      {
       "type": "text",
-      "value": " mangels Wartung auf 1 gesunken."
+      "value": "⟦comm_log.seg_level_down|{\"level\":1}⟧"
      }
     ],
     "icon": "bi-journal-text",
@@ -585,7 +585,7 @@
     "segments": [
      {
       "type": "text",
-      "value": "Stufe für "
+      "value": "⟦comm_log.seg_level_of⟧"
      },
      {
       "type": "building",
@@ -599,7 +599,7 @@
      },
      {
       "type": "text",
-      "value": " mangels Wartung auf 0 gesunken."
+      "value": "⟦comm_log.seg_level_down|{\"level\":0}⟧"
      }
     ],
     "icon": "bi-journal-text",
@@ -838,7 +838,7 @@
      },
      {
       "type": "text",
-      "value": " eingestellt. Kosten: "
+      "value": "⟦comm_log.seg_hired_cost⟧"
      },
      {
       "type": "amount",
@@ -872,7 +872,7 @@
      },
      {
       "type": "text",
-      "value": " repariert (20 / 20 Zustand)."
+      "value": "⟦comm_log.seg_repaired|{\"current\":20,\"max\":20}⟧"
      }
     ],
     "icon": "bi-journal-text",
@@ -892,7 +892,7 @@
      },
      {
       "type": "text",
-      "value": " in "
+      "value": "⟦comm_log.seg_in⟧"
      },
      {
       "type": "building",
@@ -906,7 +906,7 @@
      },
      {
       "type": "text",
-      "value": " investiert. Bau abgeschlossen — Stufe 2 erreicht."
+      "value": "⟦comm_log.seg_invested_done|{\"level\":2}⟧"
      }
     ],
     "icon": "bi-journal-text",
@@ -930,7 +930,7 @@
      },
      {
       "type": "text",
-      "value": " platziert."
+      "value": "⟦comm_log.seg_placed⟧"
      }
     ],
     "icon": "bi-journal-text",

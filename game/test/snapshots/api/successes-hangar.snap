@@ -101,7 +101,7 @@
      "name": "ship_drone",
      "description": "⟦ships.drone_desc⟧",
      "required_list": [
-      "⟦techtree.building_hangar⟧ Stufe 1"
+      "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
      ],
      "ship_state": "docked",
      "level": 0,
@@ -163,7 +163,7 @@
      "name": "ship_drone",
      "description": "⟦ships.drone_desc⟧",
      "required_list": [
-      "⟦techtree.building_hangar⟧ Stufe 1"
+      "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
      ],
      "ship_state": "docked",
      "level": 0,
@@ -242,7 +242,7 @@
     "name": "ship_drone",
     "description": "⟦ships.drone_desc⟧",
     "required_list": [
-     "⟦techtree.building_hangar⟧ Stufe 1"
+     "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
     ],
     "ship_state": "docked",
     "level": 0,
