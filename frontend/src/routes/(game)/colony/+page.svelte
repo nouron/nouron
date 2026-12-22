@@ -58,7 +58,6 @@
 	let availableBuildings = $state<AvailableBuilding[]>([]);
 	let buildTargetTile = $state<Tile | null>(null);
 	let harvesterMoveMode = $state(false);
-	let movingHarvesterInstanceId = $state<number | null>(null);
 
 	// Plain (non-reactive) renderer bookkeeping.
 	const polygons = new Map<string, SVGPolygonElement & { _defaultStroke?: string; _defaultStrokeW?: string }>();
@@ -491,10 +490,8 @@
 		tile.tile_type.startsWith('regolith_') &&
 		!data?.buildings.some((b) => b.tile_x === tile.q && b.tile_y === tile.r);
 
-	// The instance being relocated (a colony can hold two Harvester instances).
 	function harvesterBuilding(): Building | null {
-		const hvs = data?.buildings.filter((b) => b.building_key === 'building_harvester') ?? [];
-		return (movingHarvesterInstanceId !== null ? hvs.find((b) => b.instance_id === movingHarvesterInstanceId) : hvs[0]) ?? null;
+		return data?.buildings.find((b) => b.building_key === 'building_harvester') ?? null;
 	}
 
 	// The first Harvester can be relocated straight from a valid target tile.
@@ -516,8 +513,7 @@
 		return Math.max(1, hexDistance(hv.tile_x, hv.tile_y, tile.q, tile.r) * (data?.relocateApPerHex ?? 2));
 	}
 
-	function startHarvesterMove(b: Building) {
-		movingHarvesterInstanceId = b.instance_id ?? 1;
+	function startHarvesterMove() {
 		harvesterMoveMode = true;
 		buildMode = false;
 		pendingBuilding = null;
@@ -529,16 +525,11 @@
 
 	function cancelHarvesterMove() {
 		harvesterMoveMode = false;
-		movingHarvesterInstanceId = null;
 		redrawSoon();
 	}
 
 	async function moveHarvesterHere(tile: Tile) {
-		const hv = movableHarvester();
-		if (!hv) return;
-		movingHarvesterInstanceId = hv.instance_id ?? 1;
-		await moveHarvester(tile);
-		movingHarvesterInstanceId = null;
+		if (movableHarvester()) await moveHarvester(tile);
 	}
 
 	async function moveHarvester(tile: Tile) {
@@ -549,13 +540,10 @@
 		const res = await act('/colony/building/place', {
 			building_id: hv.building_id,
 			q: tile.q,
-			r: tile.r,
-			// Without it the server moves instance 1, even when the player picked the second one.
-			instance_id: hv.instance_id ?? 1
+			r: tile.r
 		});
 		if (!res.ok) return fail(res);
 		harvesterMoveMode = false;
-		movingHarvesterInstanceId = null;
 		selectedTile = tile;
 		sheetOpen = false;
 		if (oldPos && newPos) {
@@ -986,7 +974,7 @@
 							<p class="tile-action-note">{t('colony.harvester_in_transit')}</p>
 						{/if}
 						{#if b?.building_key === 'building_harvester' && b.level > 0 && !b.in_transit}
-							<button class="tile-action-btn tile-action-btn--secondary" onclick={() => startHarvesterMove(b)}>
+							<button class="tile-action-btn tile-action-btn--secondary" onclick={() => startHarvesterMove()}>
 								<span class="tile-action-btn__body">{t('colony.harvester_move')}</span>
 								<span class="ap-chip ap-cost-chip ap-chip--build" aria-hidden="true"
 									>{t('colony.ap_per_tile', { n: data.relocateApPerHex })}</span

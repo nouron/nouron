@@ -4733,7 +4733,6 @@
     "current_sol": 7,
     "tick_limit": 100,
     "supply_cap": null,
-    "bypass": [],
     "started_at": null,
     "ended_at": null
    }
@@ -8056,7 +8055,7 @@
      ]
     },
     "key": "stranger",
-    "name": "Mysterious Figure"
+    "name": "⟦characters.role_stranger⟧"
    },
    {
     "level": 0,
@@ -11111,7 +11110,6 @@
     "current_sol": 11,
     "tick_limit": 100,
     "supply_cap": null,
-    "bypass": [],
     "started_at": null,
     "ended_at": null
    }
@@ -12154,7 +12152,6 @@
     "current_sol": 11,
     "tick_limit": 100,
     "supply_cap": null,
-    "bypass": [],
     "started_at": null,
     "ended_at": null
    }
@@ -12223,7 +12220,6 @@
     "current_sol": 11,
     "tick_limit": 100,
     "supply_cap": null,
-    "bypass": [],
     "started_at": null,
     "ended_at": "today"
    }

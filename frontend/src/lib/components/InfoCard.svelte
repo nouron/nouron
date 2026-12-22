@@ -5,6 +5,16 @@
 	import { t } from '#lib/i18n.ts';
 	import { dismissHint } from '#lib/stores/shell.ts';
 
+	// The building the card is about; screens without one keep the symbol.
+	const PICTURES: Record<string, string> = {
+		cantina: 'cantina',
+		hangar: 'hangar',
+		techtree: 'sciencelab',
+		advisors: 'command-center',
+		nexusdb: 'uplink-station',
+		supply_full: 'housing-complex'
+	};
+
 	let { screen, class: cls = '', ondismiss }: { screen: string; class?: string; ondismiss: () => void } = $props();
 
 	function dismiss() {
@@ -14,7 +24,9 @@
 </script>
 
 <div class="{cls} info-card">
-	<div class="info-card__icon" aria-hidden="true">ℹ</div>
+	<div class="info-card__icon" aria-hidden="true">
+		{#if PICTURES[screen]}<img src="/img/buildings/{PICTURES[screen]}.webp" alt="" />{:else}ℹ{/if}
+	</div>
 	<h3 class="info-card__title">{t(`colony.first_visit_${screen}_title`)}</h3>
 	<p class="info-card__text"><Typed text={t(`colony.first_visit_${screen}_text`)} /></p>
 	<button type="button" class="info-card__dismiss" onclick={dismiss}>{t('colony.first_visit_dismiss')}</button>
@@ -32,13 +44,22 @@
 	}
 	/* Same picture area as the other cards: grey ground, the symbol where their drawing would be. */
 	.info-card__icon {
-		flex: 0 1 34%;
+		position: relative; /* the picture fills this box and never sizes it */
+		flex: 0 1 11rem;
 		min-height: 3rem;
 		display: grid;
 		place-items: center;
 		background: #f0f0f2;
 		color: var(--color-anthracite, #333);
 		font-size: 4rem;
+	}
+	.info-card__icon img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		mix-blend-mode: multiply;
 	}
 	.info-card__title,
 	.info-card__text,

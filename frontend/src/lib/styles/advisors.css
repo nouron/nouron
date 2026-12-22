@@ -498,12 +498,6 @@ dialog.advisor-dialog h3 {
 
 /* ── Fact grid, typing, scan line, action drawer (owner 2026-12) ──────────── */
 
-.advisor-person {
-    margin: 0.1rem 0 0.5rem;
-    font-size: 0.8rem;
-    color: var(--color-text-secondary);
-}
-
 .advisor-facts {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -526,7 +520,6 @@ dialog.advisor-dialog h3 {
     color: var(--color-text-primary);
 }
 
-.advisor-card--current .advisor-person,
 .advisor-card--current .advisor-facts dd {
     animation: advisor-type 0.5s steps(24) both;
 }
@@ -604,7 +597,6 @@ dialog.advisor-dialog h3 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .advisor-card--current .advisor-person,
     .advisor-card--current .advisor-facts dd,
     .advisor-card--current .advisor-portrait::after {
         animation: none;

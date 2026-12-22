@@ -142,19 +142,6 @@
 }
 
 /* Bypass warning badge */
-.lobby-bypass-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    padding: 0.15em 0.55em;
-    border-radius: var(--radius-sm, 4px);
-    font-size: 0.75rem;
-    font-weight: 600;
-    background: var(--color-danger);
-    color: #fff;
-    white-space: nowrap;
-}
-
 /* Settings meta list */
 .lobby-meta {
     font-size: var(--text-meta-size, 0.85rem);

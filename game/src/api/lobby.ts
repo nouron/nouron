@@ -19,7 +19,6 @@ function row(id: number, status: string, name: string, tick: number, ctx: Ctx) {
     current_sol: Math.min(limit, Math.max(1, tick + 1)),
     tick_limit: limit,
     supply_cap: null,
-    bypass: [],
   };
 }
 

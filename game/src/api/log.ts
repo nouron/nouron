@@ -130,7 +130,7 @@ function describe(e: Event, t: Translate, texts: Texts): Segment[] {
       const character = characters[source];
       const mission = `missions.mission_${source}_name`;
       const who = character
-        ? (character.name ?? character.role)
+        ? (character.name ?? t(`characters.role_${source}`))
         : lookup(texts, mission) === undefined
           ? source
           : t(mission);
@@ -245,14 +245,17 @@ function collapse<E extends Event>(events: E[]): E[] {
       ? `${String(e.tick)}:explored`
       : e.event === 'colony.building_invested'
         ? `${String(e.tick)}:${String(e.params?.building_id)}:${String(e.params?.instance_id)}`
-        : null;
+        : e.event === 'colony.pathdepth_invested'
+          ? // A click that reached a new level stays its own line.
+            `${String(e.tick)}:${str(e.params?.kind)}:${str(e.params?.key)}:${String(e.params?.leveled_up)}`
+          : null;
   const result: E[] = [];
   let previous: string | null = null;
   for (const e of events) {
     const current = key(e);
     const last = result.at(-1);
     if (current !== null && current === previous && last) {
-      if (e.event === 'colony.building_invested') {
+      if (e.event !== 'colony.tile_explored') {
         result[result.length - 1] = {
           ...last,
           params: { ...last.params, ap_spend: num(last.params?.ap_spend) + num(e.params?.ap_spend) },

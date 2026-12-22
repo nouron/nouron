@@ -32,7 +32,7 @@ export function assignSeats(figures: Figure[]): Record<string, Seat> {
 	const free = [...seats];
 	const out: Record<string, Seat> = {};
 	// Most constrained first, so the bartender and the stranger get their places.
-	for (const f of [...figures].sort((a, b) => rank(a) - rank(b))) {
+	for (const f of [...figures].sort((a, b) => rank(a) - rank(b) || a.key.localeCompare(b.key))) {
 		const pick = (clearOnly: boolean) => {
 			for (const kinds of poolsFor(f)) {
 				const pool = free.filter(

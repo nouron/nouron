@@ -213,6 +213,8 @@ function colony(before: GameState, after: GameState, events: Events, t: Translat
     from: before.resources.credits,
     to: after.resources.credits,
   });
+  const debt = after.run.nexusDebt - before.run.nexusDebt;
+  if (debt > 0) lines.push({ label: t('colony.sol_report_new_debt'), detail: `+${String(debt)} Cr`, tone: 'danger' });
   for (const p of events('colony.passive_credits')) {
     for (const [field, key] of [
       ['subsidy', 'sol_report_subsidy'],

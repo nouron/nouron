@@ -2015,10 +2015,6 @@ Der Grundwert des gemeinsamen Pools steht in `game/src/data/config/game.ts → a
 - `app/Services/ColonyTileService.php`, `app/Services/HangarService.php`, `app/Services/BarService.php` — Handlungs-AP für Erkundung, Dispatch und Handel
 - Tabelle `locked_actionpoints`: `(tick, scope_type, scope_id, personell_type, spend_ap)` — `personell_type` ist nur Auswertungsmerkmal („wofür wurde investiert"), keine Pool-Trennung.
 
-### Test-Schalter
-
-Zum Testen einzelner Systeme lassen sich Prüfungen per `.env` abschalten: `GAME_BYPASS_AP`, `GAME_BYPASS_RESOURCES` und `GAME_BYPASS_SUPPLY` (alle standardmäßig aus; `game/src/data/config/game.ts → bypass`). Der alte Sammelschalter `GAME_DEV_MODE` ist veraltet. In Produktion sind die Schalter gesperrt.
-
 ---
 
 ### Berater als Informationsebene
@@ -2415,7 +2411,7 @@ Datenmodell: Ereignisse stehen in `trust_events` (Kolonie, Sol, Typ). Beim Speic
 
 **Geplante Event-Kategorien:**
 
-Events sind nach Kategorie gruppiert: Bauwesen/Forschung (Gebäude-Stufe oder Kenntnis abgeschlossen; ein Stufenverlust durch Verfall oder Rückbau hat bewusst kein eigenes Vertrauens-Event, seine Folgen laufen über das System: sinkende Produktion, wegfallender Stufenbeitrag von Vertrauensgebäuden, ggf. unbesetzte Arbeitsplätze, §6/§7), Handel und Diplomatie (reserviert, derzeit ohne Auslöser: `treaty_signed`), Begegnungen (Zwischenfälle gelöst oder eskaliert), Spieleraktionen (freiwillige Kolonisten-Zulagen). 
+Events sind nach Kategorie gruppiert: Bauwesen/Forschung (Gebäude-Stufe oder Kenntnis abgeschlossen; ein Stufenverlust durch Verfall oder Rückbau hat bewusst kein eigenes Vertrauens-Event, seine Folgen laufen über das System: sinkende Produktion, wegfallender Stufenbeitrag von Vertrauensgebäuden, ggf. unbesetzte Arbeitsplätze, §6/§7), Handel, Begegnungen (Zwischenfälle gelöst oder eskaliert), Spieleraktionen (freiwillige Kolonisten-Zulagen). 
 
 Standard: Ein Ereignis wirkt einen Sol; mit einem Nachwirkungsprofil (s. o.) klingt es länger aus. Mehrere Ereignisse desselben Typs im selben Auslöse-Sol zählen nur einmal — es gilt der stärkste Wert.
 
@@ -2424,7 +2420,7 @@ Die konkreten Vertrauenseffekte pro Event-Typ (Malus für Fehlschläge und Zwisc
 > **TODO:** Exakte Vertrauenswerte für Begegnungs-Events nach §9-Ausarbeitung kalibrieren. Event-Keys sind in `TrustService` als `game.trust.events.*` angelegt (CLAUDE.md Korrekturen-Sektion); Werte nach erstem Playtest festsetzen. Die **Leitstelle** rückt `encounter_lost`, `colony_threatened` und alle anderen negativen Ereignisse um einen festen Betrag näher an null, wenn aktiv — das macht ihre genauen Werte doppelt relevant. Exakter Betrag: `game/src/data/config/buildings.ts` (securityHub, `trust_event_mitigation`).
 
 **Rationale für neue Events:**
-- Handelsbeschränkungen gibt es nicht, ein Ereignis `trade_blocked` existiert nicht. `treaty_signed` ist angelegt, wird aber derzeit von keiner Spielregel ausgelöst (Verträge kommen frühestens mit den Cantina-Vereinbarungen, ROADMAP Ideenpool).
+- Handelsbeschränkungen gibt es nicht, ein Ereignis `trade_blocked` existiert nicht. Verträge als Vertrauens-Ereignis gibt es nicht (frühestens mit den Cantina-Vereinbarungen, ROADMAP Ideenpool).
 - `building_level_up` und `research_level_up` werden ausgelöst, sobald eine Gebäude- bzw. Kenntnis-Stufe fertig wird (Wirkung ab dem nächsten Sol, wie jedes Ereignis).
 
 > ⚠️ BALANCE CONCERN: Event-Vertrauenseffekte für Bauwesen sind einmalig (pro Level-Up). Ein Spieler der täglich Gebäude baut, erhält täglich einen kleinen, aber stetigen Bonus, der aktives Spielen belohnt. Ob das ausreicht als Motivation oder ob der Effekt erhöht werden sollte, ist nach erstem Playtest zu evaluieren.
