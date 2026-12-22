@@ -33,8 +33,6 @@
 			NouronHexGrid: {
 				initHexGrid(el: HTMLElement, tiles: Tile[], opts: object): void;
 				isBuildableTile(tile: Tile): boolean;
-				TILE_LABELS: Record<string, string>;
-				EVENT_TYPE_NAMES: Record<string, string>;
 			};
 		}
 	).NouronHexGrid;
@@ -87,7 +85,7 @@
 	// Regolith tiles are `regolith_y{yield}_d{deposit}` (data/config/game.ts): short name as heading, levels as detail.
 	function tileTypeName(type: string, detail = false) {
 		const m = /^regolith_y(\d)_d(\d)$/.exec(type);
-		if (!m) return hex.TILE_LABELS[type] ?? type;
+		if (!m) return type.startsWith('terrain_') ? t(`colony.terrain_name_${type}`) : type;
 		if (!detail) return t('colony.regolith_tile');
 		return t('colony.regolith_tile_detail', {
 			yield: t(`colony.regolith_yield_${m[1]}`),
@@ -101,7 +99,9 @@
 	}
 	function eventTypeName(type: string) {
 		if (['find_small', 'find_medium', 'find_large', 'find_false'].includes(type)) return t(`colony.${type}`);
-		return hex.EVENT_TYPE_NAMES[type] ?? t('colony.event_unknown');
+		return ['event_ruin', 'event_crystal', 'event_wreck'].includes(type)
+			? t(`colony.event_type_${type}`)
+			: t('colony.event_unknown');
 	}
 	const eventDescription = (type: string) =>
 		['find_small', 'find_medium', 'find_large'].includes(type) ? t(`colony.${type}_desc`) : '';
@@ -175,6 +175,7 @@
 			conditionTone,
 			relocateApPerHex: data.relocateApPerHex,
 			siteMarkerTooltip: t('colony.site_marker_tooltip'),
+			colonistsTooltip: t('colony.map_colonists'),
 			panState,
 			regolithFallbackTiles: data.regolithFallbackTiles,
 			regolithFallbackTileHint: t('colony.regolith_fallback_tile_hint')

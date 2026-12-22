@@ -39,7 +39,7 @@ function slots(state: GameState, t: Translate) {
       return {
         position,
         key: `path_open_${String(position)}`,
-        name: preview ? t(`advisors.${preview}`) : 'Pfad-Berater',
+        name: preview ? t(`advisors.${preview}`) : t('advisors.ui_path_advisor'),
         desc: t('advisors.desc_path_open'),
         personell_id: null,
         hire_cost: 0,

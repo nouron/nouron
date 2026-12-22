@@ -2,6 +2,7 @@
 
 ## 2026-12-22
 
+- Englische Version: fest eingebaute deutsche Texte (Techtree, Protokoll, Karte, Meldungen) kommen jetzt aus den Sprachdateien; die Händler-Waren haben wieder einen Namen.
 - Oberfläche: „Keine freien Kolonisten“ ist jetzt eine einmalige Info-Karte statt eines Banners, „Sol beenden?“ ein echter Dialog (Fokus, Escape), Kommandozentrale passt auf 320 px, graue Schrift ist dunkler.
 - Vorschau in der Kopfleiste: Vertrauen und Regolith zeigen jetzt, was der nächste Sol bringt. GDD: Versetzen des Harvesters hat keine Förderpause (Owner).
 - Spielstand: zwei offene Tabs überschreiben sich nicht mehr; ein unlesbarer Stand zeigt eine Seite zum Sichern, Laden oder Neubeginn. Der Hinweis beim Schiffskauf auf Nexus-Kredit nennt die Fälligkeit mit der nächsten Darlehensrate.

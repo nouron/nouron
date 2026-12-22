@@ -118,39 +118,37 @@ interface Effect {
 const k = config.knowledge;
 const g = config.game;
 const EFFECTS: Partial<Record<string, Effect[]>> = {
-  construction: [
-    { curve: k.construction.ap_cost_reduction_per_lv, label: 'Ausbau großer Gebäude', unit: 'AP', sign: '-' },
-  ],
+  construction: [{ curve: k.construction.ap_cost_reduction_per_lv, label: 'large_builds', unit: 'AP', sign: '-' }],
   cartography: [
-    { curve: k.cartography.mission_ap_reduction, label: 'lange Missionen', unit: 'AP', sign: '-' },
-    { curve: k.cartography.free_explore_from_level, label: 'kostenlose Erkundung je Sol', unit: '', sign: '+' },
+    { curve: k.cartography.mission_ap_reduction, label: 'long_missions', unit: 'AP', sign: '-' },
+    { curve: k.cartography.free_explore_from_level, label: 'free_explore', unit: '', sign: '+' },
   ],
   geology: [
     {
       curve: g.geology_harvester_bonus_per_level,
-      label: 'Harvester-Ertrag',
+      label: 'harvester_yield',
       unit: 'Rg/Sol',
       sign: '+',
       chip: { abbr: 'RG', cls: 'Rg' },
     },
-    { curve: g.geology_instability_risk_reduction_per_lv, label: 'Instabilitäts-Risiko', unit: '%', sign: '-' },
+    { curve: g.geology_instability_risk_reduction_per_lv, label: 'instability_risk', unit: '%', sign: '-' },
   ],
   agronomy: [
     {
       curve: g.agronomy_agrardom_bonus_per_level,
-      label: 'Agrardom-Ertrag',
+      label: 'agrardom_yield',
       unit: 'Or/Sol',
       sign: '+',
       chip: { abbr: 'OR', cls: 'Or' },
     },
   ],
-  health: [{ curve: g.health_plague_risk_reduction_per_lv, label: 'Seuchenausbruch-Risiko', unit: '%', sign: '-' }],
+  health: [{ curve: g.health_plague_risk_reduction_per_lv, label: 'plague_risk', unit: '%', sign: '-' }],
   trade: [
-    { curve: k.trade.bar_offer_boost_per_lv, label: 'Bar-Angebotsslot', unit: '', sign: '+' },
-    { curve: k.trade.trade_price_bonus_per_lv, label: 'Handelspreis-Bonus', unit: '%', sign: '+' },
-    { curve: k.trade.negotiate_chance_bonus_per_lv, label: 'Verhandlungs-Chance', unit: '%', sign: '+' },
+    { curve: k.trade.bar_offer_boost_per_lv, label: 'bar_slot', unit: '', sign: '+' },
+    { curve: k.trade.trade_price_bonus_per_lv, label: 'trade_price', unit: '%', sign: '+' },
+    { curve: k.trade.negotiate_chance_bonus_per_lv, label: 'negotiate', unit: '%', sign: '+' },
   ],
-  defense: [{ curve: g.defense_storm_risk_reduction_per_lv, label: 'Sturm-Risiko', unit: '%', sign: '-' }],
+  defense: [{ curve: g.defense_storm_risk_reduction_per_lv, label: 'storm_risk', unit: '%', sign: '-' }],
 };
 
 function valueAt(curve: Curve, level: number): number {
@@ -159,16 +157,17 @@ function valueAt(curve: Curve, level: number): number {
   return (curve as Partial<Record<string, number>>)[String(level)] ?? 0;
 }
 
-export function effectsAt(key: string, level: number) {
+export function effectsAt(key: string, level: number, t: Translate) {
   if (level < 1) return [];
   return (EFFECTS[key] ?? []).flatMap(
     (effect): { text: string; chip: { abbr: string; cls: string; value: string } | null }[] => {
       const delta = valueAt(effect.curve, level);
       if (delta === 0) return [];
       const amount = `${effect.sign}${String(delta)}`;
-      if (effect.chip) return [{ text: effect.label, chip: { ...effect.chip, value: `${amount}/Sol` } }];
-      if (effect.unit === '%') return [{ text: `${amount}% ${effect.label}`, chip: null }];
-      return [{ text: [amount, effect.unit, effect.label].filter(Boolean).join(' '), chip: null }];
+      const label = t(`techtree.effect_${effect.label}`);
+      if (effect.chip) return [{ text: label, chip: { ...effect.chip, value: `${amount}/Sol` } }];
+      if (effect.unit === '%') return [{ text: `${amount}% ${label}`, chip: null }];
+      return [{ text: [amount, effect.unit, label].filter(Boolean).join(' '), chip: null }];
     },
   );
 }
@@ -231,7 +230,9 @@ function item(state: GameState, node: (typeof nodes)[number], t: Translate) {
   const level = building ? (own?.level ?? 0) : (research?.level ?? 0);
   const reqs = requirements(row).flatMap((req) => {
     const via = activeBuildings.get(req.id);
-    return via ? [{ ...req, text: `${t(`techtree.${via.name}`)} Stufe ${String(req.level)}` }] : [];
+    return via
+      ? [{ ...req, text: t('colony.level_requirement', { name: t(`techtree.${via.name}`), level: req.level }) }]
+      : [];
   });
   const primary = reqs.find((r) => !r.dashed);
   const listed = primary ? reqs.map((r) => r.text) : [];
@@ -240,7 +241,7 @@ function item(state: GameState, node: (typeof nodes)[number], t: Translate) {
   const advisorKey = type === 'personell' ? row.name.replace('techs_', '') : null;
   const advisors: Partial<Record<string, { credits: number }>> = config.advisors;
   const knowledgeKey = row.name.replace(/^knowledge_/, '');
-  const effects = (at: number) => (building ? unlocksAt(id, at, t) : research ? effectsAt(knowledgeKey, at) : []);
+  const effects = (at: number) => (building ? unlocksAt(id, at, t) : research ? effectsAt(knowledgeKey, at, t) : []);
   const maxLevel = research ? research.maxLevel || null : building ? building.maxLevel : (row.max_level ?? null);
   const configured: Partial<Record<number, number>> = Object.fromEntries(
     Object.values<{ id: number; max_instances?: number | null }>(config.buildings).flatMap((b) =>
@@ -260,7 +261,7 @@ function item(state: GameState, node: (typeof nodes)[number], t: Translate) {
     grid_col: node.gridCol,
     req_cc: node.ccLevel,
     status,
-    required_desc: primary ? `Benötigt ${listed.join(' + ')}` : null,
+    required_desc: primary ? t('techtree.requires_list', { list: listed.join(' + ') }) : null,
     required_list: listed,
     description:
       type === 'personell'

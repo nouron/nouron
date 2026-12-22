@@ -268,7 +268,7 @@ function presentBonus(state: GameState, result: BonusResult, t: Translate) {
     ap_for_levelup: lab ? progress.apForLevelup : null,
     rough_progress: band,
     rough_progress_label: band === null ? null : t(`knowledge.rough_progress_${String(band)}`),
-    effects: result.leveled_up && key !== null ? effectsAt(key, result.level) : [],
+    effects: result.leveled_up && key !== null ? effectsAt(key, result.level, t) : [],
     block_label: result.block_reason === null ? null : t(`knowledge.bonus_wait_${result.block_reason}`),
   };
 }
@@ -532,6 +532,7 @@ function screen({ session, t, deps }: Ctx): Res {
             id: visit.tickStart * 10 + i,
             visit_id: visit.tickStart,
             item_type: item.type,
+            label: t(`colony.merchant_item_${item.type}`, { sp: config.game.merchant.items.repair_kit.sp_amount }),
             cost_credits: item.cost,
             sold: Number(item.sold),
             price_credits: applyToPrice(item.cost, tradeAdvantage(state, 'merchant')),
@@ -861,7 +862,7 @@ export const cantinaRoutes: Routes = {
       const item = state?.merchant.visits.find((v) => v.tickStart === visit)?.items[id(ctx) % 10];
       return { type: 'buyItem', visit, item: item?.type ?? '' };
     },
-    (_before, after) => ({ message: 'Kauf erfolgreich.', credits: after.resources.credits }),
+    (_before, after, _action, t) => ({ message: t('colony.merchant_purchase_done'), credits: after.resources.credits }),
   ),
   'POST /colony/merchant/visit/:id/open': (ctx) => {
     const run = ctx.session.run;
