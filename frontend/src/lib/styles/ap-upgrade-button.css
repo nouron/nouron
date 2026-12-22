@@ -1,7 +1,5 @@
-/* Shared "upgrade button with segmented AP bar" — styles for
-   resources/views/partials/ap-upgrade-button.blade.php (colony "Ausbauen" and techtree
-   Kenntnis button). Loaded after colony.css by layouts/colony.blade.php; the base
-   .btn-segbar/.btn-seg/.tile-action-btn rules stay in colony.css. */
+/* Shared "upgrade button with segmented AP bar" (colony "Ausbauen" and techtree Kenntnis button). The base
+   .btn-segbar/.btn-seg/.tile-action-btn rules are in colony-view.css and colony-shared.css. */
 
 /* Segments wrap into rows of at most 10 (ap-bar.js apBarLayout sets --seg-cols per bar and
    --seg-rows per button): 1 segment = 1 AP stays legible for big costs. The bar grows upward

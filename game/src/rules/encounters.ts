@@ -1,4 +1,4 @@
-// Port of the encounter phases of GameTick, EncounterService and StormFrontService.
+// Encounters and the storm front, as phases of the Sol tick.
 import { RuleError } from '../action.ts';
 import { buildingById, config } from '../data.ts';
 import { reduceSeed, seededInt } from '../rng.ts';

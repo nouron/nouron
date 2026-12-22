@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Port of resources/views/user/show.blade.php + settings.blade.php (ADR 0006 stage 5b): one page.
+	// One page.
 	import { onMount } from 'svelte';
 	import Button from '#lib/components/Button.svelte';
 	import { api } from '#lib/stores/api.ts';

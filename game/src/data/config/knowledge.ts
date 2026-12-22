@@ -13,7 +13,7 @@
  *                      ResearchService reads this instead of the DB ap_for_levelup field.
  *                      Costs rise non-linearly to create meaningful mid-/late-run tradeoffs.
  *
- * Localization: lang/de/knowledge.php, lang/en/knowledge.php
+ * Localization: data/lang/{de,en}.json
  */
 export default {
   // levelup_costs: AP needed to reach that level (index = target level, 1–5).

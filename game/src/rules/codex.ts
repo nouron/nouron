@@ -1,4 +1,4 @@
-// Port of CharacterCodexService. The codex belongs to the player and outlives the run: the run only
+// The character codex. The codex belongs to the player and outlives the run: the run only
 // counts what it unlocked, the account layer adds the runs up.
 import { config } from '../data.ts';
 import type { GameState } from '../state.ts';

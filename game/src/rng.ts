@@ -1,10 +1,9 @@
-// Port of app/Support/SeededRandom.php: PHP's Randomizer over Xoshiro256StarStar, so that a seed
-// plays out exactly like in the PHP game. Pinned by test/rng.test.ts.
+// Randomizer over Xoshiro256StarStar, the same draws as PHP's: a seed keeps playing out as it
+// did before the port. Pinned by test/rng.test.ts.
 
 const u64 = (x: bigint): bigint => BigInt.asUintN(64, x);
 const rotl = (x: bigint, k: bigint): bigint => u64((x << k) | (x >> (64n - k)));
 const UINT32_MAX = 0xffffffff;
-/** app/Support/RunSeed.php MODULUS */
 const SEED_MODULUS = 0x7fffffffffffn;
 
 export interface Rng {

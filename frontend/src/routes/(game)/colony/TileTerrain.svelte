@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Res from '#lib/components/Res.svelte';
 	import ResText from '#lib/components/ResText.svelte';
-	// Port of resources/views/colony/partials/tile-terrain.blade.php: zone status, terrain,
+	// Zone status, terrain,
 	// status chips, find card, resource bar. `built` drops the parts redundant on a built tile.
 	import { t } from '#lib/i18n.ts';
 	import type { Tile } from './types.ts';

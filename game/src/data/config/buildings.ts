@@ -30,7 +30,7 @@
  *
  * Note: decay_rate, max_status_points and supply_cost are also stored in the `buildings` DB table.
  *
- * Localization: lang/de/buildings.php, lang/en/buildings.php
+ * Localization: data/lang/{de,en}.json
  */
 export default {
   // ── Supply-Cap providers ──────────────────────────────────────────────────
@@ -44,7 +44,7 @@ export default {
     // biggest regolith drain, leaving ~7 Rg buffer on the hangar path by Sol 4.
     // 20 → 30 (GDD §13.7, 2026-08-03): "zentraler Progressionshebel" — der Zahlensatz
     // trägt CC-Ausbau jetzt als teuersten Einzelposten des Runs (Bilanz: 75% Sockel-
-    // Deckung der Zielkolonie), s. Handoff docs/handoff-ap-ratenmodell.md §7.
+    // Deckung der Zielkolonie).
     cc_upgrade_regolith_per_level: 30,
     // AP threshold per target level (Owner 2026-10-15, "AP bremst"): the CC is the
     // pace-setter, rising AP on top of the Regolith above. Read via
@@ -102,7 +102,7 @@ export default {
     max_status_points: 20,
     // Harvester ohne Level-Up (Owner-Entscheidung, GDD §13.5/§4c, 2026-08-03):
     // max_level bleibt 1, es gibt genau eine Instanz; production_curve[27]-Level 2-8 bleibt als Daten
-    // stehen (inert), siehe Handoff docs/handoff-ap-ratenmodell.md §2/§4.1.
+    // stehen (inert).
     max_level: 1,
     max_instances: 1,
   },
@@ -214,7 +214,7 @@ export default {
     // no instances any more (is_instanced = 0).
     max_level: 3,
     // Ausbaustufen-Beinamen (2026-08-25) — jede Stufe schaltet eine neue
-    // Schiffsklasse frei (echter Fähigkeits-Sprung), siehe lang/de/techtree.php
+    // Schiffsklasse frei (echter Fähigkeits-Sprung), siehe data/lang/de.json
     // tier_hangar_1/2/3.
     tiers: [1, 2, 3],
     max_instances: null,

@@ -16,7 +16,7 @@
  *     See AdvisorController::PATH_BUILDINGS.
  *   Slot 5 (strategist) postponed — GDD §13.6, Entscheidung 2026-08-02.
  *
- * Localization: lang/de/advisors.php
+ * Localization: data/lang/{de,en}.json
  */
 export default {
   // credits = one-time hire cost (Rang 1 = Junior). Type-specific - see GDD SS13.

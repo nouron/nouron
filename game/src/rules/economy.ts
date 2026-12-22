@@ -1,4 +1,4 @@
-// Port of the supply part of ResourcesService and of BuildingCostService.
+// Supply and building costs.
 import { buildingById, config, researches } from '../data.ts';
 import type { GameState } from '../state.ts';
 import { COMMAND_CENTER, HARVESTER, HOUSING } from './ids.ts';

@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Frame of the screens outside a running run (lobby, result, codex) — port of layouts/infra.blade.php.
+	// Frame of the screens outside a running run (lobby, result, codex).
 	import '#lib/styles/resources.css';
 	import '#lib/styles/infra.css';
 	import { page } from '$app/state';

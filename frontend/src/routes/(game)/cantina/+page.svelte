@@ -1,7 +1,6 @@
 <script lang="ts">
 	import ResText from '#lib/components/ResText.svelte';
 	import Res from '#lib/components/Res.svelte';
-	// Port of resources/views/colony/bar.blade.php incl. its inline barPage() component (ADR 0006 stage 4d).
 	import '#lib/styles/carousel.css';
 	import '#lib/styles/colony-shared.css';
 	import '#lib/styles/cantina.css';
@@ -174,7 +173,7 @@
 	// AP lost in today's conversation per character (shown in the done-today line).
 	let relationWasted = $state<Record<string, number>>({});
 
-	// ── Scene (which character stands where) — mirror of the @php block in bar.blade.php ──
+	// ── Scene (which character stands where) ──
 
 	const scene = $derived.by(() => {
 		if (!d) return null;
@@ -1315,7 +1314,6 @@
 			display: none;
 		}
 	}
-	/* Former inline styles from bar.blade.php, on design tokens. */
 	.empty-text {
 		margin: 0;
 		font-size: 0.9rem;

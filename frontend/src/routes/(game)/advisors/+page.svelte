@@ -1,7 +1,6 @@
 <script lang="ts">
 	import AdvisorCard, { type Slot, type Result } from '#lib/components/AdvisorCard.svelte';
 	import InfoCard from '#lib/components/InfoCard.svelte';
-	// Port of resources/views/advisors/index.blade.php + public/js/advisors.js (ADR 0006 stage 4a).
 	import '#lib/styles/advisors.css';
 	import { onMount } from 'svelte';
 	import { api, ApiError } from '#lib/stores/api.ts';

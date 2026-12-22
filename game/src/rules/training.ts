@@ -1,4 +1,4 @@
-// Port of the mission family half of PathDepthService: training and the yield factor.
+// Mission families: training and the yield factor.
 import { RuleError } from '../action.ts';
 import { config } from '../data.ts';
 import type { GameState } from '../state.ts';

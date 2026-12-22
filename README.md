@@ -18,7 +18,7 @@ cd frontend && npm run dev
 (cd frontend && npm run check)    # svelte-check
 ```
 
-More: `frontend/README.md` (app), `game/README.md` (rules, bot, recordings), `docs/` (design, ADRs, game reference).
+More: `frontend/README.md` (app), `game/README.md` (rules, bot), `docs/` (design, ADRs, game reference).
 
 ### Balance values
 
@@ -51,7 +51,7 @@ https://github.com/nouron/nouron/issues
 Copyright 2012–2026 Mario Gehnke
 
 The source code is licensed under the GNU General Public License V3. See:
-* `LICENSE.txt`
+* `gpl.txt`
 * http://www.gnu.org/licenses/
 
 All graphics and texts are licensed (unless otherwise noted) under Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Germany (CC BY-NC-SA 3.0). See:

@@ -39,7 +39,6 @@
 16. [Onboarding](gdd/onboarding.md) → eigene Datei
 17. [Progressive Discovery System](gdd/progressive-discovery.md) → eigene Datei
 18. [Run-Ende & Fail-State](#18-run-ende--fail-state)
-- [Balance- und TODO-Index](gdd-balance-checklist.md) · [Implementierungsstand-Audit](audit-implementierungsstand-2026-09-06.md)
 
 > **Ausgelagerte Kapitel** (`docs/gdd/`): §11 [Techtree](gdd/techtree.md), §16 [Onboarding](gdd/onboarding.md), §17 [Progressive Discovery](gdd/progressive-discovery.md). Kriterium: Kapitel, die man beim Nachdenken über Spielregeln nicht mitliest — nicht mehr geltende Mechanik, Entitätslisten und UX-/Content-Spezifikationen. Die Regelkapitel §1–7, §8b, §9–10, §12–15 und §18 bleiben zusammen. Ebenfalls in `docs/gdd/`: [`entity-chips.md`](gdd/entity-chips.md).
 
@@ -667,7 +666,7 @@ Der Harvester (Regolith) und der Agrardom (Organika) sind der **gemeinsame Socke
 - **Reserve-Untergrenze:** Verkaufslose nur, solange der Bestand über einer Mindestreserve liegt (Vielfaches des Sol-Bedarfs `food_need`) — schützt die Hunger-Spirale (§3/§4a) vor Leerverkauf.
 - **Zugang:** Corvan (Kanal 2, §12) bringt die Verkaufslose bei jedem Besuch mit. Bar-gated (Cantina Lv1+), aber nicht Konsul-exklusiv — der Konsul verbessert die Konditionen der Kaufangebote und kündigt Corvans Besuche vorab an (Marktbericht, §12); weder Besuchsrhythmus noch Verkaufserlöse skaliert er. Das ist die Pfad-C-Prämie: wer früh in den Konsul investiert, plant besser und kauft günstiger, während alle Pfade Zugang haben, ohne dass der Konsul zur passiven Einnahmequelle wird.
 
-**Zielgröße:** offen. Eine belastbare Credits-Zielgröße je Konsul-Rang erfordert eine Credits-Bilanz über den Run (`docs/gdd-balance-checklist.md` A.4). Bis dahin ist die Losanzahl pro Besuch ein Playtest-Kandidat; der Hebel, falls mehr gebraucht wird, sind mehr Lose pro Besuch, nicht ein kürzeres Intervall.
+**Zielgröße:** offen. Eine belastbare Credits-Zielgröße je Konsul-Rang erfordert eine Credits-Bilanz über den Run. Bis dahin ist die Losanzahl pro Besuch ein Playtest-Kandidat; der Hebel, falls mehr gebraucht wird, sind mehr Lose pro Besuch, nicht ein kürzeres Intervall.
 
 **Offen:** Pfad A hat keine eigene Credits-Quelle (Tabelle oben); Owner-Entscheidung: Sciencelab- und Hangar-Pfad sollen ein eigenes Credits-Einkommen bekommen, unabhängig von der Cantina — Mechanismus noch nicht spezifiziert (ROADMAP „Offene Pfad-Paritäts-Fragen").
 
@@ -1855,7 +1854,7 @@ Sofort-Handlungen (Handel, Erkundung, Dispatch, Bergung, Anliegen, Umzug) sind g
 
 #### Balancing-Targets und -Unsicherheiten
 
-Der AP-Haushalt ist gegen drei Ziele kalibriert: (1) Die Zielkolonie ist ohne Glück erreichbar; (2) alle drei Pfade haben tragfähig unterschiedliche Kostenverhältnisse; (3) die frühen Sole zeigen sichtbaren Fortschritt (Baustellen laufen voll, erste Fertigstellungen nach wenigen Solen); durch den AP-Deckel (13.2) wird kein Gebäude und keine Ausbaustufe an einem einzigen Sol fertig. Zu prüfen im Playtest: Fühlt sich die Instandhaltungslast wie beabsichtigt an (Druck ohne Deadlock)? Sind alle drei Pfade äquivalent tragfähig? Die Credits-Ökonomie ist gegen den Berater-Unterhalt hergeleitet (§18.4), aber nicht gegen eine vollständige Credits-Bilanz über den Run (`docs/gdd-balance-checklist.md` A.4). Befunde führen zu Config-Anpassungen, nicht zu Regeltext-Änderungen.
+Der AP-Haushalt ist gegen drei Ziele kalibriert: (1) Die Zielkolonie ist ohne Glück erreichbar; (2) alle drei Pfade haben tragfähig unterschiedliche Kostenverhältnisse; (3) die frühen Sole zeigen sichtbaren Fortschritt (Baustellen laufen voll, erste Fertigstellungen nach wenigen Solen); durch den AP-Deckel (13.2) wird kein Gebäude und keine Ausbaustufe an einem einzigen Sol fertig. Zu prüfen im Playtest: Fühlt sich die Instandhaltungslast wie beabsichtigt an (Druck ohne Deadlock)? Sind alle drei Pfade äquivalent tragfähig? Die Credits-Ökonomie ist gegen den Berater-Unterhalt hergeleitet (§18.4), aber nicht gegen eine vollständige Credits-Bilanz über den Run. Befunde führen zu Config-Anpassungen, nicht zu Regeltext-Änderungen.
 
 ---
 
@@ -1929,7 +1928,7 @@ advisors
 | Raumfahrer | `navigation` | Tile-Erkundung, Außenmissions-Dispatch |
 | Konsul | `economy` | Wirtschaftsbeziehungen, Markt |
 
-> **Stratege zurückgestellt:** Ein fünfter Beratertyp (`strategy`) ist **nicht im Spiel**. Ob er später als eigener Pfad oder als Modifikator der drei anderen Pfade kommt, ist offen (`docs/gdd-balance-checklist.md` A.4).
+> **Stratege zurückgestellt:** Ein fünfter Beratertyp (`strategy`) ist **nicht im Spiel**. Ob er später als eigener Pfad oder als Modifikator der drei anderen Pfade kommt, ist offen.
 >
 > **Was das konkret heißt:** Es gibt maximal **vier** gleichzeitig zugewiesene Berater. Die **Leitstelle** wirkt über ihre drei eigenständigen Effekte (Vertrauens-Bonus, Event-Dämpfung, Recycling, §4) und ist kein Slot-Gate. Informationsleistungen (Gefahren-Vorwarnung mit Prognose, Ziel-Erreichbarkeits-Prognose) liefert das Kommandozentrale-Dashboard (13.4).
 >
@@ -3023,8 +3022,6 @@ Ein Rang-2-Defizit bei niedrigem Uplink-Ausbau ist aus dem Phase-1-Reststand abs
 | Sol-90-Letzte-Warnung + Fristverkürzung (§15 Gnadenfrist) | game-developer | Mittel |
 | A45-Kalibrierung: Zielwerte in `run.tasks` und Leiter-Stufen gegen die Kalibrierregel prüfen (Bot-Batch läuft) | game-developer | Hoch |
 
-Vollständige Liste: `docs/audit-implementierungsstand-2026-09-06.md` (A6–A8).
-
 ---
 
 ## 19. Nexus-DB (Enzyklopädie)
@@ -3045,9 +3042,7 @@ Die Nexus-DB ist die In-Game-Nachschlageseite des Spiels (Nav-Eintrag „Nexus-D
 
 ## Siehe auch
 
-- **[GDD Balance & TODO Index](gdd-balance-checklist.md)** — Blockierende Tasks, Folgearbeiten, Playtest-Kalibrierung, offene Designfragen, Instrumentierung
-- **[Implementierungsstand-Audit 2026-09-06](audit-implementierungsstand-2026-09-06.md)** — Abweichungen zwischen GDD/ROADMAP und implementiertem Code/Config
-- **[GDD-Audit 2026-10-27](gdd-audit-2026-10-27.md)** — Abgleich des GDD mit dem Code (Supply→Kolonisten, kein Multiplayer, keine Flotten, ein Harvester) samt offenen Code-Resten
+- Offene Aufgaben und Prioritäten: `ROADMAP.md`
 ---
 
 ## Zum Umgang mit den Zahlen in diesem Dokument

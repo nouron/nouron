@@ -1,6 +1,6 @@
 <script lang="ts">
 	import ResText from '#lib/components/ResText.svelte';
-	// Port of partials/sol-button.blade.php: AP check → confirm → POST /sol/next → animated
+	// AP check → confirm → POST /sol/next → animated
 	// Sol report (groups with counters) → optional phase success → phase progress → "Sol N starts".
 	import '#lib/styles/sol.css';
 	import { t } from '#lib/i18n.ts';
@@ -148,7 +148,7 @@
 		schedule(() => (launchPhase = 3), 2000);
 	}
 
-	// Like Blade: the new Sol starts on the colony view (remounted when already there).
+	// The new Sol starts on the colony view (remounted when already there).
 	async function begin() {
 		clearTimers();
 		report = null;

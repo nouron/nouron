@@ -1,4 +1,4 @@
-// Port of OnboardingService::seedSol1State.
+// The state of a new run at Sol 1.
 import { config } from '../data.ts';
 import { type GameState, SAVE_VERSION, type Tile } from '../state.ts';
 import { COMMAND_CENTER, HARVESTER, HOUSING } from './ids.ts';

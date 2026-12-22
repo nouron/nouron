@@ -1,4 +1,4 @@
-// Port of HangarService, the hangar routes and the hangar phases of the GameTick command.
+// Hangar: ships, missions and their phases in the Sol tick.
 // The ruin expedition is not ported: the PHP game never generates a ruin to fly to.
 import { RuleError } from '../action.ts';
 import { config } from '../data.ts';

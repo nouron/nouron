@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Res from '#lib/components/Res.svelte';
-	// Port of resources/views/comm_log/index.blade.php (ADR 0006 stage 4e): Protokoll and Nexus-Funk tabs.
+	// Protokoll and Nexus-Funk tabs.
 	import '#lib/styles/comm_log.css';
 	import { page } from '$app/state';
 	import { api, ApiError } from '#lib/stores/api.ts';

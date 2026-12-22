@@ -1,4 +1,4 @@
-// Port of MerchantService: Corvan's visits, the special inventory and the everyday trade.
+// The travelling merchant: Corvan's visits, the special inventory and the everyday trade.
 import { RuleError } from '../action.ts';
 import { buildingById, config } from '../data.ts';
 import type { GameState } from '../state.ts';

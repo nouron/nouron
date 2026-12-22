@@ -1,4 +1,4 @@
-// Port of CantinaPresenceService: who sits in the cantina today.
+// Who sits in the cantina today.
 import { config } from '../data.ts';
 import { crc32, reduceSeed } from '../rng.ts';
 import type { GameState } from '../state.ts';

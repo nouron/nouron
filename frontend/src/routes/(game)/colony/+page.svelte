@@ -1,7 +1,7 @@
 <script lang="ts">
 	import ResText from '#lib/components/ResText.svelte';
 	import Res from '#lib/components/Res.svelte';
-	// Colony hex view (ported from the Blade hexview, ADR 0006 stage 3). The SVG renderer
+	// Colony hex view. The SVG renderer
 	// lives in lib/js/colony-hexgrid.js.
 	import '#lib/styles/colony-shared.css';
 	import '#lib/styles/colony-view.css';
@@ -61,7 +61,7 @@
 	let harvesterMoveMode = $state(false);
 	let movingHarvesterInstanceId = $state<number | null>(null);
 
-	// Plain (non-reactive) renderer bookkeeping, same as the Alpine component's _-fields.
+	// Plain (non-reactive) renderer bookkeeping.
 	const polygons = new Map<string, SVGPolygonElement & { _defaultStroke?: string; _defaultStrokeW?: string }>();
 	const positions = new Map<string, { cx: number; cy: number }>();
 	const panState = { x: 0, y: 0 };
@@ -83,7 +83,7 @@
 	const selectedBuilding = $derived(buildingForTile(selectedTile));
 
 	const buildingLabel = (k: string) => data?.buildingCatalog?.[k]?.label ?? k;
-	// Regolith tiles are `regolith_y{yield}_d{deposit}` (config/game.php): short name as heading, levels as detail.
+	// Regolith tiles are `regolith_y{yield}_d{deposit}` (data/config/game.ts): short name as heading, levels as detail.
 	function tileTypeName(type: string, detail = false) {
 		const m = /^regolith_y(\d)_d(\d)$/.exec(type);
 		if (!m) return hex.TILE_LABELS[type] ?? type;

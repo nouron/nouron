@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Port of resources/views/run/result.blade.php (ADR 0006 stage 4f): outcome, score, objectives.
+	// Outcome, score, objectives.
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -97,7 +97,6 @@
 		padding: 1rem;
 		color: var(--color-text-secondary);
 	}
-	/* PicoCSS drew these buttons in Blade; token-based equivalent. */
 	.primary {
 		display: inline-flex;
 		align-items: center;

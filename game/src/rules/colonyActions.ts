@@ -1,4 +1,4 @@
-// Port of ColonyTileService (deep scan, self-salvage), the stipend and the building teardown (A43).
+// Deep scan, self-salvage, the stipend and the building teardown (A43).
 import { RuleError } from '../action.ts';
 import { buildingById, config } from '../data.ts';
 import type { GameState } from '../state.ts';

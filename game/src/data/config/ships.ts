@@ -12,7 +12,7 @@
  * Ships do NOT decay over time. Wear happens only through active use (missions);
  * a docked ship never loses status_points.
  *
- * Localization: lang/de/ships.php, lang/en/ships.php
+ * Localization: data/lang/{de,en}.json
  */
 export default {
   // ── Unmanned ──────────────────────────────────────────────────────────────

@@ -3,30 +3,13 @@
 *.tmp
 *.bak
 *.swp
-.project
-.metadata
 
 .venv/
 node_modules/
 tmp/**
 tmp/**/*
 
-local.properties
-.classpath
-.settings/
-.loadpath
-
-# External tool builders
-.externalToolBuilders/
-
-# Locally stored "Eclipse launch configurations"
-*.launch
-
-# CDT-specific
-.cproject
-
-# PDT-specific
-.buildpath
+# Local secrets
 .env
 
 # Image-gen staging output — curated manually into public/img/<type>/
@@ -35,8 +18,7 @@ public/img/_*/
 # Image generation prompts — not part of the codebase
 .prompts/
 
-# Local tool state (Aider, Antigravity) — not part of the codebase
-.aider*
+# Local tool state — not part of the codebase
 .antigravity-plugin/
 
 # Python bytecode (hook scripts under .claude/hooks/)
@@ -50,10 +32,3 @@ scratch_log.txt
 
 # Bot reports and other local run output
 /storage/
-
-# Leftovers of the PHP days (local only)
-.coverage/
-vendor/
-bin/
-bootstrap/
-.phpunit.result.cache

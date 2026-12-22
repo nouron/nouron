@@ -1,5 +1,4 @@
-export const OPENINGS = ['auto', 'labor', 'hangar', 'cantina'] as const;
-export type Opening = (typeof OPENINGS)[number];
+export type Opening = 'auto' | 'labor' | 'hangar' | 'cantina';
 export type Engine = 'legacy' | 'utility';
 
 export interface Profile {

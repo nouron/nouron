@@ -1,6 +1,3 @@
-/* Ported from the former Blade public/css/infra.css (tokens stripped — app.css loads the design system; brand, header,
-   main, alerts, run result). */
-
 /* ── Design Tokens ─────────────────────────────────────────────────────── */
 :root {
     --infra-accent: #8c2030;

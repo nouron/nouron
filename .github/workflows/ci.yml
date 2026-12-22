@@ -65,7 +65,7 @@ jobs:
       - name: Build
         run: npm run build
 
-  # The offline TypeScript core, including the replay tests against the recordings of the former PHP game.
+  # The offline TypeScript core: types, lint and tests.
   game:
     name: Offline core
     needs: changes
