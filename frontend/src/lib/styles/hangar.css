@@ -1,4 +1,4 @@
-/* Hangar carousel — Alpine.js + PicoCSS screen */
+/* Hangar carousel */
 
 /* ── Page wrapper ─────────────────────────────────────────────────────────── */
 
@@ -77,11 +77,7 @@
         height: auto; /* stretched by the track's align-items: stretch; the fixed desktop height would overflow the page under the tab bar */
     }
 
-    /* Larger info panel text */
-    .hangar-name {
-        font-size: 1.05rem;
-    }
-    .hangar-subtitle {
+        .hangar-subtitle {
         font-size: 0.88rem;
         color: #888;
     }
@@ -199,27 +195,6 @@
     overflow-y: auto;
 }
 
-/* Name row: bold name left, level badge right */
-.hangar-name-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.4rem;
-    margin-bottom: 0.1rem;
-}
-
-.hangar-name {
-    font-size: 0.73rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: #1a1a2e;
-    line-height: 1.2;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
 .hangar-subtitle {
     font-size: 0.68rem;
     color: #bbb;
@@ -286,11 +261,6 @@
     background: #f4f6ff;
     color: #3b5ac6;
     border: 1px solid #c5cff0;
-}
-.hangar-status-chip--empty {
-    background: #f4f4f4;
-    color: #999;
-    border: 1px solid #ddd;
 }
 
 /* ── Stats rows (shared with advisors style) ──────────────────────────────── */
@@ -712,50 +682,10 @@
     color: var(--color-accent);
 }
 
-.hangar-pending-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    padding: 0 0.75rem 0.75rem;
-}
-
-/* PicoCSS <article> override for pending ship cards */
-.hangar-pending-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    padding: 0.65rem 0.75rem;
-    border: 1px solid #e8e8f0;
-    border-radius: 8px;
-    background: #fff;
-    margin: 0;
-    box-shadow: none;
-}
-
-.hangar-pending-card-info {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-}
-
 .hangar-pending-name {
     font-size: 0.82rem;
     font-weight: 700;
     color: #1a1a2e;
-}
-
-.hangar-pending-expires {
-    font-size: 0.7rem;
-    color: var(--color-danger);
-    font-variant-numeric: tabular-nums;
-}
-
-.hangar-pending-card-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
 }
 
 .hangar-pending-select {
@@ -998,10 +928,6 @@
         font-weight: 600;
         min-height: 52px;
         border-radius: 10px;
-    }
-
-    .hangar-pending-section {
-        padding: 0;
     }
 }
 

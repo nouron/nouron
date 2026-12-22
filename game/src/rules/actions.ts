@@ -1,4 +1,4 @@
-// Port of the colony actions (ColonyController, ColonyTileService::exploreTile, AdvisorService).
+// Colony actions: building, repair, exploring, knowledge, advisors.
 // The order of the checks decides which error the player sees: keep it as in PHP.
 import { answerSanction, settleSanction } from './objectives.ts';
 import { type ActionResult, RuleError, transact } from '../action.ts';

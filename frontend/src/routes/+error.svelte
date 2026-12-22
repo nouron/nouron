@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Port of resources/views/errors/404 + 500.blade.php: unknown route or failed page load.
+	// Unknown route or failed page load.
 	import { page } from '$app/state';
 	import { t } from '#lib/i18n.ts';
 

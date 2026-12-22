@@ -8,14 +8,6 @@
     margin: 0 auto;
 }
 
-/* ── Intro text ───────────────────────────────────────────────────────────── */
-
-.nexusdb-intro {
-    color: #888;
-    font-size: 0.85rem;
-    margin: 0 0 1.5rem;
-}
-
 /* ── Accordion container ──────────────────────────────────────────────────── */
 
 .nexusdb-accordion {

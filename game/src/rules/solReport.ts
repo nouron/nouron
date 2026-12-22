@@ -1,4 +1,4 @@
-// Port of SolReportService: what the player sees after ending a Sol. Texts come from the caller's
+// What the player sees after ending a Sol. Texts come from the caller's
 // translate function, so this file knows language keys only.
 import { config } from '../data.ts';
 import type { GameState } from '../state.ts';

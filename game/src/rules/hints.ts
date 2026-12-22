@@ -1,4 +1,4 @@
-// Port of OnboardingHintService. A hint is derived from the run; which ones the player has dismissed
+// Onboarding hints. A hint is derived from the run; which ones the player has dismissed
 // (and whether hints are on at all) belongs to the player and is passed in.
 import { buildingById, config } from '../data.ts';
 import type { GameState } from '../state.ts';

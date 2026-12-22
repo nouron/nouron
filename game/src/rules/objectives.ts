@@ -1,4 +1,4 @@
-// Port of the phase 2 part of RunProgressService: task progress, Nexus checkpoints, score.
+// Phase 2: task progress, Nexus checkpoints, score.
 import { RuleError } from '../action.ts';
 import { isLocked } from './ap.ts';
 import { config } from '../data.ts';

@@ -1,4 +1,4 @@
-// Port of TradeAdvantageService, TradingPostService, NexusImportService and the Nexus import routes.
+// Trade advantage, trading post and Nexus imports.
 import { RuleError } from '../action.ts';
 import { config } from '../data.ts';
 import type { GameState } from '../state.ts';

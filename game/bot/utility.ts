@@ -68,7 +68,7 @@ interface Goal {
 const milliRatio = (g: Goal): number => Math.round((g.net / Math.max(1, g.regolithCost)) * 1000);
 
 /** What the valuations read, captured once per decision. */
-export function capture(b: BotSession) {
+function capture(b: BotSession) {
   const weights = {
     ...WEIGHTS,
     w_objective: b.profile.objectiveFocus * WEIGHTS.objective_base,
@@ -124,7 +124,7 @@ export function capture(b: BotSession) {
     goal: null as Goal | null,
   };
 }
-export type Ctx = ReturnType<typeof capture>;
+type Ctx = ReturnType<typeof capture>;
 
 const weighted = (ctx: Ctx, key: string): Objective | undefined =>
   ctx.onlyCard === null || ctx.onlyCard === key ? ctx.objectives.get(key) : undefined;
@@ -443,7 +443,7 @@ function savingsGoal(b: BotSession, ctx: Ctx): Goal | null {
 
 // --- candidates -----------------------------------------------------------
 
-export interface Candidate {
+interface Candidate {
   name: string;
   key: string;
   band: number;

@@ -1,4 +1,4 @@
-// Port of NexusDeliveryService and NexusRepaymentService: the two announced tasks the player acts on.
+// Nexus delivery and repayment: the two announced tasks the player acts on.
 import { RuleError } from '../action.ts';
 import { config } from '../data.ts';
 import type { GameState } from '../state.ts';

@@ -21,7 +21,7 @@
  *   [min, max]       — deterministic roll from run rng_seed + mission id
  *   loot_table       — seeded pick of one entry, then roll
  *
- * Localization: lang/de/missions.php, lang/en/missions.php
+ * Localization: data/lang/{de,en}.json
  */
 export default {
   // Dispatch AP by one-way Sol distance (AP scale 2026-11-13 §11.3: distance × 2/3, rounded).

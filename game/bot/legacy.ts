@@ -53,7 +53,7 @@ const catalog = config.missions.catalog as unknown as Record<string, Mission>;
 const taskParams = (key: string): Record<string, unknown> =>
   (config.game.run.tasks as unknown as Record<string, Record<string, unknown>>)[key] ?? {};
 
-export interface Building {
+interface Building {
   building_id: number;
   supply_cost: number;
   locked?: boolean;
@@ -63,7 +63,7 @@ const availableBuildings = async (b: BotSession): Promise<Building[]> =>
 
 // --- reserves -------------------------------------------------------------
 
-export function ccResearchReserve(b: BotSession): number {
+function ccResearchReserve(b: BotSession): number {
   if (w.runPhase(b) < 2) return 0;
   const cc = w.rows(b, COMMAND_CENTER)[0];
   if (!cc || w.maxLevelReached(cc)) return 0;
@@ -72,16 +72,16 @@ export function ccResearchReserve(b: BotSession): number {
   return w.regolithDue(cc);
 }
 
-export const regolithReserve = (b: BotSession, withHold = true): number =>
+const regolithReserve = (b: BotSession, withHold = true): number =>
   Math.max(ccResearchReserve(b), w.deliveryReserve(b, 'regolith'), withHold ? b.regolithHold : 0);
 
-export const fitsAbove = (b: BotSession, reserve: number, spend: number): boolean =>
+const fitsAbove = (b: BotSession, reserve: number, spend: number): boolean =>
   reserve === 0 || spend === 0 || w.regolith(b) - spend >= reserve;
 
 export const keepsDeliveryRegolith = (b: BotSession, spend: number): boolean =>
   spend === 0 || fitsAbove(b, w.deliveryReserve(b, 'regolith'), spend);
 
-export function cheapestPendingPathCost(b: BotSession): number | null {
+function cheapestPendingPathCost(b: BotSession): number | null {
   const open = w.PATH_IDS.filter((id) => !w.isPlaced(b, id));
   return open.length === 0 ? null : Math.min(...open.map((id) => placementCost(id).regolith));
 }
@@ -105,7 +105,7 @@ function promotionReserve(b: BotSession): number {
 
 // --- own harvest ----------------------------------------------------------
 
-export function ownHarvestRoom(b: BotSession, focused?: boolean): number | null {
+function ownHarvestRoom(b: BotSession, focused?: boolean): number | null {
   if (!(focused ?? w.preparesFor(b, 'task_self_sufficiency')) || !w.activeObjective(b, 'task_self_sufficiency'))
     return null;
   const { harvest, need } = organicsBalance(b.state);
@@ -120,7 +120,7 @@ export function outgrowsOwnHarvest(b: BotSession, id: number, workplaces: number
 
 // --- phase 1 --------------------------------------------------------------
 
-export function phase1BuildingsOpen(b: BotSession): boolean {
+function phase1BuildingsOpen(b: BotSession): boolean {
   if (w.runPhase(b) !== 1) return false;
   return (
     w.ccLevel(b) < 2 ||
@@ -512,7 +512,7 @@ function shipToRequest(b: BotSession): number | null {
 
 // --- tiles ----------------------------------------------------------------
 
-export function harvesterOnGoodTile(b: BotSession): boolean {
+function harvesterOnGoodTile(b: BotSession): boolean {
   const harvester = w.harvesterRow(b);
   if (!harvester || harvester.tileX === null || harvester.tileY === null) return false;
   const tile = w.tileAt(b, harvester.tileX, harvester.tileY);
@@ -575,7 +575,7 @@ function investFind(b: BotSession): Tile | null {
 export const pathBuildingOrder = (opening: string): number[] =>
   opening === 'hangar' ? [44, 31, 52] : opening === 'cantina' ? [52, 31, 44] : [31, 44, 52];
 
-export function orderPlacementCandidates(
+function orderPlacementCandidates(
   buildings: Building[],
   placed: Map<number, number>,
   opening: string,
@@ -806,7 +806,7 @@ async function conversationCandidate(b: BotSession) {
 }
 
 /** Lowest-level knowledge the server accepts a bonus for, lowest id on ties. */
-export function bonusKnowledgeId(b: BotSession, among?: number[]): number | null {
+function bonusKnowledgeId(b: BotSession, among?: number[]): number | null {
   const at = (id: number) => b.state.knowledge.find((k) => k.researchId === id)?.level ?? 0;
   return (
     w

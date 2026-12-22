@@ -118,7 +118,7 @@ export const scannedFinds = (b: BotSession) =>
       return { tile, type, def: config.game.finds.types[type], action: findAction(b.state, tile, type) };
     });
 
-export const shipRules = (shipId: number) => {
+const shipRules = (shipId: number) => {
   const found = Object.values(config.ships).find((s) => s.id === shipId);
   if (!found) throw new Error(`unknown ship ${String(shipId)}`);
   return found;

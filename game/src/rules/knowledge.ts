@@ -1,4 +1,4 @@
-// Port of ResearchService (knowledge), ProjectBonusService discounts and DailyApCapService.
+// Knowledge, project bonus discounts and the daily AP cap.
 import { RuleError } from '../action.ts';
 import { config, researches } from '../data.ts';
 import type { GameState } from '../state.ts';

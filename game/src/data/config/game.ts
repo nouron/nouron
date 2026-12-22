@@ -374,7 +374,7 @@ export default {
   },
 
   // Building/ship/research decay: per-entity decay_rate values live in
-  // config/buildings.ts, config/ships.ts, config/techs.php. Over-capacity no
+  // config/buildings.ts, config/ships.ts, config/knowledge.ts. Over-capacity no
   // longer accelerates decay (decay.overcap_factor removed, GDD §7, A14 Owner
   // decision 2026-09-24).
 
@@ -583,7 +583,7 @@ export default {
     // Verhandeln kostet gleich viele AP wie Annehmen — der Preis des Risikos ist der
     // komplette Verlust des Angebots bei einem fehlgeschlagenen Wurf, nicht AP-Rechnerei.
     // Der Aufschlag ist konstant und wirkt additiv auf die Get-Seite (base x (1 + Handelsvorteil
-    // + Aufschlag)); die Chance steigt mit dem Rang (+ trade-Kenntnis, knowledge.php).
+    // + Aufschlag)); die Chance steigt mit dem Rang (+ trade-Kenntnis, knowledge.ts).
     ap_cost_negotiate: 1, // = ap_cost_accept
     negotiate_success_chance: [0.0, 0.6, 0.65, 0.7],
     negotiate_bonus: [0.0, 0.2, 0.2, 0.2],
@@ -689,7 +689,7 @@ export default {
     // BarService::resolveConcern(). Owner decision 2026-09-17: this is the
     // one exception to the story_hook "flavor-only" Leitplanke — founder,
     // preacher and stranger DO get a mechanical concern here (see the
-    // corrected comment on config/characters.php).
+    // corrected comment on config/characters.ts).
     concern: {
       // ×2 (Owner 2026-09-30: events more frequent) — was 0.05/0.07/0.09/0.11/0.13.
       spawn_chance_per_level: { 1: 0.1, 2: 0.14, 3: 0.18, 4: 0.22, 5: 0.26 },

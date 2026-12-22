@@ -1,4 +1,4 @@
-// Port of what BarService creates on a Sol, and of the running contracts (GameTick).
+// What the cantina creates on a Sol, and the running contracts.
 import { config } from '../data.ts';
 import { unlockCodex } from './codex.ts';
 import { reduceSeed, seededInt } from '../rng.ts';
@@ -57,7 +57,7 @@ export function meet(state: GameState, slug: string): void {
   }
 }
 
-export const selectable = (state: GameState, keys: readonly string[]): boolean =>
+const selectable = (state: GameState, keys: readonly string[]): boolean =>
   keys.some((key) => knowledgeBlocker(state, config.knowledge[key as KnowledgeKey].id) === null);
 
 /** Base terms of one guest offer: mostly barter, rarely a buyer for Regolith. */

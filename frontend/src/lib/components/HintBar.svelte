@@ -1,5 +1,4 @@
 <script lang="ts">
-	// Port of partials/encounter-notice-bar + partials/hint-bar.
 	import '#lib/styles/hints.css';
 	import { t } from '#lib/i18n.ts';
 	import type { Shell } from '#lib/stores/shell.ts';

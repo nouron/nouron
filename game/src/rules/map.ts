@@ -1,4 +1,4 @@
-// Port of ColonyTileService::randomizeOuterRingRows / computeColonyZoneCoords and FindPoolService::assign.
+// Random outer rings, colony zone and find placement.
 // The order of rng draws is part of the behaviour: do not reorder.
 import { config } from '../data.ts';
 import { generator, type Rng } from '../rng.ts';

@@ -1,4 +1,4 @@
-// Port of the run progress after a Sol (RunProgressService): phase 1, objective draw, fail states.
+// Run progress after a Sol: phase 1, objective draw, fail states.
 import { isLocked } from './ap.ts';
 import { config } from '../data.ts';
 import { crc32 } from '../rng.ts';

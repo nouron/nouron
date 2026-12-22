@@ -1,8 +1,8 @@
 import SEATS from './cantina-seats.json';
 
 // Where each figure stands in the cantina picture (owner 2026-11-20). Seats are in % of the
-// image (16:9) and the same on every device; tests/Unit/CantinaSeatsTest.php checks that
-// no two cards overlap and that on phones each card sits inside one of the 4 swipe pages.
+// image (16:9) and the same on every device. Keep in mind when moving one:
+// no two cards may overlap, and on phones each card sits inside one of the 4 swipe pages (no test yet).
 export type Seat = { id: string; kind: 'bar' | 'counter' | 'table' | 'entrance' | 'corner'; x: number; y: number };
 export const seats = SEATS as Seat[];
 export const PAGES = 4;

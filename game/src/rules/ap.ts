@@ -1,4 +1,4 @@
-// Port of AdvisorService AP calculation.
+// Action points: how many a Sol gives.
 import { config } from '../data.ts';
 import type { GameState } from '../state.ts';
 

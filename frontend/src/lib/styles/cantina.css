@@ -1,6 +1,3 @@
-/* Ported from the former Blade public/css/colony.css (merchant section, Cantina viewport/hotspots/drawer/dialog,
-   Marktbericht, Handelsvorteil, relationships, bartender). Delete there when the Blade cantina goes (ADR 0006 stage 5). */
-
 .bar-page {
     /* PicoCSS variables the copied Cantina rules read (Blade loaded PicoCSS globally). */
     --pico-muted-color: var(--color-text-secondary);

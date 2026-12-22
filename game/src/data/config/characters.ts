@@ -6,7 +6,7 @@
  *   - dedicated: has its own bespoke mechanic (Orin: mechanic open,
  *     Zara/wager, Voss/auction — see BarService)
  *   - bar_trade: shares the generic anonymous-guest barter offer, with a
- *     personalized flavor line (lang/de/colony.php → bar_trade_flavor_*)
+ *     personalized flavor line (data/lang/de.json → bar_trade_flavor_*)
  *   - story_hook: flavor-only Cantina *encounter* pool (A36, pickStoryEncounter()),
  *     no resource/Credits effect there. NOTE (A41, owner decision 2026-09-17):
  *     these figures DO get a mechanical outcome via the separate Charakter-

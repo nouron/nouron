@@ -59,7 +59,7 @@ const TILE_TEXTURES = {
     regolith_poor: ['regolith_poor', 'regolith_poor_2'],
     fog: ['fog', 'fog_2'],
 };
-// Regolith tiles are `regolith_y{yield}_d{deposit}` (config/game.php); the scene follows the yield.
+// Regolith tiles are `regolith_y{yield}_d{deposit}` (data/config/game.ts); the scene follows the yield.
 const REGOLITH_TEXTURE_BY_YIELD = { 1: 'regolith_poor', 2: 'regolith_normal', 3: 'regolith_rich' };
 
 function tileHash(q, r) {
@@ -292,7 +292,7 @@ function hidePressProgress(group) {
 
 // ── SVG hex grid renderer ─────────────────────────────────────────────────────
 
-// Kommandozentrale (config/buildings.php: commandCenter) — the one building
+// Kommandozentrale (data/config/buildings.ts: commandCenter) — the one building
 // anchored at the colony's fixed origin tile instead of a player-placed tile_x/y.
 const CC_BUILDING_ID = 25;
 

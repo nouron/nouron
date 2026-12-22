@@ -1,7 +1,6 @@
 <script lang="ts">
 	import Res from '#lib/components/Res.svelte';
 	import ResText from '#lib/components/ResText.svelte';
-	// Port of resources/views/colony/hangar.blade.php + public/js/hangar.js (ADR 0006 stage 4c).
 	import '#lib/styles/hangar.css';
 	import '#lib/styles/dialogs.css';
 	import { onMount, tick } from 'svelte';
@@ -897,12 +896,10 @@
 	.load-error {
 		padding: var(--space-md);
 	}
-	/* Was inline style in Blade (PicoCSS muted colour). */
 	.hangar-none {
 		color: var(--color-text-secondary);
 		margin-top: 2rem;
 	}
-	/* Blade used <a href="#">; a button keeps it keyboard-friendly without a fake link target. */
 	.link-btn {
 		background: none;
 		border: none;

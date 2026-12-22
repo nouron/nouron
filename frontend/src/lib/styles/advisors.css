@@ -13,49 +13,7 @@
     }
 }
 
-/* ── Header bar ───────────────────────────────────────────────────────────── */
-
-.advisors-header {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    flex-wrap: wrap;
-    margin-bottom: 1.5rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--color-border);
-}
-
-.advisors-header h2 {
-    margin: 0;
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: var(--color-anthracite);
-}
-
-.slot-badge {
-    font-size: 0.78rem;
-    color: #888;
-    margin-left: auto;
-}
-
 /* ── AP type chips ────────────────────────────────────────────────────────── */
-
-/* .ap-chip is already defined in colony.css; this block adds the header variant
-   so they sit inline without the canvas-header background. */
-.advisors-header .ap-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 0.75rem;
-    padding: 2px 8px;
-    border-radius: var(--radius-pill);
-    background: #f0f0f0;
-    color: #555;
-}
-
-.advisors-header .ap-chip strong {
-    color: var(--color-anthracite);
-}
 
 /* ── Carousel layout — shared primitives in carousel.css ─────────────────── */
 
@@ -121,12 +79,6 @@
         flex-direction: column;
         height: calc(100dvh - var(--page-offset-page));
         overflow: hidden;
-    }
-
-    .advisors-header {
-        padding: 0.6rem 1rem;
-        margin-bottom: 0;
-        flex-shrink: 0;
     }
 
     .advisors-page .carousel-wrapper {
@@ -204,7 +156,7 @@
  * requirement stays readable. */
 
 .advisor-card--locked .advisor-portrait,
-.advisor-card--locked .advisor-info > :not(.advisor-stats):not(.advisor-effects) {
+.advisor-card--locked .advisor-info > * {
     opacity: 0.38;
     filter: grayscale(1);
 }
@@ -231,97 +183,6 @@
     color: #d0d0dc;
 }
 
-/* ── Section 1: Gebäudevoraussetzung ─────────────────────────────────────── */
-
-.advisor-card__prereq {
-    flex: 0 0 96px;
-    border-bottom: 1px solid #eeeef4;
-    background: #f4f4f8;
-    padding: 0.45rem 0.7rem 0.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    overflow: hidden;
-}
-
-.prereq-section-label {
-    font-size: 0.55rem;
-    text-transform: uppercase;
-    letter-spacing: 0.09em;
-    color: #bbb;
-    line-height: 1;
-}
-
-/* Dual layout: CC chip (left) + "+" + main building (right) */
-.prereq-dual {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    flex: 1;
-}
-
-/* Engineer: CC chip solo, centered */
-.prereq-dual--solo {
-    justify-content: center;
-}
-
-.prereq-cc-chip {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.12rem;
-    flex: 0 0 auto;
-}
-
-.prereq-cc-img {
-    width: 34px;
-    height: 34px;
-    object-fit: contain;
-}
-
-.prereq-cc-label {
-    font-size: 0.55rem;
-    color: #aaa;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.prereq-plus {
-    font-size: 0.75rem;
-    color: #ccc;
-    font-weight: 700;
-    flex: 0 0 auto;
-    align-self: center;
-    margin-bottom: 0.8rem;
-}
-
-.prereq-main {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.12rem;
-    flex: 1;
-    min-width: 0;
-}
-
-.prereq-main-img {
-    width: 44px;
-    height: 44px;
-    object-fit: contain;
-}
-
-.prereq-main-name {
-    font-size: 0.6rem;
-    color: #333;
-    font-weight: 600;
-    text-align: center;
-    line-height: 1.2;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 100%;
-}
-
 /* Guidance text shown in advisor-stats for unlocked path-open slots */
 .path-open-guidance {
     font-size: 0.7rem;
@@ -342,15 +203,6 @@
     overflow: hidden;
 }
 
-/* Name row: bold name left, rank badge right */
-.advisor-name-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.4rem;
-    margin-bottom: 0.1rem;
-}
-
 .advisor-name {
     margin: 0;
     font-family: var(--font-display);
@@ -363,143 +215,6 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-}
-
-.advisor-effects {
-    font-size: 0.72rem;
-    font-weight: 500;
-    color: #666;
-    line-height: 1.3;
-    margin-bottom: 0.35rem;
-}
-
-.advisor-subtitle {
-    font-size: 0.68rem;
-    color: #bbb;
-    margin-bottom: 0.4rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-/* ── Rank badge ───────────────────────────────────────────────────────────── */
-
-.rank-badge {
-    display: inline-block;
-    padding: 1px 6px;
-    border-radius: var(--radius-pill);
-    font-size: 0.6rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    white-space: nowrap;
-    flex-shrink: 0;
-}
-
-.rank-badge--1 {
-    background: #f0f0f4;
-    color: #888;
-    border: 1px solid #ddd;
-}
-.rank-badge--2 {
-    background: #dbeafe;
-    color: #1d4ed8;
-    border: 1px solid #bfdbfe;
-}
-.rank-badge--3 {
-    background: #fef3c7;
-    color: #92400e;
-    border: 1px solid #fde68a;
-}
-
-/* ── Stats section (within info panel) ────────────────────────────────────── */
-
-.advisor-stats {
-    display: flex;
-    flex-direction: column;
-    gap: 0.22rem;
-    flex: 1;
-    min-height: 0;
-}
-
-/* ── Stat rows ────────────────────────────────────────────────────────────── */
-
-.stat-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.stat-label {
-    color: #aaa;
-    font-size: 0.71rem;
-    font-weight: 400;
-}
-
-.stat-value {
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: #1a1a2e;
-}
-
-/* ── Progress bar (rank advancement) ─────────────────────────────────────── */
-
-.advisor-progress-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin-top: 2px;
-}
-
-.advisor-progress {
-    height: 4px;
-    background: #e8e8f0;
-    border-radius: 2px;
-    overflow: hidden;
-}
-
-.advisor-progress-fill {
-    height: 100%;
-    background: #1a1a2e;
-    border-radius: 2px;
-    transition: width 0.4s ease;
-}
-
-/* ── Status chip ──────────────────────────────────────────────────────────── */
-
-.advisor-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 2px 8px;
-    border-radius: var(--radius-pill);
-    font-size: 0.65rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    white-space: nowrap;
-}
-
-.advisor-status--active {
-    background: #f2faf2;
-    color: #2e7d32;
-    border: 1px solid #c8e6c9;
-}
-.advisor-status--unavailable {
-    background: #fef9ec;
-    color: #78350f;
-    border: 1px solid #fde68a;
-}
-
-/* ── Card footer: status chip + action button ────────────────────────────── */
-
-.advisor-card-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin-top: auto;
-    padding-top: 0.5rem;
 }
 
 /* ── Hire / fire action buttons inside cards ──────────────────────────────── */
@@ -674,43 +389,7 @@ dialog.advisor-dialog h3 {
         position: relative;
     }
 
-    .advisors-header {
-        position: absolute;
-        top: 0.5rem;
-        left: 3.5rem;
-        right: 7rem;
-        z-index: 5;
-        padding: 0;
-        border: none;
-        justify-content: center;
-        pointer-events: none;
-    }
-
-    /* Page title and AP chips are redundant on the full-screen card (AP is on each card); keep the title for screen readers. */
-    .advisors-header h2 {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-    }
-
-    .advisors-header > div {
-        display: none !important;
-    }
-
-    .advisors-header .slot-badge {
-        margin: 0;
-        padding: 0.15rem 0.55rem;
-        border-radius: var(--radius-pill);
-        background: rgba(255, 255, 255, 0.85);
-        color: #555;
-        font-size: 0.7rem;
-        white-space: nowrap;
-    }
-
-    .advisor-card {
+        .advisor-card {
         position: relative;
         height: calc(100vh - var(--page-offset-page));
         height: calc(100dvh - var(--page-offset-page));
@@ -731,43 +410,6 @@ dialog.advisor-dialog h3 {
         z-index: 0;
     }
 
-    .advisor-card__prereq {
-        position: absolute;
-        top: 0.5rem;
-        right: 0.5rem;
-        z-index: 3;
-        flex: none;
-        width: auto;
-        max-width: 7rem;
-        padding: 0.25rem 0.4rem;
-        border: none;
-        border-radius: 10px;
-        background: rgba(255, 255, 255, 0.85);
-    }
-
-    .advisor-card__prereq .prereq-section-label {
-        display: none;
-    }
-
-    .advisor-card__prereq .prereq-cc-img {
-        width: 26px;
-        height: 26px;
-    }
-
-    .advisor-card__prereq .prereq-main-img {
-        width: 30px;
-        height: 30px;
-    }
-
-    .advisor-card__prereq .prereq-cc-label,
-    .advisor-card__prereq .prereq-main-name {
-        font-size: 0.55rem;
-    }
-
-    .advisor-card__prereq .prereq-plus {
-        margin-bottom: 0.6rem;
-    }
-
     .advisor-info {
         position: relative;
         z-index: 2;
@@ -781,11 +423,6 @@ dialog.advisor-dialog h3 {
         padding-top: 1.6rem;
         overflow: visible;
         background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.94) 1.4rem);
-    }
-
-    .advisor-info .stat-label,
-    .advisor-info .advisor-subtitle {
-        color: #777;
     }
 
     /* Room for the dot pager that floats over the bottom edge. */
@@ -827,43 +464,6 @@ dialog.advisor-dialog h3 {
         z-index: 0;
     }
 
-    .advisor-card__prereq {
-        position: absolute;
-        top: 0.5rem;
-        right: 0.5rem;
-        z-index: 3;
-        flex: none;
-        width: auto;
-        max-width: 11rem;
-        padding: 0.3rem 0.5rem;
-        border: 1px solid rgba(26, 26, 46, 0.06);
-        border-radius: 10px;
-        background: rgba(255, 255, 255, 0.85);
-    }
-
-    .advisor-card__prereq .prereq-section-label {
-        display: none;
-    }
-
-    .advisor-card__prereq .prereq-cc-img {
-        width: 28px;
-        height: 28px;
-    }
-
-    .advisor-card__prereq .prereq-main-img {
-        width: 34px;
-        height: 34px;
-    }
-
-    .advisor-card__prereq .prereq-cc-label,
-    .advisor-card__prereq .prereq-main-name {
-        font-size: 0.6rem;
-    }
-
-    .advisor-card__prereq .prereq-plus {
-        margin-bottom: 0.6rem;
-    }
-
     .advisor-info {
         position: relative;
         z-index: 2;
@@ -886,20 +486,9 @@ dialog.advisor-dialog h3 {
         flex: 0 0 16.5rem;
         box-sizing: border-box;
     }
-
-    .advisor-info .advisor-stats {
-        flex: 1 1 auto;
-    }
-
-    .advisor-info .stat-label,
-    .advisor-info .advisor-subtitle {
-        color: #777;
-    }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-    .advisors-header .slot-badge,
-    .advisor-card__prereq,
     .advisor-info {
         background: #fff;
         -webkit-backdrop-filter: none;

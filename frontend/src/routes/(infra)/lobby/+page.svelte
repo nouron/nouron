@@ -1,5 +1,4 @@
 <script lang="ts">
-	// Port of resources/views/lobby/index.blade.php (ADR 0006 stage 4f).
 	import '#lib/styles/lobby.css';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -236,7 +235,6 @@
 {/if}
 
 <style>
-	/* PicoCSS drew <button>/<a role=button> in Blade; here a small token-based equivalent. */
 	button,
 	.btn-link {
 		display: inline-block;

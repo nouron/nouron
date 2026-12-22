@@ -61,16 +61,9 @@ How to start it: `../frontend/README.md`.
 
 Texts come from `src/data/lang/*.json`, edited by hand.
 
-## Not ported yet
+## Left out
 
-- Left out on purpose: the ruin expedition (PHP never generates ruins) and the level-down of knowledge (no screen
-  offers it)
-
-A run can be lost and won. It is not yet the full game.
-
-`endSol` as a whole is compared with `POST /sol/next` (the full `game:tick`) by `test/sols.test.ts`, with
-raised encounter odds and shortened targets; `test/hangarSols.test.ts` does the same with a hangar.
-`test/phase2.test.ts` adds random phase 2 situations.
+The ruin expedition (no ruins are generated) and the level-down of knowledge (no screen offers it).
 
 ## Playtest bot
 
@@ -78,7 +71,6 @@ raised encounter odds and shortened targets; `test/hangarSols.test.ts` does the 
 
 Plays through the local API like a player; `--until-sol=21` stops early, `--jobs=N` sets how many runs
 play side by side. `--out=<dir>` writes one JSON report per run (`{profile}[.engine]-{opening}-{seed}-YYYYMMDD_HHMMSS.json`).
-`--compare=<report.json>` replays a report of the PHP bot and shows where actions or figures differ.
 
 Reading the reports: `npm run budget -- --dir=<dir>` (Phase-1 Regolith budget, AP per bot rule; `--min=N` overrides the
 calculated minimum), `npm run idle -- --dir=<dir>` (unspent AP and milestone Sols), `python3 ../tools/playtest-wins.py <dir>` (wins per profile). Every Regolith booking in

@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Port of resources/views/components/entity-chip.blade.php: inline pill with hover/tap tooltip.
+	// Inline pill with hover/tap tooltip.
 	import '#lib/styles/entity-chips.css';
 	import { t } from '#lib/i18n.ts';
 

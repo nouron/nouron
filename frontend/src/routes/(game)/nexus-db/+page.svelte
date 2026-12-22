@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Res from '#lib/components/Res.svelte';
 	import ResText from '#lib/components/ResText.svelte';
-	// Port of resources/views/nexusdb/index.blade.php (ADR 0006 stage 4e): the core concepts in short.
+	// The core concepts in short.
 	import '#lib/styles/nexusdb.css';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/stores/api.ts';

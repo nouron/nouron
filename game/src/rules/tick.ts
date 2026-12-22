@@ -1,4 +1,4 @@
-// Port of the economy phases of the GameTick command: decay, production, food, supply, trust,
+// Economy phases of the Sol tick: decay, production, food, supply, trust,
 // credits and advisor upkeep. The order of the phases is part of the behaviour.
 import { isLocked } from './ap.ts';
 import { buildingById, config } from '../data.ts';

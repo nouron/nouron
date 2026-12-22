@@ -1,7 +1,6 @@
 <script lang="ts">
 	import ResText from '#lib/components/ResText.svelte';
 	import Res from '#lib/components/Res.svelte';
-	// Port of resources/views/colony/command_center.blade.php + public/js/command_center.js (ADR 0006 stage 4b).
 	import '#lib/styles/command_center.css';
 	import '#lib/styles/colony-view.css';
 	import { onMount } from 'svelte';
@@ -589,7 +588,6 @@
 	.load-error {
 		padding: var(--space-md);
 	}
-	/* Blade (PicoCSS) put the import button at the right end of the controls row. */
 	.nexus-import-controls :global(.btn) {
 		margin-left: auto;
 	}

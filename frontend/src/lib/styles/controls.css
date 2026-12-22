@@ -17,12 +17,12 @@
 
     /* Box-shaped buttons get the signature cut. !important because some twenty
        stylesheets each set their own 4px radius. */
-    :is(button, .btn-link, a[role="button"]):not(:is(.tile, .plain, .menu-item, .link-btn, .preview-reason-link, .detail-cta-link, .logo, .infra-brand, .sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .detail-x, .mobile-sheet__close, .hint-bar__dismiss, .plain-tab, [role="tab"])) {
+    :is(button, .btn-link, a[role="button"]):not(:is(.tile, .plain, .link-btn, .preview-reason-link, .detail-cta-link, .logo, .infra-brand, .sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .detail-x, .mobile-sheet__close, .plain-tab, [role="tab"])) {
         border-radius: 0 var(--ctl-bevel, var(--bevel-md)) 0 var(--ctl-bevel, var(--bevel-md)) !important;
     }
 
     /* Small square buttons: a 9px cut would eat the whole corner. */
-    :is(.handle, .hint-bar__dismiss, .chip-btn, .first-visit-popup__dismiss, .tt-zoom button, .sol-modal-close, .carousel-arrow) {
+    :is(.handle, .chip-btn, .first-visit-popup__dismiss, .sol-modal-close, .carousel-arrow) {
         --ctl-bevel: var(--bevel-sm);
     }
 }
@@ -51,12 +51,12 @@
 }
 
 @media (hover: hover) {
-    :root :is(button, .btn-link, a[role="button"]):not(:is(.tile, .plain, .menu-item, .link-btn, .preview-reason-link, .detail-cta-link, .logo, .infra-brand, .sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .detail-x, .mobile-sheet__close, .hint-bar__dismiss, .no-lift, .plain-tab, [role="tab"])):hover:not(:disabled) {
+    :root :is(button, .btn-link, a[role="button"]):not(:is(.tile, .plain, .link-btn, .preview-reason-link, .detail-cta-link, .logo, .infra-brand, .sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .detail-x, .mobile-sheet__close, .no-lift, .plain-tab, [role="tab"])):hover:not(:disabled) {
         translate: 0 -1px;
     }
 }
 
-:root :is(button, .btn-link, a[role="button"]):not(:is(.tile, .plain, .menu-item, .link-btn, .preview-reason-link, .detail-cta-link, .logo, .infra-brand, .sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .detail-x, .mobile-sheet__close, .hint-bar__dismiss, .plain-tab, [role="tab"])):active:not(:disabled) {
+:root :is(button, .btn-link, a[role="button"]):not(:is(.tile, .plain, .link-btn, .preview-reason-link, .detail-cta-link, .logo, .infra-brand, .sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .detail-x, .mobile-sheet__close, .plain-tab, [role="tab"])):active:not(:disabled) {
     translate: 0 1px;
     transition-duration: var(--duration-press);
 }
@@ -115,7 +115,7 @@ dialog.advisor-dialog,
 
 /* Close crosses: drawn (two hairlines in ::before), not typed, so the cross sits dead centre in every font
    and can turn a quarter on hover without moving the button itself. The glyph in the markup is hidden. */
-html:root :is(.sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .mobile-sheet__close, .hint-bar__dismiss, .detail-x) {
+html:root :is(.sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .mobile-sheet__close, .detail-x) {
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
@@ -123,7 +123,7 @@ html:root :is(.sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .mob
     min-width: 1.75rem;
     min-height: 1.75rem;
 }
-html:root :is(.sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .mobile-sheet__close, .hint-bar__dismiss, .detail-x)::before {
+html:root :is(.sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .mobile-sheet__close, .detail-x)::before {
     content: "";
     width: 0.8rem;
     height: 0.8rem;
@@ -132,15 +132,15 @@ html:root :is(.sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .mob
         linear-gradient(-45deg, transparent calc(50% - 0.8px), currentColor calc(50% - 0.8px) calc(50% + 0.8px), transparent calc(50% + 0.8px));
     transition: rotate 0.3s var(--ease-out);
 }
-html:root :is(.sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .mobile-sheet__close, .hint-bar__dismiss, .detail-x):hover {
+html:root :is(.sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .mobile-sheet__close, .detail-x):hover {
     color: var(--color-accent) !important;
 }
-html:root :is(.sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .mobile-sheet__close, .hint-bar__dismiss, .detail-x):hover::before {
+html:root :is(.sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .mobile-sheet__close, .detail-x):hover::before {
     rotate: 90deg;
 }
 
 /* Selectable rows and cards: an accent marker slides in from the left, like a cursor on a list. */
-:is(.building-list-item, .hangar-mission-card, .cc-card-link, .menu-item, .nexusdb-item-title) {
+:is(.building-list-item, .hangar-mission-card, .cc-card-link, .nexusdb-item-title) {
     transition:
         box-shadow 0.18s var(--ease-out),
         translate 0.18s var(--ease-out),
@@ -148,7 +148,7 @@ html:root :is(.sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .mob
         border-color var(--duration-fast);
 }
 @media (hover: hover) {
-    :is(.building-list-item, .hangar-mission-card, .cc-card-link, .menu-item):hover:not(.building-list-item--disabled, .hangar-mission-card--locked) {
+    :is(.building-list-item, .hangar-mission-card, .cc-card-link):hover:not(.building-list-item--disabled, .hangar-mission-card--locked) {
         box-shadow: inset 3px 0 0 var(--color-accent);
         translate: 2px 0;
     }
@@ -247,17 +247,6 @@ main :is(h1, h2) {
 html:root :is(.sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .detail-x):focus-visible {
     outline-width: 1px;
     outline-offset: 0;
-}
-
-/* Heading of a content screen (same look as the Hangar and Advisors headers). */
-.screen-heading {
-    grid-column: 1 / -1;
-    margin: 0 0 0.25rem;
-    padding-bottom: 0.75rem;
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: var(--color-anthracite);
-    border-bottom: 1px solid var(--color-border);
 }
 
 /* Tabs are text with an underline on the active one; never button chrome. */

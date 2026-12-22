@@ -1,6 +1,6 @@
 # Nouron — Roadmap-Archiv: Phase 2 & Phase 3
 
-> Abgeschlossene Arbeit aus Phase 2 ("Spielablauf stabilisieren"), Phase 3 ("Das Spiel zeigen") und den bereits abgeschlossenen Stufen des Phase-3o-Stufenplans (Stufe 0, 1, 1c, 2). Für die Laminas→Laravel-Migration (Phase 1b) siehe `docs/roadmap-archiv-migration.md`. Für aktuell offene Arbeit siehe `ROADMAP.md`.
+> Abgeschlossene Arbeit aus Phase 2 ("Spielablauf stabilisieren"), Phase 3 ("Das Spiel zeigen") und den bereits abgeschlossenen Stufen des Phase-3o-Stufenplans (Stufe 0, 1, 1c, 2). Für aktuell offene Arbeit siehe `ROADMAP.md`.
 
 ---
 

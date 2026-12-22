@@ -1,9 +1,9 @@
 # Nouron — Spielreferenz: Zahlen-Lookup (Stand 2026-09-06; Hangar/Funde/Bergungsflug 2026-10-12; alle AP-Werte 2026-11-14 nach AP-Skala ÷3)
 
-> **AP-Refresh 2026-11-14:** Alle AP-Werte in dieser Datei sind auf den Config-Stand von Branch `feat/ap-skala` gebracht (AP-Skala ÷3 mit Rang-Option B, Bau ÷2,5, Rabatte absolut; Specs `docs/superpowers/specs/2026-11-13-ap-skala.md` §11 und `2026-11-13-cantina-gespraechsoptionen-gefuehl.md`). Quelle ausschließlich `config/*.php` und `database/seeders/data/buildings.php`. Alle Werte gerechnet, **nicht gemessen** (Messung M1/M2 offen). Handels-Prozente (Abschnitt 7a, `trade`-Kenntnis) sind bewusst unverändert (P7 folgt).
+> **AP-Refresh 2026-11-14:** Alle AP-Werte in dieser Datei sind auf den Config-Stand von Branch `feat/ap-skala` gebracht (AP-Skala ÷3 mit Rang-Option B, Bau ÷2,5, Rabatte absolut; Specs `docs/superpowers/specs/2026-11-13-ap-skala.md` §11 und `2026-11-13-cantina-gespraechsoptionen-gefuehl.md`). Quelle ausschließlich `game/src/data/config/*.ts` und `data/reference.json`. Alle Werte gerechnet, **nicht gemessen** (Messung M1/M2 offen). Handels-Prozente (Abschnitt 7a, `trade`-Kenntnis) sind bewusst unverändert (P7 folgt).
 
 Vollständige Referenztabellen für Coding-Aufgaben. Wird von ADR 0004 und CLAUDE.md referenziert.
-Diese Datei ist ein **Hand-Maintained Snapshot** — keine automatische Generierung. Bei Änderungen in `config/*.php` aktualisieren.
+Diese Datei ist ein **Hand-Maintained Snapshot** — keine automatische Generierung. Bei Änderungen in `game/src/data/config/*.ts` aktualisieren.
 
 ---
 
@@ -126,7 +126,7 @@ Alle levelup via Analytik-Labor. Keine Credits-Kosten (=0). Alle Kurven glockenf
 | **trade** | 8/11/14/18/21 | 72 AP | 0 | Bar-Slots +0/+1/+1/+0/+0; Handelsvorteil-Preisbonus (alle 3 Kanäle) +2/+3/+3/+2/+2% (Σ12%); Cantina-Verhandlung-Erfolgschance +1/+2/+2/+2/+1%-Punkte (Σ8%-Punkte, nur mit Konsul). Kein Bau-Rabatt auf AP mehr (A13, 2026-09-20 — vorher Σ15% additiv mit construction, gestrichen: Handel wirkt auf Preise/Angebote/Verhandlung, nicht auf Bauprojekte). |
 | **defense** | 8/11/14/18/21 | 72 AP | +1 | Sturm-Risiko −3/−5/−5/−4/−3% |
 
-> **Rabatt-Regel** (`game.php`, AP-Skala §5.1): alle AP-Rabatte absolut und additiv. `min_discountable_cost_ap` = 6 (dauerhafte Rabatte nur auf Kosten ≥ 6 AP), `project_min_cost_ap` = 2 (Untergrenze Projekte/Levelups nach Rabatt), `action_min_cost_ap` = 1 (Untergrenze Handlungen/Missionen). Einmal-Gutscheine (Vesper/Aldra) ignorieren `min_discountable_cost_ap`, respektieren aber die Untergrenze. Labor-Rabatt auf Kenntnisse: Abschnitt 20.
+> **Rabatt-Regel** (`game.ts`, AP-Skala §5.1): alle AP-Rabatte absolut und additiv. `min_discountable_cost_ap` = 6 (dauerhafte Rabatte nur auf Kosten ≥ 6 AP), `project_min_cost_ap` = 2 (Untergrenze Projekte/Levelups nach Rabatt), `action_min_cost_ap` = 1 (Untergrenze Handlungen/Missionen). Einmal-Gutscheine (Vesper/Aldra) ignorieren `min_discountable_cost_ap`, respektieren aber die Untergrenze. Labor-Rabatt auf Kenntnisse: Abschnitt 20.
 > **Sol je Kenntnis** (gerechnet aus Kosten ÷ Deckel): Lv1–5 bei Deckel 1 / 2 / 3 = Σ 72 / 37 / 25 Sol.
 
 > **CC-Level Gate**: Lv4 & Lv5 knowledge erfordern CC Lv4 bzw. Lv5
@@ -154,8 +154,8 @@ Gerechnete Sol (Kosten ÷ Tagesmaximum, ohne Übertrag): Training Lv1–5 bei De
 - **Cantina-Besetzung (T60, 2026-11-20):** neben Tomas `game.bar.guests_per_sol` = 1–3 Figuren pro Sol (Anzahl je Sol gewürfelt), der Reisende Händler zuerst, Rest Zufall; gespeichert je Sol (`cantina_casts`), damit niemand nachrückt. Die Angebotszahl je Cantina-Stufe (`level_max_concurrent`) gilt weiter für die Erzeugung; Angebote von Figuren außerhalb der Besetzung sind an diesem Sol nicht sichtbar und nicht annehmbar. Nicht gemessen.
 - **Tomas' Rat-Rhythmus** (AP-Skala 2026-11-13 §6, ersetzt `ap_bonus_by_relationship_level` und `interaction_cooldown_ticks`): jeder Rat = `game.bartender.ap_bonus` = 1 zweckgebundener Bonus-AP; die Beziehungsstufe bestimmt den Abstand (`advice_every_sols_by_relationship_level`): Stufe 1/2 alle 3 Sol, Stufe 3/4 alle 2 Sol, Stufe 5 jeden Sol, gezählt ab dem letzten Rat (`BarService::bartenderAdviceInSols`). Stufe 0 („fremd“): kein Rat (Fehlercode `relationship_too_low`). Der Rat selbst kostet keine Pool-AP.
 - Nur AP aus dem gemeinsamen Pool; Ausführung von Mission/Gespräch kostet unverändert.
-- **Cantina-Gespräche, Variante C** (Owner 2026-11-13, `path_depth.conversation_options`): **ein Gespräch je Figur und Sol**, Länge wählbar: kurz (`short`) = 1 AP, lang (`long`) = 2 AP. Voller Preis immer (keine Kürzung); Fortschritt proportional zu den AP; kein Übertrag: Rest über der nächsten Beziehungsstufe verfällt, die API meldet je Länge die verfallenden AP (Warnchip + Hinweiszeile vor dem Klick, Ergebnis- und Protokollzeile danach). Namen je Länge aus einem Pool (`lang/*/pathdepth.php` → `conversation_names`), pro Sol rotierend.
-- **Gesprächslängen nach Cantina-Stufe** (`path_depth.conversation_option_cantina_level`): kurz ab Cantina-Stufe 1, lang ab 3. Fehlercode `conversation_option_locked` (mit `requires_cantina_level`); gesperrte Länge zeigt eine Figurenzeile aus `lang/*/pathdepth.php` → `option_locked_lines.<Figur>` (Fallback `default`), pro Sol rotierend.
+- **Cantina-Gespräche, Variante C** (Owner 2026-11-13, `path_depth.conversation_options`): **ein Gespräch je Figur und Sol**, Länge wählbar: kurz (`short`) = 1 AP, lang (`long`) = 2 AP. Voller Preis immer (keine Kürzung); Fortschritt proportional zu den AP; kein Übertrag: Rest über der nächsten Beziehungsstufe verfällt, die API meldet je Länge die verfallenden AP (Warnchip + Hinweiszeile vor dem Klick, Ergebnis- und Protokollzeile danach). Namen je Länge aus einem Pool (`data/lang/*.json` (`pathdepth`) → `conversation_names`), pro Sol rotierend.
+- **Gesprächslängen nach Cantina-Stufe** (`path_depth.conversation_option_cantina_level`): kurz ab Cantina-Stufe 1, lang ab 3. Fehlercode `conversation_option_locked` (mit `requires_cantina_level`); gesperrte Länge zeigt eine Figurenzeile aus `data/lang/*.json` (`pathdepth`) → `option_locked_lines.<Figur>` (Fallback `default`), pro Sol rotierend.
 - **Gesprächs-Deckel** (`path_depth.conversation_ap_cap_per_sol.base` = 2, Owner 2026-11-13 „höchstens 2“; `null` = Deckel aus, die Ein-Gespräch-Regel bleibt): AP je Figur und Sol, Zähler `conversation:<Figur>` in `colony_daily_ap`; Länge über dem Deckel nicht wählbar; Fehlercode `conversation_ap_cap`. Kein Fach-Deckel-Bonus.
 
 ---
@@ -800,4 +800,4 @@ colony_tiles   — Hex-Tile-Daten (Koordinaten, Terraintyp, Ressourcen, Gebäude
 
 ---
 
-**Hinweis**: Für spekulativ noch nicht im Config verankerte Werte (z.B. Depot-Supply, Schiffs-Decay, etc.) siehe die jeweilige `config/*.php` Datei direkt oder frage in Task-Spec nach Clarification.
+**Hinweis**: Für spekulativ noch nicht im Config verankerte Werte (z.B. Depot-Supply, Schiffs-Decay, etc.) siehe die jeweilige `game/src/data/config/*.ts` Datei direkt oder frage in Task-Spec nach Clarification.

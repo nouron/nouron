@@ -1,5 +1,4 @@
-// Port of the player actions of BarService and PathDepthService (cantina characters), with the gates
-// of their controllers.
+// What the player does with cantina figures, including the gates for each action.
 import { RuleError } from '../action.ts';
 import { config } from '../data.ts';
 import { unlockCodex } from './codex.ts';

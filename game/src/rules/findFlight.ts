@@ -1,4 +1,4 @@
-// Port of FindFlightService and the find half of HangarService: a ship fetches a scanned find.
+// a ship fetches a scanned find.
 import { RuleError } from '../action.ts';
 import { config } from '../data.ts';
 import type { GameState } from '../state.ts';
