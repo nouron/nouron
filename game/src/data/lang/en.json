@@ -1566,7 +1566,13 @@
         "display_name_title": "Change display name",
         "onboarding_title": "Onboarding hints",
         "onboarding_label": "Show onboarding hints",
-        "onboarding_help": "When enabled, helpful hints and explanations are shown at the start of the game."
+        "onboarding_help": "When enabled, helpful hints and explanations are shown at the start of the game.",
+        "save_title": "Saved game",
+        "save_help": "Save the game to a file or load a saved file. Loading replaces the current run, the results of earlier runs and the codex.",
+        "save_download": "Save to file",
+        "save_load": "Load from file",
+        "save_load_confirm": "The file replaces your current saved game.",
+        "save_load_failed": "This file is not a readable saved game."
     },
     "ships": {
         "drone": "Drone",

@@ -11,7 +11,8 @@
     "check": "npm run typecheck && npm run lint && npm test",
     "bot": "node --experimental-strip-types --disable-warning=ExperimentalWarning bot/run.ts",
     "budget": "node --experimental-strip-types --disable-warning=ExperimentalWarning bot/budget.ts",
-    "idle": "node --experimental-strip-types --disable-warning=ExperimentalWarning bot/idle.ts"
+    "idle": "node --experimental-strip-types --disable-warning=ExperimentalWarning bot/idle.ts",
+    "scenario": "node --experimental-strip-types --disable-warning=ExperimentalWarning bot/scenario.ts"
   },
   "dependencies": {
     "zod": "^4.6.7"

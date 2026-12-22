@@ -65,6 +65,15 @@ Texts come from `src/data/lang/*.json`, edited by hand.
 
 The ruin expedition (no ruins are generated) and the level-down of knowledge (no screen offers it).
 
+## Save files for manual testing
+
+`npm run scenario -- <name> [--opening=labor|hangar|cantina] [--seed=N]` writes a save to
+`../storage/scenarios/`; load it on the settings screen (which also saves the current game to a file).
+Names: `fresh`, `pre-phase2` (the next Sol starts phase 2), `phase2`, `near-deadline`, `near-fail-trust`,
+`objectives-done` (the next Sol wins). The bot plays up to that point, so the files follow the rules as they
+are today; generate them anew rather than keeping them. `near-fail-trust` loads with middling trust: it drops
+sharply on the next Sol and the run fails on the one after.
+
 ## Playtest bot
 
 `npm run bot -- --seeds=1,2 --profiles=default,focus --openings=labor,hangar,cantina --engine=utility`
