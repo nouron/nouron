@@ -1,4 +1,5 @@
 // Port of the run progress after a Sol (RunProgressService): phase 1, objective draw, fail states.
+import { isLocked } from './ap.ts';
 import { config } from '../data.ts';
 import { crc32 } from '../rng.ts';
 import type { GameState } from '../state.ts';
@@ -43,7 +44,7 @@ export function phase1Criteria(state: GameState): Criterion[] {
     criterion('agrardom', standing(BIO_FACILITY) ? 1 : 0, 1),
     criterion('uplink', standing(UPLINK_STATION) ? 1 : 0, 1),
     criterion('path_building', [...OPENINGS.keys()].some(standing) ? 1 : 0, 1),
-    criterion('advisors', Math.min(state.advisors.filter((a) => (a.lockedUntilTick ?? -1) < state.tick).length, 2), 2),
+    criterion('advisors', Math.min(state.advisors.filter((a) => !isLocked(state, a)).length, 2), 2),
   ];
 }
 

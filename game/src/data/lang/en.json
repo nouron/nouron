@@ -44,6 +44,7 @@
         "error_duplicate": "An advisor of this type is already active on this colony.",
         "error_slot_full": "No free advisor slot. Upgrade the Command Center level.",
         "error_insufficient_credits": "Not enough Credits to hire this advisor.",
+        "error_advisor_locked": "Nexus has claimed this advisor. You can dismiss them once they are back.",
         "error_dismissed_this_tick": "This advisor was just dismissed and cannot be rehired until the next Sol.",
         "error_generic": "Advisor could not be hired.",
         "error_path_building_missing": "The associated focus building must be built and placed first.",
@@ -91,22 +92,6 @@
         "effects_scientist": "AP · Techtree · Knowledge research",
         "effects_pilot": "AP · Missions · Hangar events",
         "effects_trader": "AP · Trade · Cantina events"
-    },
-    "auth": {
-        "invite_code": "Invite code",
-        "invite_code_invalid": "The invite code is invalid.",
-        "failed": "These credentials do not match our records.",
-        "login_title": "Log in",
-        "login_name": "Username or e-mail",
-        "login_button": "Log in",
-        "no_account": "No account yet?",
-        "register_title": "Register",
-        "register_button": "Register",
-        "have_account": "Already registered?",
-        "username": "Username",
-        "email": "E-mail",
-        "password": "Password",
-        "password_confirmation": "Confirm password"
     },
     "buildings": {
         "commandCenter": "Command Center",
@@ -537,6 +522,8 @@
         "bar_concern_expired": "The matter is settled — the person has moved on.",
         "bar_concern_insufficient_resources": "Not enough resources for the stake.",
         "bar_concern_insufficient_ap": "Not enough AP.",
+        "no_sanction": "No answer to Nexus is open right now.",
+        "knowledge_id_required": "Choose a knowledge field first.",
         "bar_concern_heading": "Concern",
         "bar_concern_resolve": "Help",
         "bar_concern_smuggler_intro": "Dax leans in close, eyes on the door. \"I need a story nobody questions for a few days — cover, nothing more.\"",
@@ -673,7 +660,6 @@
         "nexus_debt_format": ":amount / 12,000 CR",
         "hangar_title": "Hangar",
         "hangar_slot_count": "Bays",
-        "hangar_bays_free": ":free of :total bays free",
         "hangar_tab_bays": "Bays",
         "hangar_tab_open": ":n open",
         "hangar_pending_waiting": ":ship is waiting for a free bay",
@@ -698,7 +684,6 @@
         "hangar_sol_distance": "Sol distance",
         "hangar_in_transit": "In transit",
         "hangar_in_construction": "Under construction",
-        "hangar_pilot_ready": "Pilot ready",
         "hangar_status": "Status",
         "hangar_already_commissioned": "Already active",
         "hangar_none_built": "No Hangar built. Build a Hangar in the colony to station ships.",
@@ -885,6 +870,11 @@
         "tab_log": "Log",
         "tab_nexus": "Nexus Comms",
         "empty_log": "No events logged yet.",
+        "sanction_title": "Your answer to Nexus",
+        "sanction_pay": "Pay the penalty fee (:fee Credits)",
+        "sanction_withdraw": "Assign :name (:sols Sols from next Sol)",
+        "sanction_hint": "With no answer by the end of the Sol, Nexus withdraws an advisor itself for :sols Sols.",
+        "sanction_open": "Nexus is waiting for your answer.",
         "empty_nexus": "No Nexus messages received.",
         "sol_label": "Sol :sol",
         "events": {
@@ -954,12 +944,12 @@
                 },
                 "nexus_warning_sol30": {
                     "title": "Nexus Warning",
-                    "body": "Nexus Protocol §12.4, checkpoint 1 of 3: no concession objective has reached half its target. Next review in 20 Sols — required: one objective at three quarters or more, a second at half or more. Final review 15 Sols later: one objective fulfilled, a second at three quarters, otherwise one advisor will be withdrawn. For streak objectives, the longest streak reached so far counts.",
+                    "body": "Nexus Protocol §12.4, checkpoint 1 of 3: no concession objective has reached half its target. Next review in 20 Sols — required: one objective at three quarters or more, a second at half or more. Final review 15 Sols later: one objective fulfilled, a second at three quarters, otherwise a penalty fee falls due or an advisor is withdrawn. For streak objectives, the longest streak reached so far counts.",
                     "badge": "Warning"
                 },
                 "nexus_warning_sol50": {
                     "title": "Nexus Warning (critical)",
-                    "body": "Final notice, checkpoint 2 of 3: requirement missed — one objective at three quarters and a second at half were required. Final review in 15 Sols: one objective fully met, a second at three quarters or more. Failure will result in one advisor being withdrawn.",
+                    "body": "Final notice, checkpoint 2 of 3: requirement missed — one objective at three quarters and a second at half were required. Final review in 15 Sols: one objective fully met, a second at three quarters or more. Failure will cost a penalty fee or an advisor.",
                     "badge": "Critical Warning"
                 },
                 "nexus_trust_critical": {
@@ -967,9 +957,29 @@
                     "body": "Director, the situation is critical. Colonist trust is close to collapse. Immediate action required.",
                     "badge": "Critical Warning"
                 },
+                "nexus_notice_sol50": {
+                    "title": "Nexus notice",
+                    "body": "Checkpoint 2 of 3 met. Final review in 15 Sols: one objective fulfilled, a second at three quarters. If you miss it, a penalty fee falls due or an advisor is withdrawn.",
+                    "badge": "Notice"
+                },
+                "nexus_sanction_fee": {
+                    "title": "Penalty fee booked",
+                    "body": "The penalty fee has been collected. What your Credits do not cover is on your Nexus debt.",
+                    "badge": "Sanction"
+                },
+                "nexus_sanction_withdrawn": {
+                    "title": "Advisor assigned",
+                    "body": "From the next Sol, the advisor you named is at the disposal of Nexus for now.",
+                    "badge": "Sanction"
+                },
+                "nexus_sanction_lapsed": {
+                    "title": "Deadline passed",
+                    "body": "With no answer, Nexus chose itself: one advisor has been withdrawn.",
+                    "badge": "Sanction"
+                },
                 "nexus_sanction_sol65": {
                     "title": "Nexus Sanction imposed",
-                    "body": "Pursuant to concession contract §7, checkpoint 3 of 3: requirement missed — one objective fulfilled and a second at three quarters were required. Sanction enforced: one advisor has been withdrawn for one Sol. The concession objectives remain binding until the deadline.",
+                    "body": "Pursuant to concession contract §7, checkpoint 3 of 3: requirement missed — one objective fulfilled and a second at three quarters were required. Choose your sanction before the Sol ends. The concession objectives remain binding until the deadline.",
                     "badge": "Sanction"
                 },
                 "nexus_countdown_sol80": {
@@ -1107,33 +1117,6 @@
         "techtree_advisor_hired": "Advisor :advisor_type on colony :colony commissioned.",
         "run_sol_advanced": "Sol :sol on colony :colony completed.",
         "unknown": "Event: :event"
-    },
-    "feedback": {
-        "button": "Feedback",
-        "button_title": "Send feedback or report a bug",
-        "title": "Send feedback",
-        "intro": "What did you notice? Run, Sol and page are attached automatically.",
-        "category": "Type",
-        "category_bug": "Bug",
-        "category_balance": "Balance",
-        "category_idea": "Idea",
-        "category_other": "Other",
-        "message": "Your message",
-        "message_placeholder": "What happened, what did you expect?",
-        "send": "Send",
-        "cancel": "Cancel",
-        "close": "Close",
-        "sending": "Sending …",
-        "thanks": "Thanks! Your feedback has arrived.",
-        "error": "Sending failed. Please try again in a moment.",
-        "rate_limited": "You just sent a lot — please wait a minute.",
-        "admin_title": "Beta feedback",
-        "admin_empty": "No feedback yet.",
-        "admin_col_date": "Date",
-        "admin_col_user": "Player",
-        "admin_col_context": "Run / Sol / Page",
-        "admin_col_category": "Type",
-        "admin_col_message": "Message"
     },
     "knowledge": {
         "construction": "Construction & Materials Processing",
@@ -1344,6 +1327,8 @@
         "error_conversation_option_locked": "There is no room for a conversation this long. The cantina needs level :level for it.",
         "error_conversation_done_today": "You have already talked to this character today. Tomorrow again.",
         "ui_training_title": "Training",
+        "ui_training_prev": "Previous training",
+        "ui_training_next": "Next training",
         "ui_experience_label": "Mission experience",
         "ui_level": "Level :level/:max",
         "ui_invest_progress": ":spent/:needed AP",
@@ -1355,7 +1340,6 @@
         "ui_training_ap_cap_tooltip": "This training takes only a limited amount of AP per Sol. It continues tomorrow — or with another family.",
         "ui_locked_building": "Not unlocked: :building needs level :level.",
         "ui_training_effect": "Each level: +:pct% yield on quantity rewards",
-        "ui_training_effect_now": "Now +:now% · next level +:next%",
         "ui_training_effect_max": "Now +:now% (highest level)",
         "ui_training_effect_current": "Now +:now%",
         "ui_training_missions": "Applies to: :list",
@@ -1572,7 +1556,7 @@
         "task_nexus_repayment": "Pay Off the Nexus Loan: :target instalments of :rate Credits, at most one every :interval Sols. The first ones repay your start loan, the rest are the Nexus share of your profits; arrears are added to the next instalment.",
         "nexus_warning_sol30": "Nexus Command: Checkpoint 1 of 3 missed — no concession objective at half its target. Next review in 20 Sols.",
         "nexus_warning_sol50": "Nexus Command: Checkpoint 2 of 3 missed — requirement (one objective at three quarters, a second at half) not met. Final review in 15 Sols.",
-        "nexus_sanction_sol65": "Nexus Command: Checkpoint 3 of 3 missed — requirement (one objective fulfilled, a second at three quarters) not met. Sanction: one advisor is withdrawn for one Sol.",
+        "nexus_sanction_sol65": "Nexus Command: Checkpoint 3 of 3 missed — requirement (one objective fulfilled, a second at three quarters) not met. Sanction: penalty fee or advisor, your choice before the Sol ends.",
         "nexus_countdown_sol80": "Nexus Command: 20 Sols until concession expiry. No further extension provided.",
         "run_failed_nexus_debt": "Insolvency — debt limit exceeded. Nexus revokes the concession with immediate effect.",
         "result_title_completed": "Run successful",
@@ -1596,6 +1580,8 @@
     "settings": {
         "language": "Language",
         "save": "Save",
+        "info_cards_restore": "Show info cards again",
+        "info_cards_restored": "The info cards will appear again when you next open each screen.",
         "saved": "Setting saved.",
         "locale_de": "Deutsch",
         "locale_en": "English",

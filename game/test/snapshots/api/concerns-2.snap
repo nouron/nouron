@@ -1,0 +1,950 @@
+{
+ "call": "GET /cantina",
+ "status": 200,
+ "answer": {
+  "relationships": [
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 1,
+    "level_cap": 5,
+    "met": true,
+    "ap_cap": null,
+    "unlock_level": null,
+    "locked_until": null,
+    "present": true,
+    "conversation": {
+     "cap": {
+      "cap": 2,
+      "spent": 0,
+      "remaining": 2
+     },
+     "talked_today": false,
+     "to_next_level": 1,
+     "options": [
+      {
+       "key": "short",
+       "name": "short",
+       "ap": 1,
+       "cost": 1,
+       "wasted": 0,
+       "capped": false,
+       "available": true,
+       "requires_cantina_level": 1,
+       "locked_line_key": null,
+       "locked_line": null
+      },
+      {
+       "key": "long",
+       "name": "long",
+       "ap": 2,
+       "cost": 2,
+       "wasted": 1,
+       "capped": false,
+       "available": true,
+       "requires_cantina_level": 3,
+       "locked_line_key": null,
+       "locked_line": null
+      }
+     ]
+    },
+    "key": "bartender",
+    "name": "Tomas"
+   },
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 1,
+    "level_cap": 5,
+    "met": true,
+    "ap_cap": null,
+    "unlock_level": null,
+    "locked_until": null,
+    "present": false,
+    "conversation": {
+     "cap": {
+      "cap": 2,
+      "spent": 0,
+      "remaining": 2
+     },
+     "talked_today": false,
+     "to_next_level": 1,
+     "options": [
+      {
+       "key": "short",
+       "name": "short",
+       "ap": 1,
+       "cost": 1,
+       "wasted": 0,
+       "capped": false,
+       "available": true,
+       "requires_cantina_level": 1,
+       "locked_line_key": null,
+       "locked_line": null
+      },
+      {
+       "key": "long",
+       "name": "long",
+       "ap": 2,
+       "cost": 2,
+       "wasted": 1,
+       "capped": false,
+       "available": true,
+       "requires_cantina_level": 3,
+       "locked_line_key": null,
+       "locked_line": null
+      }
+     ]
+    },
+    "key": "founder",
+    "name": "Aldra"
+   },
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 1,
+    "level_cap": 5,
+    "met": false,
+    "ap_cap": null,
+    "unlock_level": null,
+    "locked_until": null,
+    "present": true,
+    "conversation": {
+     "cap": {
+      "cap": 2,
+      "spent": 0,
+      "remaining": 2
+     },
+     "talked_today": false,
+     "to_next_level": 1,
+     "options": [
+      {
+       "key": "short",
+       "name": "short",
+       "ap": 1,
+       "cost": 1,
+       "wasted": 0,
+       "capped": false,
+       "available": true,
+       "requires_cantina_level": 1,
+       "locked_line_key": null,
+       "locked_line": null
+      },
+      {
+       "key": "long",
+       "name": "long",
+       "ap": 2,
+       "cost": 2,
+       "wasted": 1,
+       "capped": false,
+       "available": true,
+       "requires_cantina_level": 3,
+       "locked_line_key": null,
+       "locked_line": null
+      }
+     ]
+    },
+    "key": "preacher",
+    "name": "Sorel"
+   }
+  ],
+  "bartender": {
+   "relationship_level": 0,
+   "ap_bonus": 0,
+   "advice_every_sols": null,
+   "advice_in_sols": 0,
+   "talked_today": false,
+   "today_result": null,
+   "advice_open": false
+  },
+  "offers": [],
+  "offerTerms": [],
+  "offerDialogs": [],
+  "negotiatedOffers": [],
+  "tradeAdvantage": {
+   "channel": "bar",
+   "total_percent": 20,
+   "total_text": "+20 %",
+   "sign": "+",
+   "lines": [
+    {
+     "key": "consul",
+     "label": "⟦colony.trade_line_consul|{\"rank\":2}⟧",
+     "short": "⟦colony.trade_short_consul|{\"rank\":2}⟧ +20",
+     "percent": 20,
+     "percent_text": "+20 %"
+    }
+   ],
+   "sources_text": "⟦colony.trade_short_consul|{\"rank\":2}⟧ +20",
+   "summary": "⟦colony.trade_advantage_header|{\"total\":\"+20 %\",\"sources\":\"⟦colony.trade_short_consul|{\\\"rank\\\":2}⟧ +20\"}⟧",
+   "hints": [
+    "⟦colony.trade_hint_trading_post_bar|{\"cc\":4,\"percent\":12}⟧"
+   ]
+  },
+  "merchantAdvantage": null,
+  "barLevel": 3,
+  "currentSol": 7,
+  "merchantVisit": null,
+  "merchantItems": [],
+  "merchantForecast": null,
+  "characterAssignment": {
+   "spot_1": {
+    "slug": "veteran",
+    "name": "Deva",
+    "role": "Military Veteran",
+    "game_role": "information"
+   },
+   "spot_2": {
+    "slug": "preacher",
+    "name": "Sorel",
+    "role": "Frontier Preacher",
+    "game_role": "story_hook"
+   },
+   "spot_3": {
+    "slug": "gambler",
+    "name": "Zara",
+    "role": "Professional Gambler",
+    "game_role": "dedicated"
+   },
+   "spot_4": {
+    "slug": "scrap_dealer",
+    "name": "Voss",
+    "role": "Scrap Dealer",
+    "game_role": "dedicated"
+   },
+   "spot_5": {
+    "slug": "information_broker",
+    "name": "Vesper",
+    "role": "Information Broker",
+    "game_role": "bar_trade"
+   }
+  },
+  "offerSpots": {
+   "500": "spot_1",
+   "501": "spot_2",
+   "600": "spot_3"
+  },
+  "firstVisit": true,
+  "offerApCost": 1,
+  "negotiateApCost": 1,
+  "hasConsul": true,
+  "encounter": null,
+  "storyEncounterSlug": null,
+  "concern": {
+   "id": 102,
+   "character_slug": "preacher",
+   "created_tick": 102,
+   "expires_tick": 8,
+   "is_resolved": false
+  },
+  "informationEncounter": null,
+  "knowledgeOptions": [
+   {
+    "id": 90,
+    "key": "construction",
+    "name": "⟦knowledge.construction⟧",
+    "selectable": true,
+    "blocked_reason": null,
+    "blocked_label": null
+   },
+   {
+    "id": 91,
+    "key": "cartography",
+    "name": "⟦knowledge.cartography⟧",
+    "selectable": true,
+    "blocked_reason": null,
+    "blocked_label": null
+   },
+   {
+    "id": 92,
+    "key": "geology",
+    "name": "⟦knowledge.geology⟧",
+    "selectable": true,
+    "blocked_reason": null,
+    "blocked_label": null
+   },
+   {
+    "id": 93,
+    "key": "agronomy",
+    "name": "⟦knowledge.agronomy⟧",
+    "selectable": true,
+    "blocked_reason": null,
+    "blocked_label": null
+   },
+   {
+    "id": 94,
+    "key": "health",
+    "name": "⟦knowledge.health⟧",
+    "selectable": false,
+    "blocked_reason": "requires_building",
+    "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
+   },
+   {
+    "id": 95,
+    "key": "trade",
+    "name": "⟦knowledge.trade⟧",
+    "selectable": true,
+    "blocked_reason": null,
+    "blocked_label": null
+   },
+   {
+    "id": 96,
+    "key": "defense",
+    "name": "⟦knowledge.defense⟧",
+    "selectable": false,
+    "blocked_reason": "requires_building",
+    "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
+   }
+  ],
+  "concernApCost": 1,
+  "devaKnowledgeChoices": [
+   {
+    "id": 92,
+    "key": "geology",
+    "name": "⟦knowledge.geology⟧",
+    "selectable": true,
+    "blocked_reason": null,
+    "blocked_label": null
+   },
+   {
+    "id": 94,
+    "key": "health",
+    "name": "⟦knowledge.health⟧",
+    "selectable": false,
+    "blocked_reason": "requires_building",
+    "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
+   }
+  ],
+  "characters": {
+   "bartender": {
+    "name": "Tomas",
+    "role": "Bartender",
+    "game_role": "permanent"
+   },
+   "smuggler": {
+    "name": "Dax",
+    "role": "Smuggler",
+    "game_role": "bar_trade"
+   },
+   "information_broker": {
+    "name": "Vesper",
+    "role": "Information Broker",
+    "game_role": "bar_trade"
+   },
+   "mechanic": {
+    "name": "Sarka",
+    "role": "Exhausted Mechanic",
+    "game_role": "bar_trade"
+   },
+   "corporate_rep": {
+    "name": "Orin",
+    "role": "Corporate Representative",
+    "game_role": "dedicated"
+   },
+   "founder": {
+    "name": "Aldra",
+    "role": "Former Colony Founder",
+    "game_role": "story_hook"
+   },
+   "gambler": {
+    "name": "Zara",
+    "role": "Professional Gambler",
+    "game_role": "dedicated"
+   },
+   "ai_researcher": {
+    "name": "Lenn",
+    "role": "Unlicensed AI Researcher",
+    "game_role": "information"
+   },
+   "veteran": {
+    "name": "Deva",
+    "role": "Military Veteran",
+    "game_role": "information"
+   },
+   "stranger": {
+    "name": null,
+    "role": "Mysterious Figure",
+    "game_role": "story_hook"
+   },
+   "doctor": {
+    "name": "Maret",
+    "role": "Colony Doctor",
+    "game_role": "bar_trade"
+   },
+   "preacher": {
+    "name": "Sorel",
+    "role": "Frontier Preacher",
+    "game_role": "story_hook"
+   },
+   "prospector": {
+    "name": "Fen",
+    "role": "Veteran Prospector",
+    "game_role": "bar_trade"
+   },
+   "mercenary": {
+    "name": "Juno",
+    "role": "Retired Mercenary",
+    "game_role": "bar_trade"
+   },
+   "scrap_dealer": {
+    "name": "Voss",
+    "role": "Scrap Dealer",
+    "game_role": "dedicated"
+   }
+  },
+  "concernHasFailureLine": false,
+  "informationOutcomeLines": {},
+  "conversationOptionCantinaLevel": {
+   "short": 1,
+   "long": 3
+  },
+  "relationshipMaxLevel": 5
+ }
+}
+{
+ "call": "POST /colony/bar/concern/100",
+ "body": {
+  "knowledge_id": 90
+ },
+ "status": 200,
+ "answer": {
+  "ok": true,
+  "character_slug": "mercenary",
+  "success": true,
+  "reward": "credits",
+  "amount": 92,
+  "ap_available": 7,
+  "credits_balance": 20092,
+  "regolith_balance": 900,
+  "compounds_balance": 200
+ }
+}
+{
+ "call": "POST /colony/bar/concern/101",
+ "body": {
+  "knowledge_id": 90
+ },
+ "status": 200,
+ "answer": {
+  "ok": true,
+  "character_slug": "stranger",
+  "success": false,
+  "reward": "credits",
+  "amount": 0,
+  "stake": 44,
+  "ap_available": 5,
+  "credits_balance": 20092,
+  "regolith_balance": 900,
+  "compounds_balance": 156
+ }
+}
+{
+ "call": "POST /colony/bar/concern/102",
+ "body": {
+  "knowledge_id": 90
+ },
+ "status": 200,
+ "answer": {
+  "ok": true,
+  "character_slug": "preacher",
+  "success": false,
+  "reward": "trust",
+  "ap_available": 4,
+  "credits_balance": 20092,
+  "regolith_balance": 900,
+  "compounds_balance": 156
+ }
+}
+{
+ "call": "GET /cantina",
+ "status": 200,
+ "answer": {
+  "relationships": [
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 1,
+    "level_cap": 5,
+    "met": true,
+    "ap_cap": null,
+    "unlock_level": null,
+    "locked_until": null,
+    "present": true,
+    "conversation": {
+     "cap": {
+      "cap": 2,
+      "spent": 0,
+      "remaining": 2
+     },
+     "talked_today": false,
+     "to_next_level": 1,
+     "options": [
+      {
+       "key": "short",
+       "name": "short",
+       "ap": 1,
+       "cost": 1,
+       "wasted": 0,
+       "capped": false,
+       "available": true,
+       "requires_cantina_level": 1,
+       "locked_line_key": null,
+       "locked_line": null
+      },
+      {
+       "key": "long",
+       "name": "long",
+       "ap": 2,
+       "cost": 2,
+       "wasted": 1,
+       "capped": false,
+       "available": true,
+       "requires_cantina_level": 3,
+       "locked_line_key": null,
+       "locked_line": null
+      }
+     ]
+    },
+    "key": "bartender",
+    "name": "Tomas"
+   },
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 1,
+    "level_cap": 5,
+    "met": true,
+    "ap_cap": null,
+    "unlock_level": null,
+    "locked_until": null,
+    "present": false,
+    "conversation": {
+     "cap": {
+      "cap": 2,
+      "spent": 0,
+      "remaining": 2
+     },
+     "talked_today": false,
+     "to_next_level": 1,
+     "options": [
+      {
+       "key": "short",
+       "name": "short",
+       "ap": 1,
+       "cost": 1,
+       "wasted": 0,
+       "capped": false,
+       "available": true,
+       "requires_cantina_level": 1,
+       "locked_line_key": null,
+       "locked_line": null
+      },
+      {
+       "key": "long",
+       "name": "long",
+       "ap": 2,
+       "cost": 2,
+       "wasted": 1,
+       "capped": false,
+       "available": true,
+       "requires_cantina_level": 3,
+       "locked_line_key": null,
+       "locked_line": null
+      }
+     ]
+    },
+    "key": "founder",
+    "name": "Aldra"
+   },
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 1,
+    "level_cap": 5,
+    "met": true,
+    "ap_cap": null,
+    "unlock_level": null,
+    "locked_until": null,
+    "present": false,
+    "conversation": {
+     "cap": {
+      "cap": 2,
+      "spent": 0,
+      "remaining": 2
+     },
+     "talked_today": false,
+     "to_next_level": 1,
+     "options": [
+      {
+       "key": "short",
+       "name": "short",
+       "ap": 1,
+       "cost": 1,
+       "wasted": 0,
+       "capped": false,
+       "available": true,
+       "requires_cantina_level": 1,
+       "locked_line_key": null,
+       "locked_line": null
+      },
+      {
+       "key": "long",
+       "name": "long",
+       "ap": 2,
+       "cost": 2,
+       "wasted": 1,
+       "capped": false,
+       "available": true,
+       "requires_cantina_level": 3,
+       "locked_line_key": null,
+       "locked_line": null
+      }
+     ]
+    },
+    "key": "stranger",
+    "name": "Mysterious Figure"
+   },
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 1,
+    "level_cap": 5,
+    "met": true,
+    "ap_cap": null,
+    "unlock_level": null,
+    "locked_until": null,
+    "present": false,
+    "conversation": {
+     "cap": {
+      "cap": 2,
+      "spent": 0,
+      "remaining": 2
+     },
+     "talked_today": false,
+     "to_next_level": 1,
+     "options": [
+      {
+       "key": "short",
+       "name": "short",
+       "ap": 1,
+       "cost": 1,
+       "wasted": 0,
+       "capped": false,
+       "available": true,
+       "requires_cantina_level": 1,
+       "locked_line_key": null,
+       "locked_line": null
+      },
+      {
+       "key": "long",
+       "name": "long",
+       "ap": 2,
+       "cost": 2,
+       "wasted": 1,
+       "capped": false,
+       "available": true,
+       "requires_cantina_level": 3,
+       "locked_line_key": null,
+       "locked_line": null
+      }
+     ]
+    },
+    "key": "preacher",
+    "name": "Sorel"
+   },
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 1,
+    "level_cap": 5,
+    "met": true,
+    "ap_cap": null,
+    "unlock_level": null,
+    "locked_until": null,
+    "present": false,
+    "conversation": {
+     "cap": {
+      "cap": 2,
+      "spent": 0,
+      "remaining": 2
+     },
+     "talked_today": false,
+     "to_next_level": 1,
+     "options": [
+      {
+       "key": "short",
+       "name": "short",
+       "ap": 1,
+       "cost": 1,
+       "wasted": 0,
+       "capped": false,
+       "available": true,
+       "requires_cantina_level": 1,
+       "locked_line_key": null,
+       "locked_line": null
+      },
+      {
+       "key": "long",
+       "name": "long",
+       "ap": 2,
+       "cost": 2,
+       "wasted": 1,
+       "capped": false,
+       "available": true,
+       "requires_cantina_level": 3,
+       "locked_line_key": null,
+       "locked_line": null
+      }
+     ]
+    },
+    "key": "mercenary",
+    "name": "Juno"
+   }
+  ],
+  "bartender": {
+   "relationship_level": 0,
+   "ap_bonus": 0,
+   "advice_every_sols": null,
+   "advice_in_sols": 0,
+   "talked_today": false,
+   "today_result": null,
+   "advice_open": false
+  },
+  "offers": [],
+  "offerTerms": [],
+  "offerDialogs": [],
+  "negotiatedOffers": [],
+  "tradeAdvantage": {
+   "channel": "bar",
+   "total_percent": 20,
+   "total_text": "+20 %",
+   "sign": "+",
+   "lines": [
+    {
+     "key": "consul",
+     "label": "⟦colony.trade_line_consul|{\"rank\":2}⟧",
+     "short": "⟦colony.trade_short_consul|{\"rank\":2}⟧ +20",
+     "percent": 20,
+     "percent_text": "+20 %"
+    }
+   ],
+   "sources_text": "⟦colony.trade_short_consul|{\"rank\":2}⟧ +20",
+   "summary": "⟦colony.trade_advantage_header|{\"total\":\"+20 %\",\"sources\":\"⟦colony.trade_short_consul|{\\\"rank\\\":2}⟧ +20\"}⟧",
+   "hints": [
+    "⟦colony.trade_hint_trading_post_bar|{\"cc\":4,\"percent\":12}⟧"
+   ]
+  },
+  "merchantAdvantage": null,
+  "barLevel": 3,
+  "currentSol": 7,
+  "merchantVisit": null,
+  "merchantItems": [],
+  "merchantForecast": null,
+  "characterAssignment": {
+   "spot_1": {
+    "slug": "veteran",
+    "name": "Deva",
+    "role": "Military Veteran",
+    "game_role": "information"
+   },
+   "spot_2": {
+    "slug": "preacher",
+    "name": "Sorel",
+    "role": "Frontier Preacher",
+    "game_role": "story_hook"
+   },
+   "spot_3": {
+    "slug": "gambler",
+    "name": "Zara",
+    "role": "Professional Gambler",
+    "game_role": "dedicated"
+   },
+   "spot_4": {
+    "slug": "scrap_dealer",
+    "name": "Voss",
+    "role": "Scrap Dealer",
+    "game_role": "dedicated"
+   },
+   "spot_5": {
+    "slug": "information_broker",
+    "name": "Vesper",
+    "role": "Information Broker",
+    "game_role": "bar_trade"
+   }
+  },
+  "offerSpots": {
+   "500": "spot_1",
+   "501": "spot_2",
+   "600": "spot_3"
+  },
+  "firstVisit": true,
+  "offerApCost": 1,
+  "negotiateApCost": 1,
+  "hasConsul": true,
+  "encounter": null,
+  "storyEncounterSlug": null,
+  "concern": null,
+  "informationEncounter": null,
+  "knowledgeOptions": [
+   {
+    "id": 90,
+    "key": "construction",
+    "name": "⟦knowledge.construction⟧",
+    "selectable": true,
+    "blocked_reason": null,
+    "blocked_label": null
+   },
+   {
+    "id": 91,
+    "key": "cartography",
+    "name": "⟦knowledge.cartography⟧",
+    "selectable": true,
+    "blocked_reason": null,
+    "blocked_label": null
+   },
+   {
+    "id": 92,
+    "key": "geology",
+    "name": "⟦knowledge.geology⟧",
+    "selectable": true,
+    "blocked_reason": null,
+    "blocked_label": null
+   },
+   {
+    "id": 93,
+    "key": "agronomy",
+    "name": "⟦knowledge.agronomy⟧",
+    "selectable": true,
+    "blocked_reason": null,
+    "blocked_label": null
+   },
+   {
+    "id": 94,
+    "key": "health",
+    "name": "⟦knowledge.health⟧",
+    "selectable": false,
+    "blocked_reason": "requires_building",
+    "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
+   },
+   {
+    "id": 95,
+    "key": "trade",
+    "name": "⟦knowledge.trade⟧",
+    "selectable": true,
+    "blocked_reason": null,
+    "blocked_label": null
+   },
+   {
+    "id": 96,
+    "key": "defense",
+    "name": "⟦knowledge.defense⟧",
+    "selectable": false,
+    "blocked_reason": "requires_building",
+    "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
+   }
+  ],
+  "concernApCost": null,
+  "devaKnowledgeChoices": [
+   {
+    "id": 92,
+    "key": "geology",
+    "name": "⟦knowledge.geology⟧",
+    "selectable": true,
+    "blocked_reason": null,
+    "blocked_label": null
+   },
+   {
+    "id": 94,
+    "key": "health",
+    "name": "⟦knowledge.health⟧",
+    "selectable": false,
+    "blocked_reason": "requires_building",
+    "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
+   }
+  ],
+  "characters": {
+   "bartender": {
+    "name": "Tomas",
+    "role": "Bartender",
+    "game_role": "permanent"
+   },
+   "smuggler": {
+    "name": "Dax",
+    "role": "Smuggler",
+    "game_role": "bar_trade"
+   },
+   "information_broker": {
+    "name": "Vesper",
+    "role": "Information Broker",
+    "game_role": "bar_trade"
+   },
+   "mechanic": {
+    "name": "Sarka",
+    "role": "Exhausted Mechanic",
+    "game_role": "bar_trade"
+   },
+   "corporate_rep": {
+    "name": "Orin",
+    "role": "Corporate Representative",
+    "game_role": "dedicated"
+   },
+   "founder": {
+    "name": "Aldra",
+    "role": "Former Colony Founder",
+    "game_role": "story_hook"
+   },
+   "gambler": {
+    "name": "Zara",
+    "role": "Professional Gambler",
+    "game_role": "dedicated"
+   },
+   "ai_researcher": {
+    "name": "Lenn",
+    "role": "Unlicensed AI Researcher",
+    "game_role": "information"
+   },
+   "veteran": {
+    "name": "Deva",
+    "role": "Military Veteran",
+    "game_role": "information"
+   },
+   "stranger": {
+    "name": null,
+    "role": "Mysterious Figure",
+    "game_role": "story_hook"
+   },
+   "doctor": {
+    "name": "Maret",
+    "role": "Colony Doctor",
+    "game_role": "bar_trade"
+   },
+   "preacher": {
+    "name": "Sorel",
+    "role": "Frontier Preacher",
+    "game_role": "story_hook"
+   },
+   "prospector": {
+    "name": "Fen",
+    "role": "Veteran Prospector",
+    "game_role": "bar_trade"
+   },
+   "mercenary": {
+    "name": "Juno",
+    "role": "Retired Mercenary",
+    "game_role": "bar_trade"
+   },
+   "scrap_dealer": {
+    "name": "Voss",
+    "role": "Scrap Dealer",
+    "game_role": "dedicated"
+   }
+  },
+  "concernHasFailureLine": false,
+  "informationOutcomeLines": {},
+  "conversationOptionCantinaLevel": {
+   "short": 1,
+   "long": 3
+  },
+  "relationshipMaxLevel": 5
+ }
+}

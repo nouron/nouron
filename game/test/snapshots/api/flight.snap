@@ -1,0 +1,4240 @@
+{
+ "call": "POST /colony/hangar/request",
+ "body": {
+  "ship_id": 85,
+  "consul_ap_spent": 0,
+  "use_nexus_credit": false
+ },
+ "status": 200,
+ "answer": {
+  "ok": true,
+  "slots": [
+   {
+    "bay": 0,
+    "open": true,
+    "required_level": 1,
+    "hangar_level": 3,
+    "hangar_status": 20,
+    "ship": null
+   },
+   {
+    "bay": 1,
+    "open": true,
+    "required_level": 1,
+    "hangar_level": 3,
+    "hangar_status": 20,
+    "ship": {
+     "id": 1,
+     "ship_id": 85,
+     "name": "ship_drone",
+     "description": "⟦ships.drone_desc⟧",
+     "required_list": [
+      "⟦techtree.building_hangar⟧ Stufe 1"
+     ],
+     "ship_state": "building",
+     "level": 0,
+     "status_points": 20,
+     "ap_spend": 0,
+     "deliver_at_tick": 7,
+     "active_mission": null,
+     "required_hangar_level": 1,
+     "readiness": {
+      "1": {
+       "ready": true,
+       "wear": 3,
+       "sp_after": 17,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      },
+      "2": {
+       "ready": true,
+       "wear": 6,
+       "sp_after": 14,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      },
+      "3": {
+       "ready": true,
+       "wear": 9,
+       "sp_after": 11,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      },
+      "4": {
+       "ready": true,
+       "wear": 12,
+       "sp_after": 8,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      },
+      "5": {
+       "ready": true,
+       "wear": 15,
+       "sp_after": 5,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      }
+     },
+     "inactive": false,
+     "inactive_reason": null
+    }
+   },
+   {
+    "bay": 2,
+    "open": true,
+    "required_level": 2,
+    "hangar_level": 3,
+    "hangar_status": 20,
+    "ship": null
+   },
+   {
+    "bay": 3,
+    "open": true,
+    "required_level": 3,
+    "hangar_level": 3,
+    "hangar_status": 20,
+    "ship": null
+   }
+  ],
+  "pending": [],
+  "credits": 19700,
+  "apAvailable": 8,
+  "organika": 200
+ }
+}
+{
+ "call": "POST /sol/next",
+ "status": 200,
+ "answer": {
+  "result_url": null,
+  "completed_sol": 7,
+  "next_sol": 8,
+  "run_status": "active",
+  "finale": null,
+  "groups": [
+   {
+    "key": "decay",
+    "title": "⟦colony.sol_report_group_decay⟧",
+    "icon": "arrow-down-circle",
+    "lines": [
+     {
+      "label": "⟦colony.sol_report_wear_label⟧",
+      "detail": "⟦colony.sol_report_wear_detail⟧",
+      "tone": "neutral",
+      "beat": false
+     }
+    ]
+   },
+   {
+    "key": "production",
+    "title": "⟦colony.sol_report_group_production⟧",
+    "icon": "box-seam",
+    "lines": [
+     {
+      "label": "⟦colony.sol_report_no_production⟧",
+      "detail": "",
+      "tone": "warning"
+     },
+     {
+      "label": "⟦resources.res_supply⟧",
+      "detail": "⟦colony.sol_report_supply_used|{\"used\":18,\"cap\":18}⟧",
+      "tone": "neutral"
+     },
+     {
+      "label": "⟦colony.sol_report_food⟧",
+      "detail": "⟦colony.sol_report_food_gap|{\"amount\":18,\"harvest\":15}⟧",
+      "tone": "warning"
+     },
+     {
+      "label": "⟦colony.sol_report_staffing⟧",
+      "detail": "⟦colony.sol_report_understaffed|{\"count\":62,\"pct\":23}⟧",
+      "tone": "warning"
+     }
+    ]
+   },
+   {
+    "key": "colony",
+    "title": "⟦colony.sol_report_group_colony⟧",
+    "icon": "people",
+    "lines": [
+     {
+      "key": "trust",
+      "label": "⟦resources.res_trust⟧",
+      "detail": "+7",
+      "reason": "⟦resources.popup_trust_events⟧ +1",
+      "tone": "good",
+      "band_from": "stable",
+      "band_to": "stable",
+      "from": 50,
+      "to": 57
+     },
+     {
+      "label": "⟦resources.res_credits⟧",
+      "detail": "+85 Cr",
+      "tone": "good",
+      "from": 19700,
+      "to": 19785
+     },
+     {
+      "label": "⟦colony.sol_report_subsidy⟧",
+      "detail": "+50 Cr",
+      "tone": "good"
+     },
+     {
+      "label": "⟦colony.sol_report_relay⟧",
+      "detail": "+135 Cr",
+      "tone": "good"
+     },
+     {
+      "label": "⟦colony.sol_report_upkeep⟧",
+      "detail": "−100 Cr",
+      "tone": "danger"
+     }
+    ]
+   },
+   {
+    "key": "run",
+    "title": "⟦colony.sol_report_group_run⟧",
+    "icon": "flag",
+    "lines": [
+     {
+      "label": "⟦colony.sol_report_phase_reached|{\"phase\":2}⟧",
+      "detail": "",
+      "tone": "good",
+      "beat": true
+     },
+     {
+      "label": "⟦colony.sol_report_objectives|{\"done\":0,\"total\":3}⟧",
+      "detail": "",
+      "tone": "neutral"
+     },
+     {
+      "label": "⟦colony.sol_report_sol_counter|{\"sol\":7,\"limit\":100}⟧",
+      "detail": "",
+      "tone": "neutral"
+     }
+    ]
+   }
+  ],
+  "phase_progress": {
+   "phase": 2,
+   "objectives": [
+    {
+     "revealed": true,
+     "label": "⟦run.task_nexus_delivery|{\"target\":\"6\",\"interval\":\"12\",\"packet_regolith\":\"60\",\"packet_organics\":\"40\",\"packet_compounds\":\"6\"}⟧",
+     "current": 0,
+     "target": 6,
+     "done": false
+    },
+    {
+     "revealed": false,
+     "label": null,
+     "current": 0,
+     "target": 18,
+     "done": false
+    },
+    {
+     "revealed": false,
+     "label": null,
+     "current": 0,
+     "target": 35,
+     "done": false
+    }
+   ]
+  },
+  "phase_transition": {
+   "criteria": [
+    "⟦colony.sol_report_phase1_cc_level⟧",
+    "⟦colony.sol_report_phase1_uplink⟧",
+    "⟦colony.sol_report_phase1_path_building⟧",
+    "⟦colony.sol_report_phase1_advisors⟧"
+   ]
+  }
+ }
+}
+{
+ "call": "POST /sol/next",
+ "status": 200,
+ "answer": {
+  "result_url": null,
+  "completed_sol": 8,
+  "next_sol": 9,
+  "run_status": "active",
+  "finale": null,
+  "groups": [
+   {
+    "key": "decay",
+    "title": "⟦colony.sol_report_group_decay⟧",
+    "icon": "arrow-down-circle",
+    "lines": [
+     {
+      "label": "⟦colony.sol_report_wear_label⟧",
+      "detail": "⟦colony.sol_report_wear_detail⟧",
+      "tone": "neutral",
+      "beat": false
+     }
+    ]
+   },
+   {
+    "key": "production",
+    "title": "⟦colony.sol_report_group_production⟧",
+    "icon": "box-seam",
+    "lines": [
+     {
+      "label": "⟦colony.sol_report_no_production⟧",
+      "detail": "",
+      "tone": "warning"
+     },
+     {
+      "label": "⟦resources.res_supply⟧",
+      "detail": "⟦colony.sol_report_supply_used|{\"used\":18,\"cap\":18}⟧",
+      "tone": "neutral"
+     },
+     {
+      "label": "⟦colony.sol_report_food⟧",
+      "detail": "⟦colony.sol_report_food_gap|{\"amount\":18,\"harvest\":15}⟧",
+      "tone": "warning"
+     },
+     {
+      "label": "⟦colony.sol_report_staffing⟧",
+      "detail": "⟦colony.sol_report_understaffed|{\"count\":62,\"pct\":23}⟧",
+      "tone": "warning"
+     }
+    ]
+   },
+   {
+    "key": "colony",
+    "title": "⟦colony.sol_report_group_colony⟧",
+    "icon": "people",
+    "lines": [
+     {
+      "key": "trust",
+      "label": "⟦resources.res_trust⟧",
+      "detail": "0",
+      "reason": "⟦resources.popup_trust_events⟧ +1",
+      "tone": "neutral",
+      "band_from": "stable",
+      "band_to": "stable",
+      "from": 57,
+      "to": 57
+     },
+     {
+      "label": "⟦resources.res_credits⟧",
+      "detail": "+85 Cr",
+      "tone": "good",
+      "from": 19785,
+      "to": 19870
+     },
+     {
+      "label": "⟦colony.sol_report_subsidy⟧",
+      "detail": "+50 Cr",
+      "tone": "good"
+     },
+     {
+      "label": "⟦colony.sol_report_relay⟧",
+      "detail": "+135 Cr",
+      "tone": "good"
+     },
+     {
+      "label": "⟦colony.sol_report_upkeep⟧",
+      "detail": "−100 Cr",
+      "tone": "danger"
+     }
+    ]
+   },
+   {
+    "key": "run",
+    "title": "⟦colony.sol_report_group_run⟧",
+    "icon": "flag",
+    "lines": [
+     {
+      "label": "⟦colony.sol_report_objectives|{\"done\":0,\"total\":3}⟧",
+      "detail": "",
+      "tone": "neutral"
+     },
+     {
+      "label": "⟦colony.sol_report_sol_counter|{\"sol\":8,\"limit\":100}⟧",
+      "detail": "",
+      "tone": "neutral"
+     }
+    ]
+   }
+  ],
+  "phase_progress": {
+   "phase": 2,
+   "objectives": [
+    {
+     "revealed": true,
+     "label": "⟦run.task_nexus_delivery|{\"target\":\"6\",\"interval\":\"12\",\"packet_regolith\":\"60\",\"packet_organics\":\"40\",\"packet_compounds\":\"6\"}⟧",
+     "current": 0,
+     "target": 6,
+     "done": false
+    },
+    {
+     "revealed": false,
+     "label": null,
+     "current": 0,
+     "target": 18,
+     "done": false
+    },
+    {
+     "revealed": false,
+     "label": null,
+     "current": 0,
+     "target": 35,
+     "done": false
+    }
+   ]
+  },
+  "phase_transition": null
+ }
+}
+{
+ "call": "POST /sol/next",
+ "status": 200,
+ "answer": {
+  "result_url": null,
+  "completed_sol": 9,
+  "next_sol": 10,
+  "run_status": "active",
+  "finale": null,
+  "groups": [
+   {
+    "key": "decay",
+    "title": "⟦colony.sol_report_group_decay⟧",
+    "icon": "arrow-down-circle",
+    "lines": [
+     {
+      "label": "⟦colony.sol_report_wear_label⟧",
+      "detail": "⟦colony.sol_report_wear_detail⟧",
+      "tone": "neutral",
+      "beat": false
+     }
+    ]
+   },
+   {
+    "key": "events",
+    "title": "⟦colony.sol_report_group_events⟧",
+    "icon": "broadcast",
+    "lines": [
+     {
+      "label": "⟦colony.sol_report_event_storm⟧",
+      "detail": "⟦colony.sol_report_storm_detail|{\"abgewehrt\":0,\"beschaedigt\":7,\"kritisch\":0}⟧",
+      "tone": "warning",
+      "beat": false
+     }
+    ]
+   },
+   {
+    "key": "production",
+    "title": "⟦colony.sol_report_group_production⟧",
+    "icon": "box-seam",
+    "lines": [
+     {
+      "label": "⟦colony.sol_report_no_production⟧",
+      "detail": "",
+      "tone": "warning"
+     },
+     {
+      "label": "⟦resources.res_supply⟧",
+      "detail": "⟦colony.sol_report_supply_used|{\"used\":18,\"cap\":18}⟧",
+      "tone": "neutral"
+     },
+     {
+      "label": "⟦colony.sol_report_food⟧",
+      "detail": "⟦colony.sol_report_food_gap|{\"amount\":18,\"harvest\":15}⟧",
+      "tone": "warning"
+     },
+     {
+      "label": "⟦colony.sol_report_staffing⟧",
+      "detail": "⟦colony.sol_report_understaffed|{\"count\":62,\"pct\":23}⟧",
+      "tone": "warning"
+     }
+    ]
+   },
+   {
+    "key": "colony",
+    "title": "⟦colony.sol_report_group_colony⟧",
+    "icon": "people",
+    "lines": [
+     {
+      "key": "trust",
+      "label": "⟦resources.res_trust⟧",
+      "detail": "-2",
+      "reason": "⟦resources.popup_trust_events⟧ -1",
+      "tone": "danger",
+      "band_from": "stable",
+      "band_to": "stable",
+      "from": 57,
+      "to": 55
+     },
+     {
+      "label": "⟦resources.res_credits⟧",
+      "detail": "+85 Cr",
+      "tone": "good",
+      "from": 19870,
+      "to": 19955
+     },
+     {
+      "label": "⟦colony.sol_report_subsidy⟧",
+      "detail": "+50 Cr",
+      "tone": "good"
+     },
+     {
+      "label": "⟦colony.sol_report_relay⟧",
+      "detail": "+135 Cr",
+      "tone": "good"
+     },
+     {
+      "label": "⟦colony.sol_report_upkeep⟧",
+      "detail": "−100 Cr",
+      "tone": "danger"
+     }
+    ]
+   },
+   {
+    "key": "run",
+    "title": "⟦colony.sol_report_group_run⟧",
+    "icon": "flag",
+    "lines": [
+     {
+      "label": "⟦colony.sol_report_objectives|{\"done\":0,\"total\":3}⟧",
+      "detail": "",
+      "tone": "neutral"
+     },
+     {
+      "label": "⟦colony.sol_report_sol_counter|{\"sol\":9,\"limit\":100}⟧",
+      "detail": "",
+      "tone": "neutral"
+     }
+    ]
+   }
+  ],
+  "phase_progress": {
+   "phase": 2,
+   "objectives": [
+    {
+     "revealed": true,
+     "label": "⟦run.task_nexus_delivery|{\"target\":\"6\",\"interval\":\"12\",\"packet_regolith\":\"60\",\"packet_organics\":\"40\",\"packet_compounds\":\"6\"}⟧",
+     "current": 0,
+     "target": 6,
+     "done": false
+    },
+    {
+     "revealed": false,
+     "label": null,
+     "current": 0,
+     "target": 18,
+     "done": false
+    },
+    {
+     "revealed": false,
+     "label": null,
+     "current": 0,
+     "target": 35,
+     "done": false
+    }
+   ]
+  },
+  "phase_transition": null
+ }
+}
+{
+ "call": "GET /hangar",
+ "status": 200,
+ "answer": {
+  "trainingFamilies": [
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 3,
+    "level_cap": 5,
+    "met": true,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "unlock_level": 1,
+    "locked_until": null,
+    "key": "exploration",
+    "name": "⟦pathdepth.family_exploration⟧",
+    "yield_per_level_pct": 5,
+    "yield_now_pct": 0,
+    "yield_next_pct": 5,
+    "missions": [
+     "⟦missions.mission_recon_flight_name⟧",
+     "⟦missions.mission_data_sweep_name⟧",
+     "⟦missions.mission_long_range_expedition_name⟧"
+    ],
+    "lock_reason": null
+   },
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 3,
+    "level_cap": 5,
+    "met": true,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "unlock_level": 1,
+    "locked_until": null,
+    "key": "salvage",
+    "name": "⟦pathdepth.family_salvage⟧",
+    "yield_per_level_pct": 5,
+    "yield_now_pct": 0,
+    "yield_next_pct": 5,
+    "missions": [
+     "⟦missions.mission_find_salvage_name⟧",
+     "⟦missions.mission_salvage_sweep_name⟧",
+     "⟦missions.mission_ruin_expedition_name⟧"
+    ],
+    "lock_reason": null
+   },
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 3,
+    "level_cap": 5,
+    "met": true,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "unlock_level": 2,
+    "locked_until": null,
+    "key": "supply",
+    "name": "⟦pathdepth.family_supply⟧",
+    "yield_per_level_pct": 5,
+    "yield_now_pct": 0,
+    "yield_next_pct": 5,
+    "missions": [
+     "⟦missions.mission_supply_run_name⟧",
+     "⟦missions.mission_aid_transport_name⟧"
+    ],
+    "lock_reason": null
+   },
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 3,
+    "level_cap": 5,
+    "met": true,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "unlock_level": 2,
+    "locked_until": null,
+    "key": "trade",
+    "name": "⟦pathdepth.family_trade⟧",
+    "yield_per_level_pct": 5,
+    "yield_now_pct": 0,
+    "yield_next_pct": 5,
+    "missions": [
+     "⟦missions.mission_courier_run_name⟧",
+     "⟦missions.mission_trade_convoy_name⟧"
+    ],
+    "lock_reason": null
+   },
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 3,
+    "level_cap": 5,
+    "met": true,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "unlock_level": 3,
+    "locked_until": null,
+    "key": "protection",
+    "name": "⟦pathdepth.family_protection⟧",
+    "yield_per_level_pct": 5,
+    "yield_now_pct": 0,
+    "yield_next_pct": 5,
+    "missions": [
+     "⟦missions.mission_escort_convoy_name⟧",
+     "⟦missions.mission_perimeter_patrol_name⟧"
+    ],
+    "lock_reason": null
+   }
+  ],
+  "slots": [
+   {
+    "bay": 0,
+    "open": true,
+    "required_level": 1,
+    "hangar_level": 3,
+    "hangar_status": 14,
+    "ship": null
+   },
+   {
+    "bay": 1,
+    "open": true,
+    "required_level": 1,
+    "hangar_level": 3,
+    "hangar_status": 14,
+    "ship": {
+     "id": 1,
+     "ship_id": 85,
+     "name": "ship_drone",
+     "description": "⟦ships.drone_desc⟧",
+     "required_list": [
+      "⟦techtree.building_hangar⟧ Stufe 1"
+     ],
+     "ship_state": "docked",
+     "level": 0,
+     "status_points": 20,
+     "ap_spend": 0,
+     "deliver_at_tick": null,
+     "active_mission": null,
+     "required_hangar_level": 1,
+     "readiness": {
+      "1": {
+       "ready": true,
+       "wear": 3,
+       "sp_after": 17,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      },
+      "2": {
+       "ready": true,
+       "wear": 6,
+       "sp_after": 14,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      },
+      "3": {
+       "ready": true,
+       "wear": 9,
+       "sp_after": 11,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      },
+      "4": {
+       "ready": true,
+       "wear": 12,
+       "sp_after": 8,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      },
+      "5": {
+       "ready": true,
+       "wear": 15,
+       "sp_after": 5,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      }
+     },
+     "inactive": false,
+     "inactive_reason": null
+    }
+   },
+   {
+    "bay": 2,
+    "open": true,
+    "required_level": 2,
+    "hangar_level": 3,
+    "hangar_status": 14,
+    "ship": null
+   },
+   {
+    "bay": 3,
+    "open": true,
+    "required_level": 3,
+    "hangar_level": 3,
+    "hangar_status": 14,
+    "ship": null
+   }
+  ],
+  "pendingShips": [],
+  "shipTypes": [
+   {
+    "id": 85,
+    "name": "ship_drone"
+   },
+   {
+    "id": 47,
+    "name": "ship_freighter"
+   },
+   {
+    "id": 37,
+    "name": "ship_corvette"
+   }
+  ],
+  "hasPilot": true,
+  "shipCosts": {
+   "37": {
+    "cost": 800,
+    "delivery_ticks": 3,
+    "max_consul_ap": 5
+   },
+   "47": {
+    "cost": 500,
+    "delivery_ticks": 2,
+    "max_consul_ap": 3
+   },
+   "85": {
+    "cost": 300,
+    "delivery_ticks": 1,
+    "max_consul_ap": 2
+   }
+  },
+  "consulApDiscount": 180,
+  "canUseNexusCredit": true,
+  "hasAktivierterKonsul": true,
+  "verfuegbareVerhandlungsAP": 8,
+  "commissionedShipIds": [
+   85
+  ],
+  "firstVisit": true,
+  "missionCatalog": [
+   {
+    "key": "mission_courier_run",
+    "family": "trade",
+    "family_name": "⟦pathdepth.family_trade⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_courier_run_name⟧",
+    "desc": "⟦missions.mission_courier_run_desc⟧",
+    "reward_label": "⟦missions.reward_credits|{\"amount\":\"180\"}⟧",
+    "ships": [
+     "drone"
+    ],
+    "sol_distance": 1,
+    "duration": 2,
+    "ap_cost": 1,
+    "ap_available": 8,
+    "organika": 3,
+    "organika_available": 191,
+    "availability": "ok",
+    "gate": null,
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "easy",
+      "label": "⟦missions.difficulty_easy⟧",
+      "chance_pct": 95,
+      "reward_multiplier": 0.7
+     },
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_recon_flight",
+    "family": "exploration",
+    "family_name": "⟦pathdepth.family_exploration⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_recon_flight_name⟧",
+    "desc": "⟦missions.mission_recon_flight_desc⟧",
+    "reward_label": "⟦missions.reward_reveal_tiles|{\"amount\":\"2\"}⟧",
+    "ships": [
+     "drone"
+    ],
+    "sol_distance": 1,
+    "duration": 2,
+    "ap_cost": 1,
+    "ap_available": 8,
+    "organika": 3,
+    "organika_available": 191,
+    "availability": "ok",
+    "gate": null,
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "easy",
+      "label": "⟦missions.difficulty_easy⟧",
+      "chance_pct": 95,
+      "reward_multiplier": 0.7
+     },
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_find_salvage",
+    "family": "salvage",
+    "family_name": "⟦pathdepth.family_salvage⟧",
+    "family_level": 0,
+    "family_scales": false,
+    "name": "⟦missions.mission_find_salvage_name⟧",
+    "desc": "⟦missions.mission_find_salvage_desc⟧",
+    "reward_label": "⟦missions.reward_find_salvage⟧",
+    "ships": [
+     "drone",
+     "freighter"
+    ],
+    "sol_distance": 1,
+    "duration": 2,
+    "ap_cost": 1,
+    "ap_available": 8,
+    "organika": 3,
+    "organika_available": 191,
+    "availability": "ok",
+    "gate": null,
+    "target_type": "find_tile",
+    "targets": [
+     {
+      "q": 2,
+      "r": 0,
+      "ring": 2,
+      "find_type": "find_small",
+      "sol_distance": 1,
+      "ap_cost": 1,
+      "organika": 1,
+      "duration": 2,
+      "return_sol": 11,
+      "carry": {
+       "drone": true,
+       "freighter": true
+      },
+      "yield": {
+       "base": 4,
+       "total": 4
+      }
+     }
+    ],
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 100,
+      "reward_multiplier": 1
+     }
+    ],
+    "roll": false
+   },
+   {
+    "key": "mission_data_sweep",
+    "family": "exploration",
+    "family_name": "⟦pathdepth.family_exploration⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_data_sweep_name⟧",
+    "desc": "⟦missions.mission_data_sweep_desc⟧",
+    "reward_label": "⟦missions.reward_research_ap|{\"amount\":\"3\"}⟧",
+    "ships": [
+     "drone"
+    ],
+    "sol_distance": 3,
+    "duration": 6,
+    "ap_cost": 2,
+    "ap_available": 8,
+    "organika": 9,
+    "organika_available": 191,
+    "availability": "missing_knowledge",
+    "gate": {
+     "knowledge": "cartography",
+     "knowledge_label": "⟦techtree.knowledge_cartography⟧",
+     "required_level": 1,
+     "current_level": 0
+    },
+    "target_type": "knowledge",
+    "targets": [
+     {
+      "research_id": 90,
+      "label": "⟦techtree.knowledge_construction⟧",
+      "level": 0
+     },
+     {
+      "research_id": 91,
+      "label": "⟦techtree.knowledge_cartography⟧",
+      "level": 0
+     },
+     {
+      "research_id": 92,
+      "label": "⟦techtree.knowledge_geology⟧",
+      "level": 0
+     },
+     {
+      "research_id": 93,
+      "label": "⟦techtree.knowledge_agronomy⟧",
+      "level": 0
+     },
+     {
+      "research_id": 94,
+      "label": "⟦techtree.knowledge_health⟧",
+      "level": 0
+     },
+     {
+      "research_id": 95,
+      "label": "⟦techtree.knowledge_trade⟧",
+      "level": 0
+     },
+     {
+      "research_id": 96,
+      "label": "⟦techtree.knowledge_defense⟧",
+      "level": 0
+     }
+    ],
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     },
+     {
+      "key": "hard",
+      "label": "⟦missions.difficulty_hard⟧",
+      "chance_pct": 70,
+      "reward_multiplier": 1.4
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_long_range_expedition",
+    "family": "exploration",
+    "family_name": "⟦pathdepth.family_exploration⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_long_range_expedition_name⟧",
+    "desc": "⟦missions.mission_long_range_expedition_desc⟧",
+    "reward_label": "⟦missions.reward_loot_table|{\"options\":\"⟦missions.reward_credits|{\\\"amount\\\":\\\"700–1100\\\"}⟧ / ⟦missions.reward_compounds|{\\\"amount\\\":\\\"8–12\\\"}⟧ / ⟦missions.reward_regolith|{\\\"amount\\\":\\\"30–45\\\"}⟧\"}⟧",
+    "ships": [
+     "drone"
+    ],
+    "sol_distance": 5,
+    "duration": 10,
+    "ap_cost": 3,
+    "ap_available": 8,
+    "organika": 15,
+    "organika_available": 191,
+    "availability": "missing_knowledge",
+    "gate": {
+     "knowledge": "cartography",
+     "knowledge_label": "⟦techtree.knowledge_cartography⟧",
+     "required_level": 3,
+     "current_level": 0
+    },
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     },
+     {
+      "key": "hard",
+      "label": "⟦missions.difficulty_hard⟧",
+      "chance_pct": 70,
+      "reward_multiplier": 1.4
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_supply_run",
+    "family": "supply",
+    "family_name": "⟦pathdepth.family_supply⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_supply_run_name⟧",
+    "desc": "⟦missions.mission_supply_run_desc⟧",
+    "reward_label": "⟦missions.reward_organics|{\"amount\":\"10\"}⟧",
+    "ships": [
+     "freighter"
+    ],
+    "sol_distance": 1,
+    "duration": 2,
+    "ap_cost": 1,
+    "ap_available": 8,
+    "organika": 3,
+    "organika_available": 191,
+    "availability": "ok",
+    "gate": null,
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "easy",
+      "label": "⟦missions.difficulty_easy⟧",
+      "chance_pct": 95,
+      "reward_multiplier": 0.7
+     },
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_trade_convoy",
+    "family": "trade",
+    "family_name": "⟦pathdepth.family_trade⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_trade_convoy_name⟧",
+    "desc": "⟦missions.mission_trade_convoy_desc⟧",
+    "reward_label": "⟦missions.reward_credits|{\"amount\":\"520\"}⟧ + ⟦missions.reward_trust⟧",
+    "ships": [
+     "freighter"
+    ],
+    "sol_distance": 3,
+    "duration": 6,
+    "ap_cost": 2,
+    "ap_available": 8,
+    "organika": 9,
+    "organika_available": 191,
+    "availability": "missing_knowledge",
+    "gate": {
+     "knowledge": "trade",
+     "knowledge_label": "⟦techtree.knowledge_trade⟧",
+     "required_level": 1,
+     "current_level": 0
+    },
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     },
+     {
+      "key": "hard",
+      "label": "⟦missions.difficulty_hard⟧",
+      "chance_pct": 70,
+      "reward_multiplier": 1.4
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_aid_transport",
+    "family": "supply",
+    "family_name": "⟦pathdepth.family_supply⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_aid_transport_name⟧",
+    "desc": "⟦missions.mission_aid_transport_desc⟧",
+    "reward_label": "⟦missions.reward_credits|{\"amount\":\"180\"}⟧ + ⟦missions.reward_trust⟧",
+    "ships": [
+     "freighter"
+    ],
+    "sol_distance": 2,
+    "duration": 4,
+    "ap_cost": 1,
+    "ap_available": 8,
+    "organika": 16,
+    "organika_available": 191,
+    "availability": "ok",
+    "gate": null,
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "easy",
+      "label": "⟦missions.difficulty_easy⟧",
+      "chance_pct": 95,
+      "reward_multiplier": 0.7
+     },
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_salvage_sweep",
+    "family": "salvage",
+    "family_name": "⟦pathdepth.family_salvage⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_salvage_sweep_name⟧",
+    "desc": "⟦missions.mission_salvage_sweep_desc⟧",
+    "reward_label": "⟦missions.reward_compounds|{\"amount\":\"6–10\"}⟧",
+    "ships": [
+     "freighter",
+     "corvette"
+    ],
+    "sol_distance": 4,
+    "duration": 8,
+    "ap_cost": 3,
+    "ap_available": 8,
+    "organika": 12,
+    "organika_available": 191,
+    "availability": "missing_knowledge",
+    "gate": {
+     "knowledge": "construction",
+     "knowledge_label": "⟦techtree.knowledge_construction⟧",
+     "required_level": 1,
+     "current_level": 0
+    },
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     },
+     {
+      "key": "hard",
+      "label": "⟦missions.difficulty_hard⟧",
+      "chance_pct": 70,
+      "reward_multiplier": 1.4
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_ruin_expedition",
+    "family": "salvage",
+    "family_name": "⟦pathdepth.family_salvage⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_ruin_expedition_name⟧",
+    "desc": "⟦missions.mission_ruin_expedition_desc⟧",
+    "reward_label": "⟦missions.reward_credits|{\"amount\":\"440\"}⟧",
+    "ships": [
+     "freighter",
+     "corvette"
+    ],
+    "sol_distance": 4,
+    "duration": 8,
+    "ap_cost": 3,
+    "ap_available": 8,
+    "organika": 12,
+    "organika_available": 191,
+    "availability": "missing_target",
+    "gate": null,
+    "target_type": "ruin_tile",
+    "targets": [],
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     },
+     {
+      "key": "hard",
+      "label": "⟦missions.difficulty_hard⟧",
+      "chance_pct": 70,
+      "reward_multiplier": 1.4
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_escort_convoy",
+    "family": "protection",
+    "family_name": "⟦pathdepth.family_protection⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_escort_convoy_name⟧",
+    "desc": "⟦missions.mission_escort_convoy_desc⟧",
+    "reward_label": "⟦missions.reward_credits|{\"amount\":\"560\"}⟧",
+    "ships": [
+     "corvette"
+    ],
+    "sol_distance": 3,
+    "duration": 6,
+    "ap_cost": 2,
+    "ap_available": 8,
+    "organika": 9,
+    "organika_available": 191,
+    "availability": "ok",
+    "gate": null,
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     },
+     {
+      "key": "hard",
+      "label": "⟦missions.difficulty_hard⟧",
+      "chance_pct": 70,
+      "reward_multiplier": 1.4
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_perimeter_patrol",
+    "family": "protection",
+    "family_name": "⟦pathdepth.family_protection⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_perimeter_patrol_name⟧",
+    "desc": "⟦missions.mission_perimeter_patrol_desc⟧",
+    "reward_label": "⟦missions.reward_credits|{\"amount\":\"440\"}⟧ + ⟦missions.reward_trust⟧",
+    "ships": [
+     "corvette"
+    ],
+    "sol_distance": 3,
+    "duration": 6,
+    "ap_cost": 2,
+    "ap_available": 8,
+    "organika": 9,
+    "organika_available": 191,
+    "availability": "missing_knowledge",
+    "gate": {
+     "knowledge": "defense",
+     "knowledge_label": "⟦techtree.knowledge_defense⟧",
+     "required_level": 1,
+     "current_level": 0
+    },
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     },
+     {
+      "key": "hard",
+      "label": "⟦missions.difficulty_hard⟧",
+      "chance_pct": 70,
+      "reward_multiplier": 1.4
+     }
+    ],
+    "roll": true
+   }
+  ],
+  "hangarMaxLevel": 3,
+  "maxShipStatus": 20,
+  "yieldPerLevelPct": 5,
+  "trainingMaxLevel": 5,
+  "trainingBuildingGate": {
+   "1": 1,
+   "2": 1,
+   "3": 2,
+   "4": 2,
+   "5": 3
+  }
+ }
+}
+{
+ "call": "POST /colony/hangar/assign",
+ "body": {
+  "ship_row_id": 1,
+  "bay": 1
+ },
+ "status": 422,
+ "answer": {
+  "ok": false,
+  "error": "ship_not_pending",
+  "message": "⟦colony.hangar_error_ship_not_pending⟧"
+ }
+}
+{
+ "call": "GET /hangar",
+ "status": 200,
+ "answer": {
+  "trainingFamilies": [
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 3,
+    "level_cap": 5,
+    "met": true,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "unlock_level": 1,
+    "locked_until": null,
+    "key": "exploration",
+    "name": "⟦pathdepth.family_exploration⟧",
+    "yield_per_level_pct": 5,
+    "yield_now_pct": 0,
+    "yield_next_pct": 5,
+    "missions": [
+     "⟦missions.mission_recon_flight_name⟧",
+     "⟦missions.mission_data_sweep_name⟧",
+     "⟦missions.mission_long_range_expedition_name⟧"
+    ],
+    "lock_reason": null
+   },
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 3,
+    "level_cap": 5,
+    "met": true,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "unlock_level": 1,
+    "locked_until": null,
+    "key": "salvage",
+    "name": "⟦pathdepth.family_salvage⟧",
+    "yield_per_level_pct": 5,
+    "yield_now_pct": 0,
+    "yield_next_pct": 5,
+    "missions": [
+     "⟦missions.mission_find_salvage_name⟧",
+     "⟦missions.mission_salvage_sweep_name⟧",
+     "⟦missions.mission_ruin_expedition_name⟧"
+    ],
+    "lock_reason": null
+   },
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 3,
+    "level_cap": 5,
+    "met": true,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "unlock_level": 2,
+    "locked_until": null,
+    "key": "supply",
+    "name": "⟦pathdepth.family_supply⟧",
+    "yield_per_level_pct": 5,
+    "yield_now_pct": 0,
+    "yield_next_pct": 5,
+    "missions": [
+     "⟦missions.mission_supply_run_name⟧",
+     "⟦missions.mission_aid_transport_name⟧"
+    ],
+    "lock_reason": null
+   },
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 3,
+    "level_cap": 5,
+    "met": true,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "unlock_level": 2,
+    "locked_until": null,
+    "key": "trade",
+    "name": "⟦pathdepth.family_trade⟧",
+    "yield_per_level_pct": 5,
+    "yield_now_pct": 0,
+    "yield_next_pct": 5,
+    "missions": [
+     "⟦missions.mission_courier_run_name⟧",
+     "⟦missions.mission_trade_convoy_name⟧"
+    ],
+    "lock_reason": null
+   },
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 3,
+    "level_cap": 5,
+    "met": true,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "unlock_level": 3,
+    "locked_until": null,
+    "key": "protection",
+    "name": "⟦pathdepth.family_protection⟧",
+    "yield_per_level_pct": 5,
+    "yield_now_pct": 0,
+    "yield_next_pct": 5,
+    "missions": [
+     "⟦missions.mission_escort_convoy_name⟧",
+     "⟦missions.mission_perimeter_patrol_name⟧"
+    ],
+    "lock_reason": null
+   }
+  ],
+  "slots": [
+   {
+    "bay": 0,
+    "open": true,
+    "required_level": 1,
+    "hangar_level": 3,
+    "hangar_status": 14,
+    "ship": null
+   },
+   {
+    "bay": 1,
+    "open": true,
+    "required_level": 1,
+    "hangar_level": 3,
+    "hangar_status": 14,
+    "ship": {
+     "id": 1,
+     "ship_id": 85,
+     "name": "ship_drone",
+     "description": "⟦ships.drone_desc⟧",
+     "required_list": [
+      "⟦techtree.building_hangar⟧ Stufe 1"
+     ],
+     "ship_state": "docked",
+     "level": 0,
+     "status_points": 20,
+     "ap_spend": 0,
+     "deliver_at_tick": null,
+     "active_mission": null,
+     "required_hangar_level": 1,
+     "readiness": {
+      "1": {
+       "ready": true,
+       "wear": 3,
+       "sp_after": 17,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      },
+      "2": {
+       "ready": true,
+       "wear": 6,
+       "sp_after": 14,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      },
+      "3": {
+       "ready": true,
+       "wear": 9,
+       "sp_after": 11,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      },
+      "4": {
+       "ready": true,
+       "wear": 12,
+       "sp_after": 8,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      },
+      "5": {
+       "ready": true,
+       "wear": 15,
+       "sp_after": 5,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      }
+     },
+     "inactive": false,
+     "inactive_reason": null
+    }
+   },
+   {
+    "bay": 2,
+    "open": true,
+    "required_level": 2,
+    "hangar_level": 3,
+    "hangar_status": 14,
+    "ship": null
+   },
+   {
+    "bay": 3,
+    "open": true,
+    "required_level": 3,
+    "hangar_level": 3,
+    "hangar_status": 14,
+    "ship": null
+   }
+  ],
+  "pendingShips": [],
+  "shipTypes": [
+   {
+    "id": 85,
+    "name": "ship_drone"
+   },
+   {
+    "id": 47,
+    "name": "ship_freighter"
+   },
+   {
+    "id": 37,
+    "name": "ship_corvette"
+   }
+  ],
+  "hasPilot": true,
+  "shipCosts": {
+   "37": {
+    "cost": 800,
+    "delivery_ticks": 3,
+    "max_consul_ap": 5
+   },
+   "47": {
+    "cost": 500,
+    "delivery_ticks": 2,
+    "max_consul_ap": 3
+   },
+   "85": {
+    "cost": 300,
+    "delivery_ticks": 1,
+    "max_consul_ap": 2
+   }
+  },
+  "consulApDiscount": 180,
+  "canUseNexusCredit": true,
+  "hasAktivierterKonsul": true,
+  "verfuegbareVerhandlungsAP": 8,
+  "commissionedShipIds": [
+   85
+  ],
+  "firstVisit": true,
+  "missionCatalog": [
+   {
+    "key": "mission_courier_run",
+    "family": "trade",
+    "family_name": "⟦pathdepth.family_trade⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_courier_run_name⟧",
+    "desc": "⟦missions.mission_courier_run_desc⟧",
+    "reward_label": "⟦missions.reward_credits|{\"amount\":\"180\"}⟧",
+    "ships": [
+     "drone"
+    ],
+    "sol_distance": 1,
+    "duration": 2,
+    "ap_cost": 1,
+    "ap_available": 8,
+    "organika": 3,
+    "organika_available": 191,
+    "availability": "ok",
+    "gate": null,
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "easy",
+      "label": "⟦missions.difficulty_easy⟧",
+      "chance_pct": 95,
+      "reward_multiplier": 0.7
+     },
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_recon_flight",
+    "family": "exploration",
+    "family_name": "⟦pathdepth.family_exploration⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_recon_flight_name⟧",
+    "desc": "⟦missions.mission_recon_flight_desc⟧",
+    "reward_label": "⟦missions.reward_reveal_tiles|{\"amount\":\"2\"}⟧",
+    "ships": [
+     "drone"
+    ],
+    "sol_distance": 1,
+    "duration": 2,
+    "ap_cost": 1,
+    "ap_available": 8,
+    "organika": 3,
+    "organika_available": 191,
+    "availability": "ok",
+    "gate": null,
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "easy",
+      "label": "⟦missions.difficulty_easy⟧",
+      "chance_pct": 95,
+      "reward_multiplier": 0.7
+     },
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_find_salvage",
+    "family": "salvage",
+    "family_name": "⟦pathdepth.family_salvage⟧",
+    "family_level": 0,
+    "family_scales": false,
+    "name": "⟦missions.mission_find_salvage_name⟧",
+    "desc": "⟦missions.mission_find_salvage_desc⟧",
+    "reward_label": "⟦missions.reward_find_salvage⟧",
+    "ships": [
+     "drone",
+     "freighter"
+    ],
+    "sol_distance": 1,
+    "duration": 2,
+    "ap_cost": 1,
+    "ap_available": 8,
+    "organika": 3,
+    "organika_available": 191,
+    "availability": "ok",
+    "gate": null,
+    "target_type": "find_tile",
+    "targets": [
+     {
+      "q": 2,
+      "r": 0,
+      "ring": 2,
+      "find_type": "find_small",
+      "sol_distance": 1,
+      "ap_cost": 1,
+      "organika": 1,
+      "duration": 2,
+      "return_sol": 11,
+      "carry": {
+       "drone": true,
+       "freighter": true
+      },
+      "yield": {
+       "base": 4,
+       "total": 4
+      }
+     }
+    ],
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 100,
+      "reward_multiplier": 1
+     }
+    ],
+    "roll": false
+   },
+   {
+    "key": "mission_data_sweep",
+    "family": "exploration",
+    "family_name": "⟦pathdepth.family_exploration⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_data_sweep_name⟧",
+    "desc": "⟦missions.mission_data_sweep_desc⟧",
+    "reward_label": "⟦missions.reward_research_ap|{\"amount\":\"3\"}⟧",
+    "ships": [
+     "drone"
+    ],
+    "sol_distance": 3,
+    "duration": 6,
+    "ap_cost": 2,
+    "ap_available": 8,
+    "organika": 9,
+    "organika_available": 191,
+    "availability": "missing_knowledge",
+    "gate": {
+     "knowledge": "cartography",
+     "knowledge_label": "⟦techtree.knowledge_cartography⟧",
+     "required_level": 1,
+     "current_level": 0
+    },
+    "target_type": "knowledge",
+    "targets": [
+     {
+      "research_id": 90,
+      "label": "⟦techtree.knowledge_construction⟧",
+      "level": 0
+     },
+     {
+      "research_id": 91,
+      "label": "⟦techtree.knowledge_cartography⟧",
+      "level": 0
+     },
+     {
+      "research_id": 92,
+      "label": "⟦techtree.knowledge_geology⟧",
+      "level": 0
+     },
+     {
+      "research_id": 93,
+      "label": "⟦techtree.knowledge_agronomy⟧",
+      "level": 0
+     },
+     {
+      "research_id": 94,
+      "label": "⟦techtree.knowledge_health⟧",
+      "level": 0
+     },
+     {
+      "research_id": 95,
+      "label": "⟦techtree.knowledge_trade⟧",
+      "level": 0
+     },
+     {
+      "research_id": 96,
+      "label": "⟦techtree.knowledge_defense⟧",
+      "level": 0
+     }
+    ],
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     },
+     {
+      "key": "hard",
+      "label": "⟦missions.difficulty_hard⟧",
+      "chance_pct": 70,
+      "reward_multiplier": 1.4
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_long_range_expedition",
+    "family": "exploration",
+    "family_name": "⟦pathdepth.family_exploration⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_long_range_expedition_name⟧",
+    "desc": "⟦missions.mission_long_range_expedition_desc⟧",
+    "reward_label": "⟦missions.reward_loot_table|{\"options\":\"⟦missions.reward_credits|{\\\"amount\\\":\\\"700–1100\\\"}⟧ / ⟦missions.reward_compounds|{\\\"amount\\\":\\\"8–12\\\"}⟧ / ⟦missions.reward_regolith|{\\\"amount\\\":\\\"30–45\\\"}⟧\"}⟧",
+    "ships": [
+     "drone"
+    ],
+    "sol_distance": 5,
+    "duration": 10,
+    "ap_cost": 3,
+    "ap_available": 8,
+    "organika": 15,
+    "organika_available": 191,
+    "availability": "missing_knowledge",
+    "gate": {
+     "knowledge": "cartography",
+     "knowledge_label": "⟦techtree.knowledge_cartography⟧",
+     "required_level": 3,
+     "current_level": 0
+    },
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     },
+     {
+      "key": "hard",
+      "label": "⟦missions.difficulty_hard⟧",
+      "chance_pct": 70,
+      "reward_multiplier": 1.4
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_supply_run",
+    "family": "supply",
+    "family_name": "⟦pathdepth.family_supply⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_supply_run_name⟧",
+    "desc": "⟦missions.mission_supply_run_desc⟧",
+    "reward_label": "⟦missions.reward_organics|{\"amount\":\"10\"}⟧",
+    "ships": [
+     "freighter"
+    ],
+    "sol_distance": 1,
+    "duration": 2,
+    "ap_cost": 1,
+    "ap_available": 8,
+    "organika": 3,
+    "organika_available": 191,
+    "availability": "ok",
+    "gate": null,
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "easy",
+      "label": "⟦missions.difficulty_easy⟧",
+      "chance_pct": 95,
+      "reward_multiplier": 0.7
+     },
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_trade_convoy",
+    "family": "trade",
+    "family_name": "⟦pathdepth.family_trade⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_trade_convoy_name⟧",
+    "desc": "⟦missions.mission_trade_convoy_desc⟧",
+    "reward_label": "⟦missions.reward_credits|{\"amount\":\"520\"}⟧ + ⟦missions.reward_trust⟧",
+    "ships": [
+     "freighter"
+    ],
+    "sol_distance": 3,
+    "duration": 6,
+    "ap_cost": 2,
+    "ap_available": 8,
+    "organika": 9,
+    "organika_available": 191,
+    "availability": "missing_knowledge",
+    "gate": {
+     "knowledge": "trade",
+     "knowledge_label": "⟦techtree.knowledge_trade⟧",
+     "required_level": 1,
+     "current_level": 0
+    },
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     },
+     {
+      "key": "hard",
+      "label": "⟦missions.difficulty_hard⟧",
+      "chance_pct": 70,
+      "reward_multiplier": 1.4
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_aid_transport",
+    "family": "supply",
+    "family_name": "⟦pathdepth.family_supply⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_aid_transport_name⟧",
+    "desc": "⟦missions.mission_aid_transport_desc⟧",
+    "reward_label": "⟦missions.reward_credits|{\"amount\":\"180\"}⟧ + ⟦missions.reward_trust⟧",
+    "ships": [
+     "freighter"
+    ],
+    "sol_distance": 2,
+    "duration": 4,
+    "ap_cost": 1,
+    "ap_available": 8,
+    "organika": 16,
+    "organika_available": 191,
+    "availability": "ok",
+    "gate": null,
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "easy",
+      "label": "⟦missions.difficulty_easy⟧",
+      "chance_pct": 95,
+      "reward_multiplier": 0.7
+     },
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_salvage_sweep",
+    "family": "salvage",
+    "family_name": "⟦pathdepth.family_salvage⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_salvage_sweep_name⟧",
+    "desc": "⟦missions.mission_salvage_sweep_desc⟧",
+    "reward_label": "⟦missions.reward_compounds|{\"amount\":\"6–10\"}⟧",
+    "ships": [
+     "freighter",
+     "corvette"
+    ],
+    "sol_distance": 4,
+    "duration": 8,
+    "ap_cost": 3,
+    "ap_available": 8,
+    "organika": 12,
+    "organika_available": 191,
+    "availability": "missing_knowledge",
+    "gate": {
+     "knowledge": "construction",
+     "knowledge_label": "⟦techtree.knowledge_construction⟧",
+     "required_level": 1,
+     "current_level": 0
+    },
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     },
+     {
+      "key": "hard",
+      "label": "⟦missions.difficulty_hard⟧",
+      "chance_pct": 70,
+      "reward_multiplier": 1.4
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_ruin_expedition",
+    "family": "salvage",
+    "family_name": "⟦pathdepth.family_salvage⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_ruin_expedition_name⟧",
+    "desc": "⟦missions.mission_ruin_expedition_desc⟧",
+    "reward_label": "⟦missions.reward_credits|{\"amount\":\"440\"}⟧",
+    "ships": [
+     "freighter",
+     "corvette"
+    ],
+    "sol_distance": 4,
+    "duration": 8,
+    "ap_cost": 3,
+    "ap_available": 8,
+    "organika": 12,
+    "organika_available": 191,
+    "availability": "missing_target",
+    "gate": null,
+    "target_type": "ruin_tile",
+    "targets": [],
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     },
+     {
+      "key": "hard",
+      "label": "⟦missions.difficulty_hard⟧",
+      "chance_pct": 70,
+      "reward_multiplier": 1.4
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_escort_convoy",
+    "family": "protection",
+    "family_name": "⟦pathdepth.family_protection⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_escort_convoy_name⟧",
+    "desc": "⟦missions.mission_escort_convoy_desc⟧",
+    "reward_label": "⟦missions.reward_credits|{\"amount\":\"560\"}⟧",
+    "ships": [
+     "corvette"
+    ],
+    "sol_distance": 3,
+    "duration": 6,
+    "ap_cost": 2,
+    "ap_available": 8,
+    "organika": 9,
+    "organika_available": 191,
+    "availability": "ok",
+    "gate": null,
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     },
+     {
+      "key": "hard",
+      "label": "⟦missions.difficulty_hard⟧",
+      "chance_pct": 70,
+      "reward_multiplier": 1.4
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_perimeter_patrol",
+    "family": "protection",
+    "family_name": "⟦pathdepth.family_protection⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_perimeter_patrol_name⟧",
+    "desc": "⟦missions.mission_perimeter_patrol_desc⟧",
+    "reward_label": "⟦missions.reward_credits|{\"amount\":\"440\"}⟧ + ⟦missions.reward_trust⟧",
+    "ships": [
+     "corvette"
+    ],
+    "sol_distance": 3,
+    "duration": 6,
+    "ap_cost": 2,
+    "ap_available": 8,
+    "organika": 9,
+    "organika_available": 191,
+    "availability": "missing_knowledge",
+    "gate": {
+     "knowledge": "defense",
+     "knowledge_label": "⟦techtree.knowledge_defense⟧",
+     "required_level": 1,
+     "current_level": 0
+    },
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     },
+     {
+      "key": "hard",
+      "label": "⟦missions.difficulty_hard⟧",
+      "chance_pct": 70,
+      "reward_multiplier": 1.4
+     }
+    ],
+    "roll": true
+   }
+  ],
+  "hangarMaxLevel": 3,
+  "maxShipStatus": 20,
+  "yieldPerLevelPct": 5,
+  "trainingMaxLevel": 5,
+  "trainingBuildingGate": {
+   "1": 1,
+   "2": 1,
+   "3": 2,
+   "4": 2,
+   "5": 3
+  }
+ }
+}
+{
+ "call": "POST /colony/hangar/1/dispatch",
+ "body": {
+  "mission_key": "mission_find_salvage",
+  "difficulty": "normal",
+  "target": {
+   "q": 2,
+   "r": 0
+  }
+ },
+ "status": 200,
+ "answer": {
+  "ok": true,
+  "slot": {
+   "bay": 1,
+   "open": true,
+   "required_level": 1,
+   "hangar_level": 3,
+   "hangar_status": 14,
+   "ship": {
+    "id": 1,
+    "ship_id": 85,
+    "name": "ship_drone",
+    "description": "⟦ships.drone_desc⟧",
+    "required_list": [
+     "⟦techtree.building_hangar⟧ Stufe 1"
+    ],
+    "ship_state": "dispatched",
+    "level": 0,
+    "status_points": 20,
+    "ap_spend": 0,
+    "deliver_at_tick": null,
+    "active_mission": {
+     "mission_key": "mission_find_salvage",
+     "mission_name": "⟦missions.mission_find_salvage_name⟧",
+     "return_tick": 11,
+     "bay": 1,
+     "ship_id": 85,
+     "sol_distance": 1,
+     "difficulty": "normal",
+     "dispatch_tick": 9,
+     "state": "active"
+    },
+    "required_hangar_level": 1,
+    "readiness": {
+     "1": {
+      "ready": true,
+      "wear": 3,
+      "sp_after": 17,
+      "repair_clicks": 0,
+      "repair_ap": 0
+     },
+     "2": {
+      "ready": true,
+      "wear": 6,
+      "sp_after": 14,
+      "repair_clicks": 0,
+      "repair_ap": 0
+     },
+     "3": {
+      "ready": true,
+      "wear": 9,
+      "sp_after": 11,
+      "repair_clicks": 0,
+      "repair_ap": 0
+     },
+     "4": {
+      "ready": true,
+      "wear": 12,
+      "sp_after": 8,
+      "repair_clicks": 0,
+      "repair_ap": 0
+     },
+     "5": {
+      "ready": true,
+      "wear": 15,
+      "sp_after": 5,
+      "repair_clicks": 0,
+      "repair_ap": 0
+     }
+    },
+    "inactive": false,
+    "inactive_reason": null
+   }
+  },
+  "tile": {
+   "q": 2,
+   "r": 0,
+   "ring": 2,
+   "tile_type": "terrain_empty",
+   "event_type": "find_small",
+   "is_colony_zone": 0,
+   "is_explored": true,
+   "is_deep_scanned": true,
+   "resource_amount": null,
+   "resource_max": null,
+   "has_signal": false,
+   "find": {
+    "type": "find_small",
+    "rg": 4,
+    "ap_total": 1,
+    "false": false,
+    "action": {
+     "action": "none",
+     "reason": "in_flight",
+     "return_sol": 11,
+     "text": "⟦colony.find_reason_in_flight|{\"sol\":11,\"ship\":\"\",\"level\":\"\",\"total\":\"\",\"ap\":\"\",\"organika\":\"\"}⟧"
+    }
+   }
+  },
+  "apAvailable": 7,
+  "organika": 190
+ }
+}
+{
+ "call": "POST /colony/hangar/1/recall",
+ "status": 200,
+ "answer": {
+  "ok": true,
+  "slot": {
+   "bay": 1,
+   "open": true,
+   "required_level": 1,
+   "hangar_level": 3,
+   "hangar_status": 14,
+   "ship": {
+    "id": 1,
+    "ship_id": 85,
+    "name": "ship_drone",
+    "description": "⟦ships.drone_desc⟧",
+    "required_list": [
+     "⟦techtree.building_hangar⟧ Stufe 1"
+    ],
+    "ship_state": "docked",
+    "level": 0,
+    "status_points": 20,
+    "ap_spend": 0,
+    "deliver_at_tick": null,
+    "active_mission": null,
+    "required_hangar_level": 1,
+    "readiness": {
+     "1": {
+      "ready": true,
+      "wear": 3,
+      "sp_after": 17,
+      "repair_clicks": 0,
+      "repair_ap": 0
+     },
+     "2": {
+      "ready": true,
+      "wear": 6,
+      "sp_after": 14,
+      "repair_clicks": 0,
+      "repair_ap": 0
+     },
+     "3": {
+      "ready": true,
+      "wear": 9,
+      "sp_after": 11,
+      "repair_clicks": 0,
+      "repair_ap": 0
+     },
+     "4": {
+      "ready": true,
+      "wear": 12,
+      "sp_after": 8,
+      "repair_clicks": 0,
+      "repair_ap": 0
+     },
+     "5": {
+      "ready": true,
+      "wear": 15,
+      "sp_after": 5,
+      "repair_clicks": 0,
+      "repair_ap": 0
+     }
+    },
+    "inactive": false,
+    "inactive_reason": null
+   }
+  }
+ }
+}
+{
+ "call": "POST /colony/hangar/1/repair",
+ "status": 422,
+ "answer": {
+  "ok": false,
+  "error": "ship_full_status",
+  "message": "⟦colony.hangar_error_ship_full_status⟧"
+ }
+}
+{
+ "call": "POST /sol/next",
+ "status": 200,
+ "answer": {
+  "result_url": null,
+  "completed_sol": 10,
+  "next_sol": 11,
+  "run_status": "active",
+  "finale": null,
+  "groups": [
+   {
+    "key": "decay",
+    "title": "⟦colony.sol_report_group_decay⟧",
+    "icon": "arrow-down-circle",
+    "lines": [
+     {
+      "label": "⟦colony.sol_report_wear_label⟧",
+      "detail": "⟦colony.sol_report_wear_detail⟧",
+      "tone": "neutral",
+      "beat": false
+     }
+    ]
+   },
+   {
+    "key": "production",
+    "title": "⟦colony.sol_report_group_production⟧",
+    "icon": "box-seam",
+    "lines": [
+     {
+      "label": "⟦colony.sol_report_no_production⟧",
+      "detail": "",
+      "tone": "warning"
+     },
+     {
+      "label": "⟦resources.res_supply⟧",
+      "detail": "⟦colony.sol_report_supply_used|{\"used\":18,\"cap\":18}⟧",
+      "tone": "neutral"
+     },
+     {
+      "label": "⟦colony.sol_report_food⟧",
+      "detail": "⟦colony.sol_report_food_gap|{\"amount\":18,\"harvest\":15}⟧",
+      "tone": "warning"
+     },
+     {
+      "label": "⟦colony.sol_report_staffing⟧",
+      "detail": "⟦colony.sol_report_understaffed|{\"count\":62,\"pct\":23}⟧",
+      "tone": "warning"
+     }
+    ]
+   },
+   {
+    "key": "colony",
+    "title": "⟦colony.sol_report_group_colony⟧",
+    "icon": "people",
+    "lines": [
+     {
+      "key": "trust",
+      "label": "⟦resources.res_trust⟧",
+      "detail": "+2",
+      "reason": "⟦resources.popup_trust_events⟧ +1",
+      "tone": "good",
+      "band_from": "stable",
+      "band_to": "stable",
+      "from": 55,
+      "to": 57
+     },
+     {
+      "label": "⟦resources.res_credits⟧",
+      "detail": "+85 Cr",
+      "tone": "good",
+      "from": 19955,
+      "to": 20040
+     },
+     {
+      "label": "⟦colony.sol_report_subsidy⟧",
+      "detail": "+50 Cr",
+      "tone": "good"
+     },
+     {
+      "label": "⟦colony.sol_report_relay⟧",
+      "detail": "+135 Cr",
+      "tone": "good"
+     },
+     {
+      "label": "⟦colony.sol_report_upkeep⟧",
+      "detail": "−100 Cr",
+      "tone": "danger"
+     }
+    ]
+   },
+   {
+    "key": "run",
+    "title": "⟦colony.sol_report_group_run⟧",
+    "icon": "flag",
+    "lines": [
+     {
+      "label": "⟦colony.sol_report_objectives|{\"done\":0,\"total\":3}⟧",
+      "detail": "",
+      "tone": "neutral"
+     },
+     {
+      "label": "⟦colony.sol_report_sol_counter|{\"sol\":10,\"limit\":100}⟧",
+      "detail": "",
+      "tone": "neutral"
+     }
+    ]
+   }
+  ],
+  "phase_progress": {
+   "phase": 2,
+   "objectives": [
+    {
+     "revealed": true,
+     "label": "⟦run.task_nexus_delivery|{\"target\":\"6\",\"interval\":\"12\",\"packet_regolith\":\"60\",\"packet_organics\":\"40\",\"packet_compounds\":\"6\"}⟧",
+     "current": 0,
+     "target": 6,
+     "done": false
+    },
+    {
+     "revealed": false,
+     "label": null,
+     "current": 0,
+     "target": 18,
+     "done": false
+    },
+    {
+     "revealed": false,
+     "label": null,
+     "current": 0,
+     "target": 35,
+     "done": false
+    }
+   ]
+  },
+  "phase_transition": null
+ }
+}
+{
+ "call": "POST /sol/next",
+ "status": 200,
+ "answer": {
+  "result_url": null,
+  "completed_sol": 11,
+  "next_sol": 12,
+  "run_status": "active",
+  "finale": null,
+  "groups": [
+   {
+    "key": "decay",
+    "title": "⟦colony.sol_report_group_decay⟧",
+    "icon": "arrow-down-circle",
+    "lines": [
+     {
+      "label": "⟦colony.sol_report_wear_label⟧",
+      "detail": "⟦colony.sol_report_wear_detail⟧",
+      "tone": "neutral",
+      "beat": false
+     }
+    ]
+   },
+   {
+    "key": "production",
+    "title": "⟦colony.sol_report_group_production⟧",
+    "icon": "box-seam",
+    "lines": [
+     {
+      "label": "⟦colony.sol_report_no_production⟧",
+      "detail": "",
+      "tone": "warning"
+     },
+     {
+      "label": "⟦resources.res_supply⟧",
+      "detail": "⟦colony.sol_report_supply_used|{\"used\":18,\"cap\":18}⟧",
+      "tone": "neutral"
+     },
+     {
+      "label": "⟦colony.sol_report_food⟧",
+      "detail": "⟦colony.sol_report_food_gap|{\"amount\":18,\"harvest\":15}⟧",
+      "tone": "warning"
+     },
+     {
+      "label": "⟦colony.sol_report_staffing⟧",
+      "detail": "⟦colony.sol_report_understaffed|{\"count\":62,\"pct\":23}⟧",
+      "tone": "warning"
+     }
+    ]
+   },
+   {
+    "key": "colony",
+    "title": "⟦colony.sol_report_group_colony⟧",
+    "icon": "people",
+    "lines": [
+     {
+      "key": "trust",
+      "label": "⟦resources.res_trust⟧",
+      "detail": "0",
+      "reason": "⟦resources.popup_trust_events⟧ +1",
+      "tone": "neutral",
+      "band_from": "stable",
+      "band_to": "stable",
+      "from": 57,
+      "to": 57
+     },
+     {
+      "label": "⟦resources.res_credits⟧",
+      "detail": "+85 Cr",
+      "tone": "good",
+      "from": 20040,
+      "to": 20125
+     },
+     {
+      "label": "⟦colony.sol_report_subsidy⟧",
+      "detail": "+50 Cr",
+      "tone": "good"
+     },
+     {
+      "label": "⟦colony.sol_report_relay⟧",
+      "detail": "+135 Cr",
+      "tone": "good"
+     },
+     {
+      "label": "⟦colony.sol_report_upkeep⟧",
+      "detail": "−100 Cr",
+      "tone": "danger"
+     }
+    ]
+   },
+   {
+    "key": "run",
+    "title": "⟦colony.sol_report_group_run⟧",
+    "icon": "flag",
+    "lines": [
+     {
+      "label": "⟦colony.sol_report_objectives|{\"done\":0,\"total\":3}⟧",
+      "detail": "",
+      "tone": "neutral"
+     },
+     {
+      "label": "⟦colony.sol_report_sol_counter|{\"sol\":11,\"limit\":100}⟧",
+      "detail": "",
+      "tone": "neutral"
+     }
+    ]
+   }
+  ],
+  "phase_progress": {
+   "phase": 2,
+   "objectives": [
+    {
+     "revealed": true,
+     "label": "⟦run.task_nexus_delivery|{\"target\":\"6\",\"interval\":\"12\",\"packet_regolith\":\"60\",\"packet_organics\":\"40\",\"packet_compounds\":\"6\"}⟧",
+     "current": 0,
+     "target": 6,
+     "done": false
+    },
+    {
+     "revealed": false,
+     "label": null,
+     "current": 0,
+     "target": 18,
+     "done": false
+    },
+    {
+     "revealed": false,
+     "label": null,
+     "current": 0,
+     "target": 35,
+     "done": false
+    }
+   ]
+  },
+  "phase_transition": null
+ }
+}
+{
+ "call": "POST /sol/next",
+ "status": 200,
+ "answer": {
+  "result_url": null,
+  "completed_sol": 12,
+  "next_sol": 13,
+  "run_status": "active",
+  "finale": null,
+  "groups": [
+   {
+    "key": "decay",
+    "title": "⟦colony.sol_report_group_decay⟧",
+    "icon": "arrow-down-circle",
+    "lines": [
+     {
+      "label": "⟦colony.sol_report_wear_label⟧",
+      "detail": "⟦colony.sol_report_wear_detail⟧",
+      "tone": "neutral",
+      "beat": false
+     }
+    ]
+   },
+   {
+    "key": "production",
+    "title": "⟦colony.sol_report_group_production⟧",
+    "icon": "box-seam",
+    "lines": [
+     {
+      "label": "⟦colony.sol_report_no_production⟧",
+      "detail": "",
+      "tone": "warning"
+     },
+     {
+      "label": "⟦resources.res_supply⟧",
+      "detail": "⟦colony.sol_report_supply_used|{\"used\":18,\"cap\":18}⟧",
+      "tone": "neutral"
+     },
+     {
+      "label": "⟦colony.sol_report_food⟧",
+      "detail": "⟦colony.sol_report_food_gap|{\"amount\":18,\"harvest\":15}⟧",
+      "tone": "warning"
+     },
+     {
+      "label": "⟦colony.sol_report_staffing⟧",
+      "detail": "⟦colony.sol_report_understaffed|{\"count\":62,\"pct\":23}⟧",
+      "tone": "warning"
+     }
+    ]
+   },
+   {
+    "key": "colony",
+    "title": "⟦colony.sol_report_group_colony⟧",
+    "icon": "people",
+    "lines": [
+     {
+      "key": "trust",
+      "label": "⟦resources.res_trust⟧",
+      "detail": "0",
+      "reason": "⟦resources.popup_trust_events⟧ +1",
+      "tone": "neutral",
+      "band_from": "stable",
+      "band_to": "stable",
+      "from": 57,
+      "to": 57
+     },
+     {
+      "label": "⟦resources.res_credits⟧",
+      "detail": "+85 Cr",
+      "tone": "good",
+      "from": 20125,
+      "to": 20210
+     },
+     {
+      "label": "⟦colony.sol_report_subsidy⟧",
+      "detail": "+50 Cr",
+      "tone": "good"
+     },
+     {
+      "label": "⟦colony.sol_report_relay⟧",
+      "detail": "+135 Cr",
+      "tone": "good"
+     },
+     {
+      "label": "⟦colony.sol_report_upkeep⟧",
+      "detail": "−100 Cr",
+      "tone": "danger"
+     }
+    ]
+   },
+   {
+    "key": "run",
+    "title": "⟦colony.sol_report_group_run⟧",
+    "icon": "flag",
+    "lines": [
+     {
+      "label": "⟦colony.sol_report_objectives|{\"done\":0,\"total\":3}⟧",
+      "detail": "",
+      "tone": "neutral"
+     },
+     {
+      "label": "⟦colony.sol_report_sol_counter|{\"sol\":12,\"limit\":100}⟧",
+      "detail": "",
+      "tone": "neutral"
+     }
+    ]
+   }
+  ],
+  "phase_progress": {
+   "phase": 2,
+   "objectives": [
+    {
+     "revealed": true,
+     "label": "⟦run.task_nexus_delivery|{\"target\":\"6\",\"interval\":\"12\",\"packet_regolith\":\"60\",\"packet_organics\":\"40\",\"packet_compounds\":\"6\"}⟧",
+     "current": 0,
+     "target": 6,
+     "done": false
+    },
+    {
+     "revealed": true,
+     "label": "⟦run.task_research_lead|{\"target\":\"18\"}⟧",
+     "current": 0,
+     "target": 18,
+     "done": false
+    },
+    {
+     "revealed": false,
+     "label": null,
+     "current": 0,
+     "target": 35,
+     "done": false
+    }
+   ]
+  },
+  "phase_transition": null
+ }
+}
+{
+ "call": "POST /sol/next",
+ "status": 200,
+ "answer": {
+  "result_url": null,
+  "completed_sol": 13,
+  "next_sol": 14,
+  "run_status": "active",
+  "finale": null,
+  "groups": [
+   {
+    "key": "decay",
+    "title": "⟦colony.sol_report_group_decay⟧",
+    "icon": "arrow-down-circle",
+    "lines": [
+     {
+      "label": "⟦colony.sol_report_wear_label⟧",
+      "detail": "⟦colony.sol_report_wear_detail⟧",
+      "tone": "neutral",
+      "beat": false
+     }
+    ]
+   },
+   {
+    "key": "production",
+    "title": "⟦colony.sol_report_group_production⟧",
+    "icon": "box-seam",
+    "lines": [
+     {
+      "label": "⟦colony.sol_report_no_production⟧",
+      "detail": "",
+      "tone": "warning"
+     },
+     {
+      "label": "⟦resources.res_supply⟧",
+      "detail": "⟦colony.sol_report_supply_used|{\"used\":18,\"cap\":18}⟧",
+      "tone": "neutral"
+     },
+     {
+      "label": "⟦colony.sol_report_food⟧",
+      "detail": "⟦colony.sol_report_food_gap|{\"amount\":18,\"harvest\":15}⟧",
+      "tone": "warning"
+     },
+     {
+      "label": "⟦colony.sol_report_staffing⟧",
+      "detail": "⟦colony.sol_report_understaffed|{\"count\":62,\"pct\":23}⟧",
+      "tone": "warning"
+     }
+    ]
+   },
+   {
+    "key": "colony",
+    "title": "⟦colony.sol_report_group_colony⟧",
+    "icon": "people",
+    "lines": [
+     {
+      "key": "trust",
+      "label": "⟦resources.res_trust⟧",
+      "detail": "0",
+      "reason": "⟦resources.popup_trust_events⟧ +1",
+      "tone": "neutral",
+      "band_from": "stable",
+      "band_to": "stable",
+      "from": 57,
+      "to": 57
+     },
+     {
+      "label": "⟦resources.res_credits⟧",
+      "detail": "+85 Cr",
+      "tone": "good",
+      "from": 20210,
+      "to": 20295
+     },
+     {
+      "label": "⟦colony.sol_report_subsidy⟧",
+      "detail": "+50 Cr",
+      "tone": "good"
+     },
+     {
+      "label": "⟦colony.sol_report_relay⟧",
+      "detail": "+135 Cr",
+      "tone": "good"
+     },
+     {
+      "label": "⟦colony.sol_report_upkeep⟧",
+      "detail": "−100 Cr",
+      "tone": "danger"
+     }
+    ]
+   },
+   {
+    "key": "run",
+    "title": "⟦colony.sol_report_group_run⟧",
+    "icon": "flag",
+    "lines": [
+     {
+      "label": "⟦colony.sol_report_objectives|{\"done\":0,\"total\":3}⟧",
+      "detail": "",
+      "tone": "neutral"
+     },
+     {
+      "label": "⟦colony.sol_report_sol_counter|{\"sol\":13,\"limit\":100}⟧",
+      "detail": "",
+      "tone": "neutral"
+     }
+    ]
+   }
+  ],
+  "phase_progress": {
+   "phase": 2,
+   "objectives": [
+    {
+     "revealed": true,
+     "label": "⟦run.task_nexus_delivery|{\"target\":\"6\",\"interval\":\"12\",\"packet_regolith\":\"60\",\"packet_organics\":\"40\",\"packet_compounds\":\"6\"}⟧",
+     "current": 0,
+     "target": 6,
+     "done": false
+    },
+    {
+     "revealed": true,
+     "label": "⟦run.task_research_lead|{\"target\":\"18\"}⟧",
+     "current": 0,
+     "target": 18,
+     "done": false
+    },
+    {
+     "revealed": false,
+     "label": null,
+     "current": 0,
+     "target": 35,
+     "done": false
+    }
+   ]
+  },
+  "phase_transition": null
+ }
+}
+{
+ "call": "POST /sol/next",
+ "status": 200,
+ "answer": {
+  "result_url": null,
+  "completed_sol": 14,
+  "next_sol": 15,
+  "run_status": "active",
+  "finale": null,
+  "groups": [
+   {
+    "key": "decay",
+    "title": "⟦colony.sol_report_group_decay⟧",
+    "icon": "arrow-down-circle",
+    "lines": [
+     {
+      "label": "⟦colony.sol_report_wear_label⟧",
+      "detail": "⟦colony.sol_report_wear_detail⟧",
+      "tone": "neutral",
+      "beat": false
+     }
+    ]
+   },
+   {
+    "key": "production",
+    "title": "⟦colony.sol_report_group_production⟧",
+    "icon": "box-seam",
+    "lines": [
+     {
+      "label": "⟦colony.sol_report_no_production⟧",
+      "detail": "",
+      "tone": "warning"
+     },
+     {
+      "label": "⟦resources.res_supply⟧",
+      "detail": "⟦colony.sol_report_supply_used|{\"used\":18,\"cap\":18}⟧",
+      "tone": "neutral"
+     },
+     {
+      "label": "⟦colony.sol_report_food⟧",
+      "detail": "⟦colony.sol_report_food_gap|{\"amount\":18,\"harvest\":15}⟧",
+      "tone": "warning"
+     },
+     {
+      "label": "⟦colony.sol_report_staffing⟧",
+      "detail": "⟦colony.sol_report_understaffed|{\"count\":62,\"pct\":23}⟧",
+      "tone": "warning"
+     }
+    ]
+   },
+   {
+    "key": "colony",
+    "title": "⟦colony.sol_report_group_colony⟧",
+    "icon": "people",
+    "lines": [
+     {
+      "key": "trust",
+      "label": "⟦resources.res_trust⟧",
+      "detail": "0",
+      "reason": "⟦resources.popup_trust_events⟧ +1",
+      "tone": "neutral",
+      "band_from": "stable",
+      "band_to": "stable",
+      "from": 57,
+      "to": 57
+     },
+     {
+      "label": "⟦resources.res_credits⟧",
+      "detail": "+85 Cr",
+      "tone": "good",
+      "from": 20295,
+      "to": 20380
+     },
+     {
+      "label": "⟦colony.sol_report_subsidy⟧",
+      "detail": "+50 Cr",
+      "tone": "good"
+     },
+     {
+      "label": "⟦colony.sol_report_relay⟧",
+      "detail": "+135 Cr",
+      "tone": "good"
+     },
+     {
+      "label": "⟦colony.sol_report_upkeep⟧",
+      "detail": "−100 Cr",
+      "tone": "danger"
+     }
+    ]
+   },
+   {
+    "key": "run",
+    "title": "⟦colony.sol_report_group_run⟧",
+    "icon": "flag",
+    "lines": [
+     {
+      "label": "⟦colony.sol_report_objectives|{\"done\":0,\"total\":3}⟧",
+      "detail": "",
+      "tone": "neutral"
+     },
+     {
+      "label": "⟦colony.sol_report_sol_counter|{\"sol\":14,\"limit\":100}⟧",
+      "detail": "",
+      "tone": "neutral"
+     }
+    ]
+   }
+  ],
+  "phase_progress": {
+   "phase": 2,
+   "objectives": [
+    {
+     "revealed": true,
+     "label": "⟦run.task_nexus_delivery|{\"target\":\"6\",\"interval\":\"12\",\"packet_regolith\":\"60\",\"packet_organics\":\"40\",\"packet_compounds\":\"6\"}⟧",
+     "current": 0,
+     "target": 6,
+     "done": false
+    },
+    {
+     "revealed": true,
+     "label": "⟦run.task_research_lead|{\"target\":\"18\"}⟧",
+     "current": 0,
+     "target": 18,
+     "done": false
+    },
+    {
+     "revealed": false,
+     "label": null,
+     "current": 0,
+     "target": 35,
+     "done": false
+    }
+   ]
+  },
+  "phase_transition": null
+ }
+}
+{
+ "call": "POST /sol/next",
+ "status": 200,
+ "answer": {
+  "result_url": null,
+  "completed_sol": 15,
+  "next_sol": 16,
+  "run_status": "active",
+  "finale": null,
+  "groups": [
+   {
+    "key": "decay",
+    "title": "⟦colony.sol_report_group_decay⟧",
+    "icon": "arrow-down-circle",
+    "lines": [
+     {
+      "label": "⟦colony.sol_report_wear_label⟧",
+      "detail": "⟦colony.sol_report_wear_detail⟧",
+      "tone": "neutral",
+      "beat": false
+     }
+    ]
+   },
+   {
+    "key": "production",
+    "title": "⟦colony.sol_report_group_production⟧",
+    "icon": "box-seam",
+    "lines": [
+     {
+      "label": "⟦colony.sol_report_no_production⟧",
+      "detail": "",
+      "tone": "warning"
+     },
+     {
+      "label": "⟦resources.res_supply⟧",
+      "detail": "⟦colony.sol_report_supply_used|{\"used\":18,\"cap\":18}⟧",
+      "tone": "neutral"
+     },
+     {
+      "label": "⟦colony.sol_report_food⟧",
+      "detail": "⟦colony.sol_report_food_gap|{\"amount\":18,\"harvest\":15}⟧",
+      "tone": "warning"
+     },
+     {
+      "label": "⟦colony.sol_report_staffing⟧",
+      "detail": "⟦colony.sol_report_understaffed|{\"count\":62,\"pct\":23}⟧",
+      "tone": "warning"
+     }
+    ]
+   },
+   {
+    "key": "colony",
+    "title": "⟦colony.sol_report_group_colony⟧",
+    "icon": "people",
+    "lines": [
+     {
+      "key": "trust",
+      "label": "⟦resources.res_trust⟧",
+      "detail": "0",
+      "reason": "⟦resources.popup_trust_events⟧ +1",
+      "tone": "neutral",
+      "band_from": "stable",
+      "band_to": "stable",
+      "from": 57,
+      "to": 57
+     },
+     {
+      "label": "⟦resources.res_credits⟧",
+      "detail": "+85 Cr",
+      "tone": "good",
+      "from": 20380,
+      "to": 20465
+     },
+     {
+      "label": "⟦colony.sol_report_subsidy⟧",
+      "detail": "+50 Cr",
+      "tone": "good"
+     },
+     {
+      "label": "⟦colony.sol_report_relay⟧",
+      "detail": "+135 Cr",
+      "tone": "good"
+     },
+     {
+      "label": "⟦colony.sol_report_upkeep⟧",
+      "detail": "−100 Cr",
+      "tone": "danger"
+     }
+    ]
+   },
+   {
+    "key": "run",
+    "title": "⟦colony.sol_report_group_run⟧",
+    "icon": "flag",
+    "lines": [
+     {
+      "label": "⟦colony.sol_report_objectives|{\"done\":0,\"total\":3}⟧",
+      "detail": "",
+      "tone": "neutral"
+     },
+     {
+      "label": "⟦colony.sol_report_sol_counter|{\"sol\":15,\"limit\":100}⟧",
+      "detail": "",
+      "tone": "neutral"
+     }
+    ]
+   }
+  ],
+  "phase_progress": {
+   "phase": 2,
+   "objectives": [
+    {
+     "revealed": true,
+     "label": "⟦run.task_nexus_delivery|{\"target\":\"6\",\"interval\":\"12\",\"packet_regolith\":\"60\",\"packet_organics\":\"40\",\"packet_compounds\":\"6\"}⟧",
+     "current": 0,
+     "target": 6,
+     "done": false
+    },
+    {
+     "revealed": true,
+     "label": "⟦run.task_research_lead|{\"target\":\"18\"}⟧",
+     "current": 0,
+     "target": 18,
+     "done": false
+    },
+    {
+     "revealed": false,
+     "label": null,
+     "current": 0,
+     "target": 35,
+     "done": false
+    }
+   ]
+  },
+  "phase_transition": null
+ }
+}
+{
+ "call": "GET /hangar",
+ "status": 200,
+ "answer": {
+  "trainingFamilies": [
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 3,
+    "level_cap": 5,
+    "met": true,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "unlock_level": 1,
+    "locked_until": null,
+    "key": "exploration",
+    "name": "⟦pathdepth.family_exploration⟧",
+    "yield_per_level_pct": 5,
+    "yield_now_pct": 0,
+    "yield_next_pct": 5,
+    "missions": [
+     "⟦missions.mission_recon_flight_name⟧",
+     "⟦missions.mission_data_sweep_name⟧",
+     "⟦missions.mission_long_range_expedition_name⟧"
+    ],
+    "lock_reason": null
+   },
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 3,
+    "level_cap": 5,
+    "met": true,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "unlock_level": 1,
+    "locked_until": null,
+    "key": "salvage",
+    "name": "⟦pathdepth.family_salvage⟧",
+    "yield_per_level_pct": 5,
+    "yield_now_pct": 0,
+    "yield_next_pct": 5,
+    "missions": [
+     "⟦missions.mission_find_salvage_name⟧",
+     "⟦missions.mission_salvage_sweep_name⟧",
+     "⟦missions.mission_ruin_expedition_name⟧"
+    ],
+    "lock_reason": null
+   },
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 3,
+    "level_cap": 5,
+    "met": true,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "unlock_level": 2,
+    "locked_until": null,
+    "key": "supply",
+    "name": "⟦pathdepth.family_supply⟧",
+    "yield_per_level_pct": 5,
+    "yield_now_pct": 0,
+    "yield_next_pct": 5,
+    "missions": [
+     "⟦missions.mission_supply_run_name⟧",
+     "⟦missions.mission_aid_transport_name⟧"
+    ],
+    "lock_reason": null
+   },
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 3,
+    "level_cap": 5,
+    "met": true,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "unlock_level": 2,
+    "locked_until": null,
+    "key": "trade",
+    "name": "⟦pathdepth.family_trade⟧",
+    "yield_per_level_pct": 5,
+    "yield_now_pct": 0,
+    "yield_next_pct": 5,
+    "missions": [
+     "⟦missions.mission_courier_run_name⟧",
+     "⟦missions.mission_trade_convoy_name⟧"
+    ],
+    "lock_reason": null
+   },
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 3,
+    "level_cap": 5,
+    "met": true,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "unlock_level": 3,
+    "locked_until": null,
+    "key": "protection",
+    "name": "⟦pathdepth.family_protection⟧",
+    "yield_per_level_pct": 5,
+    "yield_now_pct": 0,
+    "yield_next_pct": 5,
+    "missions": [
+     "⟦missions.mission_escort_convoy_name⟧",
+     "⟦missions.mission_perimeter_patrol_name⟧"
+    ],
+    "lock_reason": null
+   }
+  ],
+  "slots": [
+   {
+    "bay": 0,
+    "open": true,
+    "required_level": 1,
+    "hangar_level": 3,
+    "hangar_status": 10.4,
+    "ship": null
+   },
+   {
+    "bay": 1,
+    "open": true,
+    "required_level": 1,
+    "hangar_level": 3,
+    "hangar_status": 10.4,
+    "ship": {
+     "id": 1,
+     "ship_id": 85,
+     "name": "ship_drone",
+     "description": "⟦ships.drone_desc⟧",
+     "required_list": [
+      "⟦techtree.building_hangar⟧ Stufe 1"
+     ],
+     "ship_state": "docked",
+     "level": 0,
+     "status_points": 20,
+     "ap_spend": 0,
+     "deliver_at_tick": null,
+     "active_mission": null,
+     "required_hangar_level": 1,
+     "readiness": {
+      "1": {
+       "ready": true,
+       "wear": 3,
+       "sp_after": 17,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      },
+      "2": {
+       "ready": true,
+       "wear": 6,
+       "sp_after": 14,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      },
+      "3": {
+       "ready": true,
+       "wear": 9,
+       "sp_after": 11,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      },
+      "4": {
+       "ready": true,
+       "wear": 12,
+       "sp_after": 8,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      },
+      "5": {
+       "ready": true,
+       "wear": 15,
+       "sp_after": 5,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      }
+     },
+     "inactive": false,
+     "inactive_reason": null
+    }
+   },
+   {
+    "bay": 2,
+    "open": true,
+    "required_level": 2,
+    "hangar_level": 3,
+    "hangar_status": 10.4,
+    "ship": null
+   },
+   {
+    "bay": 3,
+    "open": true,
+    "required_level": 3,
+    "hangar_level": 3,
+    "hangar_status": 10.4,
+    "ship": null
+   }
+  ],
+  "pendingShips": [],
+  "shipTypes": [
+   {
+    "id": 85,
+    "name": "ship_drone"
+   },
+   {
+    "id": 47,
+    "name": "ship_freighter"
+   },
+   {
+    "id": 37,
+    "name": "ship_corvette"
+   }
+  ],
+  "hasPilot": true,
+  "shipCosts": {
+   "37": {
+    "cost": 800,
+    "delivery_ticks": 3,
+    "max_consul_ap": 5
+   },
+   "47": {
+    "cost": 500,
+    "delivery_ticks": 2,
+    "max_consul_ap": 3
+   },
+   "85": {
+    "cost": 300,
+    "delivery_ticks": 1,
+    "max_consul_ap": 2
+   }
+  },
+  "consulApDiscount": 180,
+  "canUseNexusCredit": true,
+  "hasAktivierterKonsul": true,
+  "verfuegbareVerhandlungsAP": 8,
+  "commissionedShipIds": [
+   85
+  ],
+  "firstVisit": true,
+  "missionCatalog": [
+   {
+    "key": "mission_courier_run",
+    "family": "trade",
+    "family_name": "⟦pathdepth.family_trade⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_courier_run_name⟧",
+    "desc": "⟦missions.mission_courier_run_desc⟧",
+    "reward_label": "⟦missions.reward_credits|{\"amount\":\"180\"}⟧",
+    "ships": [
+     "drone"
+    ],
+    "sol_distance": 1,
+    "duration": 2,
+    "ap_cost": 1,
+    "ap_available": 8,
+    "organika": 3,
+    "organika_available": 172,
+    "availability": "ok",
+    "gate": null,
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "easy",
+      "label": "⟦missions.difficulty_easy⟧",
+      "chance_pct": 95,
+      "reward_multiplier": 0.7
+     },
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_recon_flight",
+    "family": "exploration",
+    "family_name": "⟦pathdepth.family_exploration⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_recon_flight_name⟧",
+    "desc": "⟦missions.mission_recon_flight_desc⟧",
+    "reward_label": "⟦missions.reward_reveal_tiles|{\"amount\":\"2\"}⟧",
+    "ships": [
+     "drone"
+    ],
+    "sol_distance": 1,
+    "duration": 2,
+    "ap_cost": 1,
+    "ap_available": 8,
+    "organika": 3,
+    "organika_available": 172,
+    "availability": "ok",
+    "gate": null,
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "easy",
+      "label": "⟦missions.difficulty_easy⟧",
+      "chance_pct": 95,
+      "reward_multiplier": 0.7
+     },
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_find_salvage",
+    "family": "salvage",
+    "family_name": "⟦pathdepth.family_salvage⟧",
+    "family_level": 0,
+    "family_scales": false,
+    "name": "⟦missions.mission_find_salvage_name⟧",
+    "desc": "⟦missions.mission_find_salvage_desc⟧",
+    "reward_label": "⟦missions.reward_find_salvage⟧",
+    "ships": [
+     "drone",
+     "freighter"
+    ],
+    "sol_distance": 1,
+    "duration": 2,
+    "ap_cost": 1,
+    "ap_available": 8,
+    "organika": 3,
+    "organika_available": 172,
+    "availability": "ok",
+    "gate": null,
+    "target_type": "find_tile",
+    "targets": [
+     {
+      "q": 2,
+      "r": 0,
+      "ring": 2,
+      "find_type": "find_small",
+      "sol_distance": 1,
+      "ap_cost": 1,
+      "organika": 1,
+      "duration": 2,
+      "return_sol": 17,
+      "carry": {
+       "drone": true,
+       "freighter": true
+      },
+      "yield": {
+       "base": 4,
+       "total": 4
+      }
+     }
+    ],
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 100,
+      "reward_multiplier": 1
+     }
+    ],
+    "roll": false
+   },
+   {
+    "key": "mission_data_sweep",
+    "family": "exploration",
+    "family_name": "⟦pathdepth.family_exploration⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_data_sweep_name⟧",
+    "desc": "⟦missions.mission_data_sweep_desc⟧",
+    "reward_label": "⟦missions.reward_research_ap|{\"amount\":\"3\"}⟧",
+    "ships": [
+     "drone"
+    ],
+    "sol_distance": 3,
+    "duration": 6,
+    "ap_cost": 2,
+    "ap_available": 8,
+    "organika": 9,
+    "organika_available": 172,
+    "availability": "missing_knowledge",
+    "gate": {
+     "knowledge": "cartography",
+     "knowledge_label": "⟦techtree.knowledge_cartography⟧",
+     "required_level": 1,
+     "current_level": 0
+    },
+    "target_type": "knowledge",
+    "targets": [
+     {
+      "research_id": 90,
+      "label": "⟦techtree.knowledge_construction⟧",
+      "level": 0
+     },
+     {
+      "research_id": 91,
+      "label": "⟦techtree.knowledge_cartography⟧",
+      "level": 0
+     },
+     {
+      "research_id": 92,
+      "label": "⟦techtree.knowledge_geology⟧",
+      "level": 0
+     },
+     {
+      "research_id": 93,
+      "label": "⟦techtree.knowledge_agronomy⟧",
+      "level": 0
+     },
+     {
+      "research_id": 94,
+      "label": "⟦techtree.knowledge_health⟧",
+      "level": 0
+     },
+     {
+      "research_id": 95,
+      "label": "⟦techtree.knowledge_trade⟧",
+      "level": 0
+     },
+     {
+      "research_id": 96,
+      "label": "⟦techtree.knowledge_defense⟧",
+      "level": 0
+     }
+    ],
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     },
+     {
+      "key": "hard",
+      "label": "⟦missions.difficulty_hard⟧",
+      "chance_pct": 70,
+      "reward_multiplier": 1.4
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_long_range_expedition",
+    "family": "exploration",
+    "family_name": "⟦pathdepth.family_exploration⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_long_range_expedition_name⟧",
+    "desc": "⟦missions.mission_long_range_expedition_desc⟧",
+    "reward_label": "⟦missions.reward_loot_table|{\"options\":\"⟦missions.reward_credits|{\\\"amount\\\":\\\"700–1100\\\"}⟧ / ⟦missions.reward_compounds|{\\\"amount\\\":\\\"8–12\\\"}⟧ / ⟦missions.reward_regolith|{\\\"amount\\\":\\\"30–45\\\"}⟧\"}⟧",
+    "ships": [
+     "drone"
+    ],
+    "sol_distance": 5,
+    "duration": 10,
+    "ap_cost": 3,
+    "ap_available": 8,
+    "organika": 15,
+    "organika_available": 172,
+    "availability": "missing_knowledge",
+    "gate": {
+     "knowledge": "cartography",
+     "knowledge_label": "⟦techtree.knowledge_cartography⟧",
+     "required_level": 3,
+     "current_level": 0
+    },
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     },
+     {
+      "key": "hard",
+      "label": "⟦missions.difficulty_hard⟧",
+      "chance_pct": 70,
+      "reward_multiplier": 1.4
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_supply_run",
+    "family": "supply",
+    "family_name": "⟦pathdepth.family_supply⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_supply_run_name⟧",
+    "desc": "⟦missions.mission_supply_run_desc⟧",
+    "reward_label": "⟦missions.reward_organics|{\"amount\":\"10\"}⟧",
+    "ships": [
+     "freighter"
+    ],
+    "sol_distance": 1,
+    "duration": 2,
+    "ap_cost": 1,
+    "ap_available": 8,
+    "organika": 3,
+    "organika_available": 172,
+    "availability": "ok",
+    "gate": null,
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "easy",
+      "label": "⟦missions.difficulty_easy⟧",
+      "chance_pct": 95,
+      "reward_multiplier": 0.7
+     },
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_trade_convoy",
+    "family": "trade",
+    "family_name": "⟦pathdepth.family_trade⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_trade_convoy_name⟧",
+    "desc": "⟦missions.mission_trade_convoy_desc⟧",
+    "reward_label": "⟦missions.reward_credits|{\"amount\":\"520\"}⟧ + ⟦missions.reward_trust⟧",
+    "ships": [
+     "freighter"
+    ],
+    "sol_distance": 3,
+    "duration": 6,
+    "ap_cost": 2,
+    "ap_available": 8,
+    "organika": 9,
+    "organika_available": 172,
+    "availability": "missing_knowledge",
+    "gate": {
+     "knowledge": "trade",
+     "knowledge_label": "⟦techtree.knowledge_trade⟧",
+     "required_level": 1,
+     "current_level": 0
+    },
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     },
+     {
+      "key": "hard",
+      "label": "⟦missions.difficulty_hard⟧",
+      "chance_pct": 70,
+      "reward_multiplier": 1.4
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_aid_transport",
+    "family": "supply",
+    "family_name": "⟦pathdepth.family_supply⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_aid_transport_name⟧",
+    "desc": "⟦missions.mission_aid_transport_desc⟧",
+    "reward_label": "⟦missions.reward_credits|{\"amount\":\"180\"}⟧ + ⟦missions.reward_trust⟧",
+    "ships": [
+     "freighter"
+    ],
+    "sol_distance": 2,
+    "duration": 4,
+    "ap_cost": 1,
+    "ap_available": 8,
+    "organika": 16,
+    "organika_available": 172,
+    "availability": "ok",
+    "gate": null,
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "easy",
+      "label": "⟦missions.difficulty_easy⟧",
+      "chance_pct": 95,
+      "reward_multiplier": 0.7
+     },
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_salvage_sweep",
+    "family": "salvage",
+    "family_name": "⟦pathdepth.family_salvage⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_salvage_sweep_name⟧",
+    "desc": "⟦missions.mission_salvage_sweep_desc⟧",
+    "reward_label": "⟦missions.reward_compounds|{\"amount\":\"6–10\"}⟧",
+    "ships": [
+     "freighter",
+     "corvette"
+    ],
+    "sol_distance": 4,
+    "duration": 8,
+    "ap_cost": 3,
+    "ap_available": 8,
+    "organika": 12,
+    "organika_available": 172,
+    "availability": "missing_knowledge",
+    "gate": {
+     "knowledge": "construction",
+     "knowledge_label": "⟦techtree.knowledge_construction⟧",
+     "required_level": 1,
+     "current_level": 0
+    },
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     },
+     {
+      "key": "hard",
+      "label": "⟦missions.difficulty_hard⟧",
+      "chance_pct": 70,
+      "reward_multiplier": 1.4
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_ruin_expedition",
+    "family": "salvage",
+    "family_name": "⟦pathdepth.family_salvage⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_ruin_expedition_name⟧",
+    "desc": "⟦missions.mission_ruin_expedition_desc⟧",
+    "reward_label": "⟦missions.reward_credits|{\"amount\":\"440\"}⟧",
+    "ships": [
+     "freighter",
+     "corvette"
+    ],
+    "sol_distance": 4,
+    "duration": 8,
+    "ap_cost": 3,
+    "ap_available": 8,
+    "organika": 12,
+    "organika_available": 172,
+    "availability": "missing_target",
+    "gate": null,
+    "target_type": "ruin_tile",
+    "targets": [],
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     },
+     {
+      "key": "hard",
+      "label": "⟦missions.difficulty_hard⟧",
+      "chance_pct": 70,
+      "reward_multiplier": 1.4
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_escort_convoy",
+    "family": "protection",
+    "family_name": "⟦pathdepth.family_protection⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_escort_convoy_name⟧",
+    "desc": "⟦missions.mission_escort_convoy_desc⟧",
+    "reward_label": "⟦missions.reward_credits|{\"amount\":\"560\"}⟧",
+    "ships": [
+     "corvette"
+    ],
+    "sol_distance": 3,
+    "duration": 6,
+    "ap_cost": 2,
+    "ap_available": 8,
+    "organika": 9,
+    "organika_available": 172,
+    "availability": "ok",
+    "gate": null,
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     },
+     {
+      "key": "hard",
+      "label": "⟦missions.difficulty_hard⟧",
+      "chance_pct": 70,
+      "reward_multiplier": 1.4
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_perimeter_patrol",
+    "family": "protection",
+    "family_name": "⟦pathdepth.family_protection⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_perimeter_patrol_name⟧",
+    "desc": "⟦missions.mission_perimeter_patrol_desc⟧",
+    "reward_label": "⟦missions.reward_credits|{\"amount\":\"440\"}⟧ + ⟦missions.reward_trust⟧",
+    "ships": [
+     "corvette"
+    ],
+    "sol_distance": 3,
+    "duration": 6,
+    "ap_cost": 2,
+    "ap_available": 8,
+    "organika": 9,
+    "organika_available": 172,
+    "availability": "missing_knowledge",
+    "gate": {
+     "knowledge": "defense",
+     "knowledge_label": "⟦techtree.knowledge_defense⟧",
+     "required_level": 1,
+     "current_level": 0
+    },
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     },
+     {
+      "key": "hard",
+      "label": "⟦missions.difficulty_hard⟧",
+      "chance_pct": 70,
+      "reward_multiplier": 1.4
+     }
+    ],
+    "roll": true
+   }
+  ],
+  "hangarMaxLevel": 3,
+  "maxShipStatus": 20,
+  "yieldPerLevelPct": 5,
+  "trainingMaxLevel": 5,
+  "trainingBuildingGate": {
+   "1": 1,
+   "2": 1,
+   "3": 2,
+   "4": 2,
+   "5": 3
+  }
+ }
+}
+{
+ "call": "GET /comm-log",
+ "status": 200,
+ "answer": {
+  "tab": "log",
+  "entries": [
+   {
+    "id": 21,
+    "sol": 15,
+    "event": "colony.passive_credits",
+    "area": "colony",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦colony.sol_report_passive_credits⟧: "
+     },
+     {
+      "type": "amount",
+      "abbr": "CR",
+      "value": 185,
+      "variant": "res"
+     },
+     {
+      "type": "text",
+      "value": " erhalten."
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "colony.passive_credits"
+   },
+   {
+    "id": 19,
+    "sol": 14,
+    "event": "colony.passive_credits",
+    "area": "colony",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦colony.sol_report_passive_credits⟧: "
+     },
+     {
+      "type": "amount",
+      "abbr": "CR",
+      "value": 185,
+      "variant": "res"
+     },
+     {
+      "type": "text",
+      "value": " erhalten."
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "colony.passive_credits"
+   },
+   {
+    "id": 17,
+    "sol": 13,
+    "event": "colony.passive_credits",
+    "area": "colony",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦colony.sol_report_passive_credits⟧: "
+     },
+     {
+      "type": "amount",
+      "abbr": "CR",
+      "value": 185,
+      "variant": "res"
+     },
+     {
+      "type": "text",
+      "value": " erhalten."
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "colony.passive_credits"
+   },
+   {
+    "id": 15,
+    "sol": 12,
+    "event": "colony.passive_credits",
+    "area": "colony",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦colony.sol_report_passive_credits⟧: "
+     },
+     {
+      "type": "amount",
+      "abbr": "CR",
+      "value": 185,
+      "variant": "res"
+     },
+     {
+      "type": "text",
+      "value": " erhalten."
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "colony.passive_credits"
+   },
+   {
+    "id": 13,
+    "sol": 11,
+    "event": "colony.passive_credits",
+    "area": "colony",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦colony.sol_report_passive_credits⟧: "
+     },
+     {
+      "type": "amount",
+      "abbr": "CR",
+      "value": 185,
+      "variant": "res"
+     },
+     {
+      "type": "text",
+      "value": " erhalten."
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "colony.passive_credits"
+   },
+   {
+    "id": 11,
+    "sol": 10,
+    "event": "colony.passive_credits",
+    "area": "colony",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦colony.sol_report_passive_credits⟧: "
+     },
+     {
+      "type": "amount",
+      "abbr": "CR",
+      "value": 185,
+      "variant": "res"
+     },
+     {
+      "type": "text",
+      "value": " erhalten."
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "colony.passive_credits"
+   },
+   {
+    "id": 9,
+    "sol": 9,
+    "event": "colony.passive_credits",
+    "area": "colony",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦colony.sol_report_passive_credits⟧: "
+     },
+     {
+      "type": "amount",
+      "abbr": "CR",
+      "value": 185,
+      "variant": "res"
+     },
+     {
+      "type": "text",
+      "value": " erhalten."
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "colony.passive_credits"
+   },
+   {
+    "id": 8,
+    "sol": 9,
+    "event": "encounter.storm_resolved",
+    "area": "encounter",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.storm_resolved|{\"abgewehrt\":0,\"beschaedigt\":7,\"kritisch\":0}⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "encounter.storm_resolved"
+   },
+   {
+    "id": 6,
+    "sol": 8,
+    "event": "colony.passive_credits",
+    "area": "colony",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦colony.sol_report_passive_credits⟧: "
+     },
+     {
+      "type": "amount",
+      "abbr": "CR",
+      "value": 185,
+      "variant": "res"
+     },
+     {
+      "type": "text",
+      "value": " erhalten."
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "colony.passive_credits"
+   },
+   {
+    "id": 3,
+    "sol": 7,
+    "event": "colony.passive_credits",
+    "area": "colony",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦colony.sol_report_passive_credits⟧: "
+     },
+     {
+      "type": "amount",
+      "abbr": "CR",
+      "value": 185,
+      "variant": "res"
+     },
+     {
+      "type": "text",
+      "value": " erhalten."
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "colony.passive_credits"
+   },
+   {
+    "id": 2,
+    "sol": 7,
+    "event": "encounter.storm_warning",
+    "area": "encounter",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.storm_warning_colony⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "encounter.storm_warning"
+   }
+  ],
+  "unreadCount": 2
+ }
+}

@@ -14,7 +14,7 @@ const CARTOGRAPHY = 91;
 const GEOLOGY = 92;
 const AGRONOMY = 93;
 /** Legacy rules that always go first in their band, whatever the scores say. */
-const MANDATORY = ['repair_critical', 'place_agrardom', 'feed_colony'];
+const MANDATORY = ['answer_sanction', 'repair_critical', 'place_agrardom', 'feed_colony'];
 
 const WEIGHTS = {
   gamma: 0.95,

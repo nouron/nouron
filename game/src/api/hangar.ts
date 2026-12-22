@@ -1,7 +1,7 @@
 // The hangar screen (HangarController, the views of HangarService) and the training of mission families.
 import { config, reference } from '../data.ts';
 import { act, type Action } from '../rules/actions.ts';
-import { apAvailable, capBonus } from '../rules/ap.ts';
+import { apAvailable, capBonus, isLocked } from '../rules/ap.ts';
 import { levelOf } from '../rules/economy.ts';
 import { findInFlight } from '../rules/findFlight.ts';
 import { missionAp, provisions, successChance, type Difficulty } from '../rules/hangar.ts';
@@ -139,7 +139,7 @@ const pending = (state: GameState) =>
 
 function consulRank(state: GameState): number {
   const consul = state.advisors.find((a) => a.personellId === config.advisors.trader.id);
-  return consul?.lockedUntilTick === null ? consul.rank : 0;
+  return consul && !isLocked(state, consul) ? consul.rank : 0;
 }
 
 function discountPerAp(state: GameState): number {

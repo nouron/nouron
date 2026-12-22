@@ -2,7 +2,7 @@
 import { RuleError } from '../action.ts';
 import { config } from '../data.ts';
 import type { GameState } from '../state.ts';
-import { advisorId } from './ap.ts';
+import { advisorId, isLocked } from './ap.ts';
 import { levelOf } from './economy.ts';
 import { TRADING_POST, UPLINK_STATION } from './ids.ts';
 import { curveYield, knowledgeLevel } from './knowledge.ts';
@@ -17,7 +17,7 @@ const TRADING_POST_TIER: Record<Channel, number> = { bar: 1, merchant: 2, nexus:
 /** Trader advisor rank, 0 without one. A locked advisor does not count. */
 export function consulRank(state: GameState): number {
   const consul = state.advisors.find((a) => a.personellId === advisorId('trader'));
-  return consul && consul.lockedUntilTick === null ? consul.rank : 0;
+  return consul && !isLocked(state, consul) ? consul.rank : 0;
 }
 
 /** Handelsvorteil of a channel in basis points; additive sources, silently capped. */

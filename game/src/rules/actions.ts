@@ -1,9 +1,10 @@
 // Port of the colony actions (ColonyController, ColonyTileService::exploreTile, AdvisorService).
 // The order of the checks decides which error the player sees: keep it as in PHP.
+import { answerSanction, settleSanction } from './objectives.ts';
 import { type ActionResult, RuleError, transact } from '../action.ts';
 import { buildingById, buildings, config } from '../data.ts';
 import type { GameState, Tile } from '../state.ts';
-import { advisorId, apAvailable, capBonus, spendAp } from './ap.ts';
+import { advisorId, apAvailable, capBonus, spendAp, isLocked } from './ap.ts';
 import {
   type Building,
   freeSupply,
@@ -91,6 +92,7 @@ export type Action =
   | { type: 'salvage'; q: number; r: number }
   | { type: 'stipend'; tier: string }
   | { type: 'leveldown'; buildingId: number; instanceId: number }
+  | { type: 'answerSanction'; choice: 'fee' | 'advisor'; personellId?: number }
   | { type: 'endSol' };
 
 export interface ActionInfo {
@@ -393,7 +395,9 @@ function hire(state: GameState, { personellId }: { personellId: number }): Actio
 
 function fire(state: GameState, { personellId }: { personellId: number }): ActionInfo {
   const index = state.advisors.findIndex((a) => a.personellId === personellId);
-  if (index < 0) fail('advisor_not_found');
+  const advisor = state.advisors[index] ?? fail('advisor_not_found');
+  // Otherwise dismissing and rehiring would end a sanction early.
+  if (isLocked(state, advisor) || state.sanction?.personellId === personellId) fail('advisor_locked');
   state.advisors.splice(index, 1);
   state.dismissed.push({ personellId, tick: state.tick });
   return {};
@@ -512,7 +516,11 @@ export function act(state: GameState, action: Action): ActionResult<ActionInfo> 
       case 'openMerchant':
         openMerchant(draft);
         return {};
+      case 'answerSanction':
+        answerSanction(draft, a.choice, a.personellId);
+        return {};
       case 'endSol':
+        settleSanction(draft);
         economyTick(draft);
         advanceRun(draft);
         draft.events.push({ tick: draft.tick, event: 'run.sol_advanced', area: 'run' });

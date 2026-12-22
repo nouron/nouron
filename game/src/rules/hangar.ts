@@ -4,7 +4,7 @@ import { RuleError } from '../action.ts';
 import { config } from '../data.ts';
 import { crc32, reduceSeed, seededInt } from '../rng.ts';
 import type { GameState } from '../state.ts';
-import { advisorId, apAvailable, spendAp } from './ap.ts';
+import { advisorId, apAvailable, spendAp, isLocked } from './ap.ts';
 import { levelOf, statusValue } from './economy.ts';
 import { COMMAND_CENTER, HANGAR } from './ids.ts';
 import { investBonus, type KnowledgeKey, knowledgeLevel } from './knowledge.ts';
@@ -105,7 +105,7 @@ export function requestShip(state: GameState, a: { shipId: number; nexusCredit: 
   if (hangarLevel(state) < (REQUIRED_LEVEL.get(a.shipId) ?? 1)) fail('hangar_level_too_low');
   if (!Number.isInteger(a.consulAp) || a.consulAp < 0 || a.consulAp > 20) fail('invalid_consul_ap');
   const consul = advisor(state, 'trader');
-  const rank = consul && consul.lockedUntilTick === null ? consul.rank : 0;
+  const rank = consul && !isLocked(state, consul) ? consul.rank : 0;
   if (a.consulAp > 0 && rank < 1) fail('consul_required');
   if (a.consulAp > apAvailable(state)) fail('insufficient_ap');
 
@@ -243,7 +243,9 @@ export function hangarDeliveries(state: GameState): void {
 
 export function successChance(state: GameState, mission: Pick<Mission, 'requires'>, difficulty: Difficulty): number {
   const rules = config.game.missions.difficulty;
-  let chance = rules.base_chance[difficulty] + (advisor(state, 'pilot')?.rank ?? 0) * rules.pilot_rank_bonus_pct;
+  const pilot = advisor(state, 'pilot');
+  const pilotRank = pilot && !isLocked(state, pilot) ? pilot.rank : 0;
+  let chance = rules.base_chance[difficulty] + pilotRank * rules.pilot_rank_bonus_pct;
   const gate = gateOf(mission);
   if (gate) chance += Math.max(0, knowledgeLevel(state, gate[0]) - gate[1]) * rules.knowledge_bonus_pct_per_level;
   return Math.min(rules.chance_cap, chance);

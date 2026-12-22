@@ -5,7 +5,7 @@ import { parseSession, type Session, type SessionStore, settle } from './session
 export interface Deps {
   store: SessionStore;
   texts: Texts;
-  /** Replaces the lookup in `texts`; the parity tests record keys instead of texts. */
+  /** Replaces the lookup in `texts`; the snapshot tests record keys and parameters instead of texts. */
   translate?: Translate;
   newSeed(): number;
   /** The date as the lobby shows it. */

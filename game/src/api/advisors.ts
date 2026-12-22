@@ -1,7 +1,7 @@
 // The advisor screen (AdvisorController). Locally an advisor is addressed by its type: there is one per type.
 import { config } from '../data.ts';
 import { act, type Action } from '../rules/actions.ts';
-import { apAvailable } from '../rules/ap.ts';
+import { apAvailable, isLocked } from '../rules/ap.ts';
 import { levelOf } from '../rules/economy.ts';
 import { BAR, COMMAND_CENTER, HANGAR, SCIENCELAB } from '../rules/ids.ts';
 import type { GameState } from '../state.ts';
@@ -65,7 +65,7 @@ function slots(state: GameState, t: Translate) {
 
     const { id, credits } = config.advisors[key];
     const advisor = state.advisors.find((a) => a.personellId === id);
-    const unavailable = advisor?.lockedUntilTick != null && advisor.lockedUntilTick >= state.tick;
+    const unavailable = advisor != null && isLocked(state, advisor);
     const threshold = advisor && advisor.rank < 3 ? (thresholds[String(advisor.rank)] ?? null) : null;
     return {
       position,
@@ -170,7 +170,10 @@ export const advisorRoutes: Routes = {
   ),
   'DELETE /advisors/:id': change(
     ({ params }) => ({ type: 'fire', personellId: Number(params.id) }),
-    () => ({ status: 404, key: 'error_not_found' }),
+    (error) =>
+      error === 'advisor_locked'
+        ? { status: 422, key: 'error_advisor_locked' }
+        : { status: 404, key: 'error_not_found' },
     false,
   ),
   'POST /advisors/:id/promote': change(

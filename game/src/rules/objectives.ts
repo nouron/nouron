@@ -1,4 +1,6 @@
 // Port of the phase 2 part of RunProgressService: task progress, Nexus checkpoints, score.
+import { RuleError } from '../action.ts';
+import { isLocked } from './ap.ts';
 import { config } from '../data.ts';
 import { reduceSeed, seededInt } from '../rng.ts';
 import type { GameState } from '../state.ts';
@@ -103,27 +105,98 @@ function meetsLadder(state: GameState, requirements: number[]): boolean {
     });
 }
 
-function lockAdvisor(state: GameState, sols: number): void {
-  const free = state.advisors.filter((a) => a.lockedUntilTick === null || a.lockedUntilTick < state.tick);
-  if (free.length === 0) return;
+const freeAdvisors = (state: GameState) => state.advisors.filter((a) => !isLocked(state, a));
+
+function lockRandomAdvisor(state: GameState, until: number): void {
+  const free = freeAdvisors(state);
   const seed = reduceSeed(BigInt(state.seed)) + 7907n + BigInt(state.tick) * 337n;
   const advisor = free[seededInt(seed, 0, free.length - 1)];
-  if (advisor) advisor.lockedUntilTick = state.tick + sols;
+  if (advisor) advisor.lockedUntilTick = until;
+}
+
+interface Sanction {
+  fee: number;
+  lock_sols_chosen: number;
+  lock_sols_unanswered: number;
 }
 
 interface Checkpoint {
   requirements: number[];
   event: string;
-  advisor_lock_sols?: number;
+  notice_event?: string;
+  sanction?: Sanction;
+}
+
+const checkpoints = (): Partial<Record<string, Checkpoint>> => config.game.run.nexus_checkpoints;
+
+/** The terms of the one checkpoint that carries a sanction. */
+export function sanctionTerms(): Sanction {
+  const found = Object.values(checkpoints()).find((c) => c?.sanction)?.sanction;
+  if (!found) throw new RuleError('no_sanction');
+  return found;
+}
+
+/** What the Credits do not cover goes on the Nexus debt. */
+function chargeFee(state: GameState): void {
+  const { fee } = sanctionTerms();
+  const paid = Math.min(state.resources.credits, fee);
+  state.resources.credits -= paid;
+  state.run.nexusDebt += fee - paid;
+  state.events.push({ tick: state.tick, event: 'run.nexus_sanction_fee', area: 'run' });
 }
 
 export function nexusCheckpoint(state: GameState): void {
-  const checkpoints: Partial<Record<string, Checkpoint>> = config.game.run.nexus_checkpoints;
-  const checkpoint = checkpoints[String(state.tick - (state.run.phase2StartTick ?? state.tick))];
-  if (!checkpoint || happened(state, checkpoint.event) > 0 || meetsLadder(state, checkpoint.requirements)) return;
-  state.events.push({ tick: state.tick, event: checkpoint.event, area: 'run' });
-  const lock = checkpoint.advisor_lock_sols ?? 0;
-  if (lock > 0) lockAdvisor(state, lock);
+  const checkpoint = checkpoints()[String(state.tick - (state.run.phase2StartTick ?? state.tick))];
+  if (!checkpoint) return;
+  const push = (event: string) => {
+    if (happened(state, event) === 0) state.events.push({ tick: state.tick, event, area: 'run' });
+  };
+  if (meetsLadder(state, checkpoint.requirements)) {
+    if (checkpoint.notice_event) push(checkpoint.notice_event);
+    return;
+  }
+  if (happened(state, checkpoint.event) > 0) return;
+  push(checkpoint.event);
+  if (!checkpoint.sanction) return;
+  if (freeAdvisors(state).length === 0) chargeFee(state);
+  else state.sanction = { tick: state.tick, personellId: null };
+}
+
+/** Whether Nexus still waits for the player's answer. */
+export const sanctionOpen = (state: GameState): boolean => state.sanction?.personellId === null;
+
+/** The player's answer: the fee, or the advisor named, who leaves when this Sol ends. */
+export function answerSanction(state: GameState, choice: 'fee' | 'advisor', personellId?: number): void {
+  const open = state.sanction;
+  if (!open || !sanctionOpen(state)) throw new RuleError('no_sanction');
+  if (choice === 'fee') {
+    chargeFee(state);
+    state.sanction = null;
+  } else {
+    const advisor = freeAdvisors(state).find((a) => a.personellId === personellId);
+    if (!advisor) throw new RuleError('advisor_not_found');
+    open.personellId = advisor.personellId;
+    state.events.push({ tick: state.tick, event: 'run.nexus_sanction_withdrawn', area: 'run' });
+  }
+}
+
+/** The Sol ends: the named advisor leaves, or Nexus picks one. Full Sols from the next one on. */
+export function settleSanction(state: GameState): void {
+  const { sanction } = state;
+  if (!sanction) return;
+  state.sanction = null;
+  const terms = sanctionTerms();
+  const named = state.advisors.find((a) => a.personellId === sanction.personellId);
+  if (named) {
+    named.lockedUntilTick = state.tick + 1 + terms.lock_sols_chosen;
+    return;
+  }
+  if (freeAdvisors(state).length === 0) {
+    chargeFee(state);
+    return;
+  }
+  lockRandomAdvisor(state, state.tick + 1 + terms.lock_sols_unanswered);
+  state.events.push({ tick: state.tick, event: 'run.nexus_sanction_lapsed', area: 'run' });
 }
 
 export function score(state: GameState): number {

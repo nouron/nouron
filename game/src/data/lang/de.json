@@ -44,6 +44,7 @@
         "error_duplicate": "Für diesen Beratertyp ist bereits ein Berater auf dieser Kolonie aktiv.",
         "error_slot_full": "Alle Berater-Slots sind belegt. Erhöhe die Stufe der Kommandozentrale.",
         "error_insufficient_credits": "Nicht genug Credits, um diesen Berater einzustellen.",
+        "error_advisor_locked": "Der Nexus hat diesen Berater angefordert. Entlassen geht erst, wenn er zurück ist.",
         "error_dismissed_this_tick": "Dieser Berater wurde gerade erst entlassen und kann erst im nächsten Sol wieder eingestellt werden.",
         "error_generic": "Berater konnte nicht eingestellt werden.",
         "error_path_building_missing": "Das zugehörige Fokus-Gebäude (Labor, Hangar oder Cantina) muss zuerst gebaut und platziert werden.",
@@ -91,22 +92,6 @@
         "effects_scientist": "AP · Techtree · Kenntnisforschung",
         "effects_pilot": "AP · Missionen · Hangar-Events",
         "effects_trader": "AP · Handel · Cantina-Events"
-    },
-    "auth": {
-        "invite_code": "Einladungs-Code",
-        "invite_code_invalid": "Der Einladungs-Code ist ungültig.",
-        "failed": "Die eingegebenen Zugangsdaten sind nicht korrekt.",
-        "login_title": "Anmelden",
-        "login_name": "Benutzername oder E-Mail",
-        "login_button": "Anmelden",
-        "no_account": "Noch kein Konto?",
-        "register_title": "Registrieren",
-        "register_button": "Registrieren",
-        "have_account": "Bereits registriert?",
-        "username": "Benutzername",
-        "email": "E-Mail",
-        "password": "Passwort",
-        "password_confirmation": "Passwort bestätigen"
     },
     "buildings": {
         "commandCenter": "Kommandozentrale",
@@ -537,6 +522,8 @@
         "bar_concern_expired": "Das Anliegen ist erledigt — die Person ist weitergezogen.",
         "bar_concern_insufficient_resources": "Nicht genügend Ressourcen für den Einsatz.",
         "bar_concern_insufficient_ap": "Nicht genügend AP.",
+        "no_sanction": "Gerade ist keine Antwort an den Nexus offen.",
+        "knowledge_id_required": "Wähle zuerst eine Kenntnis.",
         "bar_concern_heading": "Anliegen",
         "bar_concern_resolve": "Helfen",
         "bar_concern_smuggler_intro": "Dax rutscht dichter heran, den Blick auf die Tür gerichtet. „Ich brauch für ein paar Tage eine Geschichte, die niemand hinterfragt — Deckung, nichts weiter.\"",
@@ -673,7 +660,6 @@
         "nexus_debt_format": ":amount / 12.000 CR",
         "hangar_title": "Hangar",
         "hangar_slot_count": "Buchten",
-        "hangar_bays_free": ":free von :total Buchten frei",
         "hangar_tab_bays": "Buchten",
         "hangar_tab_open": ":n offen",
         "hangar_pending_waiting": ":ship wartet auf eine freie Bucht",
@@ -698,7 +684,6 @@
         "hangar_sol_distance": "Sol-Distanz",
         "hangar_in_transit": "Unterwegs",
         "hangar_in_construction": "Im Bau",
-        "hangar_pilot_ready": "Raumfahrer bereit",
         "hangar_status": "Status",
         "hangar_already_commissioned": "Bereits aktiv",
         "hangar_none_built": "Kein Hangar gebaut. Baue einen Hangar in der Kolonie, um Schiffe zu stationieren.",
@@ -883,6 +868,11 @@
         "tab_log": "Protokoll",
         "tab_nexus": "Nexus-Funk",
         "empty_log": "Noch keine Ereignisse protokolliert.",
+        "sanction_title": "Deine Antwort an den Nexus",
+        "sanction_pay": "Strafgebühr zahlen (:fee Credits)",
+        "sanction_withdraw": ":name abstellen (:sols Sole ab nächstem Sol)",
+        "sanction_hint": "Ohne Antwort bis zum Sol-Ende zieht der Nexus selbst einen Berater für :sols Sole ab.",
+        "sanction_open": "Der Nexus wartet auf deine Antwort.",
         "empty_nexus": "Keine Nexus-Nachrichten empfangen.",
         "sol_label": "Sol :sol",
         "events": {
@@ -952,12 +942,12 @@
                 },
                 "nexus_warning_sol30": {
                     "title": "Nexus-Warnung",
-                    "body": "Nexus-Protokoll §12.4, Kontrollpunkt 1 von 3: Kein Konzessionsziel hat die Hälfte seines Solls erreicht. Nächste Prüfung in 20 Solen — verlangt wird ein Ziel zu mindestens drei Vierteln, ein zweites mindestens zur Hälfte. Schlussprüfung 15 Sole später: ein Ziel erfüllt, ein zweites zu drei Vierteln, andernfalls wird ein Berater abgezogen. Bei Serienzielen zählt die längste bisher erreichte Serie.",
+                    "body": "Nexus-Protokoll §12.4, Kontrollpunkt 1 von 3: Kein Konzessionsziel hat die Hälfte seines Solls erreicht. Nächste Prüfung in 20 Solen — verlangt wird ein Ziel zu mindestens drei Vierteln, ein zweites mindestens zur Hälfte. Schlussprüfung 15 Sole später: ein Ziel erfüllt, ein zweites zu drei Vierteln, andernfalls wird eine Strafgebühr fällig oder ein Berater abgezogen. Bei Serienzielen zählt die längste bisher erreichte Serie.",
                     "badge": "Warnung"
                 },
                 "nexus_warning_sol50": {
                     "title": "Nexus-Warnung (kritisch)",
-                    "body": "Letzte Mahnung, Kontrollpunkt 2 von 3: Vorgabe verfehlt — verlangt waren ein Ziel zu drei Vierteln und ein zweites zur Hälfte. Schlussprüfung in 15 Solen: ein Ziel vollständig erfüllt, ein zweites zu mindestens drei Vierteln. Bei Verfehlen wird ein Berater abgezogen.",
+                    "body": "Letzte Mahnung, Kontrollpunkt 2 von 3: Vorgabe verfehlt — verlangt waren ein Ziel zu drei Vierteln und ein zweites zur Hälfte. Schlussprüfung in 15 Solen: ein Ziel vollständig erfüllt, ein zweites zu mindestens drei Vierteln. Bei Verfehlen wird eine Strafgebühr fällig oder ein Berater abgezogen.",
                     "badge": "Kritische Warnung"
                 },
                 "nexus_trust_critical": {
@@ -965,9 +955,29 @@
                     "body": "Direktor, die Lage ist kritisch. Das Vertrauen der Kolonisten steht kurz vor dem Zusammenbruch. Sofortige Maßnahmen erforderlich.",
                     "badge": "Kritische Warnung"
                 },
+                "nexus_notice_sol50": {
+                    "title": "Nexus-Mitteilung",
+                    "body": "Kontrollpunkt 2 von 3 erfüllt. Schlussprüfung in 15 Solen: ein Ziel erfüllt, ein zweites zu drei Vierteln. Bei Verfehlen wird eine Strafgebühr fällig oder ein Berater abgezogen.",
+                    "badge": "Hinweis"
+                },
+                "nexus_sanction_fee": {
+                    "title": "Strafgebühr verbucht",
+                    "body": "Die Strafgebühr ist eingezogen. Was Ihre Credits nicht decken, steht auf Ihrer Nexus-Schuld.",
+                    "badge": "Sanktion"
+                },
+                "nexus_sanction_withdrawn": {
+                    "title": "Berater abgestellt",
+                    "body": "Der benannte Berater steht ab dem nächsten Sol vorerst dem Nexus zur Verfügung.",
+                    "badge": "Sanktion"
+                },
+                "nexus_sanction_lapsed": {
+                    "title": "Frist verstrichen",
+                    "body": "Ohne Antwort hat der Nexus selbst gewählt: Ein Berater wurde abgezogen.",
+                    "badge": "Sanktion"
+                },
                 "nexus_sanction_sol65": {
                     "title": "Nexus-Sanktion verhängt",
-                    "body": "Gemäß Konzessionsvertrag §7, Kontrollpunkt 3 von 3: Vorgabe verfehlt — verlangt waren ein erfülltes Ziel und ein zweites zu drei Vierteln. Sanktion vollzogen: Ein Berater wurde für einen Sol abgezogen. Die Konzessionsziele bleiben bis Fristablauf verbindlich.",
+                    "body": "Gemäß Konzessionsvertrag §7, Kontrollpunkt 3 von 3: Vorgabe verfehlt — verlangt waren ein erfülltes Ziel und ein zweites zu drei Vierteln. Wählen Sie die Sanktion bis zum Sol-Ende. Die Konzessionsziele bleiben bis Fristablauf verbindlich.",
                     "badge": "Sanktion"
                 },
                 "nexus_countdown_sol80": {
@@ -1105,33 +1115,6 @@
         "techtree_advisor_hired": "Berater :advisor_type auf Kolonie :colony in Dienst gestellt.",
         "run_sol_advanced": "Sol :sol auf Kolonie :colony abgeschlossen.",
         "unknown": "Ereignis: :event"
-    },
-    "feedback": {
-        "button": "Feedback",
-        "button_title": "Feedback oder Fehler melden",
-        "title": "Feedback senden",
-        "intro": "Was ist dir aufgefallen? Run, Sol und Seite hängen wir automatisch an.",
-        "category": "Art",
-        "category_bug": "Fehler",
-        "category_balance": "Balance",
-        "category_idea": "Idee",
-        "category_other": "Sonstiges",
-        "message": "Deine Nachricht",
-        "message_placeholder": "Was ist passiert, was hast du erwartet?",
-        "send": "Senden",
-        "cancel": "Abbrechen",
-        "close": "Schließen",
-        "sending": "Wird gesendet …",
-        "thanks": "Danke! Dein Feedback ist angekommen.",
-        "error": "Senden fehlgeschlagen. Bitte versuche es gleich noch einmal.",
-        "rate_limited": "Du hast gerade viel gesendet — bitte warte eine Minute.",
-        "admin_title": "Beta-Feedback",
-        "admin_empty": "Noch kein Feedback.",
-        "admin_col_date": "Datum",
-        "admin_col_user": "Spieler",
-        "admin_col_context": "Run / Sol / Seite",
-        "admin_col_category": "Art",
-        "admin_col_message": "Nachricht"
     },
     "knowledge": {
         "construction": "Bautechnik & Materialverarbeitung",
@@ -1342,6 +1325,8 @@
         "error_conversation_option_locked": "Für ein so langes Gespräch fehlt der Raum. Die Cantina braucht dafür Stufe :level.",
         "error_conversation_done_today": "Mit dieser Figur hast du heute schon gesprochen. Morgen wieder.",
         "ui_training_title": "Training",
+        "ui_training_prev": "Vorheriges Training",
+        "ui_training_next": "Nächstes Training",
         "ui_experience_label": "Missionserfahrung",
         "ui_level": "Stufe :level/:max",
         "ui_invest_progress": ":spent/:needed AP",
@@ -1353,7 +1338,6 @@
         "ui_training_ap_cap_tooltip": "Dieses Training nimmt pro Sol nur begrenzt AP auf. Morgen geht es weiter — oder bei einer anderen Familie.",
         "ui_locked_building": "Nicht freigeschaltet: :building braucht Stufe :level.",
         "ui_training_effect": "Je Stufe: +:pct % Ertrag bei Mengen-Belohnungen",
-        "ui_training_effect_now": "Jetzt +:now % · nächste Stufe +:next %",
         "ui_training_effect_max": "Jetzt +:now % (Höchststufe)",
         "ui_training_effect_current": "Jetzt +:now %",
         "ui_training_missions": "Gilt für: :list",
@@ -1570,7 +1554,7 @@
         "task_nexus_repayment": "Nexus-Darlehen ablösen: :target Raten zu :rate Credits, höchstens eine alle :interval Sole. Zuerst tilgen sie dein Startdarlehen, danach sind sie Gewinnbeteiligung für Nexus; Rückstände kommen auf die nächste Rate.",
         "nexus_warning_sol30": "Nexus Command: Kontrollpunkt 1 von 3 verfehlt — kein Konzessionsziel zur Hälfte erreicht. Nächste Prüfung in 20 Solen.",
         "nexus_warning_sol50": "Nexus Command: Kontrollpunkt 2 von 3 verfehlt — Vorgabe (ein Ziel zu drei Vierteln, ein zweites zur Hälfte) nicht erreicht. Schlussprüfung in 15 Solen.",
-        "nexus_sanction_sol65": "Nexus Command: Kontrollpunkt 3 von 3 verfehlt — Vorgabe (ein Ziel erfüllt, ein zweites zu drei Vierteln) nicht erreicht. Sanktion: Ein Berater wird für einen Sol abgezogen.",
+        "nexus_sanction_sol65": "Nexus Command: Kontrollpunkt 3 von 3 verfehlt — Vorgabe (ein Ziel erfüllt, ein zweites zu drei Vierteln) nicht erreicht. Sanktion: Strafgebühr oder Berater, deine Wahl bis zum Sol-Ende.",
         "nexus_countdown_sol80": "Nexus Command: 20 Sole bis Ablauf der Konzession. Kein weiterer Aufschub vorgesehen.",
         "run_failed_nexus_debt": "Insolvenz — Das Schuldenlimit wurde überschritten. Nexus entzieht die Konzession mit sofortiger Wirkung.",
         "result_title_completed": "Run erfolgreich",
@@ -1594,6 +1578,8 @@
     "settings": {
         "language": "Sprache",
         "save": "Speichern",
+        "info_cards_restore": "Info-Karten wiederfinden",
+        "info_cards_restored": "Die Info-Karten erscheinen beim nächsten Öffnen der Ansichten wieder.",
         "saved": "Einstellung gespeichert.",
         "locale_de": "Deutsch",
         "locale_en": "English",

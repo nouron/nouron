@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { createLocalApi } from '../src/api/index.ts';
 import { routes } from '../src/api/routes.ts';
-import { memorySessionStore } from '../src/api/session.ts';
+import { emptyProfile, memorySessionStore } from '../src/api/session.ts';
 
 it('keeps the name and the hint switch in the profile', async () => {
   const store = memorySessionStore();
@@ -40,4 +40,17 @@ it('switches between German and English', async () => {
   expect((await api.handle('PATCH', '/settings/locale', { locale: 'fr' })).status).toBe(422);
   expect((await api.handle('PATCH', '/settings/locale', { locale: 'en' })).status).toBe(200);
   expect((await api.handle('GET', '/settings')).body).toMatchObject({ locale: 'en' });
+});
+
+it('brings the first-visit info cards back and leaves every other dismissal alone', async () => {
+  const profile = {
+    ...emptyProfile(),
+    dismissed: ['visit_hangar', 'hint_repair', 'built_bar', 'harvester_move_shown', 'visit_nexusdb'],
+  };
+  const store = memorySessionStore(JSON.stringify({ run: null, profile }));
+  const api = createLocalApi({ store, texts: {}, newSeed: () => 1, today: () => 'today' }, routes);
+
+  expect((await api.handle('PATCH', '/settings/info-cards')).status).toBe(200);
+  const after = JSON.parse((await store.load()) ?? '') as { profile: { dismissed: string[] } };
+  expect(after.profile.dismissed).toEqual(['hint_repair', 'built_bar', 'harvester_move_shown']);
 });

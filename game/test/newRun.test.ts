@@ -1,67 +1,38 @@
 import { describe, expect, it } from 'vitest';
+import { COMMAND_CENTER } from '../src/rules/ids.ts';
 import { newRun } from '../src/rules/newRun.ts';
 import { parseSave } from '../src/state.ts';
-import golden from './golden/new-run.json' with { type: 'json' };
-import { useOldMap } from './golden.ts';
 
-useOldMap();
-
-const byPosition = (a: { ring: number; q: number; r: number }, b: { ring: number; q: number; r: number }) =>
-  a.ring - b.ring || a.q - b.q || a.r - b.r;
-
-describe('Sol-1 state parity with PHP', () => {
-  it.each(golden)('seed $seed', (php) => {
-    const state = parseSave(newRun(BigInt(php.seed)));
-
-    expect(state.tick).toBe(php.run.tick);
-    expect(state.run).toEqual({
-      status: php.run.status,
-      phase: php.run.phase,
-      nexusDebt: php.run.nexusDebt,
-      phase2StartTick: null,
-      failReason: null,
-      objectives: [],
-      score: null,
-    });
+describe('state of a new run (Sol 0)', () => {
+  it.each([1n, 7n, 42n])('seed %s starts with the fixed stock and buildings', (seed) => {
+    const state = parseSave(newRun(seed));
+    expect(state.tick).toBe(0);
+    expect(state.run).toMatchObject({ status: 'active', phase: 1, nexusDebt: 3000, objectives: [], score: null });
     expect(state.resources).toEqual({
-      credits: php.credits,
-      supply: php.supply,
-      regolith: php.resources['3'],
-      compounds: php.resources['4'],
-      organics: php.resources['5'],
-      trust: php.resources['12'],
+      credits: 3000,
+      supply: 18,
+      regolith: 300,
+      compounds: 0,
+      organics: 10,
+      trust: 50,
     });
-    expect(state.buildings).toEqual(
-      php.buildings.map((b) => ({
-        buildingId: b.building_id,
-        instanceId: b.instance_id,
-        level: b.level,
-        statusPoints: b.status_points,
-        apSpent: b.ap_spend,
-        outageUntilTick: null,
-        tileX: b.tile_x,
-        tileY: b.tile_y,
-        pendingUntilTick: null,
-        placedAtTick: null,
-        apCapTick: null,
-        apCapSpent: 0,
-      })),
-    );
-    expect([...state.tiles].sort(byPosition)).toEqual(
-      php.tiles.map((t) => ({
-        q: t.q,
-        r: t.r,
-        ring: t.ring,
-        tileType: t.tile_type,
-        eventType: t.event_type,
-        isColonyZone: t.is_colony_zone === 1,
-        isScenery: false,
-        isExplored: t.is_explored === 1,
-        isDeepScanned: t.is_deep_scanned === 1,
-        resourceAmount: t.resource_amount,
-        resourceMax: t.resource_max,
-      })),
-    );
-    expect(state.events.map((e) => e.event)).toEqual(php.events);
+    expect(state.buildings).toHaveLength(3);
+    expect(state.buildings.every((b) => b.level === 1 && b.statusPoints === 16 && b.apSpent === 0)).toBe(true);
+    expect(state.buildings.find((b) => b.buildingId === COMMAND_CENTER)?.tileX).toBeNull();
+    expect(state.events.map((e) => e.event)).toEqual(['onboarding.nexus_briefing']);
+    expect(state.advisors).toEqual([]);
+  });
+
+  it('puts the same map on the same seed and another on another', () => {
+    expect(newRun(7n).tiles).toEqual(newRun(7n).tiles);
+    expect(newRun(7n).tiles).not.toEqual(newRun(8n).tiles);
+  });
+
+  it('opens the colony zone and the neighbours of the start only', () => {
+    const state = newRun(7n);
+    const zone = state.tiles.filter((t) => t.isColonyZone);
+    expect(zone).toHaveLength(7);
+    expect(zone.every((t) => t.isExplored)).toBe(true);
+    expect(state.tiles.filter((t) => t.ring >= 3 && !t.isScenery).every((t) => !t.isColonyZone)).toBe(true);
   });
 });

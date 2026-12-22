@@ -104,6 +104,7 @@ export function newRun(seed: bigint): GameState {
     merchant: { visits: [] },
     secured: [],
     tiles: tiles.map((t) => ({ ...t, isColonyZone: zone.has(`${t.q},${t.r}`) })),
+    sanction: null,
     events: [{ tick: 0, event: 'onboarding.nexus_briefing', area: 'nexus' }],
     actions: [],
   };

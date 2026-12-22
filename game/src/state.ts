@@ -163,11 +163,16 @@ export const stateSchema = z.object({
         personellId: int.refine((id) => advisorIds.has(id), 'unknown advisor'),
         rank: int.min(1).max(3),
         activeTicks: count,
-        /** Set by a Nexus sanction. Like the PHP game, the advisor gives no AP from then on. */
+        /** Set by a Nexus sanction: the advisor is away until this Sol (rules/ap.ts isLocked). */
         lockedUntilTick: int.nullable(),
       }),
     )
     .refine((list) => unique(list, (a) => String(a.personellId)), 'duplicate advisor'),
+  /** A missed Nexus checkpoint: the answer is due, or the named advisor leaves, when the Sol ends. */
+  sanction: z
+    .object({ tick: int, personellId: int.nullable().default(null) })
+    .nullable()
+    .default(null),
   /** Sols in a row without enough Organics, and the shortfall of the last one. */
   /** The sources behind `resources.trust` as of the last Sol change. */
   trustParts: z

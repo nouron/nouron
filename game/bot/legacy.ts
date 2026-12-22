@@ -1,4 +1,6 @@
 // The ordered rule list: the first rule that finds a candidate acts (port of the PHP BotStrategy).
+import { isLocked } from '../src/rules/ap.ts';
+import { sanctionOpen, sanctionTerms } from '../src/rules/objectives.ts';
 import { stormOutlook } from '../src/api/actions.ts';
 import { buildingById, config } from '../src/data.ts';
 import { capBonus } from '../src/rules/ap.ts';
@@ -542,11 +544,13 @@ function exploreCost(b: BotSession, ring: number): number {
   return free ? 0 : (perRing[String(ring)] ?? config.game.colony.explore_cost_default);
 }
 
-function exploreCandidate(b: BotSession): Tile | null {
+export function exploreCandidate(b: BotSession): Tile | null {
   const onlyWhenNeeded = b.profile.exploreOnlyWhenNeeded;
   if (onlyWhenNeeded && (harvesterOnGoodTile(b) || freeRegolithTile(b))) return null;
+  // A player leaves the edge of the map alone until the known deposits run out.
+  const needed = !harvesterOnGoodTile(b) && !freeRegolithTile(b);
   const tile = b.state.tiles
-    .filter((t) => !t.isExplored)
+    .filter((t) => !t.isExplored && (needed || !t.isScenery))
     .sort(w.by((t) => [onlyWhenNeeded ? 0 : t.isColonyZone ? 0 : 1, t.ring, t.q, t.r]))[0];
   return !tile || w.ap(b) < exploreCost(b, tile.ring) ? null : tile;
 }
@@ -802,12 +806,12 @@ async function conversationCandidate(b: BotSession) {
 }
 
 /** Lowest-level knowledge the server accepts a bonus for, lowest id on ties. */
-export function bonusKnowledgeId(b: BotSession): number | null {
+export function bonusKnowledgeId(b: BotSession, among?: number[]): number | null {
   const at = (id: number) => b.state.knowledge.find((k) => k.researchId === id)?.level ?? 0;
   return (
     w
       .knowledgeIds()
-      .filter((id) => knowledgeBlocker(b.state, id) === null)
+      .filter((id) => (!among || among.includes(id)) && knowledgeBlocker(b.state, id) === null)
       .sort(w.by((id) => [at(id), id]))[0] ?? null
   );
 }
@@ -864,22 +868,30 @@ async function barEncounter(b: BotSession) {
   );
 }
 
-async function barConcern(b: BotSession) {
+export async function barConcern(b: BotSession) {
   const open = b.state.cantina.concerns.filter((c) => !c.resolved && c.expiresTick > w.tick(b));
   const here = await seated(b, open, (c) => `concern_${String(c.createdTick)}`);
   const costs: Partial<Record<string, number>> = config.game.bar.concern.ap_cost;
   const concern = here.find(
     (c) =>
       w.ap(b) >= (costs[c.slug] ?? 0) &&
+      (c.slug !== 'mechanic' || bonusKnowledgeId(b) !== null) &&
       (c.slug !== 'stranger' || w.compounds(b) >= config.game.bar.concern.stranger.stake_max),
   );
   return concern ? { id: concern.createdTick, knowledgeId: bonusKnowledgeId(b) } : null;
 }
 
-async function barInformation(b: BotSession) {
+export async function barInformation(b: BotSession) {
   const open = b.state.cantina.informations.filter((c) => !c.resolved && c.expiresTick > w.tick(b));
-  const [first] = await seated(b, open, (c) => `information_${String(c.createdTick)}`);
-  return first ? { id: first.createdTick, knowledgeId: bonusKnowledgeId(b) } : null;
+  const here = await seated(b, open, (c) => `information_${String(c.createdTick)}`);
+  // Deva only boosts one of her own fields; without one that can take it, the talk waits.
+  const veteran = config.game.bar.information_pool.veteran.knowledge_choices.map(
+    (key) => config.knowledge[key as keyof typeof config.knowledge].id,
+  );
+  const needsChoice = (c: (typeof here)[number]) => c.slug === 'veteran' && c.outcome === 'knowledge_boost';
+  const found = here.find((c) => !needsChoice(c) || bonusKnowledgeId(b, veteran) !== null);
+  if (!found) return null;
+  return { id: found.createdTick, knowledgeId: bonusKnowledgeId(b, needsChoice(found) ? veteran : undefined) };
 }
 
 // --- training -------------------------------------------------------------
@@ -960,9 +972,21 @@ function focusRules(): Rule[] {
   ];
 }
 
+/** Pays when the Credits cover it, otherwise gives up the least experienced advisor. */
+export function sanctionAnswer(b: BotSession): { choice: 'fee' } | { choice: 'advisor'; personell_id: number } {
+  const [junior] = b.state.advisors.filter((a) => !isLocked(b.state, a)).sort(w.by((a) => [a.rank, a.personellId]));
+  if (!junior || w.credits(b) >= sanctionTerms().fee) return { choice: 'fee' };
+  return { choice: 'advisor', personell_id: junior.personellId };
+}
+
 export function rules(profile: BotSession['profile']): Rule[] {
   const list: Rule[] = [
     onRow('repair_critical', REPAIR, (b) => (w.ap(b) >= 1 ? repairCandidate(b, REPAIR_CRITICAL_PCT, true) : null)),
+    rule(
+      'answer_sanction',
+      (b) => (sanctionOpen(b.state) ? sanctionAnswer(b) : null),
+      (b, body) => post('answer_sanction', '/nexus/sanction', body)(b),
+    ),
     rule('secure_storm_front', secureCandidate, (b, r) =>
       post('secure_storm_front', '/colony/building/secure', {
         building_id: r.building_id,

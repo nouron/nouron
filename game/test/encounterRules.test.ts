@@ -1,0 +1,250 @@
+import { describe, expect, it } from 'vitest';
+import { RuleError } from '../src/action.ts';
+import { config } from '../src/data.ts';
+import { encounters, pendingStorm, secure } from '../src/rules/encounters.ts';
+import { COMMAND_CENTER, HARVESTER, HOUSING } from '../src/rules/ids.ts';
+import { newRun } from '../src/rules/newRun.ts';
+import type { GameState } from '../src/state.ts';
+
+const rules = config.game.encounter;
+const refusal = (fn: () => void): string => {
+  try {
+    fn();
+  } catch (e) {
+    if (e instanceof RuleError) return e.message;
+    throw e;
+  }
+  return 'no error';
+};
+/** A colony in Sol 10 with a storm warned one Sol ago. */
+const warned = () => {
+  const state = newRun(7n);
+  state.tick = 10;
+  state.events.push({ tick: 9, event: 'encounter.storm_warning', area: 'encounter' });
+  for (const b of state.buildings) b.level = Math.max(1, b.level);
+  return state;
+};
+const building = (state: GameState, id: number) => {
+  const b = state.buildings.find((x) => x.buildingId === id);
+  if (!b) throw new Error(`no building ${id}`);
+  return b;
+};
+
+describe('storm warning', () => {
+  it('is pending for warning_sols Sols after the warning and not before or after', () => {
+    const state = warned();
+    expect(pendingStorm(state)).toEqual({ warningTick: 9 });
+    state.tick = 9 + rules.storm.warning_sols;
+    expect(pendingStorm(state)).toBeNull();
+    state.tick = 8;
+    expect(pendingStorm(state)).toBeNull();
+  });
+});
+
+describe('securing a building', () => {
+  it('costs AP, is remembered once per storm, and stays inside the daily cap', () => {
+    const state = warned();
+    secure(state, COMMAND_CENTER, 1);
+    expect(state.apUsed.amount).toBe(rules.secure.ap_per_building);
+    expect(state.secured).toEqual([{ tick: 10, warningTick: 9, buildingId: COMMAND_CENTER, instanceId: 1 }]);
+    expect(state.events.at(-1)?.event).toBe('colony.building_secured');
+    expect(
+      refusal(() => {
+        secure(state, COMMAND_CENTER, 1);
+      }),
+    ).toBe('already_secured');
+    for (let i = 0; i < rules.secure.cap_per_sol; i++)
+      state.secured.push({ tick: 10, warningTick: 9, buildingId: 99, instanceId: i });
+    expect(
+      refusal(() => {
+        secure(state, HOUSING, 1);
+      }),
+    ).toBe('secure_cap');
+  });
+
+  it('refuses without a storm, for the field harvester and when the AP are gone', () => {
+    const state = warned();
+    expect(
+      refusal(() => {
+        secure(state, HARVESTER, 1);
+      }),
+    ).toBe('not_secure_target');
+    state.apUsed = { tick: 10, amount: 999 };
+    expect(
+      refusal(() => {
+        secure(state, HOUSING, 1);
+      }),
+    ).toBe('ap_limit');
+    state.events = [];
+    expect(
+      refusal(() => {
+        secure(state, HOUSING, 1);
+      }),
+    ).toBe('no_storm_front');
+  });
+});
+
+describe('storm impact', () => {
+  const impact = (state: GameState) => {
+    state.tick = 9 + rules.storm.warning_sols;
+    encounters(state);
+  };
+
+  it('a secured, healthy building holds and the colony is told so', () => {
+    const state = warned();
+    for (const b of state.buildings) b.statusPoints = 20;
+    state.secured = state.buildings.map((b) => ({
+      tick: 10,
+      warningTick: 9,
+      buildingId: b.buildingId,
+      instanceId: b.instanceId,
+    }));
+    impact(state);
+    expect(state.buildings.filter((b) => b.buildingId !== HARVESTER).every((b) => b.statusPoints === 20)).toBe(true);
+    expect(state.trustEvents.at(-1)?.type).toBe('encounter_won');
+    expect(state.events.at(-1)).toMatchObject({
+      event: 'encounter.storm_resolved',
+      params: { counts: { beschaedigt: 0, kritisch: 0 } },
+    });
+  });
+
+  it('an unsecured building takes a harder tier and costs trust', () => {
+    const state = warned();
+    for (const b of state.buildings) b.statusPoints = 20;
+    impact(state);
+    expect(building(state, HOUSING).statusPoints).toBeLessThan(20);
+    expect(state.trustEvents.at(-1)?.type).not.toBe('encounter_won');
+    expect(building(state, HARVESTER).statusPoints).toBe(20);
+  });
+
+  it('a worn unsecured building loses a level', () => {
+    const state = warned();
+    const house = building(state, HOUSING);
+    house.level = 2;
+    house.statusPoints = 0;
+    impact(state);
+    expect(house.level).toBe(1);
+    expect(state.trustEvents.at(-1)?.type).toBe('colony_threatened');
+  });
+});
+
+describe('rolled dangers', () => {
+  const forced = (fn: () => void) => {
+    const saved = structuredClone({
+      storm: rules.storm,
+      plague: rules.plague,
+      instability: rules.instability,
+      cooldown: rules.cooldown_sols,
+    });
+    try {
+      fn();
+    } finally {
+      Object.assign(rules.storm, saved.storm);
+      Object.assign(rules.plague, saved.plague);
+      Object.assign(rules.instability, saved.instability);
+      rules.cooldown_sols = saved.cooldown;
+    }
+  };
+
+  it('a sure roll warns of a storm, once, and not again while one is pending', () => {
+    forced(() => {
+      rules.storm.base_chance = 1;
+      rules.storm.chance_cap = 1;
+      const state = newRun(7n);
+      state.tick = 40;
+      state.run.phase = 2;
+      encounters(state);
+      expect(state.events.at(-1)?.event).toBe('encounter.storm_warning');
+      const count = state.events.length;
+      state.tick = 41;
+      encounters(state);
+      expect(state.events.filter((e) => e.event === 'encounter.storm_warning')).toHaveLength(1);
+      expect(state.events.length).toBeGreaterThanOrEqual(count);
+    });
+  });
+
+  it('nothing new happens inside the cooldown after a danger', () => {
+    forced(() => {
+      rules.storm.base_chance = 1;
+      rules.storm.chance_cap = 1;
+      const state = newRun(7n);
+      state.tick = 40;
+      state.run.phase = 2;
+      state.events.push({ tick: 39, event: 'encounter.plague_triggered', area: 'encounter' });
+      encounters(state);
+      expect(state.events.filter((e) => e.event === 'encounter.storm_warning')).toEqual([]);
+    });
+  });
+
+  it('hunger can start a plague that cuts AP for a while and counts against trust', () => {
+    forced(() => {
+      rules.storm.base_chance = 0;
+      rules.storm.chance_cap = 0;
+      rules.plague.chance_per_sol_when_emergent = 1;
+      const state = newRun(7n);
+      state.tick = 40;
+      state.run.phase = 2;
+      state.hunger.streak = 3;
+      encounters(state);
+      expect(state.plague).toEqual({
+        untilTick: 40 + rules.plague.debuff_sols,
+        apReduction: rules.plague.ap_reduction,
+      });
+      expect(state.events.at(-1)).toMatchObject({ event: 'encounter.plague_triggered', params: { reason: 'hunger' } });
+      expect(state.trustEvents.at(-1)?.type).toBe('colony_threatened');
+    });
+  });
+
+  it("Deva's drill buffer softens the plague once and is used up", () => {
+    forced(() => {
+      rules.storm.base_chance = 0;
+      rules.storm.chance_cap = 0;
+      rules.plague.chance_per_sol_when_emergent = 1;
+      const state = newRun(7n);
+      state.tick = 40;
+      state.run.phase = 2;
+      state.hunger.streak = 3;
+      state.cantina.drillBufferActive = true;
+      encounters(state);
+      expect(state.plague).toEqual({ untilTick: 40 + rules.plague.debuff_sols - 1, apReduction: 0 });
+      expect(state.cantina.drillBufferActive).toBe(false);
+    });
+  });
+
+  it('an old harvester can go into a geological outage, lasting several Sols', () => {
+    forced(() => {
+      rules.storm.base_chance = 0;
+      rules.storm.chance_cap = 0;
+      rules.instability.chance_cap = 1;
+      rules.instability.chance_per_sol_since_relocation = 1;
+      const state = newRun(7n);
+      state.tick = 40;
+      state.run.phase = 2;
+      const harvester = building(state, HARVESTER);
+      harvester.level = 1;
+      harvester.placedAtTick = 10;
+      encounters(state);
+      expect(harvester.outageUntilTick).toBe(40 + 3);
+      expect(state.events.at(-1)?.event).toBe('encounter.instability_triggered');
+    });
+  });
+  it("Deva's drill buffer halves a geological outage and is used up", () => {
+    forced(() => {
+      rules.storm.base_chance = 0;
+      rules.storm.chance_cap = 0;
+      rules.instability.chance_cap = 1;
+      rules.instability.chance_per_sol_since_relocation = 1;
+      const state = newRun(7n);
+      state.tick = 40;
+      state.run.phase = 2;
+      const harvester = building(state, HARVESTER);
+      harvester.level = 1;
+      harvester.placedAtTick = 10;
+      state.cantina.drillBufferActive = true;
+      encounters(state);
+      // outage of 3 Sols, halved and rounded up
+      expect(harvester.outageUntilTick).toBe(40 + 2);
+      expect(state.cantina.drillBufferActive).toBe(false);
+    });
+  });
+});

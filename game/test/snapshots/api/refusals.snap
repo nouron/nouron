@@ -1,0 +1,1677 @@
+{
+ "call": "POST /colony/tile/explore",
+ "body": {
+  "q": 2,
+  "r": 0
+ },
+ "status": 422,
+ "answer": {
+  "ok": false,
+  "error": "no_nav_ap",
+  "message": "⟦colony.error_no_nav_ap⟧"
+ }
+}
+{
+ "call": "POST /colony/tile/deep-scan",
+ "body": {
+  "q": 2,
+  "r": 0
+ },
+ "status": 422,
+ "answer": {
+  "ok": false,
+  "error": "not_explored",
+  "message": "⟦colony.error_not_explored⟧"
+ }
+}
+{
+ "call": "POST /colony/building/place",
+ "body": {
+  "building_id": 46,
+  "q": 1,
+  "r": -1
+ },
+ "status": 422,
+ "answer": {
+  "ok": false,
+  "error": "ap_limit",
+  "message": "⟦colony.onboarding_trigger_ap_limit⟧",
+  "current": 0
+ }
+}
+{
+ "call": "POST /colony/building/place",
+ "body": {
+  "building_id": 9999,
+  "q": 1,
+  "r": -1
+ },
+ "status": 422,
+ "answer": {
+  "ok": false,
+  "error": "building_not_found",
+  "message": "⟦colony.error_building_not_found⟧"
+ }
+}
+{
+ "call": "POST /colony/building/invest",
+ "body": {
+  "building_id": 28,
+  "instance_id": 1,
+  "ap": 1
+ },
+ "status": 422,
+ "answer": {
+  "ok": false,
+  "error": "ap_limit",
+  "message": "⟦colony.onboarding_trigger_ap_limit⟧",
+  "current": 0
+ }
+}
+{
+ "call": "POST /colony/building/repair",
+ "body": {
+  "building_id": 28,
+  "instance_id": 1
+ },
+ "status": 422,
+ "answer": {
+  "ok": false,
+  "error": "ap_limit",
+  "message": "⟦colony.onboarding_trigger_ap_limit⟧",
+  "current": 0
+ }
+}
+{
+ "call": "POST /colony/stipend",
+ "body": {
+  "tier": "small"
+ },
+ "status": 422,
+ "answer": {
+  "ok": false,
+  "error": "stipend_no_credits",
+  "message": "⟦colony.stipend_no_credits⟧"
+ }
+}
+{
+ "call": "POST /colony/nexus/import-delayed",
+ "body": {
+  "resource_id": 3,
+  "amount": 5
+ },
+ "status": 422,
+ "answer": {
+  "ok": false,
+  "error": "credit_limit",
+  "message": "⟦colony.nexus_import_no_credits⟧"
+ }
+}
+{
+ "call": "POST /colony/hangar/request",
+ "body": {
+  "ship_id": 37,
+  "consul_ap_spent": 0,
+  "use_nexus_credit": false
+ },
+ "status": 422,
+ "answer": {
+  "ok": false,
+  "error": "insufficient_credits",
+  "message": "⟦colony.hangar_error_insufficient_credits|{\"need\":800,\"have\":0}⟧"
+ }
+}
+{
+ "call": "POST /colony/hangar/request",
+ "body": {
+  "ship_id": 85,
+  "consul_ap_spent": 5,
+  "use_nexus_credit": false
+ },
+ "status": 422,
+ "answer": {
+  "ok": false,
+  "error": "insufficient_ap",
+  "message": "⟦colony.hangar_error_insufficient_ap|{\"requested\":5,\"available\":0}⟧"
+ }
+}
+{
+ "call": "POST /colony/hangar/request",
+ "body": {
+  "ship_id": 85,
+  "consul_ap_spent": 0,
+  "use_nexus_credit": false
+ },
+ "status": 422,
+ "answer": {
+  "ok": false,
+  "error": "insufficient_credits",
+  "message": "⟦colony.hangar_error_insufficient_credits|{\"need\":300,\"have\":0}⟧"
+ }
+}
+{
+ "call": "POST /colony/hangar/1/dispatch",
+ "body": {
+  "mission_key": "mission_supply_run",
+  "difficulty": "easy"
+ },
+ "status": 422,
+ "answer": {
+  "ok": false,
+  "error": "wrong_ship_type",
+  "message": "⟦missions.error_wrong_ship_type⟧"
+ }
+}
+{
+ "call": "POST /colony/hangar/1/dispatch",
+ "body": {
+  "mission_key": "nothing",
+  "difficulty": "easy"
+ },
+ "status": 422,
+ "answer": {
+  "ok": false,
+  "error": "unknown_mission",
+  "message": "⟦colony.hangar_error_unknown_mission⟧"
+ }
+}
+{
+ "call": "POST /colony/hangar/2/dispatch",
+ "body": {
+  "mission_key": "mission_supply_run",
+  "difficulty": "easy"
+ },
+ "status": 422,
+ "answer": {
+  "ok": false,
+  "error": "no_ship_in_hangar",
+  "message": "⟦colony.hangar_error_no_ship_in_hangar⟧"
+ }
+}
+{
+ "call": "POST /colony/path-depth/mission_family/exploration/invest",
+ "body": {
+  "ap": 1
+ },
+ "status": 422,
+ "answer": {
+  "ok": false,
+  "error": "insufficient_ap",
+  "message": "⟦pathdepth.error_insufficient_ap⟧"
+ }
+}
+{
+ "call": "POST /colony/path-depth/character/bartender/invest",
+ "body": {
+  "ap": 3
+ },
+ "status": 422,
+ "answer": {
+  "ok": false,
+  "error": "invalid_option",
+  "message": "⟦pathdepth.error_invalid_option⟧"
+ }
+}
+{
+ "call": "POST /colony/bar/talk-to-bartender",
+ "body": {
+  "knowledge_id": 1
+ },
+ "status": 422,
+ "answer": {
+  "ok": false,
+  "success": false,
+  "error": "relationship_too_low",
+  "message": "⟦colony.bartender_relationship_too_low⟧"
+ }
+}
+{
+ "call": "POST /techtree/research/90/order",
+ "body": {
+  "order": "add",
+  "ap": 1
+ },
+ "status": 422,
+ "answer": {
+  "success": false,
+  "order": "add",
+  "error": "insufficient_ap",
+  "message": "⟦techtree.error_insufficient_ap⟧"
+ }
+}
+{
+ "call": "GET /hangar",
+ "status": 200,
+ "answer": {
+  "trainingFamilies": [
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 3,
+    "level_cap": 5,
+    "met": true,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "unlock_level": 1,
+    "locked_until": null,
+    "key": "exploration",
+    "name": "⟦pathdepth.family_exploration⟧",
+    "yield_per_level_pct": 5,
+    "yield_now_pct": 0,
+    "yield_next_pct": 5,
+    "missions": [
+     "⟦missions.mission_recon_flight_name⟧",
+     "⟦missions.mission_data_sweep_name⟧",
+     "⟦missions.mission_long_range_expedition_name⟧"
+    ],
+    "lock_reason": null
+   },
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 3,
+    "level_cap": 5,
+    "met": true,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "unlock_level": 1,
+    "locked_until": null,
+    "key": "salvage",
+    "name": "⟦pathdepth.family_salvage⟧",
+    "yield_per_level_pct": 5,
+    "yield_now_pct": 0,
+    "yield_next_pct": 5,
+    "missions": [
+     "⟦missions.mission_find_salvage_name⟧",
+     "⟦missions.mission_salvage_sweep_name⟧",
+     "⟦missions.mission_ruin_expedition_name⟧"
+    ],
+    "lock_reason": null
+   },
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 3,
+    "level_cap": 5,
+    "met": true,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "unlock_level": 2,
+    "locked_until": null,
+    "key": "supply",
+    "name": "⟦pathdepth.family_supply⟧",
+    "yield_per_level_pct": 5,
+    "yield_now_pct": 0,
+    "yield_next_pct": 5,
+    "missions": [
+     "⟦missions.mission_supply_run_name⟧",
+     "⟦missions.mission_aid_transport_name⟧"
+    ],
+    "lock_reason": null
+   },
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 3,
+    "level_cap": 5,
+    "met": true,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "unlock_level": 2,
+    "locked_until": null,
+    "key": "trade",
+    "name": "⟦pathdepth.family_trade⟧",
+    "yield_per_level_pct": 5,
+    "yield_now_pct": 0,
+    "yield_next_pct": 5,
+    "missions": [
+     "⟦missions.mission_courier_run_name⟧",
+     "⟦missions.mission_trade_convoy_name⟧"
+    ],
+    "lock_reason": null
+   },
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 3,
+    "level_cap": 5,
+    "met": true,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "unlock_level": 3,
+    "locked_until": null,
+    "key": "protection",
+    "name": "⟦pathdepth.family_protection⟧",
+    "yield_per_level_pct": 5,
+    "yield_now_pct": 0,
+    "yield_next_pct": 5,
+    "missions": [
+     "⟦missions.mission_escort_convoy_name⟧",
+     "⟦missions.mission_perimeter_patrol_name⟧"
+    ],
+    "lock_reason": null
+   }
+  ],
+  "slots": [
+   {
+    "bay": 0,
+    "open": true,
+    "required_level": 1,
+    "hangar_level": 3,
+    "hangar_status": 20,
+    "ship": null
+   },
+   {
+    "bay": 1,
+    "open": true,
+    "required_level": 1,
+    "hangar_level": 3,
+    "hangar_status": 20,
+    "ship": {
+     "id": 1,
+     "ship_id": 85,
+     "name": "ship_drone",
+     "description": "⟦ships.drone_desc⟧",
+     "required_list": [
+      "⟦techtree.building_hangar⟧ Stufe 1"
+     ],
+     "ship_state": "docked",
+     "level": 0,
+     "status_points": 1,
+     "ap_spend": 0,
+     "deliver_at_tick": null,
+     "active_mission": null,
+     "required_hangar_level": 1,
+     "readiness": {
+      "1": {
+       "ready": false,
+       "wear": 3,
+       "sp_after": -2,
+       "repair_clicks": 1,
+       "repair_ap": 1
+      },
+      "2": {
+       "ready": false,
+       "wear": 6,
+       "sp_after": -5,
+       "repair_clicks": 1,
+       "repair_ap": 1
+      },
+      "3": {
+       "ready": false,
+       "wear": 9,
+       "sp_after": -8,
+       "repair_clicks": 2,
+       "repair_ap": 2
+      },
+      "4": {
+       "ready": false,
+       "wear": 12,
+       "sp_after": -11,
+       "repair_clicks": 2,
+       "repair_ap": 2
+      },
+      "5": {
+       "ready": false,
+       "wear": 15,
+       "sp_after": -14,
+       "repair_clicks": 3,
+       "repair_ap": 3
+      }
+     },
+     "inactive": false,
+     "inactive_reason": null
+    }
+   },
+   {
+    "bay": 2,
+    "open": true,
+    "required_level": 2,
+    "hangar_level": 3,
+    "hangar_status": 20,
+    "ship": null
+   },
+   {
+    "bay": 3,
+    "open": true,
+    "required_level": 3,
+    "hangar_level": 3,
+    "hangar_status": 20,
+    "ship": null
+   }
+  ],
+  "pendingShips": [],
+  "shipTypes": [
+   {
+    "id": 85,
+    "name": "ship_drone"
+   },
+   {
+    "id": 47,
+    "name": "ship_freighter"
+   },
+   {
+    "id": 37,
+    "name": "ship_corvette"
+   }
+  ],
+  "hasPilot": true,
+  "shipCosts": {
+   "37": {
+    "cost": 800,
+    "delivery_ticks": 3,
+    "max_consul_ap": 5
+   },
+   "47": {
+    "cost": 500,
+    "delivery_ticks": 2,
+    "max_consul_ap": 3
+   },
+   "85": {
+    "cost": 300,
+    "delivery_ticks": 1,
+    "max_consul_ap": 2
+   }
+  },
+  "consulApDiscount": 180,
+  "canUseNexusCredit": true,
+  "hasAktivierterKonsul": true,
+  "verfuegbareVerhandlungsAP": 0,
+  "commissionedShipIds": [
+   85
+  ],
+  "firstVisit": true,
+  "missionCatalog": [
+   {
+    "key": "mission_courier_run",
+    "family": "trade",
+    "family_name": "⟦pathdepth.family_trade⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_courier_run_name⟧",
+    "desc": "⟦missions.mission_courier_run_desc⟧",
+    "reward_label": "⟦missions.reward_credits|{\"amount\":\"180\"}⟧",
+    "ships": [
+     "drone"
+    ],
+    "sol_distance": 1,
+    "duration": 2,
+    "ap_cost": 1,
+    "ap_available": 0,
+    "organika": 3,
+    "organika_available": 0,
+    "availability": "missing_ap",
+    "gate": null,
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "easy",
+      "label": "⟦missions.difficulty_easy⟧",
+      "chance_pct": 95,
+      "reward_multiplier": 0.7
+     },
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_recon_flight",
+    "family": "exploration",
+    "family_name": "⟦pathdepth.family_exploration⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_recon_flight_name⟧",
+    "desc": "⟦missions.mission_recon_flight_desc⟧",
+    "reward_label": "⟦missions.reward_reveal_tiles|{\"amount\":\"2\"}⟧",
+    "ships": [
+     "drone"
+    ],
+    "sol_distance": 1,
+    "duration": 2,
+    "ap_cost": 1,
+    "ap_available": 0,
+    "organika": 3,
+    "organika_available": 0,
+    "availability": "missing_ap",
+    "gate": null,
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "easy",
+      "label": "⟦missions.difficulty_easy⟧",
+      "chance_pct": 95,
+      "reward_multiplier": 0.7
+     },
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_find_salvage",
+    "family": "salvage",
+    "family_name": "⟦pathdepth.family_salvage⟧",
+    "family_level": 0,
+    "family_scales": false,
+    "name": "⟦missions.mission_find_salvage_name⟧",
+    "desc": "⟦missions.mission_find_salvage_desc⟧",
+    "reward_label": "⟦missions.reward_find_salvage⟧",
+    "ships": [
+     "drone",
+     "freighter"
+    ],
+    "sol_distance": 1,
+    "duration": 2,
+    "ap_cost": 1,
+    "ap_available": 0,
+    "organika": 3,
+    "organika_available": 0,
+    "availability": "missing_target",
+    "gate": null,
+    "target_type": "find_tile",
+    "targets": [],
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 100,
+      "reward_multiplier": 1
+     }
+    ],
+    "roll": false
+   },
+   {
+    "key": "mission_data_sweep",
+    "family": "exploration",
+    "family_name": "⟦pathdepth.family_exploration⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_data_sweep_name⟧",
+    "desc": "⟦missions.mission_data_sweep_desc⟧",
+    "reward_label": "⟦missions.reward_research_ap|{\"amount\":\"3\"}⟧",
+    "ships": [
+     "drone"
+    ],
+    "sol_distance": 3,
+    "duration": 6,
+    "ap_cost": 2,
+    "ap_available": 0,
+    "organika": 9,
+    "organika_available": 0,
+    "availability": "missing_knowledge",
+    "gate": {
+     "knowledge": "cartography",
+     "knowledge_label": "⟦techtree.knowledge_cartography⟧",
+     "required_level": 1,
+     "current_level": 0
+    },
+    "target_type": "knowledge",
+    "targets": [
+     {
+      "research_id": 90,
+      "label": "⟦techtree.knowledge_construction⟧",
+      "level": 0
+     },
+     {
+      "research_id": 91,
+      "label": "⟦techtree.knowledge_cartography⟧",
+      "level": 0
+     },
+     {
+      "research_id": 92,
+      "label": "⟦techtree.knowledge_geology⟧",
+      "level": 0
+     },
+     {
+      "research_id": 93,
+      "label": "⟦techtree.knowledge_agronomy⟧",
+      "level": 0
+     },
+     {
+      "research_id": 94,
+      "label": "⟦techtree.knowledge_health⟧",
+      "level": 0
+     },
+     {
+      "research_id": 95,
+      "label": "⟦techtree.knowledge_trade⟧",
+      "level": 0
+     },
+     {
+      "research_id": 96,
+      "label": "⟦techtree.knowledge_defense⟧",
+      "level": 0
+     }
+    ],
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     },
+     {
+      "key": "hard",
+      "label": "⟦missions.difficulty_hard⟧",
+      "chance_pct": 70,
+      "reward_multiplier": 1.4
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_long_range_expedition",
+    "family": "exploration",
+    "family_name": "⟦pathdepth.family_exploration⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_long_range_expedition_name⟧",
+    "desc": "⟦missions.mission_long_range_expedition_desc⟧",
+    "reward_label": "⟦missions.reward_loot_table|{\"options\":\"⟦missions.reward_credits|{\\\"amount\\\":\\\"700–1100\\\"}⟧ / ⟦missions.reward_compounds|{\\\"amount\\\":\\\"8–12\\\"}⟧ / ⟦missions.reward_regolith|{\\\"amount\\\":\\\"30–45\\\"}⟧\"}⟧",
+    "ships": [
+     "drone"
+    ],
+    "sol_distance": 5,
+    "duration": 10,
+    "ap_cost": 3,
+    "ap_available": 0,
+    "organika": 15,
+    "organika_available": 0,
+    "availability": "missing_knowledge",
+    "gate": {
+     "knowledge": "cartography",
+     "knowledge_label": "⟦techtree.knowledge_cartography⟧",
+     "required_level": 3,
+     "current_level": 0
+    },
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     },
+     {
+      "key": "hard",
+      "label": "⟦missions.difficulty_hard⟧",
+      "chance_pct": 70,
+      "reward_multiplier": 1.4
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_supply_run",
+    "family": "supply",
+    "family_name": "⟦pathdepth.family_supply⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_supply_run_name⟧",
+    "desc": "⟦missions.mission_supply_run_desc⟧",
+    "reward_label": "⟦missions.reward_organics|{\"amount\":\"10\"}⟧",
+    "ships": [
+     "freighter"
+    ],
+    "sol_distance": 1,
+    "duration": 2,
+    "ap_cost": 1,
+    "ap_available": 0,
+    "organika": 3,
+    "organika_available": 0,
+    "availability": "missing_ap",
+    "gate": null,
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "easy",
+      "label": "⟦missions.difficulty_easy⟧",
+      "chance_pct": 95,
+      "reward_multiplier": 0.7
+     },
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_trade_convoy",
+    "family": "trade",
+    "family_name": "⟦pathdepth.family_trade⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_trade_convoy_name⟧",
+    "desc": "⟦missions.mission_trade_convoy_desc⟧",
+    "reward_label": "⟦missions.reward_credits|{\"amount\":\"520\"}⟧ + ⟦missions.reward_trust⟧",
+    "ships": [
+     "freighter"
+    ],
+    "sol_distance": 3,
+    "duration": 6,
+    "ap_cost": 2,
+    "ap_available": 0,
+    "organika": 9,
+    "organika_available": 0,
+    "availability": "missing_knowledge",
+    "gate": {
+     "knowledge": "trade",
+     "knowledge_label": "⟦techtree.knowledge_trade⟧",
+     "required_level": 1,
+     "current_level": 0
+    },
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     },
+     {
+      "key": "hard",
+      "label": "⟦missions.difficulty_hard⟧",
+      "chance_pct": 70,
+      "reward_multiplier": 1.4
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_aid_transport",
+    "family": "supply",
+    "family_name": "⟦pathdepth.family_supply⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_aid_transport_name⟧",
+    "desc": "⟦missions.mission_aid_transport_desc⟧",
+    "reward_label": "⟦missions.reward_credits|{\"amount\":\"180\"}⟧ + ⟦missions.reward_trust⟧",
+    "ships": [
+     "freighter"
+    ],
+    "sol_distance": 2,
+    "duration": 4,
+    "ap_cost": 1,
+    "ap_available": 0,
+    "organika": 16,
+    "organika_available": 0,
+    "availability": "missing_ap",
+    "gate": null,
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "easy",
+      "label": "⟦missions.difficulty_easy⟧",
+      "chance_pct": 95,
+      "reward_multiplier": 0.7
+     },
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_salvage_sweep",
+    "family": "salvage",
+    "family_name": "⟦pathdepth.family_salvage⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_salvage_sweep_name⟧",
+    "desc": "⟦missions.mission_salvage_sweep_desc⟧",
+    "reward_label": "⟦missions.reward_compounds|{\"amount\":\"6–10\"}⟧",
+    "ships": [
+     "freighter",
+     "corvette"
+    ],
+    "sol_distance": 4,
+    "duration": 8,
+    "ap_cost": 3,
+    "ap_available": 0,
+    "organika": 12,
+    "organika_available": 0,
+    "availability": "missing_knowledge",
+    "gate": {
+     "knowledge": "construction",
+     "knowledge_label": "⟦techtree.knowledge_construction⟧",
+     "required_level": 1,
+     "current_level": 0
+    },
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     },
+     {
+      "key": "hard",
+      "label": "⟦missions.difficulty_hard⟧",
+      "chance_pct": 70,
+      "reward_multiplier": 1.4
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_ruin_expedition",
+    "family": "salvage",
+    "family_name": "⟦pathdepth.family_salvage⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_ruin_expedition_name⟧",
+    "desc": "⟦missions.mission_ruin_expedition_desc⟧",
+    "reward_label": "⟦missions.reward_credits|{\"amount\":\"440\"}⟧",
+    "ships": [
+     "freighter",
+     "corvette"
+    ],
+    "sol_distance": 4,
+    "duration": 8,
+    "ap_cost": 3,
+    "ap_available": 0,
+    "organika": 12,
+    "organika_available": 0,
+    "availability": "missing_target",
+    "gate": null,
+    "target_type": "ruin_tile",
+    "targets": [],
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     },
+     {
+      "key": "hard",
+      "label": "⟦missions.difficulty_hard⟧",
+      "chance_pct": 70,
+      "reward_multiplier": 1.4
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_escort_convoy",
+    "family": "protection",
+    "family_name": "⟦pathdepth.family_protection⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_escort_convoy_name⟧",
+    "desc": "⟦missions.mission_escort_convoy_desc⟧",
+    "reward_label": "⟦missions.reward_credits|{\"amount\":\"560\"}⟧",
+    "ships": [
+     "corvette"
+    ],
+    "sol_distance": 3,
+    "duration": 6,
+    "ap_cost": 2,
+    "ap_available": 0,
+    "organika": 9,
+    "organika_available": 0,
+    "availability": "missing_ap",
+    "gate": null,
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     },
+     {
+      "key": "hard",
+      "label": "⟦missions.difficulty_hard⟧",
+      "chance_pct": 70,
+      "reward_multiplier": 1.4
+     }
+    ],
+    "roll": true
+   },
+   {
+    "key": "mission_perimeter_patrol",
+    "family": "protection",
+    "family_name": "⟦pathdepth.family_protection⟧",
+    "family_level": 0,
+    "family_scales": true,
+    "name": "⟦missions.mission_perimeter_patrol_name⟧",
+    "desc": "⟦missions.mission_perimeter_patrol_desc⟧",
+    "reward_label": "⟦missions.reward_credits|{\"amount\":\"440\"}⟧ + ⟦missions.reward_trust⟧",
+    "ships": [
+     "corvette"
+    ],
+    "sol_distance": 3,
+    "duration": 6,
+    "ap_cost": 2,
+    "ap_available": 0,
+    "organika": 9,
+    "organika_available": 0,
+    "availability": "missing_knowledge",
+    "gate": {
+     "knowledge": "defense",
+     "knowledge_label": "⟦techtree.knowledge_defense⟧",
+     "required_level": 1,
+     "current_level": 0
+    },
+    "target_type": null,
+    "targets": null,
+    "difficulty_options": [
+     {
+      "key": "normal",
+      "label": "⟦missions.difficulty_normal⟧",
+      "chance_pct": 80,
+      "reward_multiplier": 1
+     },
+     {
+      "key": "hard",
+      "label": "⟦missions.difficulty_hard⟧",
+      "chance_pct": 70,
+      "reward_multiplier": 1.4
+     }
+    ],
+    "roll": true
+   }
+  ],
+  "hangarMaxLevel": 3,
+  "maxShipStatus": 20,
+  "yieldPerLevelPct": 5,
+  "trainingMaxLevel": 5,
+  "trainingBuildingGate": {
+   "1": 1,
+   "2": 1,
+   "3": 2,
+   "4": 2,
+   "5": 3
+  }
+ }
+}
+{
+ "call": "GET /cantina",
+ "status": 200,
+ "answer": {
+  "relationships": [
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 1,
+    "level_cap": 5,
+    "met": true,
+    "ap_cap": null,
+    "unlock_level": null,
+    "locked_until": null,
+    "present": true,
+    "conversation": {
+     "cap": {
+      "cap": 2,
+      "spent": 0,
+      "remaining": 2
+     },
+     "talked_today": false,
+     "to_next_level": 1,
+     "options": [
+      {
+       "key": "short",
+       "name": "short",
+       "ap": 1,
+       "cost": 1,
+       "wasted": 0,
+       "capped": false,
+       "available": true,
+       "requires_cantina_level": 1,
+       "locked_line_key": null,
+       "locked_line": null
+      },
+      {
+       "key": "long",
+       "name": "long",
+       "ap": 2,
+       "cost": 2,
+       "wasted": 1,
+       "capped": false,
+       "available": true,
+       "requires_cantina_level": 3,
+       "locked_line_key": null,
+       "locked_line": null
+      }
+     ]
+    },
+    "key": "bartender",
+    "name": "Tomas"
+   },
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 1,
+    "level_cap": 5,
+    "met": true,
+    "ap_cap": null,
+    "unlock_level": null,
+    "locked_until": null,
+    "present": false,
+    "conversation": {
+     "cap": {
+      "cap": 2,
+      "spent": 0,
+      "remaining": 2
+     },
+     "talked_today": false,
+     "to_next_level": 1,
+     "options": [
+      {
+       "key": "short",
+       "name": "short",
+       "ap": 1,
+       "cost": 1,
+       "wasted": 0,
+       "capped": false,
+       "available": true,
+       "requires_cantina_level": 1,
+       "locked_line_key": null,
+       "locked_line": null
+      },
+      {
+       "key": "long",
+       "name": "long",
+       "ap": 2,
+       "cost": 2,
+       "wasted": 1,
+       "capped": false,
+       "available": true,
+       "requires_cantina_level": 3,
+       "locked_line_key": null,
+       "locked_line": null
+      }
+     ]
+    },
+    "key": "founder",
+    "name": "Aldra"
+   },
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 1,
+    "level_cap": 5,
+    "met": false,
+    "ap_cap": null,
+    "unlock_level": null,
+    "locked_until": null,
+    "present": true,
+    "conversation": {
+     "cap": {
+      "cap": 2,
+      "spent": 0,
+      "remaining": 2
+     },
+     "talked_today": false,
+     "to_next_level": 1,
+     "options": [
+      {
+       "key": "short",
+       "name": "short",
+       "ap": 1,
+       "cost": 1,
+       "wasted": 0,
+       "capped": false,
+       "available": true,
+       "requires_cantina_level": 1,
+       "locked_line_key": null,
+       "locked_line": null
+      },
+      {
+       "key": "long",
+       "name": "long",
+       "ap": 2,
+       "cost": 2,
+       "wasted": 1,
+       "capped": false,
+       "available": true,
+       "requires_cantina_level": 3,
+       "locked_line_key": null,
+       "locked_line": null
+      }
+     ]
+    },
+    "key": "gambler",
+    "name": "Zara"
+   },
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 1,
+    "level_cap": 5,
+    "met": false,
+    "ap_cap": null,
+    "unlock_level": null,
+    "locked_until": null,
+    "present": true,
+    "conversation": {
+     "cap": {
+      "cap": 2,
+      "spent": 0,
+      "remaining": 2
+     },
+     "talked_today": false,
+     "to_next_level": 1,
+     "options": [
+      {
+       "key": "short",
+       "name": "short",
+       "ap": 1,
+       "cost": 1,
+       "wasted": 0,
+       "capped": false,
+       "available": true,
+       "requires_cantina_level": 1,
+       "locked_line_key": null,
+       "locked_line": null
+      },
+      {
+       "key": "long",
+       "name": "long",
+       "ap": 2,
+       "cost": 2,
+       "wasted": 1,
+       "capped": false,
+       "available": true,
+       "requires_cantina_level": 3,
+       "locked_line_key": null,
+       "locked_line": null
+      }
+     ]
+    },
+    "key": "preacher",
+    "name": "Sorel"
+   }
+  ],
+  "bartender": {
+   "relationship_level": 0,
+   "ap_bonus": 0,
+   "advice_every_sols": null,
+   "advice_in_sols": 0,
+   "talked_today": false,
+   "today_result": null,
+   "advice_open": false
+  },
+  "offers": [
+   {
+    "id": 501,
+    "visit_id": null,
+    "give_resource_id": 3,
+    "give_amount": 30,
+    "get_resource_id": 1,
+    "get_amount": 765,
+    "expires_tick": 8,
+    "is_accepted": false,
+    "is_negotiated": 0
+   },
+   {
+    "id": 600,
+    "visit_id": null,
+    "give_resource_id": 3,
+    "give_amount": 25,
+    "get_resource_id": 4,
+    "get_amount": 6,
+    "expires_tick": 9,
+    "is_accepted": false,
+    "is_negotiated": 0
+   }
+  ],
+  "offerTerms": {
+   "501": {
+    "give_resource_id": 3,
+    "give_amount": 30,
+    "get_resource_id": 1,
+    "get_amount": 918,
+    "base_give_amount": 30,
+    "base_get_amount": 765,
+    "fixed_price": false,
+    "negotiated": false,
+    "negotiation_bonus": 0,
+    "negotiation_bonus_offered": 0.2,
+    "get_amount_if_negotiated": 1071,
+    "advantage": {
+     "channel": "bar",
+     "sources": [
+      {
+       "key": "consul",
+       "label_key": "colony.trade_source_consul",
+       "value": 0.2,
+       "percent": 20
+      },
+      {
+       "key": "trading_post",
+       "label_key": "colony.trade_source_trading_post",
+       "value": 0,
+       "percent": 0
+      },
+      {
+       "key": "trade_knowledge",
+       "label_key": "colony.trade_source_trade_knowledge",
+       "value": 0,
+       "percent": 0
+      }
+     ],
+     "total": 0.2,
+     "total_percent": 20,
+     "capped": false
+    }
+   },
+   "600": {
+    "give_resource_id": 3,
+    "give_amount": 25,
+    "get_resource_id": 4,
+    "get_amount": 7,
+    "base_give_amount": 25,
+    "base_get_amount": 6,
+    "fixed_price": false,
+    "negotiated": false,
+    "negotiation_bonus": 0,
+    "negotiation_bonus_offered": 0.2,
+    "get_amount_if_negotiated": 8,
+    "advantage": {
+     "channel": "bar",
+     "sources": [
+      {
+       "key": "consul",
+       "label_key": "colony.trade_source_consul",
+       "value": 0.2,
+       "percent": 20
+      },
+      {
+       "key": "trading_post",
+       "label_key": "colony.trade_source_trading_post",
+       "value": 0,
+       "percent": 0
+      },
+      {
+       "key": "trade_knowledge",
+       "label_key": "colony.trade_source_trade_knowledge",
+       "value": 0,
+       "percent": 0
+      }
+     ],
+     "total": 0.2,
+     "total_percent": 20,
+     "capped": false
+    }
+   }
+  },
+  "offerDialogs": {
+   "501": {
+    "fixed_price": false,
+    "negotiated": false,
+    "can_negotiate": true,
+    "credits_give": false,
+    "give_resource_id": 3,
+    "get_resource_id": 1,
+    "give_label": "⟦resources.res_regolith⟧",
+    "get_label": "⟦resources.res_credits⟧",
+    "give_amount": 30,
+    "base_give": 30,
+    "base_get": 765,
+    "advantage": {
+     "channel": "bar",
+     "total_percent": 20,
+     "total_text": "+20 %",
+     "sign": "+",
+     "lines": [
+      {
+       "key": "consul",
+       "label": "⟦colony.trade_line_consul|{\"rank\":2}⟧",
+       "short": "⟦colony.trade_short_consul|{\"rank\":2}⟧ +20",
+       "percent": 20,
+       "percent_text": "+20 %"
+      }
+     ],
+     "sources_text": "⟦colony.trade_short_consul|{\"rank\":2}⟧ +20",
+     "summary": "⟦colony.trade_advantage_header|{\"total\":\"+20 %\",\"sources\":\"⟦colony.trade_short_consul|{\\\"rank\\\":2}⟧ +20\"}⟧",
+     "hints": [
+      "⟦colony.trade_hint_trading_post_bar|{\"cc\":4,\"percent\":12}⟧"
+     ]
+    },
+    "amount_safe": 918,
+    "plus_safe": 153,
+    "amount_negotiated": 1071,
+    "plus_negotiated": 306,
+    "bonus_amount": 153,
+    "negotiation_percent": 20,
+    "chance": {
+     "total_percent": 65,
+     "lose_percent": 35,
+     "breakdown": "⟦colony.bar_offer_chance_base_only|{\"total\":65,\"rank\":2}⟧"
+    },
+    "negotiation_sum": "⟦colony.bar_offer_negotiation_sum|{\"percent\":20,\"base\":765,\"advantage\":153,\"bonus\":153,\"total\":1071,\"resource\":\"⟦resources.res_credits⟧\"}⟧",
+    "base_credits_text": null,
+    "price_stays_text": null,
+    "fixed_price_note": null
+   },
+   "600": {
+    "fixed_price": false,
+    "negotiated": false,
+    "can_negotiate": true,
+    "credits_give": false,
+    "give_resource_id": 3,
+    "get_resource_id": 4,
+    "give_label": "⟦resources.res_regolith⟧",
+    "get_label": "⟦resources.res_werkstoffe⟧",
+    "give_amount": 25,
+    "base_give": 25,
+    "base_get": 6,
+    "advantage": {
+     "channel": "bar",
+     "total_percent": 20,
+     "total_text": "+20 %",
+     "sign": "+",
+     "lines": [
+      {
+       "key": "consul",
+       "label": "⟦colony.trade_line_consul|{\"rank\":2}⟧",
+       "short": "⟦colony.trade_short_consul|{\"rank\":2}⟧ +20",
+       "percent": 20,
+       "percent_text": "+20 %"
+      }
+     ],
+     "sources_text": "⟦colony.trade_short_consul|{\"rank\":2}⟧ +20",
+     "summary": "⟦colony.trade_advantage_header|{\"total\":\"+20 %\",\"sources\":\"⟦colony.trade_short_consul|{\\\"rank\\\":2}⟧ +20\"}⟧",
+     "hints": [
+      "⟦colony.trade_hint_trading_post_bar|{\"cc\":4,\"percent\":12}⟧"
+     ]
+    },
+    "amount_safe": 7,
+    "plus_safe": 1,
+    "amount_negotiated": 8,
+    "plus_negotiated": 2,
+    "bonus_amount": 1,
+    "negotiation_percent": 20,
+    "chance": {
+     "total_percent": 65,
+     "lose_percent": 35,
+     "breakdown": "⟦colony.bar_offer_chance_base_only|{\"total\":65,\"rank\":2}⟧"
+    },
+    "negotiation_sum": "⟦colony.bar_offer_negotiation_sum|{\"percent\":20,\"base\":6,\"advantage\":1,\"bonus\":1,\"total\":8,\"resource\":\"⟦resources.res_werkstoffe⟧\"}⟧",
+    "base_credits_text": null,
+    "price_stays_text": null,
+    "fixed_price_note": null
+   }
+  },
+  "negotiatedOffers": [],
+  "tradeAdvantage": {
+   "channel": "bar",
+   "total_percent": 20,
+   "total_text": "+20 %",
+   "sign": "+",
+   "lines": [
+    {
+     "key": "consul",
+     "label": "⟦colony.trade_line_consul|{\"rank\":2}⟧",
+     "short": "⟦colony.trade_short_consul|{\"rank\":2}⟧ +20",
+     "percent": 20,
+     "percent_text": "+20 %"
+    }
+   ],
+   "sources_text": "⟦colony.trade_short_consul|{\"rank\":2}⟧ +20",
+   "summary": "⟦colony.trade_advantage_header|{\"total\":\"+20 %\",\"sources\":\"⟦colony.trade_short_consul|{\\\"rank\\\":2}⟧ +20\"}⟧",
+   "hints": [
+    "⟦colony.trade_hint_trading_post_bar|{\"cc\":4,\"percent\":12}⟧"
+   ]
+  },
+  "merchantAdvantage": null,
+  "barLevel": 3,
+  "currentSol": 7,
+  "merchantVisit": null,
+  "merchantItems": [],
+  "merchantForecast": null,
+  "characterAssignment": {
+   "spot_1": {
+    "slug": "veteran",
+    "name": "Deva",
+    "role": "Military Veteran",
+    "game_role": "information"
+   },
+   "spot_2": {
+    "slug": "preacher",
+    "name": "Sorel",
+    "role": "Frontier Preacher",
+    "game_role": "story_hook"
+   },
+   "spot_3": {
+    "slug": "gambler",
+    "name": "Zara",
+    "role": "Professional Gambler",
+    "game_role": "dedicated"
+   },
+   "spot_4": {
+    "slug": "scrap_dealer",
+    "name": "Voss",
+    "role": "Scrap Dealer",
+    "game_role": "dedicated"
+   },
+   "spot_5": {
+    "slug": "information_broker",
+    "name": "Vesper",
+    "role": "Information Broker",
+    "game_role": "bar_trade"
+   }
+  },
+  "offerSpots": {
+   "500": "spot_1",
+   "501": "spot_2",
+   "600": "spot_3"
+  },
+  "firstVisit": true,
+  "offerApCost": 1,
+  "negotiateApCost": 1,
+  "hasConsul": true,
+  "encounter": null,
+  "storyEncounterSlug": null,
+  "concern": {
+   "id": 5,
+   "character_slug": "preacher",
+   "created_tick": 5,
+   "expires_tick": 7,
+   "is_resolved": false
+  },
+  "informationEncounter": null,
+  "knowledgeOptions": [
+   {
+    "id": 90,
+    "key": "construction",
+    "name": "⟦knowledge.construction⟧",
+    "selectable": true,
+    "blocked_reason": null,
+    "blocked_label": null
+   },
+   {
+    "id": 91,
+    "key": "cartography",
+    "name": "⟦knowledge.cartography⟧",
+    "selectable": true,
+    "blocked_reason": null,
+    "blocked_label": null
+   },
+   {
+    "id": 92,
+    "key": "geology",
+    "name": "⟦knowledge.geology⟧",
+    "selectable": true,
+    "blocked_reason": null,
+    "blocked_label": null
+   },
+   {
+    "id": 93,
+    "key": "agronomy",
+    "name": "⟦knowledge.agronomy⟧",
+    "selectable": true,
+    "blocked_reason": null,
+    "blocked_label": null
+   },
+   {
+    "id": 94,
+    "key": "health",
+    "name": "⟦knowledge.health⟧",
+    "selectable": false,
+    "blocked_reason": "requires_building",
+    "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
+   },
+   {
+    "id": 95,
+    "key": "trade",
+    "name": "⟦knowledge.trade⟧",
+    "selectable": true,
+    "blocked_reason": null,
+    "blocked_label": null
+   },
+   {
+    "id": 96,
+    "key": "defense",
+    "name": "⟦knowledge.defense⟧",
+    "selectable": false,
+    "blocked_reason": "requires_building",
+    "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
+   }
+  ],
+  "concernApCost": 1,
+  "devaKnowledgeChoices": [
+   {
+    "id": 92,
+    "key": "geology",
+    "name": "⟦knowledge.geology⟧",
+    "selectable": true,
+    "blocked_reason": null,
+    "blocked_label": null
+   },
+   {
+    "id": 94,
+    "key": "health",
+    "name": "⟦knowledge.health⟧",
+    "selectable": false,
+    "blocked_reason": "requires_building",
+    "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
+   }
+  ],
+  "characters": {
+   "bartender": {
+    "name": "Tomas",
+    "role": "Bartender",
+    "game_role": "permanent"
+   },
+   "smuggler": {
+    "name": "Dax",
+    "role": "Smuggler",
+    "game_role": "bar_trade"
+   },
+   "information_broker": {
+    "name": "Vesper",
+    "role": "Information Broker",
+    "game_role": "bar_trade"
+   },
+   "mechanic": {
+    "name": "Sarka",
+    "role": "Exhausted Mechanic",
+    "game_role": "bar_trade"
+   },
+   "corporate_rep": {
+    "name": "Orin",
+    "role": "Corporate Representative",
+    "game_role": "dedicated"
+   },
+   "founder": {
+    "name": "Aldra",
+    "role": "Former Colony Founder",
+    "game_role": "story_hook"
+   },
+   "gambler": {
+    "name": "Zara",
+    "role": "Professional Gambler",
+    "game_role": "dedicated"
+   },
+   "ai_researcher": {
+    "name": "Lenn",
+    "role": "Unlicensed AI Researcher",
+    "game_role": "information"
+   },
+   "veteran": {
+    "name": "Deva",
+    "role": "Military Veteran",
+    "game_role": "information"
+   },
+   "stranger": {
+    "name": null,
+    "role": "Mysterious Figure",
+    "game_role": "story_hook"
+   },
+   "doctor": {
+    "name": "Maret",
+    "role": "Colony Doctor",
+    "game_role": "bar_trade"
+   },
+   "preacher": {
+    "name": "Sorel",
+    "role": "Frontier Preacher",
+    "game_role": "story_hook"
+   },
+   "prospector": {
+    "name": "Fen",
+    "role": "Veteran Prospector",
+    "game_role": "bar_trade"
+   },
+   "mercenary": {
+    "name": "Juno",
+    "role": "Retired Mercenary",
+    "game_role": "bar_trade"
+   },
+   "scrap_dealer": {
+    "name": "Voss",
+    "role": "Scrap Dealer",
+    "game_role": "dedicated"
+   }
+  },
+  "concernHasFailureLine": false,
+  "informationOutcomeLines": {},
+  "conversationOptionCantinaLevel": {
+   "short": 1,
+   "long": 3
+  },
+  "relationshipMaxLevel": 5
+ }
+}
