@@ -18,22 +18,20 @@ npm run check      # types, lint, tests
 | `src/rules/` | ported rules |
 | `src/data/` | hand-kept game data: `config/*.ts` (values, with their history as comments), `reference.json` (resources, buildings, advisors, ships), `lang/*.json` (texts), `cantina_hotspots.json` |
 | `src/browser/` | the only place that may use browser APIs |
-| `test/golden/` | recordings of the former PHP game; frozen regression tests |
+| `test/` | Vitest; regression snapshots in `test/snapshots/` |
 | `bot/` | the playtest bot and its report tools |
 
-## Recordings (test/golden)
+## Tests
 
-The replay tests (`sols`, `trade`, `colony`, `hangar*`, `cantina*`, `salvage`, `training`, `hints`, `solReport`) play the recorded steps again
-and compare result and state after every step. They were recorded from the PHP game and now guard the TypeScript rules.
-After a deliberate rule change, record them anew from the TypeScript core and review the diff:
+Regression snapshots live in `test/snapshots/`:
 
-```
-UPDATE_GOLDENS=1 npx vitest run test/sols.test.ts      # a changed step is replaced, the file is rewritten
-```
+| Test | Frozen | Record anew after a deliberate change |
+|---|---|---|
+| `apiSnapshots.test.ts` | every screen and command answer of a few scripted situations | `npx vitest run test/apiSnapshots.test.ts -u` |
+| `longRun.test.ts` | whole runs, one line per Sol (amounts and the order of effects) | `npx vitest run test/longRun.test.ts -u` |
+| `bot.test.ts` | action sequences and balance figures of the playtest bot | `UPDATE_BOT_LOGS=1 npx vitest run test/bot.test.ts` |
 
-`test/golden.ts` does this (one step per line in the rewritten file, so git shows what moved). The older tests that import
-their golden directly (`actions`, `maps`, `new-run`, `run`, `phase2`, `objectives`, `rng`) and the API recordings
-(`api-*`) have no update mode; fix their expectations by hand.
+Never update blindly: review the diff. Everything else is tested with handwritten expectations.
 
 ## Ported
 
@@ -57,7 +55,8 @@ The offers, events and visits of the game state are named by their Sol, not by r
 ## The frontend on top of the core
 
 `src/api/` answers the frontend's calls from a session (current run and profile, stored in IndexedDB).
-`test/apiReads.test.ts` and `test/apiWrites.test.ts` compare status and body with recordings of the Laravel API.
+`test/apiSnapshots.test.ts` freezes every screen and command answer of a few scripted situations in `test/snapshots/api`
+(after a deliberate change: `npx vitest run test/apiSnapshots.test.ts -u`, then review the diff).
 How to start it: `../frontend/README.md`.
 
 Texts come from `src/data/lang/*.json`, edited by hand.

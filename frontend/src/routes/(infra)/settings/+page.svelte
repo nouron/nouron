@@ -79,6 +79,8 @@
 				{t('settings.onboarding_label')}
 			</label>
 			<p class="help">{t('settings.onboarding_help')}</p>
+			<!-- No cards while the switch is off, so there is nothing to bring back then. -->
+			<Button variant="secondary" disabled={busy || !d.onboarding_hints} onclick={() => save('info-cards', {})}>{t('settings.info_cards_restore')}</Button>
 		</section>
 
 		<section>
@@ -136,7 +138,7 @@
 	.help {
 		font-size: 0.85rem;
 		color: var(--color-text-secondary);
-		margin: var(--space-sm) 0 0;
+		margin: var(--space-sm) 0;
 	}
 	.field-error {
 		color: var(--color-danger);

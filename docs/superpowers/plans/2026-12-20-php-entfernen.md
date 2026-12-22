@@ -49,22 +49,23 @@ CI, Commit- und Schutz-Hooks und Werkzeuge entstehen als eigener Schritt nach Et
   `decisions`/`utility_summary` und `place_null_reasons`.
 - **Offene PHP-Fehler aus der ROADMAP** (Hungerzähler beim neuen Lauf, Anliegen ohne Kenntniswahl,
   Fach-Deckel nach Nexus-Sanktion) entscheiden, sobald PHP weg ist: in `game/` beheben oder streichen.
+  Erledigt 2026-12-22 (siehe ROADMAP); die Aufzeichnungen sind durch Snapshots ersetzt.
 - **Spielstand:** ändert sich die Kartenform (Etappe 6), bleiben gespeicherte Läufe bei der alten Karte.
 
 ## Checkliste Etappen 3 + 5 (gemeinsamer PR, Stand 2026-12-20)
 
-Bilder liegen bereits in `frontend/static/img`. Offen, und jeweils Bruchstelle, sobald `config/` oder composer weg sind:
+Abgehakt 2026-12-22 (PHP ist entfernt). Bilder liegen bereits in `frontend/static/img`. Offen, und jeweils Bruchstelle, sobald `config/` oder composer weg sind:
 
-- [ ] Vergleichsaufzeichnungen aus dem TS-Kern neu erzeugen können (Skript), **vor** dem Tag `letzter-php-stand`.
-- [ ] `game/src/data`: Werte und Texte werden die handgepflegte Quelle; `tools/port/export-data.php` entfällt.
-- [ ] `tools/phase1-budget.php` lädt `config/*.php` für das Regolith-Minimum; Owner-Frage: mit `ap-idle.php` schon in
+- [x] Vergleichsaufzeichnungen aus dem TS-Kern neu erzeugen können (Skript), **vor** dem Tag `letzter-php-stand`.
+- [x] `game/src/data`: Werte und Texte werden die handgepflegte Quelle; `tools/port/export-data.php` entfällt.
+- [x] `tools/phase1-budget.php` lädt `config/*.php` für das Regolith-Minimum; Owner-Frage: mit `ap-idle.php` schon in
       Etappe 5 nach TypeScript (Empfehlung), oder vorübergehend keine Balance-Auswertung.
-- [ ] Skill `nouron-balance-pass`: Quelle der Werte, Wert-Sweeps und Batch-Befehle (`npm run bot`).
-- [ ] `.claude/hooks/docs_check.py`: die Pflicht für `docs/game-reference.md` hängt an `config/*.php` — im selben PR auf
+- [x] Skill `nouron-balance-pass`: Quelle der Werte, Wert-Sweeps und Batch-Befehle (`npm run bot`).
+- [x] `.claude/hooks/docs_check.py`: die Pflicht für `docs/game-reference.md` hängt an `config/*.php` — im selben PR auf
       die neuen Dateien umstellen, sonst prüft sie still nichts mehr.
-- [ ] `.githooks/pre-commit` ruft Pint und Larastan auf.
-- [ ] CLAUDE.md (Quelle der Werte, Architektur, TDD-Befehle), PHP-Agenten, `docs/dev-setup-mysql.md`.
-- [ ] `lang/*/auth.php`, `feedback.php`: ungenutzt.
+- [x] `.githooks/pre-commit` ruft Pint und Larastan auf.
+- [x] CLAUDE.md (Quelle der Werte, Architektur, TDD-Befehle), PHP-Agenten, `docs/dev-setup-mysql.md`.
+- [x] `lang/*/auth.php`, `feedback.php`: ungenutzt.
 - [ ] `tools/image-gen`: Rohfassungen liegen noch in `public/img/_*` (unversioniert, beim Owner); Pfad mit umziehen.
 
 ## Ergebnis Etappe 1 (2026-12-20)

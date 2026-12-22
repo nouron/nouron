@@ -2655,17 +2655,17 @@ Nexus würde Kolonien belohnen, die ihre Milestone-Ziele übertreffen:
 #### Sanktionen (wenn der Spieler hinter Plan liegt)
 
 Nexus erhöht den Druck auf Kolonien, die Milestones verfehlen:
-- Berater kurz abgezogen ("vorübergehend für administrative Zwecke einberufen") — temporärer AP-Kapazitätsverlust (umgesetzt)
+- Wahl im Nexus-Funk (umgesetzt, Owner 2026-12-22): eine Strafgebühr, sofort in Credits fällig (was fehlt, geht auf die Nexus-Schuld), **oder** einen selbst gewählten Berater für kurze Zeit abstellen ("vorübergehend für administrative Zwecke einberufen"). Ohne Antwort bis zum Sol-Ende zieht der Nexus selbst einen Berater für länger ab. Ein abgezogener Berater liefert weder AP noch Boni und kann nicht entlassen werden. Spürbar, aber aufholbar.
 - *Geplant, nicht umgesetzt:* kleine Credits-Gebühr ("Overhead für Missionsaufsicht")
 - *Geplant, nicht umgesetzt:* Gnadenfrist-Verkürzung (siehe unten)
 
-Sanktionen erscheinen nie ohne vorherige Nexus-Funk-Warnung.
+Sanktionen erscheinen nie ohne vorherige Nexus-Funk-Warnung: Auch wer den zweiten Kontrollpunkt besteht, erfährt dort, was die Schlussprüfung kostet. Nur an dieser Stelle verlangt der Nexus-Funk eine Antwort.
 
 #### Gnadenfrist
 
 Der Countdown zum Missionsende ist sichtbar, sobald die letzten Sole vor dem Tick-Limit beginnen (`run.countdown_sols_before_limit`, §18.2 Fail State 3). Nexus tritt jetzt aktiver in Erscheinung (Phase-2-Sol, §18.4):
 
-- **Phase-2-Sol 65:** Wenn die letzte Stufe der Kontrollpunkt-Leiter verfehlt ist (eine Aufgabe erfüllt, eine zweite mindestens drei Viertel, siehe „2 von 3"-Mechanik oben), folgt eine Sanktion: Ein zufälliger Berater wird kurzzeitig abgezogen. *Geplant, noch nicht implementiert:* zusätzlich eine Verkürzung des effektiven Endes („Nexus Command hat die Frist vorgezogen").
+- **Phase-2-Sol 65:** Wenn die letzte Stufe der Kontrollpunkt-Leiter verfehlt ist (eine Aufgabe erfüllt, eine zweite mindestens drei Viertel, siehe „2 von 3"-Mechanik oben), folgt eine Sanktion (Wahl zwischen Strafgebühr und Berater, siehe „Sanktionen“). *Geplant, noch nicht implementiert:* zusätzlich eine Verkürzung des effektiven Endes („Nexus Command hat die Frist vorgezogen").
 - **Gesamt-Sol `tick_limit` − `countdown_sols_before_limit`:** Countdown-Meldung (§18.2 Fail State 3), unabhängig vom Phase-2-Sol.
 - *Geplant, noch nicht implementiert:* letzte Warnung 10 Sole vor dem Ende, falls immer noch keine Aufgabe erfüllt ist.
 - **Tick-Limit:** Run endet mit Fail State 3.
@@ -2977,7 +2977,7 @@ Die Frist lässt bewusst wenig Puffer über dem realistischen Korridor. Ein holp
 | 30 | ~45 | eine Aufgabe mindestens zur Hälfte | erste Nexus-Warnung |
 | 50 | ~65 | eine Aufgabe mindestens zu drei Vierteln, eine zweite mindestens zur Hälfte | zweite Warnung |
 | 55 (und danach) | ~70 | Prüfung der Schuldengrenze (Fail State 2), kein Leiter-Schritt | Fail |
-| 65 | ~80 | eine Aufgabe erfüllt, eine zweite mindestens zu drei Vierteln | Berater-Sanktion |
+| 65 | ~80 | eine Aufgabe erfüllt, eine zweite mindestens zu drei Vierteln | Strafgebühr oder Berater |
 
 Die Countdown-Meldung gehört nicht in diese Leiter. Sie hängt allein an der Gesamt-Frist und erscheint bei `tick_limit` − `countdown_sols_before_limit` (§18.2 Fail State 3), unabhängig davon, wann Phase 2 begonnen hat.
 

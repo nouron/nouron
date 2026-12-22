@@ -1,0 +1,274 @@
+{
+ "call": "POST /colony/tile/salvage",
+ "body": {
+  "q": 2,
+  "r": 0
+ },
+ "status": 200,
+ "answer": {
+  "ok": true,
+  "tile": {
+   "q": 2,
+   "r": 0,
+   "ring": 2,
+   "tile_type": "terrain_empty",
+   "event_type": null,
+   "is_colony_zone": 0,
+   "is_explored": true,
+   "is_deep_scanned": false,
+   "resource_amount": null,
+   "resource_max": null,
+   "has_signal": false,
+   "find": null
+  },
+  "completed": true,
+  "apAvailable": 7,
+  "regolith": 904,
+  "werkstoffe": 200,
+  "freeSupply": -8,
+  "activeHint": {
+   "rank": 3,
+   "key": "hint_2",
+   "text_key": "colony.onboarding_hint_2",
+   "text_params": {},
+   "target_url": "/colony",
+   "text": "⟦colony.onboarding_hint_2⟧"
+  }
+ }
+}
+{
+ "call": "POST /advisors/35/promote",
+ "status": 200,
+ "answer": {
+  "ok": true,
+  "slots": [
+   {
+    "position": 1,
+    "key": "engineer",
+    "name": "⟦advisors.engineer⟧",
+    "desc": "⟦advisors.engineer_desc⟧",
+    "personell_id": 35,
+    "hire_cost": 300,
+    "junior_ap": 1,
+    "junior_upkeep": 10,
+    "cc_required": 1,
+    "state": "active",
+    "advisor": {
+     "id": 35,
+     "rank": 2,
+     "rank_name": "Senior",
+     "ap_per_tick": 1,
+     "active_ticks": 500,
+     "progress_pct": 100,
+     "next_rank_ticks": 45,
+     "is_max_rank": false,
+     "is_unavailable": false,
+     "unavailable_until_tick": null,
+     "upkeep": 25
+    },
+    "is_path_open": false,
+    "preview_advisor_key": null,
+    "path_choices": [],
+    "dismissed_this_tick": false
+   },
+   {
+    "position": 2,
+    "key": "trader",
+    "name": "⟦advisors.trader⟧",
+    "desc": "⟦advisors.trader_desc⟧",
+    "personell_id": 92,
+    "hire_cost": 350,
+    "junior_ap": 1,
+    "junior_upkeep": 10,
+    "cc_required": 2,
+    "state": "active",
+    "advisor": {
+     "id": 92,
+     "rank": 1,
+     "rank_name": "Junior",
+     "ap_per_tick": 1,
+     "active_ticks": 500,
+     "progress_pct": 100,
+     "next_rank_ticks": 15,
+     "is_max_rank": false,
+     "is_unavailable": false,
+     "unavailable_until_tick": null,
+     "upkeep": 10
+    },
+    "is_path_open": false,
+    "preview_advisor_key": null,
+    "path_choices": [],
+    "dismissed_this_tick": false
+   },
+   {
+    "position": 3,
+    "key": "path_open_3",
+    "name": "⟦advisors.scientist⟧",
+    "desc": "⟦advisors.desc_path_open⟧",
+    "personell_id": null,
+    "hire_cost": 0,
+    "junior_ap": 0,
+    "junior_upkeep": 0,
+    "cc_required": 2,
+    "state": "empty",
+    "advisor": null,
+    "is_path_open": true,
+    "preview_advisor_key": "scientist",
+    "path_choices": [
+     {
+      "key": "scientist",
+      "label": "⟦advisors.path_label_scientist⟧",
+      "building": "⟦techtree.building_sciencelab⟧",
+      "image_slug": "sciencelab",
+      "advisor": "⟦advisors.scientist⟧",
+      "unlock": "⟦advisors.path_unlock_scientist⟧",
+      "url": "/colony?build=31",
+      "desc": "⟦advisors.path_choice_scientist⟧"
+     },
+     {
+      "key": "pilot",
+      "label": "⟦advisors.path_label_pilot⟧",
+      "building": "⟦techtree.building_hangar⟧",
+      "image_slug": "hangar",
+      "advisor": "⟦advisors.pilot⟧",
+      "unlock": "⟦advisors.path_unlock_pilot⟧",
+      "url": "/colony?build=44",
+      "desc": "⟦advisors.path_choice_pilot⟧"
+     }
+    ]
+   },
+   {
+    "position": 4,
+    "key": "path_open_4",
+    "name": "⟦advisors.pilot⟧",
+    "desc": "⟦advisors.desc_path_open⟧",
+    "personell_id": null,
+    "hire_cost": 0,
+    "junior_ap": 0,
+    "junior_upkeep": 0,
+    "cc_required": 2,
+    "state": "empty",
+    "advisor": null,
+    "is_path_open": true,
+    "preview_advisor_key": "pilot",
+    "path_choices": [
+     {
+      "key": "scientist",
+      "label": "⟦advisors.path_label_scientist⟧",
+      "building": "⟦techtree.building_sciencelab⟧",
+      "image_slug": "sciencelab",
+      "advisor": "⟦advisors.scientist⟧",
+      "unlock": "⟦advisors.path_unlock_scientist⟧",
+      "url": "/colony?build=31",
+      "desc": "⟦advisors.path_choice_scientist⟧"
+     },
+     {
+      "key": "pilot",
+      "label": "⟦advisors.path_label_pilot⟧",
+      "building": "⟦techtree.building_hangar⟧",
+      "image_slug": "hangar",
+      "advisor": "⟦advisors.pilot⟧",
+      "unlock": "⟦advisors.path_unlock_pilot⟧",
+      "url": "/colony?build=44",
+      "desc": "⟦advisors.path_choice_pilot⟧"
+     }
+    ]
+   }
+  ],
+  "slotInfo": {
+   "cc_level": 5,
+   "max": 4,
+   "used": 4,
+   "free": 0
+  },
+  "credits": 19850,
+  "apAvailable": 7,
+  "activeHint": {
+   "rank": 3,
+   "key": "hint_2",
+   "text_key": "colony.onboarding_hint_2",
+   "text_params": {},
+   "target_url": "/colony",
+   "text": "⟦colony.onboarding_hint_2⟧"
+  }
+ }
+}
+{
+ "call": "POST /colony/bar/accept-encounter/300",
+ "status": 200,
+ "answer": {
+  "ok": true,
+  "type": "wager",
+  "won": true,
+  "credits_amount": 80,
+  "give_resource_id": 3,
+  "ap_available": 6,
+  "credits_balance": 19930,
+  "give_resource_amount": 889
+ }
+}
+{
+ "call": "POST /colony/bar/accept-encounter/301",
+ "status": 200,
+ "answer": {
+  "ok": true,
+  "type": "auction",
+  "credits_amount": 90,
+  "give_resource_id": 4,
+  "ap_available": 5,
+  "credits_balance": 20020,
+  "give_resource_amount": 190
+ }
+}
+{
+ "call": "POST /colony/bar/accept-encounter/302",
+ "status": 200,
+ "answer": {
+  "ok": true,
+  "type": "contract",
+  "ends_tick": 3,
+  "ap_available": 4,
+  "credits_balance": 20020
+ }
+}
+{
+ "call": "POST /colony/bar/talk-to-bartender",
+ "body": {
+  "knowledge_id": 90
+ },
+ "status": 200,
+ "answer": {
+  "ok": true,
+  "success": true,
+  "ap_added": 1,
+  "interaction_count": 1,
+  "knowledge_result": {
+   "accepted": true,
+   "knowledge_id": 90,
+   "knowledge_key": "construction",
+   "ap_invested": 1,
+   "level_before": 0,
+   "level": 0,
+   "leveled_up": false,
+   "ap_forfeited": 0,
+   "block_reason": null,
+   "knowledge_name": "⟦knowledge.construction⟧",
+   "has_lab": false,
+   "ap_spend": null,
+   "ap_for_levelup": null,
+   "rough_progress": 1,
+   "rough_progress_label": "⟦knowledge.rough_progress_1⟧",
+   "effects": [],
+   "block_label": null
+  }
+ }
+}
+{
+ "call": "POST /colony/merchant/buy/0",
+ "status": 200,
+ "answer": {
+  "ok": true,
+  "message": "Kauf erfolgreich.",
+  "credits": 19920
+ }
+}

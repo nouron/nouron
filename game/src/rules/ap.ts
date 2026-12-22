@@ -10,10 +10,14 @@ function trustAp(trust: number): number {
   return config.game.trust.bands.reduce((ap, band) => (trust >= band.min ? band.ap : ap), 0);
 }
 
+/** A sanctioned advisor is away until the Sol named in the lock (Nexus checkpoint). */
+export function isLocked(state: GameState, advisor: { lockedUntilTick: number | null }): boolean {
+  return advisor.lockedUntilTick !== null && state.tick < advisor.lockedUntilTick;
+}
+
 export function apTotal(state: GameState): number {
-  // ponytail: a once-locked advisor never counts again, as in PHP (AdvisorService::getApBreakdown).
   const advisors = state.advisors
-    .filter((a) => a.lockedUntilTick === null)
+    .filter((a) => !isLocked(state, a))
     .reduce((sum, a) => sum + (byRank(config.game.advisor.ap_per_rank, a.rank) ?? 1), 0);
   const plague = state.plague && state.plague.untilTick >= state.tick ? state.plague.apReduction : 0;
   return Math.max(0, config.game.ap.base + advisors + trustAp(state.resources.trust) - plague);
@@ -32,7 +36,6 @@ export function spendAp(state: GameState, amount: number): void {
 /** The specialist advisor raises the per-Sol cap of their field. */
 export function capBonus(state: GameState, key: keyof typeof config.advisors): number {
   const advisor = state.advisors.find((a) => a.personellId === advisorId(key));
-  // Unlike the AP sum above, the field cap comes back once the lock has passed.
-  if (!advisor || (advisor.lockedUntilTick ?? -1) >= state.tick) return 0;
+  if (!advisor || isLocked(state, advisor)) return 0;
   return byRank(config.game.advisor.cap_bonus_per_rank, advisor.rank) ?? 0;
 }

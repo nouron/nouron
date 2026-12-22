@@ -110,6 +110,7 @@ Eine Sache, ein Name. Die Spalte **Spielbegriff** ist der Name im UI und in alle
 | Zielranking | Reihenfolge, in der der Bot Käufe plant. Nicht das Spielverhalten von Menschen. |
 | Batch / Messung | Ein Durchlauf mehrerer Bot-Partien mit festen Seeds; eine Änderung pro Messung. |
 | gemessen / gerechnet / Annahme | In Berichten gekennzeichnet: aus Reports belegt / aus Config berechnet / Deutung ohne Beleg. |
+| **Nexus-Sanktion** | `sanction`, `answerSanction` | Strafe am letzten Kontrollpunkt: im Nexus-Funk Strafgebühr zahlen oder einen Berater abstellen; ohne Antwort wählt der Nexus. |
 
 ## Namens-Fallen
 

@@ -5,7 +5,7 @@
 	import '#lib/styles/carousel.css';
 	import '#lib/styles/colony-shared.css';
 	import '#lib/styles/cantina.css';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import { api, ApiError } from '#lib/stores/api.ts';
 	import { refreshShell, setAp, shell } from '#lib/stores/shell.ts';
@@ -15,6 +15,7 @@
 	import Typed from '#lib/components/Typed.svelte';
 	import KnowledgeResultLine, { type KnowledgeResult } from './KnowledgeResultLine.svelte';
 	import { Carousel } from '#lib/carousel.svelte.ts';
+	import { swipeDismiss } from '#lib/swipeDismiss.ts';
 	import { assignSeats, PAGES, type Figure } from '#lib/cantinaSeats.ts';
 
 	type Char = { slug?: string; name?: string; role?: string; game_role?: string };
@@ -262,7 +263,27 @@
 		toast = { msg, type, modal: activeModal };
 		toastTimer = setTimeout(() => (toast = null), 3500);
 	}
+	// Phones: the floating dialog card can be swiped away like the other cards (lib/swipeDismiss.ts). `translate`
+	// leaves the card's own transform (slide-in) alone.
+	let dragX = $state(0);
+	const swipe = swipeDismiss({ enabled: () => carousel.mobile, onDrag: (dx) => (dragX = dx), onDismiss: () => open(null) });
+
+	// The dialog takes the focus and hands it back, so keyboard and screen-reader users can use and close it.
+	let modalClose = $state<HTMLButtonElement>();
+	let opener: HTMLElement | null = null;
+
+	function closeOnEscape(e: KeyboardEvent) {
+		// A native modal on top handles its own Esc.
+		if (e.key === 'Escape' && activeModal !== null && !document.querySelector('dialog[open]')) open(null);
+	}
+
 	function open(modal: string | null) {
+		if (modal !== null && activeModal === null) {
+			opener = document.activeElement as HTMLElement | null;
+			tick().then(() => modalClose?.focus({ preventScroll: true }));
+		} else if (modal === null) {
+			tick().then(() => opener?.focus({ preventScroll: true }));
+		}
 		activeModal = modal;
 		toast = null;
 	}
@@ -837,6 +858,8 @@
 	</section>
 {/snippet}
 
+<svelte:window onkeydown={closeOnEscape} />
+
 {#if loadError}<p class="error load-error" role="alert">{loadError}</p>{/if}
 
 {#if d && scene}
@@ -982,13 +1005,22 @@
 				<div class="cantina-modal-backdrop backdrop" onclick={() => open(null)} transition:fade={{ duration: 150 }}></div>
 			{/if}
 
+			<!-- svelte-ignore a11y_no_static_element_interactions (swipe is an extra way to close; the backdrop stays) -->
 			<div
 				class="cantina-modal"
 				class:cantina-modal--wide={hasRelation && !activeModal?.startsWith('rel_')}
 				class:open={activeModal !== null}
 				hidden={activeModal === null}
+				role="dialog"
+				tabindex="-1"
+				aria-label={t('colony.bar_title')}
+				style={dragX ? `translate: ${dragX}px 0; opacity: ${Math.max(0.35, 1 - Math.abs(dragX) / 320)}; transition: none` : undefined}
+				ontouchstart={swipe.touchstart}
+				ontouchmove={swipe.touchmove}
+				ontouchend={swipe.touchend}
+				ontouchcancel={swipe.touchcancel}
 			>
-				<button onclick={() => open(null)} class="cantina-modal-close" aria-label={t('colony.cancel')}>&times;</button>
+				<button bind:this={modalClose} onclick={() => open(null)} class="cantina-modal-close" aria-label={t('colony.cancel')}>&times;</button>
 
 				{#if activeModal === 'merchant' && (data.merchantVisit || corvanOffers.length)}
 					<CantinaDialog

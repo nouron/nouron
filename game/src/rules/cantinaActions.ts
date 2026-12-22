@@ -240,8 +240,9 @@ export function resolveConcern(state: GameState, createdTick: number, knowledgeI
   if (concern.resolved) fail('bar_concern_already_resolved');
   if (concern.expiresTick <= state.tick) fail('bar_concern_expired');
   const { slug } = concern;
-  if (slug === 'mechanic' && knowledgeId !== null && knowledgeBlocker(state, knowledgeId) !== null) {
-    fail('knowledge_not_selectable');
+  if (slug === 'mechanic') {
+    if (knowledgeId === null) fail('knowledge_id_required');
+    if (knowledgeBlocker(state, knowledgeId) !== null) fail('knowledge_not_selectable');
   }
   const rules = config.game.bar.concern;
   const costs: Partial<Record<string, number>> = rules.ap_cost;
@@ -279,6 +280,7 @@ export function resolveInformation(state: GameState, createdTick: number, knowle
   const chosen = knowledgeIds(rules.veteran.knowledge_choices).find((id) => id === knowledgeId) ?? null;
   const target = veteran ? chosen : lenn;
   const boost = found.outcome === 'knowledge_boost';
+  if (boost && target === null) fail('knowledge_id_required');
   // A boost into a knowledge that cannot take it is refused and stays unused.
   if (boost && target !== null && knowledgeBlocker(state, target) !== null) fail('knowledge_not_selectable');
 

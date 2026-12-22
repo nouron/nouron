@@ -1,5 +1,6 @@
 // Port of the economy phases of the GameTick command: decay, production, food, supply, trust,
 // credits and advisor upkeep. The order of the phases is part of the behaviour.
+import { isLocked } from './ap.ts';
 import { buildingById, config } from '../data.ts';
 import type { GameState } from '../state.ts';
 import { freeSupply, levelOf, statusValue, supplyCap, workplaces } from './economy.ts';
@@ -208,7 +209,7 @@ function upkeep(state: GameState): void {
   state.resources.credits -= paid;
   state.run.nexusDebt += due - paid;
   for (const advisor of state.advisors) {
-    if (advisor.lockedUntilTick === null) advisor.activeTicks++;
+    if (!isLocked(state, advisor)) advisor.activeTicks++;
   }
 }
 

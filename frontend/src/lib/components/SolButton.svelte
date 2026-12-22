@@ -7,7 +7,7 @@
 	import { api, ApiError } from '#lib/stores/api.ts';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { refreshShell, solEpoch } from '#lib/stores/shell.ts';
+	import { refreshShell, solEpoch, shell } from '#lib/stores/shell.ts';
 
 	type Line = {
 		key?: string;
@@ -59,7 +59,8 @@
 	async function handleClick() {
 		if (loading) return; // a Sol is already being computed (R11)
 		const { total } = await api<{ total: number }>('/sol/remaining-ap');
-		if (total > 0) confirmAp = total;
+		// An unanswered Nexus sanction is decided by the Sol end: always ask first.
+		if (total > 0 || $shell?.sanction_open) confirmAp = total;
 		else await submit();
 	}
 
@@ -189,8 +190,15 @@
 	<div class="sol-overlay" use:portal>
 		<div class="sol-dialog">
 			<h3 class="sol-dialog__title">{t('colony.sol_confirm_title')}</h3>
-			<p class="sol-dialog__body">{t('colony.sol_confirm_body', { ap: confirmAp })}</p>
-			<p class="sol-dialog__body">{t('colony.sol_confirm_expire')}</p>
+			{#if confirmAp > 0}
+				<p class="sol-dialog__body">{t('colony.sol_confirm_body', { ap: confirmAp })}</p>
+				<p class="sol-dialog__body">{t('colony.sol_confirm_expire')}</p>
+			{/if}
+			{#if $shell?.sanction_open}
+				<p class="sol-dialog__body" role="alert">
+					{t('comm_log.sanction_open')} <a href="/comm-log?tab=nexus" onclick={() => (confirmAp = null)}>{t('comm_log.tab_nexus')}</a>
+				</p>
+			{/if}
 			<div class="sol-dialog__actions">
 				<button type="button" class="sol-btn sol-btn--ghost" onclick={() => (confirmAp = null)}
 					>{t('colony.sol_confirm_keep_playing')}</button

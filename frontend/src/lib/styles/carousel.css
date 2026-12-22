@@ -93,8 +93,10 @@
     margin-top: 0.5rem;
 }
 
-/* 24px hit area (touch target); the visible 8px dot is drawn via ::before */
+/* The visible 8px dot is drawn via ::before; ::after stretches the touch area to 44px height without moving anything.
+   shortcut: width stays 24px, the dots sit that close; wider targets would mean spreading them. */
 .carousel-dot {
+    position: relative;
     width: 24px;
     height: 24px;
     display: inline-flex;
@@ -114,6 +116,12 @@
     corner-shape: round;
     background: #ccc;
     transition: background 0.15s;
+}
+
+.carousel-dot::after {
+    content: "";
+    position: absolute;
+    inset: -14px 0 -6px; /* mostly upward: the bottom navigation sits right below */
 }
 
 .carousel-dot--active::before {

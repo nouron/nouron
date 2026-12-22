@@ -1,0 +1,1219 @@
+{
+ "call": "GET /comm-log",
+ "status": 200,
+ "answer": {
+  "tab": "log",
+  "entries": [
+   {
+    "id": 29,
+    "sol": 8,
+    "event": "hangar.mission_aborted",
+    "area": "hangar",
+    "segments": [],
+    "icon": "bi-journal-text",
+    "text": "hangar.mission_aborted"
+   },
+   {
+    "id": 28,
+    "sol": 8,
+    "event": "hangar.mission_failed",
+    "area": "hangar",
+    "segments": [],
+    "icon": "bi-journal-text",
+    "text": "hangar.mission_failed"
+   },
+   {
+    "id": 27,
+    "sol": 8,
+    "event": "hangar.mission_completed",
+    "area": "hangar",
+    "segments": [],
+    "icon": "bi-journal-text",
+    "text": "hangar.mission_completed"
+   },
+   {
+    "id": 26,
+    "sol": 8,
+    "event": "colony.stipend_purchased",
+    "area": "colony",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦colony.stipend_button⟧ (⟦colony.stipend_tier_small⟧): "
+     },
+     {
+      "type": "amount",
+      "abbr": "CR",
+      "value": -100,
+      "variant": "res"
+     },
+     {
+      "type": "text",
+      "value": " ausgeschüttet."
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "colony.stipend_purchased"
+   },
+   {
+    "id": 25,
+    "sol": 8,
+    "event": "colony.passive_credits",
+    "area": "colony",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦colony.sol_report_passive_credits⟧: "
+     },
+     {
+      "type": "amount",
+      "abbr": "CR",
+      "value": 40,
+      "variant": "res"
+     },
+     {
+      "type": "text",
+      "value": " erhalten."
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "colony.passive_credits"
+   },
+   {
+    "id": 24,
+    "sol": 8,
+    "event": "techtree.level_down",
+    "area": "techtree",
+    "segments": [
+     {
+      "type": "text",
+      "value": "Stufe für "
+     },
+     {
+      "type": "knowledge",
+      "key": "knowledge_geology",
+      "label": "⟦techtree.knowledge_geology⟧",
+      "tooltip": {
+       "level": 1,
+       "link": "/nexus-db"
+      }
+     },
+     {
+      "type": "text",
+      "value": " mangels Wartung auf 1 gesunken."
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "techtree.level_down"
+   },
+   {
+    "id": 23,
+    "sol": 8,
+    "event": "techtree.level_down",
+    "area": "techtree",
+    "segments": [
+     {
+      "type": "text",
+      "value": "Stufe für "
+     },
+     {
+      "type": "building",
+      "key": "building_housingComplex",
+      "label": "⟦techtree.building_housingComplex⟧",
+      "tooltip": {
+       "level": 0,
+       "link": "/colony?building=28",
+       "link_label": "⟦entity_chip.label_tile_link⟧"
+      }
+     },
+     {
+      "type": "text",
+      "value": " mangels Wartung auf 0 gesunken."
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "techtree.level_down"
+   },
+   {
+    "id": 22,
+    "sol": 8,
+    "event": "encounter.storm_resolved",
+    "area": "encounter",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.storm_resolved|{\"abgewehrt\":1,\"beschaedigt\":2,\"kritisch\":0}⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "encounter.storm_resolved"
+   },
+   {
+    "id": 21,
+    "sol": 8,
+    "event": "colony.tile_salvaged",
+    "area": "colony",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.tile_salvaged_done⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "colony.tile_salvaged"
+   },
+   {
+    "id": 20,
+    "sol": 8,
+    "event": "colony.unknown_thing",
+    "area": "colony",
+    "segments": [],
+    "icon": "bi-journal-text",
+    "text": "colony.unknown_thing"
+   },
+   {
+    "id": 19,
+    "sol": 8,
+    "event": "encounter.plague_triggered",
+    "area": "encounter",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.plague_triggered⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "encounter.plague_triggered"
+   },
+   {
+    "id": 18,
+    "sol": 8,
+    "event": "encounter.instability_triggered",
+    "area": "encounter",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.instability_triggered|{\"sols\":3}⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "encounter.instability_triggered"
+   },
+   {
+    "id": 17,
+    "sol": 8,
+    "event": "encounter.storm_warning",
+    "area": "encounter",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.storm_warning_colony⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "encounter.storm_warning"
+   },
+   {
+    "id": 16,
+    "sol": 8,
+    "event": "merchant.visit",
+    "area": "merchant",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.merchant_visit⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "merchant.visit"
+   },
+   {
+    "id": 15,
+    "sol": 8,
+    "event": "trade.merchant_purchase",
+    "area": "trade",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.merchant_purchase⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "trade.merchant_purchase"
+   },
+   {
+    "id": 14,
+    "sol": 8,
+    "event": "colony.renamed",
+    "area": "colony",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.colony_renamed⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "colony.renamed"
+   },
+   {
+    "id": 13,
+    "sol": 8,
+    "event": "colony.tile_salvaged",
+    "area": "colony",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.tile_salvaged⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "colony.tile_salvaged"
+   },
+   {
+    "id": 12,
+    "sol": 8,
+    "event": "colony.tile_deep_scanned",
+    "area": "colony",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.tile_deep_scanned⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "colony.tile_deep_scanned"
+   },
+   {
+    "id": 11,
+    "sol": 8,
+    "event": "colony.tile_explored",
+    "area": "colony",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.tile_explored⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "colony.tile_explored"
+   },
+   {
+    "id": 9,
+    "sol": 8,
+    "event": "knowledge.bonus_breakthrough",
+    "area": "knowledge",
+    "segments": [
+     {
+      "type": "amount",
+      "abbr": "AP",
+      "value": 1,
+      "variant": "ap"
+     },
+     {
+      "type": "text",
+      "value": " ⟦comm_log.desc.knowledge_bonus_breakthrough|{\"name\":\"nobody\",\"knowledge\":\"⟦knowledge.geology⟧\",\"level\":2}⟧ ⟦comm_log.desc.knowledge_bonus_forfeited|{\"ap\":1,\"reason\":\"⟦knowledge.bonus_wait_gate⟧\"}⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "knowledge.bonus_breakthrough"
+   },
+   {
+    "id": 8,
+    "sol": 8,
+    "event": "knowledge.bonus_lapsed",
+    "area": "knowledge",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.knowledge_bonus_lapsed|{\"ap\":2,\"name\":\"data_sweep\",\"knowledge\":\"⟦knowledge.geology⟧\",\"reason\":\"⟦knowledge.bonus_wait_max_level⟧\"}⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "knowledge.bonus_lapsed"
+   },
+   {
+    "id": 7,
+    "sol": 8,
+    "event": "knowledge.bonus_breakthrough",
+    "area": "knowledge",
+    "segments": [
+     {
+      "type": "amount",
+      "abbr": "AP",
+      "value": 2,
+      "variant": "ap"
+     },
+     {
+      "type": "text",
+      "value": " ⟦comm_log.desc.knowledge_bonus|{\"name\":\"Sarka\",\"knowledge\":\"⟦knowledge.geology⟧\",\"level\":1}⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "knowledge.bonus_breakthrough"
+   },
+   {
+    "id": 6,
+    "sol": 8,
+    "event": "techtree.advisor_hired",
+    "area": "techtree",
+    "segments": [
+     {
+      "type": "advisor",
+      "key": "engineer",
+      "label": "⟦techtree.engineer⟧",
+      "tooltip": {
+       "link": "/nexus-db"
+      }
+     },
+     {
+      "type": "text",
+      "value": " eingestellt. Kosten: "
+     },
+     {
+      "type": "amount",
+      "abbr": "CR",
+      "value": -100,
+      "variant": "res"
+     },
+     {
+      "type": "text",
+      "value": "."
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "techtree.advisor_hired"
+   },
+   {
+    "id": 5,
+    "sol": 8,
+    "event": "colony.building_repaired",
+    "area": "colony",
+    "segments": [
+     {
+      "type": "building",
+      "key": "building_housingComplex",
+      "label": "⟦techtree.building_housingComplex⟧",
+      "tooltip": {
+       "level": null,
+       "link": "/colony?building=28&instance=1",
+       "link_label": "⟦entity_chip.label_tile_link⟧"
+      }
+     },
+     {
+      "type": "text",
+      "value": " repariert (20 / 20 Zustand)."
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "colony.building_repaired"
+   },
+   {
+    "id": 4,
+    "sol": 8,
+    "event": "colony.building_invested",
+    "area": "colony",
+    "segments": [
+     {
+      "type": "amount",
+      "abbr": "AP",
+      "value": 3,
+      "variant": "ap"
+     },
+     {
+      "type": "text",
+      "value": " in "
+     },
+     {
+      "type": "building",
+      "key": "building_housingComplex",
+      "label": "⟦techtree.building_housingComplex⟧",
+      "tooltip": {
+       "level": 2,
+       "link": "/colony?building=28&instance=1",
+       "link_label": "⟦entity_chip.label_tile_link⟧"
+      }
+     },
+     {
+      "type": "text",
+      "value": " investiert. Bau abgeschlossen — Stufe 2 erreicht."
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "colony.building_invested"
+   },
+   {
+    "id": 2,
+    "sol": 8,
+    "event": "colony.building_placed",
+    "area": "colony",
+    "segments": [
+     {
+      "type": "building",
+      "key": "building_bioFacility",
+      "label": "⟦techtree.building_bioFacility⟧",
+      "tooltip": {
+       "level": null,
+       "link": "/colony?building=41&instance=1",
+       "link_label": "⟦entity_chip.label_tile_link⟧"
+      }
+     },
+     {
+      "type": "text",
+      "value": " platziert."
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "colony.building_placed"
+   }
+  ],
+  "unreadCount": 1
+ }
+}
+{
+ "call": "GET /comm-log?tab=colony",
+ "status": 200,
+ "answer": {
+  "tab": "log",
+  "entries": [
+   {
+    "id": 29,
+    "sol": 8,
+    "event": "hangar.mission_aborted",
+    "area": "hangar",
+    "segments": [],
+    "icon": "bi-journal-text",
+    "text": "hangar.mission_aborted"
+   },
+   {
+    "id": 28,
+    "sol": 8,
+    "event": "hangar.mission_failed",
+    "area": "hangar",
+    "segments": [],
+    "icon": "bi-journal-text",
+    "text": "hangar.mission_failed"
+   },
+   {
+    "id": 27,
+    "sol": 8,
+    "event": "hangar.mission_completed",
+    "area": "hangar",
+    "segments": [],
+    "icon": "bi-journal-text",
+    "text": "hangar.mission_completed"
+   },
+   {
+    "id": 26,
+    "sol": 8,
+    "event": "colony.stipend_purchased",
+    "area": "colony",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦colony.stipend_button⟧ (⟦colony.stipend_tier_small⟧): "
+     },
+     {
+      "type": "amount",
+      "abbr": "CR",
+      "value": -100,
+      "variant": "res"
+     },
+     {
+      "type": "text",
+      "value": " ausgeschüttet."
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "colony.stipend_purchased"
+   },
+   {
+    "id": 25,
+    "sol": 8,
+    "event": "colony.passive_credits",
+    "area": "colony",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦colony.sol_report_passive_credits⟧: "
+     },
+     {
+      "type": "amount",
+      "abbr": "CR",
+      "value": 40,
+      "variant": "res"
+     },
+     {
+      "type": "text",
+      "value": " erhalten."
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "colony.passive_credits"
+   },
+   {
+    "id": 24,
+    "sol": 8,
+    "event": "techtree.level_down",
+    "area": "techtree",
+    "segments": [
+     {
+      "type": "text",
+      "value": "Stufe für "
+     },
+     {
+      "type": "knowledge",
+      "key": "knowledge_geology",
+      "label": "⟦techtree.knowledge_geology⟧",
+      "tooltip": {
+       "level": 1,
+       "link": "/nexus-db"
+      }
+     },
+     {
+      "type": "text",
+      "value": " mangels Wartung auf 1 gesunken."
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "techtree.level_down"
+   },
+   {
+    "id": 23,
+    "sol": 8,
+    "event": "techtree.level_down",
+    "area": "techtree",
+    "segments": [
+     {
+      "type": "text",
+      "value": "Stufe für "
+     },
+     {
+      "type": "building",
+      "key": "building_housingComplex",
+      "label": "⟦techtree.building_housingComplex⟧",
+      "tooltip": {
+       "level": 0,
+       "link": "/colony?building=28",
+       "link_label": "⟦entity_chip.label_tile_link⟧"
+      }
+     },
+     {
+      "type": "text",
+      "value": " mangels Wartung auf 0 gesunken."
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "techtree.level_down"
+   },
+   {
+    "id": 22,
+    "sol": 8,
+    "event": "encounter.storm_resolved",
+    "area": "encounter",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.storm_resolved|{\"abgewehrt\":1,\"beschaedigt\":2,\"kritisch\":0}⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "encounter.storm_resolved"
+   },
+   {
+    "id": 21,
+    "sol": 8,
+    "event": "colony.tile_salvaged",
+    "area": "colony",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.tile_salvaged_done⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "colony.tile_salvaged"
+   },
+   {
+    "id": 20,
+    "sol": 8,
+    "event": "colony.unknown_thing",
+    "area": "colony",
+    "segments": [],
+    "icon": "bi-journal-text",
+    "text": "colony.unknown_thing"
+   },
+   {
+    "id": 19,
+    "sol": 8,
+    "event": "encounter.plague_triggered",
+    "area": "encounter",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.plague_triggered⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "encounter.plague_triggered"
+   },
+   {
+    "id": 18,
+    "sol": 8,
+    "event": "encounter.instability_triggered",
+    "area": "encounter",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.instability_triggered|{\"sols\":3}⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "encounter.instability_triggered"
+   },
+   {
+    "id": 17,
+    "sol": 8,
+    "event": "encounter.storm_warning",
+    "area": "encounter",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.storm_warning_colony⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "encounter.storm_warning"
+   },
+   {
+    "id": 16,
+    "sol": 8,
+    "event": "merchant.visit",
+    "area": "merchant",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.merchant_visit⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "merchant.visit"
+   },
+   {
+    "id": 15,
+    "sol": 8,
+    "event": "trade.merchant_purchase",
+    "area": "trade",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.merchant_purchase⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "trade.merchant_purchase"
+   },
+   {
+    "id": 14,
+    "sol": 8,
+    "event": "colony.renamed",
+    "area": "colony",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.colony_renamed⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "colony.renamed"
+   },
+   {
+    "id": 13,
+    "sol": 8,
+    "event": "colony.tile_salvaged",
+    "area": "colony",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.tile_salvaged⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "colony.tile_salvaged"
+   },
+   {
+    "id": 12,
+    "sol": 8,
+    "event": "colony.tile_deep_scanned",
+    "area": "colony",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.tile_deep_scanned⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "colony.tile_deep_scanned"
+   },
+   {
+    "id": 11,
+    "sol": 8,
+    "event": "colony.tile_explored",
+    "area": "colony",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.tile_explored⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "colony.tile_explored"
+   },
+   {
+    "id": 9,
+    "sol": 8,
+    "event": "knowledge.bonus_breakthrough",
+    "area": "knowledge",
+    "segments": [
+     {
+      "type": "amount",
+      "abbr": "AP",
+      "value": 1,
+      "variant": "ap"
+     },
+     {
+      "type": "text",
+      "value": " ⟦comm_log.desc.knowledge_bonus_breakthrough|{\"name\":\"nobody\",\"knowledge\":\"⟦knowledge.geology⟧\",\"level\":2}⟧ ⟦comm_log.desc.knowledge_bonus_forfeited|{\"ap\":1,\"reason\":\"⟦knowledge.bonus_wait_gate⟧\"}⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "knowledge.bonus_breakthrough"
+   },
+   {
+    "id": 8,
+    "sol": 8,
+    "event": "knowledge.bonus_lapsed",
+    "area": "knowledge",
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.knowledge_bonus_lapsed|{\"ap\":2,\"name\":\"data_sweep\",\"knowledge\":\"⟦knowledge.geology⟧\",\"reason\":\"⟦knowledge.bonus_wait_max_level⟧\"}⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "knowledge.bonus_lapsed"
+   },
+   {
+    "id": 7,
+    "sol": 8,
+    "event": "knowledge.bonus_breakthrough",
+    "area": "knowledge",
+    "segments": [
+     {
+      "type": "amount",
+      "abbr": "AP",
+      "value": 2,
+      "variant": "ap"
+     },
+     {
+      "type": "text",
+      "value": " ⟦comm_log.desc.knowledge_bonus|{\"name\":\"Sarka\",\"knowledge\":\"⟦knowledge.geology⟧\",\"level\":1}⟧"
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "knowledge.bonus_breakthrough"
+   },
+   {
+    "id": 6,
+    "sol": 8,
+    "event": "techtree.advisor_hired",
+    "area": "techtree",
+    "segments": [
+     {
+      "type": "advisor",
+      "key": "engineer",
+      "label": "⟦techtree.engineer⟧",
+      "tooltip": {
+       "link": "/nexus-db"
+      }
+     },
+     {
+      "type": "text",
+      "value": " eingestellt. Kosten: "
+     },
+     {
+      "type": "amount",
+      "abbr": "CR",
+      "value": -100,
+      "variant": "res"
+     },
+     {
+      "type": "text",
+      "value": "."
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "techtree.advisor_hired"
+   },
+   {
+    "id": 5,
+    "sol": 8,
+    "event": "colony.building_repaired",
+    "area": "colony",
+    "segments": [
+     {
+      "type": "building",
+      "key": "building_housingComplex",
+      "label": "⟦techtree.building_housingComplex⟧",
+      "tooltip": {
+       "level": null,
+       "link": "/colony?building=28&instance=1",
+       "link_label": "⟦entity_chip.label_tile_link⟧"
+      }
+     },
+     {
+      "type": "text",
+      "value": " repariert (20 / 20 Zustand)."
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "colony.building_repaired"
+   },
+   {
+    "id": 4,
+    "sol": 8,
+    "event": "colony.building_invested",
+    "area": "colony",
+    "segments": [
+     {
+      "type": "amount",
+      "abbr": "AP",
+      "value": 3,
+      "variant": "ap"
+     },
+     {
+      "type": "text",
+      "value": " in "
+     },
+     {
+      "type": "building",
+      "key": "building_housingComplex",
+      "label": "⟦techtree.building_housingComplex⟧",
+      "tooltip": {
+       "level": 2,
+       "link": "/colony?building=28&instance=1",
+       "link_label": "⟦entity_chip.label_tile_link⟧"
+      }
+     },
+     {
+      "type": "text",
+      "value": " investiert. Bau abgeschlossen — Stufe 2 erreicht."
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "colony.building_invested"
+   },
+   {
+    "id": 2,
+    "sol": 8,
+    "event": "colony.building_placed",
+    "area": "colony",
+    "segments": [
+     {
+      "type": "building",
+      "key": "building_bioFacility",
+      "label": "⟦techtree.building_bioFacility⟧",
+      "tooltip": {
+       "level": null,
+       "link": "/colony?building=41&instance=1",
+       "link_label": "⟦entity_chip.label_tile_link⟧"
+      }
+     },
+     {
+      "type": "text",
+      "value": " platziert."
+     }
+    ],
+    "icon": "bi-journal-text",
+    "text": "colony.building_placed"
+   }
+  ],
+  "unreadCount": 1
+ }
+}
+{
+ "call": "GET /codex",
+ "status": 200,
+ "answer": {
+  "characters": [
+   {
+    "slug": "bartender",
+    "name": "Tomas",
+    "role": "Bartender",
+    "unlocked": [],
+    "max_entries": 5
+   },
+   {
+    "slug": "smuggler",
+    "name": "Dax",
+    "role": "Smuggler",
+    "unlocked": [],
+    "max_entries": 5
+   },
+   {
+    "slug": "information_broker",
+    "name": "Vesper",
+    "role": "Information Broker",
+    "unlocked": [],
+    "max_entries": 5
+   },
+   {
+    "slug": "mechanic",
+    "name": "Sarka",
+    "role": "Exhausted Mechanic",
+    "unlocked": [],
+    "max_entries": 5
+   },
+   {
+    "slug": "corporate_rep",
+    "name": "Orin",
+    "role": "Corporate Representative",
+    "unlocked": [],
+    "max_entries": 5
+   },
+   {
+    "slug": "founder",
+    "name": "Aldra",
+    "role": "Former Colony Founder",
+    "unlocked": [],
+    "max_entries": 5
+   },
+   {
+    "slug": "gambler",
+    "name": "Zara",
+    "role": "Professional Gambler",
+    "unlocked": [],
+    "max_entries": 5
+   },
+   {
+    "slug": "ai_researcher",
+    "name": "Lenn",
+    "role": "Unlicensed AI Researcher",
+    "unlocked": [],
+    "max_entries": 5
+   },
+   {
+    "slug": "veteran",
+    "name": "Deva",
+    "role": "Military Veteran",
+    "unlocked": [],
+    "max_entries": 5
+   },
+   {
+    "slug": "stranger",
+    "name": null,
+    "role": "Mysterious Figure",
+    "unlocked": [],
+    "max_entries": 5
+   },
+   {
+    "slug": "doctor",
+    "name": "Maret",
+    "role": "Colony Doctor",
+    "unlocked": [],
+    "max_entries": 5
+   },
+   {
+    "slug": "preacher",
+    "name": "Sorel",
+    "role": "Frontier Preacher",
+    "unlocked": [],
+    "max_entries": 5
+   },
+   {
+    "slug": "prospector",
+    "name": "Fen",
+    "role": "Veteran Prospector",
+    "unlocked": [],
+    "max_entries": 5
+   },
+   {
+    "slug": "mercenary",
+    "name": "Juno",
+    "role": "Retired Mercenary",
+    "unlocked": [],
+    "max_entries": 5
+   },
+   {
+    "slug": "scrap_dealer",
+    "name": "Voss",
+    "role": "Scrap Dealer",
+    "unlocked": [],
+    "max_entries": 5
+   }
+  ]
+ }
+}
+{
+ "call": "GET /shell",
+ "status": 200,
+ "answer": {
+  "username": "Commander",
+  "locale": "de",
+  "is_admin": false,
+  "resource_bar_possessions": {
+   "1": {
+    "resource_id": 1,
+    "amount": 3000,
+    "id": 1,
+    "name": "res_credits",
+    "abbreviation": "Cr"
+   },
+   "2": {
+    "resource_id": 2,
+    "amount": 18,
+    "id": 2,
+    "name": "res_supply",
+    "abbreviation": "Sup"
+   },
+   "3": {
+    "resource_id": 3,
+    "amount": 300,
+    "id": 3,
+    "name": "res_regolith",
+    "abbreviation": "Rg"
+   },
+   "4": {
+    "resource_id": 4,
+    "amount": 0,
+    "id": 4,
+    "name": "res_werkstoffe",
+    "abbreviation": "Co"
+   },
+   "5": {
+    "resource_id": 5,
+    "amount": 10,
+    "id": 5,
+    "name": "res_organika",
+    "abbreviation": "Or"
+   }
+  },
+  "current_sol": 10,
+  "sol_limit": 100,
+  "nexus_debt": null,
+  "nexus_debt_max": 12000,
+  "in_active_run": false,
+  "bar_built": false,
+  "hangar_built": false,
+  "sciencelab_built": false,
+  "unread_nexus_count": 1,
+  "sanction_open": false,
+  "trust": {
+   "band": "stable",
+   "ap": 0,
+   "bands": [
+    {
+     "key": "riot",
+     "min": 0,
+     "max": 14,
+     "ap": -2
+    },
+    {
+     "key": "restless",
+     "min": 15,
+     "max": 39,
+     "ap": -1
+    },
+    {
+     "key": "stable",
+     "min": 40,
+     "max": 59,
+     "ap": 0
+    },
+    {
+     "key": "content",
+     "min": 60,
+     "max": 79,
+     "ap": 1
+    },
+    {
+     "key": "euphoric",
+     "min": 80,
+     "max": 100,
+     "ap": 2
+    }
+   ],
+   "lab": false,
+   "sources": [
+    {
+     "key": "base"
+    }
+   ]
+  },
+  "colony_ap": 4,
+  "supply_breakdown": {
+   "cap": 18,
+   "free": 16,
+   "sources": {
+    "cc": 10,
+    "housing": 8
+   },
+   "used": {
+    "buildings": 2,
+    "reserved": 0,
+    "researches": 0,
+    "advisors": 0
+   }
+  },
+  "colonists_overview": {
+   "colonists": 18,
+   "employed": 2,
+   "free": 16,
+   "unfilled": 0
+  },
+  "staffing_share": 1,
+  "resource_flow": {
+   "regolith": {
+    "sources": {
+     "harvester": 0,
+     "geology": 0
+    },
+    "net": 0
+   },
+   "organika": {
+    "sources": {
+     "agrardom": 0,
+     "agronomy": 0
+    },
+    "consumption": 2,
+    "net": -2
+   },
+   "werkstoffe": {
+    "net": 0
+   },
+   "credits": {
+    "sources": {
+     "subsidy": 50,
+     "relay": 0
+    },
+    "upkeep": 0,
+    "net": 50
+   }
+  },
+  "ap_breakdown": {
+   "base": 4,
+   "advisor": 0,
+   "trust_ap": 0,
+   "plague_ap": 0,
+   "total": 4
+  },
+  "active_hint": {
+   "rank": 1,
+   "key": "hint_1",
+   "text_key": "colony.onboarding_hint_1",
+   "text_params": {},
+   "target_url": "/advisors",
+   "text": "⟦colony.onboarding_hint_1⟧"
+  },
+  "active_encounter_notices": []
+ }
+}

@@ -39,4 +39,9 @@ export const settingsRoutes: Routes = {
     ctx.session.profile.hintsEnabled = value;
     return saved(ctx);
   },
+  // The one-time card of each screen (`visit_<screen>`) shows again; other dismissed hints stay away.
+  'PATCH /settings/info-cards': ({ session: { profile }, t }) => {
+    profile.dismissed = profile.dismissed.filter((key) => !key.startsWith('visit_'));
+    return { body: { ok: true, message: t('settings.info_cards_restored') } };
+  },
 };

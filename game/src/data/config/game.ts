@@ -1011,7 +1011,9 @@ export default {
       // Sum of building levels, every instance with its own level. Spec §3.4
       // (2026-11-25): 35 → 32 — M4 focus Labor Seed 5 reached 32 at Sol 80, incidental
       // play ends at 24–33. Not lower: since #497 the bot builds more housing.
-      task_engineering_output: { category: 'research', horizon: 'long', type: 'counter', target: 32 },
+      // Owner 2026-12-22: 32 → 35 (M22 D: wins 3/14/37 of 48). The bot never gets
+      // above 34 levels, so reachability for a player is unmeasured.
+      task_engineering_output: { category: 'research', horizon: 'long', type: 'counter', target: 35 },
       // R1 (Owner 2026-10-01): 7 → 8 — with 7 incidental play completed at Sol
       // 79–86, ahead of the ~90 rule. Purchased merchant items in this run.
       task_trade_volume: { category: 'economy', horizon: 'medium', type: 'counter', target: 16, opening: 'bar' },
@@ -1063,14 +1065,25 @@ export default {
     // than completion as a rising ladder: `requirements` lists one minimum
     // progress percentage per objective, each met by a different objective
     // (100 = completed). Streak objectives count with their best streak.
-    // A miss fires `event`; `advisor_lock_sols` > 0 additionally locks one
-    // random active advisor for that many Sols (sanction).
+    // A miss fires `event`; with `sanction` the player then chooses (spec
+    // 2026-12-22-nexus-sanktion-wahl): pay `fee` Credits at once, or give up a
+    // chosen advisor for `lock_sols_chosen` Sols. No answer by the next Sol: a
+    // random one is gone for `lock_sols_unanswered`. `notice_event` tells a
+    // colony on course what the last checkpoint costs. Owner 2026-12-22, unmeasured.
     // Owner-confirmed ladder (A45, 2026-09-26): Sol 65 as set by the Owner,
     // Sol 30/50 proposed and confirmed. Phase-2 Sol 65 ≈ total Sol 80–85.
     nexus_checkpoints: {
       30: { requirements: [50], event: 'run.nexus_warning_sol30' },
-      50: { requirements: [75, 50], event: 'run.nexus_warning_sol50' },
-      65: { requirements: [100, 75], event: 'run.nexus_sanction_sol65', advisor_lock_sols: 1 },
+      50: {
+        requirements: [75, 50],
+        event: 'run.nexus_warning_sol50',
+        notice_event: 'run.nexus_notice_sol50',
+      },
+      65: {
+        requirements: [100, 75],
+        event: 'run.nexus_sanction_sol65',
+        sanction: { fee: 300, lock_sols_chosen: 3, lock_sols_unanswered: 5 },
+      },
     },
     // Countdown message at tick_limit − this many Sols (total Sol, not Phase-2
     // Sol; GDD §18.2 Fail State 3).

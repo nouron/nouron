@@ -704,7 +704,7 @@ Alle Parameter liegen in `run.tasks` und werden über `RunTaskCatalog` gelesen. 
 | `task_research_lead` | research | medium | counter | Summe der Stufen aller Kenntnisse (eigene und stille Forschung) | **`target` 18** (gleich für alle Eröffnungen) | Owner 2026-11-29 (vorher 16: gezielt wie gelegentlich um Sol 68); ungemessen |
 | `task_self_sufficiency` | survival | long | streak | eigene Ernte (Agrardom + Agronomie) ≥ Verpflegungsbedarf, Bedarf ≥ `min_fed`, kein Hunger | **`min_fed` 55, `target` 35 Sole** | Owner 2026-11-24 (vorher Regolith > 150 und Organika > 300); ungemessen |
 | `task_expedition_coverage` | exploration | medium | counter | erfolgreiche Außenmissionen mit Schwierigkeit ≥ `min_difficulty` (Reihenfolge: `missions.difficulty.order`) | **`min_difficulty` hard, `target` 10** | Owner 2026-11-27: nur schwere Missionen; Zielwert seitdem ungemessen |
-| `task_engineering_output` | research | long | counter | Summe der Ausbaustufen (`level`) aller `colony_buildings`, jede Instanz einzeln | **`target` 32** | Spec 2026-11-25 (vorher 35; M4 gezielt 32 um Sol 80); ungemessen |
+| `task_engineering_output` | research | long | counter | Summe der Ausbaustufen (`level`) aller `colony_buildings`, jede Instanz einzeln | **`target` 35** | Owner 2026-12-22 (vorher 32), M22: Bot erreicht höchstens 34; für Spieler ungemessen |
 | `task_trade_volume` | economy | medium | counter | gekaufte Händler-Items im Run | **`target` 16** | Owner 2026-11-27 (vorher 8: M8 schon um Sol 37–42); ungemessen |
 | `task_research_breadth` | research | long | counter | Summe der Kenntnisstufen ohne `excluded` (Geologie, Agronomie) | **`target` 13** | Owner 2026-11-29 (vorher 11), Wert **Annahme**, ungemessen |
 | `task_mission_variety` | exploration | long | counter | verschiedene Missionsarten (Katalogschlüssel) mindestens einmal erfolgreich, jede Schwierigkeit | **`target` 9** (von 12) | Owner 2026-11-27, Wert **Annahme**, ungemessen |
@@ -717,7 +717,7 @@ Herleitung (Annahme, grob; Details in der Spec §3):
 - `task_research_lead` 18: Breite ist je Stufe billiger als Tiefe. Seit #498 hängt jede Kenntnis an ihrem eigenen Gebäude, das Labor ist kein Tor mehr; deshalb ein Wert für alle Eröffnungen, in M5 nachzueichen.
 - `task_senior_advisors` 11: Rang 2 nach 15, Rang 3 nach 45 aktiven Solen (`advisor.rank_thresholds`), höchstens 4 Berater, also höchstens 12. 11 = drei auf Rang 3, einer auf Rang 2; braucht den vierten Platz (CC Lv4).
 - `task_self_sufficiency` 55/35: Ein Agrardom liefert höchstens 66 plus Agronomie 7, also ~73 Organika je Sol. `min_fed` 55 lässt ein Band von ~18 Kolonisten.
-- `task_engineering_output` 32: M4 gezielt 32 um Sol 80, nebenbei am Ende 24–33.
+- `task_engineering_output` 35: M22 (2026-12-22) Siege 3/14/37 von 48; der Bot kommt auf höchstens 34 Stufen.
 - `task_expedition_coverage` 10 (nur „schwer“, Owner 2026-11-27): Zielwert aus der früheren Zählung ab „normal“ übernommen und **ungemessen**; schwere Missionen verlangen meist eine Kenntnis oder die Korvette.
 
 **Aufdecken der Zielkarten** (`run.objective_reveal_by_sol`, Owner 2026-11-30, Werte ungemessen): Karte 1 / 2 / 3 spätestens ab Phase-2-Sol 0 / 5 / 12; früher mit Fortschritt; `announced`-Aufgaben von Anfang an; einmal offen bleibt offen.
@@ -730,7 +730,7 @@ Ist-Stand (Code, `game/src/data/config/game.ts → run.nexus_checkpoints`, Stand
 |---|---|---|---|
 | 30 | `[50]` | ein Ziel ≥ 50 % | Warnung (`run.nexus_warning_sol30`) |
 | 50 | `[75, 50]` | ein Ziel ≥ 75 %, ein zweites ≥ 50 % | 2. Warnung (`run.nexus_warning_sol50`) |
-| 65 | `[100, 75]` | ein Ziel erfüllt, ein zweites ≥ 75 % | Sanktion (`run.nexus_sanction_sol65`): 1 zufälliger Berater `advisor_lock_sols` = 1 Sol gesperrt |
+| 65 | `[100, 75]` | ein Ziel erfüllt, ein zweites ≥ 75 % | Sanktion (`run.nexus_sanction_sol65`), Wahl: `sanction.fee` 300 Cr sofort (Rest als Nexus-Schuld) oder gewählter Berater `lock_sols_chosen` 3 volle Sole, erst ab dem nächsten Sol; ohne Antwort zufälliger Berater `lock_sols_unanswered` 5 Sole. Bei erfüllter Sol-50-Vorgabe Ankündigung `run.nexus_notice_sol50` |
 
 Weitere Nexus-Prüfungen außerhalb der Leiter:
 

@@ -1,5 +1,5 @@
 // Port of app/Support/SeededRandom.php: PHP's Randomizer over Xoshiro256StarStar, so that a seed
-// plays out exactly like in the PHP game. Verified against test/golden/rng.json.
+// plays out exactly like in the PHP game. Pinned by test/rng.test.ts.
 
 const u64 = (x: bigint): bigint => BigInt.asUintN(64, x);
 const rotl = (x: bigint, k: bigint): bigint => u64((x << k) | (x >> (64n - k)));

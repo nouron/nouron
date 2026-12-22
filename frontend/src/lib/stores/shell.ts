@@ -35,6 +35,7 @@ export type Shell = {
 	hangar_built: boolean;
 	sciencelab_built: boolean;
 	unread_nexus_count: number;
+	sanction_open: boolean;
 	trust?: TrustView;
 	colony_ap?: number;
 	supply_breakdown?: {

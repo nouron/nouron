@@ -3,7 +3,6 @@ import { act } from '../src/rules/actions.ts';
 import { newRun } from '../src/rules/newRun.ts';
 import { advanceRun, phase1Criteria, selectObjectives } from '../src/rules/run.ts';
 import type { GameState } from '../src/state.ts';
-import draws from './golden/objectives.json' with { type: 'json' };
 
 function building(state: GameState, buildingId: number, level: number): void {
   const template = state.buildings[0];
@@ -23,11 +22,26 @@ function phase1Done(): GameState {
 
 const names = (state: GameState) => state.events.map((e) => e.event);
 
-describe('objective draw parity with PHP', () => {
-  it('draws the same cards for every seed and opening', () => {
-    for (const [seed, opening, expected] of draws as [string, string | null, string[]][]) {
-      expect(selectObjectives(BigInt(seed), opening), `seed ${seed} ${opening ?? 'no opening'}`).toEqual(expected);
-    }
+describe('objective draw', () => {
+  // Fixed draws: saved runs and the opening-specific pools depend on them.
+  it.each<[string, string | null, string[]]>([
+    ['0', null, ['task_colony_prosperity', 'task_expedition_coverage', 'task_cantina_circle']],
+    ['0', 'sciencelab', ['task_colony_prosperity', 'task_research_lead', 'task_engineering_output']],
+    ['0', 'hangar', ['task_colony_prosperity', 'task_expedition_coverage', 'task_engineering_output']],
+    ['0', 'bar', ['task_colony_prosperity', 'task_cantina_circle', 'task_nexus_repayment']],
+    ['1', null, ['task_nexus_delivery', 'task_research_lead', 'task_mission_variety']],
+    ['1', 'sciencelab', ['task_nexus_delivery', 'task_research_lead', 'task_self_sufficiency']],
+  ])('seed %s with opening %s draws the same cards', (seed, opening, expected) => {
+    expect(selectObjectives(BigInt(seed), opening)).toEqual(expected);
+  });
+
+  it('draws three different cards for any seed and opening', () => {
+    for (const seed of [2n, 99n, 31337n])
+      for (const opening of [null, 'sciencelab', 'hangar', 'bar']) {
+        const cards = selectObjectives(seed, opening);
+        expect(cards).toHaveLength(3);
+        expect(new Set(cards).size).toBe(3);
+      }
   });
 });
 

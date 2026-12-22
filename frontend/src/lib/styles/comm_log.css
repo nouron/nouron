@@ -8,53 +8,6 @@
     margin: 0 auto;
 }
 
-/* ── Tab navigation bar ───────────────────────────────────────────────────── */
-
-.comm-tabs {
-    display: flex;
-    align-items: center;
-    gap: 0;
-    border-bottom: 1px solid #e8e8ec;
-    margin-bottom: 1.5rem;
-    /* Override PicoCSS <nav> padding */
-    padding: 0;
-}
-
-.comm-tab {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.65rem 1rem;
-    font-size: 0.875rem;
-    font-family:
-        system-ui,
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        sans-serif;
-    font-weight: 400;
-    color: #6b6b7a;
-    text-decoration: none;
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1px; /* overlap .comm-tabs border-bottom */
-    transition:
-        color 0.15s,
-        border-color 0.15s;
-    white-space: nowrap;
-    position: relative;
-}
-
-.comm-tab:hover {
-    color: #1a1a1e;
-    text-decoration: none;
-}
-
-.comm-tab-active {
-    color: #8c2030;
-    border-bottom-color: #8c2030;
-    font-weight: 600;
-}
-
 /* ── Unread badge on Nexus-Funk tab ───────────────────────────────────────── */
 
 .comm-unread-badge {
@@ -352,10 +305,9 @@
         padding: 1rem 0.75rem 2rem;
     }
 
-    .comm-tabs {
-        margin-left: -0.75rem;
-        margin-right: -0.75rem;
-        padding-left: 0.75rem;
+    /* Full width and flush with the top, like the tabs of the other screens. */
+    .comm-log-page .tab-bar {
+        margin: -1rem -0.75rem var(--space-md);
     }
 
     .comm-nexus-card-header {

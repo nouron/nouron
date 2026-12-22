@@ -313,6 +313,10 @@ export class RunReport {
       burnout: {
         implemented: false,
         observed_lockouts: advisors.filter((a) => a.lockedUntilTick !== null).length,
+        sanction_events: count(
+          b.state.events.filter((e) => e.event.startsWith('run.nexus_sanction')),
+          (e) => e.event,
+        ),
         advisor_active_ticks: advisors.map((a) => a.activeTicks),
       },
       sols: this.sols,

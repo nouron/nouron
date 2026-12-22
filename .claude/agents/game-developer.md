@@ -27,7 +27,7 @@ Spielmechaniken für Nouron im TypeScript-Kern `game/` implementieren: singlepla
 ## Wichtige Orte
 - `game/src/data/config/*.ts` — alle Balance-Werte (kanonische Quelle, mit Kommentaren zur Geschichte); `game/src/data/reference.json` — Stammdaten (Ressourcen, Gebäude, Berater, Schiffe).
 - `game/src/rules/` — Regeln; `game/src/rules/ledger.ts` — jede Regolith-Buchung benennt ihre Quelle (`test/bot.test.ts` schlägt bei einer fehlenden an).
-- `game/test/golden/` — Aufzeichnungen des früheren PHP-Spiels. Nach einer bewussten Regeländerung neu aufnehmen: `UPDATE_GOLDENS=1 npx vitest run test/<datei>` und den Diff prüfen (siehe `game/README.md`).
+- `game/test/snapshots/` — Regressions-Snapshots (API-Antworten, Langläufe, Bot). Nach einer bewussten Regeländerung neu aufnehmen und den Diff prüfen (Befehle in `game/README.md`).
 
 ## Playtest-Bot und Balance-Messung (Skill `nouron-balance-pass`)
 Bot: `game/bot/` (`npm run bot -- --seeds=… --profiles=… --openings=… --engine=utility --out=<dir> --jobs=N`). Auswertung: `npm run budget -- --dir=<dir>`, `npm run idle -- --dir=<dir>` (je in `game/`), `python3 tools/playtest-wins.py <dir>`.

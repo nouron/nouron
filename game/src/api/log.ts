@@ -1,5 +1,7 @@
 // The comm log (CommLogController) and the character codex (UserController::codexData).
 import { buildingById, config, reference } from '../data.ts';
+import { isLocked } from '../rules/ap.ts';
+import { sanctionOpen, sanctionTerms } from '../rules/objectives.ts';
 import type { GameState } from '../state.ts';
 import type { Texts, Translate } from './i18n.ts';
 import type { Ctx, Res, Routes } from './index.ts';
@@ -12,7 +14,11 @@ const NEXUS_EVENTS = new Set([
   'run.nexus_warning_sol30',
   'run.nexus_warning_sol50',
   'run.nexus_trust_critical',
+  'run.nexus_notice_sol50',
   'run.nexus_sanction_sol65',
+  'run.nexus_sanction_fee',
+  'run.nexus_sanction_withdrawn',
+  'run.nexus_sanction_lapsed',
   'run.nexus_countdown_sol80',
   'run.nexus_phase1_warning',
   'run.run_completed',
@@ -23,6 +29,23 @@ const NEXUS_EVENTS = new Set([
   'run.phase1_complete',
 ]);
 const isNexus = (e: Event): boolean => e.area === 'nexus' || NEXUS_EVENTS.has(e.event);
+
+/** The open answer to a missed checkpoint, shown on the Nexus radio. */
+function sanctionView(state: GameState, t: Translate) {
+  if (!sanctionOpen(state) || state.run.status !== 'active') return null;
+  const { fee, lock_sols_chosen, lock_sols_unanswered } = sanctionTerms();
+  return {
+    fee,
+    sols: lock_sols_chosen,
+    unanswered_sols: lock_sols_unanswered,
+    advisors: state.advisors
+      .filter((a) => !isLocked(state, a))
+      .map((a) => {
+        const key = Object.entries(config.advisors).find(([, c]) => c.id === a.personellId)?.[0] ?? '';
+        return { personell_id: a.personellId, name: t(`advisors.${key}`), rank: a.rank };
+      }),
+  };
+}
 
 /** Only messages from Nexus can be unread. */
 export const unreadNexus = (run: { state: GameState; nexusReadUpTo: number }): number =>
@@ -257,6 +280,7 @@ function commLog({ session, query, t, deps }: Ctx): Res {
     return {
       body: {
         tab: 'nexus',
+        sanction: sanctionView(run.state, t),
         entries: newest.filter(isNexus).map((e) => {
           const key = `comm_log.nexus_events.${e.event}`;
           const badge = has(`${key}.badge`) ? t(`${key}.badge`) : null;

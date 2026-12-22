@@ -1,7 +1,8 @@
 // GET /shell and GET /sol/remaining-ap: the header of every in-run screen (ShellStateService).
+import { sanctionOpen } from '../rules/objectives.ts';
 import { unreadNexus } from './log.ts';
 import { buildingById, config } from '../data.ts';
-import { apAvailable, apTotal } from '../rules/ap.ts';
+import { apAvailable, apTotal, isLocked } from '../rules/ap.ts';
 import { freeSupply, levelOf, reservesFirstLevel, workplaces } from '../rules/economy.ts';
 import { activeHint } from '../rules/hints.ts';
 import { BAR, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, SCIENCELAB, UPLINK_STATION } from '../rules/ids.ts';
@@ -143,7 +144,7 @@ export function colonistsOverview(state: GameState) {
 function apBreakdown(state: GameState) {
   const perRank: Partial<Record<string, number>> = config.game.advisor.ap_per_rank;
   const advisor = state.advisors
-    .filter((a) => a.lockedUntilTick === null)
+    .filter((a) => !isLocked(state, a))
     .reduce((sum, a) => sum + (perRank[String(a.rank)] ?? 1), 0);
   const plague = state.plague && state.plague.untilTick >= state.tick ? -state.plague.apReduction : 0;
   return {
@@ -220,6 +221,7 @@ function shell({ session, t }: Ctx) {
     hangar_built: active !== null && built(active, HANGAR),
     sciencelab_built: active !== null && built(active, SCIENCELAB),
     unread_nexus_count: run ? unreadNexus(run) : 0,
+    sanction_open: active !== null && sanctionOpen(active),
   };
   if (!state) return { body: base };
 

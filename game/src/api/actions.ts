@@ -360,6 +360,13 @@ const nextSol = withRun((ctx, run) => {
   return { body: run.state.run.status === 'active' ? report : { ...report, result_url: `/run/${String(run.id)}` } };
 });
 
+const sanction = withRun((ctx, run, body) => {
+  const choice = body.choice === 'fee' ? 'fee' : 'advisor';
+  const outcome = apply(ctx, run, { type: 'answerSanction', choice, personellId: int(body.personell_id) });
+  if (!outcome.ok) return fail(outcome.error, ctx.t(`colony.${outcome.error}`));
+  return { body: { ok: true } };
+});
+
 const dismiss = withRun(({ t, session }, run, body) => {
   const key = typeof body.hint_key === 'string' ? body.hint_key : '';
   if (key === '' || key.length > 20) return { status: 422, body: { message: t('validation.required') } };
@@ -378,5 +385,6 @@ export const actionRoutes: Routes = {
   'POST /colony/building/leveldown': leveldown,
   'GET /colony/building/leveldown-preview': withRun((ctx, run) => leveldownPreview(ctx, run)),
   'POST /sol/next': nextSol,
+  'POST /nexus/sanction': sanction,
   'POST /hint/dismiss': dismiss,
 };

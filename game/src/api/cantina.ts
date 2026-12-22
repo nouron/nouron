@@ -3,7 +3,7 @@
 // appeared on, and for a merchant item the visit's Sol * 10 + its position.
 import { buildingById, config } from '../data.ts';
 import { act, type Action } from '../rules/actions.ts';
-import { apAvailable } from '../rules/ap.ts';
+import { apAvailable, isLocked } from '../rules/ap.ts';
 import { openEncounter, type Offer, roll, storyFigure } from '../rules/cantina.ts';
 import { concernSucceeds, getAmount, negotiateChance } from '../rules/cantinaActions.ts';
 import { levelOf } from '../rules/economy.ts';
@@ -547,7 +547,7 @@ function screen({ session, t, deps }: Ctx): Res {
       firstVisit: profile.hintsEnabled && !profile.dismissed.includes('visit_cantina'),
       offerApCost: config.game.bar.ap_cost_accept,
       negotiateApCost: config.game.bar.ap_cost_negotiate,
-      hasConsul: built && consul?.lockedUntilTick === null,
+      hasConsul: built && consul !== undefined && !isLocked(state, consul),
       encounter: encounter
         ? {
             id: encounter.createdTick,
@@ -714,14 +714,12 @@ function concernReward(before: GameState, after: GameState, action: Action, t: T
       case 'founder':
         return { reward: 'building_discount_voucher', discount_ap: success ? rules.founder.discount_ap : 0 };
       case 'mechanic':
-        return action.knowledgeId == null
-          ? { reward: 'ap_bonus', ap_bonus: 0, error: 'knowledge_id_required' }
-          : {
-              reward: 'ap_bonus',
-              ap_bonus: rules.mechanic.ap_bonus,
-              knowledge_id: action.knowledgeId,
-              knowledge_result: bookedBonus(before, after, t),
-            };
+        return {
+          reward: 'ap_bonus',
+          ap_bonus: rules.mechanic.ap_bonus,
+          knowledge_id: action.knowledgeId,
+          knowledge_result: bookedBonus(before, after, t),
+        };
       case 'doctor':
         return { reward: 'compounds', amount: diff('compounds') };
       case 'prospector':
@@ -753,7 +751,7 @@ function informationReward(before: GameState, after: GameState, action: Action, 
   if (found.outcome === 'drill_buffer' || found.outcome === 'nav_discount') return { ...base, reward: found.outcome };
   if (found.outcome !== 'knowledge_boost') return { ...base, reward: 'narrative' };
   const result = bookedBonus(before, after, t);
-  if (!result) return { ...base, reward: 'knowledge_boost', ap_bonus: 0, error: 'knowledge_id_required' };
+  if (!result) return {};
   const rules = config.game.bar.information_pool[found.slug];
   return {
     ...base,

@@ -1,0 +1,601 @@
+{
+ "call": "POST /colony/building/place",
+ "body": {
+  "building_id": 27,
+  "q": -3,
+  "r": 1
+ },
+ "status": 200,
+ "answer": {
+  "ok": true,
+  "building": {
+   "building_id": 27,
+   "instance_id": 1,
+   "level": 1,
+   "status_points": 16,
+   "ap_spend": 0,
+   "tile_x": -3,
+   "tile_y": 1,
+   "pending_until_tick": 0,
+   "building_key": "building_harvester",
+   "max_level": 1,
+   "supply_cost": 2,
+   "ap_for_levelup": 4,
+   "max_status_points": 20,
+   "required_building_id": null,
+   "required_building_level": null,
+   "label": "⟦techtree.building_harvester⟧",
+   "image_slug": "harvester",
+   "description": "⟦buildings.harvester_desc⟧",
+   "effects_current_level": [
+    {
+     "text": "⟦techtree.building_bioFacility⟧",
+     "chip": null
+    },
+    {
+     "text": "⟦techtree.knowledge_geology⟧",
+     "chip": null
+    }
+   ],
+   "unlocks_next_level": [],
+   "required_list": [],
+   "workplaces": 2,
+   "in_transit": true,
+   "levelup_cost": 0,
+   "first_level_prepaid": false,
+   "repair_cost": 0,
+   "repair_sp": 3,
+   "tier_label": null,
+   "ap_cap": {
+    "cap": 3,
+    "spent": 0,
+    "remaining": 3
+   },
+   "max_instances": 1
+  },
+  "showHarvesterMoveTip": true,
+  "apAvailable": 8,
+  "regolith": 300,
+  "werkstoffe": 0,
+  "freeSupply": -20,
+  "activeHint": {
+   "rank": 13,
+   "key": "hint_explore",
+   "text_key": "colony.onboarding_hint_explore",
+   "text_params": {
+    "ring2": 1,
+    "ring3": 2
+   },
+   "target_url": "/colony",
+   "text": "⟦colony.onboarding_hint_explore|{\"ring2\":1,\"ring3\":2}⟧"
+  }
+ }
+}
+{
+ "call": "POST /colony/hangar/assign",
+ "body": {
+  "ship_row_id": 1,
+  "bay": 2
+ },
+ "status": 200,
+ "answer": {
+  "ok": true,
+  "slots": [
+   {
+    "bay": 0,
+    "open": true,
+    "required_level": 1,
+    "hangar_level": 3,
+    "hangar_status": 20,
+    "ship": null
+   },
+   {
+    "bay": 1,
+    "open": true,
+    "required_level": 1,
+    "hangar_level": 3,
+    "hangar_status": 20,
+    "ship": {
+     "id": 2,
+     "ship_id": 85,
+     "name": "ship_drone",
+     "description": "⟦ships.drone_desc⟧",
+     "required_list": [
+      "⟦techtree.building_hangar⟧ Stufe 1"
+     ],
+     "ship_state": "docked",
+     "level": 0,
+     "status_points": 5,
+     "ap_spend": 0,
+     "deliver_at_tick": null,
+     "active_mission": null,
+     "required_hangar_level": 1,
+     "readiness": {
+      "1": {
+       "ready": true,
+       "wear": 3,
+       "sp_after": 2,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      },
+      "2": {
+       "ready": false,
+       "wear": 6,
+       "sp_after": -1,
+       "repair_clicks": 1,
+       "repair_ap": 1
+      },
+      "3": {
+       "ready": false,
+       "wear": 9,
+       "sp_after": -4,
+       "repair_clicks": 1,
+       "repair_ap": 1
+      },
+      "4": {
+       "ready": false,
+       "wear": 12,
+       "sp_after": -7,
+       "repair_clicks": 2,
+       "repair_ap": 2
+      },
+      "5": {
+       "ready": false,
+       "wear": 15,
+       "sp_after": -10,
+       "repair_clicks": 2,
+       "repair_ap": 2
+      }
+     },
+     "inactive": false,
+     "inactive_reason": null
+    }
+   },
+   {
+    "bay": 2,
+    "open": true,
+    "required_level": 2,
+    "hangar_level": 3,
+    "hangar_status": 20,
+    "ship": {
+     "id": 1,
+     "ship_id": 85,
+     "name": "ship_drone",
+     "description": "⟦ships.drone_desc⟧",
+     "required_list": [
+      "⟦techtree.building_hangar⟧ Stufe 1"
+     ],
+     "ship_state": "docked",
+     "level": 0,
+     "status_points": 20,
+     "ap_spend": 0,
+     "deliver_at_tick": null,
+     "active_mission": null,
+     "required_hangar_level": 1,
+     "readiness": {
+      "1": {
+       "ready": true,
+       "wear": 3,
+       "sp_after": 17,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      },
+      "2": {
+       "ready": true,
+       "wear": 6,
+       "sp_after": 14,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      },
+      "3": {
+       "ready": true,
+       "wear": 9,
+       "sp_after": 11,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      },
+      "4": {
+       "ready": true,
+       "wear": 12,
+       "sp_after": 8,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      },
+      "5": {
+       "ready": true,
+       "wear": 15,
+       "sp_after": 5,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      }
+     },
+     "inactive": false,
+     "inactive_reason": null
+    }
+   },
+   {
+    "bay": 3,
+    "open": true,
+    "required_level": 3,
+    "hangar_level": 3,
+    "hangar_status": 20,
+    "ship": null
+   }
+  ],
+  "pending": []
+ }
+}
+{
+ "call": "POST /colony/hangar/1/repair",
+ "status": 200,
+ "answer": {
+  "ok": true,
+  "slot": {
+   "bay": 1,
+   "open": true,
+   "required_level": 1,
+   "hangar_level": 3,
+   "hangar_status": 20,
+   "ship": {
+    "id": 2,
+    "ship_id": 85,
+    "name": "ship_drone",
+    "description": "⟦ships.drone_desc⟧",
+    "required_list": [
+     "⟦techtree.building_hangar⟧ Stufe 1"
+    ],
+    "ship_state": "docked",
+    "level": 0,
+    "status_points": 11,
+    "ap_spend": 1,
+    "deliver_at_tick": null,
+    "active_mission": null,
+    "required_hangar_level": 1,
+    "readiness": {
+     "1": {
+      "ready": true,
+      "wear": 3,
+      "sp_after": 8,
+      "repair_clicks": 0,
+      "repair_ap": 0
+     },
+     "2": {
+      "ready": true,
+      "wear": 6,
+      "sp_after": 5,
+      "repair_clicks": 0,
+      "repair_ap": 0
+     },
+     "3": {
+      "ready": true,
+      "wear": 9,
+      "sp_after": 2,
+      "repair_clicks": 0,
+      "repair_ap": 0
+     },
+     "4": {
+      "ready": false,
+      "wear": 12,
+      "sp_after": -1,
+      "repair_clicks": 1,
+      "repair_ap": 1
+     },
+     "5": {
+      "ready": false,
+      "wear": 15,
+      "sp_after": -4,
+      "repair_clicks": 1,
+      "repair_ap": 1
+     }
+    },
+    "inactive": false,
+    "inactive_reason": null
+   }
+  },
+  "apAvailable": 7,
+  "organika": 10
+ }
+}
+{
+ "call": "POST /techtree/research/90/order",
+ "body": {
+  "order": "levelup"
+ },
+ "status": 200,
+ "answer": {
+  "success": true,
+  "order": "levelup",
+  "leveled_up": false,
+  "levelup_blocked_reason": null,
+  "levelup_blocked_message": null,
+  "tech": {
+   "id": 90,
+   "level": 1,
+   "ap_spend": 0,
+   "ap_for_levelup": 10,
+   "ap_cap": {
+    "cap": 3,
+    "spent": 0,
+    "remaining": 3
+   },
+   "status": "built"
+  },
+  "ap_available": 7,
+  "phases_update": {
+   "phases": [
+    {
+     "items": [
+      {
+       "id": 27,
+       "type": "building",
+       "status": "built"
+      },
+      {
+       "id": 25,
+       "type": "building",
+       "status": "built"
+      }
+     ]
+    },
+    {
+     "items": [
+      {
+       "id": 41,
+       "type": "building",
+       "status": "available"
+      },
+      {
+       "id": 28,
+       "type": "building",
+       "status": "built"
+      },
+      {
+       "id": 35,
+       "type": "personell",
+       "status": "available"
+      },
+      {
+       "id": 90,
+       "type": "research",
+       "status": "built"
+      },
+      {
+       "id": 93,
+       "type": "research",
+       "status": "locked"
+      },
+      {
+       "id": 92,
+       "type": "research",
+       "status": "available"
+      }
+     ]
+    },
+    {
+     "items": [
+      {
+       "id": 54,
+       "type": "building",
+       "status": "available"
+      },
+      {
+       "id": 44,
+       "type": "building",
+       "status": "built"
+      },
+      {
+       "id": 31,
+       "type": "building",
+       "status": "built"
+      },
+      {
+       "id": 52,
+       "type": "building",
+       "status": "available"
+      },
+      {
+       "id": 53,
+       "type": "building",
+       "status": "available"
+      },
+      {
+       "id": 89,
+       "type": "personell",
+       "status": "available"
+      },
+      {
+       "id": 36,
+       "type": "personell",
+       "status": "available"
+      },
+      {
+       "id": 92,
+       "type": "personell",
+       "status": "locked"
+      },
+      {
+       "id": 96,
+       "type": "research",
+       "status": "locked"
+      },
+      {
+       "id": 91,
+       "type": "research",
+       "status": "available"
+      },
+      {
+       "id": 85,
+       "type": "ship",
+       "status": "available"
+      },
+      {
+       "id": 95,
+       "type": "research",
+       "status": "locked"
+      }
+     ]
+    },
+    {
+     "items": [
+      {
+       "id": 47,
+       "type": "ship",
+       "status": "available"
+      },
+      {
+       "id": 46,
+       "type": "building",
+       "status": "available"
+      },
+      {
+       "id": 94,
+       "type": "research",
+       "status": "locked"
+      }
+     ]
+    },
+    {
+     "items": [
+      {
+       "id": 55,
+       "type": "building",
+       "status": "available"
+      },
+      {
+       "id": 37,
+       "type": "ship",
+       "status": "available"
+      },
+      {
+       "id": 50,
+       "type": "building",
+       "status": "available"
+      },
+      {
+       "id": 32,
+       "type": "building",
+       "status": "available"
+      }
+     ]
+    },
+    {
+     "items": []
+    }
+   ],
+   "edges": [
+    {
+     "from": "building-25",
+     "to": "building-28",
+     "dashed": false,
+     "level": 1,
+     "met": true
+    },
+    {
+     "from": "building-27",
+     "to": "building-41",
+     "dashed": false,
+     "level": 1,
+     "met": true
+    },
+    {
+     "from": "building-25",
+     "to": "research-90",
+     "dashed": false,
+     "level": 1,
+     "met": true
+    },
+    {
+     "from": "building-44",
+     "to": "research-91",
+     "dashed": false,
+     "level": 1,
+     "met": true
+    },
+    {
+     "from": "building-27",
+     "to": "research-92",
+     "dashed": false,
+     "level": 1,
+     "met": true
+    },
+    {
+     "from": "building-41",
+     "to": "research-93",
+     "dashed": false,
+     "level": 1,
+     "met": false
+    },
+    {
+     "from": "building-46",
+     "to": "research-94",
+     "dashed": false,
+     "level": 1,
+     "met": false
+    },
+    {
+     "from": "building-52",
+     "to": "research-95",
+     "dashed": false,
+     "level": 1,
+     "met": false
+    },
+    {
+     "from": "building-53",
+     "to": "research-96",
+     "dashed": false,
+     "level": 1,
+     "met": false
+    },
+    {
+     "from": "building-44",
+     "to": "ship-37",
+     "dashed": false,
+     "level": 3,
+     "met": true
+    },
+    {
+     "from": "building-44",
+     "to": "ship-47",
+     "dashed": false,
+     "level": 2,
+     "met": true
+    },
+    {
+     "from": "building-44",
+     "to": "ship-85",
+     "dashed": false,
+     "level": 1,
+     "met": true
+    },
+    {
+     "from": "building-25",
+     "to": "personell-35",
+     "dashed": false,
+     "level": 1,
+     "met": true
+    },
+    {
+     "from": "building-31",
+     "to": "personell-36",
+     "dashed": false,
+     "level": 1,
+     "met": true
+    },
+    {
+     "from": "building-44",
+     "to": "personell-89",
+     "dashed": false,
+     "level": 1,
+     "met": true
+    },
+    {
+     "from": "building-52",
+     "to": "personell-92",
+     "dashed": false,
+     "level": 1,
+     "met": false
+    }
+   ]
+  }
+ }
+}
