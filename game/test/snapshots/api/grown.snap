@@ -4632,7 +4632,6 @@
     "current_sol": 7,
     "tick_limit": 100,
     "supply_cap": null,
-    "bypass": [],
     "started_at": null,
     "ended_at": null
    }
@@ -11254,7 +11253,6 @@
     "current_sol": 7,
     "tick_limit": 100,
     "supply_cap": null,
-    "bypass": [],
     "started_at": null,
     "ended_at": null
    }

@@ -212,7 +212,7 @@
 			<h3 class="card-caption__title">{typeName}</h3>
 			<p class="card-caption__sub">
 				{slot.advisor
-					? `${rankLabel(slot.advisor.rank)} · ${t('advisors.ui_card_name_pending')}`
+					? rankLabel(slot.advisor.rank)
 					: slot.state === 'locked'
 						? t('advisors.ui_locked_label')
 						: t('advisors.ui_vacant')}
@@ -240,7 +240,6 @@
 			<p class="path-open-guidance">{t('advisors.ui_path_guidance')}</p>
 		{:else if ROLES.includes(role)}
 			{@const a = slot.advisor}
-			<p class="advisor-person">{t('advisors.ui_card_name_pending')}</p>
 			<dl class="advisor-facts">
 				<div>
 					<dt>{t('advisors.ui_card_requires')}</dt>

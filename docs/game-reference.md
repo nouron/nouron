@@ -431,9 +431,7 @@ Arbeitsplätze = Σ(Stufe × supply_cost)                             für Gebä
 freies Supply = Cap − Arbeitsplätze − Σ(Forschungsstufe × supply_cost)
 ```
 
-Bau-Gate: Platzieren und Ausbau n → n+1 (n ≥ 1) erfordern `freies Supply ≥ supply_cost`. Ausbau 0 → 1 wird nie geprüft (Reserve). Ausgenommen: CC, Wohnhabitat, erster Harvester (ungeprüft, reserviert aber). Bypass: `game.bypass.supply_checks`.
-
-Messmodus für Bot-Läufe: `game.bypass.victory` (Env `GAME_BYPASS_VICTORY`, Standard aus) — zwei erfüllte Aufgaben beenden den Run nicht; Berichte tragen dann `victory_bypassed`.
+Bau-Gate: Platzieren und Ausbau n → n+1 (n ≥ 1) erfordern `freies Supply ≥ supply_cost`. Ausbau 0 → 1 wird nie geprüft (Reserve). Ausgenommen: CC, Wohnhabitat, erster Harvester (ungeprüft, reserviert aber).
 
 ---
 
@@ -488,12 +486,11 @@ Stand T59 (2026-11-14, Skala 0–100, Werte gegenüber der alten Skala halbiert)
 | `building_level_up` | +1 | jede abgeschlossene Ausbaustufe |
 | `research_level_up` | +1 | jede abgeschlossene Kenntnisstufe |
 | `trade_success` | +1 | Handel erfolgreich (auch Belohnung `mission_trade_convoy`) |
-| `treaty_signed` | +2 | reserviert (Cantina-Vereinbarungen), feuert noch nirgends |
 | `well_fed` | +1 | in diesem Sol Organika-Vorrat ≥ Bedarf |
 | `encounter_won` | +1 | Begegnung abgewehrt / Schutz- oder Hilfsmission erfolgreich |
 | `encounter_lost` | −2 | Begegnung beschädigt (33–65 % SP) |
 | `colony_threatened` | −3 | Begegnung kritisch (< 33 % SP) |
-| `nexus_credit` | −3 | Schiff auf Nexus-Kredit (`game.hangar.nexus_credit_trust_penalty` ebenfalls −3) |
+| `nexus_credit` | −3 | Schiff auf Nexus-Kredit |
 | `stipend_small` / `_medium` / `_large` | +1 / +2 / +3 | Kolonisten-Zulage für 100 / 300 / 600 Cr (`game.stipend.tiers`) |
 | `story_concern_resolved` | +2 | Cantina-Anliegen (Sorel/Prediger) gelöst |
 | `story_concern_failed` | −1 | Cantina-Anliegen gescheitert |

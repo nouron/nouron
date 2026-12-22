@@ -277,8 +277,11 @@ function command(
 }
 
 const paid = (before: GameState, after: GameState) => before.resources.credits - after.resources.credits;
-const importError = (error: string) =>
-  error === 'credit_limit' ? 'colony.nexus_import_no_credits' : 'colony.nexus_import_uplink_required';
+const IMPORT_ERRORS: Partial<Record<string, string>> = {
+  credit_limit: 'colony.nexus_import_no_credits',
+  uplink_required: 'colony.nexus_import_uplink_required',
+};
+const importError = (error: string) => IMPORT_ERRORS[error] ?? 'colony.nexus_import_invalid';
 const taskError = (error: string) =>
   error === 'uplink_required' ? 'colony.nexus_import_uplink_required' : `colony.nexus_${error}`;
 const target = (state: GameState, taskKey: string) =>

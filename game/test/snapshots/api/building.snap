@@ -4821,7 +4821,6 @@
     "current_sol": 2,
     "tick_limit": 100,
     "supply_cap": null,
-    "bypass": [],
     "started_at": null,
     "ended_at": null
    }

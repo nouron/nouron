@@ -131,7 +131,9 @@ export function assignShip(state: GameState, shipId: number, bay: number): void 
   if (shipInBay(state, bay)) fail('hangar_occupied');
   ship.bay = bay;
   ship.pendingUntilTick = null;
-  ship.state = 'docked';
+  // A ship that waited for a bay is only there once its delivery time is over.
+  if (ship.deliverAtTick !== null && ship.deliverAtTick > state.tick) ship.state = 'building';
+  else ship.state = 'docked';
 }
 
 function gateOf(mission: Pick<Mission, 'requires'>): [KnowledgeKey, number] | undefined {

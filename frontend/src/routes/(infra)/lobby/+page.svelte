@@ -15,7 +15,6 @@
 		current_sol: number;
 		tick_limit: number;
 		supply_cap: number | null;
-		bypass: Record<string, boolean>;
 		started_at: string | null;
 		ended_at: string | null;
 	};
@@ -106,7 +105,6 @@
 		alert = { type: 'success', text: t('lobby.rename_success') };
 	}
 
-	const activeBypass = (r: RunRow) => Object.entries(r.bypass).filter(([, on]) => on);
 	const pill = (status: string) => (status === 'completed' ? 'completed' : 'failed');
 	const statusLabel = (status: string) => t(status === 'completed' ? 'lobby.status_completed' : 'lobby.status_failed');
 
@@ -148,13 +146,9 @@
 			<h2 class="lobby-section-heading">{t('lobby.pending_runs')}</h2>
 			<div class="lobby-run-grid">
 				{#each d.pending as run (run.id)}
-					{@const bypass = activeBypass(run)}
 					<article class="lobby-run-card">
 						<header>
 							<h3>{run.colony_name}</h3>
-							{#if bypass.length}
-								<span class="lobby-bypass-badge" title={t('lobby.bypass_warning')}>&#9888; {t('lobby.bypass_warning')}</span>
-							{/if}
 						</header>
 						<p class="lobby-sol-progress">{t('lobby.colony_ready')}</p>
 						<form class="lobby-rename-form" onsubmit={(e) => rename(run.id, e)}>
@@ -165,9 +159,6 @@
 						<ul class="lobby-meta">
 							<li>{t('lobby.tick_limit')}: <strong>{run.tick_limit}</strong></li>
 							{#if run.supply_cap !== null}<li>{t('lobby.supply_cap')}: <strong>{run.supply_cap}</strong></li>{/if}
-							{#each bypass as [key] (key)}
-								<li><span class="lobby-bypass-badge">{t('lobby.bypass_active')}: {key}</span></li>
-							{/each}
 						</ul>
 						<footer>
 							<button class="primary" disabled={busy} onclick={start}>{t('lobby.start_button')}</button>

@@ -54,19 +54,19 @@ Angenommene Last: ein Spieler, ein Browser, möglicherweise mehrere Tabs.
 
 ### Sollte behoben werden
 
-- [ ] **C3 Falsche Fehlermeldung beim Nexus-Import:** jeder Fehler außer „zu wenig Credits“ zeigt „Uplink benötigt“, auch eine ungültige Menge (`commandCenter.ts`, `importError`).
+- [x] **C3 Falsche Fehlermeldung beim Nexus-Import:** jeder Fehler außer „zu wenig Credits“ zeigt „Uplink benötigt“, auch eine ungültige Menge (`commandCenter.ts`, `importError`).
 - [x] **C4 Deutsche Texte stehen fest im Code** und erscheinen auch auf Englisch: Kenntnis-Effekte, „Benötigt … Stufe“ im Techtree, mehrere Protokollzeilen, „Pfad-Berater“, „Kauf erfolgreich.“ (`api/techtree.ts`, `log.ts`, `colony.ts`, `advisors.ts`, `cantina.ts`).
-- [ ] **C5 Vier Fehlercodes ohne Text** (`invalid_tier`, `unknown_resource`, `invalid_ap` bei Kenntnis und Training, `mission_not_ported`); nur durch ungültige Eingaben erreichbar.
-- [ ] **C6 Config-Werte ohne Wirkung:** `run.score_weights` (die Formel steht fest im Code), `hangar.nexus_credit_trust_penalty` (doppelt zu `trust.events.nexus_credit`), `trust.events.treaty_signed` (wird nie ausgelöst), dazu `tick`, `dev_mode`, `bypass`, `testcase`, `allow_multiple`. Wer daran dreht, ändert nichts.
-- [ ] **C7 Die Sitzplätze der Cantina** (`cantinaSeats.ts`) haben seit dem Wegfall der PHP-Tests keinen Test.
-- [ ] **C8 Das Frontend hat keine Tests**, nur Typprüfung; Hexfeld und Karussell sind reine Logik und testbar.
+- [x] **C5 Vier Fehlercodes ohne Text** (`invalid_tier`, `unknown_resource`, `invalid_ap` bei Kenntnis und Training, `mission_not_ported`); nur durch ungültige Eingaben erreichbar.
+- [x] **C6 Config-Werte ohne Wirkung:** `run.score_weights` (die Formel steht fest im Code), `hangar.nexus_credit_trust_penalty` (doppelt zu `trust.events.nexus_credit`), `trust.events.treaty_signed` (wird nie ausgelöst), dazu `tick`, `dev_mode`, `bypass`, `testcase`, `allow_multiple`. Wer daran dreht, ändert nichts.
+- [x] **C7 Die Sitzplätze der Cantina** (`cantinaSeats.ts`) haben seit dem Wegfall der PHP-Tests keinen Test.
+- [x] **C8 Das Frontend hat keine Tests.** Cantina-Plätze und Klick-Bündelung haben jetzt Tests (aus `game/test`). Hexfeld und Karussell bleiben ohne Test (Browser-Code, bräuchten eine eigene Testumgebung).
 
 ### Kann warten
 
-- [ ] **C9 Ein wartendes Schiff überspringt die Lieferzeit** (`rules/hangar.ts`, `assignShip`). Nachgestellt: Schiff ohne freie Bucht, Hangar ausgebaut, zugewiesen, sofort angedockt. Erreichbar über das Schmuggler-Geschenk bei vollen Buchten.
-- [ ] **C10 „Händler besucht“ läuft an den Spielregeln vorbei** (`api/cantina.ts` setzt `visited` direkt, die Aktion `openMerchant` bleibt ungenutzt). Heute folgenlos; die Aktionsliste ist dadurch unvollständig.
-- [ ] **C11 Toter Code für einen zweiten Harvester** (Koloniekarte schickt `instance_id`, die niemand liest; es gibt immer nur einen).
-- [ ] **C12 `api/cantina.ts`** (890 Zeilen) mischt Ansichten und Befehle mehrerer Figuren.
+- [x] **C9 Ein wartendes Schiff überspringt die Lieferzeit** (`rules/hangar.ts`, `assignShip`). Nachgestellt: Schiff ohne freie Bucht, Hangar ausgebaut, zugewiesen, sofort angedockt. Erreichbar über das Schmuggler-Geschenk bei vollen Buchten.
+- [x] **C10 „Händler besucht“ läuft an den Spielregeln vorbei** (`api/cantina.ts` setzt `visited` direkt, die Aktion `openMerchant` bleibt ungenutzt). Heute folgenlos; die Aktionsliste ist dadurch unvollständig.
+- [x] **C11 Toter Code für einen zweiten Harvester** (Koloniekarte schickt `instance_id`, die niemand liest; es gibt immer nur einen).
+- [x] **C12 `api/cantina.ts`** (890 Zeilen) mischt Ansichten und Befehle mehrerer Figuren.
 
 - [x] **Q1 Kreditschiff während der Rückzahlung:** so entschieden (Spec 2026-11-29). Der Hinweis beim Kauf nennt jetzt die Fälligkeit mit der nächsten Rate.
 
@@ -79,7 +79,7 @@ Nicht gelesen: die Ansichts-Hälften der API (ob angezeigte Zahlen den wirkenden
 
 - [x] **C13 Die Vertrauens-Vorschau für den nächsten Sol ist falsch** (`api/shell.ts`, `trustView`). Nachgestellt: nach der großen Kolonisten-Zulage sagt die Vorschau 52, tatsächlich sind es 55. Sie rechnet mit dem laufenden statt dem nächsten Sol; laut Code gilt das auch für abklingende Ereignisse.
 - [x] **C14 Regolith-Vorschau nach einem Harvester-Ausfall um einen Sol daneben** (`api/shell.ts`): am letzten Ausfall-Sol zeigt sie 0, der nächste Sol fördert wieder (aus dem Code, nicht nachgestellt).
-- [ ] **C15 Der Sol-Bericht verschweigt neue Nexus-Schuld.** Reichen die Credits nicht für den Unterhalt, steht dort der volle Abzug; dass der Rest zur Schuld wird, fehlt (aus dem Code).
+- [x] **C15 Der Sol-Bericht verschweigt neue Nexus-Schuld.** Reichen die Credits nicht für den Unterhalt, steht dort der volle Abzug; dass der Rest zur Schuld wird, fehlt (aus dem Code).
 
 - [x] **Q2 Versetzen des Harvesters:** Entscheidung: keine Förderpause, wie das Spiel es bisher macht. GDD und Vorschau angeglichen.
 
@@ -88,22 +88,22 @@ Nicht gelesen: Teile von `api/actions.ts`, `log.ts` und `nexusDb.ts`, die meiste
 Beim Beheben von C4 gefunden (2026-12-22):
 
 - [x] **C16 Händler-Waren hatten keinen Namen:** die Cantina zeigte nur den Preis-Knopf. Die Namen stehen jetzt in den Sprachdateien.
-- [ ] **C17 Figurenrollen sind nur Englisch** (`config/characters.ts`, `role`) und erscheinen so auch auf Deutsch.
-- [ ] **C18 Die `label`-Werte der Händler-Waren in `config/game.ts`** liest niemand mehr (zu C6).
+- [x] **C17 Figurenrollen auf Englisch:** Fehlbefund, die Bildschirme übersetzen sie. Nur wo die Rolle einen fehlenden Namen ersetzt, blieb sie englisch; behoben.
+- [x] **C18 Die `label`-Werte der Händler-Waren in `config/game.ts`** liest niemand mehr (zu C6).
 
 ## 3. Oberflächen-Audit (2026-12-22)
 
 Geprüft: alle Seiten mit frischem und spätem Spielstand auf 320, 390 und 1280 px, deutsch und englisch, dazu Hinweise, Gebäude-Sheet, „Sol beenden?“-Abfrage und Tastaturreihenfolge.
 
 - [x] **U1 Das Banner „Alle Kolonisten sind beschäftigt“ verschwindet nie.** Nachgestellt: 88 von 90 beschäftigt, 2 frei, Banner steht trotzdem. Der Merker wird nur gesetzt, nie gelöscht (`rules/tick.ts`). Als Info-Karte statt Banner zeigen.
-- [ ] **U2 Die Koloniekarte ist nicht per Tastatur bedienbar:** kein Feld ist mit Tab erreichbar.
+- [x] **U2 Karte per Tastatur:** wird nicht gebraucht (Owner 2026-12-22).
 - [x] **U3 Die „Sol beenden?“-Abfrage ist kein echter Dialog:** ohne Dialog-Rolle, ohne Fokuswechsel, ohne Escape (`SolButton.svelte`).
 - [x] **U4 Kommandozentrale läuft bei 320 px um 57 px über:** Zielzähler und dritter Rohstoff-Chip sind abgeschnitten.
 - [x] **U5 Graue Schrift ist zu blass** (Kontrast 2,1 bis 2,6 statt 4,5): Zielzähler, „Zustand“ im Hangar, Sol-Trenner im Protokoll, leere Zustände, Seitenpanel-Text am Desktop.
-- [ ] **U6 Protokoll zeigt jeden AP-Klick als eigene Zeile** (im späten Spiel über 200 Einträge). Gleiche Einträge eines Sols zusammenfassen.
-- [ ] **U7 Gesperrte Cantina und gesperrter Hangar** (nur per Adresse erreichbar) zeigen nackten Text ohne Rand; die Cantina-Infokarte hat statt Bild ein großes „i“.
-- [ ] **U8 Berater-Karten zeigen den Platzhalter „Name folgt“.**
+- [x] **U6 Protokoll zeigt jeden AP-Klick als eigene Zeile** (im späten Spiel über 200 Einträge). Gleiche Einträge eines Sols zusammenfassen.
+- [x] **U7 Gesperrte Cantina und gesperrter Hangar** (nur per Adresse erreichbar) zeigen nackten Text ohne Rand; die Cantina-Infokarte hat statt Bild ein großes „i“.
+- [x] **U8 Berater-Karten zeigen den Platzhalter „Name folgt“.**
 - [x] **U9 Techtree zeigt auch auf Englisch „Stufe“** (Frontend, gehört zu C4).
-- [ ] **U10 Techtree-Zeichenfläche hat keinen sichtbaren Fokusrahmen.**
+- [x] **U10 Techtree-Zeichenfläche hat keinen sichtbaren Fokusrahmen.**
 
 Nicht geprüft: Sol-Bericht, Zielbildschirm, Ergebnis-Seite, Hangar-Dialoge, Screenreader, echtes Gerät.

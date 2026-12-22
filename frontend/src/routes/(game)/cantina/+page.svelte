@@ -866,7 +866,7 @@
 	{#if data.firstVisit && !infoDone}<InfoSheet screen="cantina" ondismiss={() => (infoDone = true)} />{/if}
 	<div class="bar-page">
 		{#if data.barLevel < 1}
-			<p>{t('colony.bar_no_building')}</p>
+			<p class="bar-none">{t('colony.bar_no_building')}</p>
 		{:else}
 			<!-- svelte-ignore a11y_no_static_element_interactions (swipe shortcut; dots stay usable) -->
 			<div
@@ -1282,6 +1282,14 @@
 <style>
 	.load-error {
 		padding: var(--space-md);
+	}
+	.bar-none {
+		margin: var(--space-md);
+		padding: var(--space-md);
+		background: #fff;
+		border: 1px solid #c0c0d8;
+		border-radius: 6px;
+		text-align: center;
 	}
 	/* Phones: the viewport stays full-bleed, the text sections keep the 16px gutter. */
 	@media (max-width: 599px) {

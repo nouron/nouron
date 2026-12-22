@@ -899,7 +899,12 @@
 	}
 	.hangar-none {
 		color: var(--color-text-secondary);
-		margin-top: 2rem;
+		margin: var(--space-md);
+		padding: var(--space-md);
+		background: #fff;
+		border: 1px solid #c0c0d8;
+		border-radius: 6px;
+		text-align: center;
 	}
 	.link-btn {
 		background: none;

@@ -5,7 +5,6 @@
         "ui_rank_2": "Senior",
         "ui_rank_3": "Experte",
         "ui_card_requires_cc": "Kommandozentrale Stufe :level",
-        "ui_card_name_pending": "Name folgt",
         "ui_vacant": "Vakant",
         "ui_locked_label": "Nicht freigeschaltet",
         "ui_flip_details": ":name: Details anzeigen",
@@ -140,6 +139,11 @@
         "role_scrap_dealer": "Schrotthändler"
     },
     "colony": {
+        "nexus_import_invalid": "Ungültige Menge oder Ressource.",
+        "invalid_tier": "Diese Zulage gibt es nicht.",
+        "unknown_resource": "Unbekannte Ressource.",
+        "hangar_error_mission_not_ported": "Diese Mission ist noch nicht verfügbar.",
+        "sol_report_new_debt": "Neue Nexus-Schuld",
         "level_requirement": ":name Stufe :level",
         "map_colonists": "Kolonisten: :count",
         "terrain_name_terrain_empty": "Freies Feld",
@@ -1165,10 +1169,8 @@
         "started_at": "Gestartet",
         "status_completed": "Abgeschlossen",
         "status_failed": "Gescheitert",
-        "bypass_warning": "Bypass aktiv",
         "tick_limit": "Sol-Limit",
         "supply_cap": "Kolonisten-Kapazität",
-        "bypass_active": "Bypass",
         "run_number": "Run #:id",
         "colony_unnamed": "(Unbenannt)",
         "highscore_title": "Vergangene Runs",
@@ -1320,6 +1322,7 @@
         "concept_focus_body": "Labor, Hangar und Cantina sind die drei Fokus-Gebäude. Jedes steht für einen eigenen Bereich: das Labor für Kenntnisse, der Hangar für Missionen und Schiffe, die Cantina für Beziehungen — Begegnungen, Handel und Anliegen. Ein Fokus-Gebäude gehört zum Grundaufbau der ersten Phase; du wählst, welches du zuerst baust, und das prägt den Run. Das zweite und dritte kannst du erst bauen, wenn die Kommandozentrale hoch genug ausgebaut ist. Jedem Fokus-Gebäude ist ein Berater zugeordnet: Analytiker zum Labor, Raumfahrer zum Hangar, Konsul zur Cantina. Sein Berater-Slot lässt sich erst besetzen, wenn das Gebäude steht. Der Baumeister gehört zu keinem Fokus-Gebäude — er ist der feste erste Berater und kümmert sich um den Ausbau."
     },
     "pathdepth": {
+        "error_invalid_ap": "Ungültige AP-Menge.",
         "error_unknown_entity": "Diese Familie oder Figur gibt es nicht.",
         "error_not_met": "Du hast diese Figur in diesem Lauf noch nicht getroffen.",
         "error_max_level": "Die höchste Stufe ist bereits erreicht.",
@@ -1615,6 +1618,7 @@
         "freighter_desc": "Verlässliches Transportschiff für Handelsrouten und Versorgungsflüge. Ohne Frachter keine Kolonialwirtschaft. Braucht einen eigenen Hangar."
     },
     "techtree": {
+        "error_invalid_ap": "Ungültige AP-Menge.",
         "level_label": "Stufe :level",
         "requires_list": "Benötigt :list",
         "effect_large_builds": "Ausbau großer Gebäude",
@@ -1803,7 +1807,6 @@
         "event_encounter_won": "Ein Zwischenfall wurde erfolgreich abgewehrt – die Stimmung steigt.",
         "event_encounter_lost": "Eigene Schiffe wurden bei einem Zwischenfall beschädigt – die Kolonisten sind besorgt.",
         "event_colony_threatened": "Die Kolonie wurde direkt bedroht – die Bewohner sind verunsichert.",
-        "event_treaty_signed": "Ein Friedensvertrag wurde unterzeichnet.",
         "event_nexus_credit": "Ein Schiff wurde auf Nexus-Kredit angefordert – die Verschuldung drückt auf die Stimmung.",
         "event_well_fed": "Die Kolonie war gut versorgt.",
         "event_stipend_small": "Kolonisten-Zulage (Klein) ausgeschüttet.",

@@ -3,28 +3,6 @@
  */
 
 export default {
-  // ── Bypass flags ──────────────────────────────────────────────────────────
-  // Granular overrides for testing individual game systems in isolation.
-  // Each flag disables exactly one category of check — all default to false.
-  // NEVER set any of these to true in production (AppServiceProvider enforces this).
-  //
-  // .env presets for common test scenarios:
-  //   Test AP behaviour:      GAME_BYPASS_AP=false  (all flags false, real checks run)
-  //   Test Supply behaviour:  GAME_BYPASS_RESOURCES=true, rest false
-  //   Free-click everything:  all three true  (equivalent to old dev_mode=true)
-  bypass: {
-    ap_checks: false,
-    resource_costs: false,
-    supply_checks: false,
-    // Bot measurements only: two completed objectives do not end the run.
-    victory: false,
-  },
-
-  // @deprecated — use individual game.bypass.* flags instead.
-  // Legacy shortcut: when true, sets all bypass flags to true at boot (see AppServiceProvider).
-  // Will be removed in a future release.
-  dev_mode: false,
-
   // Tiles unlocked by CC expansion per level (index 0 = CC Lv1, ..., index 4 = CC Lv5).
   // Walk order: ring 1 → ring 2 → ring 3; skip regolith_* and terrain_impassable.
   // Ring 1 (6 tiles) fully unlocked at Lv1 = your immediate base area.
@@ -76,21 +54,6 @@ export default {
       organika_per_sol: 1,
       min_hangar_level: { find_small: 1, find_medium: 1, find_large: 2 },
     },
-  },
-
-  // IMPORTANT: The tick system assumes the server (and PHP runtime) runs in UTC.
-  // AppServiceProvider::boot() enforces date_default_timezone_set('UTC') at startup.
-  // Never deploy Nouron with a non-UTC system timezone — tick boundaries will drift.
-  tick: {
-    // How many hours is one tick (currently 1 tick = 1 day)
-    length: 24,
-    // End of the daily calculation window (hour of day, UTC) — anchors the
-    // time-based tick fallback (TickService::calculateTickFromTimestamp()).
-    calculation: {
-      end: 4,
-    },
-    // Fixed tick number used in test cases
-    testcase: 14479,
   },
 
   // Resource production per tick: building_id => [resource_id => [level => yield_at_that_level]]
@@ -361,9 +324,6 @@ export default {
   hangar: {
     // Min CC level required to use Nexus-Kredit (take ship on debt)
     nexus_credit_min_cc_level: 2,
-
-    // Trust penalty when using Nexus-Kredit (one-shot event)
-    nexus_credit_trust_penalty: -3,
 
     // Ticks before an unassigned (pending) ship decays and is removed
     pending_decay_ticks: 5,
@@ -840,7 +800,6 @@ export default {
       building_level_up: 1,
       research_level_up: 1,
       trade_success: 1,
-      treaty_signed: 2,
       nexus_credit: -3, // trust penalty when ship is acquired on Nexus-Kredit
       well_fed: 1, // colony's Organika stock covered the food need this Sol
       encounter_won: 1, // successful protective/aid action (e.g. mission_aid_transport)
@@ -888,7 +847,6 @@ export default {
 
   // Run structure — one run = one expedition with a defined start, goal and end (GDD §15).
   run: {
-    allow_multiple: false,
     tick_limit: 100, // total ticks per run (60–100, default 100)
     trust_fail_threshold: 5, // instant fail when trust drops below this value (0..100 scale, T59)
     // Trust warning (GDD §18.2): a one-time Nexus-Funk warning fires below `nexus_warning`.
@@ -1144,16 +1102,16 @@ export default {
       trust_boost: 'one_time',
     },
     items: {
-      ap_flex: { label: 'AP-Paket (flexibel)', cost: 800, ap_amount: 7 },
-      ap_targeted: { label: 'AP-Paket (Kenntnis)', cost: 500, ap_amount: 5 },
+      ap_flex: { cost: 800, ap_amount: 7 },
+      ap_targeted: { cost: 500, ap_amount: 5 },
       // Label corrected 2026-08-18 — "Systemkarte" was the pre-2026-06-20
       // galaxy map feature (removed); this item actually sets
       // colony_tiles.is_explored=true for every tile (MerchantService::apply(),
       // case 'information'), not a system-wide map.
-      information: { label: 'Vollständige Kartierung (alle Kacheln)', cost: 1200 },
-      repair_kit: { label: 'Reparatur-Kit (+30 SP)', cost: 400, sp_amount: 30 },
+      information: { cost: 1200 },
+      repair_kit: { cost: 400, sp_amount: 30 },
       // Fires trust event merchant_trust_boost (+8, fading over 5 Sols, T59 F5).
-      trust_boost: { label: 'Vertrauensschub', cost: 600 },
+      trust_boost: { cost: 600 },
     },
 
     // Corvan's Alltagsgeschäft (GDD §4b "Pfad-C-Hebel: von Regolith zu Credits",

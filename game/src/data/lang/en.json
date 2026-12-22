@@ -5,7 +5,6 @@
         "ui_rank_2": "Senior",
         "ui_rank_3": "Expert",
         "ui_card_requires_cc": "Command center level :level",
-        "ui_card_name_pending": "Name to follow",
         "ui_vacant": "Vacant",
         "ui_locked_label": "Not unlocked",
         "ui_flip_details": ":name: show details",
@@ -140,6 +139,11 @@
         "role_scrap_dealer": "Scrap Dealer"
     },
     "colony": {
+        "nexus_import_invalid": "Invalid amount or resource.",
+        "invalid_tier": "This stipend does not exist.",
+        "unknown_resource": "Unknown resource.",
+        "hangar_error_mission_not_ported": "This mission is not available yet.",
+        "sol_report_new_debt": "New Nexus debt",
         "level_requirement": ":name Level :level",
         "map_colonists": "Colonists: :count",
         "terrain_name_terrain_empty": "Open ground",
@@ -1167,10 +1171,8 @@
         "started_at": "Started",
         "status_completed": "Completed",
         "status_failed": "Failed",
-        "bypass_warning": "Bypass active",
         "tick_limit": "Sol limit",
         "supply_cap": "Supply cap",
-        "bypass_active": "Bypass",
         "run_number": "Run #:id",
         "colony_unnamed": "(Unnamed)",
         "highscore_title": "Past Runs",
@@ -1322,6 +1324,7 @@
         "concept_focus_body": "Lab, Hangar and Cantina are the three focus buildings. Each stands for its own focus: the Lab for knowledge, the Hangar for missions and ships, the Cantina for relations — encounters, trade and requests. One focus building is part of the basic setup of the first phase; you choose which one to build first, and that shapes the run. You can build the second and third only once the Command Center is upgraded far enough. Each focus building has an advisor assigned: Analyst to the Lab, Pilot to the Hangar, Consul to the Cantina. Their advisor slot can only be filled once the building stands. The Engineer belongs to no focus building — he is the fixed first advisor and takes care of construction."
     },
     "pathdepth": {
+        "error_invalid_ap": "Invalid AP amount.",
         "error_unknown_entity": "No such family or character.",
         "error_not_met": "You have not met this character in this run yet.",
         "error_max_level": "The highest level has already been reached.",
@@ -1617,6 +1620,7 @@
         "freighter_desc": "Dependable cargo vessel for trade routes and supply runs. Without it there is no colonial economy. Needs its own hangar."
     },
     "techtree": {
+        "error_invalid_ap": "Invalid AP amount.",
         "level_label": "Level :level",
         "requires_list": "Requires :list",
         "effect_large_builds": "upgrading large buildings",
@@ -1805,7 +1809,6 @@
         "event_encounter_won": "An incident was successfully handled — morale is up.",
         "event_encounter_lost": "Own ships were damaged in an incident — colonists are concerned.",
         "event_colony_threatened": "The colony was directly threatened — residents are unsettled.",
-        "event_treaty_signed": "A peace agreement was signed.",
         "event_nexus_credit": "A ship was requested on Nexus credit — the debt weighs on morale.",
         "event_well_fed": "The colony was well provisioned.",
         "event_stipend_small": "Colonist Stipend (Small) paid out.",
