@@ -26,6 +26,10 @@ function load({ session, body, t }: Ctx): Res {
 export const settingsRoutes: Routes = {
   'GET /save': ({ session }) => ({ body: { save: JSON.stringify(session) } }),
   'PUT /save': load,
+  'DELETE /save': ({ session }) => {
+    Object.assign(session, parseSession(null));
+    return { body: { ok: true } };
+  },
   'GET /settings': ({ session: { profile } }) => ({
     body: {
       username: profile.name,

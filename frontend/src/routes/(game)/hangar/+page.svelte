@@ -87,6 +87,7 @@
 		hasPilot: boolean;
 		shipCosts: Record<string, { cost: number; delivery_ticks: number; max_consul_ap?: number }>;
 		consulApDiscount: number;
+		creditDueWithRate: boolean;
 		canUseNexusCredit: boolean;
 		hasAktivierterKonsul: boolean;
 		verfuegbareVerhandlungsAP: number;
@@ -734,7 +735,7 @@
 							<input type="checkbox" role="switch" bind:checked={rm.useNexusCredit} />
 							<span>
 								<span>{t('colony.hangar_nexus_credit')}</span>
-								<small class="hangar-nexus-credit-hint"><ResText text={t('colony.hangar_nexus_credit_hint')} /></small>
+								<small class="hangar-nexus-credit-hint"><ResText text={t(data.creditDueWithRate ? 'colony.hangar_nexus_credit_hint_due' : 'colony.hangar_nexus_credit_hint')} /></small>
 							</span>
 						</label>
 					{/if}

@@ -63,6 +63,8 @@ export const emptyProfile = (): Profile => ({
 export interface SessionStore {
   load(): Promise<string | null>;
   save(json: string): Promise<void>;
+  /** Runs `work` while no other tab reads or writes the record. */
+  exclusive?<T>(work: () => Promise<T>): Promise<T>;
 }
 
 export function memorySessionStore(initial: string | null = null): SessionStore {

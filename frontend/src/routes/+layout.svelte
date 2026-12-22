@@ -1,5 +1,7 @@
 <script lang="ts">
 	import '../app.css';
+	import SaveRecovery from '#lib/components/SaveRecovery.svelte';
+	import { saveUnreadable } from '#lib/stores/api.ts';
 	import type { LayoutProps } from './$types';
 
 	// Resource icons are served by the backend (public/img/icons, ADR 0001); CSS reads them via these properties.
@@ -17,4 +19,8 @@
 	{@html `<style>:root { ${iconVars} }</style>`}
 </svelte:head>
 
-{@render children()}
+{#if $saveUnreadable}
+	<SaveRecovery />
+{:else}
+	{@render children()}
+{/if}
