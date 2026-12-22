@@ -489,6 +489,7 @@
    }
   },
   "consulApDiscount": 180,
+  "creditDueWithRate": false,
   "canUseNexusCredit": true,
   "hasAktivierterKonsul": true,
   "verfuegbareVerhandlungsAP": 0,

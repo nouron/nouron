@@ -789,6 +789,7 @@
    }
   },
   "consulApDiscount": 180,
+  "creditDueWithRate": false,
   "canUseNexusCredit": true,
   "hasAktivierterKonsul": true,
   "verfuegbareVerhandlungsAP": 8,
@@ -1608,6 +1609,7 @@
    }
   },
   "consulApDiscount": 180,
+  "creditDueWithRate": false,
   "canUseNexusCredit": true,
   "hasAktivierterKonsul": true,
   "verfuegbareVerhandlungsAP": 8,
@@ -3428,6 +3430,7 @@
    }
   },
   "consulApDiscount": 180,
+  "creditDueWithRate": false,
   "canUseNexusCredit": true,
   "hasAktivierterKonsul": true,
   "verfuegbareVerhandlungsAP": 8,

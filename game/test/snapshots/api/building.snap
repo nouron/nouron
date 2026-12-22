@@ -2393,6 +2393,7 @@
    }
   },
   "consulApDiscount": 0,
+  "creditDueWithRate": false,
   "canUseNexusCredit": true,
   "hasAktivierterKonsul": false,
   "verfuegbareVerhandlungsAP": 0,
