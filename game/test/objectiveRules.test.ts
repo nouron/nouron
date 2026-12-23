@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { config } from '../src/data.ts';
+import type { GameEvent } from '../src/events.ts';
 import { codexEntries, unlockCodex } from '../src/rules/codex.ts';
 import { nexusCheckpoint, score, updateObjectives } from '../src/rules/objectives.ts';
 import { newRun } from '../src/rules/newRun.ts';
@@ -45,9 +46,9 @@ describe('counting tasks', () => {
   it('counts deliveries and repayments from the log', () => {
     const state = fresh();
     state.events.push(
-      { tick: 1, event: 'colony.nexus_delivery', area: 'colony' },
-      { tick: 2, event: 'colony.nexus_delivery', area: 'colony' },
-      { tick: 2, event: 'colony.nexus_repayment', area: 'colony' },
+      { tick: 1, event: 'colony.nexus_delivery', area: 'colony' } as GameEvent,
+      { tick: 2, event: 'colony.nexus_delivery', area: 'colony' } as GameEvent,
+      { tick: 2, event: 'colony.nexus_repayment', area: 'colony' } as GameEvent,
     );
     expect(run(state, 'task_nexus_delivery')?.current).toBe(2);
     expect(run(state, 'task_nexus_repayment')?.current).toBe(1);

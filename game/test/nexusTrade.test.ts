@@ -128,13 +128,21 @@ describe('Nexus imports', () => {
     importCompounds(state, 3);
     expect(state.resources.compounds).toBe(before.compounds + 3);
     expect(state.resources.credits).toBe(before.credits - 3 * config.game.economy.compound_import_price);
-    expect(state.events.at(-1)?.event).toBe('colony.compounds_imported');
+    expect(state.events.at(-1)).toMatchObject({
+      event: 'colony.compounds_imported',
+      params: { amount: 3, cost: 3 * config.game.economy.compound_import_price },
+    });
   });
 
   it('delivers regolith and organics later, faster with a higher uplink', () => {
     const slow = fresh();
     build(slow, UPLINK_STATION, 1);
+    const { credits } = slow.resources;
     importDelayed(slow, 3, 10);
+    expect(slow.events.at(-1)).toMatchObject({
+      event: 'colony.nexus_import_requested',
+      params: { resource_id: 3, amount: 10, cost: credits - slow.resources.credits, arrives: slow.tick + 5 },
+    });
     expect(slow.nexusImports).toEqual([{ resourceId: 3, amount: 10, deliverAtTick: slow.tick + 5 }]);
     const fast = fresh();
     build(fast, UPLINK_STATION, 3);
@@ -157,7 +165,10 @@ describe('Nexus imports', () => {
     expect(state.resources.regolith).toBe(regolith + 10);
     expect(state.resources.organics).toBe(organics);
     expect(state.nexusImports).toHaveLength(1);
-    expect(state.events.at(-1)?.event).toBe('colony.nexus_import_delivered');
+    expect(state.events.at(-1)).toMatchObject({
+      event: 'colony.nexus_import_delivered',
+      params: { resource_id: 3, amount: 10 },
+    });
   });
 });
 
@@ -190,6 +201,10 @@ describe('Nexus tasks', () => {
       regolith: 500 - task.packet_regolith,
       organics: 500 - task.packet_organics,
       compounds: 500 - task.packet_compounds,
+    });
+    expect(state.events.at(-1)).toMatchObject({
+      event: 'colony.nexus_delivery',
+      params: { regolith: task.packet_regolith, organics: task.packet_organics, compounds: task.packet_compounds },
     });
     expect(
       refusal(() => {
@@ -226,6 +241,7 @@ describe('Nexus tasks', () => {
     state.resources.credits = 5000;
     repay(state);
     expect(state.resources.credits).toBe(5000 - rate);
+    expect(state.events.at(-1)).toMatchObject({ event: 'colony.nexus_repayment', params: { cost: rate } });
     expect(state.run.nexusDebt).toBe(config.game.run.start_loan - rate);
     expect(
       refusal(() => {

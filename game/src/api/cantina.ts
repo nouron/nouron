@@ -378,8 +378,8 @@ function bartender(state: GameState, t: Translate) {
     .filter(
       (e) =>
         e.tick === state.tick &&
-        e.params?.source === 'bartender' &&
-        (e.event === 'knowledge.bonus_progress' || e.event === 'knowledge.bonus_breakthrough'),
+        (e.event === 'knowledge.bonus_progress' || e.event === 'knowledge.bonus_breakthrough') &&
+        e.params.source === 'bartender',
     )
     .at(-1);
   const talked = last === state.tick;

@@ -318,7 +318,7 @@ describe('the flight home', () => {
 
   it('a long expedition brings one of its loot kinds, scaled by the difficulty', () => {
     const { state } = outcome('mission_long_range_expedition', 'hard', true);
-    const rewards = state.events.at(-1)?.params?.rewards as Record<string, number>;
+    const rewards = state.events.find((e) => e.event === 'hangar.mission_completed')?.params.rewards ?? {};
     const [[kind, value]] = Object.entries(rewards) as [[string, number]];
     const range = { credits: [980, 1540], compounds: [11, 17], regolith: [42, 63] }[kind] as [number, number];
     expect(value).toBeGreaterThanOrEqual(range[0]);
@@ -329,7 +329,7 @@ describe('the flight home', () => {
     const recon = outcome('mission_recon_flight', 'normal', true);
     const open = (s: GameState) => s.tiles.filter((t) => t.isExplored).length;
     expect(open(recon.state)).toBe(open(newRun(7n)) + 2);
-    const paid = (s: GameState) => s.events.find((e) => e.event === 'hangar.mission_completed')?.params?.rewards;
+    const paid = (s: GameState) => s.events.find((e) => e.event === 'hangar.mission_completed')?.params.rewards;
     expect(paid(recon.state)).toEqual({ reveal_tiles: 2 });
     const aid = outcome('mission_aid_transport', 'normal', true, FREIGHTER);
     expect(paid(aid.state)).toMatchObject({ trust: config.game.trust.events.encounter_won });

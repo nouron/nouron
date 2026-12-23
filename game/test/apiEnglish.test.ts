@@ -4,6 +4,7 @@ import { scenario, SCENARIOS } from '../bot/scenario.ts';
 import { createLocalApi } from '../src/api/index.ts';
 import { routes } from '../src/api/routes.ts';
 import { memorySessionStore, parseSession } from '../src/api/session.ts';
+import type { GameEvent } from '../src/events.ts';
 import en from '../src/data/lang/en.json' with { type: 'json' };
 
 const GERMAN =
@@ -31,12 +32,13 @@ function strings(value: unknown, path: string, out: string[]): string[] {
   return out;
 }
 
-const event = (tick: number, name: string, params: Record<string, unknown>) => ({
-  tick,
-  area: name.slice(0, name.indexOf('.')),
-  event: name,
-  params,
-});
+const event = (tick: number, name: string, params: Record<string, unknown>) =>
+  ({
+    tick,
+    area: name.slice(0, name.indexOf('.')),
+    event: name,
+    params,
+  }) as unknown as GameEvent;
 
 async function load(name: (typeof SCENARIOS)[number]) {
   const session = parseSession(await scenario(name));

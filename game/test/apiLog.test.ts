@@ -1,19 +1,20 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createLocalApi } from '../src/api/index.ts';
 import type { Texts } from '../src/api/i18n.ts';
 import { logRoutes } from '../src/api/log.ts';
 import { emptyProfile, memorySessionStore } from '../src/api/session.ts';
+import { EVENT_AREAS, type GameEvent } from '../src/events.ts';
 import { newRun } from '../src/rules/newRun.ts';
 
 // The parity tests ignore `id` (a database column); the pages key their lists by it, so it must be there and unique.
 describe('comm log entries', () => {
   it.each(['log', 'nexus'])('carry a unique id (%s tab)', async (tab) => {
     const state = newRun(1n);
-    const event = { tick: 1, params: {} };
+    const event = { tick: 1 };
     state.events.push(
       { ...event, area: 'colony', event: 'colony.tile_explored' },
-      { ...event, area: 'colony', event: 'colony.renamed' },
+      { ...event, area: 'colony', event: 'colony.tile_deep_scanned' },
       { ...event, area: 'nexus', event: 'run.nexus_warning_sol30' },
       { ...event, area: 'nexus', event: 'run.phase1_complete' },
     );
@@ -27,28 +28,36 @@ describe('comm log entries', () => {
   });
 });
 
-// Every event the rules write must read as a sentence, never as its raw name (`trade.bar_encounter_wager`).
-it.each(['de', 'en'])('every event of the rules has a log text (%s)', async (locale) => {
-  const file = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
-  const rules = readdirSync(new URL('../src/rules/', import.meta.url)).map((f) => file(`../src/rules/${f}`));
-  const quoted = /'((?:colony|trade|hangar|merchant|encounter|knowledge|techtree)\.[a-z_]+)'/g;
-  const names = new Set([...rules.join('\n').matchAll(quoted)].map((m) => m[1] ?? ''));
-  for (const type of ['wager', 'auction', 'contract']) names.add(`trade.bar_encounter_${type}`);
-  const events = [...names].filter((n) => !/^colony\.(sol_report|onboarding)_/.test(n));
-  expect(events).toContain('colony.nexus_delivery');
+const NAMES = Object.keys(EVENT_AREAS);
+const LOCALES = ['de', 'en'];
+const textsOf = (locale: string) =>
+  JSON.parse(readFileSync(new URL(`../src/data/lang/${locale}.json`, import.meta.url), 'utf8')) as Texts;
 
-  const texts = JSON.parse(file(`../src/data/lang/${locale}.json`)) as Texts;
+// Every event the rules write must read as a sentence, never as its raw name (`trade.bar_encounter_wager`).
+it.each(LOCALES)('every event has a text (%s)', async (locale) => {
   const state = newRun(1n);
-  for (const event of events) {
-    state.events.push({ tick: 1, area: 'colony', event, params: { building_id: 25, tech_id: 25, mission_key: 'x' } });
-  }
+  const counts = { abgewehrt: 0, beschaedigt: 0, kritisch: 0 };
+  const params = { building_id: 25, tech_id: 25, mission_key: 'x', counts };
+  state.events = NAMES.map((event) => ({ tick: 1, area: 'colony', event, params }) as unknown as GameEvent);
   const run = { id: 1, state, name: 'T', startedAt: '', endedAt: null, lastSolDeltas: null, nexusReadUpTo: 0 };
   const store = memorySessionStore(JSON.stringify({ run, profile: emptyProfile() }));
-  const api = createLocalApi({ store, texts, newSeed: () => 1, today: () => '' }, logRoutes);
-  const { entries } = (await api.handle('GET', '/comm-log')).body as {
-    entries: { event: string; text: string; segments: unknown[] }[];
-  };
-  expect(entries.filter((e) => e.segments.length === 0 && e.text === e.event).map((e) => e.event)).toEqual([]);
+  const api = createLocalApi({ store, texts: textsOf(locale), newSeed: () => 1, today: () => '' }, logRoutes);
+  type Entry = { event: string; text?: string; title?: string; segments: unknown[] };
+  const read = async (tab: string) =>
+    ((await api.handle('GET', `/comm-log?tab=${tab}`)).body as { entries: Entry[] }).entries;
+  const entries = [...(await read('log')), ...(await read('nexus'))];
+  expect(entries.filter((e) => e.segments.length === 0 && (e.text ?? e.title) === e.event)).toEqual([]);
+  const silent = ['run.sol_advanced', 'onboarding.nexus_briefing'];
+  expect(NAMES.filter((n) => !entries.some((e) => e.event === n) && !silent.includes(n))).toEqual([]);
+});
+
+it.each(LOCALES)('no event text is left over from an event that is gone (%s)', (locale) => {
+  const log = textsOf(locale).comm_log as { events: Texts; nexus_events: Texts };
+  const keys = (node: Texts, path = ''): string[] =>
+    Object.entries(node).flatMap(([k, v]) =>
+      typeof v === 'string' || 'title' in (v as object) ? [path + k] : keys(v as Texts, `${path}${k}.`),
+    );
+  expect([...keys(log.events), ...keys(log.nexus_events)].filter((k) => !NAMES.includes(k))).toEqual([]);
 });
 
 describe('comm log lines', () => {
@@ -60,7 +69,7 @@ describe('comm log lines', () => {
   ) {
     const file = readFileSync(new URL(`../src/data/lang/${locale}.json`, import.meta.url), 'utf8');
     const state = newRun(1n);
-    state.events = events.map((e) => ({ tick: 1, area: 'colony', params: {}, ...e }));
+    state.events = events.map((e) => ({ tick: 1, area: 'colony', params: {}, ...e }) as GameEvent);
     const site = state.buildings[0];
     if (lab && site) state.buildings.push({ ...site, buildingId: 31, instanceId: 1, level: 1 });
     const run = { id: 1, state, name: 'T', startedAt: '', endedAt: null, lastSolDeltas: null, nexusReadUpTo: 0 };
@@ -97,7 +106,7 @@ describe('comm log lines', () => {
     expect(line((await log('log', 'de', trip({ reveal_tiles: 1 })))[0])).toBe(
       'Erkundungsflug abgeschlossen: 1 Sektor kartiert.',
     );
-    const dug = await log('log', 'de', [{ event: 'colony.tile_salvaged', params: { completed: true, rg: 60 } }]);
+    const dug = await log('log', 'de', [{ event: 'colony.tile_salvaged', params: { rg: 60 } }]);
     expect(line(dug[0])).toBe('Fund vollständig geborgen: 60.');
   });
 
@@ -107,6 +116,48 @@ describe('comm log lines', () => {
     expect(line((await log('log', 'de', trip(rewards), true))[0])).toBe(
       'Erkundungsflug abgeschlossen: 180, Vertrauen +1.',
     );
+  });
+
+  it('says what was secured, delivered, imported, paid and bought', async () => {
+    const lines = async (locale: string) =>
+      (
+        await log('log', locale, [
+          { event: 'colony.building_secured', params: { building_id: 28, instance_id: 1 } },
+          { event: 'colony.nexus_delivery', params: { regolith: 20, organics: 10, compounds: 5 } },
+          { event: 'colony.compounds_imported', params: { amount: 3, cost: 90 } },
+          { event: 'colony.nexus_import_requested', params: { resource_id: 3, amount: 30, cost: 60, arrives: 14 } },
+          { event: 'colony.nexus_import_delivered', params: { resource_id: 5, amount: 4 } },
+          { event: 'colony.nexus_repayment', params: { cost: 150 } },
+          { event: 'trade.merchant_purchase', params: { item: 'repair_kit', cost: 400 } },
+        ])
+      )
+        .map(line)
+        .reverse();
+    expect(await lines('de')).toEqual([
+      'Wohnhabitat vor dem Sturm gesichert.',
+      'Lieferung an den Nexus: 20, 10, 5.',
+      'Import vom Nexus: 3 für 90.',
+      'Import bestellt: 30 für 60, Ankunft Sol 14.',
+      'Import eingetroffen: 4.',
+      'Darlehensrate an den Nexus: 150.',
+      'Beim Händler gekauft: Reparatur-Kit (+30 SP) für 400.',
+    ]);
+    expect((await lines('en'))[3]).toBe('Import ordered: 30 for 60, arrives Sol 14.');
+  });
+
+  it('falls back to the general text for entries of older saves without details', async () => {
+    const old = [
+      'colony.building_secured',
+      'colony.nexus_delivery',
+      'colony.nexus_repayment',
+      'trade.merchant_purchase',
+    ];
+    const entries = await log(
+      'log',
+      'de',
+      old.map((event) => ({ event })),
+    );
+    expect(entries.map((e) => e.segments)).toEqual([[], [], [], []]);
   });
 
   it('joins neighbouring deep scans of one Sol', async () => {

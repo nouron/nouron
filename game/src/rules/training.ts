@@ -1,6 +1,7 @@
 // Mission families: training and the yield factor.
 import { RuleError } from '../action.ts';
 import { config } from '../data.ts';
+import { record } from '../events.ts';
 import type { GameState } from '../state.ts';
 import { apAvailable, capBonus, spendAp } from './ap.ts';
 import { levelOf } from './economy.ts';
@@ -53,10 +54,11 @@ export function train(state: GameState, family: string, ap: number): void {
     row.level += 1;
     row.apSpent = 0;
   }
-  state.events.push({
-    tick: state.tick,
-    event: 'colony.pathdepth_invested',
-    area: 'colony',
-    params: { kind: 'family', key: family, ap_spend: points, level: row.level, leveled_up: row.apSpent === 0 },
+  record(state, 'colony.pathdepth_invested', {
+    kind: 'family',
+    key: family,
+    ap_spend: points,
+    level: row.level,
+    leveled_up: row.apSpent === 0,
   });
 }

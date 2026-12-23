@@ -1,6 +1,7 @@
 // What the player does with cantina figures, including the gates for each action.
 import { RuleError } from '../action.ts';
 import { config } from '../data.ts';
+import { record } from '../events.ts';
 import { unlockCodex } from './codex.ts';
 import { reduceSeed, seededInt } from '../rng.ts';
 import type { GameState } from '../state.ts';
@@ -32,10 +33,6 @@ const gain = (state: GameState, resourceId: number, amount: number, tag: string)
   const key = stockKey(resourceId);
   state.resources[key] += amount;
   if (key === 'regolith') booked(tag, amount);
-};
-
-const trade = (state: GameState, event: string, params?: Record<string, unknown>): void => {
-  state.events.push({ tick: state.tick, event, area: 'trade', ...(params ? { params } : {}) });
 };
 
 function needAp(state: GameState, cost: number, error: string): void {
@@ -92,7 +89,7 @@ export function acceptOffer(state: GameState, rollKey: number, characterSlug: st
     if (characters[characterSlug]?.game_role === 'bar_trade') unlockCodex(state, characterSlug);
     meet(state, characterSlug);
   }
-  trade(state, 'trade.bar_accepted', {
+  record(state, 'trade.bar_accepted', {
     give_resource_id: offer.giveResourceId,
     give_amount: offer.giveAmount,
     get_resource_id: offer.getResourceId,
@@ -127,7 +124,7 @@ export function negotiate(state: GameState, rollKey: number): void {
     return;
   }
   offer.negotiated = true;
-  trade(state, 'trade.bar_negotiated');
+  record(state, 'trade.bar_negotiated');
 }
 
 export function acceptEncounter(state: GameState, createdTick: number): void {
@@ -162,7 +159,7 @@ export function acceptEncounter(state: GameState, createdTick: number): void {
     unlockCodex(state, host);
     meet(state, host);
   }
-  trade(state, `trade.bar_encounter_${encounter.type}`);
+  record(state, `trade.bar_encounter_${encounter.type}`);
 }
 
 function voucher(state: GameState, amount: number, expiresTick: number | null): void {
@@ -336,11 +333,12 @@ export function converse(state: GameState, character: string, ap: number): void 
     row.level += 1;
     row.apSpent = 0;
   }
-  state.events.push({
-    tick: state.tick,
-    event: 'colony.pathdepth_invested',
-    area: 'colony',
-    params: { kind: 'character', key: character, ap_spend: ap, level: row.level, leveled_up: row.level > level },
+  record(state, 'colony.pathdepth_invested', {
+    kind: 'character',
+    key: character,
+    ap_spend: ap,
+    level: row.level,
+    leveled_up: row.level > level,
   });
 }
 

@@ -3,6 +3,7 @@
 import { answerSanction, settleSanction } from './objectives.ts';
 import { type ActionResult, RuleError, transact } from '../action.ts';
 import { buildingById, buildings, config } from '../data.ts';
+import { record } from '../events.ts';
 import type { GameState, Tile } from '../state.ts';
 import { advisorId, apAvailable, capBonus, spendAp, isLocked } from './ap.ts';
 import {
@@ -113,16 +114,6 @@ function fail(code: string): never {
   throw new RuleError(code);
 }
 
-const log = (
-  state: GameState,
-  event: string,
-  area = 'colony',
-  tick = state.tick,
-  params?: Record<string, unknown>,
-): void => {
-  state.events.push({ tick, event, area, ...(params ? { params } : {}) });
-};
-
 const findBuilding = (state: GameState, buildingId: number, instanceId: number): Building | undefined =>
   state.buildings.find((b) => b.buildingId === buildingId && b.instanceId === instanceId);
 
@@ -148,7 +139,7 @@ function explore(state: GameState, { q, r }: { q: number; r: number }): ActionIn
   if (free) recordDaily(state, 'free:explore', 1);
   if (voucher) state.cantina.navVoucherActive = false;
   if (cost > 0) spendAp(state, cost);
-  log(state, 'colony.tile_explored');
+  record(state, 'colony.tile_explored');
   return {};
 }
 
@@ -250,7 +241,7 @@ function place(state: GameState, { buildingId, q, r }: { buildingId: number; q: 
   state.resources.regolith -= cost.regolith;
   booked('build_place', -cost.regolith);
   state.resources.compounds -= cost.compounds;
-  log(state, 'colony.building_placed', 'colony', state.tick, {
+  record(state, 'colony.building_placed', {
     building_id: buildingId,
     instance_id: existing
       ? existing.instanceId
@@ -312,7 +303,7 @@ function investOnce(state: GameState, buildingId: number, instanceId: number): b
       meet(state, 'bartender');
     }
   }
-  log(state, 'colony.building_invested', 'colony', state.tick, {
+  record(state, 'colony.building_invested', {
     building_id: buildingId,
     instance_id: row.instanceId,
     ap_spend: apSpent,
@@ -355,7 +346,7 @@ function repair(state: GameState, a: { buildingId: number; instanceId: number })
   state.resources.regolith -= regolith;
   booked('repair', -regolith);
   spendAp(state, 1);
-  log(state, 'colony.building_repaired', 'colony', state.tick, {
+  record(state, 'colony.building_repaired', {
     building_id: a.buildingId,
     instance_id: row.instanceId,
     status_points: row.statusPoints,
@@ -386,10 +377,15 @@ function hire(state: GameState, { personellId }: { personellId: number }): Actio
     activeTicks: 0,
     lockedUntilTick: null,
   });
-  log(state, 'techtree.advisor_hired', 'techtree', state.tick + 1, {
-    advisor_type: key,
-    credits_cost: advisor.credits,
-  });
+  record(
+    state,
+    'techtree.advisor_hired',
+    {
+      advisor_type: key,
+      credits_cost: advisor.credits,
+    },
+    state.tick + 1,
+  );
   return {};
 }
 
@@ -523,7 +519,7 @@ export function act(state: GameState, action: Action): ActionResult<ActionInfo> 
         settleSanction(draft);
         economyTick(draft);
         advanceRun(draft);
-        draft.events.push({ tick: draft.tick, event: 'run.sol_advanced', area: 'run' });
+        record(draft, 'run.sol_advanced');
         return {};
       case 'research':
         return research(draft, a);

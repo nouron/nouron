@@ -3,15 +3,15 @@ import { buildingById, config, reference } from '../data.ts';
 import { isLocked } from '../rules/ap.ts';
 import { SCIENCELAB } from '../rules/ids.ts';
 import { sanctionOpen, sanctionTerms } from '../rules/objectives.ts';
+import type { EventName, GameEvent as Event } from '../events.ts';
 import type { GameState } from '../state.ts';
 import type { Texts, Translate } from './i18n.ts';
 import type { Ctx, Res, Routes } from './index.ts';
 
-type Event = GameState['events'][number];
 type Params = Record<string, unknown>;
 type Segment = Record<string, unknown>;
 
-const NEXUS_EVENTS = new Set([
+const NEXUS_EVENTS = new Set<EventName>([
   'run.nexus_warning_sol30',
   'run.nexus_warning_sol50',
   'run.nexus_trust_critical',
@@ -71,7 +71,7 @@ const seg = (value: string): Segment => ({ type: 'text', value });
 const amount = (abbr: string, value: number, variant = 'res'): Segment => ({ type: 'amount', abbr, value, variant });
 const REWARD_ABBR: Partial<Record<string, string>> = { credits: 'CR', regolith: 'RG', compounds: 'CO', organics: 'OR' };
 function describe(e: Event, t: Translate, texts: Texts, lab: boolean): Segment[] {
-  const p: Params = e.params ?? {};
+  const { event, params: p } = e;
   const desc = (key: string, params: Record<string, string | number> = {}) => t(`comm_log.desc.${key}`, params);
   // Laravel echoes a missing key back; the local translator may do the same or return nothing.
   const name = (key: string): string => {
@@ -79,7 +79,6 @@ function describe(e: Event, t: Translate, texts: Texts, lab: boolean): Segment[]
     return known === `techtree.${key}` ? key : known;
   };
   const building = (id: number) => seg(name(buildingById(id).name));
-  const id = num(p.building_id);
 
   /** "What happened: 180 CR, 2 sectors charted." */
   const withYield = (text: string, rewards: Params): Segment[] => {
@@ -97,23 +96,23 @@ function describe(e: Event, t: Translate, texts: Texts, lab: boolean): Segment[]
     return [seg(`${text}: `), ...parts.flatMap((part, i) => (i > 0 ? [seg(', '), part] : [part])), seg('.')];
   };
 
-  switch (e.event) {
+  const goods = (id: unknown, value: unknown): Segment =>
+    amount(reference.resources.find((r) => r.id === id)?.abbreviation ?? '', num(value));
+  const price = (cost: number): Segment[] => [seg(t('comm_log.seg_for')), amount('CR', cost)];
+
+  switch (event) {
     case 'colony.building_placed':
-      return [building(id), seg(t('comm_log.seg_placed'))];
+      return [building(p.building_id), seg(t('comm_log.seg_placed'))];
     case 'colony.building_invested':
       return [
         amount('AP', num(p.ap_spend), 'ap'),
         seg(t('comm_log.seg_in')),
-        building(id),
-        seg(
-          p.level_up === true
-            ? t('comm_log.seg_invested_done', { level: num(p.new_level) })
-            : t('comm_log.seg_invested'),
-        ),
+        building(p.building_id),
+        seg(p.level_up ? t('comm_log.seg_invested_done', { level: num(p.new_level) }) : t('comm_log.seg_invested')),
       ];
     case 'colony.building_repaired':
       return [
-        building(id),
+        building(p.building_id),
         seg(
           t('comm_log.seg_repaired', {
             current: Math.trunc(num(p.status_points)),
@@ -128,7 +127,7 @@ function describe(e: Event, t: Translate, texts: Texts, lab: boolean): Segment[]
       return [
         amount('AP', num(p.ap_spend), 'ap'),
         seg(
-          ` ${desc(`pathdepth_${character ? 'character' : 'family'}${p.leveled_up === true ? '_levelup' : ''}`, {
+          ` ${desc(`pathdepth_${character ? 'character' : 'family'}${p.leveled_up ? '_levelup' : ''}`, {
             name: character ? (key in characters ? (characters[key]?.name ?? '') : key) : t(`pathdepth.family_${key}`),
             level: num(p.level),
           })}`,
@@ -150,7 +149,7 @@ function describe(e: Event, t: Translate, texts: Texts, lab: boolean): Segment[]
       const key = str(p.knowledge_key);
       const knowledge = key ? name(`knowledge_${key}`) : '?';
       const reason = str(p.block_reason);
-      if (e.event === 'knowledge.bonus_lapsed') {
+      if (event === 'knowledge.bonus_lapsed') {
         return [
           seg(
             desc('knowledge_bonus_lapsed', {
@@ -162,7 +161,7 @@ function describe(e: Event, t: Translate, texts: Texts, lab: boolean): Segment[]
           ),
         ];
       }
-      let text = desc(`knowledge_bonus${p.leveled_up === true ? '_breakthrough' : ''}`, {
+      let text = desc(`knowledge_bonus${p.leveled_up ? '_breakthrough' : ''}`, {
         name: who,
         knowledge,
         level: num(p.level),
@@ -177,15 +176,10 @@ function describe(e: Event, t: Translate, texts: Texts, lab: boolean): Segment[]
     case 'colony.tile_deep_scanned':
       return [seg(desc('tile_deep_scanned'))];
     case 'colony.tile_salvaged':
-      return p.completed === true
-        ? withYield(desc('tile_salvaged_done'), { regolith: p.rg })
-        : [seg(desc('tile_salvaged'))];
-    case 'colony.renamed':
-      return [seg(desc('colony_renamed'))];
+      return withYield(desc('tile_salvaged_done'), { regolith: p.rg });
     case 'techtree.level_down': {
       const level = num(p.new_level);
-      const what = p.entity_type === 'knowledge' ? seg(name(str(p.entity_name))) : building(num(p.tech_id));
-      return [what, seg(t('comm_log.seg_level_down', { level }))];
+      return [building(p.tech_id), seg(t('comm_log.seg_level_down', { level }))];
     }
     case 'techtree.advisor_hired': {
       const type = str(p.advisor_type);
@@ -196,18 +190,39 @@ function describe(e: Event, t: Translate, texts: Texts, lab: boolean): Segment[]
         ? [seg(label), seg(t('comm_log.seg_hired_cost')), amount('CR', cost), seg('.')]
         : [seg(label), seg(t('comm_log.seg_hired'))];
     }
-    case 'trade.bar_accepted': {
-      const goods = (id: unknown, value: unknown): Segment =>
-        amount(reference.resources.find((r) => r.id === id)?.abbreviation ?? '', num(value));
+    case 'trade.bar_accepted':
       return [
         goods(p.give_resource_id, p.give_amount),
         seg(t('comm_log.seg_trade_for')),
         goods(p.get_resource_id, p.get_amount),
         seg(t('comm_log.seg_trade_done')),
       ];
+    case 'trade.merchant_purchase': {
+      if (!p.item) return [];
+      const item = t(`colony.merchant_item_${p.item}`, { sp: config.game.merchant.items.repair_kit.sp_amount });
+      return [seg(`${desc('merchant_purchase')}: ${item}`), ...price(p.cost), seg('.')];
     }
-    case 'trade.merchant_purchase':
-      return [seg(desc('merchant_purchase'))];
+    case 'colony.building_secured':
+      return p.building_id ? [building(p.building_id), seg(t('comm_log.seg_secured'))] : [];
+    case 'colony.nexus_delivery':
+      return p.regolith ? withYield(desc('nexus_delivery'), p) : [];
+    case 'colony.compounds_imported':
+      return p.amount
+        ? [seg(`${desc('compounds_imported')}: `), amount('CO', p.amount), ...price(p.cost), seg('.')]
+        : [];
+    case 'colony.nexus_import_requested':
+      return p.amount
+        ? [
+            seg(`${desc('nexus_import_requested')}: `),
+            goods(p.resource_id, p.amount),
+            ...price(p.cost),
+            seg(t('comm_log.seg_arrives', { sol: p.arrives })),
+          ]
+        : [];
+    case 'colony.nexus_import_delivered':
+      return p.amount ? [seg(`${desc('nexus_import_delivered')}: `), goods(p.resource_id, p.amount), seg('.')] : [];
+    case 'colony.nexus_repayment':
+      return p.cost ? [seg(`${desc('nexus_repayment')}: `), amount('CR', p.cost), seg('.')] : [];
     case 'merchant.visit':
       return [seg(desc('merchant_visit'))];
     case 'hangar.mission_completed':
@@ -215,13 +230,13 @@ function describe(e: Event, t: Translate, texts: Texts, lab: boolean): Segment[]
     case 'hangar.mission_aborted': {
       const key = `missions.${str(p.mission_key)}_name`;
       if (lookup(texts, key) === undefined) return [];
-      if (p.find_missing === true) return [seg(`${t('missions.sol_report_find_missing')}.`)];
-      return withYield(desc(e.event.replace('hangar.', ''), { name: t(key) }), (p.rewards ?? {}) as Params);
+      if ('find_missing' in p) return [seg(`${t('missions.sol_report_find_missing')}.`)];
+      return withYield(desc(event.replace('hangar.', ''), { name: t(key) }), 'rewards' in p ? p.rewards : {});
     }
     case 'encounter.storm_warning':
       return [seg(desc('storm_warning_colony'))];
     case 'encounter.storm_resolved': {
-      const counts = (p.counts ?? {}) as Params;
+      const counts = p.counts;
       return [
         seg(
           desc('storm_resolved', {
@@ -253,16 +268,19 @@ function describe(e: Event, t: Translate, texts: Texts, lab: boolean): Segment[]
   }
 }
 
+/** What repeated clicks on one building or training have in common. */
+type Clicked = { ap_spend?: number; level_up?: boolean };
+
 /** Neighbouring entries of one Sol that belong together become one line. */
 function collapse<E extends Event>(events: E[]): E[] {
   const key = (e: Event): string | null =>
     e.event === 'colony.tile_explored' || e.event === 'colony.tile_deep_scanned'
       ? `${String(e.tick)}:${e.event}`
       : e.event === 'colony.building_invested'
-        ? `${String(e.tick)}:${String(e.params?.building_id)}:${String(e.params?.instance_id)}`
+        ? `${String(e.tick)}:${String(e.params.building_id)}:${String(e.params.instance_id)}`
         : e.event === 'colony.pathdepth_invested'
           ? // A click that reached a new level stays its own line.
-            `${String(e.tick)}:${str(e.params?.kind)}:${str(e.params?.key)}:${String(e.params?.leveled_up)}`
+            `${String(e.tick)}:${str(e.params.kind)}:${str(e.params.key)}:${String(e.params.leveled_up)}`
           : null;
   const result: E[] = [];
   let previous: string | null = null;
@@ -270,12 +288,14 @@ function collapse<E extends Event>(events: E[]): E[] {
     const current = key(e);
     const last = result.at(-1);
     if (current !== null && current === previous && last) {
-      if (e.params?.ap_spend !== undefined) {
+      const params = e.params as Clicked | undefined;
+      const newer = last.params as Clicked | undefined;
+      if (params?.ap_spend !== undefined) {
         // Newest first: a level reached by an earlier click must survive in the joined line.
-        const level = e.params.level_up === true && last.params?.level_up !== true ? e.params : {};
+        const level = params.level_up === true && newer?.level_up !== true ? params : {};
         result[result.length - 1] = {
           ...last,
-          params: { ...last.params, ...level, ap_spend: num(last.params?.ap_spend) + num(e.params.ap_spend) },
+          params: { ...newer, ...level, ap_spend: num(newer?.ap_spend) + params.ap_spend },
         };
       }
     } else result.push(e);
@@ -300,7 +320,8 @@ function commLog({ session, query, t, deps }: Ctx): Res {
     sol: e.tick,
     event: e.event,
     area: e.area,
-    segments: describe(e, t, texts, lab),
+    // An older save may lack the details of an event.
+    segments: describe({ ...e, params: e.params ?? {} } as Event, t, texts, lab),
   });
 
   if (query.tab === 'nexus') {

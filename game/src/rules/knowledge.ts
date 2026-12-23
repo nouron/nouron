@@ -1,6 +1,7 @@
 // Knowledge, project bonus discounts and the daily AP cap.
 import { RuleError } from '../action.ts';
 import { config, researches } from '../data.ts';
+import { record } from '../events.ts';
 import type { GameState } from '../state.ts';
 import { apAvailable, capBonus, spendAp } from './ap.ts';
 import { COMMAND_CENTER, SCIENCELAB } from './ids.ts';
@@ -100,19 +101,15 @@ export function knowledgeBlocker(state: GameState, id: number): string | null {
  */
 export function investBonus(state: GameState, id: number, points: number, source?: string): BonusResult {
   const key = Object.entries(config.knowledge).find(([, k]) => k.id === id)?.[0] ?? null;
-  const record = (event: string, result: BonusResult): BonusResult => {
-    state.events.push({
-      tick: state.tick,
-      event,
-      area: 'knowledge',
-      params: { ...(source ? { source } : {}), ...result },
-    });
+  type BonusEvent = 'knowledge.bonus_lapsed' | 'knowledge.bonus_breakthrough' | 'knowledge.bonus_progress';
+  const book = (event: BonusEvent, result: BonusResult): BonusResult => {
+    record(state, event, { ...(source ? { source } : {}), ...result });
     return result;
   };
   const refused = knowledgeBlocker(state, id);
   if (refused !== null) {
     const level = state.knowledge.find((k) => k.researchId === id)?.level ?? 0;
-    return record('knowledge.bonus_lapsed', {
+    return book('knowledge.bonus_lapsed', {
       accepted: false,
       knowledge_id: id,
       knowledge_key: key,
@@ -159,7 +156,7 @@ export function investBonus(state: GameState, id: number, points: number, source
     }
   }
   const leveledUp = row.level > levelBefore;
-  return record(leveledUp ? 'knowledge.bonus_breakthrough' : 'knowledge.bonus_progress', {
+  return book(leveledUp ? 'knowledge.bonus_breakthrough' : 'knowledge.bonus_progress', {
     accepted: true,
     knowledge_id: id,
     knowledge_key: key,

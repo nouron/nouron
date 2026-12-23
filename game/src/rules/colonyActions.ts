@@ -1,6 +1,7 @@
 // Deep scan, self-salvage, the stipend and the building teardown (A43).
 import { RuleError } from '../action.ts';
 import { buildingById, config } from '../data.ts';
+import { record } from '../events.ts';
 import type { GameState } from '../state.ts';
 import { apAvailable, spendAp } from './ap.ts';
 import { levelOf, supplyCap } from './economy.ts';
@@ -30,7 +31,7 @@ export function deepScan(state: GameState, q: number, r: number): void {
   tile.isDeepScanned = true;
   if (free) recordDaily(state, FREE_SCAN_KEY, 1);
   if (cost > 0) spendAp(state, cost);
-  state.events.push({ tick: state.tick, event: 'colony.tile_deep_scanned', area: 'colony' });
+  record(state, 'colony.tile_deep_scanned');
 }
 
 /** Without a hangar the colony digs out a scanned find itself. */
@@ -50,12 +51,7 @@ export function salvageFind(state: GameState, q: number, r: number): void {
   booked('find_self', rg);
   tile.eventType = null;
   tile.isDeepScanned = false;
-  state.events.push({
-    tick: state.tick,
-    event: 'colony.tile_salvaged',
-    area: 'colony',
-    params: { completed: true, rg },
-  });
+  record(state, 'colony.tile_salvaged', { rg });
 }
 
 /** One stipend per Sol; its trust counts at the next Sol change. */
@@ -68,7 +64,7 @@ export function stipend(state: GameState, tier: string): void {
   if (state.resources.credits < chosen.cost) fail('stipend_no_credits');
   state.resources.credits -= chosen.cost;
   state.trustEvents.push({ tick, type: chosen.event_key });
-  state.events.push({ tick, event: 'colony.stipend_purchased', area: 'colony', params: { tier, cost: chosen.cost } });
+  record(state, 'colony.stipend_purchased', { tier, cost: chosen.cost }, tick);
 }
 
 /** Teardown by the player: one level down, free of charge; a construction site on level 0 is cancelled. */

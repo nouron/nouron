@@ -1031,15 +1031,15 @@ export default {
     // Owner-confirmed ladder (A45, 2026-09-26): Sol 65 as set by the Owner,
     // Sol 30/50 proposed and confirmed. Phase-2 Sol 65 ≈ total Sol 80–85.
     nexus_checkpoints: {
-      30: { requirements: [50], event: 'run.nexus_warning_sol30' },
+      30: { requirements: [50], event: 'run.nexus_warning_sol30' as const },
       50: {
         requirements: [75, 50],
-        event: 'run.nexus_warning_sol50',
-        notice_event: 'run.nexus_notice_sol50',
+        event: 'run.nexus_warning_sol50' as const,
+        notice_event: 'run.nexus_notice_sol50' as const,
       },
       65: {
         requirements: [100, 75],
-        event: 'run.nexus_sanction_sol65',
+        event: 'run.nexus_sanction_sol65' as const,
         sanction: { fee: 300, lock_sols_chosen: 3, lock_sols_unanswered: 5 },
       },
     },

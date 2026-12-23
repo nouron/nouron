@@ -1,6 +1,7 @@
 // Run progress after a Sol: phase 1, objective draw, fail states.
 import { isLocked } from './ap.ts';
 import { config } from '../data.ts';
+import { type PlainEvent, record } from '../events.ts';
 import { crc32 } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { levelOf } from './economy.ts';
@@ -86,12 +87,8 @@ export function selectObjectives(seed: bigint, pathOpening: string | null): stri
   return ranked.filter((key) => selected.includes(key));
 }
 
-const emit = (state: GameState, event: string): void => {
-  state.events.push({ tick: state.tick, event, area: 'run' });
-};
-
-const emitOnce = (state: GameState, event: string): void => {
-  if (!state.events.some((e) => e.event === event)) emit(state, event);
+const emitOnce = (state: GameState, event: PlainEvent): void => {
+  if (!state.events.some((e) => e.event === event)) record(state, event);
 };
 
 export function failReason(state: GameState): string | null {
@@ -102,13 +99,17 @@ export function failReason(state: GameState): string | null {
   return state.tick >= rules.tick_limit ? 'time_limit' : null;
 }
 
+const FAIL_EVENTS: Partial<Record<string, PlainEvent>> = {
+  trust_collapse: 'run.run_failed_trust',
+  nexus_debt: 'run.run_failed_nexus_debt',
+  phase1_deadline: 'run.run_failed_phase1_deadline',
+};
+
 function end(state: GameState, status: 'completed' | 'failed', reason: string | null): void {
   state.run.status = status;
   state.run.failReason = reason;
   state.run.score = score(state);
-  const known = ['trust_collapse', 'nexus_debt', 'phase1_deadline'];
-  const suffix = reason === 'trust_collapse' ? 'trust' : known.includes(reason ?? '') ? reason : 'time';
-  emit(state, status === 'completed' ? 'run.run_completed' : `run.run_failed_${String(suffix)}`);
+  record(state, status === 'completed' ? 'run.run_completed' : (FAIL_EVENTS[reason ?? ''] ?? 'run.run_failed_time'));
 }
 
 /** Phase 2 after a Sol; true when the run has ended. */
@@ -145,7 +146,7 @@ export function advanceRun(state: GameState): void {
         best: 0,
         completedAt: null,
       }));
-      emit(state, 'run.phase1_complete');
+      record(state, 'run.phase1_complete');
     } else if (state.tick >= rules.phase1_warning_sol) {
       emitOnce(state, 'run.nexus_phase1_warning');
     }

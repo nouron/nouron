@@ -24,6 +24,7 @@
 - Techtree: Die Beraterkarte zeigt nur noch die Daten (Rückseite) und dreht sich dort nicht mehr; umdrehen kann man sie weiterhin im Berater-Screen.
 - Techtree: Karten schließen sich nach dem Antippen per Touch nicht mehr sofort wieder.
 - Sol-Bericht ist jetzt ein echter Dialog (Fokus, Vorlesename). Escape überspringt erst die Animation, dann schließt es den Bericht und startet den neuen Sol, am Spielende führt es zum Ergebnis.
+- Protokoll sagt genauer, was passiert ist: gesichertes Gebäude, Waren der Nexus-Lieferung, Menge, Preis und Ankunft von Importen, Ware und Preis beim Händler, Betrag der Darlehensrate. Intern gibt es eine getypte Ereignisliste (`game/src/events.ts`) mit einer einzigen Schreibfunktion; Texte nicht mehr vorhandener Ereignisse sind weg (T65, Spec `2026-12-23-t65-ereignisliste.md`).
 
 ## 2026-12-22
 

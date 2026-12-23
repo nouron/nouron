@@ -885,6 +885,9 @@
         "seg_trade_done": " getauscht.",
         "seg_received": " erhalten.",
         "seg_paid_out": " ausgeschüttet.",
+        "seg_secured": " vor dem Sturm gesichert.",
+        "seg_for": " für ",
+        "seg_arrives": ", Ankunft Sol :sol.",
         "page_title": "Kolonieprotokoll",
         "tab_log": "Protokoll",
         "tab_nexus": "Nexus-Funk",
@@ -903,7 +906,6 @@
                 "building_invested": "Gebäude ausgebaut.",
                 "building_repaired": "Gebäude repariert.",
                 "pathdepth_invested": "Training / Beziehung vertieft.",
-                "renamed": "Kolonie umbenannt.",
                 "tile_explored": "Sektor erkundet.",
                 "tile_deep_scanned": "Tiefen-Scan durchgeführt.",
                 "tile_salvaged": "Fund geborgen.",
@@ -923,7 +925,6 @@
                 "visit": "Reisender Händler angekündigt."
             },
             "techtree": {
-                "level_up_finished": "Forschung abgeschlossen.",
                 "level_down": "Forschungsrückschritt (Verfall).",
                 "advisor_hired": "Berater eingestellt."
             },
@@ -935,25 +936,15 @@
                 "bar_encounter_auction": "Überschuss an Voss verkauft.",
                 "bar_encounter_contract": "Kurzzeit-Kontrakt in der Cantina geschlossen."
             },
-            "galaxy": {
-                "fleet_arrived": "Flotte angekommen.",
-                "trade": "Handelsroute abgeschlossen.",
-                "encounter": "Begegnung im All."
-            },
             "hangar": {
                 "mission_completed": "Mission abgeschlossen.",
                 "mission_aborted": "Mission abgebrochen.",
                 "mission_failed": "Mission fehlgeschlagen.",
                 "gift_drone": "Geschenk-Drohne gelandet."
             },
-            "encounter_won": "Begegnung gewonnen.",
-            "encounter_lost": "Begegnung verloren.",
             "encounter": {
                 "storm_warning": "Sturmwarnung.",
                 "storm_resolved": "Sturm — Ausgang entschieden.",
-                "storm_abgewehrt": "Sturm abgewehrt.",
-                "storm_beschaedigt": "Sturmschaden.",
-                "storm_kritisch": "Sturm — kritischer Schaden.",
                 "instability_triggered": "Geologische Instabilität.",
                 "plague_triggered": "Seuchenausbruch."
             }
@@ -1061,23 +1052,25 @@
             "knowledge_bonus_lapsed": ":ap AP von :name für :knowledge verfallen — die Kenntnis wartet auf :reason.",
             "pathdepth_character_levelup": "in die Beziehung zu :name investiert. Stufe :level erreicht.",
             "bar_accepted": "Cantina-Angebot angenommen.",
-            "merchant_purchase": "Beim Reisenden Händler eingekauft.",
+            "merchant_purchase": "Beim Händler gekauft",
             "mission_completed": ":name abgeschlossen",
             "mission_failed": ":name fehlgeschlagen",
             "mission_aborted": ":name abgebrochen: Das Schiff kehrte flugunfähig zurück",
             "merchant_visit": "Reisender Händler in der Nähe angekündigt.",
             "tile_explored": "Neuen Sektor erkundet.",
             "tile_deep_scanned": "Tiefen-Scan eines Sektors durchgeführt.",
-            "tile_deep_scanned_coords": "Tiefen-Scan eines Sektors durchgeführt.",
-            "tile_salvaged": "Bergungsarbeiten an einem Fund vorangetrieben.",
             "tile_salvaged_done": "Fund vollständig geborgen",
             "sector_charted": "1 Sektor kartiert",
             "sectors_charted": ":count Sektoren kartiert",
-            "colony_renamed": "Kolonie umbenannt.",
             "instability_triggered": "Geologische Instabilität: Harvester-Ertrag für :sols Sole gestört.",
             "plague_triggered": "Seuchenausbruch: Kolonie bedroht, Aktionspunkte vorübergehend reduziert.",
             "storm_warning_colony": "Sturmwarnung: Ein Sturm zieht über die Kolonie auf. Sichere Gebäude in der Kommandozentrale, ungesicherte trifft er härter.",
-            "storm_resolved": "Sturm vorüber: Der Wartungszustand der Anlagen hat entschieden — :abgewehrt abgewehrt, :beschaedigt beschädigt, :kritisch kritisch."
+            "storm_resolved": "Sturm vorüber: Der Wartungszustand der Anlagen hat entschieden — :abgewehrt abgewehrt, :beschaedigt beschädigt, :kritisch kritisch.",
+            "nexus_delivery": "Lieferung an den Nexus",
+            "compounds_imported": "Import vom Nexus",
+            "nexus_import_requested": "Import bestellt",
+            "nexus_import_delivered": "Import eingetroffen",
+            "nexus_repayment": "Darlehensrate an den Nexus"
         }
     },
     "command_center": {
