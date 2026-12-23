@@ -53,7 +53,7 @@ export default {
   // -> salvage is a plan assumption.)
   families: {
     exploration: ['mission_recon_flight', 'mission_data_sweep', 'mission_long_range_expedition'],
-    salvage: ['mission_find_salvage', 'mission_salvage_sweep', 'mission_ruin_expedition'],
+    salvage: ['mission_find_salvage', 'mission_salvage_sweep'],
     supply: ['mission_supply_run', 'mission_aid_transport'],
     trade: ['mission_courier_run', 'mission_trade_convoy'],
     protection: ['mission_escort_convoy', 'mission_perimeter_patrol'],

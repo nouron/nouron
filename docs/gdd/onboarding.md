@@ -23,9 +23,9 @@ Vier Prinzipien leiten das gesamte Onboarding-Design und haben Vorrang vor allen
 
 Ein neuer Spieler sieht nach dem ersten Login:
 
-- Die **Koloniekarte** (Hex-Grid): CC Lv1 und Harvester sind gesetzt, der Rest der Kolonie-Zone ist leer.
-- Den **Techtree-Screen**: 11 Gebäude-Kacheln, 7 Kenntnis-Kacheln, 3 Schiffstypen, 5 Berater-Typen — alle ohne Erklärung der Zusammenhänge.
-- Die **Ressourcenleiste**: 3.000 Credits, 200 Regolith, 0 Werkstoffe, 0 Organika.
+- Die **Koloniekarte** (Hex-Grid): CC, Harvester und ein Wohnhabitat stehen auf Stufe 1, der Rest der Kolonie-Zone ist leer.
+- Den **Techtree-Screen**: Gebäude, Kenntnisse, Schiffe und Berater — alle ohne Erklärung der Zusammenhänge.
+- Die **Ressourcenleiste**: das Startkapital in Credits (ein Nexus-Darlehen), Regolith für die ersten Bauten, etwas Organika, keine Werkstoffe (Werte: `docs/game-reference.md` §1).
 
 Das Problem: Der Spieler sieht viele Optionen, hat aber keinen Hinweis, welche davon den größten Effekt hat. Jede Option sieht gleichwertig aus. Das erzeugt Paralyse.
 
@@ -37,28 +37,14 @@ Das Problem: Der Spieler sieht viele Optionen, hat aber keinen Hinweis, welche d
 
 **Mechanik:** Beim allerersten Login eines Runs erscheint eine **Nexus-Nachricht im Kolonieprotokoll (Nexus-Funk)** (kein Popup, kein Modal). Die Nachricht ist bereits sichtbar ohne dass der Spieler aktiv etwas öffnen muss — sie ist der erste Eintrag im Kolonieprotokoll (Nexus-Funk), Absender "Nexus Command", Priorität "dringend".
 
-**Inhalt der Nachricht (Ton: karg, professionell, Roguelike-Atmosphäre):**
+**Inhalt der Nachricht (Ton: karg, professionell):** Text in `game/src/data/lang/de.json → colony.onboarding_nexus_briefing_body`. Sie meldet Kommandozentrale und Harvester betriebsbereit, nennt Startkapital (als Nexus-Darlehen mit ausstehender Rückzahlung) und Regolith-Reserve und kündigt die laufende Bewertung der Kolonie an.
 
-> **Nexus Command — Einsatzüberblick**
->
-> Direktor, Ihre Konzession ist aktiv. Folgendes liegt vor:
->
-> — Kommandozentrale (Lv1): betriebsbereit
-> — Harvester (Lv1): Regolith-Produktion läuft
-> — Startkapital: 3.000 Cr. Regolith-Reserve: 200 Rg
->
-> Erste Priorität: Kolonie lebensfähig machen. Dafür brauchen Sie Wohnraum.
-> Zweite Priorität: Personal einstellen — Kolonien ohne Berater handeln langsam.
->
-> Der Rest liegt bei Ihnen.
-
-Diese Nachricht erfüllt vier Funktionen gleichzeitig:
+Diese Nachricht erfüllt drei Funktionen gleichzeitig:
 - Erklärt den Startzustand narrativ (Frontier-Atmosphäre bleibt erhalten)
-- Benennt die erste sinnvolle Aktion ("Wohnraum")
-- Verankert den Berater-Mechanic als frühe Priorität
+- Macht klar, dass das Startkapital geliehen ist und der Nexus zusieht
 - Ist kein Popup — erfahrene Spieler überlesen sie ohne Unterbrechung
 
-**Technisch:** Die Nachricht wird beim Erzeugen eines neuen Runs über `EventService::createEvent()` mit `sender = 'nexus'` erzeugt. Kein neues Schema erforderlich.
+**Technisch:** Die Nachricht ist das erste Ereignis eines neuen Laufs (`onboarding.nexus_briefing`, `game/src/rules/newRun.ts`). Die erste sinnvolle Aktion nennt nicht sie, sondern das Hint-System (§16.2).
 
 ---
 
@@ -78,32 +64,32 @@ Der Aktions-Link führt direkt zum relevanten Screen oder zur entsprechenden Kac
 
 **Priorisierung: Der jeweils dringendste Zustand gewinnt.** Die Hinweise sind nach Dringlichkeit geordnet; wenn mehrere Bedingungen gleichzeitig zutreffen, gewinnt der Eintrag mit dem höchsten Rang:
 
-> Die Rangfolge folgt der Ziellinie für die ersten Sole: **Sol 1 Agrardom → CC Lv2 → Pfadgebäude → Berater 2** (Budget-Rechnung in §16.5). Die Tabelle entspricht dem implementierten Stand (`OnboardingHintService::buildHintList`).
+> Die Rangfolge folgt der Ziellinie für die ersten Sole: **Sol 1 Agrardom → CC Lv2 → Pfadgebäude → Berater 2** (§16.5). Die Tabelle entspricht dem implementierten Stand (`hintList()` in `game/src/rules/hints.ts`).
 
 | Rang | Key | Bedingung | Hinweistext (Kurzfassung) | Ziel-Link | Sol-Schwelle |
 |------|-----|-----------|---------------------------|-----------|--------------|
 | 1 | `hint_1` | Kein Baumeister-Berater aktiv | "Noch kein Baumeister eingestellt — die Kolonie arbeitet mit dem Grundwert." | `/advisors` | — (bewusst ohne Schwelle/Alternative, s. u.) |
 | 2 | `hint_repair_urgent` | Gebäude (Level ≥ 1) auf/unter `hint_repair_urgent_sp` (3 von 20) — Leveldown-Gefahr | "Ein Gebäude steht kurz vor dem Stufenverlust — jetzt reparieren." | Colony-Screen | — |
 | 3 | `hint_2` | Harvester steht auf `is_colony_zone=1`-Tile (Ring 1) | "Harvester steht noch in der Kolonie-Zone — verlegen." | Colony-Screen | — |
-| 4 | `hint_agrardome` | Harvester ≥ Lv1, kein Agrardom platziert, bezahlbar — **erstes Bauprojekt der Kolonie**, Pflicht-Gate für CC Lv2 | "Erstes Bauprojekt: Agrardom — heute platzieren, restliche AP hineinstecken." | `/colony/view?build=41` | **Sol 1** (`hint_no_agrardome_after_tick=0`) |
+| 4 | `hint_agrardome` | Harvester ≥ Lv1, kein Agrardom platziert, bezahlbar — **erstes Bauprojekt der Kolonie**, Pflicht-Gate für CC Lv2 | "Erstes Bauprojekt: Agrardom — heute platzieren, restliche AP hineinstecken." | `/colony?build=41` | **Sol 1** (`hint_no_agrardome_after_tick=0`) |
 | 5 | `hint_repair` | Gebäude (Level ≥ 1) **unter der Sichtbarkeits-Schwelle** (`game.repair.display_threshold`, 70 % der Max-SP) | "Ein Gebäude zeigt deutlichen Verschleiß — reparieren, bevor der Verfall teurer wird." | Colony-Screen | — (zustandsbasiert; greift durch Decay faktisch ab ~Sol 4, siehe §16.5) |
 | 6 | `hint_invest_site` | Aktive Baustelle (platziertes Level-0-Gebäude oder begonnener CC-Ausbau `ap_spend>0`), AP übrig, CC < Lv2 (danach Rente) | "AP nicht verfallen lassen — in die laufende Baustelle investieren." | Colony-Screen | — |
 | 7 | `hint_advisor_slot2` | CC ≥ Lv2, freier Slot **und** das zugehörige Pfadgebäude steht (der Hangar zählt erst, wenn ein Schiff angekommen ist; sonst liefe der Hire in `path_building_missing`) — bewusst **vor** den Pfad-Hints, damit nach CC Lv2 zuerst "Berater einstellen" kommt | "Berater-Slot 2 ist offen und das dafür nötige Gebäude steht — den passenden Berater einstellen." (Text je Pfad: Analytiker, Raumfahrer oder Konsul) | `/advisors` | — (sofort nach CC2) |
 | 8 | `hint_build_priority` | Noch kein Pfadgebäude platziert und ≥ 2 von (Sciencelab/Hangar/Cantina) gleichzeitig baubar (Pfadwahl offen, s. u., bezahlbar) | "Cantina, Analytik-Labor und Hangar stehen zur Wahl — eines zuerst auswählen." | Colony-Screen | — |
-| 9 | `hint_6` | Pfadwahl offen, Housing ≥ Lv1, keine Cantina, bezahlbar | "Cantina noch nicht gebaut." | `/colony/view?build=52` | **Sol 2** (`hint_no_cantina_after_tick=1`) — gleichrangig mit `hint_analytik` und `hint_hangar_path` |
-| 10 | `hint_analytik` | Pfadwahl offen, kein Analytik-Labor, bezahlbar | "Analytik-Labor noch nicht gebaut." | `/colony/view?build=31` | **Sol 2** (`hint_no_analytik_after_tick=1`) |
-| 11 | `hint_hangar_path` | Pfadwahl offen, kein Hangar, bezahlbar | "Hangar noch nicht gebaut." | `/colony/view?build=44` | **Sol 2** (`hint_no_hangar_after_tick=1`) |
+| 9 | `hint_6` | Pfadwahl offen, Housing ≥ Lv1, keine Cantina, bezahlbar | "Cantina noch nicht gebaut." | `/colony?build=52` | **Sol 2** (`hint_no_cantina_after_tick=1`) — gleichrangig mit `hint_analytik` und `hint_hangar_path` |
+| 10 | `hint_analytik` | Pfadwahl offen, kein Analytik-Labor, bezahlbar | "Analytik-Labor noch nicht gebaut." | `/colony?build=31` | **Sol 2** (`hint_no_analytik_after_tick=1`) |
+| 11 | `hint_hangar_path` | Pfadwahl offen, kein Hangar, bezahlbar | "Hangar noch nicht gebaut." | `/colony?build=44` | **Sol 2** (`hint_no_hangar_after_tick=1`) |
 | 12 | `hint_3` | **Zustandsbasiert:** Agrardom ≥ Lv1, CC < Lv2, CC-Ausbau noch nicht begonnen (`ap_spend=0` — sonst führt `hint_invest_site`) | "Der Agrardom steht — jetzt die Kommandozentrale auf Level 2 ausbauen." (Text nennt Koloniezone, Beraterslot 2 und die freigeschalteten Pfadgebäude) | Colony-Screen | Sol 3 als Floor (`hint_cc_upgrade_after_tick=2`) |
 | 13 | `hint_explore` | Sol ≤ `hint_explore_until_tick` (0 → nur Sol 1), unentdeckte Tiles vorhanden, < 6 Ring-≥2-Tiles erkundet, günstigstes Tile bezahlbar | "Umgebung erkunden — AP nutzen." | Colony-Screen | nur Sol 1 |
-| 14 | `hint_4` | Keine Kenntnis auf Level > 0 (⚠️ Code prüft noch zusätzlich „Analytik-Labor gebaut“ — Rest aus der Zeit des Labor-Tors; seit 2026-11-26 ist jede Kenntnis mit ihrem Gebäude erforschbar, Konstruktion also von Beginn an) | "Noch keine Kenntnis auf Level 1 — im Techtree AP einer Kenntnis zuweisen." | `/techtree` | **Sol 9** (`hint_no_knowledge_after_tick=8`) |
+| 14 | `hint_4` | Keine Kenntnis auf Level > 0 (jede Kenntnis ist mit ihrem Gebäude erforschbar, Konstruktion also von Beginn an) | "Noch keine Kenntnis auf Level 1 — im Techtree AP einer Kenntnis zuweisen." | `/techtree` | **Sol 9** (`hint_no_knowledge_after_tick=8`) |
 | 15 | `hint_5` | Vertrauen in der Stufe Unruhig oder tiefer (erste Stufe mit AP-Abzug, `hint_trust_threshold`) | "Vertrauen der Kolonie sinkt." | Colony-Screen | **Sol 6** (`hint_trust_min_ticks=5`) |
-| 16 | `hint_spend_remaining_ap` | Mindestens ein **nutzbarer** AP-Pool ungenutzt (Forschung zählt nur mit gebautem Sciencelab, Wirtschaft nur mit gebauter Cantina, Navigation nur mit bezahlbarem Fog-Tile) — Pool mit den meisten Rest-AP gewinnt | "Noch AP übrig — investieren." | poolabhängig | — |
-| 17 | `hint_end_sol` | Fallback — greift nur wenn **kein nutzbarer AP-Pool** mehr übrig ist | "Nichts mehr zu tun — Sol beenden." | Colony-Screen | jedes Sol (Universal-Floor) |
-| 18 | `hint_encounter` | Die erste Gefahr (Sturm, Instabilität oder Seuche) ist eingetreten; bleibt aktiv, bis sie geschlossen wird | "Gebäude mit niedrigem Zustand sind anfälliger für Zwischenfälle — regelmäßige Reparatur zahlt sich doppelt aus." | Colony-Screen | — |
+| 16 | `hint_spend_remaining_ap` | Noch AP im gemeinsamen Pool. Der Text nennt die erste mögliche Verwendung in dieser Folge: Kenntnis (mit Analytik-Labor), unentdecktes Feld, Cantina, Gebäude, Hangar; sonst was fehlt | "Noch AP übrig — investieren." | je nach Verwendung | — |
+| 17 | `hint_end_sol` | Fallback — greift nur, wenn **keine AP** mehr übrig sind | "Nichts mehr zu tun — Sol beenden." | Colony-Screen | jedes Sol (Universal-Floor) |
+| 18 | `hint_encounter` | Die erste Gefahr (Sturm, Instabilität oder Krankheitswelle) ist eingetreten; bleibt aktiv, bis sie geschlossen wird | "Gebäude mit niedrigem Zustand sind anfälliger für Zwischenfälle — regelmäßige Reparatur zahlt sich doppelt aus." | Colony-Screen | — |
 | 19 | `hint_harvester_low_regolith` | Das Vorkommen unter dem Harvester ist unter den Warnanteil (`game.harvester.low_regolith_warning_pct`) gefallen | "Das Regolith-Vorkommen des Harvesters wird knapp — ein Ausweich-Vorkommen ist bereits erkundet, jetzt verlegen." | Colony-Screen | — |
-| 20 | `hint_find_flight` | Hangar-Halle ≥ Lv1 (die Drohne auf dem Vorfeld steht bereit) | "Ab jetzt holen Schiffe die Funde: kaum AP, dafür Flugzeit und Organika. Große Funde brauchen einen Frachter." | `/colony/hangar` | — |
+| 20 | `hint_find_flight` | Hangar-Halle ≥ Lv1 (die Drohne auf dem Vorfeld steht bereit) | "Ab jetzt holen Schiffe die Funde: kaum AP, dafür Flugzeit und Organika. Große Funde brauchen einen Frachter." | `/hangar` | — |
 
-> **Rest-AP-Hinweis ehrlich:** `hint_spend_remaining_ap` empfiehlt „in ein Gebäude investieren“ nur, wenn das auch geht (Tages-Deckel nicht erreicht, Regolith für den nächsten Zyklus vorhanden oder schon bezahlt, Kommandozentrale-Stufe reicht). Sonst sagt er offen, was fehlt, oder verweist auf den Hangar-Pool. Ein Pool ohne irgendeine Verwendung gilt als blockiert und löst den Fallback `hint_end_sol` aus.
+> **Rest-AP-Hinweis ehrlich:** `hint_spend_remaining_ap` empfiehlt „in ein Gebäude investieren“ nur, wenn das auch geht (Tages-Deckel nicht erreicht, Regolith für den nächsten Zyklus vorhanden oder schon bezahlt, Kommandozentrale-Stufe reicht). Sonst verweist er auf den Hangar oder sagt offen, dass Regolith oder AP-Deckel nicht reichen.
 >
 > **Fertigstellungs-Popup:** Wird erstmals ein Labor, Hangar, Cantina oder die Uplink-Station fertig, erscheint einmalig ein kurzes Popup, das erklärt, was das Gebäude jetzt freischaltet. Einmaligkeit läuft über die bestehende Liste der abgehakten Hints.
 
@@ -119,7 +105,7 @@ Der Aktions-Link führt direkt zum relevanten Screen oder zur entsprechenden Kac
 
 > **Designentscheidung zu Rang 2 (Reparieren dringend):** Eigener Hint getrennt vom Lehr-Hint `hint_repair` (Rang 5). `hint_repair` wird beim ersten Reparieren-Klick dauerhaft dismissed (Lehrmoment „du kannst reparieren"). `hint_repair_urgent` warnt dagegen **wiederkehrend** vor dem einzigen irreversiblen Verlust (Leveldown bei SP 0): er ist nicht dismissbar (kein Eintrag in `dismissed_hints`), selbst-clearend sobald alle Gebäude wieder über `hint_repair_urgent_sp` liegen, und feuert bei jedem erneuten Verfall. Höchste Repair-Priorität, nur hinter `hint_1` (Baumeister liefert die AP). Die Schwelle gibt selbst beim schnellsten Verfall (Cantina) noch mehr als einen Sol Reaktionszeit und sollte nach Playtest validiert werden.
 
-> **Designentscheidung zu Rang 3 (Harvester):** Der Harvester startet auf Ring-1-Tile (1,0) = `regolith_normal, is_colony_zone=1`. Das ist technisch ein Regolith-Tile, liegt aber in der Kolonie-Zone — die für Gebäude reserviert ist. Der Hint motiviert, ihn auf Ring 2 zu verlegen. Ring-2-Tile (2,0) ist `regolith_normal, is_explored=1` (Nexus-Scout hat es bei Ankunft vorab erkundet, Nexus-Briefing erklärt das). Nach dem Verlegen ist das Ring-1-Tile für Gebäude frei.
+> **Designentscheidung zu Rang 3 (Harvester):** Der Harvester startet im inneren Ring, also in der Kolonie-Zone, die für Gebäude reserviert ist. Der Hint motiviert, ihn auf eines der beiden Regolith-Felder in Ring 3 zu verlegen, die der Nexus-Scout vorab erkundet hat. Danach ist das innere Feld für Gebäude frei.
 
 > **Designentscheidung zu Rang 5 (Reparieren — Lehr-Hint):** Alle drei Startgebäude starten beschädigt aber funktionsfähig. Dieser Schaden wird **nicht angezeigt**: Schadens-Badge, Statusfärbung und Lehr-Hint greifen erst unterhalb der Sichtbarkeits-Schwelle `game.repair.display_threshold`. Die Startbeschädigung ist damit ein **unsichtbarer Pacing-Timer**: Durch die unterschiedlichen Decay-Raten fällt der Harvester ~Sol 4 unter die Schwelle, das Wohnhabitat ~Sol 6, das CC ~Sol 8 — Repair-Lehrmomente tröpfeln gestaffelt ein, genau nach Abschluss der Sol-1–4-Bau-Rampe, wenn AP-Slack existiert. Ein Hint auf den Startschaden würde nur zum Verbrennen knapper AP einladen. Exakte SP bleiben in der Tile-Sidebar sichtbar — nichts wird versteckt, nur nicht aufgedrängt (§16.4-Transparenzprinzip). Der Hint **verschwindet beim ersten Reparieren-Klick** (dauerhaft dismissed). Der kritische Fall (Leveldown-Gefahr) wird vom separaten, nicht dismissbaren `hint_repair_urgent` (Rang 2) abgedeckt. Ein mechanisches Repair-Gate am Baumeister-Hire gibt es nicht: Es verletzt die Designlinie "Hints sind Hinweise, keine Gates" und würde im Urgent-Fall ohne angestellten Baumeister die einzige Rettungsaktion blockieren.
 
@@ -179,7 +165,7 @@ Im Verlegemodus pulst zusätzlich das aktuelle Harvester-Tile, unabhängig vom H
 
 ### § 16.4 — Techtree-Kaltstart: Zugangshürde reduzieren
 
-Der Techtree-Screen hat 11 Gebäude-Kacheln, 7 Kenntnisse, 3 Schiffe, 5 Berater — alle auf einmal sichtbar. Das ist für neue Spieler ein Orientierungsproblem.
+Der Techtree-Screen zeigt Gebäude, Kenntnisse, Schiffe und Berater auf einmal. Das ist für neue Spieler ein Orientierungsproblem.
 
 **Maßnahme: Zustandsbasierte Kachel-Sortierung.**
 
@@ -201,47 +187,47 @@ Kacheln werden in drei Gruppen dargestellt, visuell getrennt durch einen Zwische
 
 ### § 16.5 — Die ersten 3–5 Aktionen: natürlicher Pfad
 
-Der Startzustand (CC Lv1 beschädigt, Harvester Lv1 auf Ring-1, Housing Lv1 beschädigt, 3.000 Cr, 200 Rg) erzwingt einen natürlichen Pfad, wenn der Spieler dem Hint-System folgt. Der Pfad ist nicht zwingend — aber er ist der offensichtlich sinnvolle:
+Der Startzustand (CC, Harvester im inneren Ring und Wohnhabitat auf Stufe 1, alle leicht beschädigt) erzwingt einen natürlichen Pfad, wenn der Spieler dem Hint-System folgt. Der Pfad ist nicht zwingend — aber er ist der offensichtlich sinnvolle:
 
-> **Startzustand:** CC, Harvester und Wohnhabitat starten auf Level 1 mit `status_points=16/20` (80 % Zustand) — funktionsfähig und beschädigt, aber **nicht sichtbar beschädigt**: Schadensanzeige und Repair-Hint greifen erst unterhalb der Sichtbarkeits-Schwelle (`game.repair.display_threshold = 0.70`, siehe §16.2 Rang 5). Die Startbeschädigung wirkt als unsichtbarer Pacing-Timer — der Decay bringt Harvester ~Sol 4, Wohnhabitat ~Sol 6, CC ~Sol 8 unter die Schwelle, sodass Repair-Lehrmomente gestaffelt nach der Bau-Rampe eintreffen. Harvester startet auf Ring-1-Tile (1,0) = `regolith_normal, is_colony_zone=1`. Zwei Ring-3-Regolith-Tiles sind vorab erkundet (Nexus-Scout, randomisierte Koordinaten) — ein garantiertes Gegensatzpaar aus hohem Ertrag/geringer Mächtigkeit und niedrigem Ertrag/großer Mächtigkeit, damit der Spieler beim Verlegen des Harvesters eine echte Wahl statt eines einzelnen bekannten Ziels hat.
+> **Startzustand:** CC, Harvester und Wohnhabitat starten auf Level 1 mit `status_points=16/20` (80 % Zustand) — funktionsfähig und beschädigt, aber **nicht sichtbar beschädigt**: Schadensanzeige und Repair-Hint greifen erst unterhalb der Sichtbarkeits-Schwelle (`game.repair.display_threshold = 0.70`, siehe §16.2 Rang 5). Die Startbeschädigung wirkt als unsichtbarer Pacing-Timer — der Decay bringt Harvester ~Sol 4, Wohnhabitat ~Sol 6, CC ~Sol 8 unter die Schwelle, sodass Repair-Lehrmomente gestaffelt nach der Bau-Rampe eintreffen. Der Harvester startet im inneren Ring. Zwei Ring-3-Regolith-Tiles sind vorab erkundet (Nexus-Scout, randomisierte Koordinaten) — ein garantiertes Gegensatzpaar aus hohem Ertrag/geringer Mächtigkeit und niedrigem Ertrag/großer Mächtigkeit, damit der Spieler beim Verlegen des Harvesters eine echte Wahl statt eines einzelnen bekannten Ziels hat.
 
 **Aktion 1 — Baumeister einstellen (Berater-Screen)**
 
 - Warum: Baumeister erhöht ab Sol 1 den Pool und über seinen Fach-Deckel das Bau-Tempo (GDD §13.2); hint_1 zeigt auf `/advisors`
-- Kosten: 300 Cr (Junior-Baumeister)
-- Ergebnis: Construction-AP springt von 6 auf 10. AP-Chips aktualisieren sich sofort.
-- Feedback-Loop klar: Berater-Card erscheint, Construction-AP-Anzeige springt hoch
+- Kosten: Credits (`docs/game-reference.md` §5)
+- Ergebnis: Der gemeinsame AP-Pool steigt, und jedes Gebäude nimmt pro Sol mehr AP auf.
+- Feedback-Loop klar: Berater-Karte erscheint, die AP-Anzeige in der Kopfzeile steigt sofort
 
-**Aktion 2 — Harvester auf Ring-2-Regolith verlegen (Colony-Screen)**
+**Aktion 2 — Harvester auf ein erkundetes Regolith-Feld verlegen (Colony-Screen)**
 
-- Warum: Harvester steht in der Kolonie-Zone (Ring 1) — dieser Slot ist für Gebäude reserviert. Nexus-Scout hat Ring-2-Tile (2,0) vorab erkundet; Ziel ist sichtbar.
+- Warum: Harvester steht in der Kolonie-Zone (Ring 1) — dieser Slot ist für Gebäude reserviert. Der Nexus-Scout hat zwei Regolith-Felder in Ring 3 vorab erkundet; die Ziele sind sichtbar.
 - Kosten: AP je Hex (`game.harvester.relocate_ap_per_hex`)
 - Ergebnis: Tile (1,0) in Ring 1 wird frei für Gebäude; Harvester produziert weiterhin Regolith
 - Feedback-Loop klar: Harvester-Sprite bewegt sich auf neues Tile
 
 **Aktion 3 — Agrardom platzieren + Rest-AP investieren (Sol 1, `hint_agrardome` → `hint_invest_site`)**
 
-- Warum: Der Agrardom ist Pflicht-Gate für CC Lv2 und serverseitige Voraussetzung für alle Pfadgebäude — er ist das erste Bauprojekt der Kolonie. Ohne ihn bleibt Organika auf 0 (Verpflegungsmechanik §4a).
+- Warum: Der Agrardom ist Pflicht-Gate für CC Lv2 und serverseitige Voraussetzung für alle Pfadgebäude — er ist das erste Bauprojekt der Kolonie. Ohne ihn reicht der kleine Startvorrat Organika nur kurz (Verpflegungsmechanik §4a).
 - Kosten: Regolith beim Platzieren, danach die AP der Ausbaustufe über mehrere Sol (AP-Deckel je Gebäude und Sol, GDD §13.2)
 - Ergebnis: Die Baustelle läuft über mehrere Sol; keine Ausbaustufe wird an einem einzigen Sol fertig. `hint_invest_site` (Rang 6) lenkt die Rest-AP in die aktive Baustelle — der Rhythmus "platzieren → fertig investieren → nächstes platzieren" entsteht ohne Sequenz-Skript.
 - Parallel: `hint_explore` (Rang 13) lenkt AP, die der Deckel nicht in die Baustelle lässt, in die Tile-Erkundung.
 
-**Aktion 4 — Pfadgebäude wählen und bauen (Sol 2/3, `hint_6`/`hint_analytik`/`hint_hangar_path`, ggf. `hint_build_priority`)**
+**Aktion 4 — CC auf Level 2 ausbauen (`hint_3`)**
 
-- Warum: Ab Sol 2 (Agrardom platziert) stehen Cantina, Sciencelab und Hangar auf derselben Tick-Schwelle — die erste gleichwertige strategische Wahl: Handel, Forschung oder Schiffe zuerst. Das Pfadgebäude muss **vor** CC Lv2 stehen, damit der freigeschaltete Beraterslot 2 sofort besetzbar ist (Slots 2–4 verlangen ein gebautes Pfadgebäude).
-- Kosten: Regolith beim Platzieren (alle drei Pfadgebäude gleich bepreist, GDD §13.7 G4), danach die AP der Ausbaustufe über mehrere Sol
-- Ergebnis: Pfadgebäude fertig nach wenigen Sol. Wer zuerst baut, bekommt automatisch den passenden Berater-Slot-Typ (Sciencelab → Analytiker, Hangar → Raumfahrer, Cantina → Konsul) — die Bau-Entscheidung *ist* die Berater-Entscheidung.
-- **Kein permanenter Lockout:** Die anderen Pfade folgen bei höherem CC-Level — die Wahl bestimmt Reihenfolge, nicht endgültigen Zugang.
-
-**Aktion 5 — CC auf Level 2 ausbauen (Sol 3/4, `hint_3`)**
-
-- Warum: Jetzt zahlt sich CC Lv2 sofort aus — Agrardom (Pflicht-Gate) und Pfadgebäude (Slot-Gate) stehen. CC Lv2 schaltet den zweiten Berater-Slot frei + 6 neue Kolonie-Zone-Tiles.
+- Warum: CC Lv2 schaltet die drei Pfadgebäude, den zweiten Berater-Slot und neue Felder der Kolonie-Zone frei. Pflicht-Voraussetzung ist der Agrardom.
 - Kosten: steigende AP je CC-Zielstufe plus Regolith je Zielstufe (`buildings.commandCenter.cc_upgrade_ap_by_level`, `docs/game-reference.md` §3)
-- Ergebnis: Koloniekarte aktualisiert sich live (Ring-Expansion §4a); `hint_advisor_slot2` (Rang 7) feuert sofort.
+- Ergebnis: Koloniekarte aktualisiert sich live (Ring-Expansion §4a); die Pfadwahl öffnet sich.
+
+**Aktion 5 — Pfadgebäude wählen und bauen (`hint_6`/`hint_analytik`/`hint_hangar_path`, ggf. `hint_build_priority`)**
+
+- Warum: Mit CC Lv2 stehen Cantina, Sciencelab und Hangar gleichzeitig zur Wahl — die erste gleichwertige strategische Entscheidung: Handel, Forschung oder Schiffe zuerst. Der zweite Berater-Slot ist erst besetzbar, wenn ein Pfadgebäude steht (Slots 2–4 verlangen je eines).
+- Kosten: Regolith beim Platzieren (alle drei Pfadgebäude gleich bepreist, GDD §13.7 G4), danach die AP der Ausbaustufe über mehrere Sol
+- Ergebnis: Wer zuerst baut, bekommt automatisch den passenden Berater-Slot-Typ (Sciencelab → Analytiker, Hangar → Raumfahrer, Cantina → Konsul) — die Bau-Entscheidung *ist* die Berater-Entscheidung. `hint_advisor_slot2` (Rang 7) feuert, sobald das Gebäude fertig ist (beim Hangar, sobald ein Schiff da ist).
+- **Kein permanenter Lockout:** Die anderen Pfade folgen bei höherem CC-Level — die Wahl bestimmt Reihenfolge, nicht endgültigen Zugang.
 
 **Aktion 6 — Zweiten Berater einstellen (`hint_advisor_slot2`)**
 
-- Der Slot ist generisch; der Typ ergibt sich aus dem gebauten Pfadgebäude (§13). Kosten 350–500 Cr — Credits sind zu diesem Zeitpunkt reichlich (~2.300+).
+- Der Slot ist generisch; der Typ ergibt sich aus dem gebauten Pfadgebäude (§13). Credits sind zu diesem Zeitpunkt reichlich vorhanden.
 - An diesem Punkt hat der Spieler alle Kernsysteme berührt: Berater, Tile-Management, Bauen/Investieren, Pfadwahl, CC-Ausbau, Erkundung.
 
 **Budget der ersten Sole:** Die frühere Sol-für-Sol-Rechnung ist entfallen (sie beruhte auf einer alten AP- und Regolith-Skala). Gültiges Pacing: GDD §13.7 „Phase-1-Pacing“ und `docs/superpowers/specs/2026-10-16-phase1-pacing-entscheidungen.md`; aktuelle Werte in `docs/game-reference.md`. Bindend sind der Regolith-Startbestand und der AP-Deckel je Ziel und Sol, nicht der Pool.
@@ -250,7 +236,7 @@ Der Startzustand (CC Lv1 beschädigt, Harvester Lv1 auf Ring-1, Housing Lv1 besc
 
 **Kein erzwungener Sequenz-Abschluss.** Der Spieler kann jederzeit von diesem Pfad abweichen. Die Hints verschwinden, wenn die jeweilige Bedingung nicht mehr zutrifft.
 
-> ⚠️ BALANCE CONCERN: Baumeister-Kosten (300 Cr, Junior) müssen nach Playtest geprüft werden — 300 Cr von 3.000 Startguthaben ist 10%, sollte kein Problem sein. Einstellungskosten in `config/advisors.php` konfigurierbar.
+> ⚠️ BALANCE CONCERN: Die Einstellungskosten des Baumeisters müssen nach Playtest geprüft werden; gemessen am Startguthaben sollten sie kein Problem sein. Wert: `game/src/data/config/advisors.ts`.
 
 ---
 
@@ -265,7 +251,7 @@ Bestimmte Konzepte sind für neue Spieler nicht intuitiv. Statt ein Handbuch anz
 | Decay (Verfall) | Erstes Gebäude fällt auf < 80% Status-Points | Protokoll-Ereignis: "Ihre [Gebäudename] zeigt erste Verfallserscheinungen. Reparatur-AP verlangsamen den Prozess." |
 | Keine freien Kolonisten | `freie_kolonisten` sinkt auf 0 | Inline-Banner (gelb) im Ressourcen-Header: "Keine freien Kolonisten — Neubau und Ausbau ruhen, bis der Wohnraum wächst." |
 | Vertrauen fällt erstmals von Stabil nach Unruhig | Wechsel in die erste Stufe mit AP-Abzug | Protokoll-Ereignis (Absender: Kolonist): "Die Stimmung in der Kolonie ist angespannt." |
-| Erstes AP-Limit | Spieler versucht Aktion aber AP = 0 | Tooltip am Button: "Keine [Typ]-AP mehr heute. Berater erhöhen den täglichen Vorrat." |
+| Erstes AP-Limit | Spieler versucht Aktion aber AP = 0 | Tooltip am Button: "Alle AP dieses Sols sind aufgebraucht." |
 | Harvester-Verlagerung | Erster Klick auf "Verlegen"-Aktion | Tooltip: "Harvester verlegen kostet AP pro Hex Distanz — er kommt nächsten Sol an und produziert unterwegs nichts." |
 
 **Format:** Protokoll-Ereignisse für narrative Konzepte (Verfall, Vertrauen), Inline-Banner für kritische Systemgrenzen (Kolonisten), Tooltips für Aktions-Mechaniken. Kein Modal, kein Overlay.
@@ -293,6 +279,8 @@ Explizit ausgeschlossen — diese Maßnahmen verletzen die Designprinzipien und 
 
 ### Technische Anforderungen (Zusammenfassung)
 
+> Aufwandsschätzung aus der Planungszeit (PHP-Stand), nur noch zur Einordnung.
+
 | Maßnahme | Implementierungsaufwand | Abhängigkeiten |
 |----------|------------------------|----------------|
 | Nexus-Briefing (Nexus-Funk-Nachricht beim Run-Start) | Klein — `EventService::createEvent()` erweitern | Run-Erzeugung muss Hook haben |
@@ -302,7 +290,7 @@ Explizit ausgeschlossen — diese Maßnahmen verletzen die Designprinzipien und 
 | Inline-Erklärungen (5 Trigger-Punkte) | Klein pro Trigger — Protokoll-Event + Flag | Run-State (Trigger darf nur einmal feuern) |
 | User-Preference `onboarding_hints` | Klein — User-Settings-Tabelle oder Cookie | User-Settings-Screen |
 
-**Konfiguration:** Alle Schwellen des Hint-Systems (Sol-Schwellen der Bau- und Kenntnis-Hints, Vertrauens-Schwelle, SP-Schwelle der Leveldown-Warnung, Erkundungs-Throttle) liegen in `config/game.php → onboarding` (Quelle der Wahrheit; Werte siehe `docs/game-reference.md`). Die drei Pfad-Hints (Cantina, Analytik-Labor, Hangar) teilen sich dieselbe Schwelle.
+**Konfiguration:** Alle Schwellen des Hint-Systems (Sol-Schwellen der Bau- und Kenntnis-Hints, Vertrauens-Schwelle, SP-Schwelle der Leveldown-Warnung, Erkundungs-Throttle) liegen in `game/src/data/config/game.ts → onboarding` (Quelle der Wahrheit; Werte siehe `docs/game-reference.md`). Die drei Pfad-Hints (Cantina, Analytik-Labor, Hangar) teilen sich dieselbe Schwelle.
 
 > **TODO (Implementierung):** User-Preferences-Tabelle benötigt Spalte `onboarding_hints BOOLEAN DEFAULT 1`. Alternativ: Session-Storage für den ersten Run, persistente DB-Einstellung ab zweitem Run.
 

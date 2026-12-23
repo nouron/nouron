@@ -1124,14 +1124,14 @@
   },
   "exploreCostDefault": 1,
   "tileYields": {
-   "regolith_y1_d1": 16,
-   "regolith_y1_d2": 16,
-   "regolith_y1_d3": 16,
-   "regolith_y2_d1": 23,
-   "regolith_y2_d2": 23,
-   "regolith_y2_d3": 23,
-   "regolith_y3_d1": 30,
-   "regolith_y3_d2": 30
+   "regolith_y1_d1": 18,
+   "regolith_y1_d2": 18,
+   "regolith_y1_d3": 18,
+   "regolith_y2_d1": 26,
+   "regolith_y2_d2": 26,
+   "regolith_y2_d3": 26,
+   "regolith_y3_d1": 34,
+   "regolith_y3_d2": 34
   },
   "repairDisplayThreshold": 0.7,
   "damagedThresholdPct": 0.66,
@@ -2223,8 +2223,7 @@
     },
     "missions": [
      "⟦missions.mission_find_salvage_name⟧",
-     "⟦missions.mission_salvage_sweep_name⟧",
-     "⟦missions.mission_ruin_expedition_name⟧"
+     "⟦missions.mission_salvage_sweep_name⟧"
     ],
     "lock_reason": null
    },
@@ -2781,45 +2780,6 @@
     },
     "target_type": null,
     "targets": null,
-    "difficulty_options": [
-     {
-      "key": "normal",
-      "label": "⟦missions.difficulty_normal⟧",
-      "chance_pct": 80,
-      "reward_multiplier": 1
-     },
-     {
-      "key": "hard",
-      "label": "⟦missions.difficulty_hard⟧",
-      "chance_pct": 70,
-      "reward_multiplier": 1.4
-     }
-    ],
-    "roll": true
-   },
-   {
-    "key": "mission_ruin_expedition",
-    "family": "salvage",
-    "family_name": "⟦pathdepth.family_salvage⟧",
-    "family_level": 0,
-    "family_scales": true,
-    "name": "⟦missions.mission_ruin_expedition_name⟧",
-    "desc": "⟦missions.mission_ruin_expedition_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"440\"}⟧",
-    "ships": [
-     "freighter",
-     "corvette"
-    ],
-    "sol_distance": 4,
-    "duration": 8,
-    "ap_cost": 3,
-    "ap_available": 8,
-    "organika": 12,
-    "organika_available": 200,
-    "availability": "missing_target",
-    "gate": null,
-    "target_type": "ruin_tile",
-    "targets": [],
     "difficulty_options": [
      {
       "key": "normal",
@@ -4316,7 +4276,6 @@
        "⟦missions.mission_trade_convoy_name⟧",
        "⟦missions.mission_aid_transport_name⟧",
        "⟦missions.mission_salvage_sweep_name⟧",
-       "⟦missions.mission_ruin_expedition_name⟧",
        "⟦techtree.gain_find_small⟧",
        "⟦techtree.gain_find_medium⟧",
        "⟦techtree.gain_find_large⟧"
@@ -4537,7 +4496,6 @@
       ],
       "unlocks_now": [
        "⟦missions.mission_salvage_sweep_name⟧",
-       "⟦missions.mission_ruin_expedition_name⟧",
        "⟦missions.mission_escort_convoy_name⟧",
        "⟦missions.mission_perimeter_patrol_name⟧"
       ],
@@ -6491,7 +6449,6 @@
        "⟦missions.mission_trade_convoy_name⟧",
        "⟦missions.mission_aid_transport_name⟧",
        "⟦missions.mission_salvage_sweep_name⟧",
-       "⟦missions.mission_ruin_expedition_name⟧",
        "⟦nexusdb.gain_find_small⟧",
        "⟦nexusdb.gain_find_medium⟧",
        "⟦nexusdb.gain_find_large⟧"
@@ -6534,7 +6491,6 @@
       "level": 1,
       "unlocks": [
        "⟦missions.mission_salvage_sweep_name⟧",
-       "⟦missions.mission_ruin_expedition_name⟧",
        "⟦missions.mission_escort_convoy_name⟧",
        "⟦missions.mission_perimeter_patrol_name⟧"
       ]
@@ -9113,14 +9069,14 @@
   },
   "exploreCostDefault": 1,
   "tileYields": {
-   "regolith_y1_d1": 16,
-   "regolith_y1_d2": 16,
-   "regolith_y1_d3": 16,
-   "regolith_y2_d1": 23,
-   "regolith_y2_d2": 23,
-   "regolith_y2_d3": 23,
-   "regolith_y3_d1": 30,
-   "regolith_y3_d2": 30
+   "regolith_y1_d1": 18,
+   "regolith_y1_d2": 18,
+   "regolith_y1_d3": 18,
+   "regolith_y2_d1": 26,
+   "regolith_y2_d2": 26,
+   "regolith_y2_d3": 26,
+   "regolith_y3_d1": 34,
+   "regolith_y3_d2": 34
   },
   "repairDisplayThreshold": 0.7,
   "damagedThresholdPct": 0.66,
@@ -9958,8 +9914,7 @@
     },
     "missions": [
      "⟦missions.mission_find_salvage_name⟧",
-     "⟦missions.mission_salvage_sweep_name⟧",
-     "⟦missions.mission_ruin_expedition_name⟧"
+     "⟦missions.mission_salvage_sweep_name⟧"
     ],
     "lock_reason": null
    },
@@ -10622,45 +10577,6 @@
     },
     "target_type": null,
     "targets": null,
-    "difficulty_options": [
-     {
-      "key": "normal",
-      "label": "⟦missions.difficulty_normal⟧",
-      "chance_pct": 80,
-      "reward_multiplier": 1
-     },
-     {
-      "key": "hard",
-      "label": "⟦missions.difficulty_hard⟧",
-      "chance_pct": 70,
-      "reward_multiplier": 1.4
-     }
-    ],
-    "roll": true
-   },
-   {
-    "key": "mission_ruin_expedition",
-    "family": "salvage",
-    "family_name": "⟦pathdepth.family_salvage⟧",
-    "family_level": 0,
-    "family_scales": true,
-    "name": "⟦missions.mission_ruin_expedition_name⟧",
-    "desc": "⟦missions.mission_ruin_expedition_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"440\"}⟧",
-    "ships": [
-     "freighter",
-     "corvette"
-    ],
-    "sol_distance": 4,
-    "duration": 8,
-    "ap_cost": 3,
-    "ap_available": 0,
-    "organika": 12,
-    "organika_available": 200,
-    "availability": "missing_target",
-    "gate": null,
-    "target_type": "ruin_tile",
-    "targets": [],
     "difficulty_options": [
      {
       "key": "normal",
@@ -12350,7 +12266,6 @@
        "⟦missions.mission_trade_convoy_name⟧",
        "⟦missions.mission_aid_transport_name⟧",
        "⟦missions.mission_salvage_sweep_name⟧",
-       "⟦missions.mission_ruin_expedition_name⟧",
        "⟦techtree.gain_find_small⟧",
        "⟦techtree.gain_find_medium⟧",
        "⟦techtree.gain_find_large⟧"
@@ -12571,7 +12486,6 @@
       ],
       "unlocks_now": [
        "⟦missions.mission_salvage_sweep_name⟧",
-       "⟦missions.mission_ruin_expedition_name⟧",
        "⟦missions.mission_escort_convoy_name⟧",
        "⟦missions.mission_perimeter_patrol_name⟧"
       ],
@@ -14513,7 +14427,6 @@
        "⟦missions.mission_trade_convoy_name⟧",
        "⟦missions.mission_aid_transport_name⟧",
        "⟦missions.mission_salvage_sweep_name⟧",
-       "⟦missions.mission_ruin_expedition_name⟧",
        "⟦nexusdb.gain_find_small⟧",
        "⟦nexusdb.gain_find_medium⟧",
        "⟦nexusdb.gain_find_large⟧"
@@ -14556,7 +14469,6 @@
       "level": 1,
       "unlocks": [
        "⟦missions.mission_salvage_sweep_name⟧",
-       "⟦missions.mission_ruin_expedition_name⟧",
        "⟦missions.mission_escort_convoy_name⟧",
        "⟦missions.mission_perimeter_patrol_name⟧"
       ]

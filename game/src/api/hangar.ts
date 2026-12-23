@@ -188,11 +188,10 @@ function targets(state: GameState, type: string, t: Translate) {
       level: state.knowledge.find((row) => row.researchId === k.id)?.level ?? 0,
     }));
   }
-  const scanned = state.tiles
+  return state.tiles
     .filter((tile) => tile.isDeepScanned)
-    .sort((a, b) => a.ring - b.ring || a.q - b.q || a.r - b.r);
-  if (type === 'find_tile') {
-    return scanned.flatMap((tile) => {
+    .sort((a, b) => a.ring - b.ring || a.q - b.q || a.r - b.r)
+    .flatMap((tile) => {
       const find = FIND_TYPES.find((f) => f === tile.eventType);
       if (!find || findInFlight(state, tile.q, tile.r)) return [];
       const distance = findDistance(tile.ring);
@@ -221,10 +220,6 @@ function targets(state: GameState, type: string, t: Translate) {
         },
       ];
     });
-  }
-  return scanned
-    .filter((tile) => tile.eventType === 'event_ruin')
-    .map((tile) => ({ q: tile.q, r: tile.r, ring: tile.ring }));
 }
 
 const familyOf = (missionKey: string): string | null =>
@@ -254,7 +249,7 @@ function missionCatalog(state: GameState, t: Translate) {
         distance =
           list.length === 0
             ? findDistance(2)
-            : Math.min(...list.map((x) => ('sol_distance' in x ? Number(x.sol_distance) : 0)));
+            : Math.min(...list.map((x) => ('sol_distance' in x ? x.sol_distance : 0)));
       }
     }
     const apCost = missionAp(state, distance);

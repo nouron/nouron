@@ -12,7 +12,7 @@
  *
  * requires:
  *   knowledge — ['config_key' => min_level] (config/knowledge.ts keys)
- *   target    — 'ruin_tile' | 'find_tile' (player picks a concrete tile at dispatch)
+ *   target    — 'find_tile' (player picks a concrete tile at dispatch)
  * target_type — what the player must select in the dispatch dialog
  *   (find_salvage: the scanned find; data_sweep: the knowledge to invest in)
  *
@@ -42,7 +42,6 @@ export default {
       // active mission schedule sat below the passive income floor
       // (nexus_subsidy + relay bonus) — not worth the ship/AP cost.
       reward: { credits: 180 }, // ×2 (Owner 2026-09-30, task_credit_reserve: Credits come from missions/events)
-      repeatable: true,
       difficulties: ['easy', 'normal'],
     },
     mission_recon_flight: {
@@ -50,7 +49,6 @@ export default {
       sol_distance: 1,
       requires: [],
       reward: { reveal_tiles: 2 },
-      repeatable: true,
       difficulties: ['easy', 'normal'],
     },
     // T30 §13.3: salvage flight to a SCANNED real find (no remote scan, E4). Distance
@@ -64,7 +62,6 @@ export default {
       target_type: 'find_tile',
       reward: { find_salvage: true },
       roll: false,
-      repeatable: true,
       difficulties: ['normal'],
     },
     mission_data_sweep: {
@@ -73,7 +70,6 @@ export default {
       requires: { knowledge: { cartography: 1 } },
       target_type: 'knowledge',
       reward: { research_ap: 3 }, // invested into player-chosen knowledge, capped at levelup threshold
-      repeatable: true,
       difficulties: ['normal', 'hard'],
     },
     mission_long_range_expedition: {
@@ -89,7 +85,6 @@ export default {
           { regolith: [30, 45] },
         ],
       },
-      repeatable: true,
       difficulties: ['normal', 'hard'],
     },
 
@@ -100,7 +95,6 @@ export default {
       sol_distance: 1,
       requires: [],
       reward: { organics: 10 }, // T30 §13 E8: no Regolith (F2)
-      repeatable: true,
       difficulties: ['easy', 'normal'],
     },
     mission_trade_convoy: {
@@ -109,7 +103,6 @@ export default {
       requires: { knowledge: { trade: 1 } },
       // 180 → 260 (2026-08-17), see mission_courier_run comment.
       reward: { credits: 520, trust_event: 'trade_success' }, // ×2 (Owner 2026-09-30, task_credit_reserve: Credits come from missions/events)
-      repeatable: true,
       difficulties: ['normal', 'hard'],
     },
     mission_aid_transport: {
@@ -119,7 +112,6 @@ export default {
       extra_cost: { organics: 10 }, // aid cargo, on top of provisions
       // 60 → 90 (2026-08-17), see mission_courier_run comment.
       reward: { credits: 180, trust_event: 'encounter_won' }, // ×2 (Owner 2026-09-30, task_credit_reserve: Credits come from missions/events)
-      repeatable: true,
       difficulties: ['easy', 'normal'],
     },
 
@@ -130,19 +122,6 @@ export default {
       sol_distance: 4,
       requires: { knowledge: { construction: 1 } },
       reward: { compounds: [6, 10] },
-      repeatable: true,
-      difficulties: ['normal', 'hard'],
-    },
-    // STUB: mission_ruin_expedition — ruin tiles have no generator yet (T43-H10).
-    // Mission key is reserved; unreachable in normal play until ruin tile generation is implemented.
-    // Design decision pending (game-designer, T43-H10): cut entirely or bind to tile generator.
-    mission_ruin_expedition: {
-      ships: ['freighter', 'corvette'],
-      sol_distance: 4,
-      requires: { target: 'ruin_tile' },
-      target_type: 'ruin_tile',
-      reward: { credits: 440 },
-      repeatable: false,
       difficulties: ['normal', 'hard'],
     },
 
@@ -154,12 +133,11 @@ export default {
       requires: [],
       // 200 → 280 (2026-08-17), see mission_courier_run comment.
       reward: { credits: 560 }, // ×2 (Owner 2026-09-30, task_credit_reserve: Credits come from missions/events)
-      repeatable: true,
       difficulties: ['normal', 'hard'],
     },
 
     // mission_perimeter_patrol (ROADMAP A18): the §9 colonist-hazard system
-    // (Sturm/Instabilität/Seuche) this mission was deferred on now exists —
+    // (storm/instability/plague) this mission was deferred on now exists —
     // see GameTick::rollStorm()/rollInstability()/rollPlague(). The GDD's
     // originally-envisioned `encounter_prep` reward belongs to the Almanach
     // (§17), which is not implemented yet, so this uses the already-supported
@@ -173,7 +151,6 @@ export default {
       sol_distance: 3,
       requires: { knowledge: { defense: 1 } },
       reward: { credits: 440, trust_event: 'encounter_won' }, // ×2 (Owner 2026-09-30, task_credit_reserve: Credits come from missions/events)
-      repeatable: true,
       difficulties: ['normal', 'hard'],
     },
   },

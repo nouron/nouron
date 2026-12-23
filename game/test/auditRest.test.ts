@@ -49,7 +49,6 @@ describe('C5: every refusal has a text', () => {
     'colony.unknown_resource',
     'pathdepth.error_invalid_ap',
     'techtree.error_invalid_ap',
-    'colony.hangar_error_mission_not_ported',
   ];
   it.each(keys)('%s', (key) => {
     const [area = '', name = ''] = key.split('.');
@@ -170,5 +169,13 @@ describe('C8: click batching', () => {
     click();
     await new Promise((done) => setTimeout(done, 40));
     expect(sent).toEqual([3]);
+  });
+});
+
+describe('the move badge of the Harvester shows the real yield', () => {
+  it('uses the yield the Sol processing pays', async () => {
+    const { api } = await load();
+    const { body } = await api.handle('GET', '/colony');
+    expect((body as { tileYields: unknown }).tileYields).toEqual(config.game.harvester.fresh_yield);
   });
 });
