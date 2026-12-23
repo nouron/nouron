@@ -217,7 +217,7 @@ R4 Server & Deployment, R6 Backups, R7 Fehler-Monitoring und R20 Passwort-Reset 
 #### P1 — Spielerlebnis & Feedback
 
 - [ ] **R13 Eigene Durchspiel-Runs** — mindestens 3 komplette Runs von Hand (verschiedene Seeds/Strategien), bisher gab es keinen menschlichen Playtest. Funde als T-Punkte erfassen. — Mittel
-- [x] **R14 Einstieg für neue Spieler** ✅ 2026-12-23 — „So funktioniert ein Run“ als vier Karten zum Wischen auf der Runs-Seite (Ziel, Sol, Phasen, Scheitern); Onboarding-Hinweise auf Stand (C17). Offen: eigene Zeichnungen für die Karten „Zwei Phasen“ und „So scheitert ein Run“ (bisher Gebäudebilder).
+- [x] **R14 Einstieg für neue Spieler** ✅ 2026-12-23 — „So funktioniert ein Run“ als Popup mit vier Karten auf der Runs-Seite (Ziel, Sol, Phasen, Scheitern); Onboarding-Hinweise auf Stand (C17). Offen: eigene Zeichnungen für die Karten 3 (Phasen) und 4 (Scheitern) (bisher Gebäudebilder).
 - [x] **C17** ✅ 2026-12-23 `docs/gdd/onboarding.md` auf einen AP-Pool, den heutigen Start und die Reihenfolge „Kommandozentrale Stufe 2, dann Pfadgebäude“ gebracht; Hinweistexte im Spiel geprüft, sie stimmen.
 - [x] Onboarding-Hinweistexte und Sol-1–4-Budgetrechnung — ✅ 2026-12-23, zusammen mit **C17**.
 - [x] **R16 Unfertiges nicht kaputt wirken lassen** — UI-Durchgang: Stellen, die auf nicht implementierte Mechaniken verweisen (z. B. Uplink-Station Lv2/Lv3-Texte, Kommandozentrale-Dashboard, A1), ausblenden oder als „in Arbeit" kennzeichnen. — Klein **Erledigt 2026-11-03:** Uplink-Beschreibung (Handelsverbindungen, Abschlussübertragung Lv3) und Handelsposten-Text (Konsul-Effizienz) auf die tatsächlich wirkenden Effekte gekürzt; das Kommandozentrale-Dashboard ist vollständig. Die ungenutzte Lang-Taste `lobby.coming_soon` bleibt.

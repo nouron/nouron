@@ -7,6 +7,7 @@
 	import { refreshShell, shell } from '#lib/stores/shell.ts';
 
 	let { children } = $props();
+	let bottomH = $state(0);
 
 	$effect(() => {
 		refreshShell().catch(() => {});
@@ -20,13 +21,14 @@
 {/if}
 
 {#key page.url.pathname}
-	<main class="infra-main">
+	<!-- A card sheet of the page ends above the navigation. -->
+	<main class="infra-main" style:--app-bottom-h="{bottomH}px">
 		{@render children()}
 	</main>
 {/key}
 
 {#if $shell}
-	<div class="bottom-chrome">
+	<div class="bottom-chrome" bind:offsetHeight={bottomH}>
 		<BottomNav s={$shell} infra />
 	</div>
 {/if}
