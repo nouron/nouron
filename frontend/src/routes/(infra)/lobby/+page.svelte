@@ -44,6 +44,7 @@
 	let d = $state<Data | null>(null);
 	let names = $state<Record<number, string>>({});
 	let busy = $state(false);
+	let guideOpen = $state(false);
 
 	// jump: only right after abandoning a run — then its result is shown. A plain visit (or the result
 	// page's "back to Mission Control") must stay on the lobby, otherwise it can never be reached.
@@ -165,15 +166,14 @@
 			</div>
 		{/if}
 
-		<!-- Whenever no run is pending or active: the way to start the next mission (the result page links here). -->
-		{#if !d.pending.length && !d.active.length}
-			<div class="lobby-new-run-row">
+		<div class="lobby-new-run-row">
+			<!-- Whenever no run is pending or active: the way to start the next mission (the result page links here). -->
+			{#if !d.pending.length && !d.active.length}
 				<button class="primary" disabled={busy} onclick={newRun}>{t('lobby.new_run_button')}</button>
-			</div>
-		{/if}
-
-		<!-- Unfolded until the first run has ended, then one line to open. -->
-		<RunGuide rules={d.rules} open={!d.finishedRuns.length} />
+			{/if}
+			<button class="outline" aria-haspopup="dialog" onclick={() => (guideOpen = true)}>{t('lobby.guide_title')}</button>
+		</div>
+		<RunGuide rules={d.rules} open={guideOpen} onclose={() => (guideOpen = false)} />
 
 		<h2 class="lobby-section-heading lobby-highscore-heading">{t('lobby.highscore_title')}</h2>
 		{#if d.finishedRuns.length}
@@ -254,6 +254,7 @@
 	.lobby-rename-form input {
 		margin-top: 0;
 	}
+	.lobby-new-run-row,
 	.lobby-run-card footer {
 		display: flex;
 		flex-wrap: wrap;
