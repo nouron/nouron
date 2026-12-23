@@ -637,8 +637,7 @@
     },
     "missions": [
      "⟦missions.mission_find_salvage_name⟧",
-     "⟦missions.mission_salvage_sweep_name⟧",
-     "⟦missions.mission_ruin_expedition_name⟧"
+     "⟦missions.mission_salvage_sweep_name⟧"
     ],
     "lock_reason": null
    },
@@ -1301,45 +1300,6 @@
     },
     "target_type": null,
     "targets": null,
-    "difficulty_options": [
-     {
-      "key": "normal",
-      "label": "⟦missions.difficulty_normal⟧",
-      "chance_pct": 80,
-      "reward_multiplier": 1
-     },
-     {
-      "key": "hard",
-      "label": "⟦missions.difficulty_hard⟧",
-      "chance_pct": 70,
-      "reward_multiplier": 1.4
-     }
-    ],
-    "roll": true
-   },
-   {
-    "key": "mission_ruin_expedition",
-    "family": "salvage",
-    "family_name": "⟦pathdepth.family_salvage⟧",
-    "family_level": 0,
-    "family_scales": true,
-    "name": "⟦missions.mission_ruin_expedition_name⟧",
-    "desc": "⟦missions.mission_ruin_expedition_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"440\"}⟧",
-    "ships": [
-     "freighter",
-     "corvette"
-    ],
-    "sol_distance": 4,
-    "duration": 8,
-    "ap_cost": 3,
-    "ap_available": 8,
-    "organika": 12,
-    "organika_available": 191,
-    "availability": "missing_target",
-    "gate": null,
-    "target_type": "ruin_tile",
-    "targets": [],
     "difficulty_options": [
      {
       "key": "normal",
@@ -1532,8 +1492,7 @@
     },
     "missions": [
      "⟦missions.mission_find_salvage_name⟧",
-     "⟦missions.mission_salvage_sweep_name⟧",
-     "⟦missions.mission_ruin_expedition_name⟧"
+     "⟦missions.mission_salvage_sweep_name⟧"
     ],
     "lock_reason": null
    },
@@ -2196,45 +2155,6 @@
     },
     "target_type": null,
     "targets": null,
-    "difficulty_options": [
-     {
-      "key": "normal",
-      "label": "⟦missions.difficulty_normal⟧",
-      "chance_pct": 80,
-      "reward_multiplier": 1
-     },
-     {
-      "key": "hard",
-      "label": "⟦missions.difficulty_hard⟧",
-      "chance_pct": 70,
-      "reward_multiplier": 1.4
-     }
-    ],
-    "roll": true
-   },
-   {
-    "key": "mission_ruin_expedition",
-    "family": "salvage",
-    "family_name": "⟦pathdepth.family_salvage⟧",
-    "family_level": 0,
-    "family_scales": true,
-    "name": "⟦missions.mission_ruin_expedition_name⟧",
-    "desc": "⟦missions.mission_ruin_expedition_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"440\"}⟧",
-    "ships": [
-     "freighter",
-     "corvette"
-    ],
-    "sol_distance": 4,
-    "duration": 8,
-    "ap_cost": 3,
-    "ap_available": 8,
-    "organika": 12,
-    "organika_available": 191,
-    "availability": "missing_target",
-    "gate": null,
-    "target_type": "ruin_tile",
-    "targets": [],
     "difficulty_options": [
      {
       "key": "normal",
@@ -3488,8 +3408,7 @@
     },
     "missions": [
      "⟦missions.mission_find_salvage_name⟧",
-     "⟦missions.mission_salvage_sweep_name⟧",
-     "⟦missions.mission_ruin_expedition_name⟧"
+     "⟦missions.mission_salvage_sweep_name⟧"
     ],
     "lock_reason": null
    },
@@ -4152,45 +4071,6 @@
     },
     "target_type": null,
     "targets": null,
-    "difficulty_options": [
-     {
-      "key": "normal",
-      "label": "⟦missions.difficulty_normal⟧",
-      "chance_pct": 80,
-      "reward_multiplier": 1
-     },
-     {
-      "key": "hard",
-      "label": "⟦missions.difficulty_hard⟧",
-      "chance_pct": 70,
-      "reward_multiplier": 1.4
-     }
-    ],
-    "roll": true
-   },
-   {
-    "key": "mission_ruin_expedition",
-    "family": "salvage",
-    "family_name": "⟦pathdepth.family_salvage⟧",
-    "family_level": 0,
-    "family_scales": true,
-    "name": "⟦missions.mission_ruin_expedition_name⟧",
-    "desc": "⟦missions.mission_ruin_expedition_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"440\"}⟧",
-    "ships": [
-     "freighter",
-     "corvette"
-    ],
-    "sol_distance": 4,
-    "duration": 8,
-    "ap_cost": 3,
-    "ap_available": 8,
-    "organika": 12,
-    "organika_available": 172,
-    "availability": "missing_target",
-    "gate": null,
-    "target_type": "ruin_tile",
-    "targets": [],
     "difficulty_options": [
      {
       "key": "normal",

@@ -61,7 +61,7 @@ export default {
 
   agronomy: {
     id: 93,
-    trust_per_lv: 1, // see GDD §13; 2→1 (T59 0..100 scale, halved)
+    trust_per_lv: 1, // see GDD §14; 2→1 (T59 0..100 scale, halved)
     decay_rate: 0,
     max_status_points: 20,
     credits: 0,
@@ -70,7 +70,7 @@ export default {
 
   health: {
     id: 94,
-    trust_per_lv: 2, // see GDD §13; 3→2 (T59 0..100 scale, halved)
+    trust_per_lv: 2, // see GDD §14; 3→2 (T59 0..100 scale, halved)
     decay_rate: 0,
     max_status_points: 20,
     credits: 0,

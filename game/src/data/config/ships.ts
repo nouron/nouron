@@ -3,7 +3,6 @@
  *
  * Fields:
  *   id                    — DB primary key in `ships` table
- *   trust_per_unit        — trust change per ship in colony fleet (used by TrustService)
  *   nexus_cost            — Credits to request this ship from Nexus (standard purchase)
  *   nexus_delivery_ticks  — Sols until ship arrives after Nexus request
  *   wear_per_sol          — status_points lost per tick while dispatched on a mission (GDD §7)
@@ -19,7 +18,6 @@ export default {
 
   drone: {
     id: 85,
-    trust_per_unit: 0,
     nexus_cost: 300, // cheapest — unmanned, no crew
     nexus_delivery_ticks: 1, // fast delivery
     wear_per_sol: 1.5,
@@ -30,7 +28,6 @@ export default {
 
   corvette: {
     id: 37, // ex fighter1
-    trust_per_unit: 0, // neutral — colonists welcome protection, not a military threat
     nexus_cost: 800, // expensive — military hardware
     nexus_delivery_ticks: 3,
     wear_per_sol: 0.75,
@@ -41,7 +38,6 @@ export default {
 
   freighter: {
     id: 47, // ex smallTransporter
-    trust_per_unit: 1, // 2→1 (T59 0..100 scale, halved)
     nexus_cost: 500,
     nexus_delivery_ticks: 2,
     wear_per_sol: 1.0,

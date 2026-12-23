@@ -243,7 +243,7 @@ export default {
     // dieses Struktur-Plans.
     max_level: 3,
     tiers: [3],
-    // Reduces Seuchenausbruch trigger chance (GDD §9) — flat per-level, capped.
+    // Reduces the plague trigger chance (GDD §9) — flat per-level, capped.
     // Mirrors decay_rate's own flat-per-level-times-multiplier style rather than
     // a production_curve-style per-level table.
     plague_risk_reduction_pct_per_level: 0.08,

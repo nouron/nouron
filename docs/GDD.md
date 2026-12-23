@@ -64,7 +64,7 @@ Das Spiel läuft auf Basis eines Sol-Zyklus: alle Spielzustandsänderungen werde
 
 Nouron erzählt die Geschichte einer kleinen Kolonie, die ums Überleben kämpft — nicht die Geschichte eines aufstrebenden Militärstaats. Es gibt keine Armee, keine Flotten, keine Flottenbefehle, keine Kämpfe, keine Eskalationsziele. Die Schiffe des Hangars (Drohne, Frachter, Korvette) sind zivile Werkzeuge für Außenmissionen: Erkundung, Logistik, Bergung und Schutzdienst, ohne Gegner (§8b).
 
-Gefahren sind klein, lokal und richten sich gegen die Kolonie selbst statt gegen Gegner: Stürme, geologische Instabilität, Seuchenausbrüche (§9). Sie wirken direkt auf den Gebäudezustand — es gibt keinen Gegner-Stärkewert, keinen Kampf, nur einen Zustand vorher und einen danach.
+Gefahren sind klein, lokal und richten sich gegen die Kolonie selbst statt gegen Gegner: Stürme, geologische Instabilität, Krankheitswellen (§9). Sie wirken direkt auf den Gebäudezustand — es gibt keinen Gegner-Stärkewert, keinen Kampf, nur einen Zustand vorher und einen danach.
 
 ### Vorsorge statt Verbot
 
@@ -491,7 +491,7 @@ Organika entsteht nicht auf Tiles (biologische Materialien kommen auf Planeten n
 
 Organika wird **nicht** in Bau- oder Schiffskosten verwendet (§3 Verwendungsmatrix). Ihre Sinks (implementiert):
 
-1. **Verpflegung (laufend):** Zielregel (Owner-Entscheidung): **1 Organika versorgt 1 Kolonisten pro Sol**, und verpflegt werden **alle Kolonisten**, nicht nur die beschäftigten. *Umsetzungsstand:* Der Code rechnet noch mit einem Teiler und der Zahl der beschäftigten Kolonisten (`game.food.supply_per_eater`, `ResourcesService::foodNeed()`); die Angleichung samt Produktions-Abstimmung steht aus (ROADMAP T36, T43-G7). Tick-Reihenfolge: Produktion → Verpflegung → Vertrauen (Schritt 3a). Deckt der Vorrat den Bedarf → Bonus-Vertrauen, Hunger-Streak zurückgesetzt. Reicht der Vorrat nicht → verfügbarer Rest wird verbraucht, Hunger-Streak wächst, und ein Trust-Malus nach Anteil der Unversorgten greift (`TrustService::hungerPenalty`) — kein weicher Einmal-Tick, sondern Druck über die AP: weniger Vertrauen → tiefere Stufe → AP-Abzug → weniger Spielraum, die Versorgung zu reparieren (die Produktion selbst bleibt seit T59 unberührt). Sättigung setzt den Streak (und damit den Malus) sofort zurück. Macht den Agrardom zum Pflichtgebäude.
+1. **Verpflegung (laufend):** Zielregel (Owner-Entscheidung): **1 Organika versorgt 1 Kolonisten pro Sol**, und verpflegt werden **alle Kolonisten**, nicht nur die beschäftigten. *Umsetzungsstand:* Das Verhältnis 1:1 gilt, gerechnet wird aber noch mit den beschäftigten statt mit allen Kolonisten (`foodNeed()`; offen in ROADMAP T36). Tick-Reihenfolge: Produktion → Verpflegung → Vertrauen (Schritt 3a). Deckt der Vorrat den Bedarf → Bonus-Vertrauen, Hunger-Streak zurückgesetzt. Reicht der Vorrat nicht → verfügbarer Rest wird verbraucht, Hunger-Streak wächst, und ein Trust-Malus nach Anteil der Unversorgten greift (`TrustService::hungerPenalty`) — kein weicher Einmal-Tick, sondern Druck über die AP: weniger Vertrauen → tiefere Stufe → AP-Abzug → weniger Spielraum, die Versorgung zu reparieren (die Produktion selbst bleibt seit T59 unberührt). Sättigung setzt den Streak (und damit den Malus) sofort zurück. Macht den Agrardom zum Pflichtgebäude.
 2. **Missions-Proviant (einmalig):** Hangar-Dispatch (`HangarService::dispatchShip`) kostet beim Start Organika je Sol Distanz (Crew-Verpflegung) **und** AP je Sol Distanz; bei Mangel an beidem wird die Entsendung blockiert. (Config `game/src/data/config/missions.ts → organika_per_sol` / `nav_ap_per_sol`.)
 3. **Handel:** Organika ist in der Cantina gegen Credits verkaufbar (`bar.base_prices`).
 
@@ -509,7 +509,7 @@ Events können sich auf der Kolonieoberfläche abspielen (z.B. Meteoriteneinschl
 
 ### Tile-Typ-Katalog
 
-Tile-Typen definieren die **Mechanik** eines Tiles — nicht sein Aussehen. Die visuelle Darstellung hängt vom Planetentyp ab (Theme-Schicht, unabhängig vom Tile-Typ). Definitionen in `game/src/data/config/tile_types.ts`.
+Tile-Typen definieren die **Mechanik** eines Tiles — nicht sein Aussehen. Die visuelle Darstellung hängt vom Planetentyp ab (Theme-Schicht, unabhängig vom Tile-Typ). Ertrag und Vorkommen der Regolith-Tiles: `game/src/data/config/game.ts → harvester`.
 
 **Terrain-Tiles:**
 
@@ -535,8 +535,6 @@ Zwei unabhängige Achsen, je drei Stufen: Ertrag (Rg pro Sol, `y1`-`y3`) und Mä
 | `find_false` | Fehlalarm |
 
 Zu Run-Beginn wird ein fester Pool von Signalen auf Außenring-Felder verteilt (`game.finds.start_pool`); was jeder Typ bringt, steht in `game.finds.types`. Das Signal bleibt bis zum Tiefenscan verborgen (§4a „Signale, Tiefenscan, Bergung").
-
-Die weiteren `event_*`-Typen in `game/src/data/config/tile_types.ts` (Wrack, Ruine, Bunker, Sonde, Kristall, Auslass, Höhle, Depot, Signal, Anomalie) werden von der Kartengenerierung nicht gesetzt. Die Missionen, die ein Ruinen-Tile als Ziel brauchen, sind im Normalbetrieb daher nicht erreichbar (ROADMAP T31).
 
 ### Planetentypen
 
@@ -1170,7 +1168,7 @@ Nicht zugewiesene Schiffe (`pending`) erscheinen als separate Karten am Ende des
 
 ### Außenmissionen — Missionskatalog
 
-> **Status: Implementiert** — `game/src/data/config/missions.ts`, `HangarService::dispatchShip()`/`getMissionCatalogFor()`, `GameTick::processHangarMissions()`. `mission_ruin_expedition` zahlt Credits; der Almanach-Unlock folgt mit §17.
+> **Status: Implementiert** — `game/src/data/config/missions.ts`, `HangarService::dispatchShip()`/`getMissionCatalogFor()`, `GameTick::processHangarMissions()`.
 
 Außenmissionen sind der einzige aktive Einsatz von Schiffen (§7 Schiffs-Verschleiß). Jede Mission ist ein ziviler Auftrag — Erkundung, Logistik, Bergung, Schutzdienst. Es gibt keine Gegner und keinen Kampf (§9-Designlinie): Das Risiko einer Mission ist ausschließlich physisch — Verschleiß pro Sol unterwegs und der automatische Abbruch bei 0 SP.
 
@@ -1210,14 +1208,13 @@ Scheitert eine Mission, entfällt die Belohnung vollständig — das Schiff kehr
 | `mission_salvage_sweep` | Trümmerbergung | Frachter o. Korvette | Bautechnik Lv1 |
 | `mission_escort_convoy` | Konvoi-Begleitung | Korvette | Korvette vorhanden |
 | `mission_perimeter_patrol` | Umkreis-Patrouille | Korvette | Verteidigung Lv1 |
-| `mission_ruin_expedition` | Ruinen-Expedition | Frachter o. Korvette | tiefengescanntes Ruinen-Tile (im Normalbetrieb nicht erreichbar, §4a) |
 | `mission_long_range_expedition` | Fernexpedition | Drohne | Kartografie Lv3 |
 
 Exakte Kosten (Navigation-AP, Organika-Proviant, Zusatzmaterialien), Distanzen, Belohnungen und Effekte pro Mission: siehe `game/src/data/config/missions.ts`.
 
 **Schiffsrollen:** Drohne = Information (Tiles, Scans, Daten), Frachter = Güter, Korvette = Schutzdienste und Bergung. Nicht jede Mission steht jedem Schiff offen — das gibt der Akquise-Entscheidung (§8b Akquise-Pfade) strategisches Gewicht.
 
-**Gate-Schema — nur zwei Typen:** Eine Mission ist entweder an **eine Kenntnis mit Mindestlevel** gebunden oder an ein **Ziel-Tile** (Fund-/Ruinen-Tile — die Mission braucht physisch ein Ziel). Keine CC-Level- und keine Gebäude-Gates: Gebäude-Gates wären redundant (jede Kenntnis setzt ihr eigenes Gebäude ohnehin voraus, §10), CC-Gates wären eine dritte, schwer kommunizierbare Bedingungsart. Ungegatete Missionen und die Fund-Bergung stehen **immer** zur Verfügung — jedes Schiff hat ab dem ersten Sol sinnvolle Einsätze.
+**Gate-Schema — nur zwei Typen:** Eine Mission ist entweder an **eine Kenntnis mit Mindestlevel** gebunden oder an ein **Ziel-Tile** (Fund-Tile — die Mission braucht physisch ein Ziel). Keine CC-Level- und keine Gebäude-Gates: Gebäude-Gates wären redundant (jede Kenntnis setzt ihr eigenes Gebäude ohnehin voraus, §10), CC-Gates wären eine dritte, schwer kommunizierbare Bedingungsart. Ungegatete Missionen und die Fund-Bergung stehen **immer** zur Verfügung — jedes Schiff hat ab dem ersten Sol sinnvolle Einsätze.
 
 **Pfadwahl-Interaktion (Hangar-first):** Wer den Hangar zuerst baut, forscht Kartografie (Kenntnis des Hangars) und Konstruktion (Kenntnis der Kommandozentrale) ohne Labor, nur langsamer; die daran gebundenen Missionen öffnen sich mit der Kenntnis-Stufe. Missionen an Handel oder Verteidigung erscheinen ausgegraut mit Bedingung, bis Cantina bzw. Leitstelle stehen und die Kenntnis erforscht ist. Das ist Absicht: Hangar-first heißt realistisch Drohne zuerst, und die Drohne ist mit 3 sofort verfügbaren Missionen am besten versorgt; der Frachter hat mit der Versorgungsfahrt eine wiederholbare, Organika-positive Kernmission. Die ausgegrauten Missionen sind die sichtbare Zugkraft, die übrigen Gebäude nachzuziehen, und das Labor macht die Kenntnisse dahinter schneller — Pfade sind Sequenzierung, kein Ausschluss. ⚠️ Playtest-Beobachtungspunkt: Fühlt sich eine früh gekaufte Korvette ohne Verteidigungs-Kenntnis unterbeschäftigt an, ist der Hebel eine zweite ungegatete Korvetten-Mission (z.B. Umkreis-Patrouille auf „sofort" senken), nicht die Streichung der Gates.
 
@@ -1231,7 +1228,7 @@ Organika-Kosten der Mission = Basis − (Level über Gate − 1), Minimum 1 pro 
 
 Navigation-AP skalieren nicht mit dem Gate-Kenntnislevel (die AP-Staffel ist das Raumfahrer-Progressionsgate, §13); die einzige AP-Senkung ist der `cartography`-Abzug auf lange Missionen (Kostenmodell oben). Missionen ohne Kenntnis-Gate skalieren nicht. Begründung: Kostensenkung statt Belohnungserhöhung funktioniert für alle Belohnungstypen einheitlich (auch Tiles, Scans, Almanach — nicht bezifferbar), lässt Balance-Deckel unberührt, und erhält den Organika-Sink. Exakte Skalierungswerte und Basis-Kosten: `game/src/data/config/missions.ts`.
 
-**Wiederholbarkeit:** Missionen sind wiederholbar; Ausnahme: Ruinen-Expedition ist einmalig pro enthülltem Ruinen-Tile. Die natürliche Drossel für alles andere ist die Kostentrias AP + Organika + Verschleiß (Reparatur: nur AP, §7).
+**Wiederholbarkeit:** Alle Missionen sind wiederholbar. Die natürliche Drossel für alles andere ist die Kostentrias AP + Organika + Verschleiß (Reparatur: nur AP, §7).
 
 #### Resolution
 
@@ -1273,7 +1270,7 @@ Alpine.js + PicoCSS. Carousel-Logik in `public/js/carousel.js`, Styles in `publi
 
 Begegnungen finden ausschließlich auf der Kolonieoberfläche statt (Hex-Grid, §4a); Flotten und Systemkarte gibt es nicht (§8). Es gibt kein Kampfsystem und keine Stärkewerte; Schiffe sind nie Gegner oder Verteidiger.
 
-**Implementiert.** `EncounterService` löst alle drei Gefahrentypen pro Sol auf, Ausgangsstufen basieren auf dem SP-Zustand (siehe unten). Sturm kündigt sich mehrere Sole vorher an (Sturmfront, siehe unten), die Vorwarnung liegt in `colony_log`, und er wirkt koloniweit (`GameTick::rollStorm()`/`resolveStormWarning()`); Geologische Instabilität und Seuchenausbruch treffen sofort ohne Vorwarnung. Ein Cooldown zwischen Ereignissen (`game.encounter.cooldown_sols`) puffert gegen Spiral-Risiko. In Phase 1 rampt die Trigger-Chance von 0 auf volle Stärke (`game.encounter.phase1_ramp_sols`), damit die Phase-1-Frist (Sol 20) erreichbar bleibt — *Annahme:* Die Rampenlänge ist gegen die Frist (Sol 20) zu prüfen — früh ist die Welt schwächer, aber nicht harmlos. Lore: Der Startbestand kommt aus einem automatisierten Frontier-Depot; frisch gelandete Kolonien sind verwundbarer.
+**Implementiert.** `EncounterService` löst alle drei Gefahrentypen pro Sol auf, Ausgangsstufen basieren auf dem SP-Zustand (siehe unten). Sturm kündigt sich mehrere Sole vorher an (Sturmfront, siehe unten), die Vorwarnung liegt in `colony_log`, und er wirkt koloniweit (`GameTick::rollStorm()`/`resolveStormWarning()`); Geologische Instabilität und Krankheitswelle treffen sofort ohne Vorwarnung. Ein Cooldown zwischen Ereignissen (`game.encounter.cooldown_sols`) puffert gegen Spiral-Risiko. In Phase 1 rampt die Trigger-Chance von 0 auf volle Stärke (`game.encounter.phase1_ramp_sols`), damit die Phase-1-Frist (Sol 20) erreichbar bleibt — *Annahme:* Die Rampenlänge ist gegen die Frist (Sol 20) zu prüfen — früh ist die Welt schwächer, aber nicht harmlos. Lore: Der Startbestand kommt aus einem automatisierten Frontier-Depot; frisch gelandete Kolonien sind verwundbarer.
 
 Die Kolonie ist keine Festung, sondern eine verwundbare Ansiedlung auf einer kaum erschlossenen Welt. Gefahren haben keinen Marschbefehl und keine Absicht — sie sind lokale Zwischenfälle: Wetter, Geologie, Erschöpfung der Kolonisten. Es gibt keine Konfrontation im militärischen Sinn, nur einen Zustand vorher und einen Zustand danach.
 
@@ -1297,16 +1294,16 @@ Damit werden zugleich die in §14 markierten Trust-Events mit Anwendungsfällen 
 |---|---|---|---|---|---|
 | **Sturm** | **Koloniweit** — trifft alle Gebäude der Colony Zone gleichzeitig (Harvester ausgenommen, siehe unten) | Zufällig; Basis-Chance/Sol steigt mit Run-Schwierigkeit | SP-Verlust je Gebäude nach individueller Ausgangsstufe (Tabelle oben); ein gemeinsamer Trust-Ausgang für die ganze Kolonie (siehe „Wirkbereich"-Abschnitt) | variabel nach Phase (häufiger mit mehr Gebäuden) | Hohe SP durch regelmäßige Reparatur — bei koloniweitem Wirkbereich zählt jetzt der Zustand *aller* Gebäude, nicht nur eines |
 | **Geologische Instabilität** | **Einzelgebäude, fest** — trifft immer den Harvester; kein Zufallsziel unter mehreren Gebäuden, da mechanisch an das Harvester-Tile gekoppelt | Chance steigt mit Solen seit letzter Relocation, sinkt mit Kenntnis Geologie | Produktionsausfall des Harvesters für eine Weile (statt zusätzlichem Trust-Malus — kein doppelter Bestrafungseffekt) | seltener als Stürme | Kenntnis Geologie senkt Chance; Relocation setzt Zähler zurück |
-| **Seuchenausbruch** | **Kein Gebäude-Wirkbereich** — wirkt direkt auf Kolonie-Systeme (Wohnraum/AP-Generierung), nicht auf die SP eines oder mehrerer Gebäude; die Einzelgebäude/koloniweit-Unterscheidung greift hier nicht | Emergent statt rein zufällig: nur möglich bei echter Vernachlässigung (Hunger-Spirale oder sehr niedriges Vertrauen), dann Zufallschance/Sol | AP-Pool für einige Sol um einen festen, kleinen AP-Betrag gesenkt (absoluter Abzug als eigene Zeile im AP-Zufluss, kein Prozentfaktor) + `colony_threatened` | nur im Vernachlässigungsfall — bei gesunder Kolonie 0% Grundrisiko | Krankenstation (infirmary) und Kenntnis `health` senken Chance/Schwere |
+| **Krankheitswelle** | **Kein Gebäude-Wirkbereich** — wirkt direkt auf Kolonie-Systeme (Wohnraum/AP-Generierung), nicht auf die SP eines oder mehrerer Gebäude; die Einzelgebäude/koloniweit-Unterscheidung greift hier nicht | Emergent statt rein zufällig: nur möglich bei echter Vernachlässigung (Hunger-Spirale oder sehr niedriges Vertrauen), dann Zufallschance/Sol | AP-Pool für einige Sol um einen festen, kleinen AP-Betrag gesenkt (absoluter Abzug als eigene Zeile im AP-Zufluss, kein Prozentfaktor) + `colony_threatened` | nur im Vernachlässigungsfall — bei gesunder Kolonie 0% Grundrisiko | Krankenstation (infirmary) und Kenntnis `health` senken Chance/Schwere |
 
 ### Wirkbereich (Scope): Einzelgebäude vs. koloniweit
 
 **Kategorien:** Kolonistengefahren fallen in genau eine von zwei Wirkbereich-Kategorien.
 
 - **Einzelgebäude-Wirkbereich** — ein Ereignis trifft ein einzelnes, bestimmbares Gebäude. Das Ziel kann zufällig unter mehreren geeigneten Gebäuden gewählt sein (Status quo vor dieser Entscheidung, sofern für einen zukünftigen Gefahrentyp gebraucht) oder — wie bei Geologischer Instabilität — mechanisch fest an ein bestimmtes Gebäude gekoppelt sein. In beiden Fällen bleibt der Schaden lokal: ein Gebäude, ein Ausgang, ein Trust-Event.
-- **Koloniweiter Wirkbereich** — ein Ereignis trifft gleichzeitig **alle** Gebäude der Colony Zone. Sturm ist der erste und bislang einzige Gefahrentyp dieser Kategorie: Ein Sturm zieht nicht über ein Gebäude, sondern über die ganze Siedlung. Das passt zum Bild — Wetter kennt keine Gebäudegrenzen, ein geologischer Riss oder eine Krankheit dagegen schon (oder ist, im Fall der Seuche, ohnehin kein gebäudebezogenes Phänomen, siehe Tabelle).
+- **Koloniweiter Wirkbereich** — ein Ereignis trifft gleichzeitig **alle** Gebäude der Colony Zone. Sturm ist der erste und bislang einzige Gefahrentyp dieser Kategorie: Ein Sturm zieht nicht über ein Gebäude, sondern über die ganze Siedlung. Das passt zum Bild — Wetter kennt keine Gebäudegrenzen, ein geologischer Riss oder eine Krankheit dagegen schon (oder ist, im Fall der Krankheitswelle, ohnehin kein gebäudebezogenes Phänomen, siehe Tabelle).
 
-**Schadensberechnung bei koloniweitem Wirkbereich:** Jedes betroffene Gebäude bekommt weiterhin seine **eigene** Ausgangsstufe nach seinem eigenen SP-Zustand (Tabelle oben, unverändert) — ein gut gewartetes und gesichertes Gebäude übersteht den Sturm unbeschadet, ein vernachlässigtes oder ungesichertes daneben nimmt Schaden (siehe Sturmfront unten). Es gibt keinen einzigen Wurf für die ganze Kolonie, sondern so viele Berechnungen wie betroffene Gebäude. Der Harvester bleibt von Sturm ausgenommen (analog zur bestehenden Sonderrolle bei Seuche: er hat mit Geologischer Instabilität bereits eine eigene, gebäudespezifische Gefahr — kein doppelter Bestrafungseffekt auf dasselbe Gebäude durch zwei verschiedene Gefahrentypen).
+**Schadensberechnung bei koloniweitem Wirkbereich:** Jedes betroffene Gebäude bekommt weiterhin seine **eigene** Ausgangsstufe nach seinem eigenen SP-Zustand (Tabelle oben, unverändert) — ein gut gewartetes und gesichertes Gebäude übersteht den Sturm unbeschadet, ein vernachlässigtes oder ungesichertes daneben nimmt Schaden (siehe Sturmfront unten). Es gibt keinen einzigen Wurf für die ganze Kolonie, sondern so viele Berechnungen wie betroffene Gebäude. Der Harvester bleibt von Sturm ausgenommen (analog zur bestehenden Sonderrolle bei der Krankheitswelle: er hat mit Geologischer Instabilität bereits eine eigene, gebäudespezifische Gefahr — kein doppelter Bestrafungseffekt auf dasselbe Gebäude durch zwei verschiedene Gefahrentypen).
 
 **Sturmfront (Vorwarnung und Sichern):** Ein Sturm kündigt sich einige Sole vorher an; die Kommandozentrale zeigt die Restzeit. In dieser Zeit kann der Spieler einzelne Gebäude **sichern** (AP je Gebäude, höchstens eine feste Zahl je Sol). Ein gesichertes Gebäude wird nach seinem Zustand allein bewertet; ein ungesichertes trifft der Sturm eine Ausgangsstufe härter, auch wenn es gut gewartet ist. Sichern konkurriert damit um AP mit Ausbau, Forschung und Reparatur. Stufenverluste durch den Sturm bleiben die Folge von Vernachlässigung *und* fehlender Vorsorge. Spec: `docs/superpowers/specs/2026-11-30-druckkonzept-ereignisse-hunger.md` Teil B.
 
@@ -1316,7 +1313,7 @@ Damit werden zugleich die in §14 markierten Trust-Events mit Anwendungsfällen 
 
 > **Trigger-Kalibrierung bei koloniweitem Wirkbereich:** Die Sturm-Trigger-Chance skaliert nicht mit der Gebäudeanzahl (`base_chance`/`chance_cap`, kein `chance_per_building`) — sonst wäre die Koloniegröße doppelt eingepreist (Häufigkeit **und** Schadenssumme). Rechenweg im Kommentar zu `game.encounter.storm.*`. **Offen:** `damaged_sp_loss_pct`/`critical_threshold_pct` sind einzelziel-kalibriert; die Regolith-Startreserve (§13.7 „Phase-1-Pacing") ist gegen koloniweite Stürme mit mehreren gleichzeitigen Kritisch-Treffern noch nicht neu gerechnet — nach dem nächsten PlaytestBot-Batch prüfen.
 
-**Additives Risiko-Modell — `health`-Kenntnis und Krankenstation:** Die `health`-Kenntnis trägt wie die Krankenstation additiv zur Seuchenausbruch-Risikoreduktion bei — beide Werte werden gemeinsam gegen denselben Wirkungsdeckel (`plague_risk_reduction_cap`) summiert, kein Konkurrenz-/Stack-Ausschluss (Präzedenzfall: additive Kombination mehrerer unabhängiger Quellen auf denselben Effekt ist Projektstandard, siehe `construction`+`trade` auf dem Rabatt-Pool für AP-Kosten, §13.3). Exakte Werte: `game/src/data/config/game.ts` → `health_plague_risk_reduction_per_lv`.
+**Additives Risiko-Modell — `health`-Kenntnis und Krankenstation:** Die `health`-Kenntnis trägt wie die Krankenstation additiv zur Risikosenkung für Krankheitswellen bei — beide Werte werden gemeinsam gegen denselben Wirkungsdeckel (`plague_risk_reduction_cap`) summiert, kein Konkurrenz-/Stack-Ausschluss (Präzedenzfall: additive Kombination mehrerer unabhängiger Quellen auf denselben Effekt ist Projektstandard, siehe `construction`+`trade` auf dem Rabatt-Pool für AP-Kosten, §13.3). Exakte Werte: `game/src/data/config/game.ts` → `health_plague_risk_reduction_per_lv`.
 
 ### Vorwarnung & Protokollierung
 
@@ -1329,10 +1326,10 @@ Ein Ereignis kündigt sich 1 Sol vorher als `colony_log`-Eintrag an (Kategorie �
 ### Offene Punkte
 
 - Exakte Basis-Chancen/Sol und SP-Verlust-Prozentsätze sind Richtwerte — Kalibrierung nach erstem Playtest.
-- Ob Seuchenausbruch als eigenständiges Ereignis oder als Eskalationsstufe des bestehenden Hunger-Malus (§4a Organika) implementiert wird, ist eine Umsetzungsentscheidung für game-developer — design-seitig gleichwertig.
-- **Sol-Report:** Sturm-Ausgänge erscheinen als eine aggregierte Zeile im Sol-Report (`SolReportService`, `encounter.storm_resolved`); Geologische Instabilität und Seuchenausbruch erscheinen dort ebenfalls (`encounter.instability_triggered`, `encounter.plague_triggered`).
+- Ob die Krankheitswelle als eigenständiges Ereignis oder als Eskalationsstufe des bestehenden Hunger-Malus (§4a Organika) implementiert wird, ist eine Umsetzungsentscheidung für game-developer — design-seitig gleichwertig.
+- **Sol-Report:** Sturm-Ausgänge erscheinen als eine aggregierte Zeile im Sol-Report (`SolReportService`, `encounter.storm_resolved`); Geologische Instabilität und Krankheitswelle erscheinen dort ebenfalls (`encounter.instability_triggered`, `encounter.plague_triggered`).
 
-> ⚠️ BALANCE CONCERN: Sturm und Seuchenausbruch können beide `colony_threatened` (-5) auslösen. In einer bereits schlechten Phase (niedriges Trust, viele beschädigte Gebäude) könnte ein Spieler mehrere -5-Treffer kurz hintereinander kassieren — Spiral-Risiko analog zum Hunger-Malus. Nach Playtest prüfen, ob ein kurzer Cooldown zwischen Kolonistengefahren-Ereignissen nötig ist.
+> ⚠️ BALANCE CONCERN: Sturm und Krankheitswelle können beide `colony_threatened` auslösen. In einer bereits schlechten Phase (niedriges Trust, viele beschädigte Gebäude) könnte ein Spieler mehrere solche Treffer kurz hintereinander kassieren — Spiral-Risiko analog zum Hunger-Malus. Nach Playtest prüfen, ob ein kurzer Cooldown zwischen Kolonistengefahren-Ereignissen nötig ist.
 
 ---
 
@@ -1398,7 +1395,7 @@ Bereits implementierte Effekte (`game/src/data/config/knowledge.ts`):
 
 - `geology` erhöht den Harvester-Ertrag je Level (`game.geology_harvester_bonus_per_level`, §13.7) und senkt das Risiko Geologischer Instabilität (§9).
 - `agronomy` erhöht die Agrardom-Produktion je Level (`game.agronomy_agrardom_bonus_per_level`).
-- `health` senkt additiv zur Krankenstation das Seuchenausbruch-Risiko (§9).
+- `health` senkt additiv zur Krankenstation das Risiko einer Krankheitswelle (§9).
 - `defense` senkt das Sturm-Risiko (§9).
 - `trade` gibt einen Preisbonus auf allen drei Handelskanälen (`trade_price_bonus_per_lv`, §4).
 - `construction` zieht auf einzelnen Stufen einen festen AP-Betrag von großen Gebäude-Levelups ab (praktisch die Kommandozentrale; gewöhnliche Ausbaustufen sind zu klein für dauerhafte Rabatte, §13.3, `ap_cost_reduction_per_lv`). `cartography` wirkt eigenständig auf Navigation: Ab einer Stufe kosten lange Missionen einen AP weniger, ab einer höheren Stufe ist die erste Erkundung je Sol kostenlos (§13.3). `trade` senkt **keine** Bau-Kosten (Handelsgeschick hat thematisch nichts mit dem Ausbau von Gebäuden zu tun) — ihre Wirkung liegt ausschließlich auf Handelskonditionen und Cantina.
@@ -1477,7 +1474,7 @@ Der Spieler entscheidet pro Angebot: annehmen oder ablehnen. **Annehmen kostet A
 
 > ⚠️ **Kein Handelsvertrag:** Eine passive Cr/Sol-Einnahme allein durch Konsul und Cantina gibt es nicht — bedingungslos und ohne weiteres Zutun wäre sie stärker als die Hebel von Analytiker (Kenntnis-Boni) und Raumfahrer (Missions-Erträge) und verletzte die Paritäts-Anforderung (§4b). Corvans Alltagsgeschäft (Kauf/Verkauf) bleibt an die Cantina Lv1+ gekoppelt und erzeugt weiterhin kein passives Einkommen — Kauf- und Tauschangebote kosten Credits oder sind ressourcenneutral. Der Ersatz für den Pfad-C-Credits-Hebel ist der **Cantina-Begegnungspool** direkt unten — bewusst keine Dauereinnahme, sondern eine Zufallsbegegnung.
 
-**Der Cantina-Begegnungspool:** Dritte Angebotsquelle neben Corvan und der anonymen Gästerotation, konzeptionell näher an den Begegnungen aus §9 (Sturm/Instabilität/Seuche) als an einem Handelsangebot — der Unterschied ist bewusst: Handel ist planbar, eine Begegnung ist es nicht. Zweck: den in §4b beschriebenen Pfad-C-Credits-Hebel bedienen, ohne eine Passiveinnahme zu schaffen, die bedingungslos, garantiert, dauerhaft und an den Konsul-Rang gekoppelt wäre.
+**Der Cantina-Begegnungspool:** Dritte Angebotsquelle neben Corvan und der anonymen Gästerotation, konzeptionell näher an den Begegnungen aus §9 (Sturm/Instabilität/Krankheitswelle) als an einem Handelsangebot — der Unterschied ist bewusst: Handel ist planbar, eine Begegnung ist es nicht. Zweck: den in §4b beschriebenen Pfad-C-Credits-Hebel bedienen, ohne eine Passiveinnahme zu schaffen, die bedingungslos, garantiert, dauerhaft und an den Konsul-Rang gekoppelt wäre.
 
 Der Pool ist als **künftiger Container für die gesamte Cantina-Begegnungsvielfalt** gedacht (Credits sind nur die erste ausgearbeitete Kategorie), gegliedert in zwei Ebenen:
 
@@ -1508,7 +1505,7 @@ Deva und Lenn bilden einen **dritten, eigenständigen Begegnungskanal** mit eige
 
 Dafür bekommt jede der beiden Figuren einen kleinen **Ausgangs-Pool** (vier Einträge), aus dem bei jeder Begegnung einer gezogen wird — mit eigener Dialogzeile je Eintrag, unabhängig von der mechanischen Wirkung gepflegt (Dialogvarianten sind reine Content-Arbeit und beliebig erweiterbar, ohne die Balance zu berühren):
 
-- **Zwei mechanische Ausgänge, je einmal pro Run nutzbar.** Bei Deva: ein einmaliger „Drill"-Reaktionspuffer, der die Konsequenz der nächsten eintretenden Instabilität abmildert bzw. den AP-Abzug der nächsten Seuche ganz aufhebt (§9; ein halber AP-Abzug wäre nicht anzeigbar), sowie ein einmaliger Kenntnis-Fortschrittsschub auf Geologie oder Gesundheit. Bei Lenn: ein einmaliger Gutschein „kostenlos" für die nächste Erkundung sowie ein einmaliger Kenntnis-Fortschrittsschub auf Kartografie. Beide Fortschrittsschübe folgen den Regeln des Barkeeper-Rats (zweckgebunden, stille Forschung, Rückmeldung an drei Stellen); ist das Ziel gesperrt oder ausgereizt, wird der Schub nicht gezogen, sondern bleibt für später im Pool (Annahme, Spec `2026-11-11-tomas-rat-rueckmeldung.md`). Ist ein mechanischer Ausgang in diesem Run bereits gezogen (und beim Puffer: bereits verbraucht — nicht nur gebankt), fällt er aus dem Pool der jeweiligen Figur heraus und kann in diesem Run nicht erneut gezogen werden.
+- **Zwei mechanische Ausgänge, je einmal pro Run nutzbar.** Bei Deva: ein einmaliger „Drill"-Reaktionspuffer, der die Konsequenz der nächsten eintretenden Instabilität abmildert bzw. den AP-Abzug der nächsten Krankheitswelle ganz aufhebt (§9; ein halber AP-Abzug wäre nicht anzeigbar), sowie ein einmaliger Kenntnis-Fortschrittsschub auf Geologie oder Gesundheit. Bei Lenn: ein einmaliger Gutschein „kostenlos" für die nächste Erkundung sowie ein einmaliger Kenntnis-Fortschrittsschub auf Kartografie. Beide Fortschrittsschübe folgen den Regeln des Barkeeper-Rats (zweckgebunden, stille Forschung, Rückmeldung an drei Stellen); ist das Ziel gesperrt oder ausgereizt, wird der Schub nicht gezogen, sondern bleibt für später im Pool (Annahme, Spec `2026-11-11-tomas-rat-rueckmeldung.md`). Ist ein mechanischer Ausgang in diesem Run bereits gezogen (und beim Puffer: bereits verbraucht — nicht nur gebankt), fällt er aus dem Pool der jeweiligen Figur heraus und kann in diesem Run nicht erneut gezogen werden.
 - **Zwei erzählerische Ausgänge, unbegrenzt wiederholbar.** Kein Ressourcen- oder AP-Effekt — Deva teilt eine Lageeinschätzung oder Feldgeschichte, Lenn eine Theorie-Randnotiz oder Bitte um seltene Bauteile. Diese beiden Einträge bleiben nach dem Verbrauch der mechanischen Ausgänge als Rest-Pool bestehen, sodass jede weitere Begegnung mit Deva oder Lenn im späteren Run weiterhin Sinn ergibt (Dialog statt Belohnung), aber wirkungslos für die Balance ist.
 
 **Warum kein "einmal pro Run"-Deckel auf die ganze Begegnung mehr, sondern einer pro Ausgangs-Typ:** Ein einziger Verbrauchsdeckel auf die gesamte Figur würde entweder Wiederholbarkeit verhindern (Owner-Wunsch verletzt) oder — würde er stattdessen ganz aufgehoben — den Kenntnis-Fortschrittsschub beliebig oft wiederholbar machen und damit zu einem unkontrollierten AP-Kanal neben dem Analytiker werden lassen. Der Deckel pro Ausgangs-Typ löst beides: Die riskanten/wertvollen Ausgänge (Progress, Puffer) bleiben durch den Run-Deckel begrenzt, die Wiederholbarkeit selbst wird durch die erzählerischen Ausgänge bedient, die strukturell ungefährlich sind, weil sie keine Spielwerte verschieben.
@@ -1986,13 +1983,13 @@ Der Raumfahrer ist ein colony-scoped AP-Produzent für den `navigation`-Pool. Er
 ### Verfügbare AP
 
 ```
-poolAP      = max(0, Grundwert + Σ AP_bonus(rank) über alle verfügbaren Berater + Vertrauens-AP(Band) − Seuchen-AP)
+poolAP      = max(0, Grundwert + Σ AP_bonus(rank) über alle verfügbaren Berater + Vertrauens-AP(Band) − Krankheitswellen-AP)
 availableAP = poolAP − lockedAP(tick)
 ```
 
 Ein einziger Pool je Kolonie (13.1). `AP_bonus(rank)` ist der Beitrag jedes aktuell zugewiesenen Beraters, unabhängig von seiner Domäne — vier Berater erhöhen denselben Pool viermal. AP-Locks verfallen automatisch zum nächsten Sol; der Pool wird täglich vollständig erneuert.
 
-Der Grundwert des gemeinsamen Pools steht in `game/src/data/config/game.ts → ap.base` (Owner-Entscheidung, §13.6). Vertrauen und Seuche (§9, §14) wirken als **Summanden**, nicht als Faktoren: Das Vertrauensband addiert oder zieht einen festen AP-Betrag ab, eine laufende Seuche zieht einen festen AP-Betrag ab (der Pool fällt dabei nie unter null). Jeder Summand ist eine eigene Zeile im AP-Zufluss, siehe `AdvisorService::getApBreakdown`. Exakter Wert: `docs/game-reference.md#9-action-points-ap`.
+Der Grundwert des gemeinsamen Pools steht in `game/src/data/config/game.ts → ap.base` (Owner-Entscheidung, §13.6). Vertrauen und Krankheitswelle (§9, §14) wirken als **Summanden**, nicht als Faktoren: Das Vertrauensband addiert oder zieht einen festen AP-Betrag ab, eine laufende Krankheitswelle zieht einen festen AP-Betrag ab (der Pool fällt dabei nie unter null). Jeder Summand ist eine eigene Zeile im AP-Zufluss, siehe `AdvisorService::getApBreakdown`. Exakter Wert: `docs/game-reference.md#9-action-points-ap`.
 
 ### AP-Verbrauch
 
@@ -2282,7 +2279,7 @@ Begründung: Fünf Wörter sind ohne Tutorial lesbar; die Zahl ist Analyse-Wisse
 Vertrauen wird einmal pro Sol **neu berechnet** — nicht akkumuliert. Das Vertrauen eines Sols ist die Summe aus Grundwert und allen aktiven Quellen:
 
 ```
-vertrauen = clamp(Grundwert + Σ(Gebäudeeffekte) + Σ(Kenntniseffekte) + clamp(Σ(Schiffseffekte), ±Schiffsdeckel) + Ereigniseffekte + Hungerstrafe, Untergrenze, Obergrenze)
+vertrauen = clamp(Grundwert + Σ(Gebäudeeffekte) + Σ(Kenntniseffekte) + Ereigniseffekte + Hungerstrafe, Untergrenze, Obergrenze)
 ```
 
 Exakte Werte: `game/src/data/config/game.ts → trust` / `docs/game-reference.md` Abschnitt 14.
@@ -2293,7 +2290,7 @@ Der Wert wird am Ende des Sols berechnet (nach Produktion, Verpflegung und Begeg
 
 ### Niederlage bei Vertrauenskollaps
 
-Fällt Vertrauen unter eine Grenze knapp über dem unteren Skalenende (also tief im Aufruhr), ist der Lauf verloren (§18.2 Fail State 1). Kurz davor warnt der Nexus einmal. Auch der Seuchen-Zweig (§9) hängt am Aufruhr: Erst echte Unruhe öffnet die Seuchengefahr über das Vertrauen.
+Fällt Vertrauen unter eine Grenze knapp über dem unteren Skalenende (also tief im Aufruhr), ist der Lauf verloren (§18.2 Fail State 1). Kurz davor warnt der Nexus einmal. Auch der Krankheitswellen-Zweig (§9) hängt am Aufruhr: Erst echte Unruhe öffnet die Krankheitsgefahr über das Vertrauen.
 
 > ⚠️ BALANCE CONCERN: Mit den aktuellen Quellen ist die untere Hälfte praktisch unerreichbar: Die größte negative Summe aus Hunger, Zwischenfällen und Nexus-Kredit reicht nur für einen Sol Unruhig, nicht für Aufruhr oder Niederlage (gerechnet, ungemessen, Spec §2.5). Der Spieler sieht fünf Stufen, erlebt drei. Hunger wirkt seit 2026-11-30 nach Anteil der Unversorgten (ROADMAP T59a); ob die unteren Stufen dadurch erreichbar werden, ist ungemessen.
 
@@ -2317,31 +2314,9 @@ Exakte Werte pro Level: `game/src/data/config/buildings.ts → trust_per_lv` / `
 
 *(keine in Phase 3 — alle verbleibenden Gebäude sind neutral oder positiv)*
 
-**Rationale:** Die Cantina wurde als sozialer Treffpunkt konzipiert — ein wichtiger Ort für das Gemeinschaftsgefühl einer kleinen Kolonie. Militärischer Druck wirkt über Schiffe und Kenntnisse, nicht über Gebäude.
+**Rationale:** Die Cantina wurde als sozialer Treffpunkt konzipiert — ein wichtiger Ort für das Gemeinschaftsgefühl einer kleinen Kolonie. Schiffe tragen selbst nichts zum Vertrauen bei; über Missionen und den Nexus-Kredit lösen sie Ereignisse aus.
 
 > ⚠️ BALANCE CONCERN: Euphorisch verlangt, dass fast alles Vertrauensrelevante ausgebaut ist (Gebäude und Kenntnisse zusammen reichen knapp darüber, gerechnet). Ob das zu schwer oder zu leicht ist, zeigt erst die Messung (Spec §6, M-T1); gemessen wird Sole je Stufe und erster Sol Zufrieden/Euphorisch.
-
-### Einflussfaktoren: Schiffe
-
-Schiffe tragen zum Vertrauen bei, solange sie einer Kolonie zugewiesen sind (d.h. `colony_ships.amount > 0`). Der Effekt gilt **pro Schiff**, nicht pro Level. Ein Frachter steht für Handel und Versorgung; Drohne und Korvette sind neutral.
-
-| Schiff-ID | Bezeichner | Vertrauensbeitrag/Schiff |
-|-----------|------------|---------------------------|
-| 85 | drone | neutral |
-| 37 | korvette | neutral |
-| 47 | frachter | positiv |
-
-Exakte Werte: `game/src/data/config/ships.ts → trust_per_unit` / `docs/game-reference.md`.
-
-**Rationale:** Der Frachter steht für Handel und Versorgung — die Kolonisten sehen ihn als Zeichen normaler Aktivität. Die Korvette ist neutral: Kolonisten begrüßen ein Mindestmaß an Schutz, empfinden ein einzelnes Schiff aber nicht als Bedrohung. Drohnen sind unbemannte Geräte ohne emotionale Wirkung.
-
-**Skalierungsproblem:** Da Schiffszahlen potenziell groß werden können, wird der Gesamtbeitrag aller Schiffe auf einen Höchstwert gecapped, bevor er in die Vertrauen-Summe eingeht:
-
-```
-ship_vertrauen = clamp(Σ(ship_amount × vertrauen_per_ship), −Schiffsdeckel, +Schiffsdeckel)
-```
-
-Exakter Deckel: `game/src/data/config/game.ts → trust.ships_cap` / `docs/game-reference.md` Abschnitt 14.
 
 ### Einflussfaktoren: Forschungen
 
@@ -2427,7 +2402,7 @@ Die konkreten Vertrauenseffekte pro Event-Typ (Malus für Fehlschläge und Zwisc
 
 ### Effekte des Vertrauens auf die Kolonie
 
-Vertrauen wirkt nur auf den AP-Pool — weder auf die Produktion noch auf den Wohnraum. Daneben hängen an ihm die Niederlage (siehe oben), der Seuchen-Zweig (§9), das Siegziel Kolonieblüte (§15) und die Punktwertung.
+Vertrauen wirkt nur auf den AP-Pool — weder auf die Produktion noch auf den Wohnraum. Daneben hängen an ihm die Niederlage (siehe oben), der Krankheitswellen-Zweig (§9), das Siegziel Kolonieblüte (§15) und die Punktwertung.
 
 #### Keine Produktionswirkung (T59, Owner 2026-11-14)
 
@@ -2451,7 +2426,7 @@ Vertrauen beeinflusst den Wohnraum **nicht**. Das Kolonisten-System ist ein sepa
 
 **Kein neues Schema erforderlich.** `colony_resources.amount` (resource_id=12) speichert den aktuellen Vertrauenswert als Integer innerhalb der Skala aus "Wertebereich" oben. Das ist ausreichend — Vertrauen ist ein Zustand, keine akkumulierte Menge.
 
-**Die Konfiguration** steht produktiv in `game/src/data/config/game.ts` unter dem Schlüssel `trust` (Umbenennung von `moral`→`trust` abgeschlossen). Die vollständigen Werte (min, max, base, bands, ships_cap, event_profiles, events; Quellen je Entität in `game/src/data/config/buildings.ts`, `game/src/data/config/knowledge.ts`, `game/src/data/config/ships.ts`) sind dort implementiert — `game/src/data/config/game.ts` ist die einzige Quelle der Wahrheit für alle Zahlenwerte. Dieses Dokument beschreibt die Semantik; die konkreten Zahlen stehen in der Konfigurationsdatei.
+**Die Konfiguration** steht produktiv in `game/src/data/config/game.ts` unter dem Schlüssel `trust` (Umbenennung von `moral`→`trust` abgeschlossen). Die vollständigen Werte (min, max, base, bands, event_profiles, events; Quellen je Entität in `game/src/data/config/buildings.ts`, `game/src/data/config/knowledge.ts`) sind dort implementiert — `game/src/data/config/game.ts` ist die einzige Quelle der Wahrheit für alle Zahlenwerte. Dieses Dokument beschreibt die Semantik; die konkreten Zahlen stehen in der Konfigurationsdatei.
 
 ### Sol-Integration
 

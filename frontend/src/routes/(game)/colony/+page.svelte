@@ -84,9 +84,8 @@
 		return tileTypeName(tile.tile_type);
 	}
 	function eventTypeName(type: string) {
-		if (['find_small', 'find_medium', 'find_large', 'find_false'].includes(type)) return t(`colony.${type}`);
-		return ['event_ruin', 'event_crystal', 'event_wreck'].includes(type)
-			? t(`colony.event_type_${type}`)
+		return ['find_small', 'find_medium', 'find_large', 'find_false'].includes(type)
+			? t(`colony.${type}`)
 			: t('colony.event_unknown');
 	}
 	const eventDescription = (type: string) =>

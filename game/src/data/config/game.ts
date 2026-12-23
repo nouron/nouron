@@ -259,7 +259,7 @@ export default {
   // See ResearchService::roughProgressBand().
   knowledge_rough_progress_bands: [0.34, 0.67],
 
-  // Path-building build gate (GDD §16 "Slot-System", Gate-Logik; server rule since
+  // Path-building build gate (GDD §13 "Slot-System", Gate-Logik; server rule since
   // 2026-10-14): a NEW path building (sciencelab/hangar/bar) may only be placed while
   // placed path buildings < CC level − cc_level_offset. With 1: CC Lv2 → one, Lv3 →
   // two, Lv4 → all three. Already placed path buildings are never affected.
@@ -400,7 +400,7 @@ export default {
   },
 
   // Advisor rank-up: cumulative active_ticks required per rank (rank => ticks).
-  // Configurable so balancing can be adjusted after first playtest (see GDD §8).
+  // Configurable so balancing can be adjusted after first playtest (see GDD §13).
   advisor: {
     // Stretched 2026-07-19 (was [1=>10, 2=>20]) — gives the colony time to build
     // income infrastructure (Uplink Station) before upkeep escalates. See GDD
@@ -508,8 +508,8 @@ export default {
   //   bar level — Corvan's commodity offers (bar_offers.visit_id set) have their own
   //   budget (game.merchant.commodity) and are excluded from this cap.
   bar: {
-    // Rg 30→25 / Or 50 (unverändert) / Wk 60→110 (GDD §13.7 "Korrektur durch die
-    // Knappheitsordnung", 2026-08-03): respektiert §3 Regolith < Organika < Werkstoffe —
+    // Rg 30→25 / Or 50 (unverändert) / Wk 60→110 (GDD §3 "Knappheitsordnung",
+    // 2026-08-03): respektiert Regolith < Organika < Werkstoffe —
     // der Abstand Organika↔Werkstoffe war zu klein, um "deutlich knapper" zu zeigen.
     base_prices: { 3: 25, 4: 110, 5: 50 }, // regolith, compounds, organics
     price_variance: 0.2,
@@ -612,7 +612,7 @@ export default {
       veteran: {
         // Mechanical A "Drill-Reaktionspuffer": halves the consequence
         // of the next triggered Instabilität (outage) and cancels the AP malus of
-        // the next Seuche (AP scale 2026-11-13 §4) — see
+        // the next plague (AP scale 2026-11-13 §4) — see
         // GameTick::rollInstability()/rollPlague() consuming
         // colony_information_pool_state.active_drill_buffer.
         drill_buffer_reduction_pct: 0.5,
@@ -755,10 +755,9 @@ export default {
   },
 
   // Trust system (GDD §14, T59 spec 2026-11-14-vertrauen-skala.md).
-  // Formula: clamp(base + Σbuildings + Σresearches + clamp(Σships, ±ships_cap) + events + hunger, min, max)
+  // Formula: clamp(base + Σbuildings + Σresearches + events + hunger, min, max)
   // Trust is recalculated every Sol from these sources, it is not a stored balance.
-  // Per-entity trust_per_lv / trust_per_unit values live in config/buildings.ts,
-  // config/knowledge.ts and config/ships.ts — TrustService reads from those files.
+  // Per-entity trust_per_lv values live in config/buildings.ts and config/knowledge.ts.
   // No factors (Owner 2026-11-14): trust acts only through the absolute AP of its band.
   trust: {
     // resource_id in colony_resources where the trust value is stored (res_trust).
@@ -776,8 +775,6 @@ export default {
       { key: 'content', min: 60, ap: 1 },
       { key: 'euphoric', min: 80, ap: 2 },
     ],
-    // Hard cap for total ship trust contribution (before global clamp).
-    ships_cap: 15,
     // Aftereffect profiles (T40): share of an event's delta per Sol of age (index 0 = the Sol it
     // takes effect). 'instant' = one Sol only. 'merchant_boost' turns +8 into 8, 6, 5, 3, 2.
     // 'fade5' is prepared for the measurement step and not assigned to any event yet.
@@ -815,8 +812,8 @@ export default {
   },
 
   // Organika provisioning — the colony eats Organika (resource 5) each Sol.
-  // Consumption = floor(present_colonists / supply_per_eater); present = used supply
-  // minus colonists departed through over-capacity (GDD §6). Stock covers it → well_fed
+  // Consumption = floor(present_colonists / supply_per_eater); present = employed
+  // colonists (GDD §6). Stock covers it → well_fed
   // (+trust); stock short → trust penalty by the share of unfed colonists
   // (see TrustService::hungerPenalty), making bioFacility a must-have. Missions also
   // burn Organika as crew provisions at dispatch.
@@ -1114,7 +1111,7 @@ export default {
       trust_boost: { cost: 600 },
     },
 
-    // Corvan's Alltagsgeschäft (GDD §4b "Pfad-C-Hebel: von Regolith zu Credits",
+    // Corvan's Alltagsgeschäft (GDD §4b "Pfad-C-Hebel: Credits statt Regolith",
     // §12 Kanal 1). Generated once per visit, alongside the special items above.
     commodity: {
       // Sell side: only Organika (resource_id=5) — the deliberately narrow
@@ -1210,7 +1207,7 @@ export default {
     hint_explore_max_explored_tiles: 6,
   },
 
-  // Hangar mission difficulty and success-chance mechanics (GDD §18, ADR 0004).
+  // Hangar mission difficulty and success-chance mechanics (GDD §8b, ADR 0004).
   // Platzhalter-Großenordnung — Nachjustierung nach Playtest.
   missions: {
     difficulty: {

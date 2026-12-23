@@ -2163,7 +2163,6 @@
        "⟦missions.mission_trade_convoy_name⟧",
        "⟦missions.mission_aid_transport_name⟧",
        "⟦missions.mission_salvage_sweep_name⟧",
-       "⟦missions.mission_ruin_expedition_name⟧",
        "⟦techtree.gain_find_small⟧",
        "⟦techtree.gain_find_medium⟧",
        "⟦techtree.gain_find_large⟧"
@@ -2384,7 +2383,6 @@
       ],
       "unlocks_now": [
        "⟦missions.mission_salvage_sweep_name⟧",
-       "⟦missions.mission_ruin_expedition_name⟧",
        "⟦missions.mission_escort_convoy_name⟧",
        "⟦missions.mission_perimeter_patrol_name⟧"
       ],

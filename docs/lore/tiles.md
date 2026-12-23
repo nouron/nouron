@@ -132,6 +132,8 @@ Dunkler, stumpfer Ton. Schiefergrau mit schwachem Braun. Wenig zu holen, aber be
 
 ## Event-Tiles
 
+> **Nur Bildideen (Stand 2026-12-23):** Diese `event_*`-Typen gibt es im Spiel nicht mehr (T43-H10). Auf der Karte liegen nur Regolith-Vorkommen und Funde (`find_*`, GDD §4a).
+
 Event-Tiles haben ein Overlay über dem Basis-Terrain. Der Untergrund (Terrain oder Regolith) bleibt erkennbar. Das Event-Overlay erscheint erst nach Tiefenscan; bis dahin zeigt das Tile nur seinen Ressourcentyp oder `terrain_empty`.
 
 **Vor Tiefenscan:** Keine sichtbaren Hinweise außer dem optionalen Signal-Puls (siehe `terrain_fog`-Variante).

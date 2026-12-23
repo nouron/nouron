@@ -1,5 +1,4 @@
 // Hangar: ships, missions and their phases in the Sol tick.
-// The ruin expedition is not ported: the PHP game never generates a ruin to fly to.
 import { RuleError } from '../action.ts';
 import { config } from '../data.ts';
 import { record } from '../events.ts';
@@ -177,7 +176,6 @@ export function dispatch(
   const gate = gateOf(mission);
   if (gate && knowledgeLevel(state, gate[0]) < gate[1]) fail('knowledge_gate');
   const wantsKnowledge = mission.target_type === 'knowledge';
-  if (mission.target_type === 'ruin_tile') fail('mission_not_ported');
   const knowledgeIds = Object.values(config.knowledge).map((k): number => k.id);
   if (wantsKnowledge && !knowledgeIds.includes(a.researchId ?? 0)) fail('invalid_target');
 

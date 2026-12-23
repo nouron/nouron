@@ -263,7 +263,6 @@ function colonyData({ session, t }: Ctx) {
   const workedKeys = new Set(tiles.filter((x) => 'regolith_max' in x).map((x) => `${String(x.q)},${String(x.r)}`));
   const freeScan =
     levelOf(state, UPLINK_STATION) >= config.game.finds.free_scan_uplink_level && dailySpent(state, 'free_scan') === 0;
-  const tileTypes: Partial<Record<string, { base_yield?: number | null }>> = config.tile_types;
 
   return {
     body: {
@@ -291,9 +290,7 @@ function colonyData({ session, t }: Ctx) {
       merchantItems: [],
       exploreCostPerRing: config.game.colony.explore_cost_per_ring,
       exploreCostDefault: config.game.colony.explore_cost_default,
-      tileYields: Object.fromEntries(
-        Object.entries(tileTypes).flatMap(([key, type]) => (type?.base_yield ? [[key, type.base_yield]] : [])),
-      ),
+      tileYields: config.game.harvester.fresh_yield,
       repairDisplayThreshold: config.game.repair.display_threshold,
       damagedThresholdPct: config.game.encounter.damaged_threshold_pct,
       criticalThresholdPct: config.game.encounter.critical_threshold_pct,

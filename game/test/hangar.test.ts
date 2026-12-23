@@ -106,11 +106,10 @@ describe('hangar', () => {
     expect(error(docked, fly(1))).toBe('ship_too_worn');
   });
 
-  it('says so when a mission is not ported', () => {
+  it('refuses a mission that is not in the catalog', () => {
     const docked = ticks(ok(colony(3), request(85)), 1);
-    // The expedition needs a freighter; how it got into the bay does not matter here.
     for (const ship of docked.ships) ship.shipId = config.ships.freighter.id;
-    expect(error(docked, fly(1, 'mission_ruin_expedition'))).toBe('mission_not_ported');
+    expect(error(docked, fly(1, 'mission_ruin_expedition'))).toBe('unknown_mission');
   });
 
   it('takes at most 20 AP of negotiation, like the PHP request validation', () => {

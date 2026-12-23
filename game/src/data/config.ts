@@ -8,7 +8,6 @@ import missions from './config/missions.ts';
 import pathDepth from './config/path_depth.ts';
 import researches from './config/researches.ts';
 import ships from './config/ships.ts';
-import tileTypes from './config/tile_types.ts';
 import cantinaHotspots from './cantina_hotspots.json' with { type: 'json' };
 
 export default {
@@ -21,6 +20,5 @@ export default {
   ships,
   researches,
   characters,
-  tile_types: tileTypes,
   cantina_hotspots: cantinaHotspots,
 };

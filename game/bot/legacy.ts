@@ -42,7 +42,6 @@ const COLONISTS_EXHAUSTED_BELOW = 2;
 
 interface Mission {
   sol_distance?: number;
-  repeatable?: boolean;
   difficulties: string[];
   ships: string[];
   target_type?: string;
@@ -368,15 +367,7 @@ function missionTarget(b: BotSession, key: string, mission: Mission): Target | u
     const first = w.researchable(b).eligible[0];
     return first ? { research_id: first.id } : undefined;
   }
-  if (type !== 'ruin_tile') return undefined;
-  const claimed = b.state.missions
-    .filter((m) => m.key === key && (m.state === 'active' || m.state === 'completed'))
-    .map((m) => JSON.stringify(m.target));
-  const tile = [...b.state.tiles]
-    .filter((t) => t.isDeepScanned && t.eventType === 'event_ruin')
-    .sort(w.by((t) => [t.q, t.r]))
-    .find((t) => !claimed.includes(JSON.stringify({ q: t.q, r: t.r })));
-  return tile ? { q: tile.q, r: tile.r } : undefined;
+  return undefined;
 }
 
 const gateMet = (b: BotSession, mission: Mission): boolean =>
@@ -439,7 +430,7 @@ function expeditionMission(b: BotSession): Flight | null {
     b,
     byDistance().flatMap(([key, m]): [string, string][] => {
       const difficulty = counted.find((d) => m.difficulties.includes(d));
-      return m.repeatable && difficulty ? [[key, difficulty]] : [];
+      return difficulty ? [[key, difficulty]] : [];
     }),
   );
 }
