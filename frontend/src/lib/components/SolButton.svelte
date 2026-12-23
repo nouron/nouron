@@ -47,6 +47,7 @@
 	let counters = $state<Record<string, number>>({});
 	let shakeKey = $state<string | null>(null);
 	let launchPhase = $state(0); // 0 nothing, 1 Sol number, 2 "starts", 3 button
+	let reportDialog = $state<HTMLDialogElement>();
 	let timers: ReturnType<typeof setTimeout>[] = [];
 	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -157,6 +158,14 @@
 		else await goto('/colony');
 	}
 
+	/** End of the report, by button or Escape: the new Sol, or the result page when the run is over. */
+	const leave = () => (report?.finale && report.result_url ? goto(report.result_url) : begin());
+
+	// Each screen replaces the previous one and its focused button: hand the focus to the new button once it shows.
+	$effect(() => {
+		if (report && finished && (screen !== 3 || launchPhase >= 3)) reportDialog?.querySelector('button')?.focus();
+	});
+
 	// Trust without numbers: a band change reads "Stabil → Zufrieden", otherwise the band word the server sent.
 	const lineDetail = (line: Line) =>
 		line.key === 'trust' && line.from === undefined && line.band_from && line.band_to && line.band_from !== line.band_to
@@ -165,8 +174,8 @@
 
 	const counterValue = (g: Group, li: number) => counters[`${g.key}:${li}`] ?? g.lines[li].from ?? '';
 
-	// The button lives inside the header's stacking context (z-index 250), so its overlays
-	// would be trapped below page overlays (MobileSheet 300, toasts). Moving them to <body> lets z-index 9999 apply.
+	// The button lives inside the header's stacking context (z-index 250), so the loading overlay
+	// would be trapped below page overlays (MobileSheet 300, toasts). Moving it to <body> lets z-index 9999 apply.
 	function portal(node: HTMLElement) {
 		document.body.appendChild(node);
 		return { destroy: () => node.remove() };
@@ -226,19 +235,31 @@
 
 {#if report}
 	{@const r = report}
-	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-	<div class="sol-overlay sol-overlay--report" use:portal onclick={() => screen === 1 && !finished && finishNow()}>
+	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions (Escape does the same) -->
+	<dialog
+		bind:this={reportDialog}
+		class="sol-overlay sol-overlay--report"
+		aria-labelledby="sol-report-title"
+		{@attach (d: HTMLDialogElement) => d.showModal()}
+		onclick={() => screen === 1 && !finished && finishNow()}
+		oncancel={(e) => {
+			if (finished) return;
+			e.preventDefault(); // first Escape only skips the animation
+			finishNow();
+		}}
+		onclose={leave}
+	>
 		{#if r.finale}
-			<div class="sol-report sol-report--finale sol-report--finale-{r.finale.outcome}" onclick={(e) => e.stopPropagation()}>
+			<div class="sol-report sol-report--finale sol-report--finale-{r.finale.outcome}">
 				<div class="sol-finale__glyph">
 					<i class="bi {r.finale.outcome === 'win' ? 'bi-trophy-fill' : 'bi-x-octagon-fill'}"></i>
 				</div>
-				<h2 class="sol-finale__title">{r.finale.title}</h2>
+				<h2 class="sol-finale__title" id="sol-report-title">{r.finale.title}</h2>
 				<p class="sol-finale__body">{r.finale.body}</p>
 				<button
 					type="button"
 					class="sol-btn sol-btn--primary sol-finale__cta"
-					onclick={() => (r.result_url ? goto(r.result_url) : begin())}
+					onclick={leave}
 				>
 					{r.finale.outcome === 'win' ? t('colony.sol_report_finale_win_cta') : t('colony.sol_report_finale_lose_cta')}
 				</button>
@@ -246,7 +267,7 @@
 		{:else if screen === 1}
 			<div class="sol-report">
 				<header class="sol-report__header">
-					<h2 class="sol-report__title">{t('colony.sol_report_title', { sol: r.completed_sol })}</h2>
+					<h2 class="sol-report__title" id="sol-report-title">{t('colony.sol_report_title', { sol: r.completed_sol })}</h2>
 				</header>
 				<div class="sol-report__groups">
 					{#each r.groups as group, gi (group.key)}
@@ -288,8 +309,7 @@
 							class="sol-btn sol-btn--primary sol-report__continue"
 							class:sol-report__continue--pending={!finished}
 							tabindex={finished ? 0 : -1}
-							onclick={(e) => {
-								e.stopPropagation();
+							onclick={() => {
 								clearTimers();
 								screen = r.phase_transition ? 'success' : 2;
 							}}>{t('colony.sol_report_next_screen')}</button
@@ -297,9 +317,9 @@
 				</footer>
 			</div>
 		{:else if screen === 'success' && r.phase_transition}
-			<div class="sol-report sol-report--phase sol-report--success" onclick={(e) => e.stopPropagation()}>
+			<div class="sol-report sol-report--phase sol-report--success">
 				<header class="sol-report__header">
-					<h2 class="sol-report__title">{t('colony.sol_report_phase_success_title')}</h2>
+					<h2 class="sol-report__title" id="sol-report-title">{t('colony.sol_report_phase_success_title')}</h2>
 					<p class="sol-phase__subtitle">{t('colony.sol_report_phase_success_body')}</p>
 				</header>
 				<div class="sol-report__groups sol-phase__body">
@@ -321,9 +341,9 @@
 			</div>
 		{:else if screen === 2}
 			{@const pp = r.phase_progress}
-			<div class="sol-report sol-report--phase" onclick={(e) => e.stopPropagation()}>
+			<div class="sol-report sol-report--phase">
 				<header class="sol-report__header">
-					<h2 class="sol-report__title">{t('colony.sol_report_screen2_title')}</h2>
+					<h2 class="sol-report__title" id="sol-report-title">{t('colony.sol_report_screen2_title')}</h2>
 					<p class="sol-phase__subtitle">
 						{pp.phase === 1 ? t('colony.sol_report_phase1_title') : t('colony.sol_report_phase2_title')}
 					</p>
@@ -368,8 +388,8 @@
 				</footer>
 			</div>
 		{:else}
-			<div class="sol-launch" onclick={(e) => e.stopPropagation()}>
-				<div class="sol-launch__text">
+			<div class="sol-launch">
+				<div class="sol-launch__text" id="sol-report-title">
 					<div
 						class="sol-launch__sol"
 						style:opacity={launchPhase >= 1 ? 1 : 0}
@@ -390,11 +410,11 @@
 					class="sol-btn sol-btn--ghost sol-launch__begin"
 					style:opacity={launchPhase >= 3 ? 1 : 0}
 					style:pointer-events={launchPhase >= 3 ? 'auto' : 'none'}
-					onclick={begin}>{t('colony.sol_report_screen3_begin')}</button
+					onclick={leave}>{t('colony.sol_report_screen3_begin')}</button
 				>
 			</div>
 		{/if}
-	</div>
+	</dialog>
 {/if}
 
 <style>

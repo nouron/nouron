@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-23
+
+- Sol-Bericht ist jetzt ein echter Dialog (Fokus, Vorlesename). Escape überspringt erst die Animation, dann schließt es den Bericht und startet den neuen Sol, am Spielende führt es zum Ergebnis.
+
 ## 2026-12-22
 
 - Restliche Audit-Befunde: wartendes Schiff braucht seine Lieferzeit, Sol-Bericht nennt neue Nexus-Schuld, Protokoll fasst Klicks zusammen, Info-Karten mit Gebäudebild, wirkungslose Config-Werte entfernt, `api/cantina.ts` geteilt.
