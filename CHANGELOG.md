@@ -28,6 +28,7 @@
 - Ruinen-Expedition gestrichen (war nie erreichbar), dazu alle Ereignisfelder ohne Funktion. „Seuche“ heißt überall „Krankheitswelle“.
 - Karte: Beim Versetzen des Harvesters zeigt das Schild den echten Ertrag (18/26/34 statt der alten Werte 16/23/30).
 - `docs/game-reference.md` vollständig gegen die Config geprüft und berichtigt, `docs/gdd/onboarding.md` auf den heutigen Start gebracht, erledigte Punkte in der ROADMAP abgehakt.
+- Vertrauen: Schiffe sind keine Quelle mehr; die Zeile „Schiffe“ im Popup stand immer auf 0. Am Spielverlauf ändert sich nichts (T66).
 
 ## 2026-12-22
 

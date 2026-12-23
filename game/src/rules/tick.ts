@@ -170,8 +170,6 @@ export function trustBreakdown(state: GameState) {
       (sum, [key, k]) => sum + k.trust_per_lv * knowledgeLevel(state, key as KnowledgeKey),
       0,
     ),
-    // PHP adds ship level * trust_per_unit here; ships never leave level 0, so it is always 0.
-    ships: 0,
     events: eventTrust(state),
     hunger: hungerTrust(state),
   };

@@ -755,10 +755,9 @@ export default {
   },
 
   // Trust system (GDD §14, T59 spec 2026-11-14-vertrauen-skala.md).
-  // Formula: clamp(base + Σbuildings + Σresearches + clamp(Σships, ±ships_cap) + events + hunger, min, max)
+  // Formula: clamp(base + Σbuildings + Σresearches + events + hunger, min, max)
   // Trust is recalculated every Sol from these sources, it is not a stored balance.
-  // Per-entity trust_per_lv / trust_per_unit values live in config/buildings.ts,
-  // config/knowledge.ts and config/ships.ts — TrustService reads from those files.
+  // Per-entity trust_per_lv values live in config/buildings.ts and config/knowledge.ts.
   // No factors (Owner 2026-11-14): trust acts only through the absolute AP of its band.
   trust: {
     // resource_id in colony_resources where the trust value is stored (res_trust).
@@ -776,8 +775,6 @@ export default {
       { key: 'content', min: 60, ap: 1 },
       { key: 'euphoric', min: 80, ap: 2 },
     ],
-    // Hard cap for total ship trust contribution (before global clamp).
-    ships_cap: 15,
     // Aftereffect profiles (T40): share of an event's delta per Sol of age (index 0 = the Sol it
     // takes effect). 'instant' = one Sol only. 'merchant_boost' turns +8 into 8, 6, 5, 3, 2.
     // 'fade5' is prepared for the measurement step and not assigned to any event yet.

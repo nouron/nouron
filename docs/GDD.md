@@ -2279,7 +2279,7 @@ Begründung: Fünf Wörter sind ohne Tutorial lesbar; die Zahl ist Analyse-Wisse
 Vertrauen wird einmal pro Sol **neu berechnet** — nicht akkumuliert. Das Vertrauen eines Sols ist die Summe aus Grundwert und allen aktiven Quellen:
 
 ```
-vertrauen = clamp(Grundwert + Σ(Gebäudeeffekte) + Σ(Kenntniseffekte) + clamp(Σ(Schiffseffekte), ±Schiffsdeckel) + Ereigniseffekte + Hungerstrafe, Untergrenze, Obergrenze)
+vertrauen = clamp(Grundwert + Σ(Gebäudeeffekte) + Σ(Kenntniseffekte) + Ereigniseffekte + Hungerstrafe, Untergrenze, Obergrenze)
 ```
 
 Exakte Werte: `game/src/data/config/game.ts → trust` / `docs/game-reference.md` Abschnitt 14.
@@ -2314,31 +2314,9 @@ Exakte Werte pro Level: `game/src/data/config/buildings.ts → trust_per_lv` / `
 
 *(keine in Phase 3 — alle verbleibenden Gebäude sind neutral oder positiv)*
 
-**Rationale:** Die Cantina wurde als sozialer Treffpunkt konzipiert — ein wichtiger Ort für das Gemeinschaftsgefühl einer kleinen Kolonie. Militärischer Druck wirkt über Schiffe und Kenntnisse, nicht über Gebäude.
+**Rationale:** Die Cantina wurde als sozialer Treffpunkt konzipiert — ein wichtiger Ort für das Gemeinschaftsgefühl einer kleinen Kolonie. Schiffe tragen selbst nichts zum Vertrauen bei; über Missionen und den Nexus-Kredit lösen sie Ereignisse aus.
 
 > ⚠️ BALANCE CONCERN: Euphorisch verlangt, dass fast alles Vertrauensrelevante ausgebaut ist (Gebäude und Kenntnisse zusammen reichen knapp darüber, gerechnet). Ob das zu schwer oder zu leicht ist, zeigt erst die Messung (Spec §6, M-T1); gemessen wird Sole je Stufe und erster Sol Zufrieden/Euphorisch.
-
-### Einflussfaktoren: Schiffe
-
-Schiffe tragen zum Vertrauen bei, solange sie einer Kolonie zugewiesen sind (d.h. `colony_ships.amount > 0`). Der Effekt gilt **pro Schiff**, nicht pro Level. Ein Frachter steht für Handel und Versorgung; Drohne und Korvette sind neutral.
-
-| Schiff-ID | Bezeichner | Vertrauensbeitrag/Schiff |
-|-----------|------------|---------------------------|
-| 85 | drone | neutral |
-| 37 | korvette | neutral |
-| 47 | frachter | positiv |
-
-Exakte Werte: `game/src/data/config/ships.ts → trust_per_unit` / `docs/game-reference.md`.
-
-**Rationale:** Der Frachter steht für Handel und Versorgung — die Kolonisten sehen ihn als Zeichen normaler Aktivität. Die Korvette ist neutral: Kolonisten begrüßen ein Mindestmaß an Schutz, empfinden ein einzelnes Schiff aber nicht als Bedrohung. Drohnen sind unbemannte Geräte ohne emotionale Wirkung.
-
-**Skalierungsproblem:** Da Schiffszahlen potenziell groß werden können, wird der Gesamtbeitrag aller Schiffe auf einen Höchstwert gecapped, bevor er in die Vertrauen-Summe eingeht:
-
-```
-ship_vertrauen = clamp(Σ(ship_amount × vertrauen_per_ship), −Schiffsdeckel, +Schiffsdeckel)
-```
-
-Exakter Deckel: `game/src/data/config/game.ts → trust.ships_cap` / `docs/game-reference.md` Abschnitt 14.
 
 ### Einflussfaktoren: Forschungen
 
@@ -2448,7 +2426,7 @@ Vertrauen beeinflusst den Wohnraum **nicht**. Das Kolonisten-System ist ein sepa
 
 **Kein neues Schema erforderlich.** `colony_resources.amount` (resource_id=12) speichert den aktuellen Vertrauenswert als Integer innerhalb der Skala aus "Wertebereich" oben. Das ist ausreichend — Vertrauen ist ein Zustand, keine akkumulierte Menge.
 
-**Die Konfiguration** steht produktiv in `game/src/data/config/game.ts` unter dem Schlüssel `trust` (Umbenennung von `moral`→`trust` abgeschlossen). Die vollständigen Werte (min, max, base, bands, ships_cap, event_profiles, events; Quellen je Entität in `game/src/data/config/buildings.ts`, `game/src/data/config/knowledge.ts`, `game/src/data/config/ships.ts`) sind dort implementiert — `game/src/data/config/game.ts` ist die einzige Quelle der Wahrheit für alle Zahlenwerte. Dieses Dokument beschreibt die Semantik; die konkreten Zahlen stehen in der Konfigurationsdatei.
+**Die Konfiguration** steht produktiv in `game/src/data/config/game.ts` unter dem Schlüssel `trust` (Umbenennung von `moral`→`trust` abgeschlossen). Die vollständigen Werte (min, max, base, bands, event_profiles, events; Quellen je Entität in `game/src/data/config/buildings.ts`, `game/src/data/config/knowledge.ts`) sind dort implementiert — `game/src/data/config/game.ts` ist die einzige Quelle der Wahrheit für alle Zahlenwerte. Dieses Dokument beschreibt die Semantik; die konkreten Zahlen stehen in der Konfigurationsdatei.
 
 ### Sol-Integration
 

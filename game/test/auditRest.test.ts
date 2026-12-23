@@ -11,6 +11,7 @@ import en from '../src/data/lang/en.json' with { type: 'json' };
 import { act } from '../src/rules/actions.ts';
 import { UPLINK_STATION } from '../src/rules/ids.ts';
 import { score } from '../src/rules/objectives.ts';
+import { trustBreakdown } from '../src/rules/tick.ts';
 import { solReport } from '../src/rules/solReport.ts';
 import type { GameState } from '../src/state.ts';
 import { clickBatcher } from '../../frontend/src/lib/js/clickBatch.ts';
@@ -177,5 +178,20 @@ describe('the move badge of the Harvester shows the real yield', () => {
     const { api } = await load();
     const { body } = await api.handle('GET', '/colony');
     expect((body as { tileYields: unknown }).tileYields).toEqual(config.game.harvester.fresh_yield);
+  });
+});
+
+describe('T66: ships are no source of trust', () => {
+  it('lists only sources that can count', async () => {
+    const { state } = await load();
+    expect(Object.keys(trustBreakdown(state))).toEqual(['base', 'buildings', 'research', 'events', 'hunger', 'total']);
+  });
+
+  it('still loads a save that has the old source', async () => {
+    const session = parseSession(await scenario('phase2'));
+    if (!session.run) throw new Error('no run');
+    const parts = { base: 50, buildings: 0, research: 0, ships: 0, events: 0, hunger: 0, total: 50 };
+    Object.assign(session.run.state, { trustParts: parts });
+    expect(parseSession(JSON.stringify(session)).run?.state.trustParts).not.toHaveProperty('ships');
   });
 });

@@ -3,7 +3,6 @@
  *
  * Fields:
  *   id             — DB primary key in `personell` table
- *   trust_per_unit — trust change per active advisor (minor effects)
  *   credits        — hire cost in credits
  *
  * Advisors do NOT consume Supply — their cost runs through Credits only (see GDD §12).
@@ -23,25 +22,21 @@ export default {
 
   engineer: {
     id: 35,
-    trust_per_unit: 0,
     credits: 300, // critical for early building - first hire
   },
 
   scientist: {
     id: 36,
-    trust_per_unit: 0,
     credits: 400,
   },
 
   pilot: {
     id: 89,
-    trust_per_unit: 0,
     credits: 500, // fleet-focused, later priority
   },
 
   trader: {
     id: 92,
-    trust_per_unit: 0,
     credits: 350,
   },
 };

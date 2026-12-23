@@ -510,7 +510,7 @@ Gebäude-Rückbau und Handel-blockiert lösen kein Vertrauens-Ereignis aus (kein
 ## 14. Vertrauen: Skala, Quellen, Stufen (T59)
 
 ```
-Vertrauen = clamp(base + Σ Gebäude + Σ Kenntnisse + clamp(Σ Schiffe, ±ships_cap) + Ereignisse + Hunger, min, max)
+Vertrauen = clamp(base + Σ Gebäude + Σ Kenntnisse + Ereignisse + Hunger, min, max)
           = clamp(50 + … , 0, 100)
 ```
 
@@ -536,9 +536,8 @@ Kein angesparter Bestand: jeden Sol neu berechnet (`trustBreakdown()`). Start = 
 | Agronomie (max 5) | `knowledge.agronomy.trust_per_lv` | +1 | +5 |
 | Gesundheit (max 5) | `knowledge.health.trust_per_lv` | +2 | +10 |
 | Verteidigung (max 5) | `knowledge.defense.trust_per_lv` | +1 | +5 |
-| Frachter (je Einheit) | `ships.freighter.trust_per_unit` | +1 laut Config, **wirkt im Spiel nicht** (`trustBreakdown()` rechnet Schiffe mit 0; ROADMAP T66) | 0 |
 
-Berater, übrige Gebäude, Kenntnisse und Schiffe: 0.
+Übrige Gebäude und Kenntnisse: 0. Schiffe und Berater sind keine Quelle.
 
 ### Hunger (`game.food`)
 Strafe = −max(`hunger_base_malus`, gerundet Unversorgte / Bedarf × `hunger_share_malus`): ein Viertel unversorgt −15, die Hälfte −30, alle −60. Die Dauer zählt nicht. Endet mit dem ersten satten Sol.
