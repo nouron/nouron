@@ -16,7 +16,7 @@ Abgeschlossene Arbeit liegt in den Archiv-Dateien:
 |---|---|---|---|
 | 1 | Schwierigkeit nachstellen (A45, T35, T61) | M21 (2026-12-22, breite Karte, neue Sanktion): Siege `aimless` 6, `default` 18, `focus` 40 von 48 (Ziele ≤2 / ~14 / 34–38), also leicht zu leicht; Bauleistung 32 → 35 umgesetzt, M22: 3/14/37; offen: Handtest, ob 35 erreichbar ist (Spec `2026-11-30-druckkonzept-ereignisse-hunger.md`) | Owner |
 | – | Audit: Aufräumen, Code, Oberfläche (Owner 2026-12-22) | Befundliste `docs/superpowers/plans/2026-12-22-audit-todo.md`; alle drei Audits durchgeführt (2026-12-22). Alles erledigt (2026-12-23) | Owner |
-| 2 | Durchspielen und Einstieg | R13 Durchspiel-Runs, R14 Intro-Seite | Owner |
+| 2 | Durchspielen und Einstieg | R13 Durchspiel-Runs | Owner |
 | 3 | Restliche Spielgrafiken (T62) | Icons für Funde und Ereignisfelder, Sicherheitszentrale, Hangar-Tor (Higgsfield-Credits) | Owner |
 | 4 | Offene UI-Entscheidungen | Finale-Dialog hell oder dunkel, AP-Chip-Farben je Bereich | Owner |
 | 5 | Organika (T36), Vertrauens-Messung (T59 M-T1), Pfad-Vertiefung (T41) | je nach Ergebnis von Punkt 1 | Owner |
@@ -217,7 +217,7 @@ R4 Server & Deployment, R6 Backups, R7 Fehler-Monitoring und R20 Passwort-Reset 
 #### P1 — Spielerlebnis & Feedback
 
 - [ ] **R13 Eigene Durchspiel-Runs** — mindestens 3 komplette Runs von Hand (verschiedene Seeds/Strategien), bisher gab es keinen menschlichen Playtest. Funde als T-Punkte erfassen. — Mittel
-- [ ] **R14 Einstieg für neue Spieler** — kurze „So funktioniert ein Run"-Seite bzw. Intro-Screen vor dem ersten Run (Ziel, Phasen, Sol-Ablauf, AP, Fail-States); Onboarding-Hinweise auf Stand bringen (C17 ✅ 2026-12-23). — Mittel
+- [x] **R14 Einstieg für neue Spieler** ✅ 2026-12-23 — „So funktioniert ein Run“ als vier Karten zum Wischen auf der Runs-Seite (Ziel, Sol, Phasen, Scheitern); Onboarding-Hinweise auf Stand (C17). Offen: eigene Zeichnungen für die Karten „Zwei Phasen“ und „So scheitert ein Run“ (bisher Gebäudebilder).
 - [x] **C17** ✅ 2026-12-23 `docs/gdd/onboarding.md` auf einen AP-Pool, den heutigen Start und die Reihenfolge „Kommandozentrale Stufe 2, dann Pfadgebäude“ gebracht; Hinweistexte im Spiel geprüft, sie stimmen.
 - [x] Onboarding-Hinweistexte und Sol-1–4-Budgetrechnung — ✅ 2026-12-23, zusammen mit **C17**.
 - [x] **R16 Unfertiges nicht kaputt wirken lassen** — UI-Durchgang: Stellen, die auf nicht implementierte Mechaniken verweisen (z. B. Uplink-Station Lv2/Lv3-Texte, Kommandozentrale-Dashboard, A1), ausblenden oder als „in Arbeit" kennzeichnen. — Klein **Erledigt 2026-11-03:** Uplink-Beschreibung (Handelsverbindungen, Abschlussübertragung Lv3) und Handelsposten-Text (Konsul-Effizienz) auf die tatsächlich wirkenden Effekte gekürzt; das Kommandozentrale-Dashboard ist vollständig. Die ungenutzte Lang-Taste `lobby.coming_soon` bleibt.

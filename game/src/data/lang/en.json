@@ -1127,6 +1127,17 @@
         "bonus_wait_order_failed": "another attempt"
     },
     "lobby": {
+        "guide_title": "How a run works",
+        "guide_prev": "Previous card",
+        "guide_next": "Next card",
+        "guide_colony_title": "Your colony",
+        "guide_colony_text": "You lead a small colony for up to :sols Sols. Complete two of the three objectives set by the Nexus and you win.",
+        "guide_sol_title": "One Sol",
+        "guide_sol_text": "Every Sol you have Action Points (AP) to build, research, explore and trade. Unused AP are lost.\nWhen you end the Sol, the colony goes to work: it mines, eats and wears down.",
+        "guide_phases_title": "Two phases",
+        "guide_phases_text": "Phase 1, until Sol :deadline: Command Center level 2, Agrarian Dome, Uplink Station, plus Analytics Lab, Hangar or Cantina, and two advisors.\nPhase 2: The Nexus gives you three objectives and checks your progress.",
+        "guide_fail_title": "How a run fails",
+        "guide_fail_text": "• Phase 1 is not finished in time.\n• Trust falls below :trust.\n• Your Nexus debt rises above :debt Cr.\n• After :sols Sols you have not won.",
         "colony_ready": "Colony ready to launch",
         "start_button": "Start run",
         "run_not_started": "Your run has not started yet — click \"Start run\" to begin.",

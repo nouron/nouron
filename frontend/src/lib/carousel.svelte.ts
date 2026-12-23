@@ -36,6 +36,7 @@ export class Carousel {
 	attach = (root: HTMLElement) => {
 		const resize = () => (this.mobile = window.innerWidth < this.opts.breakpoint);
 		const key = (e: KeyboardEvent) => {
+			if (e.target instanceof HTMLInputElement) return; // there the arrows move the cursor
 			if (e.key === 'ArrowRight') this.next();
 			if (e.key === 'ArrowLeft') this.prev();
 		};

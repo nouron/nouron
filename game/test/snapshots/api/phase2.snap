@@ -5088,6 +5088,12 @@
   ],
   "finished": [],
   "finishedRuns": [],
+  "rules": {
+   "sols": 100,
+   "deadline": 20,
+   "trust": 5,
+   "debt": 12000
+  },
   "allowMultiple": false,
   "resultRunId": null
  }
@@ -12644,6 +12650,12 @@
   ],
   "finished": [],
   "finishedRuns": [],
+  "rules": {
+   "sols": 100,
+   "deadline": 20,
+   "trust": 5,
+   "debt": 12000
+  },
   "allowMultiple": false,
   "resultRunId": null
  }
@@ -14469,6 +14481,12 @@
   ],
   "finished": [],
   "finishedRuns": [],
+  "rules": {
+   "sols": 100,
+   "deadline": 20,
+   "trust": 5,
+   "debt": 12000
+  },
   "allowMultiple": false,
   "resultRunId": null
  }
@@ -14547,6 +14565,12 @@
     "score": 0
    }
   ],
+  "rules": {
+   "sols": 100,
+   "deadline": 20,
+   "trust": 5,
+   "debt": 12000
+  },
   "allowMultiple": false,
   "resultRunId": 1
  }

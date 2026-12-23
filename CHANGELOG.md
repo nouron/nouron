@@ -29,6 +29,7 @@
 - Karte: Beim Versetzen des Harvesters zeigt das Schild den echten Ertrag (18/26/34 statt der alten Werte 16/23/30).
 - `docs/game-reference.md` vollständig gegen die Config geprüft und berichtigt, `docs/gdd/onboarding.md` auf den heutigen Start gebracht, erledigte Punkte in der ROADMAP abgehakt.
 - Vertrauen: Schiffe sind keine Quelle mehr; die Zeile „Schiffe“ im Popup stand immer auf 0. Am Spielverlauf ändert sich nichts (T66).
+- Runs-Seite erklärt mit vier Karten zum Wischen, wie ein Run funktioniert; aufgeklappt bis zum Ende des ersten Runs (R14). Das Datenarchiv sagt nicht mehr, dass Forschung Kolonisten bindet.
 
 ## 2026-12-22
 
