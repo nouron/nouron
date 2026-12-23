@@ -1,12 +1,13 @@
 <script lang="ts">
 	import '#lib/styles/lobby.css';
-	import { onMount } from 'svelte';
+	import { onMount, type ComponentProps } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { api, ApiError } from '#lib/stores/api.ts';
 	import { refreshShell } from '#lib/stores/shell.ts';
 	import { t } from '#lib/i18n.ts';
 	import { showToast } from '#lib/stores/toast.ts';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
+	import RunGuide from '#lib/components/RunGuide.svelte';
 
 	type RunRow = {
 		id: number;
@@ -36,6 +37,7 @@
 		finishedRuns: Score[];
 		allowMultiple: boolean;
 		resultRunId: number | null;
+		rules: ComponentProps<typeof RunGuide>['rules'];
 	};
 	type Result = { ok: boolean; message?: string; errors?: Record<string, string[]> };
 
@@ -169,6 +171,9 @@
 				<button class="primary" disabled={busy} onclick={newRun}>{t('lobby.new_run_button')}</button>
 			</div>
 		{/if}
+
+		<!-- Unfolded until the first run has ended, then one line to open. -->
+		<RunGuide rules={d.rules} open={!d.finishedRuns.length} />
 
 		<h2 class="lobby-section-heading lobby-highscore-heading">{t('lobby.highscore_title')}</h2>
 		{#if d.finishedRuns.length}

@@ -2703,6 +2703,10 @@ Jeder Run beginnt mit einem **Lobby-Screen**, der nach Login erscheint wenn kein
 - Nexus-Briefing — statischer Lore-Text als narrativer Einstieg: "Direktor, Ihre Konzession wurde aktiviert. Die Kolonie wartet auf Ihre Ankunft."
 - "Mission starten"-Button
 
+#### Erklärung „So funktioniert ein Run“ (R14)
+
+Vier Karten zum Wischen direkt auf der Runs-Seite, unabhängig von einem gestarteten Run: Ziel, Ablauf eines Sols, die zwei Phasen, Gründe fürs Scheitern. Der Abschnitt ist aufgeklappt, bis der erste Run beendet ist, danach zugeklappt. Er ist keine Pflichtlektüre: Nichts öffnet sich von selbst, „Run starten“ steht darüber. Die Zahlen kommen aus der Config.
+
 #### Erweiterung Phase 4+
 
 - Liste vergangener Runs: Sol-Anzahl, erzielte Aufgaben, Highscore

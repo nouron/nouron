@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createLocalApi } from '../src/api/index.ts';
 import { routes } from '../src/api/routes.ts';
 import { memorySessionStore } from '../src/api/session.ts';
+import { config } from '../src/data.ts';
 
 function setup() {
   let seed = 41;
@@ -19,17 +20,29 @@ const lobby = async (api: ReturnType<typeof setup>) =>
     finishedRuns: { id: number; total_objectives: number; completed_objectives: number }[];
     allowMultiple: boolean;
     resultRunId: number | null;
+    rules: Record<string, number>;
   };
 
 describe('local lobby', () => {
   it('has nothing on first visit', async () => {
-    expect(await lobby(setup())).toEqual({
+    expect(await lobby(setup())).toMatchObject({
       active: [],
       pending: [],
       finished: [],
       finishedRuns: [],
       allowMultiple: false,
       resultRunId: null,
+    });
+  });
+
+  // The cards "So funktioniert ein Run" show these values, so they always match the rules.
+  it('names the rules of a run without a run', async () => {
+    const { run } = config.game;
+    expect((await lobby(setup())).rules).toEqual({
+      sols: run.tick_limit,
+      deadline: run.phase1_deadline_sol,
+      trust: run.trust_fail_threshold,
+      debt: run.nexus_debt_fail_threshold,
     });
   });
 

@@ -50,6 +50,13 @@ function lobby(ctx: Ctx): Res {
         total_objectives: f.objectives.length,
         score: f.score,
       })),
+      // Numbers on the cards that explain a run.
+      rules: {
+        sols: config.game.run.tick_limit,
+        deadline: config.game.run.phase1_deadline_sol,
+        trust: config.game.run.trust_fail_threshold,
+        debt: config.game.run.nexus_debt_fail_threshold,
+      },
       allowMultiple: false,
       resultRunId: current ? null : (finished[0]?.id ?? null),
     },
