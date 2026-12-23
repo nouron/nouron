@@ -15,6 +15,11 @@
 
 <style>
 	.btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		min-height: 44px;
 		padding: 0.6rem 1.2rem;
 		border: 1px solid var(--color-accent);
 		background: var(--color-accent);
@@ -40,9 +45,5 @@
 	.secondary:hover:not(:disabled),
 	.ghost:hover:not(:disabled) {
 		background: var(--color-surface);
-	}
-	.btn:disabled {
-		opacity: 0.45;
-		cursor: not-allowed;
 	}
 </style>

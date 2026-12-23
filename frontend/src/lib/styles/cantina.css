@@ -52,23 +52,6 @@
     text-overflow: ellipsis;
 }
 
-/* ── Merchant buy feedback toast (bar page) ──────────────────────────────── */
-
-.merchant-toast {
-    padding: 0.45rem 0.9rem;
-    border-radius: 4px;
-    font-size: 0.82rem;
-    font-weight: 500;
-    margin-bottom: 0.75rem;
-    color: #fff;
-}
-
-.merchant-toast--info {
-    background: #14532d;
-}
-.merchant-toast--error {
-    background: #7f1d1d;
-}
 /* ── Cantina Viewport & Panning ────────────────────────────────────────── */
 
 .cantina-viewport {
@@ -116,6 +99,7 @@
     /* 4 screens wide at the picture's ratio. Short screens cut the ceiling; the bottom 8% (bare floor, below every
        seat) hangs below the edge so the seats from the bar (top) to the front tables still fit on a 360x640 phone. */
     .cantina-background-wrapper {
+        --slide-w: 100vw;
         width: 400%;
         height: auto;
         aspect-ratio: 16 / 9;
@@ -222,9 +206,7 @@
        padding for the body column) — clip it to the dialog's rounded corners. */
     padding: 0;
     overflow: hidden;
-    transition:
-        transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-        opacity 0.3s ease;
+    transition: translate 0.18s ease-out; /* a short swipe springs back; coming and going: lib/cardMotion.ts */
 }
 
 /* Same frame as every other dialog (controls.css): anthracite hairline, cut corners, accent bar breaking up to the right.
@@ -258,10 +240,6 @@
         border-radius: 6px;
         border-color: #c0c0d8;
         background-image: none;
-        transform: translateY(120%);
-    }
-    .cantina-modal.open {
-        transform: translateY(0);
     }
 }
 
@@ -270,18 +248,11 @@
     .cantina-modal {
         top: 50%;
         left: 50%;
-        transform: translate(-50%, -50%) scale(0.92);
+        transform: translate(-50%, -50%);
         border-radius: 0 var(--bevel-lg) 0 var(--bevel-lg);
         width: 720px;
         max-width: calc(100vw - 2rem);
         max-height: calc(100vh - 4rem);
-        opacity: 0;
-        pointer-events: none;
-    }
-    .cantina-modal.open {
-        transform: translate(-50%, -50%) scale(1);
-        opacity: 1;
-        pointer-events: auto;
     }
 }
 
@@ -317,11 +288,6 @@
     gap: 0.35rem;
     padding: 1.75rem;
     overflow-y: auto;
-}
-
-.cantina-dialog__head {
-    /* Keep the name clear of the close button. */
-    padding-right: 1.5rem;
 }
 
 .cantina-dialog__name {
@@ -361,7 +327,7 @@
 /* Wide modal for character dialogs (portrait | relationship | interaction). */
 @media (min-width: 768px) {
     .cantina-modal.cantina-modal--wide {
-        width: 1040px;
+        width: calc(var(--page-max) - 2rem);
     }
     .cantina-dialog--relation .cantina-dialog__portrait {
         flex-basis: 30%;
@@ -410,7 +376,7 @@
     .cantina-dialog__portrait {
         grid-area: hero;
         width: 100%;
-        height: 24dvh;
+        height: max(24dvh, 14rem); /* the face stays clear of the caption on short phones */
         overflow: hidden;
     }
     .cantina-dialog__portrait img {
@@ -437,11 +403,6 @@
     .cantina-dialog__relation {
         border-top: 1px solid var(--color-border);
         padding-top: var(--space-md);
-    }
-    /* Invisible to the eye, still there for screen readers; it shows when the keyboard focuses it. */
-    .cantina-modal-close:not(:focus-visible) {
-        opacity: 0;
-        pointer-events: none;
     }
 }
 
@@ -517,32 +478,6 @@
     font-size: var(--text-meta-size);
     font-style: italic;
     color: var(--color-text-secondary);
-}
-
-.cantina-modal-close {
-    position: absolute;
-    top: 0.6rem;
-    right: 0.6rem;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: 50%;
-    corner-shape: round;
-    background: rgba(255, 255, 255, 0.85);
-    border: none;
-    font-size: 1.5rem;
-    line-height: 1;
-    color: var(--pico-muted-color, #666);
-    cursor: pointer;
-    padding: 0.25rem;
-    margin: 0;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
-}
-.cantina-modal-close:hover {
-    color: var(--color-text-primary, #1a1a1e);
 }
 
 .cantina-empty-hint {
@@ -742,11 +677,14 @@
     gap: 0.6rem;
 }
 
-.offer-action {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.3rem;
+/* Down to the dialog's edge, over its padding: no text shows below the buttons. */
+.offer-actions.card-actions {
+    bottom: -1.75rem;
+}
+@media (max-width: 767px) {
+    .offer-actions.card-actions {
+        bottom: -1.25rem;
+    }
 }
 
 /* Cost chips inside the accept button: goods given, then AP. */
@@ -757,18 +695,13 @@
     flex-shrink: 0;
 }
 
-.offer-action .tile-action-btn {
+.offer-actions .tile-action-btn {
     flex: 0 0 auto;
     margin: 0;
 }
 
-/* What a click leads to stands above its button, so the buttons end the dialog. */
-.offer-action__outcome,
-.offer-notes {
-    order: -1;
-}
-
 .offer-action__outcome {
+    margin: 0;
     display: flex;
     flex-direction: column;
     gap: 0.15rem;
@@ -899,7 +832,7 @@
     align-items: center;
     gap: 0.5rem;
     width: 100%;
-    min-height: 2.5rem;
+    min-height: 44px;
     margin: 0;
     padding: 0.4rem 0.6rem;
     font: inherit;
@@ -916,33 +849,13 @@
     background: var(--color-accent-hover);
 }
 
-.bar-conversation-btn--blocked,
-.bar-conversation-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
 .bar-conversation-btn__name {
     min-width: 0;
-}
-
-/* Option the cantina level does not allow yet: visible, but clearly out of reach. */
-.bar-conversation-btn--locked,
-.bar-conversation-btn--locked:disabled {
-    opacity: 1;
-    color: var(--color-text-secondary);
-    background: var(--color-border);
 }
 
 .bar-conversation-btn--locked .bi-lock-fill {
     margin-right: 0.35rem;
     font-size: 0.75rem;
-}
-
-.bar-relationship-error {
-    margin: 0.25rem 0 0;
-    color: var(--color-danger);
-    font-size: 0.85rem;
 }
 
 /* cantina bar layout */

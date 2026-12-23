@@ -1,58 +1,26 @@
-/* Advisors screen (routes/(game)/advisors/+page.svelte): card row on desktop, swipe carousel on phones. */
+/* Advisors screen (routes/(game)/advisors/+page.svelte): card carousel. */
 
 /* ── Page wrapper ─────────────────────────────────────────────────────────── */
-
-.advisors-page {
-    padding: 1.5rem 2rem 2rem;
-    max-width: none;
-}
-
-@media (max-width: 767px) {
-    .advisors-page {
-        padding: 1rem 0 0;
-    }
-}
 
 /* ── AP type chips ────────────────────────────────────────────────────────── */
 
 /* ── Carousel layout — shared primitives in carousel.css ─────────────────── */
 
-/* Desktop: advisor cards fill available width in the shared carousel-track */
-@media (min-width: 900px) {
-    .advisor-card {
-        flex: 1 1 0;
-        width: auto;
-        min-width: 0;
-        max-width: 380px;
-    }
-
-    /* No dot pager here: the cards take that height too (the shared offset reserves 32px for the dots). */
-    .advisor-card {
-        height: calc(100vh - var(--page-offset-card) + 32px);
-        height: calc(100dvh - var(--page-offset-card) + 32px);
-        max-height: 820px;
-    }
-
-    /* All cards sit side by side here: no lift for the carousel's current card, so the row stays flush. */
-    .advisor-card.advisor-card--current {
-        transform: none;
-    }
-}
-
 /* ── Advisor card ─────────────────────────────────────────────────────────── */
 
 .advisor-card {
-    width: 200px;
-    /* Fill as much of the viewport as possible; 230px = nav(84) + page-padding(56) + header(58) + dots(32) */
-    height: calc(100vh - var(--page-offset-card));
-    height: calc(100dvh - var(--page-offset-card)); /* dynamic viewport — mobile address bar safe */
+    position: relative;
+    width: var(--slide-w);
+    max-width: 320px;
+    height: calc(100dvh - var(--page-offset-page));
     min-height: 340px;
     max-height: 680px;
     border-radius: 12px;
     border: 1px solid #e4e4ef;
-    background: #fff;
+    background: #f5f5f8;
     display: flex;
     flex-direction: column;
+    justify-content: flex-end;
     overflow: hidden;
     flex-shrink: 0;
     transition:
@@ -62,62 +30,51 @@
     box-shadow: 0 2px 8px rgba(26, 26, 46, 0.06);
 }
 
-@media (max-width: 899px) {
-    .advisor-card {
-        width: calc(100vw - 3rem);
-        max-width: 320px;
-        height: calc(100vh - var(--page-offset-card-narrow));
-        height: calc(100dvh - var(--page-offset-card-narrow));
-        min-height: 340px;
-    }
+.advisors-page {
+    position: relative;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - var(--page-offset-page));
+    overflow: hidden;
 }
 
-@media (max-width: 767px) {
-    .advisors-page {
-        padding: 0;
-        display: flex;
-        flex-direction: column;
-        height: calc(100dvh - var(--page-offset-page));
-        overflow: hidden;
-    }
+.advisors-page .carousel-wrapper {
+    flex: 1;
+    min-height: 0;
+    margin-bottom: 0;
+    align-items: stretch;
+}
 
-    .advisors-page .carousel-wrapper {
-        flex: 1;
-        min-height: 0;
-        margin-bottom: 0;
-        align-items: stretch;
-    }
+/* Air above and below the cards; the dots sit under them, outside the card area. */
+.advisors-page .carousel-viewport {
+    min-height: 0;
+    padding: 0.75rem 0;
+    box-sizing: border-box;
+}
 
-    /* Air above and below the cards; the dots sit under them, outside the card area. */
-    .advisors-page .carousel-viewport {
-        min-height: 0;
-        padding: 0.75rem 0;
-        box-sizing: border-box;
-    }
+/* A definite height: the cards fill it and their content shrinks, instead of pushing past the dots. */
+.advisors-page .carousel-track {
+    height: 100%;
+    min-height: 0;
+    align-items: stretch;
+}
 
-    /* A definite height: the cards fill it and their content shrinks, instead of pushing past the dots. */
-    .advisors-page .carousel-track {
-        height: 100%;
-        min-height: 0;
-        align-items: stretch;
-    }
+/* `.carousel-track >` beats the later full-page height of the portrait layout: the card fills the track. */
+.carousel-track > .advisor-card {
+    width: var(--slide-w);
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+}
 
-    /* `.carousel-track >` beats the later full-page height of the portrait layout: the card fills the track. */
-    .carousel-track > .advisor-card {
-        width: calc(100vw - 4rem);
-        max-width: none;
-        height: auto;
-        min-height: 0;
-        max-height: none;
-    }
-
-    /* Below the cards, not floating over their bottom edge (a later rule lays the dots over the portrait). */
-    .advisors-page .carousel-dots {
-        position: static;
-        flex-shrink: 0;
-        margin-top: 0;
-        pointer-events: auto;
-    }
+/* Below the cards, not floating over their bottom edge (a later rule lays the dots over the portrait). */
+.advisors-page .carousel-dots {
+    position: static;
+    flex-shrink: 0;
+    margin-top: 0;
+    pointer-events: auto;
 }
 
 /* Card flip after hire, promotion and dismissal (the new state is swapped in while the card stands edge-on). */
@@ -146,8 +103,8 @@
 
 /* Highlighted card in the carousel (active index) */
 .advisor-card--current {
-    box-shadow: 0 8px 28px rgba(26, 26, 46, 0.14);
-    transform: translateY(-4px);
+    transform: none;
+    box-shadow: none;
     border-color: #c0c0d8;
 }
 
@@ -203,18 +160,8 @@
     overflow: hidden;
 }
 
-.advisor-name {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    font-weight: 400;
-    text-transform: uppercase;
-    letter-spacing: 0.16em;
-    color: #1a1a2e;
-    line-height: 1.2;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+.advisor-info > h3 {
+    margin: 0 0 0.6rem;
 }
 
 /* ── Hire / fire action buttons inside cards ──────────────────────────────── */
@@ -270,23 +217,14 @@
     transition: opacity 0.15s;
 }
 
-.btn-hire--full:disabled {
-    /* Only the button face fades; the cost chip stays full strength so a red (unaffordable) chip reads clearly. */
-    background: color-mix(in srgb, var(--color-accent) 40%, #fff);
-    border-color: transparent;
-    cursor: not-allowed;
-}
-
 .btn-hire--full:hover:not(:disabled) {
     background: var(--color-accent);
     opacity: 0.88;
 }
 
-@media (max-width: 767px) {
-    .btn-hire--full {
-        min-height: 48px;
-        font-size: 1rem;
-    }
+.btn-hire--full {
+    min-height: 48px;
+    font-size: 1rem;
 }
 
 /* ── Hire / fire confirmation dialogs ─────────────────────────────────────── */
@@ -342,150 +280,49 @@ dialog.advisor-dialog h3 {
     color: var(--color-anthracite);
 }
 
-.dialog-actions {
-    display: flex;
-    gap: 0.5rem;
-    justify-content: flex-end;
-    margin-top: 1rem;
-}
-
-.dialog-actions button {
-    padding: 0.4rem 1rem;
-    border-radius: 6px;
-    border: none;
-    cursor: pointer;
-    font-size: 0.85rem;
-    font-weight: 600;
-}
-
-.btn-confirm-fire {
-    background: var(--color-danger);
-    color: #fff;
-}
-.btn-confirm-fire:hover {
-    background: #96241a;
-}
-.btn-cancel {
-    background: #f0f0f0;
-    color: #555;
-}
-.btn-cancel:hover {
-    background: #e0e0e0;
-}
-
-.dialog-error {
-    color: var(--color-danger);
-    font-size: 0.8rem;
-    margin-top: 0.5rem;
-    min-height: 1em;
-}
-
-/* ── Phone: full-screen portrait with glass overlays ───────────────────────────────────────────────────────────────
+/* ── Full-card portrait with glass overlays ───────────────────────────────────────────────────────────────
  * The portrait fills the card (between header/hint bar and bottom navigation); the info block sits as light glass over
  * its lower part, the building prerequisite is a small tag in the top-right corner, the slot count a small tag at the
  * top centre (the rail handle owns the top-left). Swipe + dot pager are untouched (carousel.css / Carousel). */
-@media (max-width: 767px) {
-    .advisors-page {
-        position: relative;
-    }
-
-        .advisor-card {
-        position: relative;
-        height: calc(100vh - var(--page-offset-page));
-        height: calc(100dvh - var(--page-offset-page));
-        justify-content: flex-end;
-        background: #f5f5f8;
-        overflow: hidden;
-    }
-
-    .advisor-card--current {
-        transform: none;
-        box-shadow: none;
-    }
-
-    .advisor-portrait {
-        position: absolute;
-        inset: 0;
-        flex: none;
-        z-index: 0;
-    }
-
-    .advisor-info {
-        position: relative;
-        z-index: 2;
-        flex: 0 0 auto;
-        border-top: none;
-        background: rgba(255, 255, 255, 0.94);
-    }
-
-    /* Soft upper edge so the portrait fades into the glass. */
-    .advisor-info {
-        padding-top: 1.6rem;
-        overflow: visible;
-        background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.94) 1.4rem);
-    }
-
-    /* Room for the dot pager that floats over the bottom edge. */
-    .advisor-info {
-        padding-bottom: 2.1rem;
-    }
-
-    .carousel-dots {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 4;
-        margin: 0;
-        pointer-events: none;
-    }
-
-    .carousel-dots .carousel-dot {
-        pointer-events: auto;
-    }
+.advisor-portrait {
+    position: absolute;
+    inset: 0;
+    flex: none;
+    z-index: 0;
 }
 
-/* ── Desktop/tablet: portrait fills the card, info fades in below it ───────────────────────────────────────────────
- * Same idea as the phone layout: the 3:4 portrait covers the whole card (anchored at the top, sides cropped instead of
- * head/shoulders), the building prerequisite shrinks to a light tag in the top-right corner, and the info + effects
- * blocks sit as a soft-edged glass panel over the lower part of the image. The info block only takes its content height,
- * so the empty stretch between stats and footer disappears. Phone (< 768 px) rules above stay untouched. */
-@media (min-width: 768px) {
-    .advisor-card {
-        position: relative;
-        justify-content: flex-end;
-        background: #f5f5f8;
-    }
+.advisor-info {
+    position: relative;
+    z-index: 2;
+    flex: 0 0 auto;
+    border-top: none;
+    background: rgba(255, 255, 255, 0.94);
+}
 
-    .advisor-portrait {
-        position: absolute;
-        inset: 0;
-        flex: none;
-        z-index: 0;
-    }
+/* Soft upper edge so the portrait fades into the glass. */
+.advisor-info {
+    padding-top: 1.6rem;
+    overflow: visible;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.94) 1.4rem);
+}
 
-    .advisor-info {
-        position: relative;
-        z-index: 2;
-        flex: 0 0 auto;
-        border-top: none;
-        background: rgba(255, 255, 255, 0.94);
-    }
+/* Room for the dot pager that floats over the bottom edge. */
+.advisor-info {
+    padding-bottom: 2.1rem;
+}
 
-    /* Soft upper edge so the portrait fades into the info panel instead of ending on a hard line. */
-    .advisor-info {
-        padding-top: 2.4rem;
-        overflow: visible;
-        background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.94) 2.2rem);
-    }
+.carousel-dots {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 4;
+    margin: 0;
+    pointer-events: none;
+}
 
-    /* Equal info panels across the row (owner 2026-11-13): hired, vacant and locked cards share one fixed panel
-     * height, so the portrait area above and the panel edges line up. The footer (status + button) sits at the
-     * panel's bottom via margin-top: auto; shorter content leaves the space above it. */
-    .advisor-info {
-        flex: 0 0 16.5rem;
-        box-sizing: border-box;
-    }
+.carousel-dots .carousel-dot {
+    pointer-events: auto;
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -496,36 +333,11 @@ dialog.advisor-dialog h3 {
     }
 }
 
-/* ── Fact grid, typing, scan line, action drawer (owner 2026-12) ──────────── */
+/* ── Typing, scan line, action drawer (owner 2026-12) ──────────── */
 
-.advisor-facts {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.6rem 0.75rem;
-    margin: 0;
-}
-
-.advisor-facts dt {
-    font-size: 0.6rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.09em;
-    color: var(--color-text-secondary);
-}
-
-.advisor-facts dd {
-    margin: 0.1rem 0 0;
-    font-size: 0.75rem;
-    line-height: 1.3;
-    color: var(--color-text-primary);
-}
-
-.advisor-card--current .advisor-facts dd {
+.advisor-card--current .entity-info__facts dd {
     animation: advisor-type 0.5s steps(24) both;
 }
-.advisor-card--current .advisor-facts > div:nth-child(2) dd { animation-delay: 0.15s; }
-.advisor-card--current .advisor-facts > div:nth-child(3) dd { animation-delay: 0.3s; }
-.advisor-card--current .advisor-facts > div:nth-child(4) dd { animation-delay: 0.45s; }
 
 /* Scan line: the shared portrait scan (controls.css), repeating slowly on the card in view. */
 .advisor-card--current:not(.advisor-card--locked) .advisor-portrait::after {
@@ -586,6 +398,10 @@ dialog.advisor-dialog h3 {
     color: var(--color-text-secondary);
 }
 
+.advisor-note--above {
+    margin: 0 0 0.5rem;
+}
+
 .advisor-note--locked {
     margin: 0;
     text-align: center;
@@ -597,7 +413,7 @@ dialog.advisor-dialog h3 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .advisor-card--current .advisor-facts dd,
+    .advisor-card--current .entity-info__facts dd,
     .advisor-card--current .advisor-portrait::after {
         animation: none;
     }
@@ -609,7 +425,7 @@ dialog.advisor-dialog h3 {
 /* The advisor card opened from the techtree: the carousel is not there to size it, so the stage gets a height. */
 .techtree-advisor-card {
     width: 100%;
-    height: min(72dvh, 620px);
+    height: min(72dvh, 620px, calc(100dvh - var(--app-header-h) - var(--app-bottom-h) - 1.5rem));
     display: flex;
 }
 .techtree-advisor-card > .advisor-card {

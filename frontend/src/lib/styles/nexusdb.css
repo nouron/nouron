@@ -180,6 +180,24 @@
     border-bottom: 1px solid #eee;
 }
 
+.nexusdb-levels + .nexusdb-levels {
+    margin-top: 1rem;
+}
+
+.nexusdb-levels--effects tbody th {
+    font-weight: 400;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+}
+
+.nexusdb-levels--effects :is(td, thead th:not(:first-child)) {
+    text-align: right;
+    white-space: nowrap;
+    padding-right: 0;
+    padding-left: 0.3rem;
+    font-size: 0.75rem;
+}
+
 .nexusdb-focus-note {
     margin: 0.5rem 0 0;
     font-size: 0.8rem;

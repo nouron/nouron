@@ -16,7 +16,7 @@
     background: #ffffff;
     border-radius: 8px;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
-    padding: 2rem 2.5rem;
+    padding: 1.5rem;
     max-width: 420px;
     width: 90%;
     margin: auto;
@@ -41,14 +41,8 @@
     line-height: 1.5;
     margin: 0 0 0.5rem;
 }
-.sol-dialog__actions {
-    flex-wrap: wrap;
-    display: flex;
-    gap: 0.75rem;
-    justify-content: flex-end;
-    margin-top: 1.5rem;
-}
 .sol-btn {
+    min-height: 44px;
     white-space: nowrap;
     font-size: 0.875rem;
     font-weight: 600;

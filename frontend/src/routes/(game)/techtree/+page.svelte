@@ -1,38 +1,32 @@
 <script lang="ts">
 	import ResText from '#lib/components/ResText.svelte';
-	import Res from '#lib/components/Res.svelte';
 	// Techtree: canvas renderer in lib/js/techtree-canvas.js, styles in lib/styles/techtree-view.css.
 	import '#lib/styles/techtree-view.css';
 	import '#lib/styles/colony-shared.css';
 	import '#lib/js/techtree-canvas.js';
 
 	import { onMount, tick } from 'svelte';
-	import { fly, fade } from 'svelte/transition';
 	import { api, ApiError } from '#lib/stores/api.ts';
 	import { refreshShell, setAp, shell } from '#lib/stores/shell.ts';
 	import MobileSheet from '#lib/components/MobileSheet.svelte';
-	import EntityInfo from '#lib/components/EntityInfo.svelte';
+	import EntityCard from '#lib/components/EntityCard.svelte';
+	import type { Gains } from '#lib/components/EntityInfo.svelte';
 	import AdvisorCard, { type Slot as AdvisorSlot, type Result as AdvisorResult } from '#lib/components/AdvisorCard.svelte';
 	import { setHint, type Shell } from '#lib/stores/shell.ts';
 	import { cardTitle } from '#lib/cardTitle.ts';
-	import Typed from '#lib/components/Typed.svelte';
-	import { isPhone } from '#lib/stores/viewport.ts';
 	import InfoSheet from '#lib/components/InfoSheet.svelte';
+	import { showToast } from '#lib/stores/toast.ts';
+	import BuildingCard, { isPlaced } from '../colony/BuildingCard.svelte';
+	import CompletionPopup from '../colony/CompletionPopup.svelte';
+	import type { ActionResult, Building, ColonyData } from '../colony/types.ts';
+	import KnowledgeSteps from './KnowledgeSteps.svelte';
 	import ApUpgradeButton from '#lib/components/ApUpgradeButton.svelte';
 	import { t } from '#lib/i18n.ts';
 	import { clickBatcher } from '#lib/js/clickBatch.ts';
 
 	type TechType = 'building' | 'research' | 'ship' | 'personell';
-	type EffectLine = { text?: string; chip?: { cls: string; abbr: string; value: string | number } };
 	type ApCap = { cap: number; spent: number; remaining: number } | null;
-	type Instance = {
-		instance_id: number;
-		level: number;
-		max_level: number | null;
-		status_points: number;
-		max_status_points: number;
-	};
-	type Tech = {
+	type Tech = Gains & {
 		id: number;
 		/** Knowledge only: its building stands and a level is still open (2026-11-26). */
 		investable?: boolean;
@@ -51,15 +45,14 @@
 		tier_label?: string | null;
 		workplaces?: number;
 		description: string | null;
-		unlocks_next_level: EffectLine[];
-		effects_current_level: EffectLine[];
 		max_level: number | null;
 		image_slug: string | null;
 		is_instanced: boolean;
 		is_path?: boolean;
 		key?: string | null;
 		max_instances: number | null;
-		instances: Instance[];
+		/** Placed ones. */
+		instance_count: number;
 		menu_buildable: boolean;
 		acquire_hint: string | null;
 		hangar_cap: number | null;
@@ -67,7 +60,7 @@
 		ap_for_levelup: number;
 		ap_available: number;
 		ap_cap: ApCap;
-		// Lab preview only: progress from cantina bonus AP as a rough word (silent research).
+		/** Progress of the next level as a step 1–3 (null: none yet), the word for it, and without a lab whether there is any. */
 		rough_progress?: number | null;
 		rough_progress_label?: string | null;
 		bonus_progress?: boolean;
@@ -116,9 +109,7 @@
 	let firstVisit = $state(false);
 	// Server flag: no Analytics Lab yet -> knowledge nodes carry only title and lock reason.
 	let preview = $state(false);
-	let toast = $state<{ message: string; type: 'error' | 'info' } | null>(null);
 	let tree: Canvas | null = null;
-	let toastTimer: ReturnType<typeof setTimeout>;
 
 	const keyOf = (tech: Tech) => `${tech.type}-${tech.id}`;
 
@@ -134,8 +125,7 @@
 		techs_engineer: 'construction_master_male',
 		techs_scientist: 'analyst_female',
 		techs_pilot: 'pilot_male',
-		techs_trader: 'trader_female',
-		techs_strategist: 'strategist_male'
+		techs_trader: 'trader_female'
 	};
 	function pictureOf(tech: Tech) {
 		const path =
@@ -190,7 +180,7 @@
 		if (tech.is_instanced) {
 			if (tech.status !== 'built') return gate[tech.status] ?? tech.status;
 			if (tech.max_level === 1)
-				return tech.instances.length > 0 ? t('techtree.advisor_placed') : t('techtree.advisor_not_placed');
+				return tech.instance_count > 0 ? t('techtree.advisor_placed') : t('techtree.advisor_not_placed');
 			return instanceCountLabel(tech);
 		}
 		if (tech.status === 'built')
@@ -201,12 +191,12 @@
 	}
 
 	function instanceCountLabel(tech: Tech) {
-		const placed = tech.instances?.length ?? 0;
+		const placed = tech.instance_count;
 		return tech.max_instances ? `${placed} / ${tech.max_instances}` : String(placed);
 	}
 
 	function hasInstanceRoom(tech: Tech) {
-		const placed = tech.instances?.length ?? 0;
+		const placed = tech.instance_count;
 		if (!tech.is_instanced) return placed === 0;
 		return tech.max_instances == null || placed < tech.max_instances;
 	}
@@ -215,21 +205,34 @@
 	const acquireHint = (tech: Tech) =>
 		tech.menu_buildable !== false || !tech.acquire_hint ? '' : hasInstanceRoom(tech) ? tech.acquire_hint : '';
 
-	function instanceLevelLabel(inst: Instance) {
-		if (inst.level === 0) return t('techtree.detail_instance_construction');
-		if (inst.max_level === null) return t('techtree.detail_instance_level_uncapped', { level: inst.level });
-		return t('techtree.detail_instance_level', { level: inst.level, max: inst.max_level });
+	const colonyLink = (params: string) => `/colony?${params}`;
+
+	// A placed building opens as the same card as in the colony, with its data from there.
+	let colony = $state<ColonyData | null>(null);
+	const loadColony = async () => (colony = await api<ColonyData>('/colony'));
+	let completionPopup = $state<{ title: string; text: string } | null>(null);
+	// The instance whose tab is open.
+	let instanceId = $state<number | null>(null);
+	function buildingOf(tech: Tech) {
+		if (tech.type !== 'building' || !colony) return undefined;
+		const d = colony;
+		const placed = d.buildings.filter((b) => b.building_id === tech.id && isPlaced(b, d));
+		return placed.find((b) => b.instance_id === instanceId) ?? placed.sort((a, b) => a.instance_id - b.instance_id)[0];
 	}
-
-	const colonyLink = (params: Record<string, number>) =>
-		`/colony?${new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]))}`;
-
-	/** The condition shows in the card's facts when exactly one instance stands; with several, the list below tells. */
-	const singleInstanceCondition = (tech: Tech) => {
-		const only = tech.instances?.length === 1 ? tech.instances[0] : null;
-		return only && only.level > 0 ? { sp: only.status_points, max: only.max_status_points } : null;
-	};
-	const cardName = (tech: Tech) => (tech.type === 'building' ? cardTitle(tech.name, tech.level, tech.tier_label ?? null) : tech.name);
+	const building = $derived(selected ? buildingOf(selected) : undefined);
+	const tileOf = (b: Building) => colony?.tiles.find((x) => x.q === b.tile_x && x.r === b.tile_y);
+	async function applyBuilding(res: ActionResult) {
+		if (res.apAvailable !== undefined) setAp(res.apAvailable);
+		if ('activeHint' in res) setHint(res.activeHint as Shell['active_hint']);
+		if (res.leveled_up && res.completion_popup) completionPopup = res.completion_popup;
+		await loadTree();
+		refreshShell();
+	}
+	function cardName(tech: Tech) {
+		if (tech.type !== 'building') return tech.name;
+		const shown = buildingOf(tech) ?? tech;
+		return cardTitle(tech.name, shown.level, shown.tier_label ?? null);
+	}
 
 	// An advisor opens as the same card as on the advisor screen; its slot comes from there.
 	let advisorSlots = $state<AdvisorSlot[]>([]);
@@ -250,17 +253,14 @@
 		void loadTree();
 	}
 
-	const showSubhead = (tech: Tech) =>
-		(tech.type === 'building' && !tech.is_instanced && tech.level > 0) || (tech.type === 'research' && tech.level > 0);
 
 	// Fixed bottom chrome (navigation + debug bar), published by the (game) layout.
 	const bottomH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--app-bottom-h')) || 0;
 
-	// Size the stage to the viewport below whatever sits above it; the side panel starts at the same line.
+	// Size the stage to the viewport below whatever sits above it.
 	function fit() {
 		if (!page || !stage) return;
 		const top = Math.max(0, stage.getBoundingClientRect().top);
-		page.style.setProperty('--tt-top', `${top}px`);
 		stage.style.height = `${Math.max(320, Math.round(window.innerHeight - top - (legendEl?.offsetHeight ?? 0) - bottomH() - 2))}px`;
 	}
 
@@ -270,6 +270,7 @@
 
 	async function openDetail(tech: Tech, syncCanvas = true) {
 		selected = tech;
+		instanceId = null;
 		const key = keyOf(tech);
 		if (syncCanvas) tree?.select(key);
 		await tick();
@@ -290,11 +291,6 @@
 		if (tech) openDetail(tech, false);
 	}
 
-	function showToast(message: string, type: 'error' | 'info' = 'error') {
-		clearTimeout(toastTimer);
-		toast = { message, type };
-		toastTimer = setTimeout(() => (toast = null), 3500);
-	}
 
 	// Invest AP; the server levels up by itself once the threshold is reached and
 	// re-derives every node's gate status (phases_update), so the whole graph stays current.
@@ -333,6 +329,7 @@
 		tree?.refresh(null, json.phases_update?.edges);
 
 		if (json.leveled_up) {
+			void loadColony(); // knowledge can make building cheaper
 			refreshShell(); // a new knowledge level takes supply: the header bar must follow
 			showToast(t('techtree.toast_level_reached', { name: tech.name, level: tech.level }), 'info');
 		} else if (json.levelup_blocked_message) showToast(json.levelup_blocked_message);
@@ -343,7 +340,7 @@
 	// Initial load builds the canvas; later loads (lab built/dismantled) merge into the existing
 	// objects so selection and zoom survive.
 	async function loadTree() {
-		const data = await api<TreeData>('/techtree');
+		const [data] = await Promise.all([api<TreeData>('/techtree'), loadColony()]);
 		for (const [n, phase] of Object.entries(data.phases)) for (const it of phase.items) it.band = Number(n);
 		preview = data.preview === true;
 		edges = data.edges ?? [];
@@ -443,181 +440,88 @@
 
 <svelte:head><title>{t('colony.nav_techtree')} – Nouron</title></svelte:head>
 
-{#snippet chipList(lines: EffectLine[])}
-	<ul class="detail-list detail-list--chips">
-		{#each lines as line, idx (idx)}
-			<li>
-				{#if line.chip}
-					<Res res={line.chip.cls} label={line.chip.abbr} amount={line.chip.value} />
-				{:else}
-					<span class="res-chip res-chip--neutral">{line.text}</span>
-				{/if}
-			</li>
-		{/each}
-	</ul>
-{/snippet}
-
-{#snippet effects(tech: Tech)}
-	{#if tech.required_list?.length}
-		<div class="detail-row detail-row--wide">
-			<span class="detail-row-label">{t('techtree.detail_required')}</span>
-			{@render chipList(tech.required_list.map((text) => ({ text })))}
-		</div>
-	{/if}
-	{#if tech.effects_current_level?.length}
-		<div class="detail-row">
-			<span class="detail-row-label">{t('techtree.detail_effects_current_level')}</span>
-			{@render chipList(tech.effects_current_level)}
-		</div>
-	{/if}
-	{#if tech.unlocks_next_level?.length}
-		<div class="detail-row">
-			<span class="detail-row-label">{t('techtree.detail_effects_next_level')}</span>
-			{@render chipList(tech.unlocks_next_level)}
-		</div>
-	{/if}
-{/snippet}
-
 {#if firstVisit}<InfoSheet screen="techtree" ondismiss={() => (firstVisit = false)} />{/if}
 
+{#snippet buildLink(tech: Tech, label: string)}
+	<a href={colonyLink(`build=${tech.id}`)} class="btn-link tile-action-btn tile-action-btn--secondary">{t(label)} &rarr;</a>
+{/snippet}
+
 {#snippet detail(tech: Tech)}
-		<div class="detail-inner detail-cat-{tech.type}">
-			<div class="detail-head">
-				<div class="detail-badges">
-					<span class="detail-type-badge">{t('techtree.type_' + tech.type)}</span>
-					{#if !showSubhead(tech)}
-						<span class="tech-status-chip chip-{tech.status}">{statusLabel(tech)}</span>
-					{/if}
-				</div>
-				<button class="detail-x" onclick={() => closeDetail()} aria-label={t('techtree.detail_close')}
-					>&#215;</button
-				>
-			</div>
-
-			<h3 class="detail-title">{tech.name}</h3>
-
-			{#if pictureOf(tech)}
-				<div class="building-detail-wrap">
-					<div class="building-detail-img-wrap">
-						<img
-							class="building-detail-img"
-							src={pictureOf(tech)}
-							alt={tech.name}
-							onerror={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = 'hidden')}
-						/>
-						<div class="card-caption"><h3 class="card-caption__title">{cardName(tech)}</h3></div>
+		{@const buildable = tech.type === 'building' && tech.status !== 'locked' && canBuildMore(tech)}
+		{@const open = tech.type === 'research' && tech.status !== 'locked' && (preview ? !!tech.investable : tech.ap_for_levelup > 0)}
+		<div class="detail-inner">
+			{#snippet count()}
+				{#if tech.level > 0}
+					<div>
+						<dt>{t('techtree.detail_count')}</dt>
+						<dd>{tech.level}{tech.hangar_cap ? ' / ' + tech.hangar_cap : ''}</dd>
 					</div>
-				</div>
-			{/if}
-			{#if tech.type === 'personell'}
-				{#if tech.description}<p class="building-detail-description"><Typed text={tech.description} /></p>{/if}
-			{:else}
-				<EntityInfo
-					description={tech.description}
-					required={tech.required_list ?? []}
-					colonists={tech.workplaces ?? 0}
-					level={tech.type === 'research' || tech.type === 'building' ? tech.level : null}
-					maxLevel={tech.max_level}
-					condition={singleInstanceCondition(tech)}
-					now={tech.effects_current_level ?? []}
-					next={tech.unlocks_next_level ?? []}
-				/>
-			{/if}
+				{/if}
+			{/snippet}
+			<EntityCard
+				kind={tech.type === 'personell' ? 'building' : tech.type}
+				picture={pictureOf(tech)}
+				title={cardName(tech)}
+				description={tech.description}
+				required={tech.required_list ?? []}
+				colonists={tech.workplaces ?? 0}
+				level={tech.type === 'ship' ? null : tech.level}
+				maxLevel={tech.max_level}
+				gains={tech}
+				words={tech.type === 'ship' ? { once: t('techtree.detail_ship_facts'), opened: t('techtree.detail_ship_missions') } : {}}
+				rows={tech.type === 'ship' ? count : undefined}
+			/>
 
 			<div class="detail-body">
-				{#if tech.type === 'personell'}
-					{@render effects(tech)}
-					<a href="/advisors" class="detail-cta-link">{t('techtree.detail_advisor_link')} &rarr;</a>
-				{:else if tech.type === 'building'}
-					{#if tech.instances.length > 0}
-						<div class="detail-row detail-row--instances">
-							<span class="detail-row-label">{t('techtree.detail_instance_list')}</span>
-							<ul class="detail-instance-list">
-								{#each tech.instances as inst (inst.instance_id)}
-									<li class="detail-instance">
-										<span class="detail-instance-level">{instanceLevelLabel(inst)}</span>
-										{#if inst.level > 0}
-											<span class="detail-instance-condition"
-												>{t('techtree.detail_instance_condition', {
-													sp: inst.status_points,
-													max: inst.max_status_points
-												})}</span
-											>
-										{/if}
-										<a class="detail-instance-link" href={colonyLink({ building: tech.id, instance: inst.instance_id })}
-											>{t('techtree.detail_instance_tile_link')} &rarr;</a
-										>
-									</li>
-								{/each}
-							</ul>
-						</div>
-					{/if}
-					{#if canBuildMore(tech)}
-						<a href={colonyLink({ build: tech.id })} class="detail-cta-link">{t('techtree.detail_colony_link')} &rarr;</a>
-					{/if}
+				{#if tech.type === 'building'}
 					{#if acquireHint(tech)}
-						<p class="detail-ap-hint">{acquireHint(tech)}</p>
+						<p class="detail-ap-hint"><ResText text={acquireHint(tech) ?? ''} /></p>
 					{/if}
 				{:else if tech.type === 'research' && preview}
-					<!-- Without a lab (2026-11-26): researchable with its own building, progress as words; the lab adds numbers. -->
-					{#if hasBonusProgress(tech)}
-						<div class="detail-row preview-bonus" data-bonus-progress>
-							<span class="detail-row-label">{t('techtree.preview_bonus_label')}</span>
-							<span class="preview-bonus__value">
-								<span class="preview-bonus__mark" aria-hidden="true"><i class="bi bi-lightbulb"></i></span>
-								<strong>{tech.rough_progress_label}</strong>
-							</span>
-						</div>
-					{/if}
-					{#if tech.status !== 'locked' && tech.investable}
-						<div class="detail-ap-section">
-							<button type="button" class="tile-action-btn" disabled={apAvailable <= 0 || tech.cap_reached} onclick={() => investAp(tech)}>
-								<span class="tile-action-btn__body">{t('techtree.detail_ap_invest')}</span>
-								<span class="tile-action-btn__costs"><span class="ap-chip ap-cost-chip ap-chip--research">1 AP</span></span>
-							</button>
-							{#if tech.cap_reached}<p class="detail-ap-hint">{t('techtree.preview_cap_reached')}</p>{/if}
-							<p class="detail-ap-hint">
-								{t('techtree.preview_lab_adds')}
-								{#if labNode()}<button type="button" class="detail-cta-link preview-reason-link" onclick={focusLab}
-										>{t('techtree.preview_to_lab')} &rarr;</button
-									>{/if}
-							</p>
-						</div>
+					{#if open || hasBonusProgress(tech)}
+						<KnowledgeSteps level={tech.level} progress={tech.rough_progress ?? null}>
+							<p><ResText text={t('techtree.preview_lab_adds')} /></p>
+							{#if labNode()}<button type="button" class="preview-reason-link" onclick={focusLab}
+									>{t('techtree.preview_to_lab')} &rarr;</button
+								>{/if}
+						</KnowledgeSteps>
 					{/if}
 				{:else if tech.type === 'research'}
-					{#if tech.ap_for_levelup > 0 && tech.status !== 'locked'}
-						<div class="detail-ap-section">
-							<ApUpgradeButton
-								row={tech}
-								capAtStart
-								label="{t('techtree.detail_ap_invest')} {tech.ap_spend}/{tech.ap_for_levelup}"
-								chip="research"
-								blocked={apAvailable <= 0 || tech.ap_spend >= tech.ap_for_levelup}
-								capTip={t('techtree.knowledge_ap_cap_tooltip')}
-								tipId="ap-cap-tip-tech"
-								onclick={() => investAp(tech)}
-							/>
-							{#if tech.ap_cap && tech.ap_spend < tech.ap_for_levelup}
-								<p class="detail-ap-hint">
-									{t('techtree.knowledge_ap_cap_today', { spent: tech.ap_cap.spent, cap: tech.ap_cap.cap })}
-								</p>
+					{#if open}
+						<KnowledgeSteps level={tech.level} progress={tech.rough_progress ?? null}>
+							<p class="knowledge-exact"><strong>{tech.ap_spend} / {tech.ap_for_levelup}</strong> AP</p>
+							{#if tech.ap_cap}
+								<p>{t('techtree.knowledge_ap_cap_today', { spent: tech.ap_cap.spent, cap: tech.ap_cap.cap })}</p>
 							{/if}
-							{#if apAvailable <= 0 && tech.ap_spend < tech.ap_for_levelup}
-								<p class="detail-ap-hint">{t('techtree.hint_no_research_ap')}</p>
-							{/if}
-						</div>
-					{/if}
-				{:else if tech.type === 'ship'}
-					{#if tech.level > 0}
-						<div class="detail-row">
-							<span class="detail-row-label">{t('techtree.detail_count')}</span>
-							<span>{tech.level}{tech.hangar_cap ? ' / ' + tech.hangar_cap : ''}</span>
-						</div>
+							{#if apAvailable <= 0}<p>{t('techtree.hint_no_research_ap')}</p>{/if}
+						</KnowledgeSteps>
 					{/if}
 				{/if}
 			</div>
 
-			<button class="detail-close" onclick={() => closeDetail()}>{t('techtree.detail_close')}</button>
+			{#if buildable || open}
+				<div class="card-actions">
+					{#if open && preview}
+						<button type="button" class="tile-action-btn" disabled={apAvailable <= 0 || tech.cap_reached} onclick={() => investAp(tech)}>
+							<span class="tile-action-btn__body">{t(tech.cap_reached ? 'colony.ap_cap_reached' : 'techtree.detail_ap_invest')}</span>
+							{#if !tech.cap_reached}
+								<span class="tile-action-btn__costs"><span class="ap-chip ap-cost-chip ap-chip--research">1 AP</span></span>
+							{/if}
+						</button>
+					{:else if open}
+						<ApUpgradeButton
+							row={tech}
+							capAtStart
+							label={t('techtree.detail_ap_invest')}
+							chip="research"
+							blocked={apAvailable <= 0 || tech.ap_spend >= tech.ap_for_levelup}
+							capTip=""
+							onclick={() => investAp(tech)}
+						/>
+					{/if}
+					{#if buildable}{@render buildLink(tech, 'techtree.detail_colony_link')}{/if}
+				</div>
+			{/if}
 		</div>
 {/snippet}
 
@@ -625,13 +529,7 @@
 	<p class="error load-error" role="alert">{loadError}</p>
 {/if}
 
-<div class="techtree-page" class:techtree-page--panel={selected} bind:this={page}>
-	{#if toast}
-		<div class="techtree-toast techtree-toast--{toast.type}" role="status" aria-live="polite" transition:fade>
-			<ResText text={toast.message} />
-		</div>
-	{/if}
-
+<div class="techtree-page" bind:this={page}>
 	<div class="techtree-stage" bind:this={stage}>
 		<!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role (same as Blade: focusable canvas, list below is the accessible path) -->
 		<canvas class="techtree-canvas" bind:this={canvas} tabindex="0" role="img" aria-label={t('techtree.canvas_label')}
@@ -670,72 +568,62 @@
 		{/each}
 	</ul>
 
-	{#if selected}
-		{#if $isPhone}
-			<!-- Phones: card sheet like the colony detail. One sheet for every type (swapping sheets would close the new one
-			     through the history entry of the old one); an advisor brings its own card. -->
-			<MobileSheet
-				open={true}
-				title={cardName(selected)}
-				onclose={() => closeDetail()}
-				returnFocus={() => canvas}
-				bodyClass={selected.type === 'personell' ? '' : 'tech-panel tech-panel--sheet'}
-				card
-				fit
-				bare={selected.type === 'personell'}
-				captioned={selected.type === 'personell' || !!pictureOf(selected)}
+	<!-- Card sheet like the colony detail. One sheet for every type (swapping sheets would close the new one
+	     through the history entry of the old one); an advisor brings its own card. -->
+	<MobileSheet
+		open={!!selected}
+		title={selected ? cardName(selected) : ''}
+		onclose={() => closeDetail()}
+		returnFocus={() => canvas}
+		bodyClass={selected?.type === 'personell' ? '' : 'tech-panel tech-panel--sheet'}
+		card
+		fit
+		bare={selected?.type === 'personell'}
+		captioned={selected?.type === 'personell' || !!selected}
+	>
+		{#if selected?.type === 'personell'}
+			<!-- The frame stands before the advisor is loaded: the card's way in is measured on it. -->
+			<div class="techtree-advisor-card">
+				{#if advisorSlot}<AdvisorCard dataOnly slot={advisorSlot} {juniorUpkeep} onapply={applyAdvisor} />{/if}
+			</div>
+		{:else if building && colony && selected}
+			{@const tech = selected}
+			<BuildingCard
+				b={building}
+				data={colony}
+				tile={tileOf(building)}
+				oninstance={(id) => (instanceId = id)}
+				onapply={applyBuilding}
 			>
-				{#if selected.type === 'personell'}
-					{#if advisorSlot}
-						<div class="techtree-advisor-card">
-							<AdvisorCard slot={advisorSlot} {juniorUpkeep} onapply={applyAdvisor} />
-						</div>
+				{#snippet actions()}
+					{#if building.building_key === 'building_harvester' && building.level > 0 && !building.in_transit}
+						<a href={colonyLink('move=1')} class="btn-link tile-action-btn tile-action-btn--secondary"
+							>{t('colony.harvester_move')} &rarr;</a
+						>
 					{/if}
-				{:else}
-					{@render detail(selected)}
-				{/if}
-			</MobileSheet>
-		{:else}
-			<!-- Desktop: side panel, same content as the phone card (only the close cross is panel chrome). -->
-			<aside class="tech-panel" transition:fly={{ x: 300, duration: 200 }}>
-				{#if selected.type === 'personell' && advisorSlot}
-					<button class="detail-x tech-panel__x" onclick={() => closeDetail()} aria-label={t('techtree.detail_close')}>&#215;</button>
-					<div class="techtree-advisor-card">
-						<AdvisorCard slot={advisorSlot} {juniorUpkeep} onapply={applyAdvisor} />
-					</div>
-				{:else}
-					{@render detail(selected)}
-				{/if}
-			</aside>
+					{#if canBuildMore(tech)}{@render buildLink(tech, 'techtree.detail_build_another')}{/if}
+				{/snippet}
+			</BuildingCard>
+		{:else if selected}
+			{@render detail(selected)}
 		{/if}
-	{/if}
+	</MobileSheet>
 </div>
+
+<CompletionPopup popup={completionPopup} onclose={() => (completionPopup = null)} />
 
 <style>
 	.load-error {
 		margin: var(--space-md);
 	}
-	.preview-bonus__value {
-		display: inline-flex;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: var(--space-xs) var(--space-sm);
-	}
-	.preview-bonus__mark {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 20px;
-		height: 20px;
-		border-radius: 50%;
-		corner-shape: round;
-		background: var(--color-accent);
-		color: #ffffff;
-		font-size: 0.75rem;
+	.knowledge-exact strong {
+		font-size: 1.15rem;
+		color: var(--color-text-primary);
 	}
 	.preview-reason-link {
 		background: none;
 		border: none;
+		min-height: 44px;
 		padding: 0;
 		font: inherit;
 		color: var(--color-accent);
@@ -744,8 +632,5 @@
 	}
 	.preview-reason-link:hover {
 		text-decoration: underline;
-	}
-	.preview-reason p {
-		margin: var(--space-xs) 0;
 	}
 </style>

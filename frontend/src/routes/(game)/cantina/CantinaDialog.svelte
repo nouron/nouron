@@ -23,7 +23,7 @@
 	</div>
 	<div class="cantina-dialog__body">
 		<header class="cantina-dialog__head">
-			<h3 class="cantina-dialog__name">{name}</h3>
+			<h3 class="cantina-dialog__name" id="cantina-dialog-name">{name}</h3>
 			{#if role}<div class="cantina-dialog__role">{characterRole(slug, role)}</div>{/if}
 		</header>
 		<div class="cantina-dialog__columns">

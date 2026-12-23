@@ -40,8 +40,8 @@
 	.bottom-chrome {
 		position: fixed;
 		bottom: 0;
-		left: 0;
-		right: 0;
+		left: var(--page-gutter);
+		right: var(--page-gutter);
 		z-index: 200;
 	}
 	main {

@@ -1,7 +1,7 @@
 import '#lib/styles/carousel.css';
 
 // Card carousel: swipe with drag-to-peek,
-// arrow keys, full-width cards on mobile, a row on desktop. The Cantina pages through its picture with it (gapPx 0).
+// arrow keys and arrow buttons; one card centred, its neighbours peeking in. The Cantina pages through its picture with it (gapPx 0).
 export class Carousel {
 	index = $state(0);
 	count = $state(0);
@@ -13,12 +13,10 @@ export class Carousel {
 
 	constructor(
 		count: number,
-		private opts: { breakpoint: number; cardMaxWidth: number; swipeMin: number; gapPx: number; peek?: number } = {
-			breakpoint: 900,
-			cardMaxWidth: 320,
+		private opts: { breakpoint: number; swipeMin: number; gapPx: number } = {
+			breakpoint: Infinity, // slides at every width
 			swipeMin: 40,
-			gapPx: 16,
-			peek: 32 // per side; matches `width: calc(100vw - 4rem)` of the cards below 768px
+			gapPx: 16
 		}
 	) {
 		this.count = count;
@@ -34,17 +32,27 @@ export class Carousel {
 		this.index = Math.max(0, Math.min(this.count - 1, i));
 	};
 
-	/** Svelte attachment for the page root: tracks the breakpoint and arrow keys. */
-	attach = () => {
+	/** Svelte attachment around the track: tracks the breakpoint, arrow keys and the focus. */
+	attach = (root: HTMLElement) => {
 		const resize = () => (this.mobile = window.innerWidth < this.opts.breakpoint);
 		const key = (e: KeyboardEvent) => {
 			if (e.key === 'ArrowRight') this.next();
 			if (e.key === 'ArrowLeft') this.prev();
 		};
+		// Tabbing into a neighbour card brings it to the middle. Not on a click: the button would slide away from under it.
+		const focus = (e: FocusEvent) => {
+			const el = e.target as HTMLElement;
+			const track = el.closest('.carousel-track');
+			if (!this.mobile || !track || !el.matches(':focus-visible')) return;
+			const i = [...track.querySelectorAll(':scope > [class*="-card"]')].findIndex((card) => card.contains(el));
+			if (i >= 0) this.goTo(i); // a card's own dialog may stand beside it in the track
+		};
 		resize();
+		root.addEventListener('focusin', focus);
 		window.addEventListener('resize', resize);
 		window.addEventListener('keydown', key);
 		return () => {
+			root.removeEventListener('focusin', focus);
 			window.removeEventListener('resize', resize);
 			window.removeEventListener('keydown', key);
 		};
@@ -52,12 +60,9 @@ export class Carousel {
 
 	get trackStyle(): string {
 		if (!this.mobile) return '';
-		// Below 768px the current card is centred with its neighbours peeking in; above, min(100vw - 48px, cardMaxWidth) with arrows.
-		const w = window.innerWidth;
-		const peek = w < 768 ? (this.opts.peek ?? 0) : 0;
-		const card = w < 768 ? w - 2 * peek : Math.min(w - 48, this.opts.cardMaxWidth);
-		const offset = this.index * (card + this.opts.gapPx) - peek - (this.#dragging ? this.#dx : 0);
-		return `transform: translateX(${-offset}px)` + (this.#dragging ? '; transition: transform 0s' : '');
+		// --slide-w is the width of one card (carousel.css); the track's padding centres the first one.
+		const drag = this.#dragging ? this.#dx : 0;
+		return `transform: translateX(calc(${-this.index} * (var(--slide-w) + ${this.opts.gapPx}px) + ${drag}px))` + (this.#dragging ? '; transition: transform 0s' : '');
 	}
 
 	touchstart = (e: TouchEvent) => {

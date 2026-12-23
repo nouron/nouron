@@ -9,6 +9,10 @@
    --app-bottom-h  fixed bottom chrome (bottom navigation + collapsed/expanded admin debug bar, incl. safe-area inset)
    --page-offset-*  chrome that page content must subtract from 100dvh = header + bottom + the page's own padding/heading. */
 :root {
+	/* One centred column for everything (header, hints, page, navigation); the same layout as on a phone, only wider.
+	   Fixed elements use --page-gutter as left/right (percent of the viewport). */
+	--page-max: 920px;
+	--page-gutter: max(0px, (100% - var(--page-max)) / 2);
 	--app-header-h: 0px;
 	--app-bottom-h: 0px;
 	--page-offset-page: calc(var(--app-header-h) + var(--app-bottom-h)); /* colony hex layout, advisors/hangar mobile page */
@@ -24,8 +28,15 @@
 	box-sizing: border-box;
 }
 
+html {
+	background: var(--color-surface);
+}
+
 body {
-	margin: 0;
+	max-width: var(--page-max);
+	min-height: 100dvh;
+	margin: 0 auto;
+	box-shadow: 0 0 0 1px var(--color-border);
 	background: var(--color-bg);
 	color: var(--color-text-primary);
 	font-family: var(--font-body);

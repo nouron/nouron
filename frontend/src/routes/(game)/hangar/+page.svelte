@@ -5,16 +5,17 @@
 	import '#lib/styles/dialogs.css';
 	import { onMount, tick } from 'svelte';
 	import { api, ApiError } from '#lib/stores/api.ts';
-	import { refreshShell, setAp } from '#lib/stores/shell.ts';
+	import { refreshShell, setAp, shell } from '#lib/stores/shell.ts';
 	import { t } from '#lib/i18n.ts';
+	import { showToast } from '#lib/stores/toast.ts';
 	import { Carousel } from '#lib/carousel.svelte.ts';
 	import ApUpgradeButton, { type ApRow } from '#lib/components/ApUpgradeButton.svelte';
 	import InfoCard from '#lib/components/InfoCard.svelte';
-	import EntityInfo from '#lib/components/EntityInfo.svelte';
+	import EntityInfo, { type Gains } from '#lib/components/EntityInfo.svelte';
 	import '#lib/styles/flipcard.css';
 
 	type Readiness = { ready: boolean; wear: number; sp_after: number; repair_ap: number };
-	type Ship = {
+	type Ship = Gains & {
 		description?: string;
 		required_list?: string[];
 		ship_id: number;
@@ -75,9 +76,7 @@
 		level_cap: number;
 		locked_until: number | null;
 		lock_reason: string | null;
-		yield_per_level_pct: number;
-		yield_now_pct: number;
-		yield_next_pct: number | null;
+		gains: Gains;
 		missions: string[];
 	};
 	type Data = {
@@ -114,14 +113,10 @@
 	let d = $state<Data | null>(null);
 	let loadError = $state('');
 	let loading = $state<Record<number, boolean>>({});
-	let error = $state<Record<number, string | null>>({});
 	let trainingLoading = $state<Record<string, boolean>>({});
-	let trainingError = $state<Record<string, string>>({});
 	let pendingOpen = $state(false);
-	let requestNotice = $state<string | null>(null);
 	let pendingAssign = $state<Record<number, string>>({});
 	let pendingLoading = $state<Record<number, boolean>>({});
-	let pendingError = $state<Record<number, string | null>>({});
 	let missionDialog = $state<HTMLDialogElement>();
 	let requestDialog = $state<HTMLDialogElement>();
 	let mm = $state({
@@ -130,10 +125,9 @@
 		selectedKey: null as string | null,
 		difficulty: null as string | null,
 		targetIndex: '',
-		loading: false,
-		error: null as string | null
+		loading: false
 	});
-	let rm = $state({ bay: 0, useNexusCredit: false, consulAp: 0, loading: false, error: null as string | null });
+	let rm = $state({ bay: 0, useNexusCredit: false, consulAp: 0, loading: false });
 	const carousel = new Carousel(0);
 	const training = new Carousel(0);
 
@@ -208,19 +202,19 @@
 	);
 	// Never spend more negotiation AP than it takes to make this ship free.
 	const consulApFor = (shipId: number) => Math.min(rm.consulAp, d?.shipCosts[shipId]?.max_consul_ap ?? 0);
+	const credits = $derived($shell?.resource_bar_possessions?.[1]?.amount ?? Infinity);
 	const effectiveCost = (shipId: number) =>
 		Math.max(0, (d?.shipCosts[shipId]?.cost ?? 0) - consulApFor(shipId) * (d?.consulApDiscount ?? 0));
 	const shipUnlocked = (shipId: number) => (d?.hangarMaxLevel ?? 0) >= (REQUIRED_LEVEL[shipId] ?? 1);
 
 	function openRequest(bay: number) {
-		rm = { bay, useNexusCredit: false, consulAp: 0, loading: false, error: null };
+		rm = { bay, useNexusCredit: false, consulAp: 0, loading: false };
 		requestDialog?.showModal();
 	}
 
 	// The ordered ship lands in the pending list; the bay stays empty until it is assigned.
 	async function submitRequest(shipId: number) {
 		rm.loading = true;
-		rm.error = null;
 		const res = await post('/colony/hangar/request', {
 			bay: rm.bay,
 			ship_id: shipId,
@@ -228,23 +222,21 @@
 			consul_ap_spent: consulApFor(shipId)
 		});
 		rm.loading = false;
-		if (!res.ok) return void (rm.error = fail(res));
+		if (!res.ok) return void showToast(fail(res));
 		if (d) d.pendingShips = res.pending as Pending[];
 		pendingOpen = true;
 		sync(res);
 		requestDialog?.close();
-		requestNotice = t('colony.hangar_request_ordered');
-		setTimeout(() => (requestNotice = null), 5000);
+		showToast(t('colony.hangar_request_ordered'), 'info');
 	}
 
 	async function assignShip(id: number) {
 		const bay = parseInt(pendingAssign[id] ?? '', 10);
 		if (!bay || !d) return;
 		pendingLoading[id] = true;
-		pendingError[id] = null;
 		const res = await post('/colony/hangar/assign', { ship_row_id: id, bay });
 		pendingLoading[id] = false;
-		if (!res.ok) return void (pendingError[id] = fail(res));
+		if (!res.ok) return void showToast(fail(res));
 		d.pendingShips = d.pendingShips.filter((s) => s.id !== id);
 		updateSlot(bay, res.slot);
 	}
@@ -253,10 +245,9 @@
 
 	async function bayAction(bay: number, action: 'recall' | 'repair') {
 		loading[bay] = true;
-		error[bay] = null;
 		const res = await post(`/colony/hangar/${bay}/${action}`);
 		loading[bay] = false;
-		if (!res.ok) return void (error[bay] = fail(res));
+		if (!res.ok) return void showToast(fail(res));
 		updateSlot(bay, res.slot);
 		sync(res);
 	}
@@ -277,8 +268,7 @@
 			selectedKey: null,
 			difficulty: null,
 			targetIndex: '',
-			loading: false,
-			error: null
+			loading: false
 		};
 		missionDialog?.showModal();
 	}
@@ -288,7 +278,6 @@
 		mm.selectedKey = m.key;
 		mm.difficulty = m.difficulty_options?.[0]?.key ?? null;
 		mm.targetIndex = '';
-		mm.error = null;
 	}
 
 	function targetLabel(m: Mission, tg: Target) {
@@ -355,14 +344,13 @@
 		if ((needsTarget(m) && mm.targetIndex === '') || !mm.difficulty || startDisabled(m)) return;
 		const tg = picked(m);
 		mm.loading = true;
-		mm.error = null;
 		const res = await post(`/colony/hangar/${mm.bay}/dispatch`, {
 			mission_key: m.key,
 			difficulty: mm.difficulty,
 			target: needsTarget(m) && tg ? (m.target_type === 'knowledge' ? { research_id: tg.research_id } : { q: tg.q, r: tg.r }) : null
 		});
 		mm.loading = false;
-		if (!res.ok) return void (mm.error = fail(res));
+		if (!res.ok) return void showToast(fail(res));
 		updateSlot(mm.bay, res.slot);
 		sync(res);
 		missionDialog?.close();
@@ -373,10 +361,9 @@
 	async function investTraining(fam: Family) {
 		if (trainingLoading[fam.key] || !d) return;
 		trainingLoading[fam.key] = true;
-		trainingError[fam.key] = '';
 		const res = await post(`/colony/path-depth/mission_family/${fam.key}/invest`, { ap: 1 });
 		trainingLoading[fam.key] = false;
-		if (!res.ok) return void (trainingError[fam.key] = (res.message || res.error || '') as string);
+		if (!res.ok) return void showToast((res.message || res.error || '') as string);
 		sync(res);
 		// Mission rewards are priced with the family level on the server: refetch so shown = paid.
 		if (res.leveled_up) return load();
@@ -409,7 +396,7 @@
 		<h1 class="sr-only">{t('colony.hangar_title')}</h1>
 
 		{#if data.slots.length === 0}
-			<p class="hangar-none">{t('colony.hangar_none_built')}</p>
+			<p class="hangar-none"><ResText text={t('colony.hangar_none_built')} /></p>
 		{:else}
 			<div class="tab-bar" role="tablist">
 				<button type="button" role="tab" class="plain-tab" class:plain-tab--active={tab === 'bays'} aria-selected={tab === 'bays'} onclick={() => (tab = 'bays')}
@@ -438,25 +425,16 @@
 							>
 								<img class="hangar-training-img" src="/img/training/{fam.key}.webp" alt="" />
 								<div class="hangar-training-body">
-									<header class="hangar-training-head">
-										<h3 class="card-caption__title">{fam.name}</h3>
-										<span class="hangar-training-level">{t('pathdepth.ui_level', { level: fam.level, max: data.trainingMaxLevel })}</span>
-									</header>
-									<div class="hangar-training-levelbar" aria-hidden="true">
-										<span style="width: {(fam.level / data.trainingMaxLevel) * 100}%"></span>
-									</div>
-									<p class="hangar-training-effect">
-										<span>{t('pathdepth.ui_training_effect', { pct: fam.yield_per_level_pct })}</span>
-										<span class="hangar-training-effect-now"
-											>{fam.yield_next_pct === null
-												? t('pathdepth.ui_training_effect_max', { now: fam.yield_now_pct })
-												: t('pathdepth.ui_training_effect_current', { now: fam.yield_now_pct })}</span
-										>
-									</p>
-									<p class="hangar-training-missions">{t('pathdepth.ui_training_missions', { list: fam.missions.join(', ') })}</p>
+									<h3 class="card-caption__title">{fam.name}</h3>
+									<EntityInfo
+										level={fam.level}
+										maxLevel={data.trainingMaxLevel}
+										gains={{ ...fam.gains, unlocks_now: fam.missions }}
+										words={{ opened: t('pathdepth.ui_training_for') }}
+									/>
 									<div class="hangar-training-action">
 										{#if fam.locked_until}
-											<p class="hangar-training-lock"><i class="bi bi-lock-fill" aria-hidden="true"></i> {fam.lock_reason}</p>
+											<p class="hangar-training-lock"><i class="bi bi-lock-fill" aria-hidden="true"></i> <ResText text={fam.lock_reason ?? ''} /></p>
 										{:else if fam.ap_for_levelup <= 0}
 											<p class="hangar-training-progress">{t('pathdepth.ui_level_max')}</p>
 										{:else}
@@ -470,7 +448,7 @@
 													capTip={t('pathdepth.ui_training_ap_cap_tooltip')}
 													onclick={() => investTraining(fam)}
 												/>
-												{#if fam.lock_reason}<p class="hangar-training-lock"><i class="bi bi-lock-fill" aria-hidden="true"></i> {fam.lock_reason}</p>{/if}
+												{#if fam.lock_reason}<p class="hangar-training-lock"><i class="bi bi-lock-fill" aria-hidden="true"></i> <ResText text={fam.lock_reason ?? ''} /></p>{/if}
 												<p class="hangar-training-progress">
 													{t('pathdepth.ui_invest_progress', { spent: fam.ap_spend, needed: fam.ap_for_levelup })}{#if fam.ap_cap}{' · '}<span
 															title={t('pathdepth.ui_training_ap_today', { spent: fam.ap_cap.spent, cap: fam.ap_cap.cap })}
@@ -479,7 +457,6 @@
 												</p>
 											</div>
 										{/if}
-										{#if trainingError[fam.key]}<p class="hangar-error">{trainingError[fam.key]}</p>{/if}
 									</div>
 								</div>
 							</article>
@@ -519,7 +496,6 @@
 							{pendingLoading[ship.id] ? '…' : t('colony.hangar_assign_hangar')}
 						</button>
 						{/if}
-						{#if pendingError[ship.id]}<div class="hangar-error">{pendingError[ship.id]}</div>{/if}
 					</div>
 				{/each}
 
@@ -615,7 +591,6 @@
 													<span class="ap-chip ap-cost-chip ap-chip--build" aria-hidden="true">1 AP</span>
 												</button>
 											</div>
-											{#if error[slot.bay]}<div class="hangar-error">{error[slot.bay]}</div>{/if}
 										</div>
 									{:else}
 										<div style="display:contents">
@@ -631,7 +606,6 @@
 												<span class="hangar-stat-label">{t('colony.hangar_status')}</span>
 												<span class="hangar-status-chip hangar-status-chip--dispatched">{t('colony.hangar_in_transit')}</span>
 											</div>
-											<div class="hangar-error">{error[slot.bay] ?? ''}</div>
 											<div class="hangar-card-footer">
 												<span></span>
 												<button
@@ -654,8 +628,13 @@
 										<i class="bi bi-arrow-repeat" aria-hidden="true"></i>
 									</button>
 									<div class="hangar-back">
-										<h3 class="advisor-name hangar-back__title">{shipLabel(ship.name)}</h3>
-										<EntityInfo description={ship.description} required={ship.required_list ?? []} />
+										<h3 class="card-caption__title kind-mark" style:--kind="var(--kind-ship)">{shipLabel(ship.name)}</h3>
+										<EntityInfo
+											self={shipLabel(ship.name)}
+											description={ship.description}
+											gains={ship}
+											words={{ once: t('techtree.detail_ship_facts'), opened: t('techtree.detail_ship_missions') }}
+										/>
 									</div>
 							</div>
 							</div>
@@ -684,7 +663,6 @@
 														</svg>
 														<span>{t('colony.hangar_nexus_request')}</span>
 													</button>
-													{#if error[slot.bay]}<div class="hangar-error">{error[slot.bay]}</div>{/if}
 												</div>
 											</div>
 										{/if}
@@ -717,8 +695,6 @@
 				{/each}
 			</div>
 
-			{#if requestNotice}<p class="hangar-notice" role="status">{requestNotice}</p>{/if}
-
 			{/if}
 		{/if}
 
@@ -727,7 +703,6 @@
 			<article>
 				<header class="hangar-dialog-header">
 					<strong>{t('colony.hangar_nexus_request_title')}</strong>
-					<button class="hangar-dialog-close" onclick={() => requestDialog?.close()} aria-label={t('colony.cancel')}>&#x2715;</button>
 				</header>
 				<div class="hangar-dialog-controls">
 					{#if data.canUseNexusCredit}
@@ -752,12 +727,13 @@
 				<div class="hangar-ship-btn-list">
 					{#each data.shipTypes as type (type.id)}
 						{@const cost = data.shipCosts[type.id]}
-						<button class="hangar-ship-btn" onclick={() => submitRequest(type.id)} disabled={rm.loading || !shipUnlocked(type.id)}>
+						{@const unpaid = !rm.useNexusCredit && credits < effectiveCost(type.id)}
+						<button class="hangar-ship-btn" onclick={() => submitRequest(type.id)} disabled={rm.loading || !shipUnlocked(type.id) || unpaid}>
 							<span class="hangar-ship-btn-name">{shipLabel(type.name)}</span>
 							{#if cost}
 								<span class="hangar-ship-btn-meta">
 									<span class="hangar-ship-btn-chips">
-										<Res res="Cr" amount={effectiveCost(type.id)} />
+										<Res res="Cr" amount={effectiveCost(type.id)} class={unpaid ? 'cost-chip--short' : ''} />
 										<span class="hangar-mission-chip">{durationChip(cost.delivery_ticks)}</span>
 									</span>
 								</span>
@@ -768,9 +744,8 @@
 						</button>
 					{/each}
 				</div>
-				{#if rm.error}<div class="hangar-error hangar-dialog-error">{rm.error}</div>{/if}
-				<div class="hangar-dialog-cancel">
-					<button type="button" class="link-btn" onclick={() => requestDialog?.close()}>{t('colony.cancel')}</button>
+				<div class="dialog-actions">
+					<button type="button" onclick={() => requestDialog?.close()}>{t('colony.cancel')}</button>
 				</div>
 			</article>
 		</dialog>
@@ -780,7 +755,6 @@
 			<article>
 				<header class="hangar-dialog-header">
 					<strong>{t('missions.dialog_title')}</strong>
-					<button class="hangar-dialog-close" onclick={() => missionDialog?.close()} aria-label={t('colony.cancel')}>&#x2715;</button>
 				</header>
 				<div class="hangar-mission-list">
 					{#if missions.length === 0}<p class="hangar-mission-empty">{t('missions.dialog_no_missions')}</p>{/if}
@@ -801,7 +775,7 @@
 									<span class="hangar-mission-family">{t('missions.family_pill', { family: m.family_name ?? '', level: m.family_level ?? 0 })}</span>
 								{/if}
 							</div>
-							<p class="hangar-mission-desc">{m.desc}</p>
+							<p class="hangar-mission-desc"><ResText text={m.desc} /></p>
 							<div class="hangar-mission-yield">
 								<span class="hangar-mission-yield-label">{t('missions.reward_label')}</span>
 								<strong class="hangar-mission-reward"><ResText text={m.reward_label} /></strong>
@@ -812,8 +786,6 @@
 								{/if}
 							</div>
 							<div class="hangar-mission-chips">
-								<span class="ap-chip ap-cost-chip ap-chip--nav">{c.ap_cost} AP</span>
-								{#if c.organika > 0}<span class="hangar-mission-chip"><Res plain res="Or" amount={c.organika} /></span>{/if}
 								<span class="hangar-mission-chip">{durationChip(c.duration)}</span>
 							</div>
 							<p class="hangar-mission-ready-line" class:hangar-mission-gate-hint={blockedByWear(m)}>
@@ -878,14 +850,19 @@
 									disabled={startDisabled(m)}
 								>
 									<span>{mm.loading && sel ? '…' : t('missions.start_button')}</span>
+									<span class="hangar-mission-costs">
+										{#if c.organika > 0}
+											<Res res="Or" amount={c.organika} class={c.organika > m.organika_available ? 'cost-chip--short' : ''} />
+										{/if}
+										<span class="ap-chip ap-cost-chip ap-chip--nav" class:cost-chip--short={c.ap_cost > m.ap_available}>{c.ap_cost} AP</span>
+									</span>
 								</button>
 							</div>
 						</article>
 					{/each}
 				</div>
-				{#if mm.error}<div class="hangar-error hangar-dialog-error">{mm.error}</div>{/if}
-				<div class="hangar-dialog-cancel">
-					<button type="button" class="link-btn" onclick={() => missionDialog?.close()}>{t('colony.cancel')}</button>
+				<div class="dialog-actions">
+					<button type="button" onclick={() => missionDialog?.close()}>{t('colony.cancel')}</button>
 				</div>
 			</article>
 		</dialog>
@@ -905,14 +882,5 @@
 		border: 1px solid #c0c0d8;
 		border-radius: 6px;
 		text-align: center;
-	}
-	.link-btn {
-		background: none;
-		border: none;
-		padding: 0;
-		font: inherit;
-		color: var(--color-accent);
-		text-decoration: underline;
-		cursor: pointer;
 	}
 </style>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ResText from '#lib/components/ResText.svelte';
 	import '#lib/styles/hints.css';
 	import { t } from '#lib/i18n.ts';
 	import type { Shell } from '#lib/stores/shell.ts';
@@ -46,7 +47,7 @@
 {#each s.active_encounter_notices ?? [] as notice, i (i)}
 	<div class="encounter-notice-bar">
 		<span class="encounter-notice-bar__icon" aria-hidden="true">⚠</span>
-		<span class="encounter-notice-bar__text">{notice.text}</span>
+		<span class="encounter-notice-bar__text"><ResText text={notice.text} /></span>
 	</div>
 {/each}
 
@@ -55,9 +56,9 @@
 		class="hint-bar__marquee"
 		class:hint-bar__marquee--run={running}
 		style="--hint-loop: -{loop}px; --hint-time: {Math.max(4, loop / 35)}s"
-		><span class="hint-bar__copy"><span class="hint-bar__txt">{text}</span></span>{#if running}<span
+		><span class="hint-bar__copy"><span class="hint-bar__txt"><ResText text={text} /></span></span>{#if running}<span
 				class="hint-bar__copy"
-				aria-hidden="true"><span class="hint-bar__txt">{text}</span></span
+				aria-hidden="true"><span class="hint-bar__txt"><ResText text={text} /></span></span
 			>{/if}</span
 	>
 {/snippet}
@@ -66,7 +67,7 @@
 	{#if completed}
 		<div class="hint-bar hint-bar--done">
 			<span class="hint-bar__icon hint-bar__icon--done" aria-hidden="true">✓</span>
-			<span class="hint-bar__text">{completed.text}</span>
+			<span class="hint-bar__text"><ResText text={completed.text} /></span>
 		</div>
 	{/if}
 	{#if s.active_hint}

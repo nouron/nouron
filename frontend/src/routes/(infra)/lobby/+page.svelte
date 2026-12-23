@@ -5,6 +5,7 @@
 	import { api, ApiError } from '#lib/stores/api.ts';
 	import { refreshShell } from '#lib/stores/shell.ts';
 	import { t } from '#lib/i18n.ts';
+	import { showToast } from '#lib/stores/toast.ts';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 
 	type RunRow = {
@@ -39,8 +40,6 @@
 	type Result = { ok: boolean; message?: string; errors?: Record<string, string[]> };
 
 	let d = $state<Data | null>(null);
-	let alert = $state<{ type: 'success' | 'error'; text: string } | null>(null);
-	let renameError = $state<string | null>(null);
 	let names = $state<Record<number, string>>({});
 	let busy = $state(false);
 
@@ -66,7 +65,7 @@
 
 	async function start() {
 		const res = await send('/lobby/start');
-		if (!res.ok) return void (alert = { type: 'error', text: res.message ?? '' });
+		if (!res.ok) return void showToast(res.message ?? '');
 		await refreshShell();
 		goto('/colony');
 	}
@@ -85,7 +84,7 @@
 
 	async function doAbandon(id: number) {
 		const res = await send(`/lobby/${id}/abandon`);
-		alert = { type: res.ok ? 'success' : 'error', text: res.message ?? '' };
+		showToast(res.message ?? '', res.ok ? 'info' : 'error');
 		await refreshShell();
 		await load(true);
 	}
@@ -93,16 +92,15 @@
 	// No confirmation: the button only exists while no run is active or pending, so nothing is lost.
 	async function newRun() {
 		const res = await send('/run/new');
-		alert = { type: res.ok ? 'success' : 'error', text: res.message ?? '' };
+		showToast(res.message ?? '', res.ok ? 'info' : 'error');
 		await load();
 	}
 
 	async function rename(id: number, e: SubmitEvent) {
 		e.preventDefault();
-		renameError = null;
 		const res = await send('/colony/name', 'PATCH', { name: names[id] });
-		if (!res.ok) return void (renameError = res.errors?.name?.[0] ?? res.message ?? '');
-		alert = { type: 'success', text: t('lobby.rename_success') };
+		if (!res.ok) return void showToast(res.errors?.name?.[0] ?? res.message ?? '');
+		showToast(t('lobby.rename_success'), 'info');
 	}
 
 	const pill = (status: string) => (status === 'completed' ? 'completed' : 'failed');
@@ -110,12 +108,10 @@
 
 	onMount(() => {
 		load().catch((e) => {
-			if (!(e instanceof ApiError && e.status === 401)) alert = { type: 'error', text: String(e.message ?? e) };
+			if (!(e instanceof ApiError && e.status === 401)) showToast(String(e.message ?? e));
 		});
 	});
 </script>
-
-{#if alert}<p class="infra-alert infra-alert--{alert.type}" role="alert">{alert.text}</p>{/if}
 
 {#if d}
 	<div class="lobby">
@@ -155,7 +151,6 @@
 							<input type="text" bind:value={names[run.id]} minlength="2" maxlength="50" required aria-label={t('lobby.rename_label')} />
 							<button type="submit" class="outline" disabled={busy}>{t('lobby.rename_button')}</button>
 						</form>
-						{#if renameError}<p class="lobby-rename-error">{renameError}</p>{/if}
 						<ul class="lobby-meta">
 							<li>{t('lobby.tick_limit')}: <strong>{run.tick_limit}</strong></li>
 							{#if run.supply_cap !== null}<li>{t('lobby.supply_cap')}: <strong>{run.supply_cap}</strong></li>{/if}
@@ -250,10 +245,6 @@
 	.outline {
 		background: transparent;
 		color: var(--color-accent);
-	}
-	button:disabled {
-		opacity: 0.55;
-		cursor: not-allowed;
 	}
 	.lobby-rename-form input {
 		margin-top: 0;

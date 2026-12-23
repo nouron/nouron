@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Detail sheet for phones (< 600 px): replaces the side panel there. Plain role="dialog" (not a native
+	// Detail sheet for a tile, tech or advisor, the same at every width. Plain role="dialog" (not a native
 	// <dialog>) on purpose, so toasts (z-index 500) stay visible above it. It fills the room between the header rows
 	// and the bottom navigation, which both stay in reach, hence not modal.
 	import { tick, untrack, type Snippet } from 'svelte';
@@ -7,6 +7,7 @@
 	import { page } from '$app/state';
 	import { t } from '#lib/i18n.ts';
 	import { swipeDismiss } from '#lib/swipeDismiss.ts';
+	import { cardIn, cardOut, scrimIn, scrimOut, type Fling } from '#lib/cardMotion.ts';
 
 	let {
 		open,
@@ -44,27 +45,13 @@
 	let opener: HTMLElement | null = null;
 	const titleId = `sheet-title-${Math.random().toString(36).slice(2, 8)}`;
 
-	// The header's height changes with the hint bar, so it is measured, not assumed.
-	let insets = $state('');
-	$effect(() => {
-		if (!open) return;
-		const header = document.querySelector('.app-header');
-		const nav = document.querySelector('.bottom-nav');
-		const measure = () =>
-			(insets = `top: ${Math.max(0, header?.getBoundingClientRect().bottom ?? 0)}px; bottom: ${nav ? window.innerHeight - nav.getBoundingClientRect().top : 0}px`);
-		const ro = new ResizeObserver(measure);
-		for (const el of [header, nav, document.body]) if (el) ro.observe(el);
-		measure();
-		return () => ro.disconnect();
-	});
-
 	// Open/close side effects: remember opener, lock body scroll, move focus in; undo on close.
 	$effect(() => {
 		if (!open) return;
 		opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 		const prevOverflow = document.body.style.overflow;
 		document.body.style.overflow = 'hidden';
-		tick().then(() => closeBtn?.focus());
+		tick().then(() => closeBtn?.focus({ preventScroll: true }));
 		return () => {
 			document.body.style.overflow = prevOverflow;
 			const target = opener && opener !== document.body && opener.isConnected ? opener : returnFocus?.();
@@ -78,8 +65,13 @@
 	let pushed = false;
 	let onTop = false;
 	// Leaving by the navigation below the sheet: the history.back() of the cleanup would cancel that move.
+	let leaving = $state(false);
 	beforeNavigate((nav) => {
-		if (nav.type !== 'popstate') pushed = onTop = false;
+		if (nav.type === 'popstate') return;
+		pushed = onTop = false;
+		// A tap on this page's own navigation tile stays here: just close.
+		if (open && nav.to?.url.pathname === nav.from?.url.pathname) onclose();
+		else leaving = true;
 	});
 	$effect(() => {
 		if (!open) return;
@@ -102,7 +94,15 @@
 
 	// Card look: swipe the card away (lib/swipeDismiss.ts). The card follows the finger while it moves.
 	let dragX = $state(0);
-	const swipe = swipeDismiss({ enabled: () => card, onDrag: (dx) => (dragX = dx), onDismiss: () => onclose() });
+	let fling = $state<Fling>(null);
+	const swipe = swipeDismiss({
+		enabled: () => card,
+		onDrag: (dx) => (dragX = dx),
+		onDismiss: (dx, dy) => {
+			fling = { dx, dy };
+			onclose();
+		}
+	});
 
 	function onKeydown(e: KeyboardEvent) {
 		if (!open || e.key !== 'Escape') return;
@@ -117,7 +117,6 @@
 <svelte:window onkeydowncapture={onKeydown} />
 
 {#if open}
-	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions, a11y_interactive_supports_focus -->
 	<div
 		class="mobile-sheet"
 		class:mobile-sheet--card={card}
@@ -126,16 +125,20 @@
 		class:mobile-sheet--bottom={card && fit && bottom}
 		role="dialog"
 		aria-labelledby={titleId}
-		style={insets}
-		onclick={(e) => {
-			if (card && e.target === e.currentTarget) onclose();
-		}}
 	>
+		<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (Esc and the hidden close button do the same) -->
+		<div class="mobile-sheet__scrim" onclick={() => card && onclose()} in:scrimIn|global out:scrimOut|global={{ skip: leaving }}></div>
 		<!-- svelte-ignore a11y_no_static_element_interactions (swipe is an extra way to close; Esc and the hidden close button stay) -->
 		<div
 			class="mobile-sheet__frame"
 			class:mobile-sheet__frame--drag={dragX !== 0}
-			style={dragX ? `transform: translateX(${dragX}px); opacity: ${Math.max(0.35, 1 - Math.abs(dragX) / 320)}` : ''}
+			style:translate={dragX ? `${dragX}px 0` : undefined}
+			in:cardIn|global
+			out:cardOut|global={{ fling, skip: leaving }}
+			onoutroend={() => {
+				dragX = 0;
+				fling = null;
+			}}
 			ontouchstart={swipe.touchstart}
 			ontouchmove={swipe.touchmove}
 			ontouchend={swipe.touchend}
@@ -157,14 +160,23 @@
 <style>
 	.mobile-sheet {
 		position: fixed;
-		inset: 0;
+		/* Between header and navigation; both heights are measured by the (game) layout. */
+		inset: var(--app-header-h) var(--page-gutter) var(--app-bottom-h);
 		z-index: 190; /* below the header (250) and the navigation: their popovers open over the sheet */
 		display: flex;
 		flex-direction: column;
+		overflow: clip; /* the card slides in and out behind the header and the navigation */
+		pointer-events: none; /* only scrim and card take clicks, so nothing blocks the page while they leave */
+	}
+	.mobile-sheet__scrim {
+		position: absolute;
+		inset: 0;
 		background: #fff;
-		animation: sheet-in 160ms ease-out;
+		pointer-events: auto;
 	}
 	.mobile-sheet__frame {
+		position: relative;
+		pointer-events: auto;
 		display: flex;
 		flex-direction: column;
 		flex: 1;
@@ -181,10 +193,11 @@
 		border-bottom: 2px solid var(--color-accent);
 	}
 	.mobile-sheet__title {
+		/* Same as .card-caption__title. */
 		margin: 0;
-		font-size: 0.95rem;
-		font-weight: 600;
+		font: 600 1.15rem/1.3 var(--font-body);
 		letter-spacing: 0.03em;
+		text-transform: none;
 		min-width: 0;
 		overflow-wrap: break-word;
 	}
@@ -206,10 +219,12 @@
 	/* Card look: the sheet stays the touch area, the card floats on it. No X: tap beside the card, back swipe or Esc. */
 	.mobile-sheet--card {
 		padding: 0.75rem;
+	}
+	.mobile-sheet--card .mobile-sheet__scrim {
 		background: rgba(20, 20, 30, 0.4);
 	}
 	.mobile-sheet__frame {
-		transition: transform 0.18s ease-out, opacity 0.18s ease-out;
+		transition: translate 0.18s ease-out;
 	}
 	.mobile-sheet--fit .mobile-sheet__frame {
 		flex: 0 1 auto;
@@ -276,16 +291,5 @@
 		min-height: 0;
 		overflow-y: auto;
 		overscroll-behavior: contain;
-	}
-	@keyframes sheet-in {
-		from {
-			transform: translateY(24px);
-			opacity: 0;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.mobile-sheet {
-			animation: none;
-		}
 	}
 </style>

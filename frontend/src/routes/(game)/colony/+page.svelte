@@ -9,22 +9,20 @@
 	import '#lib/styles/resources.css';
 	import '#lib/js/colony-hexgrid.js';
 
+	import { dialogOut } from '#lib/cardMotion.ts';
 	import { onMount, tick } from 'svelte';
-	import { fade, fly } from 'svelte/transition';
 	import { page } from '$app/state';
 	import { api, ApiError } from '#lib/stores/api.ts';
 	import { refreshShell, setAp, setHint, shell, type Shell } from '#lib/stores/shell.ts';
 	import { t } from '#lib/i18n.ts';
-	import { clickBatcher } from '#lib/js/clickBatch.ts';
-	import ApUpgradeButton from '#lib/components/ApUpgradeButton.svelte';
-	import EntityChip from '#lib/components/EntityChip.svelte';
-	import { isPhone } from '#lib/stores/viewport.ts';
 	import MobileSheet from '#lib/components/MobileSheet.svelte';
-	import EntityInfo from '#lib/components/EntityInfo.svelte';
+	import { showToast } from '#lib/stores/toast.ts';
 	import { cardTitle } from '#lib/cardTitle.ts';
 	import Typed from '#lib/components/Typed.svelte';
+	import FindAction from './FindAction.svelte';
 	import TileTerrain from './TileTerrain.svelte';
-	import LeveldownDialog, { type LeveldownResult } from './LeveldownDialog.svelte';
+	import BuildingCard, { conditionTone, isPlaced, post } from './BuildingCard.svelte';
+	import CompletionPopup from './CompletionPopup.svelte';
 	import type { ActionResult, AvailableBuilding, Building, ColonyData, Tile } from './types.ts';
 
 	// Legacy global from public/js/colony-hexgrid.js (framework-free, set on window).
@@ -40,18 +38,12 @@
 	let data = $state<ColonyData | null>(null);
 	let loadError = $state('');
 	let selectedTile = $state<Tile | null>(null);
-	// Phones (< 600 px): the tile panel is a full-screen sheet; this flag is its open state (desktop ignores it).
 	let sheetOpen = $state(false);
 	let gridEl = $state<HTMLElement>();
-	let toast = $state<{ msg: string; type: 'error' | 'info' } | null>(null);
-	let levelupNotice = $state<string | null>(null);
 	let eventDiscovery = $state<Tile | null>(null);
-	let leveldownOf = $state<Building | null>(null);
 	// Tutorial popup when a milestone building is finished (B4).
 	let completionPopup = $state<{ title: string; text: string } | null>(null);
 	let busy = $state(false);
-	let repairHover = $state(false);
-	let titleHover = $state(false);
 	// Build mode (pick a building, then a tile) and Harvester relocation mode.
 	let buildMode = $state(false);
 	let pendingBuilding = $state<AvailableBuilding | null>(null);
@@ -65,11 +57,6 @@
 	const panState = { x: 0, y: 0 };
 
 	const key = (tile: { q: number; r: number }) => `${tile.q},${tile.r}`;
-	const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
-	const roman = (n: number) => ROMAN[n - 1] ?? String(n);
-	const PLACEHOLDER =
-		"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Crect width='44' height='44' rx='6' fill='%23e0e0e8'/%3E%3C/svg%3E";
-
 	const apAvailable = $derived($shell?.colony_ap ?? data?.apAvailable ?? 0);
 
 	function buildingForTile(tile: Tile | null): Building | null {
@@ -109,34 +96,6 @@
 	const exploreCostFor = (tile: Tile) =>
 		data?.freeExploreToday ? 0 : (data?.exploreCostPerRing[tile.ring] ?? data?.exploreCostDefault ?? 1);
 
-	// Same tier thresholds as EncounterService::resolveOutcome() (game.encounter.*).
-	function conditionTone(b: Building | null) {
-		if (!b || b.level < 1 || !data) return 'neutral';
-		const pct = b.status_points / (b.max_status_points ?? 20);
-		if (pct < data.criticalThresholdPct) return 'danger';
-		if (pct < data.damagedThresholdPct) return 'warning';
-		return 'neutral';
-	}
-	const canRepair = (b: Building) => b.level >= 1 && b.status_points < (b.max_status_points ?? 20);
-	// One click restores repair_sp status points (fewer near the maximum, AP scale 2026-11-13 §6).
-	const repairSp = (b: Building) => Math.max(1, b.repair_sp ?? 1);
-	const repairStepPct = (b: Building) => Math.round((repairSp(b) * 100) / (b.max_status_points ?? 20));
-	// Segments the next click fills (ghost preview on hover).
-	const repairGhost = (b: Building, i: number) => i > Math.floor(b.status_points) && i <= Math.floor(b.status_points) + repairSp(b);
-	const canLevelUp = (b: Building | null) => !!b && (b.max_level === null || b.level < b.max_level);
-	const canLeveldown = (b: Building) =>
-		b.building_id === data?.ccBuildingId ? b.level > 1 : b.tile_x !== null && b.tile_x !== undefined;
-
-	// CC level gate (mirror of BuildingService::ccLevelTooLow; the server stays the source of truth).
-	function ccGateReason(b: Building): string | null {
-		if (!data || b.building_id === data.ccBuildingId) return null;
-		const d = data;
-		const cc = d.buildings.find((x) => x.building_id === d.ccBuildingId);
-		const required = b.level + 1 - d.buildingCcLevelOffset;
-		if ((cc ? cc.level : d.ccLevel) >= required) return null;
-		return d.ccGateTemplate.replace(':level', String(required));
-	}
-
 	// Find-card flight button: the flight's own costs must be payable (else the server refuses).
 	function flightShortfall(tile: Tile): string | null {
 		const costs = tile.find?.action?.costs;
@@ -171,7 +130,7 @@
 			repairDisplayThreshold: data.repairDisplayThreshold,
 			damagedThresholdPct: data.damagedThresholdPct,
 			criticalThresholdPct: data.criticalThresholdPct,
-			conditionTone,
+			conditionTone: (b: Building | null) => conditionTone(b, data),
 			relocateApPerHex: data.relocateApPerHex,
 			siteMarkerTooltip: t('colony.site_marker_tooltip'),
 			colonistsTooltip: t('colony.map_colonists'),
@@ -197,7 +156,7 @@
 		}
 		if (buildMode && pendingBuilding) {
 			if (hex.isBuildableTile(tile) && !buildingForTile(tile)) placeBuilding(tile);
-			else if ($isPhone) sheetOpen = true; // build menu (with Cancel) instead of a silent no-op
+			else sheetOpen = true; // build menu (with Cancel) instead of a silent no-op
 			return;
 		}
 		// A free, buildable tile opens the build menu straight away (saves a click).
@@ -206,9 +165,8 @@
 		else if (buildMode) cancelBuildMode();
 	}
 
-	// Sheet header on phones: the mode wins, else the building (with tier) or the tile heading.
-	function sheetTitle(tile: Tile | null, b: Building | null, building: boolean, moving: boolean) {
-		if (moving) return t('colony.harvester_move');
+	// Sheet header: the mode wins, else the building (with tier) or the tile heading.
+	function sheetTitle(tile: Tile | null, b: Building | null, building: boolean) {
 		if (building) return t('colony.build_mode_title');
 		if (!tile) return '';
 		if (!b) return tileHeading(tile);
@@ -217,7 +175,7 @@
 
 	// Sheet without content (tile vanished, nothing selected) closes itself.
 	$effect(() => {
-		if (sheetOpen && !selectedTile && !buildMode && !harvesterMoveMode) sheetOpen = false;
+		if (sheetOpen && !selectedTile && !buildMode) sheetOpen = false;
 	});
 
 	function selectTile(tile: Tile) {
@@ -228,23 +186,23 @@
 		}
 		selectedTile = tile;
 		highlight(tile);
-		if ($isPhone && !harvesterMoveMode) sheetOpen = true;
+		if (!harvesterMoveMode) sheetOpen = true;
 	}
 
-	// Deep link ?building=ID&instance=N (techtree detail panel, building chips): select that
+	const isCc = (b: Building) => b.building_id === data?.ccBuildingId;
+
+	// Deep link ?building=ID&instance=N (techtree card, building chips) and the instance tabs: select that
 	// instance's tile and pan to it when it lies outside the visible viewBox.
 	function selectBuildingInstance(buildingId: number, instanceId: number | null) {
 		if (!data) return;
 		const d = data;
-		const isCc = (b: Building) => b.building_id === d.ccBuildingId;
-		const placed = (b: Building) => isCc(b) || (b.tile_x !== null && b.tile_y !== null);
 		const b =
 			instanceId === null
 				? d.buildings
-						.filter((x) => x.building_id === buildingId && placed(x))
+						.filter((x) => x.building_id === buildingId && isPlaced(x, d))
 						.sort((x, y) => x.instance_id - y.instance_id)[0]
 				: d.buildings.find((x) => x.building_id === buildingId && x.instance_id === instanceId);
-		if (!b || !placed(b)) return;
+		if (!b || !isPlaced(b, d)) return;
 		const tile = d.tiles.find((x) => (isCc(b) ? x.q === 0 && x.r === 0 : x.q === b.tile_x && x.r === b.tile_y));
 		if (!tile) return;
 		const svg = gridEl?.querySelector('svg');
@@ -265,29 +223,11 @@
 
 	// ── Actions ─────────────────────────────────────────────────────────────
 
-	let toastTimer: ReturnType<typeof setTimeout>;
-	function showToast(msg: string, type: 'error' | 'info' = 'error') {
-		clearTimeout(toastTimer);
-		toast = { msg, type };
-		toastTimer = setTimeout(() => (toast = null), 3500);
-	}
-	let lvlTimer: ReturnType<typeof setTimeout>;
-	function showLevelup(label: string) {
-		clearTimeout(lvlTimer);
-		levelupNotice = label;
-		lvlTimer = setTimeout(() => (levelupNotice = null), 2200);
-	}
-
-	/** POST an action; the server answers rule violations with 422 + {ok:false,error,message}. */
 	async function act(path: string, body: object): Promise<ActionResult> {
 		busy = true;
-		try {
-			return await api<ActionResult>(path, { method: 'POST', body, allowError: true });
-		} catch {
-			return { ok: false, message: t('colony.network_error') };
-		} finally {
-			busy = false;
-		}
+		const res = await post(path, body);
+		busy = false;
+		return res;
 	}
 
 	/** Merge an action response into local state, then resync the header (AP, resources, hint). */
@@ -314,6 +254,13 @@
 		await tick();
 		redrawGrid();
 		refreshShell();
+	}
+
+	/** What the building card did: level, condition or teardown. */
+	async function applyCard(res: ActionResult) {
+		await apply(res);
+		if (res.leveled_up && res.completion_popup) completionPopup = res.completion_popup;
+		if (res.showHarvesterMoveTip) showToast(t('colony.onboarding_trigger_harvester_move'), 'info');
 	}
 
 	const fail = (res: ActionResult) => showToast(res.message ?? res.error ?? '', 'error');
@@ -365,55 +312,6 @@
 		});
 		if (res.ok) await apply(res);
 		else fail(res);
-	}
-
-	async function repair(b: Building) {
-		const res = await act('/colony/building/repair', { building_id: b.building_id, instance_id: b.instance_id ?? 1 });
-		if (res.ok) await apply(res);
-		else fail(res);
-	}
-
-	// Quick repeated clicks go out as one request with the AP count (clickBatcher).
-	const investBatchers = new Map<string, () => void>();
-	const latestBuilding = new Map<string, Building>();
-	function investAp(b: Building) {
-		const key = `${b.building_id}:${b.instance_id ?? 1}`;
-		latestBuilding.set(key, b);
-		let click = investBatchers.get(key);
-		if (!click) {
-			click = clickBatcher((n) => sendInvest(latestBuilding.get(key)!, n));
-			investBatchers.set(key, click);
-		}
-		click();
-	}
-
-	async function sendInvest(b: Building, ap: number) {
-		const res = await act('/colony/building/invest', { building_id: b.building_id, instance_id: b.instance_id ?? 1, ap });
-		if (!res.ok) {
-			if (res.error === 'building_ap_cap' && b.ap_cap) {
-				// Server says today's allowance is gone: lock the bar without a reload.
-				const cap = res.cap ?? b.ap_cap.cap;
-				await apply({ ok: true, building: { ...b, ap_cap: { cap, spent: cap, remaining: 0 } } });
-			}
-			let msg = res.message ?? res.error ?? '';
-			if (res.error === 'resource_limit' && res.cost?.[3])
-				msg += ` (${t('colony.regolith_needed', { needed: res.cost[3], have: data?.regolith ?? 0 })})`;
-			return showToast(msg, 'error');
-		}
-		if (res.ap_cap !== undefined && res.building) res.building.ap_cap = res.ap_cap;
-		await apply(res);
-		if (res.leveled_up && res.building) showLevelup(res.building.label);
-		// Blade reloaded for a newly unlocked nav entry; apply() already refreshed the shell (nav gates).
-		if (res.leveled_up && res.completion_popup) completionPopup = res.completion_popup;
-		if (res.showHarvesterMoveTip) showToast(t('colony.onboarding_trigger_harvester_move'), 'info');
-	}
-
-	async function leveldownDone(res: LeveldownResult) {
-		leveldownOf = null;
-		if (!res.ok) return fail(res as ActionResult);
-		await apply(res as ActionResult);
-		if (res.tile_released) document.querySelector('.tile-panel')?.scrollTo({ top: 0 });
-		showToast(res.construction_cancelled ? t('colony.leveldown_cancelled_done') : t('colony.leveldown_done'), 'info');
 	}
 
 	// ── Build mode ──────────────────────────────────────────────────────────
@@ -481,7 +379,7 @@
 	}
 
 	const sites = $derived(data?.buildings.filter((b) => b.level === 0 && b.tile_x !== null) ?? []);
-	const chip = (k: string) => data?.buildingCatalog[k] ?? { label: k, tooltip: { description: '' } };
+	const buildingName = (k: string) => data?.buildingCatalog[k]?.label ?? k;
 
 	// ── Harvester relocation ────────────────────────────────────────────────
 
@@ -518,8 +416,8 @@
 		buildMode = false;
 		pendingBuilding = null;
 		selectedTile = null;
-		sheetOpen = false; // pick the target on the map; a floating Cancel button stays reachable on phones
-		if ($isPhone) showToast(t('colony.harvester_move_mode_hint'), 'info');
+		sheetOpen = false; // pick the target on the map; a floating Cancel button stays reachable
+		showToast(data?.tiles.some(isHarvesterTarget) ? t('colony.harvester_move_mode_hint') : t('colony.harvester_move_no_targets'), 'info');
 		redrawSoon();
 	}
 
@@ -654,10 +552,12 @@
 					if (match && !match.locked) {
 						buildMode = true;
 						pendingBuilding = match;
-						if ($isPhone) sheetOpen = true; // show the picked building and Cancel
+						sheetOpen = true; // show the picked building and Cancel
 						redrawSoon();
 					} else showToast(t('colony.build_link_unavailable'), 'info');
 				}
+				// Deep link ?move=1 (techtree card of the harvester): pick its new field straight away.
+				if (params.has('move') && movableHarvester()) startHarvesterMove();
 				const linked = parseInt(params.get('building') ?? '', 10);
 				if (!buildId && linked) selectBuildingInstance(linked, parseInt(params.get('instance') ?? '', 10) || null);
 			})
@@ -704,20 +604,15 @@
 			{/if}
 		</div>
 
+		{#snippet scanButton(tile: Tile)}
+			<button class="tile-action-btn" onclick={() => deepScan(tile)}>
+				<span class="tile-action-btn__body">{t('colony.deep_scan')}</span>
+				<span class="ap-chip ap-cost-chip ap-chip--nav" aria-hidden="true">{data?.deepScanAp} AP</span>
+			</button>
+		{/snippet}
+
 		{#snippet panel()}
-			{#if harvesterMoveMode && data}
-				<div class="tile-panel-action-strip">
-					<div class="tile-actions">
-						<button class="tile-action-btn" onclick={cancelHarvesterMove}>{t('colony.cancel')}</button>
-					</div>
-				</div>
-				<div class="tile-panel-header tile-panel-header--hideable"><h3>{t('colony.harvester_move')}</h3></div>
-				<div class="tile-panel-body">
-					<p class="build-mode-hint">
-						{data.tiles.some(isHarvesterTarget) ? t('colony.harvester_move_mode_hint') : t('colony.harvester_move_no_targets')}
-					</p>
-				</div>
-			{:else if buildMode && data}
+			{#if buildMode && data}
 				{@const d = data}
 				<div class="tile-panel-action-strip">
 					<div class="tile-actions">
@@ -726,7 +621,6 @@
 						>
 					</div>
 				</div>
-				<div class="tile-panel-header tile-panel-header--hideable"><h3>{t('colony.build_mode_title')}</h3></div>
 				<div class="tile-panel-body">
 					{#if buildTargetTile && selectedTile}
 						<div class="build-target-tile">
@@ -747,14 +641,7 @@
 
 					{#if pendingBuilding}
 						<p class="build-mode-selected">
-							<strong
-								><EntityChip
-									type="building"
-									entityKey={pendingBuilding.key}
-									label={chip(pendingBuilding.key).label}
-									tooltip={chip(pendingBuilding.key).tooltip}
-								/></strong
-							>
+							<ResText text={buildingName(pendingBuilding.key)} />
 							&nbsp;&mdash; {t('colony.select_tile_hint')}
 						</p>
 					{/if}
@@ -767,12 +654,7 @@
 								{#each sites as b (b.building_id + '-' + b.instance_id)}
 									<li class="building-list-item building-list-item--inprogress">
 										<span class="building-list-name"
-											><EntityChip
-												type="building"
-												entityKey={b.building_key}
-												label={chip(b.building_key).label}
-												tooltip={chip(b.building_key).tooltip}
-											/></span
+											><ResText text={buildingName(b.building_key)} /></span
 										>
 										<span class="building-list-ap">{b.ap_spend} / {b.ap_for_levelup} AP</span>
 									</li>
@@ -804,12 +686,7 @@
 								{#if b.is_path}<span class="building-list-focus" title={t('colony.focus_tip')}>{t('colony.focus_' + b.key)}</span>{/if}
 								<div class="building-list-row">
 									<span class="building-list-name"
-										><EntityChip
-											type="building"
-											entityKey={b.key}
-											label={chip(b.key).label}
-											tooltip={chip(b.key).tooltip}
-										/></span
+										><ResText text={buildingName(b.key)} /></span
 									>
 									<span class="building-list-row-right"
 										><span class="building-list-ap">{b.ap_for_levelup} AP</span></span
@@ -848,7 +725,7 @@
 										{#each shownReasons as r (r.kind)}
 											<li class="building-list-reason building-list-reason--{r.kind}">
 												{#if r.kind === 'locked'}<i class="bi bi-lock-fill" aria-hidden="true"></i>{/if}
-												{r.text}
+												<ResText text={r.text} />
 											</li>
 										{/each}
 									</ul>
@@ -861,277 +738,83 @@
 				{@const tile = selectedTile}
 				{@const b = selectedBuilding}
 
-				<!-- Context title: name + level; the full "Level x / max" sits in a hover popup. -->
-				<div class="tile-panel-title">
-					{#if b}
-						<div class="tile-panel-title__row">
-							<!-- svelte-ignore a11y_no_static_element_interactions -->
-							<span
-								class="tile-panel-title__name tile-panel-title__name--hoverable"
-								onmouseenter={() => (titleHover = true)}
-								onmouseleave={() => (titleHover = false)}
-							>
-								<span>{buildingLabel(b.building_key)}</span>
-								{#if b.level > 0}
-									<span>{b.tier_label ? ` ${roman(b.level)} – ${b.tier_label}` : ` | ${b.level}`}</span>
-								{/if}
-								{#if titleHover && b.level > 0}
-									<div class="res-popup">
-										{#if b.tier_label}
-											{b.tier_label} — {roman(b.level)}{b.max_level ? ` / ${roman(b.max_level)}` : ''}
-										{:else if b.max_level}
-											{t('colony.level_popup', { level: b.level, max: b.max_level })}
-										{:else}
-											{t('colony.level_popup_uncapped', { level: b.level })}
-										{/if}
-									</div>
-								{/if}
-							</span>
-						</div>
-					{:else}
-						<span class="tile-panel-title__name">{tileHeading(tile)}</span>
-					{/if}
-				</div>
-
-				<!-- Action strip: quick actions on desktop, the primary action surface on mobile. -->
-				<div class="tile-panel-action-strip">
-					<div class="tile-actions">
-						{#if !tile.is_explored}
-							<button class="tile-action-btn" onclick={() => explore(tile)}>
-								<span class="tile-action-btn__body">{t('colony.explore')}</span>
-								<span class="ap-chip ap-cost-chip ap-chip--nav" aria-hidden="true">{exploreCostFor(tile)} AP</span>
-							</button>
-						{/if}
-						{#if tile.has_signal && !tile.is_deep_scanned}
-							<button class="tile-action-btn" onclick={() => deepScan(tile)}>
-								<span class="tile-action-btn__body">{t('colony.deep_scan')}</span>
-								<span class="ap-chip ap-cost-chip ap-chip--nav" aria-hidden="true">{data.deepScanAp} AP</span>
-							</button>
-						{/if}
-						{#if b && b.level >= 1}
-							{@const ok = canRepair(b)}
-							{@const tone = conditionTone(b)}
-							<button
-								class="tile-action-btn tile-action-btn--barred"
-								class:tile-action-btn--secondary={!ok}
-								class:tile-action-btn--hascap={!ok}
-								class:tile-action-btn--capped={!ok}
-								aria-disabled={ok ? undefined : 'true'}
-								aria-describedby={ok ? undefined : 'repair-full-tip'}
-								onmouseenter={() => (repairHover = true)}
-								onmouseleave={() => (repairHover = false)}
-								onclick={() => ok && repair(b)}
-							>
-								<span class="tile-action-btn__body">
-									<span class="tile-action-btn__main">{t('colony.repair')} +{repairStepPct(b)} %</span>
-								</span>
-								<span class="tile-action-btn__costs">
-									{#if ok && b.repair_cost > 0}
-										<Res plain
-											res="RG"
-											amount={b.repair_cost}
-											class={b.repair_cost > data.regolith ? 'cost-chip--short' : ''}
-											aria-hidden="true"
-										/>
-									{/if}
-									<span class="ap-chip ap-cost-chip ap-chip--build" aria-hidden="true">1 AP</span>
-								</span>
-								{#if ok}
-									<span
-										class="btn-segbar btn-segbar--status"
-										class:btn-segbar--status--warning={tone === 'warning'}
-										class:btn-segbar--status--danger={tone === 'danger'}
-										aria-hidden="true"
+				{#if b}
+					<BuildingCard
+						{b}
+						{data}
+						{tile}
+						oninstance={(id) => selectBuildingInstance(b.building_id, id)}
+						onapply={applyCard}
+					>
+						{#snippet actions()}
+							<FindAction {tile} {flightShortfall} onsalvage={salvage} onflight={findFlight} />
+							{#if tile.has_signal && !tile.is_deep_scanned}
+								{@render scanButton(tile)}
+							{/if}
+							{#if b.building_key === 'building_harvester' && b.level > 0 && !b.in_transit}
+								<button class="tile-action-btn tile-action-btn--secondary" onclick={() => startHarvesterMove()}>
+									<span class="tile-action-btn__body">{t('colony.harvester_move')}</span>
+									<span class="ap-chip ap-cost-chip ap-chip--build" aria-hidden="true"
+										>{t('colony.ap_per_tile', { n: data!.relocateApPerHex })}</span
 									>
-										{#each Array.from({ length: b.max_status_points ?? 20 }, (_, k) => k + 1) as i (i)}
-											<span
-												class="btn-seg"
-												class:btn-seg--filled={i <= b.status_points}
-												class:btn-seg--ghost={repairHover && repairGhost(b, i)}
-											></span>
-										{/each}
-									</span>
-								{/if}
-								<span id="repair-full-tip" class="tile-action-btn__tip" role="tooltip"
-									>{t('colony.repair_full_tooltip')}</span
-								>
-							</button>
-						{/if}
-						{#if b && canLevelUp(b)}
-							<ApUpgradeButton
-								row={b}
-								label={b.ap_spend === 0
-									? t('colony.levelup_start', { level: b.level + 1, ap: b.ap_for_levelup })
-									: `${t('colony.invest_ap')} ${b.ap_spend}/${b.ap_for_levelup}`}
-								secondary={canRepair(b)}
-								gateReason={ccGateReason(b)}
-								rg={b.ap_spend === 0 ? (b.levelup_cost ?? 0) : 0}
-								regolith={data.regolith}
-								onclick={() => investAp(b)}
-							/>
-						{/if}
-						{#if b?.building_key === 'building_harvester' && b.in_transit}
-							<p class="tile-action-note">{t('colony.harvester_in_transit')}</p>
-						{/if}
-						{#if b?.building_key === 'building_harvester' && b.level > 0 && !b.in_transit}
-							<button class="tile-action-btn tile-action-btn--secondary" onclick={() => startHarvesterMove()}>
-								<span class="tile-action-btn__body">{t('colony.harvester_move')}</span>
-								<span class="ap-chip ap-cost-chip ap-chip--build" aria-hidden="true"
-									>{t('colony.ap_per_tile', { n: data.relocateApPerHex })}</span
-								>
-							</button>
-						{/if}
-						{#if !b && hex.isBuildableTile(tile)}
-							<button class="tile-action-btn tile-action-btn--secondary" onclick={() => startBuildForTile(tile)}>
-								<span class="tile-action-btn__body">{t('colony.build')}</span>
-							</button>
-						{/if}
-						<!-- Relocate the first Harvester straight from a valid target tile. -->
-						{#if !b && canMoveHarvesterHere(tile)}
-							<button class="tile-action-btn tile-action-btn--secondary" onclick={() => moveHarvesterHere(tile)}>
-								<span class="tile-action-btn__body">{t('colony.harvester_move')}</span>
-								<span class="ap-chip ap-cost-chip ap-chip--build" aria-hidden="true">{harvesterMoveCostTo(tile)} AP</span>
-							</button>
-						{/if}
+								</button>
+							{/if}
+						{/snippet}
+					</BuildingCard>
+				{:else}
+					<div class="tile-panel-action-strip">
+						<div class="tile-actions">
+							{#if !tile.is_explored}
+								<button class="tile-action-btn" onclick={() => explore(tile)}>
+									<span class="tile-action-btn__body">{t('colony.explore')}</span>
+									<span class="ap-chip ap-cost-chip ap-chip--nav" aria-hidden="true">{exploreCostFor(tile)} AP</span>
+								</button>
+							{/if}
+							{#if tile.has_signal && !tile.is_deep_scanned}
+								{@render scanButton(tile)}
+							{/if}
+							{#if hex.isBuildableTile(tile)}
+								<button class="tile-action-btn tile-action-btn--secondary" onclick={() => startBuildForTile(tile)}>
+									<span class="tile-action-btn__body">{t('colony.build')}</span>
+								</button>
+							{/if}
+							<!-- Relocate the first Harvester straight from a valid target tile. -->
+							{#if canMoveHarvesterHere(tile)}
+								<button class="tile-action-btn tile-action-btn--secondary" onclick={() => moveHarvesterHere(tile)}>
+									<span class="tile-action-btn__body">{t('colony.harvester_move')}</span>
+									<span class="ap-chip ap-cost-chip ap-chip--build" aria-hidden="true">{harvesterMoveCostTo(tile)} AP</span>
+								</button>
+							{/if}
+						</div>
 					</div>
-				</div>
 
-				<div class="tile-panel-body">
-					{#if b}
-						<div class="tile-building">
-							{#if b.image_slug}
-								<div class="building-detail-wrap">
-									<div class="building-detail-img-wrap">
-										<img
-											class="building-detail-img"
-											src="/img/buildings/{b.image_slug}.webp"
-											alt={b.label}
-											onerror={(e) => {
-												const img = e.currentTarget as HTMLImageElement;
-												img.onerror = null;
-												img.src = PLACEHOLDER;
-											}}
-										/>
-										{#if $isPhone}
-											<div class="card-caption">
-												<h3 class="card-caption__title">{sheetTitle(tile, b, false, false)}</h3>
-											</div>
-										{/if}
-									</div>
-								</div>
-							{/if}
-							<EntityInfo
-								description={b.description}
-								required={b.required_list ?? []}
-								colonists={b.workplaces ?? 0}
-								level={b.level}
-								maxLevel={b.max_level}
-								condition={{ sp: Math.trunc(b.status_points), max: b.max_status_points ?? 20 }}
-								now={b.effects_current_level ?? []}
-								next={b.unlocks_next_level ?? []}
-							/>
-
-							<!-- Before the first AP the upgrade button shows the cost; only afterwards is there something to add. -->
-							{#if canLevelUp(b) && (b.levelup_cost ?? 0) > 0 && b.ap_spend > 0}
-								<p class="tile-building-levelup-cost">
-									<span>{t('colony.levelup_cost_label')}</span>
-									<Res res="RG" amount={b.levelup_cost} />
-									<span
-										>{t('colony.levelup_cost_already_paid')}</span
-									>
-								</p>
-							{/if}
-							{#if canLevelUp(b) && b.first_level_prepaid}
-								<p class="tile-building-levelup-cost">{t('colony.first_level_prepaid')}</p>
-							{/if}
-							{#if b.level === 0}
-								<div class="tile-under-construction">{t('colony.under_construction')}</div>
-							{/if}
-
-							{#if tile.regolith_remaining !== undefined}
-								<p class="tile-building-regolith-remaining">
-									<span>{t('colony.harvester_regolith_remaining_label')}</span>
-									<Res res="RG" amount="{tile.regolith_remaining} / {tile.regolith_max}" />
-								</p>
-							{/if}
-							{#if tile.sols_remaining !== undefined && tile.sols_remaining !== null}
-								<p
-									class="tile-building-sols-remaining"
-									class:tile-building-sols-remaining--warn={tile.sols_remaining <= 3}
-								>
-									<span>{t('colony.harvester_sols_remaining_label')}</span>
-									<span>{t('colony.sols_remaining', { n: tile.sols_remaining })}</span>
-								</p>
-							{/if}
-
-							<details class="tile-terrain-disclosure">
-								<summary>{t('colony.terrain_details')}</summary>
-								<TileTerrain
-									{tile}
-									built
-									{tileTypeName}
-									{eventTypeName}
-									{flightShortfall}
-									onsalvage={salvage}
-									onflight={findFlight}
-								/>
-							</details>
-
-							<!-- Rückbau: free of charge (no AP chip), always confirmed in the dialog. -->
-							{#if canLeveldown(b)}
-								<div class="tile-leveldown">
-									<button type="button" class="tile-action-btn tile-leveldown__btn" onclick={() => (leveldownOf = b)}>
-										<span class="tile-action-btn__body"
-											>{b.level === 0 ? t('colony.leveldown_cancel_construction') : t('colony.leveldown')}</span
-										>
-									</button>
-								</div>
-							{/if}
-						</div>
-					{:else}
+					<div class="tile-panel-body">
 						<TileTerrain {tile} {tileTypeName} {eventTypeName} {flightShortfall} onsalvage={salvage} onflight={findFlight} />
-					{/if}
-				</div>
-			{:else}
-				<div class="tile-panel-body">
-					<div class="tile-panel-empty"><p>{t('colony.click_tile_hint')}</p></div>
-				</div>
+					</div>
+				{/if}
 			{/if}
 		{/snippet}
 
-		{#if $isPhone}
-			<MobileSheet
-				open={sheetOpen}
-				title={sheetTitle(selectedTile, selectedBuilding, buildMode, harvesterMoveMode)}
-				onclose={() => (sheetOpen = false)}
-				returnFocus={() => gridEl}
-				bodyClass="tile-panel tile-panel--sheet"
-				card
-				fit={!(selectedBuilding?.image_slug && !buildMode && !harvesterMoveMode)}
-				bottom
-				captioned={!!selectedBuilding?.image_slug && !buildMode && !harvesterMoveMode}
-			>
-				{@render panel()}
-			</MobileSheet>
-		{:else}
-			<aside class="tile-panel">{@render panel()}</aside>
-		{/if}
+		<MobileSheet
+			open={sheetOpen}
+			title={sheetTitle(selectedTile, selectedBuilding, buildMode)}
+			onclose={() => (sheetOpen = false)}
+			returnFocus={() => gridEl}
+			bodyClass="tile-panel tile-panel--sheet"
+			card
+			fit={!(selectedBuilding?.image_slug && !buildMode)}
+			bottom
+			captioned={!!selectedBuilding?.image_slug && !buildMode}
+		>
+			{@render panel()}
+		</MobileSheet>
 	</div>
 </div>
 
-{#if $isPhone && harvesterMoveMode && !sheetOpen}
+{#if harvesterMoveMode && !sheetOpen}
 	<button type="button" class="harvester-move-cancel" onclick={cancelHarvesterMove}>
 		{t('colony.harvester_move_cancel_float')}
 	</button>
-{/if}
-
-{#if leveldownOf}
-	<LeveldownDialog
-		building={leveldownOf}
-		label={buildingLabel(leveldownOf.building_key)}
-		onclose={() => (leveldownOf = null)}
-		ondone={leveldownDone}
-	/>
 {/if}
 
 {#if eventDiscovery}
@@ -1140,49 +823,21 @@
 		class="sol-modal discovery-dialog"
 		{@attach (el: HTMLDialogElement) => el.showModal()}
 		onclose={() => (eventDiscovery = null)}
+		out:dialogOut
 	>
 		<article>
 			<header><h3>{t('colony.discovery_title')}</h3></header>
 			<p class="discovery-event-name">{eventTypeName(ev.event_type ?? '')}</p>
 			{#if eventDescription(ev.event_type ?? '')}
-				<p class="discovery-event-desc"><Typed text={eventDescription(ev.event_type ?? '') ?? ''} /></p>
+				<p class="discovery-event-desc"><Typed text={eventDescription(ev.event_type ?? '') ?? ''} names /></p>
 			{/if}
-			<footer><button class="dialog-primary" onclick={() => (eventDiscovery = null)}>{t('colony.discovery_dismiss')}</button></footer>
+			<footer class="dialog-actions"><button class="dialog-primary" onclick={() => (eventDiscovery = null)}>{t('colony.discovery_dismiss')}</button></footer>
 		</article>
 	</dialog>
 {/if}
 
 {#if data?.supplyCapFull}<InfoSheet screen="supply_full" ondismiss={() => data && (data.supplyCapFull = false)} />{/if}
-<svelte:window onkeydown={(e) => e.key === 'Escape' && (completionPopup = null)} />
-
-{#if completionPopup}
-	<div class="first-visit-popup">
-		<div class="first-visit-popup__card" role="dialog" aria-modal="true">
-			<div class="first-visit-popup__icon" aria-hidden="true">ℹ</div>
-			<div class="first-visit-popup__body">
-				<p class="first-visit-popup__title">{completionPopup.title}</p>
-				<p class="first-visit-popup__text"><Typed text={completionPopup.text} /></p>
-			</div>
-			<button class="first-visit-popup__dismiss" type="button" onclick={() => (completionPopup = null)}>
-				{t('colony.first_visit_dismiss')}
-			</button>
-		</div>
-	</div>
-{/if}
-
-{#if toast}
-	<div class="colony-toast colony-toast--{toast.type}" aria-live="polite" role="status" transition:fade>
-		<ResText text={toast.msg} />
-	</div>
-{/if}
-
-{#if levelupNotice}
-	<div class="colony-levelup-notice" aria-live="polite" in:fly={{ y: 30, duration: 350 }} out:fade>
-		<span class="levelup-icon">✓</span>
-		<span>{t('colony.levelup_built')}</span>
-		<strong>{levelupNotice}</strong>
-	</div>
-{/if}
+<CompletionPopup popup={completionPopup} onclose={() => (completionPopup = null)} />
 
 <style>
 	.load-error {

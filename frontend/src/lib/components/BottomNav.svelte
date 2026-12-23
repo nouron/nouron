@@ -1,7 +1,8 @@
 <script lang="ts">
-	// Bottom navigation: two bars (colony / account), desktop and mobile alike. The route picks the bar, the rightmost
-	// tile swaps them by sliding. Groups with a sub-navigation open a tile row directly above the bar.
+	// Bottom navigation: two bars (colony / account). With enough room both stand side by side; below that the route
+	// picks the bar and the rightmost tile swaps them by sliding. Groups with a sub-navigation open a tile row directly above the bar.
 	import { tick } from 'svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 	import { page } from '$app/state';
 	import { t } from '#lib/i18n.ts';
 	import type { Shell } from '#lib/stores/shell.ts';
@@ -53,14 +54,17 @@
 	// Manual swap; the next route change falls back to the bar of that screen.
 	let override = $state<'colony' | 'account' | null>(null);
 	const bar = $derived(override ?? (infra ? 'account' : 'colony'));
-	const groups = $derived(bar === 'account' ? account : colony);
 	// Both bars sit side by side in one sliding track.
 	const panes = $derived([
 		{ name: 'colony', groups: colony },
 		{ name: 'account', groups: account }
 	]);
 	// Without a running run there is no colony to switch to.
-	const canSwap = $derived(!infra || s.in_active_run);
+	const hasColony = $derived(!infra || s.in_active_run);
+	const roomy = new MediaQuery('min-width: 768px');
+	const both = $derived(hasColony && roomy.current);
+	const canSwap = $derived(hasColony && !both);
+	const groups = $derived(both ? [...colony, ...account] : bar === 'account' ? account : colony);
 
 	let openKey = $state<string | null>(null);
 	let root = $state<HTMLElement>();
@@ -131,10 +135,10 @@
 {/snippet}
 
 <nav class="bottom-nav" aria-label={t('colony.nav_main_aria')} bind:this={root}>
-	<div class="viewport">
-		<div class="track" class:track--account={bar === 'account'}>
+	<div class="viewport" class:viewport--both={both}>
+		<div class="track" class:track--account={!both && bar === 'account'}>
 			{#each panes as pane (pane.name)}
-				<div class="pane" inert={pane.name !== bar}>
+				<div class="pane" inert={!both && pane.name !== bar}>
 					{#each pane.groups as g (g.key)}
 						{@const active = groupActive(g)}
 						<div class="slot">
@@ -227,6 +231,20 @@
 		flex: 0 0 25%;
 		min-width: 0;
 		display: flex;
+	}
+	/* Seven equal fields: four colony, three account. */
+	.viewport--both {
+		flex: 1;
+	}
+	.viewport--both .pane {
+		flex: 4 1 0;
+	}
+	.viewport--both .pane + .pane {
+		flex-grow: 3;
+		border-left: 1px solid var(--color-navbar-border);
+	}
+	.viewport--both .slot {
+		flex: 1 1 0;
 	}
 	.tile {
 		position: relative;

@@ -28,7 +28,7 @@
 		{#if PICTURES[screen]}<img src="/img/buildings/{PICTURES[screen]}.webp" alt="" />{:else}ℹ{/if}
 	</div>
 	<h3 class="info-card__title">{t(`colony.first_visit_${screen}_title`)}</h3>
-	<p class="info-card__text"><Typed text={t(`colony.first_visit_${screen}_text`)} /></p>
+	<p class="info-card__text"><Typed text={t(`colony.first_visit_${screen}_text`)} names /></p>
 	<button type="button" class="info-card__dismiss" onclick={dismiss}>{t('colony.first_visit_dismiss')}</button>
 </div>
 

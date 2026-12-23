@@ -1,5 +1,6 @@
 // Shapes of GET /api/v1/colony (ColonyController::data) and the action responses.
 import type { ApRow } from '#lib/components/ApUpgradeButton.svelte';
+import type { Gains } from '#lib/components/EntityInfo.svelte';
 
 export type Find = {
 	rg: number;
@@ -33,7 +34,7 @@ export type Tile = {
 	[k: string]: unknown;
 };
 
-export type Building = ApRow & {
+export type Building = ApRow & Gains & {
 	building_id: number;
 	instance_id: number;
 	building_key: string;
@@ -47,8 +48,6 @@ export type Building = ApRow & {
 	image_slug: string | null;
 	description: string | null;
 	required_list: string[];
-	unlocks_next_level: { text?: string; chip?: { cls: string; abbr: string; value: string | number } }[];
-	effects_current_level: { text?: string; chip?: { cls: string; abbr: string; value: string | number } }[];
 	workplaces: number;
 	in_transit: boolean;
 	levelup_cost: number;
@@ -67,7 +66,7 @@ export type ColonyData = {
 	buildingCcLevelOffset: number;
 	ccGateTemplate: string;
 	ccBuildingId: number;
-	buildingCatalog: Record<string, { label: string; tooltip: { description: string } }>;
+	buildingCatalog: Record<string, { label: string }>;
 	apAvailable: number;
 	regolith: number;
 	werkstoffe: number;

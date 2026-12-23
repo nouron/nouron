@@ -60,28 +60,14 @@
     }
 }
 
-/* Cap reached: same look as a disabled button, but stays focusable (no :disabled)
+/* Cap reached: the disabled look comes from controls.css; the button stays focusable (no :disabled)
    so the explanatory tooltip shows on hover and keyboard focus. */
-.tile-action-btn--capped {
-    cursor: not-allowed;
-}
-.tile-action-btn--capped > :not(.tile-action-btn__tip):not(.btn-segbar) {
-    opacity: 0.4;
-}
-.tile-action-btn.tile-action-btn--capped:not(.tile-action-btn--secondary):hover {
-    background: var(--color-accent);
-}
-.tile-action-btn--secondary.tile-action-btn--capped:hover {
-    background: transparent;
-    border-color: #7a9ab8;
-    color: #4a6a88;
-}
 .tile-action-btn__tip {
     display: none;
     position: absolute;
     left: 0;
     right: 0;
-    top: calc(100% + 0.35rem);
+    bottom: calc(100% + 0.35rem); /* above: nothing stands below a card's button */
     padding: 0.45rem 0.6rem;
     border-radius: 4px;
     background: #333;
@@ -98,31 +84,43 @@
 }
 
 /* Red primary variant (no Reparieren button next to it, e.g. Kenntnis): green on red
-   is unreadable, so the bar switches to white tones. Capped keeps the red background
-   and full-opacity bar; only label and chip are dimmed. The light (secondary) variant
-   above is untouched. */
-.ap-upgrade-btn:not(.tile-action-btn--secondary) .btn-seg {
+   is unreadable, so the bar switches to white tones. The light (secondary) and the grey
+   (capped) variant above are untouched. */
+.ap-upgrade-btn:not(.tile-action-btn--secondary, .tile-action-btn--capped) .btn-seg {
     background: rgba(255, 255, 255, 0.3);
 }
-.ap-upgrade-btn:not(.tile-action-btn--secondary) .btn-seg--filled {
+.ap-upgrade-btn:not(.tile-action-btn--secondary, .tile-action-btn--capped) .btn-seg--filled {
     background: #fff;
 }
-.ap-upgrade-btn:not(.tile-action-btn--secondary) .btn-seg--today {
+.ap-upgrade-btn:not(.tile-action-btn--secondary, .tile-action-btn--capped) .btn-seg--today {
     background: #c8f7d4;
 }
-.ap-upgrade-btn:not(.tile-action-btn--secondary) .btn-seg--free {
+.ap-upgrade-btn:not(.tile-action-btn--secondary, .tile-action-btn--capped) .btn-seg--free {
     background: transparent;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8);
 }
-.ap-upgrade-btn:not(.tile-action-btn--secondary) .btn-seg--locked {
+.ap-upgrade-btn:not(.tile-action-btn--secondary, .tile-action-btn--capped) .btn-seg--locked {
     background: rgba(255, 255, 255, 0.1);
 }
-.ap-upgrade-btn:not(.tile-action-btn--secondary) .btn-seg-limit {
+.ap-upgrade-btn:not(.tile-action-btn--secondary, .tile-action-btn--capped) .btn-seg-limit {
     background: #fff;
     box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.65);
 }
 @media (hover: hover) and (pointer: fine) {
-    .ap-upgrade-btn:not(.tile-action-btn--secondary) .btn-seg--ghost {
+    .ap-upgrade-btn:not(.tile-action-btn--secondary, .tile-action-btn--capped) .btn-seg--ghost {
         background: rgba(255, 255, 255, 0.7);
     }
+}
+
+/* Why it cannot be raised yet: always readable, above the button. */
+.ap-upgrade-reason {
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.35;
+    color: var(--color-warning-fg);
+}
+
+.ap-upgrade-btn__limit {
+    font-size: 0.72rem;
+    font-weight: 500;
 }
