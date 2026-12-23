@@ -25,8 +25,8 @@ Befunde aus Aufräum-Prüfung, Code-Audit und Oberflächen-Audit. Nummern bleibe
 
 ### Offen
 
-- [ ] **A12 Arbeitskopien und Stashes:** `../nouron-assets`, `../nouron-config`, zwei „Teleport“-Stashes. **Owner entscheidet.** Der Godot-Zweig wird nicht weiterverfolgt (Test); seine uncommitteten Änderungen standen schon in `dev/godot-port`.
-- [ ] **A18 Zwei Gebäude zeigen dasselbe Bild:** `depot.webp` und `security-hub.webp` sind identisch (schon vor der Umwandlung).
+- [x] **A12 Arbeitskopien und Stashes:** `../nouron-assets`, `../nouron-config`, zwei „Teleport“-Stashes: alles gelöscht (Owner 2026-12-23). Der Godot-Zweig wird nicht weiterverfolgt (Test); seine uncommitteten Änderungen standen schon in `dev/godot-port`.
+- [x] **A18 Zwei Gebäude zeigen dasselbe Bild:** Die Leitstelle (`security-hub.webp`) hat ein eigenes. `depot.webp` gehört zu keinem Gebäude mehr (Depot im Juni entfernt).
 - **Nicht anfassen:** `public/img/_*` (Rohbilder, nirgends sonst gesichert), `.antigravity-plugin/`.
 
 ### PHP-Werkzeuge: migrieren? (Owner 2026-12-22, geprüft; Stand im Tag `letzter-php-stand`)
@@ -107,3 +107,20 @@ Geprüft: alle Seiten mit frischem und spätem Spielstand auf 320, 390 und 1280 
 - [x] **U10 Techtree-Zeichenfläche hat keinen sichtbaren Fokusrahmen.**
 
 Nicht geprüft: Sol-Bericht, Zielbildschirm, Ergebnis-Seite, Hangar-Dialoge, Screenreader, echtes Gerät.
+
+## UI-Review zum Umbau „zentrale Spalte“ (2026-12-23)
+
+Behoben: Beraterkarte im Techtree kam mitten ins Bild, Karte blieb beim Tipp auf die eigene Navigationskachel hängen, Karussell verrutschte beim Tabben, „Bau abgeschlossen“ war kein Toast, Limit-Text überlappte den AP-Chip.
+
+Danach umgesetzt (2026-12-23):
+
+- [x] Knöpfe am Handy immer sichtbar: Aktionen im Techtree und in der Cantina unten anheften wie in der Kolonie.
+- [x] Fehlende Kommandozentrale-Stufe als Text über dem Ausbau-Knopf statt im Tooltip.
+- [x] „Nicht bezahlbar“ schon am Knopf zeigen: Kolonisten-Zulage, Nexus-Import, Schiffsanforderung.
+- [x] Missionsauswahl und gesperrte Schiffe: Grund voll lesbar, Kosten im Knopf, gemeinsame graue Optik.
+- [x] Knöpfe und Links unter 44 px vergrößern (Dialoge, Rückbau, „Terrain & Standort“, Verhandeln, Karussellpfeile).
+- [x] Techtree-Links: feste Blauwerte (Kontrast 3,3:1) durch Nebenknopf ersetzen; Bildmaße der Karte in `EntityCard` festlegen.
+- [x] Beraterkarte im Techtree etwas zu hoch; Rückbau-Knopf wird von der Knopfleiste angeschnitten.
+- [x] Hinweisleiste: alter Text beim Wechsel kurz dreizeilig über der Kopfzeile.
+- [x] Politur: Wischen über die Tab-Reihe, Titel der Feldkarten, Layout „Schiff anfordern“, Vorlesenamen in der Cantina, doppelte Regeln in `advisors.css`.
+- [x] Owner-Entscheidungen: Variante C2: Zustand als Balken neben der Stufe, Rückbau direkt dahinter, Reparieren über Ausbauen; Terrain später als eigene Karte; Schließkreuze weg; Farbbalken wird zum Kästchen vor dem Titel.

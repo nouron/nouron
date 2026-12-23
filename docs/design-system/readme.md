@@ -20,7 +20,7 @@ This is the only product surface in the repo — a single browser game (no separ
 - `components/` — 12 React primitives grouped by concern:
   - `components/core/` — **Button**, **Card**
   - `components/navigation/` — **Navbar**, **SubnavTabs**
-  - `components/data/` — **ResourceChip**, **ResourceBar**, **APChip**, **StatusBadge**, **EntityChip**, **Table**, **ProgressBar**
+  - `components/data/` — **ResourceChip**, **ResourceBar**, **APChip**, **StatusBadge**, **EntityChip** (im Spiel abgelöst durch `.kind-name`, siehe `docs/frontend-conventions.md`), **Table**, **ProgressBar**
   - `components/feedback/` — **Dialog** (beveled sci-fi confirm/info modal)
   - `components/forms/` — **Input**, **Select**, **Checkbox**, **Switch**, **RangeSlider**, **FormField** (label/hint/error wrapper)
 - `ui_kits/colony/` — click-through recreation of the Lobby and in-run Colony screens.
@@ -68,6 +68,7 @@ A second pass added the **Dialog** (`dialogs.css`'s `.sol-modal` — beveled cor
 - **Transparency & blur:** reserved for modal/dialog scrims (`rgba(26,26,30,.55–.78)` + `backdrop-filter: blur(2–3px)`) and the Cantina surface panel — never for everyday surfaces.
 - **Imagery:** illustrated/hand-drawn WebP artwork (buildings, advisor portraits, NPC characters, starfields, cantina scenes) — no photography, no pixel art. Warm-neutral, painterly, 2× HiDPI-delivered. See `docs/adr/0001-graphics-asset-format.md` in the source repo for the full spec.
 - **Layout:** slim top bar (wordmark left; right: trust, AP ring, square End-Sol button with the Sol number inside), below it a full-width materials row (icon + amount, always visible), below that a one-line hint bar (ticker when the text does not fit, expandable). Bottom navigation in a run: colony, lab, cantina, hangar, data archive, menu. Outside a run (lobby, codex, settings) the bottom navigation carries those destinations instead.
+- **One centred column** (`--page-max` in `app.css`) holds everything at every width; desktop looks and behaves like mobile.
 - **Responsive breakpoints (fixed set, do not add more):** mobile ≤599px, tablet ≤767px, desktop ≥768px, wide ≥900px. The bottom navigation is identical on desktop and mobile (no nav-specific breakpoints).
 
 ## Interaction patterns
@@ -86,8 +87,9 @@ Rules that came out of the owner's play-tests in November 2026. They apply to ev
 - **The main action is one large button at the card's bottom edge**, full card width, at least 44px high (48px on phones).
 - **A one-off cost is a chip inside that button** (label left, "CR 300" right), as with building. Recurring cost and gain stand as one line above it ("CR 10 je Sol · +1 AP"). AP cost follows the same chip rule.
 - **No confirmation popup when the card already shows everything.** The click acts. Popups stay for actions that lose something (firing an advisor, ending a Sol with AP left, tearing down a building) — that boundary is the working rule so far, not yet an explicit owner decision.
-- **Cannot afford = disabled button plus red cost chip**, no error text. Only the button face fades, the chip stays readable.
-- **Rare refusals** from the server appear as a quiet grey line on the card, never as a banner or alert.
+- **Cannot afford = disabled button plus red cost chip**, no error text. A disabled button is neutral grey (never a paler accent), the red chip stays readable.
+- **Buttons end the card or dialog.** Nothing stands below them; errors, successes and notices are toasts.
+- **Refusals** from the server appear as a toast, never as text on the card.
 - **Locked cards** dim their content only, not the panel; the lock line stays fully readable.
 
 **Materials row and hints**

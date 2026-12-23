@@ -1,4 +1,6 @@
 # ADR 0002: Entity-Chip-Rendering — Strukturierte Segmente statt Platzhalter-Strings
+
+> **Abgelöst (2026-12-23):** Das Protokoll liefert Namen als Text, das Frontend erkennt sie und zeigt sie mit Rechteck und fettem Namen (`docs/frontend-conventions.md`).
 Datum: 2026-06-07
 Status: Akzeptiert
 
