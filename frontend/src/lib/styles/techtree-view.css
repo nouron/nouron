@@ -16,16 +16,16 @@
     --tt-border-strong: #d0d0dc;
     --tt-accent: var(--color-accent, #8c2030);
     --tt-anthracite: #333333;
-    --tt-cb: #5599dd;
+    --tt-cb: var(--kind-building);
     --tt-cb-fg: #1e40af;
     --tt-cb-bg: #dbeafe;
-    --tt-ck: #27ae60;
+    --tt-ck: var(--kind-research);
     --tt-ck-fg: #166534;
     --tt-ck-bg: #dcfce7;
-    --tt-cs: #d4a017;
+    --tt-cs: var(--kind-ship);
     --tt-cs-fg: #7a5500;
     --tt-cs-bg: #fef3c7;
-    --tt-ca: #7c65cc;
+    --tt-ca: var(--kind-personell);
     --tt-ca-fg: #5b21b6;
     --tt-ca-bg: #ede9fe;
     position: relative;
@@ -71,10 +71,8 @@
     background: var(--tt-ca);
 }
 
-@media (max-width: 720px) {
-    .tt-leg {
-        white-space: normal;
-    }
+.tt-leg {
+    white-space: normal;
 }
 
 /* ── Stage (height is set by techtree-view.js: viewport below the sticky header) ── */
@@ -83,13 +81,6 @@
     overflow: hidden;
     min-height: 320px;
     background: var(--tt-bg);
-}
-
-/* Desktop: the open sidebar takes its width from the stage instead of covering it. */
-@media (min-width: 600px) {
-    .techtree-page--panel .techtree-stage {
-        margin-right: 300px;
-    }
 }
 
 .techtree-canvas {
@@ -117,7 +108,7 @@
     outline: none;
 }
 
-/* Column dots (phones only; hidden by the script on wider screens) */
+/* Column dots (hidden by the script while the whole tree fits) */
 .techtree-dots {
     position: absolute;
     z-index: 2;
@@ -177,193 +168,20 @@
 }
 
 /* ── Tech detail panel (replaces dialog) ─────────────────── */
-/* Desktop: right sidebar that starts where the canvas stage starts (--tt-top is measured by
-   techtree-view.js because the sticky header's height is dynamic), so the nav stays usable.
-   Phones (<600px): bottom sheet over the lower part of the canvas. */
-.tech-panel {
-    position: fixed;
-    top: var(--tt-top, 0px);
-    right: 0;
-    bottom: var(--app-bottom-h);
-    width: 300px;
-    background: #fff;
-    border-left: 1px solid var(--color-border, #e8e8ec);
-    box-shadow: -4px 0 24px rgba(0, 0, 0, 0.12);
-    z-index: 151;
-    overflow-y: auto;
-    transition: transform 0.2s ease;
-    padding: 0;
-}
 
-/* Phones (<600px): the detail lives in MobileSheet (full-screen dialog); its body carries .tech-panel--sheet, which
-   only cancels the sidebar positioning. Title, X and bottom close button are provided by the sheet header. */
-.tech-panel--sheet {
-    position: static;
-    width: auto;
-    border: none;
-    box-shadow: none;
-    z-index: auto;
-    transition: none;
-    overflow-y: auto;
-}
-.tech-panel.tech-panel--sheet .detail-x,
-.tech-panel.tech-panel--sheet .detail-title,
-.tech-panel.tech-panel--sheet .detail-close {
-    display: none !important; /* beats the close-cross rule in controls.css */
-}
-
-.tech-panel.tech-panel--sheet .detail-body {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-    align-content: start;
-}
-.tech-panel.tech-panel--sheet .detail-body > :not(.detail-row),
-.tech-panel.tech-panel--sheet .detail-body > .detail-row--instances {
-    grid-column: 1 / -1;
-}
-.tech-panel.tech-panel--sheet .detail-body > .detail-row {
-    margin-top: 0;
-    min-width: 0;
-}
-.tech-panel.tech-panel--sheet .detail-inner .building-detail-img {
-    max-height: 22dvh;
-}
-/* Phone card: keep the spacing tight so most knowledge fits without scrolling. */
+/* Same inset as the building card in the colony (.building-card). */
 .tech-panel.tech-panel--sheet .detail-inner {
-    padding: 0 1.25rem 1rem;
+    padding: 1rem 1rem 0;
     min-height: 0;
-}
-.tech-panel.tech-panel--sheet .detail-head {
-    margin-bottom: 0.5rem;
-}
-.tech-panel.tech-panel--sheet .detail-inner .building-detail-img-wrap {
-    margin-bottom: 0.5rem;
 }
 .tech-panel.tech-panel--sheet .detail-body {
     gap: 0.6rem 1rem;
 }
 
 .tech-panel .detail-inner {
-    --detail-accent: #3b82f6;
-    --detail-accent-bg: #eff4fe;
-    --detail-accent-line: rgba(59, 130, 246, 0.3);
-    border-top: 4px solid var(--detail-accent);
-    /* Extra top padding: the panel now overlays the header (see .tech-panel
-       above), so the title needs its own breathing room instead of relying
-       on sitting just below the resource bar. */
-    padding: 1.75rem 1.25rem 1.5rem;
     display: flex;
     flex-direction: column;
-    min-height: 100%;
     position: relative;
-    background: none;
-    overflow: visible;
-}
-
-.tech-panel .detail-cat-building {
-    --detail-accent: #3b82f6;
-    --detail-accent-bg: #eff4fe;
-    --detail-accent-line: rgba(59, 130, 246, 0.3);
-}
-.tech-panel .detail-cat-research {
-    --detail-accent: #10b981;
-    --detail-accent-bg: #ecf9f5;
-    --detail-accent-line: rgba(16, 185, 129, 0.3);
-}
-.tech-panel .detail-cat-ship {
-    --detail-accent: #f59e0b;
-    --detail-accent-bg: #fef8ec;
-    --detail-accent-line: rgba(245, 158, 11, 0.3);
-}
-.tech-panel .detail-cat-personell {
-    --detail-accent: #8b5cf6;
-    --detail-accent-bg: #f4f0fe;
-    --detail-accent-line: rgba(139, 92, 246, 0.3);
-}
-
-.tech-panel .detail-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    margin-bottom: 1rem;
-}
-
-.tech-panel .detail-badges {
-    display: flex;
-    gap: 0.4rem;
-    align-items: center;
-    flex-wrap: wrap;
-}
-
-.tech-panel .detail-type-badge {
-    font-size: 0.62rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--detail-accent);
-    background: var(--detail-accent-bg);
-    border: 1px solid var(--detail-accent-line);
-    padding: 3px 8px;
-    border-radius: var(--radius-pill);
-}
-
-.tech-panel .detail-x {
-    background: none;
-    border: none;
-    font-size: 1.3rem;
-    line-height: 1;
-    color: var(--color-text-secondary, #9a9aa4);
-    cursor: pointer;
-    padding: 0.1rem 0.2rem;
-    flex-shrink: 0;
-    margin: -0.1rem -0.2rem 0 0.5rem;
-    border-radius: var(--radius-sm, 4px);
-    transition:
-        color 0.12s,
-        background 0.12s;
-}
-
-.tech-panel .detail-x:hover {
-    color: var(--color-text-primary, #1a1a1e);
-    background: rgba(0, 0, 0, 0.05);
-}
-
-/* Full-bleed building image in techtree detail-inner (padding: 1.25rem) */
-.tech-panel .detail-inner .building-detail-img-wrap {
-    width: calc(100% + 2.5rem);
-    margin: 0 -1.25rem 1rem;
-    overflow: hidden;
-}
-
-.tech-panel .detail-inner .building-detail-img {
-    width: 100%;
-    height: auto;
-    display: block;
-    object-fit: cover;
-}
-
-/* Effect-description paragraph reads as supplementary copy, not body text —
-   sized to match .detail-ap-hint's existing "secondary helper text" weight
-   in this panel rather than colony.css's generic 0.8rem default, which read
-   too large next to the 0.62–0.64rem meta labels around it. */
-.tech-panel .building-detail-description {
-    font-size: 0.75rem;
-    line-height: 1.45;
-    color: var(--color-text-secondary, #9a9aa4);
-    opacity: 1;
-    margin: 0 0 1rem;
-}
-
-.tech-panel .detail-title {
-    margin: 0 0 1rem;
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: var(--color-text-primary, #1a1a1e);
-    line-height: 1.3;
-    word-break: break-word;
-    position: relative;
-    z-index: 2;
 }
 
 .tech-panel .detail-body {
@@ -376,22 +194,6 @@
     z-index: 1;
 }
 
-.tech-panel .detail-row {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    color: var(--color-text-primary, #333);
-    padding: 0;
-}
-
-/* Single spacing rhythm: rows within the same per-type wrapper use this
-   margin, top-level siblings (e.g. the AP-invest block) use .detail-body's
-   flex gap above — both set to the same 1rem so the panel doesn't mix two
-   different vertical rhythms. */
-.tech-panel .detail-row + .detail-row {
-    margin-top: 1.25rem;
-}
-
 .tech-panel .detail-row-label {
     font-size: 0.64rem;
     font-weight: 700;
@@ -400,187 +202,11 @@
     color: var(--color-text-secondary, #9a9aa4);
 }
 
-/* Values should read exactly as unobtrusive as .building-detail-description
-   above (Owner-Fund 2026-09-02, round 3: size+weight alone weren't enough —
-   the near-black text-primary color was still the dominant reason these
-   rows looked bold/prominent). Match secondary color + regular weight. */
-.tech-panel .detail-row > span:not(.detail-row-label),
-.tech-panel .detail-row > ul {
-    font-size: 0.78rem;
-    font-weight: 400;
-    color: var(--color-text-secondary, #9a9aa4);
-}
-
-.tech-panel .detail-list {
-    margin: 0;
-    padding: 0;
-    padding-left: 0;
-    list-style: none;
-    list-style-position: outside;
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-}
-
-/* Explicit reset — Pico's base `ul`/`li` rules otherwise leave a
-   marker-position gutter even with list-style: none on the parent alone
-   (Owner-Fund 2026-09-02: Voraussetzungen/Effekte list items read as
-   indented relative to the row label above them). */
-.tech-panel .detail-list li {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-    line-height: 1.4;
-    font-weight: 400;
-    color: var(--color-text-secondary, #9a9aa4);
-    font-size: 0.78rem;
-    margin: 0;
-    padding: 0;
-    padding-left: 0;
-    list-style: none;
-}
-
-/* Chip-cloud variant: "Voraussetzungen" and "Effekte" entries render as
-   res-chip badges (resource chip or neutral fallback chip), not full lines
-   of prose — wrap them like a chip row instead of stacking one per line. */
-.tech-panel .detail-list--chips {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-}
-
-.tech-panel .detail-list--chips li {
-    display: inline-flex;
-}
-
-.tech-panel .detail-close {
-    display: block;
-    width: 100%;
-    padding: 0.75rem;
-    margin-top: 1.5rem;
-    border: 1px solid var(--color-border-strong, #d0d0dc);
-    background: transparent;
-    color: var(--color-text-primary, #2c2c2c);
-    cursor: pointer;
-    font-size: 0.85rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    border-radius: var(--radius-sm, 4px);
-    transition:
-        background 0.12s,
-        color 0.12s,
-        border-color 0.12s;
-}
-
-.tech-panel .detail-close:hover {
-    background: var(--color-text-primary, #2c2c2c);
-    border-color: var(--color-text-primary, #2c2c2c);
-    color: #fff;
-}
-
-/* Read-only instance list (A43): one row per placed instance — level,
-   condition, "Zum Tile" deep link. Same Pico list reset as .detail-list. */
-.tech-panel .detail-row.detail-row--instances {
-    margin-top: 1.25rem;
-}
-
-.tech-panel .detail-instance-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-}
-
-.tech-panel .detail-instance-list .detail-instance {
-    display: flex;
-    align-items: baseline;
-    gap: 0.75rem;
-    margin: 0;
-    padding: 0.3rem 0;
-    list-style: none;
-    font-size: 0.78rem;
-    color: var(--color-text-secondary, #9a9aa4);
-    border-bottom: 1px solid var(--color-border, #e8e8ec);
-    white-space: nowrap;
-}
-
-.tech-panel .detail-instance-list .detail-instance-level {
-    font-weight: 500;
-    color: var(--color-text-primary, #333);
-}
-
-.tech-panel .detail-instance-list .detail-instance-link {
-    margin-left: auto;
-    color: var(--detail-accent);
-    font-weight: 500;
-    text-decoration: none;
-    white-space: nowrap;
-}
-
-.tech-panel .detail-instance-list .detail-instance-link:hover {
-    text-decoration: underline;
-}
-
-.tech-panel .detail-cta-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    margin-top: 1rem;
-    padding: 0.6rem 1rem;
-    background: var(--detail-accent-bg);
-    border: 1px solid var(--detail-accent-line);
-    border-radius: var(--radius-sm, 4px);
-    color: var(--detail-accent);
-    font-size: 0.9rem;
-    font-weight: 600;
-    text-decoration: none;
-    transition:
-        background 0.12s,
-        border-color 0.12s;
-}
-
-.tech-panel .detail-cta-link:hover {
-    background: var(--detail-accent);
-    border-color: var(--detail-accent);
-    color: #fff;
-    text-decoration: none;
-}
-
 .tech-panel .detail-ap-hint {
     font-size: 0.75rem;
     color: var(--color-text-secondary, #9a9aa4);
     margin: 0.6rem 0 0;
     line-height: 1.4;
-}
-
-/* ── Toast (invest/levelup feedback) ──────────────────────── */
-
-.techtree-toast {
-    position: fixed;
-    bottom: calc(var(--app-bottom-h) + 1.5rem);
-    left: 50%;
-    transform: translateX(-50%);
-    max-width: 320px;
-    padding: 0.5rem 1rem;
-    border-radius: 4px;
-    font-size: 0.85rem;
-    font-weight: 500;
-    line-height: 1.4;
-    z-index: 500;
-    pointer-events: none;
-    color: #fff;
-    background: #7f1d1d;
-}
-
-.techtree-toast--error {
-    background: #7f1d1d;
-}
-
-.techtree-toast--info {
-    background: #14532d;
 }
 
 /* Start / overview as plain tabs over the top of the stage. */
@@ -603,22 +229,10 @@
     padding: 0;
 }
 
-/* Phone sheet: the picture box follows the picture, requirements take a full row (the two effect columns sit side by side). */
-.tech-panel.tech-panel--sheet .detail-inner .building-detail-img-wrap {
-    aspect-ratio: auto;
-}
-.tech-panel.tech-panel--sheet .detail-body > .detail-row--wide {
-    grid-column: 1 / -1;
-}
-.tech-panel.tech-panel--sheet .res-chip,
-.tile-panel--sheet .detail-row .res-chip {
+.tech-panel.tech-panel--sheet .res-chip {
     white-space: normal;
 }
 
-/* Whole picture, never a crop. */
-.tech-panel.tech-panel--sheet .detail-inner .building-detail-img {
-    object-fit: contain;
-}
 /* The boxes are tall enough to run under the dots: fade them out there. */
 .techtree-dots {
     bottom: 0;
@@ -626,46 +240,6 @@
     background: linear-gradient(transparent, var(--color-bg, #fff) 70%);
 }
 
-/* Full-bleed picture in the sheet: the caption takes the detail's side padding itself. */
-.tech-panel--sheet .card-caption {
-    padding-left: 1.25rem;
-    padding-right: 1.25rem;
-}
-
-/* Phone card: type and status line left out, like on the colony card (owner 2026-12-21). */
-.tech-panel.tech-panel--sheet .detail-head {
-    display: none;
-}
-
 .tech-panel.tech-panel--sheet .detail-body {
     margin-top: 0.7rem;
-}
-
-/* Desktop panel shows the card's content: name lies over the picture (caption), so type badge and title go;
-   the close cross stays as panel chrome. */
-.tech-panel:not(.tech-panel--sheet) .detail-badges,
-.tech-panel:not(.tech-panel--sheet) .detail-title {
-    display: none;
-}
-.tech-panel:not(.tech-panel--sheet) .detail-head {
-    justify-content: flex-end;
-    margin-bottom: 0.5rem;
-}
-.tech-panel .tech-panel__x {
-    position: absolute;
-    top: 0.6rem;
-    right: 0.6rem;
-    z-index: 4;
-}
-.tech-panel .building-detail-img-wrap {
-    position: relative; /* the caption lies over its foot */
-}
-.tech-panel .building-detail-img-wrap .card-caption {
-    padding-left: 1.25rem;
-    padding-right: 1.25rem;
-}
-/* The advisor card has its own turn symbol top right: the cross goes top left. */
-.tech-panel .tech-panel__x {
-    right: auto;
-    left: 0.6rem;
 }

@@ -1,41 +1,33 @@
 /* carousel.css — shared card-carousel primitives (Berater, Hangar, future screens)
  *
- * Pattern: horizontal swipe carousel with arrow nav (tablet) + dot pager (mobile).
+ * Pattern: horizontal swipe carousel with floating arrows + dot pager.
  * The Cantina panorama reuses the swipe (4 screen-wide pages, its own arrows on the picture).
  *
- * Breakpoints:
- *   ≥900px  — all cards visible in a row, arrows + dots hidden
- *   768–899 — one card at a time, arrow buttons visible
- *   <768px  — one card full-width, arrows hidden, dots visible, touch-swipe only
+ * Same at every width: one card centred, its neighbours peeking in, dots below, arrows floating at both edges.
  */
 
 /* ── Wrapper: arrows + viewport row ──────────────────────────────────────── */
 
 .carousel-wrapper {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 0.75rem;
     margin-bottom: 1rem;
 }
 
 .carousel-viewport {
-    overflow: hidden;
+    --slide-w: min(calc(100vw - 4rem), 380px); /* one card */
+    overflow: clip; /* not hidden: the browser would scroll a focused card into view on its own */
     flex: 1;
+    min-width: 0;
     touch-action: pan-y; /* allow vertical scroll; horizontal swipe handled by JS */
 }
 
 .carousel-track {
     display: flex;
+    padding-inline: calc(50% - var(--slide-w) / 2);
     gap: 1rem;
     transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-
-/* Desktop: all cards in a single row, no programmatic transform needed */
-@media (min-width: 900px) {
-    .carousel-track {
-        flex-wrap: nowrap;
-        justify-content: center;
-    }
 }
 
 /* ── Arrow buttons ────────────────────────────────────────────────────────── */
@@ -45,9 +37,9 @@
     border: 1px solid var(--color-border);
     border-radius: 50%;
     corner-shape: round;
-    width: 36px;
-    height: 36px;
-    min-width: 36px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -68,23 +60,20 @@
     cursor: default;
 }
 
-/* Arrows only on tablet (900–768px); hidden on desktop (not needed) and mobile (swipe only) */
-@media (min-width: 900px) {
-    .carousel-arrow {
-        display: none;
-    }
+/* Always there, floating over the cards at the left and right edge instead of taking a column of their own. */
+.carousel-wrapper > .carousel-arrow {
+    position: absolute;
+    z-index: 5;
+    top: calc(50% - 22px);
+    left: 4px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+.carousel-wrapper > .carousel-arrow:last-child {
+    left: auto;
+    right: 4px;
 }
 
-@media (max-width: 767px) {
-    .carousel-arrow {
-        display: none;
-    }
-    .carousel-wrapper {
-        gap: 0;
-    }
-}
-
-/* ── Dot pager (mobile only) ──────────────────────────────────────────────── */
+/* ── Dot pager ──────────────────────────────────────────────── */
 
 .carousel-dots {
     display: flex;
@@ -128,19 +117,11 @@
     background: var(--color-accent);
 }
 
-@media (min-width: 900px) {
-    .carousel-dots {
-        display: none;
-    }
-}
-
-/* Sliding (below 900px, one card at a time): cards only move left and right.
+/* Sliding: cards only move left and right.
    No lift and no shadow for the current card: that reads as a card coming forward while the other steps back. */
-@media (max-width: 899px) {
-    .carousel-track > [class*="-card--current"],
-    .carousel-track > [class*="-card"] {
-        transform: none;
-        box-shadow: none;
-        transition: none;
-    }
+.carousel-track > [class*="-card--current"],
+.carousel-track > [class*="-card"] {
+    transform: none;
+    box-shadow: none;
+    transition: none;
 }

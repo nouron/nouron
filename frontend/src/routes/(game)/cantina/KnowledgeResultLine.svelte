@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	export type EffectLine = { text?: string; chip?: { cls: string; abbr: string; value: string | number } | null };
+	import type { Effect } from '#lib/components/EntityInfo.svelte';
 	/** knowledge_result payload of a cantina bonus (silent research, spec 2026-11-11-tomas-rat-rueckmeldung). */
 	export type KnowledgeResult = {
 		accepted?: boolean;
@@ -8,7 +8,7 @@
 		ap_invested: number;
 		level: number;
 		leveled_up: boolean;
-		effects: EffectLine[];
+		effects: Effect[];
 		ap_forfeited: number;
 		block_reason: string | null;
 		block_label: string | null;
@@ -46,10 +46,8 @@
 			<p class="knowledge-result__effects">
 				{#each result.effects as line, i (i)}
 					<span class="knowledge-result__effect">
-						{line.text}
-						{#if line.chip}
-							<Res res={line.chip.cls} label={line.chip.abbr} amount={line.chip.value} />
-						{/if}
+						{line.label}
+						{#if line.cls}<Res plain res={line.cls} label="" amount={line.gain} />{:else}<strong>{line.gain}</strong>{/if}
 					</span>
 				{/each}
 			</p>

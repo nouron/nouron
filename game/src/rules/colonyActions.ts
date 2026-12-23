@@ -50,7 +50,12 @@ export function salvageFind(state: GameState, q: number, r: number): void {
   booked('find_self', rg);
   tile.eventType = null;
   tile.isDeepScanned = false;
-  state.events.push({ tick: state.tick, event: 'colony.tile_salvaged', area: 'colony', params: { completed: true } });
+  state.events.push({
+    tick: state.tick,
+    event: 'colony.tile_salvaged',
+    area: 'colony',
+    params: { completed: true, rg },
+  });
 }
 
 /** One stipend per Sol; its trust counts at the next Sol change. */

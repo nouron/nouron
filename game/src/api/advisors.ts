@@ -5,6 +5,7 @@ import { apAvailable, isLocked } from '../rules/ap.ts';
 import { levelOf } from '../rules/economy.ts';
 import { BAR, COMMAND_CENTER, HANGAR, SCIENCELAB } from '../rules/ids.ts';
 import type { GameState } from '../state.ts';
+import { advisorEffects } from './gains.ts';
 import type { Translate } from './i18n.ts';
 import type { Ctx, Res, Routes } from './index.ts';
 import type { RunEntry } from './session.ts';
@@ -93,6 +94,7 @@ function slots(state: GameState, t: Translate) {
             upkeep: upkeep[String(advisor.rank)] ?? 10,
           }
         : null,
+      gains: advisorEffects(key, advisor?.rank ?? 0, t),
       is_path_open: false,
       preview_advisor_key: null,
       path_choices: [],

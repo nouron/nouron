@@ -38,14 +38,15 @@ export function planFindFlight(state: GameState, shipId: number, q: number | und
   return { target: { q: tile.q, r: tile.r }, distance, ap: rules.ap_cost, organics: distance * rules.organika_per_sol };
 }
 
-/** Brings the find home. False if it is no longer there or the ship cannot carry it. */
-export function completeFindFlight(state: GameState, target: { q: number; r: number }, shipId: number): boolean {
+/** Brings the find home and returns its Regolith. Null if it is no longer there or the ship cannot carry it. */
+export function completeFindFlight(state: GameState, target: { q: number; r: number }, shipId: number): number | null {
   const tile = tileAt(state, target.q, target.r);
   const type = tile?.eventType ?? null;
-  if (!tile?.isDeepScanned || !isFind(type) || !canCarry(shipId, type)) return false;
-  state.resources.regolith += config.game.finds.types[type].rg;
-  booked('find_flight', config.game.finds.types[type].rg);
+  if (!tile?.isDeepScanned || !isFind(type) || !canCarry(shipId, type)) return null;
+  const { rg } = config.game.finds.types[type];
+  state.resources.regolith += rg;
+  booked('find_flight', rg);
   tile.eventType = null;
   tile.isDeepScanned = false;
-  return true;
+  return rg;
 }

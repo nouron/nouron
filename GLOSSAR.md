@@ -52,7 +52,7 @@ Eine Sache, ein Name. Die Spalte **Spielbegriff** ist der Name im UI und in alle
 | Analytiker | `scientist` | Forschung; kommt mit dem Labor, sein Fach-Deckel hebt den Forschungs-Deckel jeder Kenntnis. |
 | Raumfahrer | `pilot` | Erkundung und Flüge; kommt mit dem Hangar, sein Fach-Deckel hebt den Training-Deckel. |
 | Konsul | `trader` | Handel; kommt mit der Cantina. |
-| Stratege | `strategist` | Zurückgestellt. |
+| Stratege | – | Nicht im Spiel; Daten und Texte am 2026-12-23 entfernt. |
 | Rang | `rank` | Junior ist Rang 1; jeder Rang erhöht genau eine Zahl, Pool-AP oder Fach-Deckel. |
 
 ## Zeit und Phasen

@@ -73,6 +73,13 @@
     }
 }
 
+/* One line like the live bar, or a long text would run over the header. */
+.hint-bar--done .hint-bar__text {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
 .hint-bar__icon--done {
     background: #16a34a;
 }
@@ -219,8 +226,9 @@
     border-radius: 0.3rem;
     color: #3f3f46;
     cursor: pointer;
-    font-size: 0.75rem;
-    padding: 0.2rem 0.55rem;
+    min-height: 44px;
+    font-size: 0.8rem;
+    padding: 0.2rem 1rem;
     margin: 0;
     box-shadow: none;
 }

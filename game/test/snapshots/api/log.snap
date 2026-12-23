@@ -10,7 +10,6 @@
     "event": "hangar.mission_aborted",
     "area": "hangar",
     "segments": [],
-    "icon": "bi-journal-text",
     "text": "hangar.mission_aborted"
    },
    {
@@ -19,7 +18,6 @@
     "event": "hangar.mission_failed",
     "area": "hangar",
     "segments": [],
-    "icon": "bi-journal-text",
     "text": "hangar.mission_failed"
    },
    {
@@ -28,7 +26,6 @@
     "event": "hangar.mission_completed",
     "area": "hangar",
     "segments": [],
-    "icon": "bi-journal-text",
     "text": "hangar.mission_completed"
    },
    {
@@ -44,7 +41,7 @@
      {
       "type": "amount",
       "abbr": "CR",
-      "value": -100,
+      "value": 100,
       "variant": "res"
      },
      {
@@ -52,7 +49,6 @@
       "value": "⟦comm_log.seg_paid_out⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "colony.stipend_purchased"
    },
    {
@@ -76,7 +72,6 @@
       "value": "⟦comm_log.seg_received⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "colony.passive_credits"
    },
    {
@@ -87,23 +82,13 @@
     "segments": [
      {
       "type": "text",
-      "value": "⟦comm_log.seg_level_of⟧"
-     },
-     {
-      "type": "knowledge",
-      "key": "knowledge_geology",
-      "label": "⟦techtree.knowledge_geology⟧",
-      "tooltip": {
-       "level": 1,
-       "link": "/nexus-db"
-      }
+      "value": "⟦techtree.knowledge_geology⟧"
      },
      {
       "type": "text",
       "value": "⟦comm_log.seg_level_down|{\"level\":1}⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "techtree.level_down"
    },
    {
@@ -114,24 +99,13 @@
     "segments": [
      {
       "type": "text",
-      "value": "⟦comm_log.seg_level_of⟧"
-     },
-     {
-      "type": "building",
-      "key": "building_housingComplex",
-      "label": "⟦techtree.building_housingComplex⟧",
-      "tooltip": {
-       "level": 0,
-       "link": "/colony?building=28",
-       "link_label": "⟦entity_chip.label_tile_link⟧"
-      }
+      "value": "⟦techtree.building_housingComplex⟧"
      },
      {
       "type": "text",
       "value": "⟦comm_log.seg_level_down|{\"level\":0}⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "techtree.level_down"
    },
    {
@@ -145,7 +119,6 @@
       "value": "⟦comm_log.desc.storm_resolved|{\"abgewehrt\":1,\"beschaedigt\":2,\"kritisch\":0}⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "encounter.storm_resolved"
    },
    {
@@ -156,10 +129,9 @@
     "segments": [
      {
       "type": "text",
-      "value": "⟦comm_log.desc.tile_salvaged_done⟧"
+      "value": "⟦comm_log.desc.tile_salvaged_done⟧."
      }
     ],
-    "icon": "bi-journal-text",
     "text": "colony.tile_salvaged"
    },
    {
@@ -168,7 +140,6 @@
     "event": "colony.unknown_thing",
     "area": "colony",
     "segments": [],
-    "icon": "bi-journal-text",
     "text": "colony.unknown_thing"
    },
    {
@@ -182,7 +153,6 @@
       "value": "⟦comm_log.desc.plague_triggered⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "encounter.plague_triggered"
    },
    {
@@ -196,7 +166,6 @@
       "value": "⟦comm_log.desc.instability_triggered|{\"sols\":3}⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "encounter.instability_triggered"
    },
    {
@@ -210,7 +179,6 @@
       "value": "⟦comm_log.desc.storm_warning_colony⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "encounter.storm_warning"
    },
    {
@@ -224,7 +192,6 @@
       "value": "⟦comm_log.desc.merchant_visit⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "merchant.visit"
    },
    {
@@ -238,7 +205,6 @@
       "value": "⟦comm_log.desc.merchant_purchase⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "trade.merchant_purchase"
    },
    {
@@ -252,7 +218,6 @@
       "value": "⟦comm_log.desc.colony_renamed⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "colony.renamed"
    },
    {
@@ -266,7 +231,6 @@
       "value": "⟦comm_log.desc.tile_salvaged⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "colony.tile_salvaged"
    },
    {
@@ -280,7 +244,6 @@
       "value": "⟦comm_log.desc.tile_deep_scanned⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "colony.tile_deep_scanned"
    },
    {
@@ -294,7 +257,6 @@
       "value": "⟦comm_log.desc.tile_explored⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "colony.tile_explored"
    },
    {
@@ -311,10 +273,9 @@
      },
      {
       "type": "text",
-      "value": " ⟦comm_log.desc.knowledge_bonus_breakthrough|{\"name\":\"nobody\",\"knowledge\":\"⟦knowledge.geology⟧\",\"level\":2}⟧ ⟦comm_log.desc.knowledge_bonus_forfeited|{\"ap\":1,\"reason\":\"⟦knowledge.bonus_wait_gate⟧\"}⟧"
+      "value": " ⟦comm_log.desc.knowledge_bonus_breakthrough|{\"name\":\"nobody\",\"knowledge\":\"⟦techtree.knowledge_geology⟧\",\"level\":2}⟧ ⟦comm_log.desc.knowledge_bonus_forfeited|{\"ap\":1,\"reason\":\"⟦knowledge.bonus_wait_gate⟧\"}⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "knowledge.bonus_breakthrough"
    },
    {
@@ -325,10 +286,9 @@
     "segments": [
      {
       "type": "text",
-      "value": "⟦comm_log.desc.knowledge_bonus_lapsed|{\"ap\":2,\"name\":\"data_sweep\",\"knowledge\":\"⟦knowledge.geology⟧\",\"reason\":\"⟦knowledge.bonus_wait_max_level⟧\"}⟧"
+      "value": "⟦comm_log.desc.knowledge_bonus_lapsed|{\"ap\":2,\"name\":\"data_sweep\",\"knowledge\":\"⟦techtree.knowledge_geology⟧\",\"reason\":\"⟦knowledge.bonus_wait_max_level⟧\"}⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "knowledge.bonus_lapsed"
    },
    {
@@ -345,10 +305,9 @@
      },
      {
       "type": "text",
-      "value": " ⟦comm_log.desc.knowledge_bonus|{\"name\":\"Sarka\",\"knowledge\":\"⟦knowledge.geology⟧\",\"level\":1}⟧"
+      "value": " ⟦comm_log.desc.knowledge_bonus|{\"name\":\"Sarka\",\"knowledge\":\"⟦techtree.knowledge_geology⟧\",\"level\":1}⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "knowledge.bonus_breakthrough"
    },
    {
@@ -358,12 +317,8 @@
     "area": "techtree",
     "segments": [
      {
-      "type": "advisor",
-      "key": "engineer",
-      "label": "⟦techtree.engineer⟧",
-      "tooltip": {
-       "link": "/nexus-db"
-      }
+      "type": "text",
+      "value": "⟦techtree.engineer⟧"
      },
      {
       "type": "text",
@@ -372,7 +327,7 @@
      {
       "type": "amount",
       "abbr": "CR",
-      "value": -100,
+      "value": 100,
       "variant": "res"
      },
      {
@@ -380,7 +335,6 @@
       "value": "."
      }
     ],
-    "icon": "bi-journal-text",
     "text": "techtree.advisor_hired"
    },
    {
@@ -390,21 +344,14 @@
     "area": "colony",
     "segments": [
      {
-      "type": "building",
-      "key": "building_housingComplex",
-      "label": "⟦techtree.building_housingComplex⟧",
-      "tooltip": {
-       "level": null,
-       "link": "/colony?building=28&instance=1",
-       "link_label": "⟦entity_chip.label_tile_link⟧"
-      }
+      "type": "text",
+      "value": "⟦techtree.building_housingComplex⟧"
      },
      {
       "type": "text",
       "value": "⟦comm_log.seg_repaired|{\"current\":20,\"max\":20}⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "colony.building_repaired"
    },
    {
@@ -424,21 +371,14 @@
       "value": "⟦comm_log.seg_in⟧"
      },
      {
-      "type": "building",
-      "key": "building_housingComplex",
-      "label": "⟦techtree.building_housingComplex⟧",
-      "tooltip": {
-       "level": 2,
-       "link": "/colony?building=28&instance=1",
-       "link_label": "⟦entity_chip.label_tile_link⟧"
-      }
+      "type": "text",
+      "value": "⟦techtree.building_housingComplex⟧"
      },
      {
       "type": "text",
       "value": "⟦comm_log.seg_invested_done|{\"level\":2}⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "colony.building_invested"
    },
    {
@@ -448,21 +388,14 @@
     "area": "colony",
     "segments": [
      {
-      "type": "building",
-      "key": "building_bioFacility",
-      "label": "⟦techtree.building_bioFacility⟧",
-      "tooltip": {
-       "level": null,
-       "link": "/colony?building=41&instance=1",
-       "link_label": "⟦entity_chip.label_tile_link⟧"
-      }
+      "type": "text",
+      "value": "⟦techtree.building_bioFacility⟧"
      },
      {
       "type": "text",
       "value": "⟦comm_log.seg_placed⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "colony.building_placed"
    }
   ],
@@ -481,7 +414,6 @@
     "event": "hangar.mission_aborted",
     "area": "hangar",
     "segments": [],
-    "icon": "bi-journal-text",
     "text": "hangar.mission_aborted"
    },
    {
@@ -490,7 +422,6 @@
     "event": "hangar.mission_failed",
     "area": "hangar",
     "segments": [],
-    "icon": "bi-journal-text",
     "text": "hangar.mission_failed"
    },
    {
@@ -499,7 +430,6 @@
     "event": "hangar.mission_completed",
     "area": "hangar",
     "segments": [],
-    "icon": "bi-journal-text",
     "text": "hangar.mission_completed"
    },
    {
@@ -515,7 +445,7 @@
      {
       "type": "amount",
       "abbr": "CR",
-      "value": -100,
+      "value": 100,
       "variant": "res"
      },
      {
@@ -523,7 +453,6 @@
       "value": "⟦comm_log.seg_paid_out⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "colony.stipend_purchased"
    },
    {
@@ -547,7 +476,6 @@
       "value": "⟦comm_log.seg_received⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "colony.passive_credits"
    },
    {
@@ -558,23 +486,13 @@
     "segments": [
      {
       "type": "text",
-      "value": "⟦comm_log.seg_level_of⟧"
-     },
-     {
-      "type": "knowledge",
-      "key": "knowledge_geology",
-      "label": "⟦techtree.knowledge_geology⟧",
-      "tooltip": {
-       "level": 1,
-       "link": "/nexus-db"
-      }
+      "value": "⟦techtree.knowledge_geology⟧"
      },
      {
       "type": "text",
       "value": "⟦comm_log.seg_level_down|{\"level\":1}⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "techtree.level_down"
    },
    {
@@ -585,24 +503,13 @@
     "segments": [
      {
       "type": "text",
-      "value": "⟦comm_log.seg_level_of⟧"
-     },
-     {
-      "type": "building",
-      "key": "building_housingComplex",
-      "label": "⟦techtree.building_housingComplex⟧",
-      "tooltip": {
-       "level": 0,
-       "link": "/colony?building=28",
-       "link_label": "⟦entity_chip.label_tile_link⟧"
-      }
+      "value": "⟦techtree.building_housingComplex⟧"
      },
      {
       "type": "text",
       "value": "⟦comm_log.seg_level_down|{\"level\":0}⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "techtree.level_down"
    },
    {
@@ -616,7 +523,6 @@
       "value": "⟦comm_log.desc.storm_resolved|{\"abgewehrt\":1,\"beschaedigt\":2,\"kritisch\":0}⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "encounter.storm_resolved"
    },
    {
@@ -627,10 +533,9 @@
     "segments": [
      {
       "type": "text",
-      "value": "⟦comm_log.desc.tile_salvaged_done⟧"
+      "value": "⟦comm_log.desc.tile_salvaged_done⟧."
      }
     ],
-    "icon": "bi-journal-text",
     "text": "colony.tile_salvaged"
    },
    {
@@ -639,7 +544,6 @@
     "event": "colony.unknown_thing",
     "area": "colony",
     "segments": [],
-    "icon": "bi-journal-text",
     "text": "colony.unknown_thing"
    },
    {
@@ -653,7 +557,6 @@
       "value": "⟦comm_log.desc.plague_triggered⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "encounter.plague_triggered"
    },
    {
@@ -667,7 +570,6 @@
       "value": "⟦comm_log.desc.instability_triggered|{\"sols\":3}⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "encounter.instability_triggered"
    },
    {
@@ -681,7 +583,6 @@
       "value": "⟦comm_log.desc.storm_warning_colony⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "encounter.storm_warning"
    },
    {
@@ -695,7 +596,6 @@
       "value": "⟦comm_log.desc.merchant_visit⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "merchant.visit"
    },
    {
@@ -709,7 +609,6 @@
       "value": "⟦comm_log.desc.merchant_purchase⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "trade.merchant_purchase"
    },
    {
@@ -723,7 +622,6 @@
       "value": "⟦comm_log.desc.colony_renamed⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "colony.renamed"
    },
    {
@@ -737,7 +635,6 @@
       "value": "⟦comm_log.desc.tile_salvaged⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "colony.tile_salvaged"
    },
    {
@@ -751,7 +648,6 @@
       "value": "⟦comm_log.desc.tile_deep_scanned⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "colony.tile_deep_scanned"
    },
    {
@@ -765,7 +661,6 @@
       "value": "⟦comm_log.desc.tile_explored⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "colony.tile_explored"
    },
    {
@@ -782,10 +677,9 @@
      },
      {
       "type": "text",
-      "value": " ⟦comm_log.desc.knowledge_bonus_breakthrough|{\"name\":\"nobody\",\"knowledge\":\"⟦knowledge.geology⟧\",\"level\":2}⟧ ⟦comm_log.desc.knowledge_bonus_forfeited|{\"ap\":1,\"reason\":\"⟦knowledge.bonus_wait_gate⟧\"}⟧"
+      "value": " ⟦comm_log.desc.knowledge_bonus_breakthrough|{\"name\":\"nobody\",\"knowledge\":\"⟦techtree.knowledge_geology⟧\",\"level\":2}⟧ ⟦comm_log.desc.knowledge_bonus_forfeited|{\"ap\":1,\"reason\":\"⟦knowledge.bonus_wait_gate⟧\"}⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "knowledge.bonus_breakthrough"
    },
    {
@@ -796,10 +690,9 @@
     "segments": [
      {
       "type": "text",
-      "value": "⟦comm_log.desc.knowledge_bonus_lapsed|{\"ap\":2,\"name\":\"data_sweep\",\"knowledge\":\"⟦knowledge.geology⟧\",\"reason\":\"⟦knowledge.bonus_wait_max_level⟧\"}⟧"
+      "value": "⟦comm_log.desc.knowledge_bonus_lapsed|{\"ap\":2,\"name\":\"data_sweep\",\"knowledge\":\"⟦techtree.knowledge_geology⟧\",\"reason\":\"⟦knowledge.bonus_wait_max_level⟧\"}⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "knowledge.bonus_lapsed"
    },
    {
@@ -816,10 +709,9 @@
      },
      {
       "type": "text",
-      "value": " ⟦comm_log.desc.knowledge_bonus|{\"name\":\"Sarka\",\"knowledge\":\"⟦knowledge.geology⟧\",\"level\":1}⟧"
+      "value": " ⟦comm_log.desc.knowledge_bonus|{\"name\":\"Sarka\",\"knowledge\":\"⟦techtree.knowledge_geology⟧\",\"level\":1}⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "knowledge.bonus_breakthrough"
    },
    {
@@ -829,12 +721,8 @@
     "area": "techtree",
     "segments": [
      {
-      "type": "advisor",
-      "key": "engineer",
-      "label": "⟦techtree.engineer⟧",
-      "tooltip": {
-       "link": "/nexus-db"
-      }
+      "type": "text",
+      "value": "⟦techtree.engineer⟧"
      },
      {
       "type": "text",
@@ -843,7 +731,7 @@
      {
       "type": "amount",
       "abbr": "CR",
-      "value": -100,
+      "value": 100,
       "variant": "res"
      },
      {
@@ -851,7 +739,6 @@
       "value": "."
      }
     ],
-    "icon": "bi-journal-text",
     "text": "techtree.advisor_hired"
    },
    {
@@ -861,21 +748,14 @@
     "area": "colony",
     "segments": [
      {
-      "type": "building",
-      "key": "building_housingComplex",
-      "label": "⟦techtree.building_housingComplex⟧",
-      "tooltip": {
-       "level": null,
-       "link": "/colony?building=28&instance=1",
-       "link_label": "⟦entity_chip.label_tile_link⟧"
-      }
+      "type": "text",
+      "value": "⟦techtree.building_housingComplex⟧"
      },
      {
       "type": "text",
       "value": "⟦comm_log.seg_repaired|{\"current\":20,\"max\":20}⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "colony.building_repaired"
    },
    {
@@ -895,21 +775,14 @@
       "value": "⟦comm_log.seg_in⟧"
      },
      {
-      "type": "building",
-      "key": "building_housingComplex",
-      "label": "⟦techtree.building_housingComplex⟧",
-      "tooltip": {
-       "level": 2,
-       "link": "/colony?building=28&instance=1",
-       "link_label": "⟦entity_chip.label_tile_link⟧"
-      }
+      "type": "text",
+      "value": "⟦techtree.building_housingComplex⟧"
      },
      {
       "type": "text",
       "value": "⟦comm_log.seg_invested_done|{\"level\":2}⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "colony.building_invested"
    },
    {
@@ -919,21 +792,14 @@
     "area": "colony",
     "segments": [
      {
-      "type": "building",
-      "key": "building_bioFacility",
-      "label": "⟦techtree.building_bioFacility⟧",
-      "tooltip": {
-       "level": null,
-       "link": "/colony?building=41&instance=1",
-       "link_label": "⟦entity_chip.label_tile_link⟧"
-      }
+      "type": "text",
+      "value": "⟦techtree.building_bioFacility⟧"
      },
      {
       "type": "text",
       "value": "⟦comm_log.seg_placed⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "colony.building_placed"
    }
   ],

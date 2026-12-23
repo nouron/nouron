@@ -16,7 +16,6 @@ dialog.sol-modal::backdrop {
     background: rgba(14, 14, 26, 0.65);
     backdrop-filter: blur(3px);
     -webkit-backdrop-filter: blur(3px);
-    animation: ds-scrim-in var(--duration-base) ease-out;
 }
 
 /* ── Card ───────────────────────────────────────────────────────────────────
@@ -44,8 +43,7 @@ dialog.sol-modal > article {
 dialog.sol-modal > article > header {
     display: flex !important;
     align-items: center !important;
-    /* right padding reserves space for absolute-positioned close button + bevel */
-    padding: 0.9rem 3rem 0.75rem 1.25rem !important;
+    padding: 0.9rem 1.25rem 0.75rem !important;
     margin: 0 !important;
     border-bottom: 1px solid rgba(0, 0, 0, 0.07) !important;
     background: transparent !important;
@@ -69,36 +67,6 @@ dialog.sol-modal > article > header > p {
     min-width: 0;
 }
 
-/* Close button — PicoCSS uses float:right on [rel=prev], override completely */
-dialog.sol-modal > article > header [rel="prev"],
-dialog.sol-modal > article > header .sol-modal-close {
-    position: absolute !important;
-    top: 50% !important;
-    right: 1.5rem !important;
-    transform: translateY(-50%) !important;
-    float: none !important;
-    margin: 0 !important;
-    padding: 0.1rem 0.25rem !important;
-    background: none !important;
-    border: none !important;
-    box-shadow: none !important;
-    cursor: pointer;
-    color: var(--color-text-secondary, #6b6b7a);
-    font-size: 1rem;
-    line-height: 1;
-    width: auto !important;
-    height: auto !important;
-    opacity: 1 !important;
-    transition: color 0.15s;
-}
-
-dialog.sol-modal > article > header [rel="prev"]:hover,
-dialog.sol-modal > article > header .sol-modal-close:hover {
-    color: var(--color-anthracite, #2a2a3a);
-    background: none !important;
-    opacity: 1 !important;
-}
-
 /* ── Body ─────────────────────────────────────────────────────────────────── */
 
 /* All non-header/footer direct children get consistent left indent */
@@ -117,26 +85,7 @@ dialog.sol-modal > article > section {
 dialog.sol-modal > article > footer {
     border-top: 1px solid rgba(0, 0, 0, 0.07) !important;
     background: transparent !important;
-    padding: 0.75rem 1rem 0.9rem 1.25rem !important;
+    padding: 0.75rem 1.25rem 0.9rem !important;
     margin: 0 !important;
     box-shadow: none !important;
-}
-
-/* Primary button in a dialog footer: class="dialog-primary" (a class-less selector missed buttons that Svelte gives a scope class). */
-dialog.sol-modal > article > footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.5rem;
-}
-
-dialog.sol-modal > article > footer > .dialog-primary {
-    width: auto;
-    margin: 0;
-    padding: 0.4rem 0.9rem;
-    font-size: 0.85rem;
-    border-radius: 4px;
-    background: var(--color-accent, #8c2030);
-    border: 1px solid var(--color-accent, #8c2030);
-    color: #fff;
-    cursor: pointer;
 }

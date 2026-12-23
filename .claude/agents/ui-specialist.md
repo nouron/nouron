@@ -34,7 +34,7 @@ Kein JS-Testrunner im Frontend. Braucht eine UI-Interaktion einen neuen API-Endp
 - `frontend/src/routes/(auth)/` — Login, Registrierung
 - `frontend/src/lib/stores/auth.ts` — `api()` (Bearer-Token, 401 → Logout), `login()`, `register()`
 - `frontend/src/lib/stores/shell.ts` — Kopfdaten (`GET /api/v1/shell`): `refreshShell()`, `setAp()`, `setHint()`
-- `frontend/src/lib/components/` — AppHeader, SolButton, HintBar, ApUpgradeButton, EntityChip, FirstVisit, Button, DebugBar, …
+- `frontend/src/lib/components/` — AppHeader, SolButton, HintBar, ApUpgradeButton, ResText, FirstVisit, Button, DebugBar, …
 - `frontend/src/lib/styles/` — Seiten-CSS; `frontend/src/lib/js/` — framework-freie Zeichner (`colony-hexgrid.js`, `techtree-canvas.js`, `ap-bar.js`)
 - Bilder liegen in `frontend/static/img/`, im Frontend als `/img/…` laden.
 

@@ -1,29 +1,27 @@
 /* ── Hex page layout ─────────────────────────────────────────────────────── */
 
-/*
- * Two-column grid: canvas area fills remaining space, sidebar is fixed-width.
- * min-height accounts for header (~44px) + resource bar (~38px) + 2px border = ~84px.
- */
+/* The map takes everything between header and navigation; details open as a card over it (MobileSheet). */
 .hex-layout {
     display: grid;
-    grid-template-columns: 1fr 320px;
+    grid-template-columns: 1fr;
     align-items: start;
-    min-height: calc(100vh - var(--page-offset-page)); /* fallback for browsers without dvh */
-    min-height: calc(100dvh - var(--page-offset-page)); /* dynamic viewport — mobile address bar safe */
+    min-height: 0;
+    height: calc(100vh - var(--page-offset-page));
+    height: calc(100dvh - var(--page-offset-page));
 }
 
 /* ── Canvas wrap (left column) ───────────────────────────────────────────── */
 
 .hex-canvas-wrap {
-    /* Faint drawn planet surface behind the map (--map-ground from the root layout). */
     background: #fafafa var(--map-ground) repeat;
     background-size: 320px;
-    border-right: 1px solid var(--color-border);
-    /* Fill the full height of the layout row so the border extends all the way down */
     align-self: stretch;
     display: flex;
     flex-direction: column;
-    position: relative; /* anchor for .merchant-notify--floating */
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
 }
 
 /* AP chip styles live in resources.css (imported at top of file) */
@@ -37,15 +35,12 @@
 .hex-canvas {
     flex: 1;
     display: flex;
-    /* Top-aligned, NOT centered: the wrap stretches to the sidebar height, and the
-     * sidebar grows/shrinks with the selection (build menu is long). Vertical
-     * centering made the whole map jump down when a free tile was selected. */
-    align-items: flex-start;
+    align-items: center;
     justify-content: center;
-    padding: 1.5rem;
-    /* Ensure the SVG never becomes tiny on very wide screens */
-    min-height: 400px;
-    position: relative; /* anchors .hex-dots */
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+    padding: 0.25rem;
 }
 
 /* Page dots of the swipeable phone map (colony-hexgrid.js). */
@@ -83,51 +78,16 @@
 
 .hex-canvas svg {
     width: 100%;
-    height: auto;
-    max-width: 580px;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    min-height: 0;
 }
 
 /* Full HD+ desktops: canvas area sits idle at the 580px cap — let it grow so
  * the hex tiles are actually readable on a large monitor instead of floating
  * in whitespace. Sidebar stays at its fixed 320px (chip layout, not content
  * that benefits from more width). */
-@media (min-width: 1400px) {
-    .hex-canvas {
-        min-height: 700px;
-    }
-
-    .hex-canvas svg {
-        max-width: 1100px;
-    }
-}
-
-/* Desktop: the map fits the height between header and bottom nav (no page scroll). The SVG keeps its viewBox
- * aspect ratio (preserveAspectRatio default = meet), so it shrinks to whichever of width/height is tighter.
- * The tile panel scrolls inside its own column. Phones keep the natural, scrolling layout below. */
-@media (min-width: 900px) {
-    .hex-layout {
-        height: calc(100vh - var(--page-offset-page));
-        height: calc(100dvh - var(--page-offset-page));
-        min-height: 0;
-    }
-
-    .hex-canvas-wrap {
-        min-height: 0;
-        overflow: hidden;
-    }
-
-    .hex-canvas {
-        min-height: 0;
-        overflow: hidden;
-        align-items: stretch;
-    }
-
-    .hex-canvas svg {
-        height: 100%;
-        min-height: 0;
-    }
-}
-
 .hex-canvas svg polygon {
     transition: filter 0.1s ease;
 }
@@ -143,9 +103,9 @@
 /* ── Canvas info bar (map legend, always visible) ────────────────────────── */
 
 .canvas-info-bar {
-    padding: 0.35rem 0.75rem;
     background: transparent;
     flex-shrink: 0;
+    padding: 0.25rem 0.4rem;
 }
 
 .hex-legend {
@@ -153,9 +113,9 @@
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-    gap: 0.2rem 0.75rem;
-    font-size: 0.7rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.15rem 0.3rem;
+    font-size: 0.64rem;
     line-height: 1.2;
     color: #4a4f5a;
 }
@@ -260,15 +220,7 @@
     border: 1px solid #b09a40;
 }
 
-/* ── Tile info sidebar (right column) ───────────────────────────────────── */
-
-.tile-panel {
-    background: #fff;
-    overflow-y: auto;
-    align-self: stretch;
-    display: flex;
-    flex-direction: column;
-}
+/* ── Tile card ───────────────────────────────────────────────────────────── */
 
 /* Action strip: quick-action bar above the section header */
 .tile-panel-action-strip {
@@ -281,42 +233,9 @@
     margin-top: 0;
 }
 
-/* Sticky section header inside the sidebar */
-.tile-panel-header {
-    padding: 0.65rem 1.25rem 0.55rem;
-    border-bottom: 2px solid var(--color-accent);
-    background: #fff;
-    flex-shrink: 0;
-}
-
-.tile-panel-header h3 {
-    margin: 0;
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--color-anthracite);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-}
-
-/* Scrollable content area inside the sidebar */
 .tile-panel-body {
-    padding: 1rem 1.25rem 1.5rem;
+    padding: 0.25rem 1.25rem 1.5rem;
     flex: 1;
-}
-
-/* Context title at the top of the sidebar: building name + level badge, or the
-   terrain name on an empty tile. Stays visible on mobile (identity first). */
-.tile-panel-title {
-    padding: 0.6rem 1.25rem;
-    background: #fff;
-    flex-shrink: 0;
-}
-
-.tile-panel-title__row {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    flex-wrap: wrap;
 }
 
 .tile-panel-title__name {
@@ -327,73 +246,7 @@
     letter-spacing: 0.06em;
 }
 
-/* Hover popup for the level detail — desktop only (touch devices have no
-   hover to trigger it, same (hover: hover) gate as the repair-button ghost
-   segment). Position anchor for the reused .res-popup (resources.css). */
-.tile-panel-title__name--hoverable {
-    position: relative;
-}
-
-.tile-panel-title__name--hoverable .res-popup {
-    text-transform: none;
-    letter-spacing: normal;
-    font-weight: 400;
-}
-
-@media (hover: hover) {
-    .tile-panel-title__name--hoverable {
-        cursor: default;
-    }
-}
-
-@media not all and (hover: hover) {
-    .tile-panel-title__name--hoverable .res-popup {
-        display: none !important;
-    }
-}
-
-/* Terrain detail demoted to a closed disclosure on a built tile. PicoCSS styles
-   <details>/<summary> natively; this only tunes spacing + the summary label. */
-.tile-terrain-disclosure {
-    margin-top: 1rem;
-    padding-top: 0.6rem;
-}
-.tile-terrain-disclosure summary {
-    cursor: pointer;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--color-text-secondary, #6b6b7a);
-}
-.tile-terrain-disclosure .tile-terrain {
-    margin-top: 0.6rem;
-}
-
 /* dl/dt/dd styling lives in the .tile-dl block below (single source). */
-
-/* Empty-state: centred hint with a pseudo-icon */
-.tile-panel-empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    flex: 1;
-    gap: 0.5rem;
-    padding: 2rem 1rem;
-    color: var(--color-text-secondary, #6b6b7a);
-    text-align: center;
-}
-
-.tile-panel-empty::before {
-    content: "⬡"; /* hollow hex character as a lightweight icon */
-    font-size: 2.5rem;
-    line-height: 1;
-    color: #d0d4db;
-}
-
-.tile-panel-empty p {
-    margin: 0;
-    font-size: 0.85rem;
-}
 
 /* ── Status chips ────────────────────────────────────────────────────────── */
 
@@ -401,7 +254,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
-    margin-top: 1rem;
 }
 
 .chip {
@@ -546,136 +398,10 @@
     background: #2196f3;
 }
 
-/* On the red Reparieren button: white fill, faint white empty track. Healthy
-   condition (tone === 'neutral') keeps this default. Damaged/critical tones
-   override the filled-segment color below — same thresholds as
-   conditionTone()/conditionLabelColor() in colony-hexgrid.js. */
-.btn-segbar--status .btn-seg {
-    background: rgba(255, 255, 255, 0.28);
-}
-.btn-segbar--status .btn-seg--filled {
-    background: #fff;
-}
-
-/* Damaged: amber fill, same tone as the hex-tile label warning color
-   (conditionLabelColor() 'warning' — #facc15). */
-.btn-segbar--status--warning .btn-seg--filled {
-    background: #facc15;
-}
-
-/* Critical: red segments would be invisible on the red button background, so
-   this uses a dark fill with a light outline instead — reads as clearly worse
-   than the amber warning state, still legible on the red button. */
-.btn-segbar--status--danger .btn-seg--filled {
-    background: #1a1a1a;
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
-}
-
-/* Desktop-only +1 hover preview on the Reparieren bar (the Ausbauen ghost lives in
-   ap-upgrade-button.css). Gated to (hover: hover) so a tap on touch can never leave
-   a ghost segment stuck on. */
-@media (hover: hover) and (pointer: fine) {
-    .btn-segbar--status .btn-seg--ghost {
-        background: rgba(255, 255, 255, 0.62);
-    }
-}
-
-/* ── Shared "Voraussetzungen" chip row (partials/required-list-chips) ────── */
-/* PicoCSS's bare aside li/ul rules beat unscoped chip-list classes, so this
-   mirrors .tech-panel's equivalent block in techtree-view.css scoped to
-   .tile-panel instead — see docs/design-system for the res-chip component
-   these list items wrap (.res-chip--neutral lives in resources.css). */
-.tile-panel .detail-row {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    color: var(--color-text-primary, #333);
-    padding: 0;
-    margin: 0 0 0.5rem;
-}
-
-.tile-panel .detail-row-label {
-    font-size: 0.64rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--color-text-secondary, #9a9aa4);
-}
-
-.tile-panel .detail-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-}
-
-.tile-panel .detail-list li {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-    line-height: 1.4;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.tile-panel .detail-list--chips {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-}
-
-.tile-panel .detail-list--chips li {
-    display: inline-flex;
-}
-
-.tile-building-levelup-cost {
-    margin: 0.3rem 0 0.5rem;
-    font-size: 0.75rem;
-    color: #6b6b7a;
-}
-
-.tile-building-regolith-remaining {
-    margin: 0 0 0.5rem;
-    font-size: 0.75rem;
-    color: #6b6b7a;
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-}
-
-.tile-building-sols-remaining {
-    margin: 0 0 0.5rem;
-    font-size: 0.75rem;
-    color: #6b6b7a;
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-}
-
-.tile-building-sols-remaining--warn {
-    color: #7a5500;
-    font-weight: 600;
-}
-
-.tile-under-construction {
-    margin: 0.5rem 0;
-    padding: 0.3rem 0.6rem;
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: #78350f;
-    background: #fef3c7;
-    border: 1px solid #fcd34d;
-    border-radius: 4px;
-    display: inline-block;
-}
-
 /* ── Sidebar action buttons ──────────────────────────────────────────────── */
 
 /* Stacked full-width buttons: two-line labels (e.g. "Reparieren (80 %)" +
-   "1 AP → +5 % Zustand") need the full sidebar width to stay single-line. */
+   "1 AP → +5 % Zustand") need the full width to stay single-line. */
 .tile-actions {
     display: flex;
     flex-direction: column;
@@ -684,32 +410,6 @@
 }
 
 /* Inline note shown in the action strip (e.g. harvester in transit) */
-.tile-action-note {
-    margin: 0;
-    font-size: 0.82rem;
-    color: #777;
-}
-
-/* ── Rückbau (leveldown) ─────────────────────────────────────────────────── */
-
-/* Destructive action at the bottom of the built-tile panel: outlined in the
-   danger tone, never the solid primary accent. */
-.tile-building .tile-leveldown {
-    margin-top: var(--space-md, 1rem);
-    padding-top: var(--space-sm, 0.5rem);
-    border-top: 1px solid var(--color-border, #e8e8ec);
-}
-
-.tile-building .tile-leveldown__btn {
-    background: transparent;
-    border-color: var(--color-danger);
-    color: var(--color-danger-fg, #8c2030);
-}
-
-.tile-building .tile-leveldown__btn:hover:not(:disabled) {
-    background: var(--color-danger-bg, #fdf0f2);
-}
-
 dialog.leveldown-dialog .leveldown-dialog__body {
     padding-top: var(--space-md, 1rem);
     font-size: 0.85rem;
@@ -748,38 +448,7 @@ dialog.leveldown-dialog .leveldown-dialog__list li.leveldown-dialog__warn {
     font-weight: 600;
 }
 
-dialog.leveldown-dialog .leveldown-dialog__actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: var(--space-sm, 0.5rem);
-}
-
-dialog.leveldown-dialog .leveldown-dialog__actions button {
-    width: auto;
-    margin: 0;
-    padding: 0.4rem 0.9rem;
-    font-size: 0.85rem;
-    border-radius: 4px;
-}
-
-dialog.leveldown-dialog .leveldown-dialog__cancel {
-    background: transparent;
-    border: 1px solid var(--color-border-strong, #d0d0dc);
-    color: var(--color-anthracite, #333);
-}
-
-dialog.leveldown-dialog .leveldown-dialog__confirm {
-    background: var(--color-accent, #8c2030);
-    border: 1px solid var(--color-accent, #8c2030);
-    color: #fff;
-}
-
-dialog.leveldown-dialog .leveldown-dialog__confirm:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-}
-
-/* ── Build mode sidebar ──────────────────────────────────────────────────── */
+/* ── Build menu ──────────────────────────────────────────────────── */
 
 .build-mode-hint {
     font-size: 0.82rem;
@@ -1019,68 +688,6 @@ dialog.discovery-dialog {
     margin: 0.25rem 0 0.75rem;
 }
 
-/* ── Supply-cap warning banner (Trigger 2) ───────────────────────────────── */
-
-/* ── Action toast (Triggers 4 + 5) ──────────────────────────────────────── */
-
-/*
- * Fixed-position non-interactive notification that fades out after 3.5 s.
- * Type variants: --error (dark red) and --info (dark green).
- * pointer-events: none prevents the toast from blocking clicks on the grid.
- */
-.colony-toast {
-    position: fixed;
-    bottom: calc(var(--app-bottom-h) + 1.5rem);
-    left: 50%;
-    transform: translateX(-50%);
-    max-width: 320px;
-    padding: 0.5rem 1rem;
-    border-radius: 4px;
-    font-size: 0.85rem;
-    font-weight: 500;
-    line-height: 1.4;
-    z-index: 500;
-    pointer-events: none;
-    color: #fff;
-    /* Default (error) colour — overridden by modifier below */
-    background: #7f1d1d;
-}
-
-.colony-toast--error {
-    background: #7f1d1d;
-}
-
-.colony-toast--info {
-    background: #14532d;
-}
-
-/* ── Levelup notice: centered slide-up + fade ───────────────────────────── */
-
-.colony-levelup-notice {
-    position: fixed;
-    bottom: calc(var(--app-bottom-h) + 25vh);
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.65rem 1.4rem;
-    background: #1a3a1a;
-    color: #7ec87e;
-    border-radius: 8px;
-    font-size: 1rem;
-    font-weight: 600;
-    pointer-events: none;
-    z-index: 600;
-    white-space: nowrap;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
-}
-
-.levelup-icon {
-    font-size: 1.1rem;
-    font-weight: 700;
-}
-
 /* ── Merchant notification chip (hexview canvas header) ─────────────────── */
 
 /*
@@ -1119,50 +726,6 @@ dialog.discovery-dialog {
 
 /* ── Responsive ──────────────────────────────────────────────────────────── */
 
-/* Stack grid + sidebar at 900px and below */
-@media (max-width: 899px) {
-    .hex-layout {
-        grid-template-columns: 1fr;
-        min-height: unset;
-    }
-
-    .hex-canvas-wrap {
-        border-right: none;
-        border-bottom: 1px solid var(--color-border);
-    }
-
-    .hex-canvas {
-        min-height: 48dvh;
-        padding: 0.4rem;
-    }
-
-    .hex-canvas svg {
-        max-width: 100%;
-    }
-
-    .tile-panel {
-        border-left: none;
-        border-top: 1px solid var(--color-border);
-        /* Limit sidebar height on mobile so it doesn't push the grid far up */
-        max-height: 360px;
-    }
-
-    .tile-panel-empty {
-        justify-content: flex-start;
-        padding: 1rem;
-    }
-
-    /* Hide section header — action strip + tile heading give enough context */
-    .tile-panel-header--hideable {
-        display: none;
-    }
-
-    /* Hide coordinate row in tile info on mobile */
-    .tile-dl-coords {
-        display: none;
-    }
-}
-
 /* ── T30 find card + map counters ─────────────────────────────────────────── */
 
 .find-card {
@@ -1179,26 +742,16 @@ dialog.discovery-dialog {
     color: #6b6b7a;
 }
 
-.find-card__reason {
-    margin: 0.4rem 0 0;
-    font-size: 0.8rem;
-    color: #6b6b7a;
+.find-card .find-reason {
+    margin-top: 0.4rem;
 }
 
 .find-card__dl {
     margin-top: 0;
 }
 
-.find-card__action {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
+.find-card .tile-action-btn {
     margin-top: 0.6rem;
-}
-
-/* Labels next to the cost chips stay on one line where they fit; the chips never shrink. */
-.tile-action-btn--barred .tile-action-btn__main {
-    white-space: nowrap;
 }
 
 /* map construction + locked reasons */
@@ -1283,20 +836,9 @@ dialog.discovery-dialog {
     }
 }
 
-/* ── Phone detail sheet (MobileSheet.svelte) ─────────────────────────────── */
+/* ── Detail sheet (MobileSheet.svelte) ─────────────────────────────── */
 
-/* The sheet body reuses .tile-panel descendants; neutralise the stacked-sidebar box and the duplicate title. */
-.tile-panel.tile-panel--sheet {
-    max-height: none;
-    border: none;
-    display: block;
-}
-
-.tile-panel--sheet .tile-panel-title {
-    display: none; /* the sheet header carries the title */
-}
-
-/* Cancel for Harvester relocation while the sheet is closed (phones, pick target on map). */
+/* Cancel for Harvester relocation while the sheet is closed (pick target on map). */
 .harvester-move-cancel {
     position: fixed;
     left: 50%;
@@ -1315,48 +857,7 @@ dialog.discovery-dialog {
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
 }
 
-/* Phones (no side panel, details open in the full-screen sheet): the map takes everything between header and bottom
- * navigation and sits centred, instead of top-aligned with dead space below. The info bar floats over the map's
- * bottom edge so no white strip remains. */
-@media (max-width: 599px) {
-    .hex-layout {
-        height: calc(100vh - var(--page-offset-page));
-        height: calc(100dvh - var(--page-offset-page));
-        min-height: 0;
-    }
-
-    .hex-canvas-wrap {
-        flex: 1;
-        min-height: 0;
-        overflow: hidden;
-        border-bottom: none;
-    }
-
-    .hex-canvas {
-        min-height: 0;
-        overflow: hidden;
-        align-items: center;
-        padding: 0.25rem;
-    }
-
-    .hex-canvas svg {
-        height: 100%;
-        max-height: 100%;
-        min-height: 0;
-    }
-
-    .canvas-info-bar {
-        padding: 0.25rem 0.4rem;
-    }
-
-    .hex-legend {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 0.15rem 0.3rem;
-        font-size: 0.64rem;
-    }
-}
-
-/* Phone sheet: what can be tapped sits at the bottom, within reach of the thumb. */
+/* Sheet: what can be tapped sits at the bottom, within reach of the thumb. */
 .mobile-sheet__body:has(> .tile-panel-action-strip) {
     display: flex;
     flex-direction: column;
@@ -1373,40 +874,4 @@ dialog.discovery-dialog {
 .mobile-sheet__body > .tile-panel-action-strip:has(.tile-actions > *) {
     border-top: 1px solid var(--color-border);
     padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
-}
-
-/* Phone sheet: short facts in two columns, like the advisor card. */
-.tile-panel--sheet .tile-building {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.75rem 1rem;
-    align-content: start;
-}
-.tile-panel--sheet .tile-building > * {
-    grid-column: 1 / -1;
-    margin: 0;
-    min-width: 0;
-}
-.tile-panel--sheet .tile-building > :is(.detail-row, p[class^="tile-building-"]) {
-    grid-column: auto;
-}
-.tile-panel--sheet .tile-building > p[class^="tile-building-"] {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.3rem;
-}
-.tile-panel--sheet .tile-building > p[class^="tile-building-"] > span:first-child {
-    font-size: 0.64rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--color-text-secondary, #9a9aa4);
-}
-.tile-panel--sheet .building-detail-img-wrap {
-    aspect-ratio: auto;
-    height: 22dvh;
-}
-.tile-panel--sheet .building-detail-img {
-    object-fit: contain;
 }

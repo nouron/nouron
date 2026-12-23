@@ -36,26 +36,28 @@
 
 /* ── Sol group divider ────────────────────────────────────────────────────── */
 
+/* Stays under the header while its Sol scrolls by: shows where you are and leads back up. */
 .comm-sol-divider {
+    position: sticky;
+    top: var(--app-header-h);
+    z-index: 5;
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    font-size: 0.72rem;
-    font-family:
-        system-ui,
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        sans-serif;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--color-text-secondary, #6b6b7a);
-    margin: 1.25rem 0 0.5rem;
+    min-height: 44px;
+    margin-top: 0.5rem;
+    background: #ffffff;
+    font-size: 0.8rem;
 }
 
-/* Hairline on each side of the Sol label */
-.comm-sol-divider::before,
+.comm-sol-divider h2 {
+    margin: 0;
+    font: 600 0.72rem system-ui, sans-serif;
+    letter-spacing: 0.06em;
+    color: var(--color-text-secondary, #6b6b7a);
+    animation: none;
+}
+
 .comm-sol-divider::after {
     content: "";
     flex: 1;
@@ -63,9 +65,13 @@
     background: #e8e8ec;
 }
 
-/* First divider at top of the list needs no top margin */
-.comm-sol-divider:first-child {
-    margin-top: 0;
+.comm-sol-divider a {
+    order: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 44px;
+    text-decoration: none;
 }
 
 /* ── Protokoll entry row ──────────────────────────────────────────────────── */
@@ -86,24 +92,9 @@
         sans-serif;
 }
 
-.comm-entry:last-child {
+.comm-entry:last-child,
+.comm-entry:has(+ .comm-sol-divider) {
     border-bottom: none;
-}
-
-/* ── Entry icon ───────────────────────────────────────────────────────────── */
-
-.comm-entry-icon {
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: 50%;
-    corner-shape: round;
-    background: #f4f4f8;
-    color: #6b6b7a;
-    font-size: 0.85rem;
 }
 
 /* ── Entry label ──────────────────────────────────────────────────────────── */
@@ -111,9 +102,11 @@
 .comm-entry-label {
     flex: 1;
     min-width: 0;
+}
+
+.comm-ap {
+    font-weight: 600;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 
 /* ── Collapsed count badge ────────────────────────────────────────────────── */
@@ -126,16 +119,6 @@
     padding: 0.1rem 0.45rem;
     border-radius: var(--radius-pill);
     font-weight: 600;
-    white-space: nowrap;
-}
-
-/* ── Sol timestamp (right-aligned, muted) ─────────────────────────────────── */
-
-.comm-entry-sol {
-    flex-shrink: 0;
-    font-size: 0.78rem;
-    color: var(--color-text-secondary, #6b6b7a);
-    font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
 
@@ -199,30 +182,9 @@
     margin: 0 0 0.6rem;
 }
 
-/* ── Nexus card footer: sol timestamp ─────────────────────────────────────── */
-
-.comm-nexus-card-footer {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-}
-
 /* ── Nexus badge pill ─────────────────────────────────────────────────────── */
 
-/*
- * Base pill — all nexus badges share this foundation.
- * Color variants below map badge text slugs to semantic colors.
- *
- * Badge slug mapping (Str::slug of badge text):
- *   Erstkontakt            → --neutral  (gray)
- *   Phase abgeschlossen    → --neutral  (gray)   [slug: phase-abgeschlossen]
- *   Warnung                → --warning  (orange)
- *   Kritische Warnung      → --critical (orange) [slug: kritische-warnung]
- *   Countdown              → --critical (orange)
- *   Sanktion               → --danger   (red)
- *   Gescheitert            → --danger   (red)
- *   Erfolg                 → --success  (green)
- */
+/* The tone comes from the event (`badgeTone` in game/src/api/log.ts). */
 
 .comm-nexus-badge {
     display: inline-flex;
@@ -244,40 +206,31 @@
     line-height: 1.4;
 }
 
-/* Neutral — Erstkontakt, Phase abgeschlossen */
-.comm-nexus-badge--neutral,
-.comm-nexus-badge--erstkontakt,
-.comm-nexus-badge--phase-abgeschlossen {
+.comm-nexus-badge--neutral {
     background: #f0f0f4;
     color: #6b6b7a;
     border: 1px solid #d8d8e4;
 }
 
-/* Warning — Warnung */
-.comm-nexus-badge--warnung {
+.comm-nexus-badge--warning {
     background: #fef3e2;
     color: #9a4e00;
     border: 1px solid #f6d9a8;
 }
 
-/* Critical — Kritische Warnung, Countdown */
-.comm-nexus-badge--kritische-warnung,
-.comm-nexus-badge--countdown {
+.comm-nexus-badge--critical {
     background: #fff0e0;
     color: #8a3a00;
     border: 1px solid #f6c89a;
 }
 
-/* Danger — Sanktion, Gescheitert */
-.comm-nexus-badge--sanktion,
-.comm-nexus-badge--gescheitert {
+.comm-nexus-badge--danger {
     background: #fdecea;
     color: #8c1a12;
     border: 1px solid #f4b8b4;
 }
 
-/* Success — Erfolg */
-.comm-nexus-badge--erfolg {
+.comm-nexus-badge--success {
     background: #e8f5e9;
     color: #1b5e20;
     border: 1px solid #b8deba;
@@ -314,11 +267,5 @@
         flex-direction: column-reverse;
         align-items: flex-start;
         gap: 0.4rem;
-    }
-}
-
-@media (max-width: 599px) {
-    .comm-entry-label {
-        white-space: normal;
     }
 }

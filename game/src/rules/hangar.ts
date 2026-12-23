@@ -32,7 +32,7 @@ interface Mission {
 }
 
 const APRON = 0;
-const MAX_BAY = 3;
+export const MAX_BAY = 3;
 /** Ship id -> hangar level its class needs (HangarBays::REQUIRED_LEVEL). */
 const REQUIRED_LEVEL = new Map([
   [85, 1],
@@ -253,15 +253,17 @@ export function successChance(state: GameState, mission: Pick<Mission, 'requires
   return Math.min(rules.chance_cap, chance);
 }
 
-/** Unexplored tiles outside the colony, nearest first. */
-function revealTiles(state: GameState, count: number): void {
-  state.tiles
+/** Opens unexplored tiles outside the colony, nearest first, and returns how many there were. */
+function revealTiles(state: GameState, count: number): number {
+  const opened = state.tiles
     .filter((t) => !t.isExplored && !t.isColonyZone)
     .sort((a, b) => a.ring - b.ring || a.q - b.q || a.r - b.r)
-    .slice(0, count)
-    .forEach((t) => (t.isExplored = true));
+    .slice(0, count);
+  for (const tile of opened) tile.isExplored = true;
+  return opened.length;
 }
 
+/** Pays out and returns what the log names; research AP write their own event. */
 function payRewards(
   state: GameState,
   reward: Reward,
@@ -276,13 +278,15 @@ function payRewards(
   for (const [type, raw] of Object.entries(picked)) {
     if (type === 'trust_event') {
       state.trustEvents.push({ tick: state.tick, type: raw as string });
+      const trust: Partial<Record<string, number>> = config.game.trust.events;
+      paid.trust = trust[raw as string] ?? 0;
       continue;
     }
     const rolled = Array.isArray(raw)
       ? seededInt(seed + BigInt(crc32(type)), Number(raw[0]), Number(raw[1]))
       : Number(raw);
     const value = Math.round(rolled * multiplier * factor);
-    if (type === 'reveal_tiles') revealTiles(state, value);
+    if (type === 'reveal_tiles') paid.reveal_tiles = revealTiles(state, value);
     else if (type === 'research_ap') {
       if (researchId !== undefined) investBonus(state, researchId, value);
     } else {
@@ -321,13 +325,15 @@ export function hangarMissions(state: GameState): void {
     const seed = reduceSeed(BigInt(state.seed)) + BigInt(index + 1);
     // A mission that left the catalog still comes home, without a reward.
     let success: boolean;
+    let rewards: Record<string, number> = {};
     if (mission.key === FIND_MISSION) {
       // No roll: the flight succeeds if the find is still there.
-      success = mission.target !== undefined && completeFindFlight(state, mission.target, ship.shipId);
+      const regolith = mission.target ? completeFindFlight(state, mission.target, ship.shipId) : null;
+      success = regolith !== null;
+      if (regolith !== null) rewards = { regolith };
     } else {
       success = !entry || seededInt(seed + 1n, 0, 9999) / 10000 <= successChance(state, entry, mission.difficulty);
     }
-    let rewards: Record<string, number> = {};
     if (mission.key === FIND_MISSION) {
       // Paid above.
     } else if (success) {

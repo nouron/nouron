@@ -4,11 +4,10 @@
 	import '#lib/styles/command_center.css';
 	import '#lib/styles/colony-view.css';
 	import { onMount } from 'svelte';
-	import { fade } from 'svelte/transition';
+	import { showToast } from '#lib/stores/toast.ts';
 	import { api, ApiError } from '#lib/stores/api.ts';
-	import { refreshShell } from '#lib/stores/shell.ts';
+	import { refreshShell, shell } from '#lib/stores/shell.ts';
 	import { t } from '#lib/i18n.ts';
-	import EntityChip from '#lib/components/EntityChip.svelte';
 	import Button from '#lib/components/Button.svelte';
 
 	type Criterion = { label: string; done: boolean; current: number; target: number; revealed?: boolean };
@@ -91,7 +90,6 @@
 
 	let d = $state<Data | null>(null);
 	let loadError = $state('');
-	let toast = $state<{ msg: string; type: 'error' | 'info' } | null>(null);
 	let importAmount = $state(10);
 	let delayedResource = $state(3);
 	let delayedAmount = $state(10);
@@ -112,17 +110,14 @@
 	const fmt = (n: number) => n.toLocaleString('de-DE');
 	const signed = (n: number) => (n > 0 ? '+' : '') + n;
 	const price = (id: number) => d?.nexusImport.resources[id]?.price ?? 0;
+	const credits = $derived($shell?.resource_bar_possessions?.[1]?.amount ?? Infinity);
+	const importCost = $derived((importAmount || 0) * price(4));
+	const delayedCost = $derived((delayedAmount || 0) * price(delayedResource));
 	const locked = $derived((d?.uplinkLevel ?? 0) < 1);
 	const sources = $derived(
 		d?.nexusImport.advantage_view.lines.map((l) => `${l.label} ${l.percent_text}`).join(', ') ?? ''
 	);
 
-	let toastTimer: ReturnType<typeof setTimeout>;
-	function showToast(msg: string, type: 'error' | 'info') {
-		clearTimeout(toastTimer);
-		toast = { msg, type };
-		toastTimer = setTimeout(() => (toast = null), 3500);
-	}
 
 	// Locks every purchase button while a request runs: a double click must not pay twice.
 	let busy = $state(false);
@@ -222,7 +217,7 @@
 			<p class="cc-card-hint cc-nexus-price-sources">{t('colony.nexus_import_price_sources', { sources })}</p>
 		{/if}
 		{#each d.nexusImport.advantage_view.hints as hint, i (i)}
-			<p class="cc-card-hint cc-nexus-price-hint">{hint}</p>
+			<p class="cc-card-hint cc-nexus-price-hint"><ResText text={hint} /></p>
 		{/each}
 	{/if}
 {/snippet}
@@ -264,7 +259,7 @@
 						/>
 					{/each}
 				</p>
-				{#if locked}<p class="cc-card-hint cc-card-hint--warning">{t('colony.nexus_import_uplink_required')}</p>{/if}
+				{#if locked}<p class="cc-card-hint cc-card-hint--warning"><ResText text={t('colony.nexus_import_uplink_required')} /></p>{/if}
 				<!-- The warning only matters while sending is actually possible. -->
 				{#if sendable && order.hunger_risk}<p class="cc-card-hint cc-card-hint--warning">{t('colony.nexus_delivery_hunger_warning')}</p>{/if}
 				{#if !order.ready}<p class="cc-card-hint">{t('colony.nexus_delivery_next', { sol: order.next_sol })}</p>{/if}
@@ -285,7 +280,7 @@
 					{#each front.buildings as b (b.building_id + '-' + b.instance_id)}
 						<li class="cc-list-item">
 							<span>
-								<EntityChip type="building" entityKey={b.building_key} label={b.label} />
+								<ResText text={b.label} />
 							</span>
 							{#if b.secured}
 								<span>{t('colony.storm_front_secured')}</span>
@@ -316,7 +311,7 @@
 						{food.sols_left === 1 ? t('colony.food_outlook_draining_one') : t('colony.food_outlook_draining', { sols: food.sols_left ?? 0 })}
 					</p>
 				{/if}
-				<p class="cc-card-hint">{t('colony.food_outlook_hint')}</p>
+				<p class="cc-card-hint"><ResText text={t('colony.food_outlook_hint')} /></p>
 			</article>
 		{/if}
 
@@ -335,7 +330,7 @@
 				</p>
 				<p class="cc-card-hint">{t('colony.nexus_repayment_debt', { debt: fmt(loan.debt), after: fmt(loan.debt_after) })}</p>
 				{#if loan.arrears > 0}<p class="cc-card-hint cc-card-hint--warning">{t('colony.nexus_repayment_arrears', { due: fmt(loan.due), arrears: fmt(loan.arrears) })}</p>{/if}
-				{#if locked}<p class="cc-card-hint cc-card-hint--warning">{t('colony.nexus_import_uplink_required')}</p>{/if}
+				{#if locked}<p class="cc-card-hint cc-card-hint--warning"><ResText text={t('colony.nexus_import_uplink_required')} /></p>{/if}
 				{#if payable && loan.upkeep_risk}<p class="cc-card-hint cc-card-hint--warning">{t('colony.nexus_repayment_upkeep_warning')}</p>{/if}
 				{#if !loan.ready}<p class="cc-card-hint">{t('colony.nexus_repayment_next', { sol: loan.next_sol })}</p>{/if}
 				<Button disabled={busy || !payable} onclick={repay}>
@@ -351,10 +346,10 @@
 			<p class="cc-card-hint">{t('colony.stipend_dialog_hint')}</p>
 			<div class="stipend-tiers">
 				{#each d.stipendTiers as tier (tier.key)}
-					<button class="stipend-tier-btn" disabled={busy} onclick={() => stipend(tier.key)}>
+					<button class="stipend-tier-btn" disabled={busy || credits < tier.cost} onclick={() => stipend(tier.key)}>
 						<strong>{t(`colony.stipend_tier_${tier.key}`)}</strong>
 						<span class="cc-chip-row">
-							<Res res="Cr" amount={tier.cost} />
+							<Res res="Cr" amount={tier.cost} class={credits < tier.cost ? 'cost-chip--short' : ''} />
 							<span class="ap-chip ap-chip--trust-pos">+{tier.trust} {t('resources.res_trust')}</span>
 						</span>
 					</button>
@@ -410,16 +405,7 @@
 					{#each d.damagedBuildings as b (b.building_id + '-' + b.instance_id)}
 						<li class="cc-list-item">
 							<span>
-								<EntityChip
-									type="building"
-									entityKey={b.building_key}
-									label={b.label}
-									tooltip={{
-										description: t(`buildings.${b.building_key.replace('building_', '')}_desc`),
-										link: `/colony?building=${b.building_id}&instance=${b.instance_id}`,
-										link_label: t('entity_chip.label_tile_link')
-									}}
-								/>
+								<ResText text={b.label} />
 								({b.tile_x}, {b.tile_y})
 							</span>
 							<span class="cc-list-item-danger"
@@ -462,12 +448,7 @@
 					{#each d.advisors as a, i (i)}
 						<li class="cc-list-item">
 							<span>
-								<EntityChip
-									type="advisor"
-									entityKey="advisor_{a.type_key}"
-									label={a.name}
-									tooltip={{ description: a.type_key ? t(`advisors.${a.type_key}_desc`) : undefined }}
-								/>
+								<ResText text={a.name} />
 								({a.rank_name})
 							</span>
 							<span class="ap-chip">+{a.ap_per_tick} AP</span>
@@ -488,7 +469,7 @@
 					{#each d.trustEvents as e, i (i)}
 						<li class="cc-list-item">
 							<span>
-								{t('command_center.widget_trust_events_sol', { sol: e.tick + 1 })} — {e.description}
+								{t('command_center.widget_trust_events_sol', { sol: e.tick + 1 })} — <ResText text={e.description} />
 								{#if e.following?.length}
 									<small class="cc-card-hint"
 										>{t('command_center.widget_trust_events_following', { values: e.following.map(signed).join(', ') })}</small
@@ -518,7 +499,7 @@
 					{/if}
 				</ul>
 				{#if !d.trustNumbersVisible}
-					<p class="cc-card-hint">{t('resources.popup_trust_numbers_locked')}</p>
+					<p class="cc-card-hint"><ResText text={t('resources.popup_trust_numbers_locked')} /></p>
 				{/if}
 			{/if}
 		</article>
@@ -527,7 +508,7 @@
 		<article class="cc-card">
 			<h3 class="cc-card-title">{t('colony.nexus_import_title')}</h3>
 			<p class="cc-card-hint">{t('colony.nexus_import_hint')}</p>
-			{#if locked}<p class="cc-card-hint cc-card-hint--warning">{t('colony.nexus_import_uplink_required')}</p>{/if}
+			{#if locked}<p class="cc-card-hint cc-card-hint--warning"><ResText text={t('colony.nexus_import_uplink_required')} /></p>{/if}
 			{@render prices([4])}
 			<div class="nexus-import-controls">
 				<input
@@ -539,10 +520,10 @@
 					disabled={locked}
 					aria-label={t('colony.nexus_import_amount')}
 				/>
-				<span class="nexus-import-total">{(importAmount || 0) * price(4)} Cr</span>
-				<Button disabled={busy || locked || !importAmount || importAmount < 1} onclick={importCompounds}
-					>{t('colony.nexus_import_confirm')}</Button
-				>
+				<Button disabled={busy || locked || !importAmount || importAmount < 1 || credits < importCost} onclick={importCompounds}>
+					{t('colony.nexus_import_confirm')}
+					<Res res="Cr" amount={importCost} class={credits < importCost ? 'cost-chip--short' : ''} />
+				</Button>
 			</div>
 		</article>
 
@@ -550,7 +531,7 @@
 		<article class="cc-card">
 			<h3 class="cc-card-title">{t('colony.nexus_import_delayed_title')}</h3>
 			<p class="cc-card-hint">{t('colony.nexus_import_delayed_hint')}</p>
-			{#if locked}<p class="cc-card-hint cc-card-hint--warning">{t('colony.nexus_import_uplink_required')}</p>{/if}
+			{#if locked}<p class="cc-card-hint cc-card-hint--warning"><ResText text={t('colony.nexus_import_uplink_required')} /></p>{/if}
 			{@render prices([3, 5])}
 			<div class="nexus-import-controls">
 				<select
@@ -571,17 +552,13 @@
 					disabled={locked}
 					aria-label={t('colony.nexus_import_delayed_amount')}
 				/>
-				<span class="nexus-import-total">{(delayedAmount || 0) * price(delayedResource)} Cr</span>
-				<Button disabled={busy || locked || !delayedAmount || delayedAmount < 1} onclick={importDelayed}
-					>{t('colony.nexus_import_delayed_confirm')}</Button
-				>
+				<Button disabled={busy || locked || !delayedAmount || delayedAmount < 1 || credits < delayedCost} onclick={importDelayed}>
+					{t('colony.nexus_import_delayed_confirm')}
+					<Res res="Cr" amount={delayedCost} class={credits < delayedCost ? 'cost-chip--short' : ''} />
+				</Button>
 			</div>
 		</article>
 	</div>
-{/if}
-
-{#if toast}
-	<div class="colony-toast colony-toast--{toast.type}" aria-live="polite" role="status" transition:fade><ResText text={toast.msg} /></div>
 {/if}
 
 <style>

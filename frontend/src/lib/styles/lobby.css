@@ -207,12 +207,6 @@
     white-space: nowrap;
     width: auto;
 }
-.lobby-rename-error {
-    color: var(--color-danger);
-    font-size: 0.8rem;
-    margin: 0.25rem 0 0;
-}
-
 /* Section headings */
 .lobby-section-heading {
     font-size: var(--text-h3-size, 1.1rem);

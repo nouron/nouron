@@ -16,35 +16,9 @@
     transition: background 0.15s ease;
 }
 
-.building-detail-wrap {
-    margin-bottom: 0.75rem;
-}
-
-.building-detail-img-wrap {
-    aspect-ratio: 1 / 1;
-}
-
-.building-detail-img {
-    width: 100%;
-    height: 100%;
-    display: block;
-    object-fit: cover;
-}
-
-/* General effect text (Owner-Playtest-Fund 2026-08-31) — sits outside
- * .building-detail-wrap so it still shows for image-less types (knowledge). */
-.building-detail-description {
-    font-size: 0.8rem;
-    line-height: 1.4;
-    color: var(--color-anthracite, #333);
-    opacity: 0.8;
-    margin: 0 0 0.75rem;
-}
-
-/* ── Building level badge (shared building-detail partial) ───────────────── */
-
 .tile-action-btn {
     width: 100%;
+    min-height: 44px;
     padding: 0.45rem 0.6rem;
     font-size: 0.8rem;
     font-weight: 600;
@@ -60,6 +34,10 @@
     justify-content: space-between;
     gap: 0.5rem;
     text-align: left;
+}
+
+a.tile-action-btn {
+    text-decoration: none;
 }
 
 .tile-action-btn:hover:not(:disabled) {
@@ -95,9 +73,8 @@
 /* Cost chips of one action button (Rg + AP), pinned right and never shrunk */
 .tile-action-btn__costs {
     display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0.2rem;
+    align-items: center;
+    gap: 0.4rem;
     flex-shrink: 0;
 }
 .tile-action-btn__costs .res-plain {
@@ -109,23 +86,13 @@
 }
 
 
-.tile-action-btn:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-}
-
 /* Main action of a card or list row (docs/design-system readme, "Action cards"): full width, touch height,
-   label left and the one-off cost as a chip on the right. Disabled fades only the button face, so a red
-   (cannot afford) chip stays readable. */
+   label left and the one-off cost as a chip on the right.
+   Disabled look: controls.css. */
 .tile-action-btn--main {
     min-height: 44px;
     padding: 0.5rem 1rem;
     font-size: 0.9rem;
-}
-.tile-action-btn--main:disabled {
-    opacity: 1;
-    background: color-mix(in srgb, var(--color-accent) 40%, #fff);
-    border-color: transparent;
 }
 @media (max-width: 767px) {
     .tile-action-btn--main {
@@ -133,12 +100,6 @@
         font-size: 1rem;
     }
 }
-.cost-chip--short {
-    background: var(--color-danger-bg) !important;
-    border-color: var(--color-danger) !important;
-    color: var(--color-danger-fg) !important;
-}
-
 .tile-action-btn--secondary {
     background: transparent;
     border-color: #7a9ab8;

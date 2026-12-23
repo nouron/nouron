@@ -17,12 +17,12 @@
 
     /* Box-shaped buttons get the signature cut. !important because some twenty
        stylesheets each set their own 4px radius. */
-    :is(button, .btn-link, a[role="button"]):not(:is(.tile, .plain, .link-btn, .preview-reason-link, .detail-cta-link, .logo, .infra-brand, .sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .detail-x, .mobile-sheet__close, .plain-tab, [role="tab"])) {
+    :is(button, .btn-link, a[role="button"]):not(:is(.tile, .plain, .preview-reason-link, .logo, .infra-brand, .cantina-modal-close, .mobile-sheet__close, .plain-tab, [role="tab"])) {
         border-radius: 0 var(--ctl-bevel, var(--bevel-md)) 0 var(--ctl-bevel, var(--bevel-md)) !important;
     }
 
     /* Small square buttons: a 9px cut would eat the whole corner. */
-    :is(.handle, .chip-btn, .first-visit-popup__dismiss, .sol-modal-close, .carousel-arrow) {
+    :is(.handle, .chip-btn, .first-visit-popup__dismiss, .carousel-arrow) {
         --ctl-bevel: var(--bevel-sm);
     }
 }
@@ -51,12 +51,12 @@
 }
 
 @media (hover: hover) {
-    :root :is(button, .btn-link, a[role="button"]):not(:is(.tile, .plain, .link-btn, .preview-reason-link, .detail-cta-link, .logo, .infra-brand, .sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .detail-x, .mobile-sheet__close, .no-lift, .plain-tab, [role="tab"])):hover:not(:disabled) {
+    :root :is(button, .btn-link, a[role="button"]):not(:is(.tile, .plain, .preview-reason-link, .logo, .infra-brand, .cantina-modal-close, .mobile-sheet__close, .no-lift, .plain-tab, [role="tab"])):hover:not(:disabled) {
         translate: 0 -1px;
     }
 }
 
-:root :is(button, .btn-link, a[role="button"]):not(:is(.tile, .plain, .link-btn, .preview-reason-link, .detail-cta-link, .logo, .infra-brand, .sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .detail-x, .mobile-sheet__close, .plain-tab, [role="tab"])):active:not(:disabled) {
+:root :is(button, .btn-link, a[role="button"]):not(:is(.tile, .plain, .preview-reason-link, .logo, .infra-brand, .cantina-modal-close, .mobile-sheet__close, .plain-tab, [role="tab"])):active:not(:disabled) {
     translate: 0 1px;
     transition-duration: var(--duration-press);
 }
@@ -93,9 +93,7 @@ dialog.advisor-dialog,
         7px 3px,
         4px 3px,
         2px 3px !important;
-    animation:
-        ds-dialog-in 0.26s var(--ease-out),
-        ds-bar-draw 0.55s var(--ease-out);
+    animation: ds-bar-draw 0.55s var(--ease-out) 0.3s backwards;
 }
 
 @keyframes ds-bar-draw {
@@ -109,13 +107,176 @@ dialog.advisor-dialog,
     }
 }
 
-.sol-overlay {
-    animation: ds-scrim-in var(--duration-base) ease-out;
+/* ── Disabled ────────────────────────────────────────────────────────────────
+ * One neutral look for every button that cannot be pressed, never a paler accent. Red cost chips keep their
+ * strength: they say why. `aria-disabled` is for buttons that stay focusable for their tooltip. */
+:root :is(.tile-action-btn, .btn, .btn-hire, .btn-fire, .btn-hangar-action, .btn-hangar-nexus-request,
+    .sol-btn, .bar-conversation-btn, .dialog-actions > button, .stipend-tier-btn, .hangar-ship-btn, .lobby button):is(:disabled, [aria-disabled="true"]):not(.btn-hire--done) {
+    background: var(--color-border);
+    border-color: var(--color-border-strong);
+    color: var(--color-text-secondary);
+    opacity: 1;
+    cursor: not-allowed;
+}
+:is(button:disabled, button[aria-disabled="true"]) .ap-cost-chip:not(.cost-chip--short) {
+    opacity: 0.6;
+}
+
+/* A cost that cannot be paid. */
+.cost-chip--short {
+    background: var(--color-danger-bg) !important;
+    border-color: var(--color-danger) !important;
+    color: var(--color-danger-fg) !important;
+}
+
+/* ── Dialog buttons ──────────────────────────────────────────────────────────
+ * Every confirmation ends in this one row: equal width, thumb size, the action on the right. No close cross beside it. */
+.dialog-actions {
+    display: flex;
+    gap: var(--space-sm);
+    margin-top: var(--space-md);
+}
+.dialog-actions > button {
+    flex: 1 1 0;
+    min-height: 44px;
+    margin: 0;
+    padding: 0.4rem 0.75rem;
+    font: 600 0.875rem/1.25 var(--font-body);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border-strong);
+    border-radius: 4px;
+    color: var(--color-text-primary);
+    cursor: pointer;
+}
+.dialog-actions > .dialog-primary {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #fff;
+}
+
+/* ── Actions of a card ───────────────────────────────────────────────────────
+ * Always in reach: they stick to the lower edge while the text above scrolls. */
+.card-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+    padding: 0.6rem 0 1rem;
+    background: #fff;
+    border-top: 1px solid var(--color-border);
+}
+
+/* ── What kind of thing a card shows: a narrow bar before its name, in the colours of the techtree legend. */
+:root {
+    --kind-building: #5599dd;
+    --kind-research: #27ae60;
+    --kind-ship: #d4a017;
+    --kind-personell: #7c65cc;
+}
+.kind-mark {
+    display: flex;
+    gap: 0.5rem;
+}
+.kind-mark::before {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 1em;
+    margin-top: 0.22em;
+    background: var(--kind);
+}
+
+/* The same bar before a name inside a text or list (ResText, Typed). A background with padding, no element of its own:
+ * it cannot be parted from the first word, and long names still wrap. It only repeats what the name says. */
+.kind-name {
+    padding-left: 0.5em;
+    font-weight: 700;
+    background: linear-gradient(var(--kind) 0 0) 0 55% / 4px 0.95em no-repeat;
+}
+
+/* ── Cards come and go ───────────────────────────────────────────────────────
+ * Two steps: the page darkens, then the card slides up from below; closing runs the other way round. The card never
+ * fades. Same times as lib/cardMotion.ts, which does this for the cards that are no native <dialog>. */
+dialog {
+    --scrim: 0.15s;
+    --card-in: 0.28s;
+    --card-out: 0.22s;
+    --gone: 0.37s; /* card-out + scrim */
+    translate: 0 100vh;
+    transition:
+        translate var(--card-out) ease-in,
+        display var(--gone) allow-discrete,
+        overlay var(--gone) allow-discrete;
+}
+dialog[open] {
+    translate: 0 0;
+    transition:
+        translate var(--card-in) ease-out var(--scrim),
+        display var(--gone) allow-discrete,
+        overlay var(--gone) allow-discrete;
+}
+dialog::backdrop {
+    opacity: 0;
+    transition:
+        opacity var(--scrim) var(--card-out),
+        display var(--gone) allow-discrete,
+        overlay var(--gone) allow-discrete;
+}
+dialog[open]::backdrop {
+    opacity: 1;
+    transition: opacity var(--scrim);
+}
+/* The Sol report is its own scrim: it fades, the card inside it slides. */
+dialog.sol-overlay--report {
+    translate: none;
+    opacity: 0;
+    transition:
+        opacity var(--scrim) var(--card-out),
+        display var(--gone) allow-discrete,
+        overlay var(--gone) allow-discrete;
+}
+dialog.sol-overlay--report[open] {
+    opacity: 1;
+    transition: opacity var(--scrim);
+}
+.sol-overlay--report > .sol-report {
+    translate: 0 100vh;
+    transition: translate var(--card-out) ease-in;
+}
+.sol-overlay--report[open] > .sol-report {
+    translate: 0 0;
+    transition: translate var(--card-in) ease-out;
+}
+.sol-overlay--report[open] > .sol-report:not(.sol-report--phase) {
+    transition-delay: var(--scrim); /* the first card waits for the scrim, the following ones do not */
+}
+@starting-style {
+    dialog[open],
+    .sol-overlay--report[open] > .sol-report {
+        translate: 0 100vh;
+    }
+    dialog.sol-overlay--report[open] {
+        translate: none;
+        opacity: 0;
+    }
+    dialog[open]::backdrop {
+        opacity: 0;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    dialog,
+    dialog::backdrop,
+    .sol-overlay--report > .sol-report {
+        transition: none !important;
+    }
 }
 
 /* Close crosses: drawn (two hairlines in ::before), not typed, so the cross sits dead centre in every font
    and can turn a quarter on hover without moving the button itself. The glyph in the markup is hidden. */
-html:root :is(.sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .mobile-sheet__close, .detail-x) {
+html:root :is(.cantina-modal-close, .mobile-sheet__close) {
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
@@ -123,7 +284,7 @@ html:root :is(.sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .mob
     min-width: 1.75rem;
     min-height: 1.75rem;
 }
-html:root :is(.sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .mobile-sheet__close, .detail-x)::before {
+html:root :is(.cantina-modal-close, .mobile-sheet__close)::before {
     content: "";
     width: 0.8rem;
     height: 0.8rem;
@@ -132,10 +293,10 @@ html:root :is(.sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .mob
         linear-gradient(-45deg, transparent calc(50% - 0.8px), currentColor calc(50% - 0.8px) calc(50% + 0.8px), transparent calc(50% + 0.8px));
     transition: rotate 0.3s var(--ease-out);
 }
-html:root :is(.sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .mobile-sheet__close, .detail-x):hover {
+html:root :is(.cantina-modal-close, .mobile-sheet__close):hover {
     color: var(--color-accent) !important;
 }
-html:root :is(.sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .mobile-sheet__close, .detail-x):hover::before {
+html:root :is(.cantina-modal-close, .mobile-sheet__close):hover::before {
     rotate: 90deg;
 }
 
@@ -167,6 +328,10 @@ main {
     animation: ds-page-in 0.36s var(--ease-out) backwards;
     animation-delay: calc(sibling-index() * 45ms);
 }
+/* Inside a floating card the sheet does the moving. */
+.mobile-sheet .advisor-card:not(.advisor-card--flip-out, .advisor-card--flip-in) {
+    animation: none;
+}
 
 /* ── Small sci-fi details ────────────────────────────────────────────────────
  * Sparingly: shape and motion only, no new colours. */
@@ -183,7 +348,7 @@ main :is(h1, h2) {
 }
 
 /* Level and progress tracks fill up from zero when they appear. */
-:is(.hangar-training-levelbar, .cantina-relation__bar) > span {
+.cantina-relation__bar > span {
     animation: ds-fill-in 0.7s var(--ease-out) backwards;
 }
 @keyframes ds-fill-in {
@@ -209,7 +374,7 @@ main :is(h1, h2) {
     position: relative;
     overflow: hidden;
 }
-.cantina-modal.open .cantina-dialog__portrait::after {
+.cantina-modal .cantina-dialog__portrait::after {
     animation: ds-scan 0.7s ease-in-out 0.25s;
 }
 .advisor-portrait::after {
@@ -241,12 +406,6 @@ main :is(h1, h2) {
         opacity: 0;
         top: 100%;
     }
-}
-
-/* Keyboard focus on a close cross: a thin frame is enough. */
-html:root :is(.sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .detail-x):focus-visible {
-    outline-width: 1px;
-    outline-offset: 0;
 }
 
 /* Tabs are text with an underline on the active one; never button chrome. */
@@ -302,6 +461,7 @@ html:root :is(.sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .det
 .mobile-sheet .building-detail-img-wrap {
     position: relative;
     overflow: hidden;
+    height: auto;
 }
 .mobile-sheet .building-detail-img-wrap::after {
     content: "";
@@ -315,7 +475,7 @@ html:root :is(.sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .det
     pointer-events: none;
     animation: advisor-scan 7s linear infinite;
 }
-.mobile-sheet :is(.detail-row, .tile-building > p) > :not(.detail-row-label, :first-child) {
+.mobile-sheet .entity-info__facts dd {
     animation: advisor-type 0.5s steps(24) 0.15s backwards; /* no clip left behind: popovers open out of these rows */
 }
 @keyframes advisor-scan {
@@ -328,7 +488,7 @@ html:root :is(.sol-modal-close, .hangar-dialog-close, .cantina-modal-close, .det
     to { clip-path: inset(0 0 0 0); }
 }
 
-/* Card look on phones: the name sits over the foot of the picture, like the advisor card's caption. */
+/* Name over the foot of a card's picture (advisor, ship). */
 .card-caption {
     position: absolute;
     left: 0;

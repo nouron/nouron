@@ -2,6 +2,7 @@
 	// Rückbau confirmation (GDD techtree §11.5): loads the real consequences from the preview
 	// endpoint, writes only on confirm.
 	import '#lib/styles/dialogs.css';
+	import { dialogOut } from '#lib/cardMotion.ts';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/stores/api.ts';
 	import { t } from '#lib/i18n.ts';
@@ -59,11 +60,10 @@
 	}
 </script>
 
-<dialog bind:this={dialog} class="sol-modal leveldown-dialog" onclose={onclose}>
+<dialog bind:this={dialog} class="sol-modal leveldown-dialog" onclose={onclose} out:dialogOut|global>
 	<article>
 		<header>
 			<h3>{site ? t('colony.leveldown_cancel_construction') : t('colony.leveldown_title')}</h3>
-			<button type="button" class="sol-modal-close" onclick={onclose} aria-label={t('colony.cancel')}>&#x2715;</button>
 		</header>
 		<div class="leveldown-dialog__body">
 			<p class="leveldown-dialog__name">{label}</p>
@@ -94,11 +94,11 @@
 			{/if}
 			<p class="leveldown-dialog__note">{t('colony.leveldown_no_refund')}</p>
 		</div>
-		<footer class="leveldown-dialog__actions">
-			<button type="button" class="leveldown-dialog__cancel" onclick={onclose}>{t('colony.cancel')}</button>
+		<footer class="dialog-actions">
+			<button type="button" onclick={onclose}>{t('colony.cancel')}</button>
 			<button
 				type="button"
-				class="leveldown-dialog__confirm"
+				class="dialog-primary"
 				onclick={confirm}
 				disabled={!preview || submitting}
 				aria-busy={submitting ? 'true' : 'false'}

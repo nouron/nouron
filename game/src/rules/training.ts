@@ -13,6 +13,12 @@ function fail(code: string): never {
   throw new RuleError(code);
 }
 
+/** Highest level a family can be trained to with this hangar. */
+export function trainingCap(hangar: number): number {
+  const gates: Record<string, number> = config.path_depth.building_gate;
+  return Math.max(0, ...Object.entries(gates).map(([level, required]) => (hangar >= required ? Number(level) : 0)));
+}
+
 /** What a trained family adds to the amounts of its missions. */
 export function yieldFactor(state: GameState, missionKey: string): number {
   const family = Object.entries(config.path_depth.families).find(([, missions]) => missions.includes(missionKey))?.[0];
@@ -28,12 +34,7 @@ export function train(state: GameState, family: string, ap: number): void {
   const hangar = levelOf(state, HANGAR);
   if (hangar < rules.family_unlock_hangar_level[family as Family]) fail('training_locked');
   if (row.level >= rules.max_level) fail('max_level');
-  const gates: Record<string, number> = rules.building_gate;
-  const cap = Math.max(
-    0,
-    ...Object.entries(gates).map(([level, required]) => (hangar >= required ? Number(level) : 0)),
-  );
-  if (row.level >= cap) fail('building_level_cap');
+  if (row.level >= trainingCap(hangar)) fail('building_level_cap');
 
   const needed: Partial<Record<string, number>> = rules.levelup_ap.mission_family;
   const need = needed[String(row.level + 1)] ?? 0;

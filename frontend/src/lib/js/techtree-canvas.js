@@ -29,7 +29,7 @@
         ARROW_H = 22,
         ARROW_W = 14,
         BEND = 10;
-    var NARROW_MAX = 720;
+    var MIN_WIDE_S = 0.7; // below this scale the whole tree no longer reads: switch to one column at a time
     var MIN_S = 0.2,
         MAX_S = 2.5,
         TOP = 44; // height of the tab row laid over the top of the stage
@@ -166,7 +166,7 @@
                 rows = Math.max(rows, n.r + 1);
             });
             W = XS[XS.length - 1] + NW + 128;
-            H = rowY(rows - 1) + NH + 112;
+            H = rowY(rows - 1) + NH + 32;
 
             // Band stripes: a band starts half a row above its first node; the first band (Start) from 0.
             var minRow = {};
@@ -598,10 +598,13 @@
             ctx.stroke();
             ctx.globalAlpha = alpha;
             if (locked) drawLock(x0 + 11, y0 + 7);
+            // A full knowledge name ("Geologie & Rohstoffgewinnung") takes two lines when one would be too small.
+            ctx.font = '600 16px ' + FONT;
+            var amp = ctx.measureText(n.label).width > NW * 2 - 24 ? n.label.indexOf(' & ') : -1;
             // The picture fills the upper part; multiply lets its white paper take the box colour.
             var pic = n.img && n.img.complete && n.img.naturalWidth ? n.img : null;
             if (pic) {
-                var side = NH * 2 - 56;
+                var side = NH * 2 - (amp > 0 ? 74 : 56);
                 ctx.save();
                 ctx.globalCompositeOperation = 'multiply';
                 ctx.globalAlpha = alpha * (locked ? 0.4 : 1);
@@ -616,7 +619,8 @@
             ctx.textAlign = 'center';
             ctx.textBaseline = 'alphabetic';
             ctx.fillStyle = locked ? P.text2 : P.text;
-            ctx.fillText(fitText(n.label, 600, 16, NW * 2 - 24), n.x, baseline);
+            if (amp > 0) ctx.fillText(fitText(n.label.slice(0, amp + 2), 600, 16, NW * 2 - 14), n.x, baseline - 18);
+            ctx.fillText(fitText(amp > 0 ? n.label.slice(amp + 3) : n.label, 600, 16, NW * 2 - 14), n.x, baseline);
             ctx.fillStyle = locked ? P.text2 : c.fg;
             ctx.fillText(fitText(n.sub, 400, 12.5, NW * 2 - 24), n.x, baseline + 19);
             ctx.globalAlpha = alpha;
@@ -751,7 +755,8 @@
         }
 
         // ── Tiers ──
-        var curBand = null;
+        var curBand = null,
+            forced = null; // tier picked by its tab: stays marked until the next scroll, even if it cannot reach the top
         // The band just below the tab row is the one the tabs mark (a low band like T0 ends soon after).
         function updateBand() {
             if (!opts.onBand) return;
@@ -761,6 +766,9 @@
                 if (wy >= b.top) num = b.num;
             });
             if (num === null && BANDS.length) num = BANDS[0].num;
+            // Scrolled to the very end: the last tier, however low it starts.
+            if (BANDS.length && view.ty < TOP && view.ty <= vh - H * view.s + 1) num = BANDS[BANDS.length - 1].num;
+            if (forced !== null) num = forced;
             if (num !== curBand) {
                 curBand = num;
                 opts.onBand(num);
@@ -769,6 +777,7 @@
         function goToBand(num) {
             BANDS.forEach(function (b) {
                 if (b.num !== num) return;
+                forced = num;
                 var from = view.ty;
                 view.ty = TOP - b.top * view.s;
                 clampView();
@@ -819,22 +828,33 @@
 
         // ── View ──
         function clampView() {
-            var m = 140;
-            view.tx = Math.min(vw - m, Math.max(m - W * view.s, view.tx));
+            var m = 140,
+                fits = MODE === 'wide' && treeWidth() * view.s <= vw;
+            // A tree that fits stays centred and only scrolls up and down.
+            view.tx = fits ? vw / 2 - treeMid() * view.s : Math.min(vw - m, Math.max(m - W * view.s, view.tx));
             // Vertical: never drag the tree away from the viewport edges (no empty space above/below);
             // when it is shorter than the viewport it stays centred.
-            // Exception at the bottom: the last tier can still be brought to the top (tier tabs).
-            var pad = 14,
-                th = H * view.s,
-                last = BANDS.length ? TOP - BANDS[BANDS.length - 1].top * view.s : TOP;
+            var th = H * view.s;
             view.ty =
-                th + TOP + pad <= vh
+                th + TOP <= vh
                     ? TOP + (vh - TOP - th) / 2
-                    : Math.min(TOP, Math.max(Math.min(vh - th - pad, last), view.ty));
+                    : Math.min(TOP, Math.max(vh - th, view.ty));
+        }
+        // From the first to the last column's outer edge, without the empty margins of W.
+        function treeWidth() {
+            return XS[XS.length - 1] - XS[0] + 2 * NW;
+        }
+        function treeMid() {
+            return (XS[0] + XS[XS.length - 1]) / 2;
+        }
+        function wideScale() {
+            return Math.min(1.1, vw / (treeWidth() + 24));
         }
         function startScale() {
-            // Phones: one column, with the neighbouring columns' nodes peeking in from both edges.
-            return MODE === 'narrow' ? Math.min(1.1, Math.max(0.7, (vw / 2 - 22) / (PITCH - NW))) : Math.min(1.1, Math.max(0.8, vw / W));
+            if (MODE === 'wide') return wideScale();
+            // One column in the middle: both neighbours whole where they fit, else (phones) peeking in from the edges.
+            var three = (vw - 16) / (2 * PITCH + 2 * NW);
+            return three >= MIN_WIDE_S ? Math.min(1.1, three) : Math.min(1.1, Math.max(0.7, (vw / 2 - 22) / (PITCH - NW)));
         }
         function rootNode() {
             for (var i = 0; i < IDS.length; i++) if (N[IDS[i]].isRoot) return N[IDS[i]];
@@ -842,7 +862,7 @@
         }
         function startView() {
             var s = startScale(),
-                cx = W * s <= vw ? W / 2 : rootNode().x;
+                cx = treeWidth() * s <= vw ? treeMid() : rootNode().x;
             return { s: s, tx: vw / 2 - cx * s, ty: TOP };
         }
         function animateTo(t) {
@@ -903,21 +923,27 @@
         }
 
         function resize() {
-            var r = stage.getBoundingClientRect();
+            var r = stage.getBoundingClientRect(),
+                oldW = vw,
+                col = MODE ? colAtCenter() : 0;
             vw = Math.max(1, Math.round(r.width));
             vh = Math.max(1, Math.round(r.height));
             dpr = Math.min(global.devicePixelRatio || 1, 3);
             cv.width = Math.round(vw * dpr);
             cv.height = Math.round(vh * dpr);
-            // Mode follows the device width, not the stage: the desktop side panel narrows the stage
-            // but must not switch the tree into the phone behaviour (column snapping, dots).
-            var mode = global.innerWidth <= NARROW_MAX ? 'narrow' : 'wide';
+            var mode = wideScale() < MIN_WIDE_S ? 'narrow' : 'wide';
             if (mode !== MODE) {
                 MODE = mode;
                 var v = startView();
                 view.s = v.s;
                 view.tx = v.tx;
                 view.ty = v.ty;
+            } else if (vw !== oldW) {
+                // Same mode, other width: fit again, keep the place in the tree.
+                var s = startScale();
+                view.ty = TOP + ((view.ty - TOP) * s) / view.s;
+                view.s = s;
+                view.tx = vw / 2 - XS[col] * s;
             }
             clampView();
             requestDraw();
@@ -971,8 +997,9 @@
                         dy = p[1] - g0.py;
                     if (!moved && Math.hypot(p[0] - downPt[0], p[1] - downPt[1]) > 6) moved = true;
                     if (moved) {
-                        // On phones one gesture moves either horizontally (switch column) or vertically (scroll).
-                        if (MODE === 'narrow' && !lock) lock = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
+                        forced = null;
+                        // One gesture moves either horizontally (switch column) or vertically (scroll).
+                        if (!lock) lock = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
                         if (lock !== 'v') view.tx = g0.tx + dx;
                         if (lock !== 'h') view.ty = g0.ty + dy;
                         clampView();
@@ -992,6 +1019,7 @@
                 }
             }
         }
+        var tap = null;
         function endPtr(e) {
             if (!ptrs[e.pointerId]) return;
             var wasTap = nPtr === 1 && !moved && e.type === 'pointerup',
@@ -1009,12 +1037,17 @@
                     dt = Math.max(1, b.t - a.t);
                 snapAfterSwipe((b.x - a.x) / dt);
             }
-            if (wasTap) {
-                var h = hit(p[0], p[1]);
-                pinned = h && h !== pinned ? h : null;
-                requestDraw();
-                onSelect(pinned);
-            }
+            tap = wasTap ? p : null;
+        }
+        // Select on the click, not on pointerup: after a touch the click comes later and would hit the backdrop of the
+        // card that just opened, closing it again.
+        function onClick() {
+            if (!tap) return;
+            var h = hit(tap[0], tap[1]);
+            tap = null;
+            pinned = h && h !== pinned ? h : null;
+            requestDraw();
+            onSelect(pinned);
         }
         function onLeave(e) {
             if (e.pointerType === 'mouse' && hover && !ptrs[e.pointerId]) {
@@ -1029,6 +1062,7 @@
             e.preventDefault();
             cancelAnimationFrame(anim);
             var k = e.deltaMode === 1 ? 16 : 1;
+            forced = null;
             view.tx -= e.deltaX * k;
             view.ty -= e.deltaY * k;
             clampView();
@@ -1132,6 +1166,7 @@
         cv.addEventListener('pointermove', onMove);
         cv.addEventListener('pointerup', endPtr);
         cv.addEventListener('pointercancel', endPtr);
+        cv.addEventListener('click', onClick);
         cv.addEventListener('pointerleave', onLeave);
         cv.addEventListener('wheel', onWheel, { passive: false });
         cv.addEventListener('keydown', onKey);
@@ -1194,6 +1229,7 @@
                 cv.removeEventListener('pointermove', onMove);
                 cv.removeEventListener('pointerup', endPtr);
                 cv.removeEventListener('pointercancel', endPtr);
+                cv.removeEventListener('click', onClick);
                 cv.removeEventListener('pointerleave', onLeave);
                 cv.removeEventListener('wheel', onWheel);
                 cv.removeEventListener('keydown', onKey);

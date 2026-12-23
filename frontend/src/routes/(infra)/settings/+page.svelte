@@ -6,6 +6,7 @@
 	import { api } from '#lib/stores/api.ts';
 	import { downloadSave, loadSave } from '#lib/js/saveFile.ts';
 	import { locale as currentLocale, t, useLocale } from '#lib/i18n.ts';
+	import { showToast } from '#lib/stores/toast.ts';
 
 	type Data = {
 		username: string;
@@ -17,7 +18,6 @@
 	type Result = { ok?: boolean; message?: string; errors?: Record<string, string[]> };
 
 	let d = $state<Data | null>(null);
-	let alert = $state<{ type: 'success' | 'error'; text: string } | null>(null);
 	let errors = $state<Record<string, string[]>>({});
 	let busy = $state(false);
 
@@ -31,12 +31,12 @@
 		errors = {};
 		try {
 			const res = await api<Result>(`/settings/${path}`, { method: 'PATCH', body, allowError: true });
-			if (res.ok) alert = { type: 'success', text: res.message ?? '' };
+			if (res.ok) showToast(res.message ?? '', 'info');
 			else errors = res.errors ?? {};
-			if (!res.ok && !res.errors) alert = { type: 'error', text: res.message ?? '' };
+			if (!res.ok && !res.errors) showToast(res.message ?? '');
 			return !!res.ok;
 		} catch {
-			alert = { type: 'error', text: t('colony.network_error') };
+			showToast(t('colony.network_error'));
 			return false;
 		} finally {
 			busy = false;
@@ -55,13 +55,11 @@
 	async function load() {
 		const file = chosen!;
 		chosen = null;
-		if (!(await loadSave(file))) alert = { type: 'error', text: t('settings.save_load_failed') };
+		if (!(await loadSave(file))) showToast(t('settings.save_load_failed'));
 	}
 </script>
 
 <svelte:head><title>{t('settings.title')} – Nouron</title></svelte:head>
-
-{#if alert}<p class="infra-alert infra-alert--{alert.type}" role="alert">{alert.text}</p>{/if}
 
 {#snippet error(name: string)}
 	{#if errors[name]}<small class="field-error">{errors[name][0]}</small>{/if}
@@ -138,6 +136,7 @@
 <style>
 	.settings {
 		max-width: 36rem;
+		margin-inline: auto;
 	}
 	h1 {
 		display: flex;

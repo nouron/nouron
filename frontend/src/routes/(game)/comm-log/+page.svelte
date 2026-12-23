@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ResText from '#lib/components/ResText.svelte';
 	import Res from '#lib/components/Res.svelte';
 	// Protokoll and Nexus-Funk tabs.
 	import '#lib/styles/comm_log.css';
@@ -6,19 +7,16 @@
 	import { api, ApiError } from '#lib/stores/api.ts';
 	import { refreshShell } from '#lib/stores/shell.ts';
 	import { t } from '#lib/i18n.ts';
-	import EntityChip from '#lib/components/EntityChip.svelte';
 
 	type Segment =
 		| { type: 'text'; value: string }
-		| { type: 'amount'; abbr: string; value: string | number; variant: 'ap' | 'res' }
-		| { type: string; key: string; label: string; tooltip?: Record<string, string> };
+		| { type: 'amount'; abbr: string; value: string | number; variant: 'ap' | 'res' };
 	type Entry = {
 		id: number;
 		sol: number;
 		event: string;
 		segments?: Segment[];
 		_collapsed?: number;
-		icon?: string;
 		text?: string;
 		title?: string;
 		body?: string | null;
@@ -110,7 +108,10 @@
 
 	{#each entries as e, i (e.id)}
 		{#if showSol(i)}
-			<div class="comm-sol-divider" aria-hidden="true">{t('comm_log.sol_label', { sol: e.sol })}</div>
+			<div class="comm-sol-divider">
+				<h2>{t('comm_log.sol_label', { sol: e.sol })}</h2>
+				{#if i > 0}<a href="#top">{t('comm_log.to_top')} <i class="bi bi-arrow-up" aria-hidden="true"></i></a>{/if}
+			</div>
 		{/if}
 		{#if tab === 'nexus'}
 			<article class="comm-nexus-card">
@@ -118,32 +119,24 @@
 					<span class="comm-nexus-card-title"><i class="bi bi-broadcast-pin"></i> {e.title}</span>
 					{#if e.badge}<span class="comm-nexus-badge {e.badge_class}">{e.badge}</span>{/if}
 				</div>
-				{#if e.body}<p class="comm-nexus-card-body">{e.body}</p>{/if}
-				<div class="comm-nexus-card-footer">
-					<span class="comm-entry-sol">{t('comm_log.sol_label', { sol: e.sol })}</span>
-				</div>
+				{#if e.body}<p class="comm-nexus-card-body"><ResText text={e.body} /></p>{/if}
 			</article>
 		{:else}
 			{@const segs = e.segments ?? []}
 			<div class="comm-entry">
-				<span class="comm-entry-icon" aria-hidden="true"><i class="bi {e.icon}"></i></span>
-				<span class="comm-entry-label" class:comm-entry-label--has-chips={segs.some((s) => s.type !== 'text')}>
+				<span class="comm-entry-label">
 					{#if segs.length}
 						{#each segs as s, si (si)}
-							{#if s.type === 'text' && 'value' in s}
-								{s.value}
-							{:else if s.type === 'amount' && 'abbr' in s}
-								{#if s.variant === 'ap'}
-									<span class="ap-chip ap-chip--neutral"><span class="res-abbr">{s.abbr}</span> <span class="res-amount">{s.value}</span></span>
-								{:else}
-									<Res plain res={COLOR[s.abbr.toUpperCase()] ?? s.abbr} amount={s.value} />
-								{/if}
-							{:else if 'key' in s}
-								<EntityChip type={s.type} entityKey={s.key} label={s.label} tooltip={s.tooltip ?? {}} />
+							{#if s.type === 'text'}
+								<ResText text={s.value} />
+							{:else if s.variant === 'ap'}
+								<span class="comm-ap">{s.value} {s.abbr}</span>
+							{:else}
+								<Res plain res={COLOR[s.abbr.toUpperCase()] ?? s.abbr} amount={s.value.toLocaleString('de-DE')} />
 							{/if}
 						{/each}
 					{:else}
-						{e.text}
+						<ResText text={e.text ?? ''} />
 					{/if}
 				</span>
 				{#if (e._collapsed ?? 0) > 1}<span class="comm-entry-collapsed">×{e._collapsed}</span>{/if}

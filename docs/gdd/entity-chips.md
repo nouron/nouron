@@ -1,6 +1,6 @@
 # Entity-Chip-System — GDD-Spezifikation
 
-**Status:** Implementiert (Phase 3j/3k, ADR 0002)
+**Status:** Abgelöst am 2026-12-23 durch Rechteck und fetten Namen, siehe `docs/frontend-conventions.md`. Der Rest dieser Datei ist Historie.
 **Betrifft:** Kolonieprotokoll (CommLog), alle Screens mit Entity-Referenzen in Fliesstext
 **Prioritat:** Phase 3k (nach Phase 3j CommLog-Redesign)
 

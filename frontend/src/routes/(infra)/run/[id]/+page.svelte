@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ResText from '#lib/components/ResText.svelte';
 	// Outcome, score, objectives.
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -69,7 +70,7 @@
 			<ul class="run-result__obj-list">
 				{#each r.objectives as o, i (i)}
 					<li class="run-result__obj-item">
-						<span class="run-result__obj-label">{o.label}</span>
+						<span class="run-result__obj-label"><ResText text={o.label} /></span>
 						<div class="run-result__obj-bar">
 							<progress class="run-result__obj-progress" value={o.pct} max="100"></progress>
 							<span class="run-result__obj-count">{o.current} / {o.target}</span>

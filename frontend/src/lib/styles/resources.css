@@ -340,9 +340,9 @@
 .res-plain::before {
     content: '';
     display: inline-block;
-    width: 1.35em;
-    height: 1.35em;
-    margin: -0.2em 0.15em -0.2em 0;
-    vertical-align: -0.3em;
+    width: 1.2em;
+    height: 1.2em;
+    margin-right: 0.2em;
+    vertical-align: -0.24em; /* centred on the capital letters */
     background: var(--res-icon) center / contain no-repeat;
 }

@@ -5,16 +5,17 @@
 	import '#lib/styles/colony-shared.css';
 	import '#lib/styles/cantina.css';
 	import { onMount, tick } from 'svelte';
-	import { fade } from 'svelte/transition';
 	import { api, ApiError } from '#lib/stores/api.ts';
 	import { refreshShell, setAp, shell } from '#lib/stores/shell.ts';
 	import { t } from '#lib/i18n.ts';
+	import { showToast } from '#lib/stores/toast.ts';
 	import InfoSheet from '#lib/components/InfoSheet.svelte';
 	import CantinaDialog from './CantinaDialog.svelte';
 	import Typed from '#lib/components/Typed.svelte';
 	import KnowledgeResultLine, { type KnowledgeResult } from './KnowledgeResultLine.svelte';
 	import { Carousel } from '#lib/carousel.svelte.ts';
 	import { swipeDismiss } from '#lib/swipeDismiss.ts';
+	import { cardIn, cardOut, scrimIn, scrimOut, type Fling } from '#lib/cardMotion.ts';
 	import { assignSeats, PAGES, type Figure } from '#lib/cantinaSeats.ts';
 
 	type Char = { slug?: string; name?: string; role?: string; game_role?: string };
@@ -137,7 +138,6 @@
 	// Met when the page loaded: someone met in this visit keeps their seat until the next Sol.
 	let metAtLoad = new Set<string>();
 	let loading = $state(false);
-	let toast = $state<{ msg: string; type: 'info' | 'error'; modal: string | null } | null>(null);
 	let buyLoading = $state(false);
 	// Credits on hand (resource 1), for the "cannot afford" state of buy buttons.
 	const credits = $derived($shell?.resource_bar_possessions?.[1]?.amount ?? Infinity);
@@ -145,31 +145,24 @@
 	let accepted = $state<Record<number, boolean>>({});
 	let negotiated = $state<Record<string, boolean>>({});
 	let negotiateFailed = $state<Record<number, string>>({});
-	let offerError = $state<Record<number, string | null>>({});
 	// Encounter pool, bartender, concern, information pool
 	let encounterResolved = $state(false);
-	let encounterResult = $state<'won' | 'lost' | null>(null);
-	let encounterError = $state<string | null>(null);
 	let bartenderKnowledgeId = $state<number | null>(null);
 	let bartenderTier = $state<number | null>(null);
 	let bartenderResult = $state<KnowledgeResult | null>(null);
-	let bartenderError = $state<string | null>(null);
 	let bartenderLoading = $state(false);
 	let concernKnowledgeId = $state<number | null>(null);
 	let concernResolved = $state(false);
 	let concernSuccess = $state<boolean | null>(null);
-	let concernError = $state<string | null>(null);
 	let concernKnowledgeResult = $state<KnowledgeResult | null>(null);
 	let concernLoading = $state(false);
 	let informationKnowledgeId = $state<number | null>(null);
 	let informationResolved = $state(false);
 	let informationOutcomeKey = $state<string | null>(null);
-	let informationError = $state<string | null>(null);
 	let informationKnowledgeResult = $state<KnowledgeResult | null>(null);
 	let informationLoading = $state(false);
 	// Relationships
 	let relationLoading = $state<Record<string, boolean>>({});
-	let relationError = $state<Record<string, string>>({});
 	// AP lost in today's conversation per character (shown in the done-today line).
 	let relationWasted = $state<Record<string, number>>({});
 
@@ -251,21 +244,21 @@
 	);
 
 	// ── Swipe: phones page through the picture in 4 screen-wide steps (same drag as advisors/hangar) ──
-	const carousel = new Carousel(PAGES, { breakpoint: 768, cardMaxWidth: 0, swipeMin: 40, gapPx: 0 });
+	const carousel = new Carousel(PAGES, { breakpoint: 768, swipeMin: 40, gapPx: 0 });
 
 	// ── Helpers ──
 
-	// A toast belongs to the dialog that raised it; changing dialogs hides it.
-	let toastTimer: ReturnType<typeof setTimeout>;
-	function showToast(msg: string, type: 'info' | 'error' = 'info') {
-		clearTimeout(toastTimer);
-		toast = { msg, type, modal: activeModal };
-		toastTimer = setTimeout(() => (toast = null), 3500);
-	}
-	// Phones: the floating dialog card can be swiped away like the other cards (lib/swipeDismiss.ts). `translate`
-	// leaves the card's own transform (slide-in) alone.
+	// The dialog card can be swiped away like the other cards. `translate` leaves the transform that centres it alone.
 	let dragX = $state(0);
-	const swipe = swipeDismiss({ enabled: () => carousel.mobile, onDrag: (dx) => (dragX = dx), onDismiss: () => open(null) });
+	let fling = $state<Fling>(null);
+	const swipe = swipeDismiss({
+		enabled: () => true,
+		onDrag: (dx) => (dragX = dx),
+		onDismiss: (dx, dy) => {
+			fling = { dx, dy };
+			open(null);
+		}
+	});
 
 	// The dialog takes the focus and hands it back, so keyboard and screen-reader users can use and close it.
 	let modalClose = $state<HTMLButtonElement>();
@@ -284,7 +277,6 @@
 			tick().then(() => opener?.focus({ preventScroll: true }));
 		}
 		activeModal = modal;
-		toast = null;
 	}
 
 	async function post(path: string, body: object = {}): Promise<Result> {
@@ -331,10 +323,9 @@
 
 	async function accept(id: number, slug: string | null) {
 		loading = true;
-		offerError[id] = null;
 		const res = await post(`/colony/bar/accept/${id}`, { character_slug: slug });
 		loading = false;
-		if (!res.ok) return void (offerError[id] = fail(res));
+		if (!res.ok) return void showToast(fail(res));
 		accepted[id] = true;
 		sync(res.ap_available);
 		refreshRelationships(slug);
@@ -343,10 +334,9 @@
 	// A won negotiation flags the offer (bonus on the Get side); Annehmen then books it at 0 AP.
 	async function negotiate(id: number, name: string) {
 		loading = true;
-		offerError[id] = null;
 		const res = await post(`/colony/bar/negotiate/${id}`);
 		loading = false;
-		if (!res.ok) return void (offerError[id] = fail(res));
+		if (!res.ok) return void showToast(fail(res));
 		sync(res.ap_available);
 		if (res.success) negotiated[id] = true;
 		else
@@ -362,12 +352,11 @@
 	async function acceptEncounter() {
 		if (!d?.encounter) return;
 		loading = true;
-		encounterError = null;
 		const res = await post(`/colony/bar/accept-encounter/${d.encounter.id}`);
 		loading = false;
-		if (!res.ok) return void (encounterError = fail(res));
+		if (!res.ok) return void showToast(fail(res));
 		encounterResolved = true;
-		if (res.type === 'wager') encounterResult = res.won ? 'won' : 'lost';
+		if (res.type === 'wager') showToast(t(`colony.bar_encounter_wager_${res.won ? 'won' : 'lost'}`), 'info');
 		sync(res.ap_available);
 		refreshRelationships(scene?.encounter?.slug ?? null);
 	}
@@ -375,7 +364,6 @@
 	async function talkToBartender() {
 		if (bartenderLoading || !bartenderKnowledgeId) return;
 		bartenderLoading = true;
-		bartenderError = null;
 		const res = await post('/colony/bar/talk-to-bartender', { knowledge_id: bartenderKnowledgeId });
 		bartenderLoading = false;
 		if (res.ok) {
@@ -387,9 +375,9 @@
 			refreshKnowledgeState();
 		} else if (res.error === 'cooldown_active') {
 			// Fallback only (e.g. second tab): the popup normally knows this before the click.
-			bartenderError = t('colony.bartender_error_cooldown');
+			showToast(t('colony.bartender_error_cooldown'));
 			refreshKnowledgeState();
-		} else bartenderError = res.message ?? t('colony.bartender_error_generic');
+		} else showToast(res.message ?? t('colony.bartender_error_generic'));
 	}
 
 	/** Opening Tomas' dialog: fresh state, the done-today view comes from d.bartender. */
@@ -397,7 +385,6 @@
 		open('bartender');
 		bartenderTier = null;
 		bartenderResult = null;
-		bartenderError = null;
 	}
 
 	const optionLabel = (opt: Knowledge) =>
@@ -422,12 +409,11 @@
 	async function resolveConcern() {
 		if (!d?.concern || concernLoading) return;
 		concernLoading = true;
-		concernError = null;
 		const res = await post(`/colony/bar/concern/${d.concern.id}`, {
 			knowledge_id: d.concern.character_slug === 'mechanic' ? concernKnowledgeId : null
 		});
 		concernLoading = false;
-		if (!res.ok) return void (concernError = fail(res));
+		if (!res.ok) return void showToast(fail(res));
 		concernResolved = true;
 		concernSuccess = res.success as boolean;
 		concernKnowledgeResult = (res.knowledge_result as KnowledgeResult) ?? null;
@@ -443,12 +429,11 @@
 	async function resolveInformation() {
 		if (!d?.informationEncounter || informationLoading) return;
 		informationLoading = true;
-		informationError = null;
 		const res = await post(`/colony/bar/information-encounter/${d.informationEncounter.id}`, {
 			knowledge_id: infoNeedsChoice ? informationKnowledgeId : null
 		});
 		informationLoading = false;
-		if (!res.ok) return void (informationError = fail(res));
+		if (!res.ok) return void showToast(fail(res));
 		informationResolved = true;
 		informationOutcomeKey = (res.outcome_key as string) ?? null;
 		informationKnowledgeResult = (res.knowledge_result as KnowledgeResult) ?? null;
@@ -515,13 +500,12 @@
 	async function investRelation(rel: Relationship, opt: ConversationOption) {
 		if (relationLoading[rel.key] || !d) return;
 		relationLoading[rel.key] = true;
-		relationError[rel.key] = '';
 		const res = await post(`/colony/path-depth/character/${rel.key}/invest`, { ap: opt.cost });
 		relationLoading[rel.key] = false;
 		if (!res.ok) {
-			relationError[rel.key] = (res.error === 'conversation_done_today'
+			showToast((res.error === 'conversation_done_today'
 				? t('pathdepth.error_conversation_done_today')
-				: res.message || res.error || '') as string;
+				: res.message || res.error || '') as string);
 			// Talked elsewhere (other tab/dialog): reload so the panel switches to its done-today state.
 			if (res.error === 'conversation_done_today') {
 				const r = await api<Data>('/cantina').catch(() => null);
@@ -573,6 +557,7 @@
 	{@const giveAbbr = ABBR[o.offer.give_resource_id] ?? '?'}
 	{@const acceptAp = negotiated[id] ? 0 : data.offerApCost}
 	{@const giveShort = !done && ($shell?.resource_bar_possessions?.[o.offer.give_resource_id]?.amount ?? Infinity) < dlg.give_amount}
+	{@const negotiable = dlg.can_negotiate && !negotiated[id] && negotiateFailed[id] === undefined}
 	{@const apShort = !done && ($shell?.colony_ap ?? Infinity) < acceptAp}
 	{#if o.flavor}<p class="flavor"><Typed text={t(o.flavor)} /></p>{/if}
 
@@ -604,7 +589,7 @@
 				</div>
 				{#each dlg.advantage.lines as line, i (i)}
 					<div class="offer-terms__row offer-terms__row--source">
-						<span class="offer-terms__label">{line.label}</span>
+						<span class="offer-terms__label"><ResText text={line.label} /></span>
 						<span class="offer-terms__value offer-terms__value--percent">{line.percent_text}</span>
 					</div>
 				{/each}
@@ -637,7 +622,7 @@
 		</div>
 		{#if dlg.advantage.hints.length}
 			<div class="trade-hints">
-				{#each dlg.advantage.hints as hint, i (i)}<p class="trade-hint">{hint}</p>{/each}
+				{#each dlg.advantage.hints as hint, i (i)}<p class="trade-hint"><ResText text={hint} /></p>{/each}
 			</div>
 		{/if}
 	{/if}
@@ -653,79 +638,66 @@
 	<!-- Everything informational sits above; the action buttons close the dialog at its bottom edge. -->
 	{#if showExpiry}<small class="muted">{t('colony.bar_offer_expires')} {o.offer.expires_tick}</small>{/if}
 	{#if negotiateFailed[id] !== undefined}<div class="offer-status offer-status--fail">{negotiateFailed[id]}</div>{/if}
-	{#if offerError[id]}<div class="error-line">{offerError[id]}</div>{/if}
 
-	<div class="offer-actions">
-		<div class="offer-action">
-			<!-- Card pattern: accepting is the main action; what the click costs (the goods given + AP) are the chips
-			     inside it. Short on either: button disabled and that chip turns red, no message. -->
-			<button
-				class="tile-action-btn tile-action-btn--main"
-				onclick={() => accept(id, o.acceptSlug)}
-				disabled={resolved(id) || loading || giveShort || apShort}
-				title={giveShort ? t('colony.bar_offer_insufficient_resources') : apShort ? t('colony.bar_offer_insufficient_ap') : undefined}
+	<!-- What each click leads to; the buttons themselves end the dialog. -->
+	{#if !dlg.fixed_price && !negotiated[id] && !resolved(id) && dlg.plus_safe}
+		<p class="offer-action__outcome">
+			<span><strong>{t('colony.bar_offer_accept')}</strong> · {t('colony.bar_offer_accept_safe', { amount: dlg.amount_safe, resource: dlg.get_label, plus: `+${dlg.plus_safe}` })}</span>
+		</p>
+	{/if}
+	{#if negotiable && !resolved(id)}
+		<p class="offer-action__outcome">
+			<span class="offer-action__win"
+				><strong>{t('colony.bar_offer_negotiate')}</strong> · {t('colony.bar_offer_negotiate_win', {
+					chance: dlg.chance.total_percent,
+					amount: dlg.amount_negotiated ?? '',
+					resource: dlg.get_label,
+					plus: `+${dlg.plus_negotiated}`
+				})}</span
 			>
-				<span class="tile-action-btn__body">{accepted[id] ? '✓' : t('colony.bar_offer_accept')}</span>
-				<span class="offer-costs">
-					<Res res={giveAbbr} label={giveAbbr} amount={dlg.give_amount} class={giveShort ? 'cost-chip--short' : ''} />
-					<span class="ap-chip ap-cost-chip ap-chip--economy" class:cost-chip--short={apShort}>{acceptAp} AP</span>
-				</span>
-			</button>
-			{#if !dlg.fixed_price && !negotiated[id] && !resolved(id) && dlg.plus_safe}
-				<span class="offer-action__outcome"
-					>{t('colony.bar_offer_accept_safe', { amount: dlg.amount_safe, resource: dlg.get_label, plus: `+${dlg.plus_safe}` })}</span
+			{#if dlg.chance.lose_percent > 0}
+				<span class="offer-action__lose"
+					>{t('colony.bar_offer_negotiate_lose', {
+						chance: dlg.chance.lose_percent,
+						resource: dlg.give_label,
+						ap: data.negotiateApCost
+					})}</span
 				>
 			{/if}
+		</p>
+		<div class="offer-notes">
+			<p class="offer-note"><ResText text={dlg.chance.breakdown} /></p>
+			<p class="offer-note">{dlg.negotiation_sum}</p>
 		</div>
+	{/if}
 
+	<div class="offer-actions" class:card-actions={showExpiry}>
+		<!-- Card pattern: accepting is the main action; what the click costs (the goods given + AP) are the chips
+		     inside it. Short on either: button disabled and that chip turns red, no message. -->
+		<button
+			class="tile-action-btn tile-action-btn--main"
+			onclick={() => accept(id, o.acceptSlug)}
+			disabled={resolved(id) || loading || giveShort || apShort}
+			title={giveShort ? t('colony.bar_offer_insufficient_resources') : apShort ? t('colony.bar_offer_insufficient_ap') : undefined}
+		>
+			<span class="tile-action-btn__body">{accepted[id] ? '✓' : t('colony.bar_offer_accept')}</span>
+			<span class="offer-costs">
+				<Res res={giveAbbr} label={giveAbbr} amount={dlg.give_amount} class={giveShort ? 'cost-chip--short' : ''} />
+				<span class="ap-chip ap-cost-chip ap-chip--economy" class:cost-chip--short={apShort}>{acceptAp} AP</span>
+			</span>
+		</button>
 		<!-- Gone once negotiated (the "Verhandelt:" line takes over) or lost. -->
-		{#if dlg.can_negotiate && !negotiated[id] && negotiateFailed[id] === undefined}
-			<div class="offer-action">
-				<button
-					class="tile-action-btn tile-action-btn--secondary"
-					onclick={() => negotiate(id, o.name)}
-					disabled={resolved(id) || loading}
-				>
-					<span class="tile-action-btn__body">{t('colony.bar_offer_negotiate')}</span>
-					<span class="ap-chip ap-cost-chip ap-chip--economy">{data.negotiateApCost} AP</span>
-				</button>
-				{#if !resolved(id)}
-					<span class="offer-action__outcome">
-						<span class="offer-action__win"
-							>{t('colony.bar_offer_negotiate_win', {
-								chance: dlg.chance.total_percent,
-								amount: dlg.amount_negotiated ?? '',
-								resource: dlg.get_label,
-								plus: `+${dlg.plus_negotiated}`
-							})}</span
-						>
-						{#if dlg.chance.lose_percent > 0}
-							<span class="offer-action__lose"
-								>{t('colony.bar_offer_negotiate_lose', {
-									chance: dlg.chance.lose_percent,
-									resource: dlg.give_label,
-									ap: data.negotiateApCost
-								})}</span
-							>
-						{/if}
-					</span>
-				{/if}
-			</div>
-			{#if !resolved(id)}
-				<div class="offer-notes">
-					<p class="offer-note">{dlg.chance.breakdown}</p>
-					<p class="offer-note">{dlg.negotiation_sum}</p>
-				</div>
-			{/if}
+		{#if negotiable}
+			<button
+				class="tile-action-btn tile-action-btn--secondary"
+				onclick={() => negotiate(id, o.name)}
+				disabled={resolved(id) || loading}
+			>
+				<span class="tile-action-btn__body">{t('colony.bar_offer_negotiate')}</span>
+				<span class="ap-chip ap-cost-chip ap-chip--economy">{data.negotiateApCost} AP</span>
+			</button>
 		{/if}
 	</div>
-
-{/snippet}
-
-{#snippet toastFor(modal: string)}
-	{#if toast && toast.modal === modal}
-		<div class="merchant-toast merchant-toast--{toast.type}" aria-live="polite" role="status" transition:fade><ResText text={toast.msg} /></div>
-	{/if}
 {/snippet}
 
 {#snippet hotspotImg(slug: string, alt: string)}
@@ -852,7 +824,6 @@
 					{#if line}<p class="cantina-relation__quote" data-locked-line><Typed text={line} /></p>{/if}
 				{/if}
 			{/if}
-			{#if relationError[rel.key]}<p class="bar-relationship-error" role="alert">{relationError[rel.key]}</p>{/if}
 		{/if}
 	</section>
 {/snippet}
@@ -866,7 +837,7 @@
 	{#if data.firstVisit && !infoDone}<InfoSheet screen="cantina" ondismiss={() => (infoDone = true)} />{/if}
 	<div class="bar-page">
 		{#if data.barLevel < 1}
-			<p class="bar-none">{t('colony.bar_no_building')}</p>
+			<p class="bar-none"><ResText text={t('colony.bar_no_building')} /></p>
 		{:else}
 			<!-- svelte-ignore a11y_no_static_element_interactions (swipe shortcut; dots stay usable) -->
 			<div
@@ -976,7 +947,7 @@
 			{#if data.tradeAdvantage?.summary}
 				<div class="trade-advantage-bar">
 					<i class="bi bi-graph-up-arrow" aria-hidden="true"></i>
-					<span>{data.tradeAdvantage.summary}</span>
+					<span><ResText text={data.tradeAdvantage.summary} /></span>
 				</div>
 			{/if}
 
@@ -1001,25 +972,29 @@
 
 			{#if activeModal !== null}
 				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-				<div class="cantina-modal-backdrop backdrop" onclick={() => open(null)} transition:fade={{ duration: 150 }}></div>
-			{/if}
+				<div class="cantina-modal-backdrop backdrop" onclick={() => open(null)} in:scrimIn out:scrimOut></div>
 
 			<!-- svelte-ignore a11y_no_static_element_interactions (swipe is an extra way to close; the backdrop stays) -->
 			<div
 				class="cantina-modal"
 				class:cantina-modal--wide={hasRelation && !activeModal?.startsWith('rel_')}
-				class:open={activeModal !== null}
-				hidden={activeModal === null}
 				role="dialog"
 				tabindex="-1"
-				aria-label={t('colony.bar_title')}
-				style={dragX ? `translate: ${dragX}px 0; opacity: ${Math.max(0.35, 1 - Math.abs(dragX) / 320)}; transition: none` : undefined}
+				aria-labelledby="cantina-dialog-name"
+				style:translate={dragX ? `${dragX}px 0` : undefined}
+				style:transition={dragX ? 'none' : undefined}
+				in:cardIn
+				out:cardOut={{ fling }}
+				onoutroend={() => {
+					dragX = 0;
+					fling = null;
+				}}
 				ontouchstart={swipe.touchstart}
 				ontouchmove={swipe.touchmove}
 				ontouchend={swipe.touchend}
 				ontouchcancel={swipe.touchcancel}
 			>
-				<button bind:this={modalClose} onclick={() => open(null)} class="cantina-modal-close" aria-label={t('colony.cancel')}>&times;</button>
+				<button bind:this={modalClose} onclick={() => open(null)} class="cantina-modal-close sr-only" aria-label={t('colony.cancel')}>&times;</button>
 
 				{#if activeModal === 'merchant' && (data.merchantVisit || corvanOffers.length)}
 					<CantinaDialog
@@ -1027,11 +1002,10 @@
 						name={t('colony.merchant_title')}
 						role="{t('colony.merchant_until_sol')} {data.merchantVisit?.tick_end ?? corvanOffers[0].offer.expires_tick}"
 					>
-						{@render toastFor('merchant')}
 						{#if data.merchantAdvantage?.summary}<p class="trade-price-line">{data.merchantAdvantage.summary}</p>{/if}
 						{#if data.merchantAdvantage?.hints.length}
 							<div class="trade-hints">
-								{#each data.merchantAdvantage.hints as hint, i (i)}<p class="trade-hint">{hint}</p>{/each}
+								{#each data.merchantAdvantage.hints as hint, i (i)}<p class="trade-hint"><ResText text={hint} /></p>{/each}
 							</div>
 						{/if}
 						<div class="merchant-items-bar scroll-list">
@@ -1075,7 +1049,6 @@
 					{@const dlg = data.offerDialogs[id]}
 					{#if activeModal === `offer_${id}` && !o.corvan}
 						<CantinaDialog slug={o.slug} name={o.name} role={o.role} relation={hasRelation ? relationPanel : undefined}>
-							{@render toastFor(`offer_${id}`)}
 							{@render offerBody(o, true)}
 						</CantinaDialog>
 					{/if}
@@ -1084,7 +1057,6 @@
 				{#if activeModal === 'encounter' && scene.encounter && data.encounter}
 					{@const e = data.encounter}
 					<CantinaDialog slug={scene.encounter.slug ?? 'stranger'} name={scene.encounter.heading} role={scene.encounter.char?.role ?? ''} relation={hasRelation ? relationPanel : undefined}>
-						{@render toastFor('encounter')}
 						<p>{scene.encounter.body}</p>
 						{#if e.type === 'contract'}
 							<Res res="Cr" amount="{e.credits_amount}/Sol" />
@@ -1106,9 +1078,6 @@
 								<span class="tile-action-btn__body">{encounterResolved ? '✓' : t('colony.bar_encounter_accept')}</span>
 							</button>
 						</div>
-						{#if encounterResult === 'won'}<div class="ok-line">{t('colony.bar_encounter_wager_won')}</div>{/if}
-						{#if encounterResult === 'lost'}<div class="error-line">{t('colony.bar_encounter_wager_lost')}</div>{/if}
-						{#if encounterError}<div class="error-line">{encounterError}</div>{/if}
 					</CantinaDialog>
 				{/if}
 
@@ -1171,7 +1140,6 @@
 								</div>
 							</div>
 						{/if}
-						{#if bartenderError}<div class="error-line">{bartenderError}</div>{/if}
 					</CantinaDialog>
 				{/if}
 
@@ -1205,7 +1173,6 @@
 							{#if concernKnowledgeResult}<KnowledgeResultLine result={concernKnowledgeResult} source={ch?.name ?? ''} />{/if}
 							{@render closeButton()}
 						{/if}
-						{#if concernError}<div class="error-line">{concernError}</div>{/if}
 					</CantinaDialog>
 				{/if}
 
@@ -1241,10 +1208,10 @@
 							{#if informationKnowledgeResult}<KnowledgeResultLine result={informationKnowledgeResult} source={ch?.name ?? ''} />{/if}
 							{@render closeButton()}
 						{/if}
-						{#if informationError}<div class="error-line">{informationError}</div>{/if}
 					</CantinaDialog>
 				{/if}
 			</div>
+			{/if}
 
 			<!-- Beziehung pflegen overview: met characters; each opens their dialog (T41). -->
 			{#if data.relationships.some((r) => r.met)}
@@ -1332,9 +1299,6 @@
 		inset: 0;
 		background: rgba(0, 0, 0, 0.4);
 		z-index: 999;
-	}
-	.cantina-modal[hidden] {
-		display: none;
 	}
 	.scroll-list {
 		max-height: 250px;

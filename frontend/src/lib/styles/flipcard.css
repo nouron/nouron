@@ -85,10 +85,24 @@
     padding: 2.6rem 1rem 1rem;
     border-top: none;
     background: none;
-    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 }
-.advisor-face--back .advisor-info .advisor-name {
-    margin-bottom: 0.15rem;
+/* The facts scroll if they must, the buttons stay at the bottom. */
+.advisor-face--back .entity-info {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+/* Only the data, nothing to turn over (techtree). */
+.advisor-flip--flat,
+.advisor-flip--flat .advisor-face--back {
+    transform: none;
+}
+.advisor-flip--flat .advisor-info {
+    padding-top: 1rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -99,7 +113,7 @@
 
 /* Only the face in view takes clicks (the hidden one must not catch them through the flip). */
 .advisor-flip--back .advisor-face--front,
-.advisor-flip:not(.advisor-flip--back) .advisor-face--back {
+.advisor-flip:not(.advisor-flip--back, .advisor-flip--flat) .advisor-face--back {
     pointer-events: none;
 }
 
@@ -127,9 +141,7 @@
 .advisor-face--front {
     background: #f5f5f8;
 }
-@media (max-width: 899px) {
-    .advisor-flip {
-        box-shadow: none;
-    }
+.advisor-flip {
+    box-shadow: none;
 }
 

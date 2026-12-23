@@ -3,7 +3,9 @@
 	// AP check → confirm → POST /sol/next → animated
 	// Sol report (groups with counters) → optional phase success → phase progress → "Sol N starts".
 	import '#lib/styles/sol.css';
+	import { dialogOut } from '#lib/cardMotion.ts';
 	import { t } from '#lib/i18n.ts';
+	import { showToast } from '#lib/stores/toast.ts';
 	import { api, ApiError } from '#lib/stores/api.ts';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -35,7 +37,7 @@
 		phase_progress: { phase: number; criteria?: Criterion[]; objectives?: Objective[] };
 	};
 
-	/** All AP of this Sol are spent: the outline pulses gently to point at the next step. */
+	/** All AP of this Sol are spent: the button glows to point at the next step. */
 	let { ready = false, sol }: { ready?: boolean; sol: number | null } = $props();
 
 	let confirmAp = $state<number | null>(null);
@@ -83,7 +85,7 @@
 			loading = false;
 			// 409: another tab/click is already advancing this Sol — local state is stale either way.
 			if (e instanceof ApiError && e.status === 409) return location.reload();
-			alert(t('colony.sol_error'));
+			showToast(t('colony.sol_error'));
 		}
 	}
 
@@ -182,10 +184,9 @@
 	}
 </script>
 
-<button
+<span class="sol-glow" class:sol-glow--ready={ready && !loading}><button
 	type="button"
 	class="btn-sol no-lift"
-	class:btn-sol--ready={ready && !loading}
 	onclick={handleClick}
 	disabled={loading}
 	aria-label="Sol {sol}: {t('colony.next_sol_button')}"
@@ -193,7 +194,7 @@
 >
 	<span class="btn-sol__num">Sol {sol}</span>
 	<i class="bi bi-skip-forward-fill" aria-hidden="true"></i>
-</button>
+</button></span>
 
 {#if confirmAp !== null}
 	<dialog
@@ -201,6 +202,7 @@
 		aria-labelledby="sol-confirm-title"
 		{@attach (d: HTMLDialogElement) => d.showModal()}
 		onclose={() => (confirmAp = null)}
+		out:dialogOut
 	>
 			<h3 class="sol-dialog__title" id="sol-confirm-title">{t('colony.sol_confirm_title')}</h3>
 			{#if confirmAp > 0}
@@ -212,11 +214,11 @@
 					{t('comm_log.sanction_open')} <a href="/comm-log?tab=nexus" onclick={() => (confirmAp = null)}>{t('comm_log.tab_nexus')}</a>
 				</p>
 			{/if}
-			<div class="sol-dialog__actions">
-				<button type="button" class="sol-btn sol-btn--ghost" onclick={() => (confirmAp = null)}
+			<div class="dialog-actions">
+				<button type="button" onclick={() => (confirmAp = null)}
 					>{t('colony.sol_confirm_keep_playing')}</button
 				>
-				<button type="button" class="sol-btn sol-btn--primary" onclick={submit}
+				<button type="button" class="dialog-primary" onclick={submit}
 					>{t('colony.sol_confirm_end_anyway')}</button
 				>
 			</div>
@@ -248,6 +250,7 @@
 			finishNow();
 		}}
 		onclose={leave}
+		out:dialogOut
 	>
 		{#if r.finale}
 			<div class="sol-report sol-report--finale sol-report--finale-{r.finale.outcome}">
@@ -255,7 +258,7 @@
 					<i class="bi {r.finale.outcome === 'win' ? 'bi-trophy-fill' : 'bi-x-octagon-fill'}"></i>
 				</div>
 				<h2 class="sol-finale__title" id="sol-report-title">{r.finale.title}</h2>
-				<p class="sol-finale__body">{r.finale.body}</p>
+				<p class="sol-finale__body"><ResText text={r.finale.body} /></p>
 				<button
 					type="button"
 					class="sol-btn sol-btn--primary sol-finale__cta"
@@ -288,7 +291,7 @@
 											]}
 										>
 											<span class="sol-report__label"
-												>{line.label}{#if line.reason}<small class="sol-report__reason"> ({line.reason})</small>{/if}</span
+												><ResText text={line.label} />{#if line.reason}<small class="sol-report__reason"> (<ResText text={line.reason} />)</small>{/if}</span
 											>
 											<span class="sol-report__value">
 												{#if line.from !== undefined && line.to !== undefined}
@@ -327,7 +330,7 @@
 						{#each r.phase_transition.criteria as label, i (i)}
 							<li class="sol-phase__item sol-phase__item--done">
 								<i class="bi sol-phase__icon bi-check-circle-fill"></i>
-								<span class="sol-phase__label">{label}</span>
+								<span class="sol-phase__label"><ResText text={label} /></span>
 								<span class="sol-phase__progress">{t('colony.sol_report_phase_success_achieved')}</span>
 							</li>
 						{/each}
@@ -354,7 +357,7 @@
 							{#each pp.criteria ?? [] as c (c.key)}
 								<li class="sol-phase__item" class:sol-phase__item--done={c.done}>
 									<i class="bi sol-phase__icon {c.done ? 'bi-check-circle-fill' : 'bi-circle'}"></i>
-									<span class="sol-phase__label">{c.label}</span>
+									<span class="sol-phase__label"><ResText text={c.label} /></span>
 									<span class="sol-phase__progress">{c.current} / {c.target}</span>
 								</li>
 							{/each}
@@ -453,20 +456,25 @@
 		opacity: 0.5;
 		cursor: wait;
 	}
-	.btn-sol--ready {
-		animation: sol-ready 1.8s ease-in-out infinite;
+	/* On a wrapper: the button's own clip-path would cut the glow off. */
+	.sol-glow {
+		display: flex;
+		flex-shrink: 0;
 	}
-	@keyframes sol-ready {
-		0%,
-		100% {
-			opacity: 1;
+	.sol-glow--ready {
+		filter: drop-shadow(0 0 5px var(--color-accent));
+		animation: sol-glow 2.4s ease-in-out infinite alternate;
+	}
+	@keyframes sol-glow {
+		from {
+			filter: drop-shadow(0 0 2px var(--color-accent));
 		}
-		50% {
-			opacity: 0.78;
+		to {
+			filter: drop-shadow(0 0 9px var(--color-accent));
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.btn-sol--ready {
+		.sol-glow--ready {
 			animation: none;
 		}
 	}

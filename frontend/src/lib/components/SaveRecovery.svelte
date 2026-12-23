@@ -5,16 +5,16 @@
 	import { api } from '#lib/stores/api.ts';
 	import { downloadSave, loadSave } from '#lib/js/saveFile.ts';
 	import { t } from '#lib/i18n.ts';
+	import { showToast } from '#lib/stores/toast.ts';
 
 	let picker = $state<HTMLInputElement>();
-	let failed = $state(false);
 	let resetting = $state(false);
 
 	async function choose(e: Event) {
 		const input = e.currentTarget as HTMLInputElement;
 		const file = input.files?.[0];
 		input.value = '';
-		if (file) failed = !(await loadSave(file));
+		if (file && !(await loadSave(file))) showToast(t('settings.save_load_failed'));
 	}
 
 	async function reset() {
@@ -29,7 +29,6 @@
 <main>
 	<h1>{t('settings.recovery_title')}</h1>
 	<p>{t('settings.recovery_text')}</p>
-	{#if failed}<p class="failed" role="alert">{t('settings.save_load_failed')}</p>{/if}
 	<div class="actions">
 		<Button onclick={downloadSave}>{t('settings.save_download')}</Button>
 		<Button variant="secondary" onclick={() => picker?.click()}>{t('settings.save_load')}</Button>
@@ -56,9 +55,6 @@
 	}
 	h1 {
 		font-size: var(--text-h3-size, 1.25rem);
-	}
-	.failed {
-		color: var(--color-danger);
 	}
 	.actions {
 		display: flex;

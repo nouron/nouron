@@ -2,6 +2,27 @@
 
 ## 2026-12-23
 
+- Desktop wie Mobil: alles liegt in einer zentralen Spalte (920 px). Kolonie und Techtree zeigen Details als schwebende Karte statt in der Seitenleiste, Berater und Hangar blättern überall gleich. Der eigene Desktop-Code dafür ist entfernt.
+- Karten und Dialoge öffnen überall in zwei Schritten (abdunkeln, dann von unten hereinfahren) und schließen umgekehrt oder in Wischrichtung, ohne Ein- und Ausblenden.
+- Techtree wechselt bei schmalem Fenster auf Spalten zum Wischen, lässt sich sonst nicht mehr seitlich verschieben und endet direkt unter der letzten Reihe. Pfeile in Berater, Hangar und Training sind immer da; die Navigation zeigt ab 768 px alle sieben Ziele.
+- Leitstelle hat ein eigenes Bild (vorher das der alten Lagerhalle). Karten aus Direktlinks rutschen nicht mehr unter die Kopfzeile.
+- Kenntnis-Karte zeigt den Fortschritt als Stufenleiter von „unerforscht“ bis „Stufe erforscht“; daneben steht ohne Labor der Hinweis darauf, mit Labor die genaue Zahl. Bilder auf Karten sind ganz zu sehen, der Name steht darunter.
+- Gebäudekarte: steht ein Gebäude mehrfach, hat jedes einen eigenen Tab mit Stufe, Zustand und Effekten. Kolonie und Techtree nutzen dieselbe Karte (`EntityCard`), Stufe und Zustand stehen nur noch einmal da, Voraussetzungen daneben.
+- Protokoll: Cantina-Begegnungen, Nexus-Lieferungen, Importe und Raten zeigen einen Text statt des internen Namens; ein Test prüft das für alle Ereignisse.
+- Knöpfe schließen Karten und Dialoge ab. Fehler, Erfolge und Hinweise erscheinen überall als derselbe Toast unter der Kopfzeile, das erreichte Sol-Limit steht im Knopf. Gesperrte Knöpfe sind einheitlich grau, der Sol-Knopf leuchtet statt zu blinken.
+- Gebäudekarte in der Kolonie kompakter: eine Zeile je Angabe, Zustand als Balken neben der Stufe, dort auch der Rückbau; darunter Reparieren und Ausbauen mit Kosten nebeneinander. Sie passt auf Handys fast immer ohne Scrollen, „Terrain & Standort“ entfällt. Knöpfe bleiben überall stehen (auch im Techtree und in der Cantina).
+- Gebäudekarten zeigen jeden Effekt einmal: Gesamtwert, in Klammern der Zugewinn der nächsten Stufe, darunter die Freischaltungen. Neu dabei sind u. a. höchste Gebäude- und Kenntnisstufe (Kommandozentrale), Begegnungen und Anliegen (Cantina), Training (Hangar). Die Nexus-DB führt alle Effekte ausgeschrieben je Stufe auf, samt Einsätzen und Gewinnen der Begegnungen.
+- Kenntnisse, Schiffe, Berater und Trainings haben denselben Kartenaufbau wie die Gebäude: Angaben als Zeilen, Wirkung als Gesamtwert mit Zugewinn der nächsten Stufe oder des nächsten Rangs. Neu sichtbar sind u. a. Vertrauen und Missionen bei Kenntnissen, die Boni je Beraterrang und Preis, Lieferzeit und Verschleiß der Schiffe; die Nexus-DB führt alles je Stufe auf.
+- Gebäude, Kenntnisse, Schiffe und Berater stehen in Texten und Listen überall gleich: schmales farbiges Rechteck und fetter Name statt umrandetem Tag (Protokoll, Karten, Nexus-DB, Baumenü, Hinweise, Sperrgründe). Ein Tipp auf den Namen im Baumenü wählt das Gebäude jetzt aus; Tausche im Protokoll zeigen die Ressourcen mit Icon.
+- Kenntnisse heißen überall mit vollem Namen („Geologie & Rohstoffgewinnung“), im Techtree zweizeilig. Der zurückgestellte Stratege ist aus Daten und Texten entfernt; die Kommandozentrale versprach ihn auf Stufe 3.
+- Protokoll und Nexus-Funk: „3 AP“ statt „AP 3“ ohne Kästchen, Ressourcen-Symbol im Text kleiner und mittig, die Sol-Zeile bleibt beim Scrollen stehen und führt „nach oben“. Behoben: Eine erreichte Stufe verschwand, wenn im selben Sol weiter investiert wurde; Nexus-Marken hatten auf Englisch keine Farbe. Missionen stehen mit Name und Ertrag (auch Sektoren, Vertrauen, Fund) im Protokoll, die Symbolspalte entfällt.
+- Texte: „CC Stufe“ heißt in Hinweisen und Sperrgründen jetzt „Kommandozentrale Stufe“, die Cantina nennt „Handel & Logistik“ mit vollem Namen, Beschreibung des Konsuls ohne „Frachter“.
+- Gebaute Gebäude öffnen im Techtree dieselbe Karte wie in der Kolonie, mit Reparieren, Ausbauen und Rückbau; „Zum Feld“ entfällt. „Weiteres bauen“ und „Verlegen“ führen auf die Karte, gesperrte Gebäude zeigen keinen Bauen-Knopf mehr.
+- Gebäudekarte: Ein Fund steht als Zeile bei den Angaben, Bergen und Bergungsflug liegen unten bei den anderen Knöpfen. „Gesundheit & Wohlbefinden“ nennt es jetzt auch „Krankheitsrisiko“.
+- Ein schmales Kästchen vor dem Namen zeigt die Art (Gebäude, Kenntnis, Schiff, Berater); der farbige Rand der Techtree-Karte entfällt. Schließkreuze in Dialogen und Cantina sind weg.
+- Was nicht bezahlbar ist, zeigt der Knopf vorher: grau mit rotem Kosten-Chip (Zulage, Nexus-Import, Schiffsanforderung, Missionen). Die fehlende Stufe der Kommandozentrale steht als Text über dem Ausbau-Knopf.
+- Techtree: Die Beraterkarte zeigt nur noch die Daten (Rückseite) und dreht sich dort nicht mehr; umdrehen kann man sie weiterhin im Berater-Screen.
+- Techtree: Karten schließen sich nach dem Antippen per Touch nicht mehr sofort wieder.
 - Sol-Bericht ist jetzt ein echter Dialog (Fokus, Vorlesename). Escape überspringt erst die Animation, dann schließt es den Bericht und startet den neuen Sol, am Spielende führt es zum Ergebnis.
 
 ## 2026-12-22

@@ -61,11 +61,13 @@
 
 	let hover = $state(false);
 	const blocked = $derived(!!gateReason || bar.apCapReached(row) || extraBlocked);
-	const tipOn = $derived(!!gateReason || bar.apCapTipApplies(row));
+	const capped = $derived(!gateReason && bar.apCapReached(row));
+	const tipOn = $derived(!gateReason && !!capTip && bar.apCapTipApplies(row));
 	const layout = $derived(bar.apBarLayout(row));
 	const limit = $derived(bar.apCapLimitPlace(row));
 </script>
 
+{#if gateReason}<p class="ap-upgrade-reason" id={tipId}>{gateReason}</p>{/if}
 <button
 	class="tile-action-btn tile-action-btn--barred ap-upgrade-btn"
 	class:tile-action-btn--secondary={secondary}
@@ -75,17 +77,20 @@
 	onmouseenter={() => (hover = true)}
 	onmouseleave={() => (hover = false)}
 	aria-disabled={blocked ? 'true' : undefined}
-	aria-describedby={tipOn ? tipId : undefined}
+	aria-describedby={tipOn || gateReason ? tipId : undefined}
 	onclick={() => !blocked && onclick()}
 >
 	<span class="tile-action-btn__body">
 		<span class="tile-action-btn__main">{label}</span>
+		{#if capped}<span class="ap-upgrade-btn__limit">{t('colony.ap_cap_reached')}</span>{/if}
 	</span>
 	<span class="tile-action-btn__costs">
-		{#if rg > 0}
-			<Res plain res="RG" amount={rg} class={rg > regolith ? 'cost-chip--short' : ''} aria-hidden="true" />
+		{#if rg > 0 && !capped}
+			<Res plain res="RG" amount={rg} class={rg > regolith ? 'cost-chip--short' : ''} />
 		{/if}
-		<span class="ap-chip ap-cost-chip ap-chip--{chip}" aria-hidden="true">1 AP</span>
+		{#if !capped}
+			<span class="ap-chip ap-cost-chip ap-chip--{chip}">1 AP</span>
+		{/if}
 	</span>
 	<span class="btn-segbar btn-segbar--ap" aria-hidden="true" style="--seg-cols: {layout.cols}">
 		{#each Array.from({ length: row.ap_for_levelup }, (_, k) => k + 1) as i (i)}
@@ -97,5 +102,5 @@
 			<span class="btn-seg-limit" style="left: {limit.left}%; --limit-row: {limit.row}"></span>
 		{/if}
 	</span>
-	<span id={tipId} class="tile-action-btn__tip" role="tooltip">{gateReason || capTip}</span>
+	{#if tipOn}<span id={tipId} class="tile-action-btn__tip" role="tooltip">{capTip}</span>{/if}
 </button>

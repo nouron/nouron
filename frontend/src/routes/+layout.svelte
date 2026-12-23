@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '../app.css';
+	import Toast from '#lib/components/Toast.svelte';
 	import SaveRecovery from '#lib/components/SaveRecovery.svelte';
 	import { saveUnreadable } from '#lib/stores/api.ts';
 	import type { LayoutProps } from './$types';
@@ -24,3 +25,4 @@
 {:else}
 	{@render children()}
 {/if}
+<Toast />

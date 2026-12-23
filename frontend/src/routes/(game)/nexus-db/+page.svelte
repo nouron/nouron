@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Res from '#lib/components/Res.svelte';
 	import ResText from '#lib/components/ResText.svelte';
+	import Res from '#lib/components/Res.svelte';
 	// The core concepts in short.
 	import '#lib/styles/nexusdb.css';
 	import { onMount } from 'svelte';
@@ -9,6 +9,8 @@
 	import InfoSheet from '#lib/components/InfoSheet.svelte';
 
 	const CONCEPTS = ['focus', 'supply', 'trust', 'sol', 'ap', 'decay', 'repair', 'nexus', 'colonists'];
+	/** An effect with its total at every level. */
+	type Archived = { label: string; values: string[] };
 	type BuildingEntry = {
 		key: string;
 		label: string;
@@ -17,7 +19,8 @@
 		max_level: number;
 		supply_cost: number;
 		placement_cost: Record<string, number>;
-		levels: { level: number; ap: number; regolith: number }[];
+		levels: { level: number; ap: number; regolith: number; unlocks: string[] }[];
+		effects: Archived[];
 		is_path: boolean;
 	};
 	type Req = { label: string; level: number };
@@ -27,11 +30,10 @@
 		description: string;
 		requires: Req[];
 		max_level?: number;
-		levels?: { level: number; ap: number; effects?: string[] }[];
+		levels: { level: number; ap?: number; unlocks: string[] }[];
+		effects: Archived[];
 		focus_building?: string | null;
-		ranks?: { rank: number; cost: number; upkeep: number; bonuses: string[] }[];
-		nexus_cost?: number;
-		delivery_sols?: number;
+		ranks?: { rank: number; cost: number; upkeep: number }[];
 		hire_cost?: number;
 	};
 	type Tab = 'concepts' | 'buildings' | 'knowledge' | 'ships' | 'advisors';
@@ -71,6 +73,38 @@
 			.join(' + ') || t('nexusdb.building_cost_free');
 </script>
 
+{#snippet gains(effects: Archived[], levels: { level: number; unlocks: string[] }[], step = t('nexusdb.building_col_level'))}
+	{@const ship = tab === 'ships'}
+	{#if effects.length}
+		<table class="nexusdb-levels nexusdb-levels--effects">
+			<caption>{t(ship ? 'techtree.detail_ship_facts' : 'nexusdb.knowledge_col_effect')}</caption>
+			{#if !ship}
+				<thead>
+					<tr>
+						<th>{step}</th>
+						{#each levels as l (l.level)}<th>{l.level}</th>{/each}
+					</tr>
+				</thead>
+			{/if}
+			<tbody>
+				{#each effects as e (e.label)}
+					<tr><th scope="row"><ResText text={e.label} /></th>{#each e.values as v, i (i)}<td>{v}</td>{/each}</tr>
+				{/each}
+			</tbody>
+		</table>
+	{/if}
+	{#if levels.some((l) => l.unlocks.length)}
+		<table class="nexusdb-levels">
+			<caption>{t(ship ? 'techtree.detail_ship_missions' : 'nexusdb.building_unlocks')}</caption>
+			<tbody>
+				{#each levels.filter((l) => l.unlocks.length) as l (l.level)}
+					<tr>{#if !ship}<th scope="row">{step} {l.level}</th>{/if}<td><ResText text={l.unlocks.join(', ')} /></td></tr>
+				{/each}
+			</tbody>
+		</table>
+	{/if}
+{/snippet}
+
 {#if firstVisit}<InfoSheet screen="nexusdb" ondismiss={() => (firstVisit = false)} />{/if}
 <div class="nexusdb-page">
 	<h1 class="sr-only">{t('colony.nav_nexusdb')}</h1>
@@ -84,7 +118,7 @@
 			{#each CONCEPTS as c (c)}
 				<details class="nexusdb-item">
 					<summary class="nexusdb-item-title">{t(`nexusdb.concept_${c}_title`)}</summary>
-					<p class="nexusdb-item-body">{t(`nexusdb.concept_${c}_body`)}</p>
+					<p class="nexusdb-item-body"><ResText text={t(`nexusdb.concept_${c}_body`)} /></p>
 				</details>
 			{/each}
 		</div>
@@ -94,11 +128,11 @@
 				<details class="nexusdb-item">
 					<summary class="nexusdb-item-title"><span>{b.label}{#if b.is_path}<small class="nexusdb-path">{' · ' + t('colony.focus_' + b.key)}</small>{/if}</span></summary>
 					<div class="nexusdb-item-body">
-						<p>{b.description}</p>
+						<p><ResText text={b.description} except={b.label} /></p>
 						{#if b.is_path}<p class="nexusdb-focus-note">{t('nexusdb.building_focus_note')}</p>{/if}
 						<dl class="nexusdb-facts">
 							<dt>{t('nexusdb.building_requires')}</dt>
-							<dd>{requirement(b)}</dd>
+							<dd><ResText text={requirement(b)} /></dd>
 							<dt>{t('nexusdb.building_max_level')}</dt>
 							<dd>{b.max_level}</dd>
 						</dl>
@@ -117,6 +151,7 @@
 								<tr><th scope="row">{t('nexusdb.building_colonists')}</th><td colspan="2">{b.supply_cost}</td></tr>
 							</tbody>
 						</table>
+						{@render gains(b.effects, b.levels)}
 					</div>
 				</details>
 			{/each}
@@ -127,34 +162,28 @@
 				<details class="nexusdb-item">
 					<summary class="nexusdb-item-title"><span>{a.label}</span></summary>
 					<div class="nexusdb-item-body">
-						<p>{a.description}</p>
+						<p><ResText text={a.description} except={a.label} /></p>
 						<dl class="nexusdb-facts">
 							<dt>{t('nexusdb.building_requires')}</dt>
-							<dd>{reqText(a.requires)}</dd>
-							{#if a.nexus_cost !== undefined}
-								<dt>{t('nexusdb.asset_nexus_cost')}</dt>
-								<dd><Res plain res="Cr" amount={a.nexus_cost} /></dd>
-								<dt>{t('nexusdb.asset_delivery')}</dt>
-								<dd>{t('nexusdb.asset_delivery_value', { count: a.delivery_sols ?? 0 })}</dd>
-							{/if}
+							<dd><ResText text={reqText(a.requires)} /></dd>
 							{#if a.focus_building}
 								<dt>{t('nexusdb.advisor_focus')}</dt>
-								<dd>{t('techtree.' + a.focus_building)}</dd>
+								<dd><ResText text={t('techtree.' + a.focus_building)} /></dd>
 							{/if}
 							{#if a.max_level}
 								<dt>{t('nexusdb.building_max_level')}</dt>
 								<dd>{a.max_level}</dd>
 							{/if}
 						</dl>
-						{#if a.levels?.length}
+						{#if a.max_level}
 							<table class="nexusdb-levels">
 								<caption>{t('nexusdb.building_levels')}</caption>
 								<thead>
-									<tr><th>{t('nexusdb.building_col_level')}</th><th>{t('nexusdb.building_col_ap')}</th><th>{t('nexusdb.knowledge_col_effect')}</th></tr>
+									<tr><th>{t('nexusdb.building_col_level')}</th><th>{t('nexusdb.building_col_ap')}</th></tr>
 								</thead>
 								<tbody>
 									{#each a.levels as l (l.level)}
-										<tr><td>{l.level}</td><td>{l.ap}</td><td>{l.effects?.length ? l.effects.join(', ') : t('nexusdb.knowledge_effect_none')}</td></tr>
+										<tr><td>{l.level}</td><td>{l.ap}</td></tr>
 									{/each}
 								</tbody>
 							</table>
@@ -164,7 +193,7 @@
 								<caption>{t('nexusdb.advisor_ranks')}</caption>
 								<thead>
 									<tr>
-										<th>{t('nexusdb.advisor_col_rank')}</th><th>{t('nexusdb.advisor_col_cost')}</th><th>{t('nexusdb.advisor_col_upkeep')}</th><th>{t('nexusdb.advisor_col_bonus')}</th>
+										<th>{t('nexusdb.advisor_col_rank')}</th><th>{t('nexusdb.advisor_col_cost')}</th><th>{t('nexusdb.advisor_col_upkeep')}</th>
 									</tr>
 								</thead>
 								<tbody>
@@ -173,12 +202,12 @@
 											<td>{r.rank}</td>
 											<td>{r.cost} <small>({t(r.rank === 1 ? 'nexusdb.advisor_cost_hire' : 'nexusdb.advisor_cost_promotion')})</small></td>
 											<td>{r.upkeep}</td>
-											<td><ResText text={r.bonuses.join('; ')} /></td>
 										</tr>
 									{/each}
 								</tbody>
 							</table>
 						{/if}
+						{@render gains(a.effects, a.levels, a.ranks ? t('nexusdb.advisor_col_rank') : t('nexusdb.building_col_level'))}
 					</div>
 				</details>
 			{/each}

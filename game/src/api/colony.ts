@@ -1,5 +1,5 @@
 // GET /colony and GET /colony/buildings/available: what the colony screen reads (ColonyController).
-import { buildingById, buildings as allBuildings, config, reference } from '../data.ts';
+import { buildingById, buildings as allBuildings, config } from '../data.ts';
 import { apAvailable, capBonus } from '../rules/ap.ts';
 import {
   buildingConfig,
@@ -18,6 +18,7 @@ import { curveYield, dailySpent, discountedBuildingAp, knowledgeLevel } from '..
 import { colonyZone } from '../rules/map.ts';
 import { phaseProgress } from '../rules/solReport.ts';
 import type { GameState, Tile } from '../state.ts';
+import { buildingEffects } from './gains.ts';
 import type { Translate } from './i18n.ts';
 import type { Ctx, Routes } from './index.ts';
 import { hintView } from './shell.ts';
@@ -31,25 +32,6 @@ const description = (name: string, t: Translate) => t(`buildings.${name.replace(
 export function imageSlug(name: string): string {
   const key = name.replace(/^building_/, '');
   return key === 'bar' ? 'cantina' : key.replace(/([A-Z])/g, '-$1').toLowerCase();
-}
-
-export function unlocksAt(buildingId: number, level: number, t: Translate) {
-  const names: string[] = [];
-  for (const table of [reference.buildings, reference.ships, reference.personell]) {
-    for (const row of table) {
-      if (row.is_active === 1 && row.required_building_id === buildingId && row.required_building_level === level) {
-        names.push(row.name);
-      }
-    }
-  }
-  for (const row of reference.researches) {
-    if (row.is_active !== 1) continue;
-    const first = row.required_building_id === buildingId && row.required_building_level === level;
-    const extra = row as { required_building2_id: number | null; required_building2_level: number | null };
-    const second = extra.required_building2_id === buildingId && extra.required_building2_level === level;
-    if (first || second) names.push(row.name);
-  }
-  return names.map((name) => ({ text: label(name, t), chip: null }));
 }
 
 export function tierLabel(buildingId: number, level: number, t: Translate): string | null {
@@ -91,8 +73,7 @@ export function buildingRow(state: GameState, b: Building, t: Translate) {
     label: label(data.name, t),
     image_slug: imageSlug(data.name),
     description: description(data.name, t),
-    effects_current_level: unlocksAt(b.buildingId, b.level, t),
-    unlocks_next_level: unlocksAt(b.buildingId, b.level + 1, t),
+    ...buildingEffects(b.buildingId, b.level, t),
     required_list: data.requiredBuildingId
       ? [
           t('colony.level_requirement', {
@@ -296,10 +277,7 @@ function colonyData({ session, t }: Ctx) {
         .sort((a, b) => a.buildingId - b.buildingId || a.instanceId - b.instanceId)
         .map((b) => buildingRow(state, b, t)),
       buildingCatalog: Object.fromEntries(
-        Object.keys(config.buildings).map((key) => [
-          `building_${key}`,
-          { label: t(`techtree.building_${key}`), tooltip: { description: t(`buildings.${key}_desc`) } },
-        ]),
+        Object.keys(config.buildings).map((key) => [`building_${key}`, { label: t(`techtree.building_${key}`) }]),
       ),
       apAvailable: apAvailable(state),
       regolith: state.resources.regolith,

@@ -43,22 +43,11 @@
     margin-bottom: 1rem;
     font-size: 0.9rem;
 }
-.infra-alert--success {
-    background: #d1e7dd;
-    border: 1px solid #a3cfbb;
-    color: #0a3622;
-}
 .infra-alert--error {
     background: #f8d7da;
     border: 1px solid #f1aeb5;
     color: #58151c;
 }
-.infra-alert--info {
-    background: #e7f1fb;
-    border: 1px solid #aacbe9;
-    color: #0c3a5e;
-}
-
 /* ── Run Result Screen ──────────────────────────────────────────────────── */
 .run-result {
     max-width: 42rem;

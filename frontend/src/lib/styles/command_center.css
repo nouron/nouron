@@ -192,7 +192,7 @@
     text-align: left;
 }
 
-.stipend-tier-btn:hover {
+.stipend-tier-btn:hover:not(:disabled) {
     border-color: #aaa;
     background: #f5f5f7;
 }
@@ -256,10 +256,4 @@
 .nexus-import-resource {
     padding: 0.25rem 0.4rem;
     font-size: 0.8rem;
-}
-
-.nexus-import-total {
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--color-anthracite, #2b2b33);
 }

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ResText from '#lib/components/ResText.svelte';
 	// Resource chips + breakdown popups. Rendered twice in AppHeader: with `top` next to the logo (trust, AP ring) and
 	// without it as the full-width materials row below. Popups open below the chip.
 	import { t } from '#lib/i18n.ts';
@@ -328,7 +329,7 @@
 			{#if open === chip.key}
 				<div class="rail-popup" id="rail-popup-{chip.key}" role="tooltip" {@attach place}>
 					<div class="res-popup-header">{chip.title}</div>
-					<div class="res-popup-body">{chip.desc}</div>
+					<div class="res-popup-body"><ResText text={chip.desc} /></div>
 					{#if chip.lead}<div class="trust-lead">{chip.lead}</div>{/if}
 					{#if chip.ladder}
 						<ol class="trust-ladder" aria-label={chip.title}>
@@ -356,7 +357,7 @@
 										class:res-popup-row--note={row.note}
 										style:display={row.hidden ? 'none' : undefined}
 									>
-										<span class="res-popup-label">{row.label}</span>
+										<span class="res-popup-label"><ResText text={row.label} /></span>
 										{#if row.value !== ''}
 											{#if row.strong}<span><strong>{row.value}</strong></span>{:else}<span>{row.value}</span>{/if}
 										{/if}

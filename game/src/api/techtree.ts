@@ -1,11 +1,12 @@
 // The techtree screen (TechtreeController, TechtreeGraph, KnowledgeEffectDescriptionService).
 import { buildingById, config, reference } from '../data.ts';
 import { act } from '../rules/actions.ts';
-import { apAvailable, capBonus } from '../rules/ap.ts';
+import { apAvailable } from '../rules/ap.ts';
 import { COMMAND_CENTER, HANGAR, HARVESTER, SCIENCELAB } from '../rules/ids.ts';
-import { knowledgeProgress } from '../rules/knowledge.ts';
+import { type KnowledgeKey, knowledgeProgress } from '../rules/knowledge.ts';
 import type { GameState } from '../state.ts';
-import { imageSlug, tierLabel, unlocksAt, workplacesOf } from './colony.ts';
+import { imageSlug, tierLabel, workplacesOf } from './colony.ts';
+import { buildingEffects, isShip, knowledgeEffects, shipFacts } from './gains.ts';
 import type { Translate } from './i18n.ts';
 import type { Ctx, Res, Routes } from './index.ts';
 
@@ -107,71 +108,6 @@ function edges(state: GameState) {
 const highest = (state: GameState, id: number): number =>
   Math.max(0, ...state.buildings.filter((b) => b.buildingId === id).map((b) => b.level));
 
-type Curve = number | { from_level: number; ap?: number } | Record<string, number>;
-interface Effect {
-  curve: Curve;
-  label: string;
-  unit: string;
-  sign: '+' | '-';
-  chip?: { abbr: string; cls: string };
-}
-const k = config.knowledge;
-const g = config.game;
-const EFFECTS: Partial<Record<string, Effect[]>> = {
-  construction: [{ curve: k.construction.ap_cost_reduction_per_lv, label: 'large_builds', unit: 'AP', sign: '-' }],
-  cartography: [
-    { curve: k.cartography.mission_ap_reduction, label: 'long_missions', unit: 'AP', sign: '-' },
-    { curve: k.cartography.free_explore_from_level, label: 'free_explore', unit: '', sign: '+' },
-  ],
-  geology: [
-    {
-      curve: g.geology_harvester_bonus_per_level,
-      label: 'harvester_yield',
-      unit: 'Rg/Sol',
-      sign: '+',
-      chip: { abbr: 'RG', cls: 'Rg' },
-    },
-    { curve: g.geology_instability_risk_reduction_per_lv, label: 'instability_risk', unit: '%', sign: '-' },
-  ],
-  agronomy: [
-    {
-      curve: g.agronomy_agrardom_bonus_per_level,
-      label: 'agrardom_yield',
-      unit: 'Or/Sol',
-      sign: '+',
-      chip: { abbr: 'OR', cls: 'Or' },
-    },
-  ],
-  health: [{ curve: g.health_plague_risk_reduction_per_lv, label: 'plague_risk', unit: '%', sign: '-' }],
-  trade: [
-    { curve: k.trade.bar_offer_boost_per_lv, label: 'bar_slot', unit: '', sign: '+' },
-    { curve: k.trade.trade_price_bonus_per_lv, label: 'trade_price', unit: '%', sign: '+' },
-    { curve: k.trade.negotiate_chance_bonus_per_lv, label: 'negotiate', unit: '%', sign: '+' },
-  ],
-  defense: [{ curve: g.defense_storm_risk_reduction_per_lv, label: 'storm_risk', unit: '%', sign: '-' }],
-};
-
-function valueAt(curve: Curve, level: number): number {
-  if (typeof curve === 'number') return curve === level ? 1 : 0;
-  if ('from_level' in curve) return curve.from_level === level ? ((curve as { ap?: number }).ap ?? 0) : 0;
-  return (curve as Partial<Record<string, number>>)[String(level)] ?? 0;
-}
-
-export function effectsAt(key: string, level: number, t: Translate) {
-  if (level < 1) return [];
-  return (EFFECTS[key] ?? []).flatMap(
-    (effect): { text: string; chip: { abbr: string; cls: string; value: string } | null }[] => {
-      const delta = valueAt(effect.curve, level);
-      if (delta === 0) return [];
-      const amount = `${effect.sign}${String(delta)}`;
-      const label = t(`techtree.effect_${effect.label}`);
-      if (effect.chip) return [{ text: label, chip: { ...effect.chip, value: `${amount}/Sol` } }];
-      if (effect.unit === '%') return [{ text: `${amount}% ${label}`, chip: null }];
-      return [{ text: [amount, effect.unit, label].filter(Boolean).join(' '), chip: null }];
-    },
-  );
-}
-
 const sciencelabBuilt = (state: GameState): boolean =>
   state.buildings.some((b) => b.buildingId === SCIENCELAB && b.level > 0);
 
@@ -182,38 +118,22 @@ export function roughProgress(apSpent: number, threshold: number): number | null
   return (index < 0 ? bands.length : index) + 1;
 }
 
-function preview(apSpent: number, threshold: number, capLeft: number, t: Translate) {
-  const rough = roughProgress(apSpent, threshold);
+function rough(apSpent: number, threshold: number, t: Translate) {
+  const step = roughProgress(apSpent, threshold);
+  return {
+    rough_progress: step,
+    rough_progress_label: step === null ? null : t(`knowledge.rough_progress_${String(step)}`),
+  };
+}
+
+function preview(apSpent: number, capLeft: number) {
   return {
     cap_reached: capLeft < 1,
-    rough_progress: rough,
-    rough_progress_label: rough === null ? null : t(`knowledge.rough_progress_${String(rough)}`),
     bonus_progress: apSpent > 0,
     ap_spend: 0,
     ap_for_levelup: 0,
     ap_cap: null,
   };
-}
-
-function instances(state: GameState, id: number) {
-  const cap = config.game.build.ap_cap_per_sol.base + capBonus(state, 'engineer');
-  const data = buildingById(id);
-  return state.buildings
-    .filter((b) => b.buildingId === id && (b.tileX !== null || id === COMMAND_CENTER))
-    .sort((a, b) => a.instanceId - b.instanceId)
-    .map((b) => {
-      const spent = b.apCapTick === state.tick ? b.apCapSpent : 0;
-      return {
-        instance_id: b.instanceId,
-        level: b.level,
-        max_level: data.maxLevel,
-        status_points: Math.trunc(b.statusPoints),
-        max_status_points: data.maxStatusPoints,
-        q: b.tileX,
-        r: b.tileY,
-        ap_cap: { cap, spent, remaining: Math.max(0, cap - spent) },
-      };
-    });
 }
 
 function item(state: GameState, node: (typeof nodes)[number], t: Translate) {
@@ -241,14 +161,16 @@ function item(state: GameState, node: (typeof nodes)[number], t: Translate) {
   const advisorKey = type === 'personell' ? row.name.replace('techs_', '') : null;
   const advisors: Partial<Record<string, { credits: number }>> = config.advisors;
   const knowledgeKey = row.name.replace(/^knowledge_/, '');
-  const effects = (at: number) => (building ? unlocksAt(id, at, t) : research ? effectsAt(knowledgeKey, at, t) : []);
+  const shipKey = row.name.replace(/^ship_/, '');
   const maxLevel = research ? research.maxLevel || null : building ? building.maxLevel : (row.max_level ?? null);
   const configured: Partial<Record<number, number>> = Object.fromEntries(
     Object.values<{ id: number; max_instances?: number | null }>(config.buildings).flatMap((b) =>
       b.max_instances == null ? [] : [[b.id, b.max_instances]],
     ),
   );
-  const rows = state.buildings.filter((b) => b.buildingId === id).length;
+  const placed = state.buildings.filter(
+    (b) => b.buildingId === id && (b.tileX !== null || id === COMMAND_CENTER),
+  ).length;
 
   const base = {
     id,
@@ -267,17 +189,17 @@ function item(state: GameState, node: (typeof nodes)[number], t: Translate) {
       type === 'personell'
         ? t(`advisors.${advisorKey ?? ''}_desc`)
         : t(`${DESC_AREA[type]}.${row.name.replace(/^(building|knowledge|ship)_/, '')}_desc`),
-    unlocks_next_level: effects(level + 1),
-    effects_current_level: effects(level),
+    ...(building && buildingEffects(id, level, t)),
+    ...(type === 'ship' && isShip(shipKey) && shipFacts(shipKey, t)),
+    ...(research && knowledgeEffects(knowledgeKey as KnowledgeKey, level, t)),
     max_level: maxLevel,
     key: row.name,
     image_slug: building ? imageSlug(row.name) : null,
     hire_cost: advisorKey ? (advisors[advisorKey]?.credits ?? null) : null,
     is_instanced: row.is_instanced === 1,
     is_path: building !== null && [SCIENCELAB, HANGAR, 52].includes(id),
-    instance_count: building ? rows : 0,
+    instance_count: building ? placed : 0,
     max_instances: building ? (configured[id] ?? null) : null,
-    instances: building ? instances(state, id) : [],
     tier_label: building ? tierLabel(id, level, t) : null,
     workplaces: building && own ? workplacesOf(own) : 0,
     menu_buildable: building !== null && id !== COMMAND_CENTER && id !== HARVESTER,
@@ -297,16 +219,17 @@ function item(state: GameState, node: (typeof nodes)[number], t: Translate) {
 
   const full = {
     ...base,
-    rough_progress: null,
-    rough_progress_label: null,
+    ...rough(research.apSpent, research.apForLevelup, t),
     bonus_progress: false,
     investable: status !== 'locked' && (maxLevel === null || level < maxLevel),
   };
   if (sciencelabBuilt(state)) return full;
   return {
     ...full,
-    ...preview(research.apSpent, research.apForLevelup, research.apCap.remaining, t),
-    unlocks_next_level: [],
+    ...preview(research.apSpent, research.apCap.remaining),
+    // What the next level brings is for the lab to say.
+    effects: full.effects?.flatMap((e) => (e.now ? [{ ...e, gain: '' }] : [])),
+    unlocks_next: [],
     max_level: null,
     lock_reason: status === 'locked' ? 'building' : null,
   };
@@ -332,9 +255,10 @@ function techState(state: GameState, id: number, t: Translate) {
     ap_spend: p.apSpent,
     ap_for_levelup: p.apForLevelup,
     ap_cap: p.apCap,
+    ...rough(p.apSpent, p.apForLevelup, t),
     status: item(state, node, t).status,
   };
-  return sciencelabBuilt(state) ? base : { ...base, ...preview(p.apSpent, p.apForLevelup, p.apCap.remaining, t) };
+  return sciencelabBuilt(state) ? base : { ...base, ...preview(p.apSpent, p.apCap.remaining) };
 }
 
 const notFound: Res = { status: 404, body: { message: 'Not Found' } };

@@ -14,6 +14,7 @@ import {
   knowledgeBlocker,
   knowledgeLevel,
   knowledgeProgress,
+  type KnowledgeKey,
 } from '../rules/knowledge.ts';
 import { OFFER_SPOTS, presentCharacters, seat, spotCharacter } from '../rules/presence.ts';
 import { crc32, reduceSeed } from '../rng.ts';
@@ -21,7 +22,8 @@ import { applyToAmount, applyToPrice, consulRank, tradeAdvantage } from '../rule
 import type { GameState } from '../state.ts';
 import type { Texts, Translate } from './i18n.ts';
 import type { Ctx, Res, Routes } from './index.ts';
-import { effectsAt, roughProgress } from './techtree.ts';
+import { knowledgeEffects } from './gains.ts';
+import { roughProgress } from './techtree.ts';
 
 export type Fields = Record<string, unknown>;
 type Channel = 'bar' | 'merchant';
@@ -261,13 +263,16 @@ function presentBonus(state: GameState, result: BonusResult, t: Translate) {
   const key = result.knowledge_key;
   return {
     ...result,
-    knowledge_name: key === null ? null : t(`knowledge.${key}`),
+    knowledge_name: key === null ? null : t(`techtree.knowledge_${key}`),
     has_lab: lab,
     ap_spend: lab ? progress.apSpent : null,
     ap_for_levelup: lab ? progress.apForLevelup : null,
     rough_progress: band,
     rough_progress_label: band === null ? null : t(`knowledge.rough_progress_${String(band)}`),
-    effects: result.leveled_up && key !== null ? effectsAt(key, result.level, t) : [],
+    effects:
+      result.leveled_up && key !== null
+        ? knowledgeEffects(key as KnowledgeKey, result.level - 1, t).effects.filter((e) => e.gain)
+        : [],
     block_label: result.block_reason === null ? null : t(`knowledge.bonus_wait_${result.block_reason}`),
   };
 }
@@ -287,7 +292,7 @@ function knowledgeOptions(state: GameState, t: Translate) {
     return {
       id: k.id,
       key,
-      name: t(`knowledge.${key}`),
+      name: t(`techtree.knowledge_${key}`),
       selectable: blocker === null,
       blocked_reason: blocker,
       blocked_label: blocker === null ? null : t(`knowledge.bonus_wait_${blocker}`),
