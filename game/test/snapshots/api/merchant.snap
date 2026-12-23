@@ -489,7 +489,7 @@
    {
     "id": 90,
     "key": "construction",
-    "name": "⟦knowledge.construction⟧",
+    "name": "⟦techtree.knowledge_construction⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -497,7 +497,7 @@
    {
     "id": 91,
     "key": "cartography",
-    "name": "⟦knowledge.cartography⟧",
+    "name": "⟦techtree.knowledge_cartography⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -505,7 +505,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -513,7 +513,7 @@
    {
     "id": 93,
     "key": "agronomy",
-    "name": "⟦knowledge.agronomy⟧",
+    "name": "⟦techtree.knowledge_agronomy⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -521,7 +521,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -529,7 +529,7 @@
    {
     "id": 95,
     "key": "trade",
-    "name": "⟦knowledge.trade⟧",
+    "name": "⟦techtree.knowledge_trade⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -537,7 +537,7 @@
    {
     "id": 96,
     "key": "defense",
-    "name": "⟦knowledge.defense⟧",
+    "name": "⟦techtree.knowledge_defense⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -548,7 +548,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -556,7 +556,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -1096,7 +1096,7 @@
    {
     "id": 90,
     "key": "construction",
-    "name": "⟦knowledge.construction⟧",
+    "name": "⟦techtree.knowledge_construction⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -1104,7 +1104,7 @@
    {
     "id": 91,
     "key": "cartography",
-    "name": "⟦knowledge.cartography⟧",
+    "name": "⟦techtree.knowledge_cartography⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -1112,7 +1112,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -1120,7 +1120,7 @@
    {
     "id": 93,
     "key": "agronomy",
-    "name": "⟦knowledge.agronomy⟧",
+    "name": "⟦techtree.knowledge_agronomy⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -1128,7 +1128,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -1136,7 +1136,7 @@
    {
     "id": 95,
     "key": "trade",
-    "name": "⟦knowledge.trade⟧",
+    "name": "⟦techtree.knowledge_trade⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -1144,7 +1144,7 @@
    {
     "id": 96,
     "key": "defense",
-    "name": "⟦knowledge.defense⟧",
+    "name": "⟦techtree.knowledge_defense⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -1155,7 +1155,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -1163,7 +1163,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -1828,7 +1828,7 @@
    {
     "id": 90,
     "key": "construction",
-    "name": "⟦knowledge.construction⟧",
+    "name": "⟦techtree.knowledge_construction⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -1836,7 +1836,7 @@
    {
     "id": 91,
     "key": "cartography",
-    "name": "⟦knowledge.cartography⟧",
+    "name": "⟦techtree.knowledge_cartography⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -1844,7 +1844,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -1852,7 +1852,7 @@
    {
     "id": 93,
     "key": "agronomy",
-    "name": "⟦knowledge.agronomy⟧",
+    "name": "⟦techtree.knowledge_agronomy⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -1860,7 +1860,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -1868,7 +1868,7 @@
    {
     "id": 95,
     "key": "trade",
-    "name": "⟦knowledge.trade⟧",
+    "name": "⟦techtree.knowledge_trade⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -1876,7 +1876,7 @@
    {
     "id": 96,
     "key": "defense",
-    "name": "⟦knowledge.defense⟧",
+    "name": "⟦techtree.knowledge_defense⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -1887,7 +1887,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -1895,7 +1895,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -2430,7 +2430,7 @@
    {
     "id": 90,
     "key": "construction",
-    "name": "⟦knowledge.construction⟧",
+    "name": "⟦techtree.knowledge_construction⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -2438,7 +2438,7 @@
    {
     "id": 91,
     "key": "cartography",
-    "name": "⟦knowledge.cartography⟧",
+    "name": "⟦techtree.knowledge_cartography⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -2446,7 +2446,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -2454,7 +2454,7 @@
    {
     "id": 93,
     "key": "agronomy",
-    "name": "⟦knowledge.agronomy⟧",
+    "name": "⟦techtree.knowledge_agronomy⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -2462,7 +2462,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -2470,7 +2470,7 @@
    {
     "id": 95,
     "key": "trade",
-    "name": "⟦knowledge.trade⟧",
+    "name": "⟦techtree.knowledge_trade⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -2478,7 +2478,7 @@
    {
     "id": 96,
     "key": "defense",
-    "name": "⟦knowledge.defense⟧",
+    "name": "⟦techtree.knowledge_defense⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -2489,7 +2489,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -2497,7 +2497,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -3068,7 +3068,7 @@
    {
     "id": 90,
     "key": "construction",
-    "name": "⟦knowledge.construction⟧",
+    "name": "⟦techtree.knowledge_construction⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -3076,7 +3076,7 @@
    {
     "id": 91,
     "key": "cartography",
-    "name": "⟦knowledge.cartography⟧",
+    "name": "⟦techtree.knowledge_cartography⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -3084,7 +3084,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -3092,7 +3092,7 @@
    {
     "id": 93,
     "key": "agronomy",
-    "name": "⟦knowledge.agronomy⟧",
+    "name": "⟦techtree.knowledge_agronomy⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -3100,7 +3100,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -3108,7 +3108,7 @@
    {
     "id": 95,
     "key": "trade",
-    "name": "⟦knowledge.trade⟧",
+    "name": "⟦techtree.knowledge_trade⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -3116,7 +3116,7 @@
    {
     "id": 96,
     "key": "defense",
-    "name": "⟦knowledge.defense⟧",
+    "name": "⟦techtree.knowledge_defense⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -3127,7 +3127,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -3135,7 +3135,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -3956,7 +3956,7 @@
    {
     "id": 90,
     "key": "construction",
-    "name": "⟦knowledge.construction⟧",
+    "name": "⟦techtree.knowledge_construction⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -3964,7 +3964,7 @@
    {
     "id": 91,
     "key": "cartography",
-    "name": "⟦knowledge.cartography⟧",
+    "name": "⟦techtree.knowledge_cartography⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -3972,7 +3972,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -3980,7 +3980,7 @@
    {
     "id": 93,
     "key": "agronomy",
-    "name": "⟦knowledge.agronomy⟧",
+    "name": "⟦techtree.knowledge_agronomy⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -3988,7 +3988,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -3996,7 +3996,7 @@
    {
     "id": 95,
     "key": "trade",
-    "name": "⟦knowledge.trade⟧",
+    "name": "⟦techtree.knowledge_trade⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -4004,7 +4004,7 @@
    {
     "id": 96,
     "key": "defense",
-    "name": "⟦knowledge.defense⟧",
+    "name": "⟦techtree.knowledge_defense⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -4015,7 +4015,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -4023,7 +4023,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -4785,7 +4785,7 @@
    {
     "id": 90,
     "key": "construction",
-    "name": "⟦knowledge.construction⟧",
+    "name": "⟦techtree.knowledge_construction⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -4793,7 +4793,7 @@
    {
     "id": 91,
     "key": "cartography",
-    "name": "⟦knowledge.cartography⟧",
+    "name": "⟦techtree.knowledge_cartography⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -4801,7 +4801,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -4809,7 +4809,7 @@
    {
     "id": 93,
     "key": "agronomy",
-    "name": "⟦knowledge.agronomy⟧",
+    "name": "⟦techtree.knowledge_agronomy⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -4817,7 +4817,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -4825,7 +4825,7 @@
    {
     "id": 95,
     "key": "trade",
-    "name": "⟦knowledge.trade⟧",
+    "name": "⟦techtree.knowledge_trade⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -4833,7 +4833,7 @@
    {
     "id": 96,
     "key": "defense",
-    "name": "⟦knowledge.defense⟧",
+    "name": "⟦techtree.knowledge_defense⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -4844,7 +4844,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -4852,7 +4852,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -5516,7 +5516,7 @@
    {
     "id": 90,
     "key": "construction",
-    "name": "⟦knowledge.construction⟧",
+    "name": "⟦techtree.knowledge_construction⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -5524,7 +5524,7 @@
    {
     "id": 91,
     "key": "cartography",
-    "name": "⟦knowledge.cartography⟧",
+    "name": "⟦techtree.knowledge_cartography⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -5532,7 +5532,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -5540,7 +5540,7 @@
    {
     "id": 93,
     "key": "agronomy",
-    "name": "⟦knowledge.agronomy⟧",
+    "name": "⟦techtree.knowledge_agronomy⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -5548,7 +5548,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -5556,7 +5556,7 @@
    {
     "id": 95,
     "key": "trade",
-    "name": "⟦knowledge.trade⟧",
+    "name": "⟦techtree.knowledge_trade⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -5564,7 +5564,7 @@
    {
     "id": 96,
     "key": "defense",
-    "name": "⟦knowledge.defense⟧",
+    "name": "⟦techtree.knowledge_defense⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -5575,7 +5575,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -5583,7 +5583,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -6255,7 +6255,7 @@
    {
     "id": 90,
     "key": "construction",
-    "name": "⟦knowledge.construction⟧",
+    "name": "⟦techtree.knowledge_construction⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -6263,7 +6263,7 @@
    {
     "id": 91,
     "key": "cartography",
-    "name": "⟦knowledge.cartography⟧",
+    "name": "⟦techtree.knowledge_cartography⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -6271,7 +6271,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -6279,7 +6279,7 @@
    {
     "id": 93,
     "key": "agronomy",
-    "name": "⟦knowledge.agronomy⟧",
+    "name": "⟦techtree.knowledge_agronomy⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -6287,7 +6287,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -6295,7 +6295,7 @@
    {
     "id": 95,
     "key": "trade",
-    "name": "⟦knowledge.trade⟧",
+    "name": "⟦techtree.knowledge_trade⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -6303,7 +6303,7 @@
    {
     "id": 96,
     "key": "defense",
-    "name": "⟦knowledge.defense⟧",
+    "name": "⟦techtree.knowledge_defense⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -6314,7 +6314,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -6322,7 +6322,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -7092,7 +7092,7 @@
    {
     "id": 90,
     "key": "construction",
-    "name": "⟦knowledge.construction⟧",
+    "name": "⟦techtree.knowledge_construction⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -7100,7 +7100,7 @@
    {
     "id": 91,
     "key": "cartography",
-    "name": "⟦knowledge.cartography⟧",
+    "name": "⟦techtree.knowledge_cartography⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -7108,7 +7108,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -7116,7 +7116,7 @@
    {
     "id": 93,
     "key": "agronomy",
-    "name": "⟦knowledge.agronomy⟧",
+    "name": "⟦techtree.knowledge_agronomy⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -7124,7 +7124,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -7132,7 +7132,7 @@
    {
     "id": 95,
     "key": "trade",
-    "name": "⟦knowledge.trade⟧",
+    "name": "⟦techtree.knowledge_trade⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -7140,7 +7140,7 @@
    {
     "id": 96,
     "key": "defense",
-    "name": "⟦knowledge.defense⟧",
+    "name": "⟦techtree.knowledge_defense⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -7151,7 +7151,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -7159,7 +7159,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -7842,7 +7842,7 @@
    {
     "id": 90,
     "key": "construction",
-    "name": "⟦knowledge.construction⟧",
+    "name": "⟦techtree.knowledge_construction⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -7850,7 +7850,7 @@
    {
     "id": 91,
     "key": "cartography",
-    "name": "⟦knowledge.cartography⟧",
+    "name": "⟦techtree.knowledge_cartography⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -7858,7 +7858,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -7866,7 +7866,7 @@
    {
     "id": 93,
     "key": "agronomy",
-    "name": "⟦knowledge.agronomy⟧",
+    "name": "⟦techtree.knowledge_agronomy⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -7874,7 +7874,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -7882,7 +7882,7 @@
    {
     "id": 95,
     "key": "trade",
-    "name": "⟦knowledge.trade⟧",
+    "name": "⟦techtree.knowledge_trade⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -7890,7 +7890,7 @@
    {
     "id": 96,
     "key": "defense",
-    "name": "⟦knowledge.defense⟧",
+    "name": "⟦techtree.knowledge_defense⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -7901,7 +7901,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -7909,7 +7909,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -8840,7 +8840,7 @@
    {
     "id": 90,
     "key": "construction",
-    "name": "⟦knowledge.construction⟧",
+    "name": "⟦techtree.knowledge_construction⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -8848,7 +8848,7 @@
    {
     "id": 91,
     "key": "cartography",
-    "name": "⟦knowledge.cartography⟧",
+    "name": "⟦techtree.knowledge_cartography⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -8856,7 +8856,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -8864,7 +8864,7 @@
    {
     "id": 93,
     "key": "agronomy",
-    "name": "⟦knowledge.agronomy⟧",
+    "name": "⟦techtree.knowledge_agronomy⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -8872,7 +8872,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -8880,7 +8880,7 @@
    {
     "id": 95,
     "key": "trade",
-    "name": "⟦knowledge.trade⟧",
+    "name": "⟦techtree.knowledge_trade⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -8888,7 +8888,7 @@
    {
     "id": 96,
     "key": "defense",
-    "name": "⟦knowledge.defense⟧",
+    "name": "⟦techtree.knowledge_defense⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -8899,7 +8899,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -8907,7 +8907,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -9767,7 +9767,7 @@
    {
     "id": 90,
     "key": "construction",
-    "name": "⟦knowledge.construction⟧",
+    "name": "⟦techtree.knowledge_construction⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -9775,7 +9775,7 @@
    {
     "id": 91,
     "key": "cartography",
-    "name": "⟦knowledge.cartography⟧",
+    "name": "⟦techtree.knowledge_cartography⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -9783,7 +9783,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -9791,7 +9791,7 @@
    {
     "id": 93,
     "key": "agronomy",
-    "name": "⟦knowledge.agronomy⟧",
+    "name": "⟦techtree.knowledge_agronomy⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -9799,7 +9799,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -9807,7 +9807,7 @@
    {
     "id": 95,
     "key": "trade",
-    "name": "⟦knowledge.trade⟧",
+    "name": "⟦techtree.knowledge_trade⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -9815,7 +9815,7 @@
    {
     "id": 96,
     "key": "defense",
-    "name": "⟦knowledge.defense⟧",
+    "name": "⟦techtree.knowledge_defense⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -9826,7 +9826,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -9834,7 +9834,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -10553,7 +10553,7 @@
    {
     "id": 90,
     "key": "construction",
-    "name": "⟦knowledge.construction⟧",
+    "name": "⟦techtree.knowledge_construction⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -10561,7 +10561,7 @@
    {
     "id": 91,
     "key": "cartography",
-    "name": "⟦knowledge.cartography⟧",
+    "name": "⟦techtree.knowledge_cartography⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -10569,7 +10569,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -10577,7 +10577,7 @@
    {
     "id": 93,
     "key": "agronomy",
-    "name": "⟦knowledge.agronomy⟧",
+    "name": "⟦techtree.knowledge_agronomy⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -10585,7 +10585,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -10593,7 +10593,7 @@
    {
     "id": 95,
     "key": "trade",
-    "name": "⟦knowledge.trade⟧",
+    "name": "⟦techtree.knowledge_trade⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -10601,7 +10601,7 @@
    {
     "id": 96,
     "key": "defense",
-    "name": "⟦knowledge.defense⟧",
+    "name": "⟦techtree.knowledge_defense⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -10612,7 +10612,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -10620,7 +10620,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -11541,7 +11541,7 @@
    {
     "id": 90,
     "key": "construction",
-    "name": "⟦knowledge.construction⟧",
+    "name": "⟦techtree.knowledge_construction⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -11549,7 +11549,7 @@
    {
     "id": 91,
     "key": "cartography",
-    "name": "⟦knowledge.cartography⟧",
+    "name": "⟦techtree.knowledge_cartography⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -11557,7 +11557,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -11565,7 +11565,7 @@
    {
     "id": 93,
     "key": "agronomy",
-    "name": "⟦knowledge.agronomy⟧",
+    "name": "⟦techtree.knowledge_agronomy⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -11573,7 +11573,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -11581,7 +11581,7 @@
    {
     "id": 95,
     "key": "trade",
-    "name": "⟦knowledge.trade⟧",
+    "name": "⟦techtree.knowledge_trade⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -11589,7 +11589,7 @@
    {
     "id": 96,
     "key": "defense",
-    "name": "⟦knowledge.defense⟧",
+    "name": "⟦techtree.knowledge_defense⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -11600,7 +11600,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -11608,7 +11608,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -12130,7 +12130,7 @@
    {
     "id": 90,
     "key": "construction",
-    "name": "⟦knowledge.construction⟧",
+    "name": "⟦techtree.knowledge_construction⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -12138,7 +12138,7 @@
    {
     "id": 91,
     "key": "cartography",
-    "name": "⟦knowledge.cartography⟧",
+    "name": "⟦techtree.knowledge_cartography⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -12146,7 +12146,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -12154,7 +12154,7 @@
    {
     "id": 93,
     "key": "agronomy",
-    "name": "⟦knowledge.agronomy⟧",
+    "name": "⟦techtree.knowledge_agronomy⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -12162,7 +12162,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -12170,7 +12170,7 @@
    {
     "id": 95,
     "key": "trade",
-    "name": "⟦knowledge.trade⟧",
+    "name": "⟦techtree.knowledge_trade⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -12178,7 +12178,7 @@
    {
     "id": 96,
     "key": "defense",
-    "name": "⟦knowledge.defense⟧",
+    "name": "⟦techtree.knowledge_defense⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -12189,7 +12189,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -12197,7 +12197,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"

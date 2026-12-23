@@ -259,9 +259,18 @@
     "locked_until": null,
     "key": "exploration",
     "name": "⟦pathdepth.family_exploration⟧",
-    "yield_per_level_pct": 5,
-    "yield_now_pct": 0,
-    "yield_next_pct": 5,
+    "gains": {
+     "effects": [
+      {
+       "label": "⟦techtree.gain_mission_yield⟧",
+       "cls": null,
+       "now": "",
+       "gain": "+5 %"
+      }
+     ],
+     "unlocks_now": [],
+     "unlocks_next": []
+    },
     "missions": [
      "⟦missions.mission_recon_flight_name⟧",
      "⟦missions.mission_data_sweep_name⟧",
@@ -284,9 +293,18 @@
     "locked_until": null,
     "key": "salvage",
     "name": "⟦pathdepth.family_salvage⟧",
-    "yield_per_level_pct": 5,
-    "yield_now_pct": 0,
-    "yield_next_pct": 5,
+    "gains": {
+     "effects": [
+      {
+       "label": "⟦techtree.gain_mission_yield⟧",
+       "cls": null,
+       "now": "",
+       "gain": "+5 %"
+      }
+     ],
+     "unlocks_now": [],
+     "unlocks_next": []
+    },
     "missions": [
      "⟦missions.mission_find_salvage_name⟧",
      "⟦missions.mission_salvage_sweep_name⟧",
@@ -309,9 +327,18 @@
     "locked_until": null,
     "key": "supply",
     "name": "⟦pathdepth.family_supply⟧",
-    "yield_per_level_pct": 5,
-    "yield_now_pct": 0,
-    "yield_next_pct": 5,
+    "gains": {
+     "effects": [
+      {
+       "label": "⟦techtree.gain_mission_yield⟧",
+       "cls": null,
+       "now": "",
+       "gain": "+5 %"
+      }
+     ],
+     "unlocks_now": [],
+     "unlocks_next": []
+    },
     "missions": [
      "⟦missions.mission_supply_run_name⟧",
      "⟦missions.mission_aid_transport_name⟧"
@@ -333,9 +360,18 @@
     "locked_until": null,
     "key": "trade",
     "name": "⟦pathdepth.family_trade⟧",
-    "yield_per_level_pct": 5,
-    "yield_now_pct": 0,
-    "yield_next_pct": 5,
+    "gains": {
+     "effects": [
+      {
+       "label": "⟦techtree.gain_mission_yield⟧",
+       "cls": null,
+       "now": "",
+       "gain": "+5 %"
+      }
+     ],
+     "unlocks_now": [],
+     "unlocks_next": []
+    },
     "missions": [
      "⟦missions.mission_courier_run_name⟧",
      "⟦missions.mission_trade_convoy_name⟧"
@@ -357,9 +393,18 @@
     "locked_until": null,
     "key": "protection",
     "name": "⟦pathdepth.family_protection⟧",
-    "yield_per_level_pct": 5,
-    "yield_now_pct": 0,
-    "yield_next_pct": 5,
+    "gains": {
+     "effects": [
+      {
+       "label": "⟦techtree.gain_mission_yield⟧",
+       "cls": null,
+       "now": "",
+       "gain": "+5 %"
+      }
+     ],
+     "unlocks_now": [],
+     "unlocks_next": []
+    },
     "missions": [
      "⟦missions.mission_escort_convoy_name⟧",
      "⟦missions.mission_perimeter_patrol_name⟧"
@@ -386,6 +431,36 @@
      "id": 1,
      "ship_id": 85,
      "name": "ship_drone",
+     "effects": [
+      {
+       "label": "⟦techtree.gain_ship_price⟧",
+       "cls": "Cr",
+       "now": "300",
+       "gain": ""
+      },
+      {
+       "label": "⟦techtree.gain_ship_delivery⟧",
+       "cls": null,
+       "now": "1",
+       "gain": ""
+      },
+      {
+       "label": "⟦techtree.gain_ship_wear⟧",
+       "cls": null,
+       "now": "1⟦techtree.decimal_mark⟧5",
+       "gain": ""
+      }
+     ],
+     "unlocks_now": [
+      "⟦missions.mission_courier_run_name⟧",
+      "⟦missions.mission_recon_flight_name⟧",
+      "⟦missions.mission_find_salvage_name⟧",
+      "⟦missions.mission_data_sweep_name⟧",
+      "⟦missions.mission_long_range_expedition_name⟧",
+      "⟦techtree.gain_find_small⟧",
+      "⟦techtree.gain_find_medium⟧"
+     ],
+     "unlocks_next": [],
      "description": "⟦ships.drone_desc⟧",
      "required_list": [
       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
@@ -1517,7 +1592,7 @@
    {
     "id": 90,
     "key": "construction",
-    "name": "⟦knowledge.construction⟧",
+    "name": "⟦techtree.knowledge_construction⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -1525,7 +1600,7 @@
    {
     "id": 91,
     "key": "cartography",
-    "name": "⟦knowledge.cartography⟧",
+    "name": "⟦techtree.knowledge_cartography⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -1533,7 +1608,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -1541,7 +1616,7 @@
    {
     "id": 93,
     "key": "agronomy",
-    "name": "⟦knowledge.agronomy⟧",
+    "name": "⟦techtree.knowledge_agronomy⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -1549,7 +1624,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -1557,7 +1632,7 @@
    {
     "id": 95,
     "key": "trade",
-    "name": "⟦knowledge.trade⟧",
+    "name": "⟦techtree.knowledge_trade⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -1565,7 +1640,7 @@
    {
     "id": 96,
     "key": "defense",
-    "name": "⟦knowledge.defense⟧",
+    "name": "⟦techtree.knowledge_defense⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -1576,7 +1651,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -1584,7 +1659,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"

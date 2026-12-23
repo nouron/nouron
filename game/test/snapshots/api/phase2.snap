@@ -632,13 +632,48 @@
     "label": "⟦techtree.building_commandCenter⟧",
     "image_slug": "command-center",
     "description": "⟦buildings.commandCenter_desc⟧",
-    "effects_current_level": [
+    "effects": [
      {
-      "text": "⟦techtree.building_monument⟧",
-      "chip": null
+      "label": "⟦techtree.gain_colonists⟧",
+      "cls": "Sup",
+      "now": "10",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_advisor_slots⟧",
+      "cls": null,
+      "now": "4",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_fields⟧",
+      "cls": null,
+      "now": "15",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_building_level⟧",
+      "cls": null,
+      "now": "5",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_knowledge_level⟧",
+      "cls": null,
+      "now": "5",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_path_buildings⟧",
+      "cls": null,
+      "now": "3",
+      "gain": ""
      }
     ],
-    "unlocks_next_level": [],
+    "unlocks_now": [
+     "⟦techtree.building_monument⟧"
+    ],
+    "unlocks_next": [],
     "required_list": [
      "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_bioFacility⟧\",\"level\":1}⟧"
     ],
@@ -674,17 +709,12 @@
     "label": "⟦techtree.building_harvester⟧",
     "image_slug": "harvester",
     "description": "⟦buildings.harvester_desc⟧",
-    "effects_current_level": [
-     {
-      "text": "⟦techtree.building_bioFacility⟧",
-      "chip": null
-     },
-     {
-      "text": "⟦techtree.knowledge_geology⟧",
-      "chip": null
-     }
+    "effects": [],
+    "unlocks_now": [
+     "⟦techtree.building_bioFacility⟧",
+     "⟦techtree.knowledge_geology⟧"
     ],
-    "unlocks_next_level": [],
+    "unlocks_next": [],
     "required_list": [],
     "workplaces": 2,
     "in_transit": false,
@@ -718,8 +748,16 @@
     "label": "⟦techtree.building_housingComplex⟧",
     "image_slug": "housing-complex",
     "description": "⟦buildings.housingComplex_desc⟧",
-    "effects_current_level": [],
-    "unlocks_next_level": [],
+    "effects": [
+     {
+      "label": "⟦techtree.gain_colonists⟧",
+      "cls": "Sup",
+      "now": "8",
+      "gain": "+8"
+     }
+    ],
+    "unlocks_now": [],
+    "unlocks_next": [],
     "required_list": [
      "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":1}⟧"
     ],
@@ -755,8 +793,16 @@
     "label": "⟦techtree.building_sciencelab⟧",
     "image_slug": "sciencelab",
     "description": "⟦buildings.sciencelab_desc⟧",
-    "effects_current_level": [],
-    "unlocks_next_level": [],
+    "effects": [
+     {
+      "label": "⟦techtree.gain_knowledge_ap⟧",
+      "cls": null,
+      "now": "−1",
+      "gain": ""
+     }
+    ],
+    "unlocks_now": [],
+    "unlocks_next": [],
     "required_list": [
      "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":2}⟧"
     ],
@@ -792,8 +838,16 @@
     "label": "⟦techtree.building_bioFacility⟧",
     "image_slug": "bio-facility",
     "description": "⟦buildings.bioFacility_desc⟧",
-    "effects_current_level": [],
-    "unlocks_next_level": [],
+    "effects": [
+     {
+      "label": "⟦techtree.gain_organics⟧",
+      "cls": "Or",
+      "now": "66",
+      "gain": ""
+     }
+    ],
+    "unlocks_now": [],
+    "unlocks_next": [],
     "required_list": [
      "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_harvester⟧\",\"level\":1}⟧"
     ],
@@ -829,13 +883,30 @@
     "label": "⟦techtree.building_hangar⟧",
     "image_slug": "hangar",
     "description": "⟦buildings.hangar_desc⟧",
-    "effects_current_level": [
+    "effects": [
      {
-      "text": "⟦techtree.ship_corvette⟧",
-      "chip": null
+      "label": "⟦techtree.gain_bays⟧",
+      "cls": null,
+      "now": "3",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_training⟧",
+      "cls": null,
+      "now": "5",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_training_kinds⟧",
+      "cls": null,
+      "now": "5",
+      "gain": ""
      }
     ],
-    "unlocks_next_level": [],
+    "unlocks_now": [
+     "⟦techtree.ship_corvette⟧"
+    ],
+    "unlocks_next": [],
     "required_list": [
      "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":2}⟧"
     ],
@@ -871,8 +942,48 @@
     "label": "⟦techtree.building_bar⟧",
     "image_slug": "cantina",
     "description": "⟦buildings.bar_desc⟧",
-    "effects_current_level": [],
-    "unlocks_next_level": [],
+    "effects": [
+     {
+      "label": "⟦techtree.gain_trust⟧",
+      "cls": null,
+      "now": "6",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_bar_offers⟧",
+      "cls": null,
+      "now": "4",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_bar_duration⟧",
+      "cls": null,
+      "now": "3",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_bar_encounter⟧",
+      "cls": null,
+      "now": "36 %",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_bar_concern⟧",
+      "cls": null,
+      "now": "18 %",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_bar_stakes⟧",
+      "cls": null,
+      "now": "⟦techtree.value_highest⟧",
+      "gain": ""
+     }
+    ],
+    "unlocks_now": [
+     "⟦techtree.gain_long_talks⟧"
+    ],
+    "unlocks_next": [],
     "required_list": [
      "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":2}⟧"
     ],
@@ -908,8 +1019,28 @@
     "label": "⟦techtree.building_uplinkStation⟧",
     "image_slug": "uplink-station",
     "description": "⟦buildings.uplinkStation_desc⟧",
-    "effects_current_level": [],
-    "unlocks_next_level": [],
+    "effects": [
+     {
+      "label": "⟦techtree.gain_credits⟧",
+      "cls": "Cr",
+      "now": "135",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_free_scan⟧",
+      "cls": null,
+      "now": "1",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_import_time⟧",
+      "cls": null,
+      "now": "3",
+      "gain": ""
+     }
+    ],
+    "unlocks_now": [],
+    "unlocks_next": [],
     "required_list": [
      "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":2}⟧"
     ],
@@ -929,82 +1060,43 @@
   ],
   "buildingCatalog": {
    "building_commandCenter": {
-    "label": "⟦techtree.building_commandCenter⟧",
-    "tooltip": {
-     "description": "⟦buildings.commandCenter_desc⟧"
-    }
+    "label": "⟦techtree.building_commandCenter⟧"
    },
    "building_housingComplex": {
-    "label": "⟦techtree.building_housingComplex⟧",
-    "tooltip": {
-     "description": "⟦buildings.housingComplex_desc⟧"
-    }
+    "label": "⟦techtree.building_housingComplex⟧"
    },
    "building_harvester": {
-    "label": "⟦techtree.building_harvester⟧",
-    "tooltip": {
-     "description": "⟦buildings.harvester_desc⟧"
-    }
+    "label": "⟦techtree.building_harvester⟧"
    },
    "building_bioFacility": {
-    "label": "⟦techtree.building_bioFacility⟧",
-    "tooltip": {
-     "description": "⟦buildings.bioFacility_desc⟧"
-    }
+    "label": "⟦techtree.building_bioFacility⟧"
    },
    "building_sciencelab": {
-    "label": "⟦techtree.building_sciencelab⟧",
-    "tooltip": {
-     "description": "⟦buildings.sciencelab_desc⟧"
-    }
+    "label": "⟦techtree.building_sciencelab⟧"
    },
    "building_hangar": {
-    "label": "⟦techtree.building_hangar⟧",
-    "tooltip": {
-     "description": "⟦buildings.hangar_desc⟧"
-    }
+    "label": "⟦techtree.building_hangar⟧"
    },
    "building_infirmary": {
-    "label": "⟦techtree.building_infirmary⟧",
-    "tooltip": {
-     "description": "⟦buildings.infirmary_desc⟧"
-    }
+    "label": "⟦techtree.building_infirmary⟧"
    },
    "building_bar": {
-    "label": "⟦techtree.building_bar⟧",
-    "tooltip": {
-     "description": "⟦buildings.bar_desc⟧"
-    }
+    "label": "⟦techtree.building_bar⟧"
    },
    "building_monument": {
-    "label": "⟦techtree.building_monument⟧",
-    "tooltip": {
-     "description": "⟦buildings.monument_desc⟧"
-    }
+    "label": "⟦techtree.building_monument⟧"
    },
    "building_temple": {
-    "label": "⟦techtree.building_temple⟧",
-    "tooltip": {
-     "description": "⟦buildings.temple_desc⟧"
-    }
+    "label": "⟦techtree.building_temple⟧"
    },
    "building_securityHub": {
-    "label": "⟦techtree.building_securityHub⟧",
-    "tooltip": {
-     "description": "⟦buildings.securityHub_desc⟧"
-    }
+    "label": "⟦techtree.building_securityHub⟧"
    },
    "building_uplinkStation": {
-    "label": "⟦techtree.building_uplinkStation⟧",
-    "tooltip": {
-     "description": "⟦buildings.uplinkStation_desc⟧"
-    }
+    "label": "⟦techtree.building_uplinkStation⟧"
    },
    "building_tradingPost": {
-    "label": "⟦techtree.building_tradingPost⟧",
-    "tooltip": {
-     "description": "⟦buildings.tradingPost_desc⟧"
-    }
+    "label": "⟦techtree.building_tradingPost⟧"
    }
   },
   "apAvailable": 8,
@@ -1985,7 +2077,7 @@
    {
     "id": 90,
     "key": "construction",
-    "name": "⟦knowledge.construction⟧",
+    "name": "⟦techtree.knowledge_construction⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -1993,7 +2085,7 @@
    {
     "id": 91,
     "key": "cartography",
-    "name": "⟦knowledge.cartography⟧",
+    "name": "⟦techtree.knowledge_cartography⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -2001,7 +2093,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -2009,7 +2101,7 @@
    {
     "id": 93,
     "key": "agronomy",
-    "name": "⟦knowledge.agronomy⟧",
+    "name": "⟦techtree.knowledge_agronomy⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -2017,7 +2109,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -2025,7 +2117,7 @@
    {
     "id": 95,
     "key": "trade",
-    "name": "⟦knowledge.trade⟧",
+    "name": "⟦techtree.knowledge_trade⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -2033,7 +2125,7 @@
    {
     "id": 96,
     "key": "defense",
-    "name": "⟦knowledge.defense⟧",
+    "name": "⟦techtree.knowledge_defense⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -2044,7 +2136,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -2052,7 +2144,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -2164,9 +2256,18 @@
     "locked_until": null,
     "key": "exploration",
     "name": "⟦pathdepth.family_exploration⟧",
-    "yield_per_level_pct": 5,
-    "yield_now_pct": 0,
-    "yield_next_pct": 5,
+    "gains": {
+     "effects": [
+      {
+       "label": "⟦techtree.gain_mission_yield⟧",
+       "cls": null,
+       "now": "",
+       "gain": "+5 %"
+      }
+     ],
+     "unlocks_now": [],
+     "unlocks_next": []
+    },
     "missions": [
      "⟦missions.mission_recon_flight_name⟧",
      "⟦missions.mission_data_sweep_name⟧",
@@ -2189,9 +2290,18 @@
     "locked_until": null,
     "key": "salvage",
     "name": "⟦pathdepth.family_salvage⟧",
-    "yield_per_level_pct": 5,
-    "yield_now_pct": 0,
-    "yield_next_pct": 5,
+    "gains": {
+     "effects": [
+      {
+       "label": "⟦techtree.gain_mission_yield⟧",
+       "cls": null,
+       "now": "",
+       "gain": "+5 %"
+      }
+     ],
+     "unlocks_now": [],
+     "unlocks_next": []
+    },
     "missions": [
      "⟦missions.mission_find_salvage_name⟧",
      "⟦missions.mission_salvage_sweep_name⟧",
@@ -2214,9 +2324,18 @@
     "locked_until": null,
     "key": "supply",
     "name": "⟦pathdepth.family_supply⟧",
-    "yield_per_level_pct": 5,
-    "yield_now_pct": 0,
-    "yield_next_pct": 5,
+    "gains": {
+     "effects": [
+      {
+       "label": "⟦techtree.gain_mission_yield⟧",
+       "cls": null,
+       "now": "",
+       "gain": "+5 %"
+      }
+     ],
+     "unlocks_now": [],
+     "unlocks_next": []
+    },
     "missions": [
      "⟦missions.mission_supply_run_name⟧",
      "⟦missions.mission_aid_transport_name⟧"
@@ -2238,9 +2357,18 @@
     "locked_until": null,
     "key": "trade",
     "name": "⟦pathdepth.family_trade⟧",
-    "yield_per_level_pct": 5,
-    "yield_now_pct": 0,
-    "yield_next_pct": 5,
+    "gains": {
+     "effects": [
+      {
+       "label": "⟦techtree.gain_mission_yield⟧",
+       "cls": null,
+       "now": "",
+       "gain": "+5 %"
+      }
+     ],
+     "unlocks_now": [],
+     "unlocks_next": []
+    },
     "missions": [
      "⟦missions.mission_courier_run_name⟧",
      "⟦missions.mission_trade_convoy_name⟧"
@@ -2262,9 +2390,18 @@
     "locked_until": null,
     "key": "protection",
     "name": "⟦pathdepth.family_protection⟧",
-    "yield_per_level_pct": 5,
-    "yield_now_pct": 0,
-    "yield_next_pct": 5,
+    "gains": {
+     "effects": [
+      {
+       "label": "⟦techtree.gain_mission_yield⟧",
+       "cls": null,
+       "now": "",
+       "gain": "+5 %"
+      }
+     ],
+     "unlocks_now": [],
+     "unlocks_next": []
+    },
     "missions": [
      "⟦missions.mission_escort_convoy_name⟧",
      "⟦missions.mission_perimeter_patrol_name⟧"
@@ -3069,7 +3206,6 @@
       "value": "⟦comm_log.desc.storm_warning_colony⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "encounter.storm_warning"
    }
   ],
@@ -3213,17 +3349,12 @@
       "required_desc": null,
       "required_list": [],
       "description": "⟦buildings.harvester_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [
-       {
-        "text": "⟦techtree.building_bioFacility⟧",
-        "chip": null
-       },
-       {
-        "text": "⟦techtree.knowledge_geology⟧",
-        "chip": null
-       }
+      "effects": [],
+      "unlocks_now": [
+       "⟦techtree.building_bioFacility⟧",
+       "⟦techtree.knowledge_geology⟧"
       ],
+      "unlocks_next": [],
       "max_level": 1,
       "key": "building_harvester",
       "image_slug": "harvester",
@@ -3232,22 +3363,6 @@
       "is_path": false,
       "instance_count": 1,
       "max_instances": 1,
-      "instances": [
-       {
-        "instance_id": 1,
-        "level": 1,
-        "max_level": 1,
-        "status_points": 16,
-        "max_status_points": 20,
-        "q": 1,
-        "r": 0,
-        "ap_cap": {
-         "cap": 3,
-         "spent": 0,
-         "remaining": 3
-        }
-       }
-      ],
       "tier_label": null,
       "workplaces": 2,
       "menu_buildable": false,
@@ -3274,13 +3389,48 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_bioFacility⟧\",\"level\":1}⟧"
       ],
       "description": "⟦buildings.commandCenter_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [
+      "effects": [
        {
-        "text": "⟦techtree.building_monument⟧",
-        "chip": null
+        "label": "⟦techtree.gain_colonists⟧",
+        "cls": "Sup",
+        "now": "10",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_advisor_slots⟧",
+        "cls": null,
+        "now": "4",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_fields⟧",
+        "cls": null,
+        "now": "15",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_building_level⟧",
+        "cls": null,
+        "now": "5",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_knowledge_level⟧",
+        "cls": null,
+        "now": "5",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_path_buildings⟧",
+        "cls": null,
+        "now": "3",
+        "gain": ""
        }
       ],
+      "unlocks_now": [
+       "⟦techtree.building_monument⟧"
+      ],
+      "unlocks_next": [],
       "max_level": 5,
       "key": "building_commandCenter",
       "image_slug": "command-center",
@@ -3289,22 +3439,6 @@
       "is_path": false,
       "instance_count": 1,
       "max_instances": null,
-      "instances": [
-       {
-        "instance_id": 1,
-        "level": 5,
-        "max_level": 5,
-        "status_points": 16,
-        "max_status_points": 20,
-        "q": null,
-        "r": null,
-        "ap_cap": {
-         "cap": 3,
-         "spent": 0,
-         "remaining": 3
-        }
-       }
-      ],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -3336,8 +3470,16 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_harvester⟧\",\"level\":1}⟧"
       ],
       "description": "⟦buildings.bioFacility_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_organics⟧",
+        "cls": "Or",
+        "now": "66",
+        "gain": ""
+       }
+      ],
+      "unlocks_now": [],
+      "unlocks_next": [],
       "max_level": 3,
       "key": "building_bioFacility",
       "image_slug": "bio-facility",
@@ -3346,22 +3488,6 @@
       "is_path": false,
       "instance_count": 1,
       "max_instances": null,
-      "instances": [
-       {
-        "instance_id": 1,
-        "level": 3,
-        "max_level": 3,
-        "status_points": 20,
-        "max_status_points": 20,
-        "q": 1,
-        "r": 0,
-        "ap_cap": {
-         "cap": 3,
-         "spent": 0,
-         "remaining": 3
-        }
-       }
-      ],
       "tier_label": "⟦techtree.tier_bioFacility_3⟧",
       "workplaces": 6,
       "menu_buildable": true,
@@ -3388,8 +3514,16 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":1}⟧"
       ],
       "description": "⟦buildings.housingComplex_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_colonists⟧",
+        "cls": "Sup",
+        "now": "8",
+        "gain": "+8"
+       }
+      ],
+      "unlocks_now": [],
+      "unlocks_next": [],
       "max_level": 3,
       "key": "building_housingComplex",
       "image_slug": "housing-complex",
@@ -3398,22 +3532,6 @@
       "is_path": false,
       "instance_count": 1,
       "max_instances": 6,
-      "instances": [
-       {
-        "instance_id": 1,
-        "level": 1,
-        "max_level": 3,
-        "status_points": 16,
-        "max_status_points": 20,
-        "q": 0,
-        "r": 1,
-        "ap_cap": {
-         "cap": 3,
-         "spent": 0,
-         "remaining": 3
-        }
-       }
-      ],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": true,
@@ -3440,8 +3558,6 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":1}⟧"
       ],
       "description": "⟦advisors.engineer_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
       "max_level": null,
       "key": "techs_engineer",
       "image_slug": null,
@@ -3450,7 +3566,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -3477,8 +3592,11 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":1}⟧"
       ],
       "description": "⟦knowledge.construction_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [],
+      "unlocks_now": [],
+      "unlocks_next": [
+       "⟦missions.mission_salvage_sweep_name⟧"
+      ],
       "max_level": 5,
       "key": "knowledge_construction",
       "image_slug": null,
@@ -3487,7 +3605,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -3522,17 +3639,22 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_bioFacility⟧\",\"level\":1}⟧"
       ],
       "description": "⟦knowledge.agronomy_desc⟧",
-      "unlocks_next_level": [
+      "effects": [
        {
-        "text": "⟦techtree.effect_agrardom_yield⟧",
-        "chip": {
-         "abbr": "OR",
-         "cls": "Or",
-         "value": "+1/Sol"
-        }
+        "label": "⟦techtree.gain_trust⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+1"
+       },
+       {
+        "label": "⟦techtree.gain_agrardom_organics⟧",
+        "cls": "Or",
+        "now": "",
+        "gain": "+1"
        }
       ],
-      "effects_current_level": [],
+      "unlocks_now": [],
+      "unlocks_next": [],
       "max_level": 5,
       "key": "knowledge_agronomy",
       "image_slug": null,
@@ -3541,7 +3663,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -3576,21 +3697,22 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_harvester⟧\",\"level\":1}⟧"
       ],
       "description": "⟦knowledge.geology_desc⟧",
-      "unlocks_next_level": [
+      "effects": [
        {
-        "text": "⟦techtree.effect_harvester_yield⟧",
-        "chip": {
-         "abbr": "RG",
-         "cls": "Rg",
-         "value": "+3/Sol"
-        }
+        "label": "⟦techtree.gain_harvester_regolith⟧",
+        "cls": "Rg",
+        "now": "",
+        "gain": "+3"
        },
        {
-        "text": "-3% ⟦techtree.effect_instability_risk⟧",
-        "chip": null
+        "label": "⟦techtree.gain_instability_risk⟧",
+        "cls": null,
+        "now": "",
+        "gain": "−3 %"
        }
       ],
-      "effects_current_level": [],
+      "unlocks_now": [],
+      "unlocks_next": [],
       "max_level": 5,
       "key": "knowledge_geology",
       "image_slug": null,
@@ -3599,7 +3721,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -3639,8 +3760,28 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":2}⟧"
       ],
       "description": "⟦buildings.uplinkStation_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_credits⟧",
+        "cls": "Cr",
+        "now": "135",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_free_scan⟧",
+        "cls": null,
+        "now": "1",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_import_time⟧",
+        "cls": null,
+        "now": "3",
+        "gain": ""
+       }
+      ],
+      "unlocks_now": [],
+      "unlocks_next": [],
       "max_level": 3,
       "key": "building_uplinkStation",
       "image_slug": "uplink-station",
@@ -3649,22 +3790,6 @@
       "is_path": false,
       "instance_count": 1,
       "max_instances": null,
-      "instances": [
-       {
-        "instance_id": 1,
-        "level": 3,
-        "max_level": 3,
-        "status_points": 20,
-        "max_status_points": 20,
-        "q": 0,
-        "r": -1,
-        "ap_cap": {
-         "cap": 3,
-         "spent": 0,
-         "remaining": 3
-        }
-       }
-      ],
       "tier_label": null,
       "workplaces": 18,
       "menu_buildable": true,
@@ -3691,13 +3816,30 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":2}⟧"
       ],
       "description": "⟦buildings.hangar_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [
+      "effects": [
        {
-        "text": "⟦techtree.ship_corvette⟧",
-        "chip": null
+        "label": "⟦techtree.gain_bays⟧",
+        "cls": null,
+        "now": "3",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_training⟧",
+        "cls": null,
+        "now": "5",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_training_kinds⟧",
+        "cls": null,
+        "now": "5",
+        "gain": ""
        }
       ],
+      "unlocks_now": [
+       "⟦techtree.ship_corvette⟧"
+      ],
+      "unlocks_next": [],
       "max_level": 3,
       "key": "building_hangar",
       "image_slug": "hangar",
@@ -3706,22 +3848,6 @@
       "is_path": true,
       "instance_count": 1,
       "max_instances": null,
-      "instances": [
-       {
-        "instance_id": 1,
-        "level": 3,
-        "max_level": 3,
-        "status_points": 20,
-        "max_status_points": 20,
-        "q": -1,
-        "r": 1,
-        "ap_cap": {
-         "cap": 3,
-         "spent": 0,
-         "remaining": 3
-        }
-       }
-      ],
       "tier_label": "⟦techtree.tier_hangar_3⟧",
       "workplaces": 18,
       "menu_buildable": true,
@@ -3748,8 +3874,16 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":2}⟧"
       ],
       "description": "⟦buildings.sciencelab_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_knowledge_ap⟧",
+        "cls": null,
+        "now": "−1",
+        "gain": ""
+       }
+      ],
+      "unlocks_now": [],
+      "unlocks_next": [],
       "max_level": 5,
       "key": "building_sciencelab",
       "image_slug": "sciencelab",
@@ -3758,22 +3892,6 @@
       "is_path": true,
       "instance_count": 1,
       "max_instances": null,
-      "instances": [
-       {
-        "instance_id": 1,
-        "level": 3,
-        "max_level": 5,
-        "status_points": 20,
-        "max_status_points": 20,
-        "q": -1,
-        "r": 0,
-        "ap_cap": {
-         "cap": 3,
-         "spent": 0,
-         "remaining": 3
-        }
-       }
-      ],
       "tier_label": null,
       "workplaces": 18,
       "menu_buildable": true,
@@ -3800,8 +3918,48 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":2}⟧"
       ],
       "description": "⟦buildings.bar_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_trust⟧",
+        "cls": null,
+        "now": "6",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_bar_offers⟧",
+        "cls": null,
+        "now": "4",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_bar_duration⟧",
+        "cls": null,
+        "now": "3",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_bar_encounter⟧",
+        "cls": null,
+        "now": "36 %",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_bar_concern⟧",
+        "cls": null,
+        "now": "18 %",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_bar_stakes⟧",
+        "cls": null,
+        "now": "⟦techtree.value_highest⟧",
+        "gain": ""
+       }
+      ],
+      "unlocks_now": [
+       "⟦techtree.gain_long_talks⟧"
+      ],
+      "unlocks_next": [],
       "max_level": 3,
       "key": "building_bar",
       "image_slug": "cantina",
@@ -3810,22 +3968,6 @@
       "is_path": true,
       "instance_count": 1,
       "max_instances": null,
-      "instances": [
-       {
-        "instance_id": 1,
-        "level": 3,
-        "max_level": 3,
-        "status_points": 20,
-        "max_status_points": 20,
-        "q": 0,
-        "r": 1,
-        "ap_cap": {
-         "cap": 3,
-         "spent": 0,
-         "remaining": 3
-        }
-       }
-      ],
       "tier_label": null,
       "workplaces": 18,
       "menu_buildable": true,
@@ -3852,13 +3994,30 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":2}⟧"
       ],
       "description": "⟦buildings.securityHub_desc⟧",
-      "unlocks_next_level": [
+      "effects": [
        {
-        "text": "⟦techtree.knowledge_defense⟧",
-        "chip": null
+        "label": "⟦techtree.gain_trust⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+1"
+       },
+       {
+        "label": "⟦techtree.gain_storm_damage⟧",
+        "cls": null,
+        "now": "",
+        "gain": "−25 %"
+       },
+       {
+        "label": "⟦techtree.gain_trust_loss⟧",
+        "cls": null,
+        "now": "",
+        "gain": "−1"
        }
       ],
-      "effects_current_level": [],
+      "unlocks_now": [],
+      "unlocks_next": [
+       "⟦techtree.knowledge_defense⟧"
+      ],
       "max_level": 3,
       "key": "building_securityHub",
       "image_slug": "security-hub",
@@ -3867,7 +4026,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": true,
@@ -3894,8 +4052,6 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
       ],
       "description": "⟦advisors.pilot_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
       "max_level": null,
       "key": "techs_pilot",
       "image_slug": null,
@@ -3904,7 +4060,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -3931,8 +4086,6 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_sciencelab⟧\",\"level\":1}⟧"
       ],
       "description": "⟦advisors.scientist_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
       "max_level": null,
       "key": "techs_scientist",
       "image_slug": null,
@@ -3941,7 +4094,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -3968,8 +4120,6 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_bar⟧\",\"level\":1}⟧"
       ],
       "description": "⟦advisors.trader_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
       "max_level": null,
       "key": "techs_trader",
       "image_slug": null,
@@ -3978,7 +4128,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -4005,13 +4154,24 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_securityHub⟧\",\"level\":1}⟧"
       ],
       "description": "⟦knowledge.defense_desc⟧",
-      "unlocks_next_level": [
+      "effects": [
        {
-        "text": "-3% ⟦techtree.effect_storm_risk⟧",
-        "chip": null
+        "label": "⟦techtree.gain_trust⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+1"
+       },
+       {
+        "label": "⟦techtree.gain_storm_risk⟧",
+        "cls": null,
+        "now": "",
+        "gain": "−3 %"
        }
       ],
-      "effects_current_level": [],
+      "unlocks_now": [],
+      "unlocks_next": [
+       "⟦missions.mission_perimeter_patrol_name⟧"
+      ],
       "max_level": 5,
       "key": "knowledge_defense",
       "image_slug": null,
@@ -4020,7 +4180,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -4055,8 +4214,11 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
       ],
       "description": "⟦knowledge.cartography_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [],
+      "unlocks_now": [],
+      "unlocks_next": [
+       "⟦missions.mission_data_sweep_name⟧"
+      ],
       "max_level": 5,
       "key": "knowledge_cartography",
       "image_slug": null,
@@ -4065,7 +4227,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -4100,8 +4261,36 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
       ],
       "description": "⟦ships.drone_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_ship_price⟧",
+        "cls": "Cr",
+        "now": "300",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_ship_delivery⟧",
+        "cls": null,
+        "now": "1",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_ship_wear⟧",
+        "cls": null,
+        "now": "1⟦techtree.decimal_mark⟧5",
+        "gain": ""
+       }
+      ],
+      "unlocks_now": [
+       "⟦missions.mission_courier_run_name⟧",
+       "⟦missions.mission_recon_flight_name⟧",
+       "⟦missions.mission_find_salvage_name⟧",
+       "⟦missions.mission_data_sweep_name⟧",
+       "⟦missions.mission_long_range_expedition_name⟧",
+       "⟦techtree.gain_find_small⟧",
+       "⟦techtree.gain_find_medium⟧"
+      ],
+      "unlocks_next": [],
       "max_level": null,
       "key": "ship_drone",
       "image_slug": null,
@@ -4110,7 +4299,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -4137,17 +4325,24 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_bar⟧\",\"level\":1}⟧"
       ],
       "description": "⟦knowledge.trade_desc⟧",
-      "unlocks_next_level": [
+      "effects": [
        {
-        "text": "+2% ⟦techtree.effect_trade_price⟧",
-        "chip": null
+        "label": "⟦techtree.gain_trade_advantage⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+2 %"
        },
        {
-        "text": "+1% ⟦techtree.effect_negotiate⟧",
-        "chip": null
+        "label": "⟦techtree.gain_negotiate⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+1 %"
        }
       ],
-      "effects_current_level": [],
+      "unlocks_now": [],
+      "unlocks_next": [
+       "⟦missions.mission_trade_convoy_name⟧"
+      ],
       "max_level": 5,
       "key": "knowledge_trade",
       "image_slug": null,
@@ -4156,7 +4351,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -4196,8 +4390,38 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":2}⟧"
       ],
       "description": "⟦ships.freighter_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_ship_price⟧",
+        "cls": "Cr",
+        "now": "500",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_ship_delivery⟧",
+        "cls": null,
+        "now": "2",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_ship_wear⟧",
+        "cls": null,
+        "now": "1",
+        "gain": ""
+       }
+      ],
+      "unlocks_now": [
+       "⟦missions.mission_find_salvage_name⟧",
+       "⟦missions.mission_supply_run_name⟧",
+       "⟦missions.mission_trade_convoy_name⟧",
+       "⟦missions.mission_aid_transport_name⟧",
+       "⟦missions.mission_salvage_sweep_name⟧",
+       "⟦missions.mission_ruin_expedition_name⟧",
+       "⟦techtree.gain_find_small⟧",
+       "⟦techtree.gain_find_medium⟧",
+       "⟦techtree.gain_find_large⟧"
+      ],
+      "unlocks_next": [],
       "max_level": null,
       "key": "ship_freighter",
       "image_slug": null,
@@ -4206,7 +4430,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -4233,13 +4456,24 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":3}⟧"
       ],
       "description": "⟦buildings.infirmary_desc⟧",
-      "unlocks_next_level": [
+      "effects": [
        {
-        "text": "⟦techtree.knowledge_health⟧",
-        "chip": null
+        "label": "⟦techtree.gain_trust⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+3"
+       },
+       {
+        "label": "⟦techtree.gain_illness_risk⟧",
+        "cls": null,
+        "now": "",
+        "gain": "−8 %"
        }
       ],
-      "effects_current_level": [],
+      "unlocks_now": [],
+      "unlocks_next": [
+       "⟦techtree.knowledge_health⟧"
+      ],
       "max_level": 3,
       "key": "building_infirmary",
       "image_slug": "infirmary",
@@ -4248,7 +4482,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": true,
@@ -4275,13 +4508,22 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_infirmary⟧\",\"level\":1}⟧"
       ],
       "description": "⟦knowledge.health_desc⟧",
-      "unlocks_next_level": [
+      "effects": [
        {
-        "text": "-3% ⟦techtree.effect_plague_risk⟧",
-        "chip": null
+        "label": "⟦techtree.gain_trust⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+2"
+       },
+       {
+        "label": "⟦techtree.gain_illness_risk⟧",
+        "cls": null,
+        "now": "",
+        "gain": "−3 %"
        }
       ],
-      "effects_current_level": [],
+      "unlocks_now": [],
+      "unlocks_next": [],
       "max_level": 5,
       "key": "knowledge_health",
       "image_slug": null,
@@ -4290,7 +4532,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -4330,8 +4571,16 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":4}⟧"
       ],
       "description": "⟦buildings.tradingPost_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_trade_bar⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+12 %"
+       }
+      ],
+      "unlocks_now": [],
+      "unlocks_next": [],
       "max_level": 3,
       "key": "building_tradingPost",
       "image_slug": "trading-post",
@@ -4340,7 +4589,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": true,
@@ -4367,8 +4615,33 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":3}⟧"
       ],
       "description": "⟦ships.corvette_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_ship_price⟧",
+        "cls": "Cr",
+        "now": "800",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_ship_delivery⟧",
+        "cls": null,
+        "now": "3",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_ship_wear⟧",
+        "cls": null,
+        "now": "0⟦techtree.decimal_mark⟧75",
+        "gain": ""
+       }
+      ],
+      "unlocks_now": [
+       "⟦missions.mission_salvage_sweep_name⟧",
+       "⟦missions.mission_ruin_expedition_name⟧",
+       "⟦missions.mission_escort_convoy_name⟧",
+       "⟦missions.mission_perimeter_patrol_name⟧"
+      ],
+      "unlocks_next": [],
       "max_level": null,
       "key": "ship_corvette",
       "image_slug": null,
@@ -4377,7 +4650,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -4404,8 +4676,16 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":5}⟧"
       ],
       "description": "⟦buildings.monument_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_trust⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+2"
+       }
+      ],
+      "unlocks_now": [],
+      "unlocks_next": [],
       "max_level": 1,
       "key": "building_monument",
       "image_slug": "monument",
@@ -4414,7 +4694,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": true,
@@ -4441,8 +4720,16 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":4}⟧"
       ],
       "description": "⟦buildings.temple_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_trust⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+2"
+       }
+      ],
+      "unlocks_now": [],
+      "unlocks_next": [],
       "max_level": 1,
       "key": "building_temple",
       "image_slug": "temple",
@@ -4451,7 +4738,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": true,
@@ -4616,6 +4902,24 @@
      "unavailable_until_tick": null,
      "upkeep": 25
     },
+    "gains": {
+     "effects": [
+      {
+       "label": "⟦techtree.gain_ap⟧",
+       "cls": null,
+       "now": "1",
+       "gain": "+1"
+      },
+      {
+       "label": "⟦techtree.gain_cap_building⟧",
+       "cls": null,
+       "now": "3",
+       "gain": ""
+      }
+     ],
+     "unlocks_now": [],
+     "unlocks_next": []
+    },
     "is_path_open": false,
     "preview_advisor_key": null,
     "path_choices": [],
@@ -4644,6 +4948,24 @@
      "is_unavailable": false,
      "unavailable_until_tick": null,
      "upkeep": 25
+    },
+    "gains": {
+     "effects": [
+      {
+       "label": "⟦techtree.gain_ap⟧",
+       "cls": null,
+       "now": "1",
+       "gain": "+1"
+      },
+      {
+       "label": "⟦techtree.gain_cap_knowledge⟧",
+       "cls": null,
+       "now": "3",
+       "gain": ""
+      }
+     ],
+     "unlocks_now": [],
+     "unlocks_next": []
     },
     "is_path_open": false,
     "preview_advisor_key": null,
@@ -4674,6 +4996,30 @@
      "unavailable_until_tick": null,
      "upkeep": 25
     },
+    "gains": {
+     "effects": [
+      {
+       "label": "⟦techtree.gain_ap⟧",
+       "cls": null,
+       "now": "1",
+       "gain": "+1"
+      },
+      {
+       "label": "⟦techtree.gain_cap_training⟧",
+       "cls": null,
+       "now": "3",
+       "gain": ""
+      },
+      {
+       "label": "⟦techtree.gain_mission_chance⟧",
+       "cls": null,
+       "now": "10 %",
+       "gain": "+5"
+      }
+     ],
+     "unlocks_now": [],
+     "unlocks_next": []
+    },
     "is_path_open": false,
     "preview_advisor_key": null,
     "path_choices": [],
@@ -4702,6 +5048,51 @@
      "is_unavailable": false,
      "unavailable_until_tick": null,
      "upkeep": 25
+    },
+    "gains": {
+     "effects": [
+      {
+       "label": "⟦techtree.gain_ap⟧",
+       "cls": null,
+       "now": "1",
+       "gain": "+1"
+      },
+      {
+       "label": "⟦techtree.gain_ship_discount⟧",
+       "cls": "Cr",
+       "now": "180",
+       "gain": "+30"
+      },
+      {
+       "label": "⟦techtree.gain_trade_bar⟧",
+       "cls": null,
+       "now": "20 %",
+       "gain": "+10"
+      },
+      {
+       "label": "⟦techtree.gain_negotiate⟧",
+       "cls": null,
+       "now": "65 %",
+       "gain": "+5"
+      },
+      {
+       "label": "⟦techtree.gain_bar_guests⟧",
+       "cls": null,
+       "now": "2",
+       "gain": ""
+      },
+      {
+       "label": "⟦techtree.gain_merchant_forecast⟧",
+       "cls": null,
+       "now": "2",
+       "gain": "+1"
+      }
+     ],
+     "unlocks_now": [],
+     "unlocks_next": [
+      "⟦techtree.gain_sure_guest⟧",
+      "⟦techtree.gain_merchant_compounds⟧"
+     ]
     },
     "is_path_open": false,
     "preview_advisor_key": null,
@@ -4781,9 +5172,14 @@
      {
       "level": 1,
       "ap": 4,
-      "regolith": 0
+      "regolith": 0,
+      "unlocks": [
+       "⟦techtree.building_bioFacility⟧",
+       "⟦techtree.knowledge_geology⟧"
+      ]
      }
     ],
+    "effects": [],
     "is_path": false
    },
    {
@@ -4806,27 +5202,112 @@
      {
       "level": 1,
       "ap": 4,
-      "regolith": 30
+      "regolith": 30,
+      "unlocks": [
+       "⟦techtree.building_housingComplex⟧",
+       "⟦techtree.techs_engineer⟧",
+       "⟦techtree.knowledge_construction⟧"
+      ]
      },
      {
       "level": 2,
       "ap": 8,
-      "regolith": 60
+      "regolith": 60,
+      "unlocks": [
+       "⟦techtree.building_sciencelab⟧",
+       "⟦techtree.building_hangar⟧",
+       "⟦techtree.building_bar⟧",
+       "⟦techtree.building_securityHub⟧",
+       "⟦techtree.building_uplinkStation⟧",
+       "⟦nexusdb.gain_nexus_credit⟧"
+      ]
      },
      {
       "level": 3,
       "ap": 16,
-      "regolith": 90
+      "regolith": 90,
+      "unlocks": [
+       "⟦techtree.building_infirmary⟧"
+      ]
      },
      {
       "level": 4,
       "ap": 24,
-      "regolith": 120
+      "regolith": 120,
+      "unlocks": [
+       "⟦techtree.building_temple⟧",
+       "⟦techtree.building_tradingPost⟧"
+      ]
      },
      {
       "level": 5,
       "ap": 32,
-      "regolith": 150
+      "regolith": 150,
+      "unlocks": [
+       "⟦techtree.building_monument⟧"
+      ]
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_colonists⟧",
+      "values": [
+       "10",
+       "10",
+       "10",
+       "10",
+       "10"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_advisor_slots⟧",
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "4"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_fields⟧",
+      "values": [
+       "6",
+       "9",
+       "12",
+       "15",
+       "15"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_building_level⟧",
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_knowledge_level⟧",
+      "values": [
+       "3",
+       "3",
+       "3",
+       "4",
+       "5"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_path_buildings⟧",
+      "values": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "3"
+      ]
      }
     ],
     "is_path": false
@@ -4851,17 +5332,33 @@
      {
       "level": 1,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": [
+       "⟦techtree.building_commandCenter⟧",
+       "⟦techtree.knowledge_agronomy⟧"
+      ]
      },
      {
       "level": 2,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_organics⟧",
+      "values": [
+       "16",
+       "36",
+       "66"
+      ]
      }
     ],
     "is_path": false
@@ -4883,17 +5380,30 @@
      {
       "level": 1,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
      },
      {
       "level": 2,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_colonists⟧",
+      "values": [
+       "8",
+       "16",
+       "24"
+      ]
      }
     ],
     "is_path": false
@@ -4915,17 +5425,48 @@
      {
       "level": 1,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": [
+       "⟦nexusdb.gain_nexus_import⟧"
+      ]
      },
      {
       "level": 2,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_credits⟧",
+      "values": [
+       "45",
+       "90",
+       "135"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_free_scan⟧",
+      "values": [
+       "0",
+       "1",
+       "1"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_import_time⟧",
+      "values": [
+       "5",
+       "4",
+       "3"
+      ]
      }
     ],
     "is_path": false
@@ -4947,17 +5488,55 @@
      {
       "level": 1,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": [
+       "⟦techtree.ship_drone⟧",
+       "⟦techtree.techs_pilot⟧",
+       "⟦techtree.knowledge_cartography⟧"
+      ]
      },
      {
       "level": 2,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": [
+       "⟦techtree.ship_freighter⟧",
+       "⟦nexusdb.gain_find_large⟧"
+      ]
      },
      {
       "level": 3,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": [
+       "⟦techtree.ship_corvette⟧"
+      ]
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_bays⟧",
+      "values": [
+       "1",
+       "2",
+       "3"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_training⟧",
+      "values": [
+       "2",
+       "4",
+       "5"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_training_kinds⟧",
+      "values": [
+       "2",
+       "4",
+       "5"
+      ]
      }
     ],
     "is_path": true
@@ -4979,27 +5558,46 @@
      {
       "level": 1,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": [
+       "⟦techtree.techs_scientist⟧"
+      ]
      },
      {
       "level": 2,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
      },
      {
       "level": 4,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
      },
      {
       "level": 5,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_knowledge_ap⟧",
+      "values": [
+       "0",
+       "0",
+       "−1",
+       "−1",
+       "−2"
+      ]
      }
     ],
     "is_path": true
@@ -5021,17 +5619,115 @@
      {
       "level": 1,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": [
+       "⟦techtree.techs_trader⟧",
+       "⟦techtree.knowledge_trade⟧"
+      ]
      },
      {
       "level": 2,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": [
+       "⟦nexusdb.gain_long_talks⟧"
+      ]
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_trust⟧",
+      "values": [
+       "2",
+       "4",
+       "6"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_bar_offers⟧",
+      "values": [
+       "2",
+       "3",
+       "4"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_bar_duration⟧",
+      "values": [
+       "2",
+       "3",
+       "3"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_bar_encounter⟧",
+      "values": [
+       "20 %",
+       "28 %",
+       "36 %"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_bar_concern⟧",
+      "values": [
+       "10 %",
+       "14 %",
+       "18 %"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_wager_stake⟧",
+      "values": [
+       "15",
+       "20",
+       "25"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_wager_payout⟧",
+      "values": [
+       "80",
+       "110",
+       "140"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_auction_give⟧",
+      "values": [
+       "20",
+       "30",
+       "40"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_auction_payout⟧",
+      "values": [
+       "50",
+       "76",
+       "100"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_contract_credits⟧",
+      "values": [
+       "16",
+       "24",
+       "32"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_doctor_compounds⟧",
+      "values": [
+       "15",
+       "16",
+       "17"
+      ]
      }
     ],
     "is_path": true
@@ -5054,17 +5750,56 @@
      {
       "level": 1,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": [
+       "⟦techtree.knowledge_defense⟧"
+      ]
      },
      {
       "level": 2,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_trust⟧",
+      "values": [
+       "1",
+       "2",
+       "3"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_storm_damage⟧",
+      "values": [
+       "−25 %",
+       "−25 %",
+       "−25 %"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_trust_loss⟧",
+      "values": [
+       "−1",
+       "−1",
+       "−1"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_recycling⟧",
+      "values": [
+       "0 %",
+       "0 %",
+       "10 %"
+      ]
      }
     ],
     "is_path": false
@@ -5087,17 +5822,40 @@
      {
       "level": 1,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": [
+       "⟦techtree.knowledge_health⟧"
+      ]
      },
      {
       "level": 2,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_trust⟧",
+      "values": [
+       "3",
+       "6",
+       "9"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_illness_risk⟧",
+      "values": [
+       "−8 %",
+       "−16 %",
+       "−24 %"
+      ]
      }
     ],
     "is_path": false
@@ -5120,17 +5878,46 @@
      {
       "level": 1,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
      },
      {
       "level": 2,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_trade_bar⟧",
+      "values": [
+       "12 %",
+       "12 %",
+       "12 %"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_trade_merchant⟧",
+      "values": [
+       "0 %",
+       "12 %",
+       "12 %"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_trade_nexus⟧",
+      "values": [
+       "0 %",
+       "0 %",
+       "12 %"
+      ]
      }
     ],
     "is_path": false
@@ -5153,7 +5940,16 @@
      {
       "level": 1,
       "ap": 8,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_trust⟧",
+      "values": [
+       "2"
+      ]
      }
     ],
     "is_path": false
@@ -5176,7 +5972,16 @@
      {
       "level": 1,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_trust⟧",
+      "values": [
+       "2"
+      ]
      }
     ],
     "is_path": false
@@ -5198,31 +6003,61 @@
      {
       "level": 1,
       "ap": 8,
-      "effects": []
+      "unlocks": [
+       "⟦missions.mission_salvage_sweep_name⟧"
+      ]
      },
      {
       "level": 2,
       "ap": 11,
-      "effects": [
-       "-1 AP ⟦techtree.effect_large_builds⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 14,
-      "effects": []
+      "unlocks": []
      },
      {
       "level": 4,
       "ap": 18,
-      "effects": [
-       "-1 AP ⟦techtree.effect_large_builds⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 5,
       "ap": 21,
-      "effects": []
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_large_builds⟧",
+      "values": [
+       "0",
+       "−1",
+       "−1",
+       "−2",
+       "−2"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_mission_chance⟧",
+      "values": [
+       "0 %",
+       "3 %",
+       "6 %",
+       "9 %",
+       "12 %"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_mission_organics⟧",
+      "values": [
+       "0",
+       "−1",
+       "−2",
+       "−2",
+       "−2"
+      ]
      }
     ]
    },
@@ -5241,41 +6076,48 @@
      {
       "level": 1,
       "ap": 8,
-      "effects": [
-       "⟦techtree.effect_agrardom_yield⟧ +1/Sol",
-       "⟦nexusdb.effect_trust|{\"n\":\"+1\"}⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 2,
       "ap": 11,
-      "effects": [
-       "⟦techtree.effect_agrardom_yield⟧ +2/Sol",
-       "⟦nexusdb.effect_trust|{\"n\":\"+1\"}⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 14,
-      "effects": [
-       "⟦techtree.effect_agrardom_yield⟧ +2/Sol",
-       "⟦nexusdb.effect_trust|{\"n\":\"+1\"}⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 4,
       "ap": 18,
-      "effects": [
-       "⟦techtree.effect_agrardom_yield⟧ +1/Sol",
-       "⟦nexusdb.effect_trust|{\"n\":\"+1\"}⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 5,
       "ap": 21,
-      "effects": [
-       "⟦techtree.effect_agrardom_yield⟧ +1/Sol",
-       "⟦nexusdb.effect_trust|{\"n\":\"+1\"}⟧"
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_trust⟧",
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_agrardom_organics⟧",
+      "values": [
+       "1",
+       "3",
+       "5",
+       "6",
+       "7"
       ]
      }
     ]
@@ -5295,41 +6137,48 @@
      {
       "level": 1,
       "ap": 8,
-      "effects": [
-       "⟦techtree.effect_harvester_yield⟧ +3/Sol",
-       "-3% ⟦techtree.effect_instability_risk⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 2,
       "ap": 11,
-      "effects": [
-       "⟦techtree.effect_harvester_yield⟧ +3/Sol",
-       "-5% ⟦techtree.effect_instability_risk⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 14,
-      "effects": [
-       "⟦techtree.effect_harvester_yield⟧ +2/Sol",
-       "-5% ⟦techtree.effect_instability_risk⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 4,
       "ap": 18,
-      "effects": [
-       "⟦techtree.effect_harvester_yield⟧ +2/Sol",
-       "-4% ⟦techtree.effect_instability_risk⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 5,
       "ap": 21,
-      "effects": [
-       "⟦techtree.effect_harvester_yield⟧ +2/Sol",
-       "-3% ⟦techtree.effect_instability_risk⟧"
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_harvester_regolith⟧",
+      "values": [
+       "3",
+       "6",
+       "8",
+       "10",
+       "12"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_instability_risk⟧",
+      "values": [
+       "−3 %",
+       "−8 %",
+       "−13 %",
+       "−17 %",
+       "−20 %"
       ]
      }
     ]
@@ -5349,41 +6198,70 @@
      {
       "level": 1,
       "ap": 8,
-      "effects": [
-       "-3% ⟦techtree.effect_storm_risk⟧",
-       "⟦nexusdb.effect_trust|{\"n\":\"+1\"}⟧"
+      "unlocks": [
+       "⟦missions.mission_perimeter_patrol_name⟧"
       ]
      },
      {
       "level": 2,
       "ap": 11,
-      "effects": [
-       "-5% ⟦techtree.effect_storm_risk⟧",
-       "⟦nexusdb.effect_trust|{\"n\":\"+1\"}⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 14,
-      "effects": [
-       "-5% ⟦techtree.effect_storm_risk⟧",
-       "⟦nexusdb.effect_trust|{\"n\":\"+1\"}⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 4,
       "ap": 18,
-      "effects": [
-       "-4% ⟦techtree.effect_storm_risk⟧",
-       "⟦nexusdb.effect_trust|{\"n\":\"+1\"}⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 5,
       "ap": 21,
-      "effects": [
-       "-3% ⟦techtree.effect_storm_risk⟧",
-       "⟦nexusdb.effect_trust|{\"n\":\"+1\"}⟧"
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_trust⟧",
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_storm_risk⟧",
+      "values": [
+       "−3 %",
+       "−8 %",
+       "−13 %",
+       "−17 %",
+       "−20 %"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_mission_chance⟧",
+      "values": [
+       "0 %",
+       "3 %",
+       "6 %",
+       "9 %",
+       "12 %"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_mission_organics⟧",
+      "values": [
+       "0",
+       "−1",
+       "−2",
+       "−2",
+       "−2"
       ]
      }
     ]
@@ -5403,31 +6281,73 @@
      {
       "level": 1,
       "ap": 8,
-      "effects": []
+      "unlocks": [
+       "⟦missions.mission_data_sweep_name⟧"
+      ]
      },
      {
       "level": 2,
       "ap": 11,
-      "effects": [
-       "-1 AP ⟦techtree.effect_long_missions⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 14,
-      "effects": []
+      "unlocks": [
+       "⟦missions.mission_long_range_expedition_name⟧"
+      ]
      },
      {
       "level": 4,
       "ap": 18,
-      "effects": [
-       "+1 ⟦techtree.effect_free_explore⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 5,
       "ap": 21,
-      "effects": []
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_long_missions⟧",
+      "values": [
+       "0",
+       "−1",
+       "−1",
+       "−1",
+       "−1"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_free_explore⟧",
+      "values": [
+       "0",
+       "0",
+       "0",
+       "1",
+       "1"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_mission_chance⟧",
+      "values": [
+       "0 %",
+       "3 %",
+       "6 %",
+       "9 %",
+       "12 %"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_mission_organics⟧",
+      "values": [
+       "0",
+       "−1",
+       "−2",
+       "−2",
+       "−2"
+      ]
      }
     ]
    },
@@ -5446,43 +6366,80 @@
      {
       "level": 1,
       "ap": 8,
-      "effects": [
-       "+2% ⟦techtree.effect_trade_price⟧",
-       "+1% ⟦techtree.effect_negotiate⟧"
+      "unlocks": [
+       "⟦missions.mission_trade_convoy_name⟧"
       ]
      },
      {
       "level": 2,
       "ap": 11,
-      "effects": [
-       "+1 ⟦techtree.effect_bar_slot⟧",
-       "+3% ⟦techtree.effect_trade_price⟧",
-       "+2% ⟦techtree.effect_negotiate⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 14,
-      "effects": [
-       "+1 ⟦techtree.effect_bar_slot⟧",
-       "+3% ⟦techtree.effect_trade_price⟧",
-       "+2% ⟦techtree.effect_negotiate⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 4,
       "ap": 18,
-      "effects": [
-       "+2% ⟦techtree.effect_trade_price⟧",
-       "+2% ⟦techtree.effect_negotiate⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 5,
       "ap": 21,
-      "effects": [
-       "+2% ⟦techtree.effect_trade_price⟧",
-       "+1% ⟦techtree.effect_negotiate⟧"
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_bar_offers⟧",
+      "values": [
+       "0",
+       "1",
+       "2",
+       "2",
+       "2"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_trade_advantage⟧",
+      "values": [
+       "2 %",
+       "5 %",
+       "8 %",
+       "10 %",
+       "12 %"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_negotiate⟧",
+      "values": [
+       "1 %",
+       "3 %",
+       "5 %",
+       "7 %",
+       "8 %"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_mission_chance⟧",
+      "values": [
+       "0 %",
+       "3 %",
+       "6 %",
+       "9 %",
+       "12 %"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_mission_organics⟧",
+      "values": [
+       "0",
+       "−1",
+       "−2",
+       "−2",
+       "−2"
       ]
      }
     ]
@@ -5502,41 +6459,48 @@
      {
       "level": 1,
       "ap": 8,
-      "effects": [
-       "-3% ⟦techtree.effect_plague_risk⟧",
-       "⟦nexusdb.effect_trust|{\"n\":\"+2\"}⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 2,
       "ap": 11,
-      "effects": [
-       "-5% ⟦techtree.effect_plague_risk⟧",
-       "⟦nexusdb.effect_trust|{\"n\":\"+2\"}⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 14,
-      "effects": [
-       "-5% ⟦techtree.effect_plague_risk⟧",
-       "⟦nexusdb.effect_trust|{\"n\":\"+2\"}⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 4,
       "ap": 18,
-      "effects": [
-       "-4% ⟦techtree.effect_plague_risk⟧",
-       "⟦nexusdb.effect_trust|{\"n\":\"+2\"}⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 5,
       "ap": 21,
-      "effects": [
-       "-3% ⟦techtree.effect_plague_risk⟧",
-       "⟦nexusdb.effect_trust|{\"n\":\"+2\"}⟧"
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_trust⟧",
+      "values": [
+       "2",
+       "4",
+       "6",
+       "8",
+       "10"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_illness_risk⟧",
+      "values": [
+       "−3 %",
+       "−8 %",
+       "−13 %",
+       "−17 %",
+       "−20 %"
       ]
      }
     ]
@@ -5553,8 +6517,40 @@
       "level": 1
      }
     ],
-    "nexus_cost": 300,
-    "delivery_sols": 1
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_ship_price⟧",
+      "values": [
+       "300"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_ship_delivery⟧",
+      "values": [
+       "1"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_ship_wear⟧",
+      "values": [
+       "1⟦techtree.decimal_mark⟧5"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "level": 1,
+      "unlocks": [
+       "⟦missions.mission_courier_run_name⟧",
+       "⟦missions.mission_recon_flight_name⟧",
+       "⟦missions.mission_find_salvage_name⟧",
+       "⟦missions.mission_data_sweep_name⟧",
+       "⟦missions.mission_long_range_expedition_name⟧",
+       "⟦nexusdb.gain_find_small⟧",
+       "⟦nexusdb.gain_find_medium⟧"
+      ]
+     }
+    ]
    },
    {
     "key": "ship_freighter",
@@ -5566,8 +6562,42 @@
       "level": 2
      }
     ],
-    "nexus_cost": 500,
-    "delivery_sols": 2
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_ship_price⟧",
+      "values": [
+       "500"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_ship_delivery⟧",
+      "values": [
+       "2"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_ship_wear⟧",
+      "values": [
+       "1"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "level": 1,
+      "unlocks": [
+       "⟦missions.mission_find_salvage_name⟧",
+       "⟦missions.mission_supply_run_name⟧",
+       "⟦missions.mission_trade_convoy_name⟧",
+       "⟦missions.mission_aid_transport_name⟧",
+       "⟦missions.mission_salvage_sweep_name⟧",
+       "⟦missions.mission_ruin_expedition_name⟧",
+       "⟦nexusdb.gain_find_small⟧",
+       "⟦nexusdb.gain_find_medium⟧",
+       "⟦nexusdb.gain_find_large⟧"
+      ]
+     }
+    ]
    },
    {
     "key": "ship_corvette",
@@ -5579,8 +6609,37 @@
       "level": 3
      }
     ],
-    "nexus_cost": 800,
-    "delivery_sols": 3
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_ship_price⟧",
+      "values": [
+       "800"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_ship_delivery⟧",
+      "values": [
+       "3"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_ship_wear⟧",
+      "values": [
+       "0⟦techtree.decimal_mark⟧75"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "level": 1,
+      "unlocks": [
+       "⟦missions.mission_salvage_sweep_name⟧",
+       "⟦missions.mission_ruin_expedition_name⟧",
+       "⟦missions.mission_escort_convoy_name⟧",
+       "⟦missions.mission_perimeter_patrol_name⟧"
+      ]
+     }
+    ]
    }
   ],
   "advisors": [
@@ -5600,29 +6659,49 @@
      {
       "rank": 1,
       "cost": 300,
-      "upkeep": 10,
-      "bonuses": [
-       "⟦nexusdb.bonus_ap|{\"n\":1}⟧",
-       "⟦nexusdb.bonus_ap_cap|{\"n\":2}⟧"
-      ]
+      "upkeep": 10
      },
      {
       "rank": 2,
       "cost": 150,
-      "upkeep": 25,
-      "bonuses": [
-       "⟦nexusdb.bonus_ap|{\"n\":1}⟧",
-       "⟦nexusdb.bonus_ap_cap|{\"n\":3}⟧"
-      ]
+      "upkeep": 25
      },
      {
       "rank": 3,
       "cost": 250,
-      "upkeep": 35,
-      "bonuses": [
-       "⟦nexusdb.bonus_ap|{\"n\":2}⟧",
-       "⟦nexusdb.bonus_ap_cap|{\"n\":3}⟧"
+      "upkeep": 35
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_ap⟧",
+      "values": [
+       "1",
+       "1",
+       "2"
       ]
+     },
+     {
+      "label": "⟦nexusdb.gain_cap_building⟧",
+      "values": [
+       "2",
+       "3",
+       "3"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "level": 1,
+      "unlocks": []
+     },
+     {
+      "level": 2,
+      "unlocks": []
+     },
+     {
+      "level": 3,
+      "unlocks": []
      }
     ]
    },
@@ -5642,32 +6721,57 @@
      {
       "rank": 1,
       "cost": 500,
-      "upkeep": 10,
-      "bonuses": [
-       "⟦nexusdb.bonus_ap|{\"n\":1}⟧",
-       "⟦nexusdb.bonus_ap_cap_training|{\"n\":2}⟧",
-       "⟦nexusdb.bonus_mission_chance|{\"n\":5}⟧"
-      ]
+      "upkeep": 10
      },
      {
       "rank": 2,
       "cost": 150,
-      "upkeep": 25,
-      "bonuses": [
-       "⟦nexusdb.bonus_ap|{\"n\":1}⟧",
-       "⟦nexusdb.bonus_ap_cap_training|{\"n\":3}⟧",
-       "⟦nexusdb.bonus_mission_chance|{\"n\":10}⟧"
-      ]
+      "upkeep": 25
      },
      {
       "rank": 3,
       "cost": 250,
-      "upkeep": 35,
-      "bonuses": [
-       "⟦nexusdb.bonus_ap|{\"n\":2}⟧",
-       "⟦nexusdb.bonus_ap_cap_training|{\"n\":3}⟧",
-       "⟦nexusdb.bonus_mission_chance|{\"n\":15}⟧"
+      "upkeep": 35
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_ap⟧",
+      "values": [
+       "1",
+       "1",
+       "2"
       ]
+     },
+     {
+      "label": "⟦nexusdb.gain_cap_training⟧",
+      "values": [
+       "2",
+       "3",
+       "3"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_mission_chance⟧",
+      "values": [
+       "5 %",
+       "10 %",
+       "15 %"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "level": 1,
+      "unlocks": []
+     },
+     {
+      "level": 2,
+      "unlocks": []
+     },
+     {
+      "level": 3,
+      "unlocks": []
      }
     ]
    },
@@ -5687,29 +6791,49 @@
      {
       "rank": 1,
       "cost": 400,
-      "upkeep": 10,
-      "bonuses": [
-       "⟦nexusdb.bonus_ap|{\"n\":1}⟧",
-       "⟦nexusdb.bonus_ap_cap_lab|{\"n\":2}⟧"
-      ]
+      "upkeep": 10
      },
      {
       "rank": 2,
       "cost": 150,
-      "upkeep": 25,
-      "bonuses": [
-       "⟦nexusdb.bonus_ap|{\"n\":1}⟧",
-       "⟦nexusdb.bonus_ap_cap_lab|{\"n\":3}⟧"
-      ]
+      "upkeep": 25
      },
      {
       "rank": 3,
       "cost": 250,
-      "upkeep": 35,
-      "bonuses": [
-       "⟦nexusdb.bonus_ap|{\"n\":2}⟧",
-       "⟦nexusdb.bonus_ap_cap_lab|{\"n\":3}⟧"
+      "upkeep": 35
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_ap⟧",
+      "values": [
+       "1",
+       "1",
+       "2"
       ]
+     },
+     {
+      "label": "⟦nexusdb.gain_cap_knowledge⟧",
+      "values": [
+       "2",
+       "3",
+       "3"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "level": 1,
+      "unlocks": []
+     },
+     {
+      "level": 2,
+      "unlocks": []
+     },
+     {
+      "level": 3,
+      "unlocks": []
      }
     ]
    },
@@ -5729,31 +6853,83 @@
      {
       "rank": 1,
       "cost": 350,
-      "upkeep": 10,
-      "bonuses": [
-       "⟦nexusdb.bonus_ap|{\"n\":1}⟧",
-       "⟦nexusdb.bonus_ship_discount|{\"n\":150}⟧",
-       "⟦nexusdb.bonus_merchant_forecast|{\"n\":1}⟧"
-      ]
+      "upkeep": 10
      },
      {
       "rank": 2,
       "cost": 150,
-      "upkeep": 25,
-      "bonuses": [
-       "⟦nexusdb.bonus_ap|{\"n\":1}⟧",
-       "⟦nexusdb.bonus_ship_discount|{\"n\":180}⟧",
-       "⟦nexusdb.bonus_merchant_forecast|{\"n\":2}⟧"
-      ]
+      "upkeep": 25
      },
      {
       "rank": 3,
       "cost": 250,
-      "upkeep": 35,
-      "bonuses": [
-       "⟦nexusdb.bonus_ap|{\"n\":2}⟧",
-       "⟦nexusdb.bonus_ship_discount|{\"n\":210}⟧",
-       "⟦nexusdb.bonus_merchant_forecast|{\"n\":3}⟧"
+      "upkeep": 35
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_ap⟧",
+      "values": [
+       "1",
+       "1",
+       "2"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_ship_discount⟧",
+      "values": [
+       "150",
+       "180",
+       "210"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_trade_bar⟧",
+      "values": [
+       "10 %",
+       "20 %",
+       "30 %"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_negotiate⟧",
+      "values": [
+       "60 %",
+       "65 %",
+       "70 %"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_bar_guests⟧",
+      "values": [
+       "1",
+       "2",
+       "2"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_merchant_forecast⟧",
+      "values": [
+       "1",
+       "2",
+       "3"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "level": 1,
+      "unlocks": []
+     },
+     {
+      "level": 2,
+      "unlocks": []
+     },
+     {
+      "level": 3,
+      "unlocks": [
+       "⟦nexusdb.gain_sure_guest⟧",
+       "⟦nexusdb.gain_merchant_compounds⟧"
       ]
      }
     ]
@@ -7047,13 +8223,48 @@
     "label": "⟦techtree.building_commandCenter⟧",
     "image_slug": "command-center",
     "description": "⟦buildings.commandCenter_desc⟧",
-    "effects_current_level": [
+    "effects": [
      {
-      "text": "⟦techtree.building_monument⟧",
-      "chip": null
+      "label": "⟦techtree.gain_colonists⟧",
+      "cls": "Sup",
+      "now": "10",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_advisor_slots⟧",
+      "cls": null,
+      "now": "4",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_fields⟧",
+      "cls": null,
+      "now": "15",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_building_level⟧",
+      "cls": null,
+      "now": "5",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_knowledge_level⟧",
+      "cls": null,
+      "now": "5",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_path_buildings⟧",
+      "cls": null,
+      "now": "3",
+      "gain": ""
      }
     ],
-    "unlocks_next_level": [],
+    "unlocks_now": [
+     "⟦techtree.building_monument⟧"
+    ],
+    "unlocks_next": [],
     "required_list": [
      "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_bioFacility⟧\",\"level\":1}⟧"
     ],
@@ -7089,17 +8300,12 @@
     "label": "⟦techtree.building_harvester⟧",
     "image_slug": "harvester",
     "description": "⟦buildings.harvester_desc⟧",
-    "effects_current_level": [
-     {
-      "text": "⟦techtree.building_bioFacility⟧",
-      "chip": null
-     },
-     {
-      "text": "⟦techtree.knowledge_geology⟧",
-      "chip": null
-     }
+    "effects": [],
+    "unlocks_now": [
+     "⟦techtree.building_bioFacility⟧",
+     "⟦techtree.knowledge_geology⟧"
     ],
-    "unlocks_next_level": [],
+    "unlocks_next": [],
     "required_list": [],
     "workplaces": 2,
     "in_transit": false,
@@ -7133,8 +8339,16 @@
     "label": "⟦techtree.building_housingComplex⟧",
     "image_slug": "housing-complex",
     "description": "⟦buildings.housingComplex_desc⟧",
-    "effects_current_level": [],
-    "unlocks_next_level": [],
+    "effects": [
+     {
+      "label": "⟦techtree.gain_colonists⟧",
+      "cls": "Sup",
+      "now": "8",
+      "gain": "+8"
+     }
+    ],
+    "unlocks_now": [],
+    "unlocks_next": [],
     "required_list": [
      "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":1}⟧"
     ],
@@ -7170,8 +8384,16 @@
     "label": "⟦techtree.building_sciencelab⟧",
     "image_slug": "sciencelab",
     "description": "⟦buildings.sciencelab_desc⟧",
-    "effects_current_level": [],
-    "unlocks_next_level": [],
+    "effects": [
+     {
+      "label": "⟦techtree.gain_knowledge_ap⟧",
+      "cls": null,
+      "now": "−1",
+      "gain": ""
+     }
+    ],
+    "unlocks_now": [],
+    "unlocks_next": [],
     "required_list": [
      "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":2}⟧"
     ],
@@ -7207,8 +8429,16 @@
     "label": "⟦techtree.building_bioFacility⟧",
     "image_slug": "bio-facility",
     "description": "⟦buildings.bioFacility_desc⟧",
-    "effects_current_level": [],
-    "unlocks_next_level": [],
+    "effects": [
+     {
+      "label": "⟦techtree.gain_organics⟧",
+      "cls": "Or",
+      "now": "66",
+      "gain": ""
+     }
+    ],
+    "unlocks_now": [],
+    "unlocks_next": [],
     "required_list": [
      "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_harvester⟧\",\"level\":1}⟧"
     ],
@@ -7244,13 +8474,30 @@
     "label": "⟦techtree.building_hangar⟧",
     "image_slug": "hangar",
     "description": "⟦buildings.hangar_desc⟧",
-    "effects_current_level": [
+    "effects": [
      {
-      "text": "⟦techtree.ship_corvette⟧",
-      "chip": null
+      "label": "⟦techtree.gain_bays⟧",
+      "cls": null,
+      "now": "3",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_training⟧",
+      "cls": null,
+      "now": "5",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_training_kinds⟧",
+      "cls": null,
+      "now": "5",
+      "gain": ""
      }
     ],
-    "unlocks_next_level": [],
+    "unlocks_now": [
+     "⟦techtree.ship_corvette⟧"
+    ],
+    "unlocks_next": [],
     "required_list": [
      "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":2}⟧"
     ],
@@ -7286,8 +8533,48 @@
     "label": "⟦techtree.building_bar⟧",
     "image_slug": "cantina",
     "description": "⟦buildings.bar_desc⟧",
-    "effects_current_level": [],
-    "unlocks_next_level": [],
+    "effects": [
+     {
+      "label": "⟦techtree.gain_trust⟧",
+      "cls": null,
+      "now": "6",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_bar_offers⟧",
+      "cls": null,
+      "now": "4",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_bar_duration⟧",
+      "cls": null,
+      "now": "3",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_bar_encounter⟧",
+      "cls": null,
+      "now": "36 %",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_bar_concern⟧",
+      "cls": null,
+      "now": "18 %",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_bar_stakes⟧",
+      "cls": null,
+      "now": "⟦techtree.value_highest⟧",
+      "gain": ""
+     }
+    ],
+    "unlocks_now": [
+     "⟦techtree.gain_long_talks⟧"
+    ],
+    "unlocks_next": [],
     "required_list": [
      "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":2}⟧"
     ],
@@ -7323,8 +8610,28 @@
     "label": "⟦techtree.building_uplinkStation⟧",
     "image_slug": "uplink-station",
     "description": "⟦buildings.uplinkStation_desc⟧",
-    "effects_current_level": [],
-    "unlocks_next_level": [],
+    "effects": [
+     {
+      "label": "⟦techtree.gain_credits⟧",
+      "cls": "Cr",
+      "now": "135",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_free_scan⟧",
+      "cls": null,
+      "now": "1",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_import_time⟧",
+      "cls": null,
+      "now": "3",
+      "gain": ""
+     }
+    ],
+    "unlocks_now": [],
+    "unlocks_next": [],
     "required_list": [
      "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":2}⟧"
     ],
@@ -7344,82 +8651,43 @@
   ],
   "buildingCatalog": {
    "building_commandCenter": {
-    "label": "⟦techtree.building_commandCenter⟧",
-    "tooltip": {
-     "description": "⟦buildings.commandCenter_desc⟧"
-    }
+    "label": "⟦techtree.building_commandCenter⟧"
    },
    "building_housingComplex": {
-    "label": "⟦techtree.building_housingComplex⟧",
-    "tooltip": {
-     "description": "⟦buildings.housingComplex_desc⟧"
-    }
+    "label": "⟦techtree.building_housingComplex⟧"
    },
    "building_harvester": {
-    "label": "⟦techtree.building_harvester⟧",
-    "tooltip": {
-     "description": "⟦buildings.harvester_desc⟧"
-    }
+    "label": "⟦techtree.building_harvester⟧"
    },
    "building_bioFacility": {
-    "label": "⟦techtree.building_bioFacility⟧",
-    "tooltip": {
-     "description": "⟦buildings.bioFacility_desc⟧"
-    }
+    "label": "⟦techtree.building_bioFacility⟧"
    },
    "building_sciencelab": {
-    "label": "⟦techtree.building_sciencelab⟧",
-    "tooltip": {
-     "description": "⟦buildings.sciencelab_desc⟧"
-    }
+    "label": "⟦techtree.building_sciencelab⟧"
    },
    "building_hangar": {
-    "label": "⟦techtree.building_hangar⟧",
-    "tooltip": {
-     "description": "⟦buildings.hangar_desc⟧"
-    }
+    "label": "⟦techtree.building_hangar⟧"
    },
    "building_infirmary": {
-    "label": "⟦techtree.building_infirmary⟧",
-    "tooltip": {
-     "description": "⟦buildings.infirmary_desc⟧"
-    }
+    "label": "⟦techtree.building_infirmary⟧"
    },
    "building_bar": {
-    "label": "⟦techtree.building_bar⟧",
-    "tooltip": {
-     "description": "⟦buildings.bar_desc⟧"
-    }
+    "label": "⟦techtree.building_bar⟧"
    },
    "building_monument": {
-    "label": "⟦techtree.building_monument⟧",
-    "tooltip": {
-     "description": "⟦buildings.monument_desc⟧"
-    }
+    "label": "⟦techtree.building_monument⟧"
    },
    "building_temple": {
-    "label": "⟦techtree.building_temple⟧",
-    "tooltip": {
-     "description": "⟦buildings.temple_desc⟧"
-    }
+    "label": "⟦techtree.building_temple⟧"
    },
    "building_securityHub": {
-    "label": "⟦techtree.building_securityHub⟧",
-    "tooltip": {
-     "description": "⟦buildings.securityHub_desc⟧"
-    }
+    "label": "⟦techtree.building_securityHub⟧"
    },
    "building_uplinkStation": {
-    "label": "⟦techtree.building_uplinkStation⟧",
-    "tooltip": {
-     "description": "⟦buildings.uplinkStation_desc⟧"
-    }
+    "label": "⟦techtree.building_uplinkStation⟧"
    },
    "building_tradingPost": {
-    "label": "⟦techtree.building_tradingPost⟧",
-    "tooltip": {
-     "description": "⟦buildings.tradingPost_desc⟧"
-    }
+    "label": "⟦techtree.building_tradingPost⟧"
    }
   },
   "apAvailable": 8,
@@ -8202,7 +9470,7 @@
    {
     "id": 90,
     "key": "construction",
-    "name": "⟦knowledge.construction⟧",
+    "name": "⟦techtree.knowledge_construction⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -8210,7 +9478,7 @@
    {
     "id": 91,
     "key": "cartography",
-    "name": "⟦knowledge.cartography⟧",
+    "name": "⟦techtree.knowledge_cartography⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -8218,7 +9486,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -8226,7 +9494,7 @@
    {
     "id": 93,
     "key": "agronomy",
-    "name": "⟦knowledge.agronomy⟧",
+    "name": "⟦techtree.knowledge_agronomy⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -8234,7 +9502,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -8242,7 +9510,7 @@
    {
     "id": 95,
     "key": "trade",
-    "name": "⟦knowledge.trade⟧",
+    "name": "⟦techtree.knowledge_trade⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -8250,7 +9518,7 @@
    {
     "id": 96,
     "key": "defense",
-    "name": "⟦knowledge.defense⟧",
+    "name": "⟦techtree.knowledge_defense⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -8261,7 +9529,7 @@
    {
     "id": 92,
     "key": "geology",
-    "name": "⟦knowledge.geology⟧",
+    "name": "⟦techtree.knowledge_geology⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -8269,7 +9537,7 @@
    {
     "id": 94,
     "key": "health",
-    "name": "⟦knowledge.health⟧",
+    "name": "⟦techtree.knowledge_health⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -8381,9 +9649,18 @@
     "locked_until": null,
     "key": "exploration",
     "name": "⟦pathdepth.family_exploration⟧",
-    "yield_per_level_pct": 5,
-    "yield_now_pct": 0,
-    "yield_next_pct": 5,
+    "gains": {
+     "effects": [
+      {
+       "label": "⟦techtree.gain_mission_yield⟧",
+       "cls": null,
+       "now": "",
+       "gain": "+5 %"
+      }
+     ],
+     "unlocks_now": [],
+     "unlocks_next": []
+    },
     "missions": [
      "⟦missions.mission_recon_flight_name⟧",
      "⟦missions.mission_data_sweep_name⟧",
@@ -8406,9 +9683,18 @@
     "locked_until": null,
     "key": "salvage",
     "name": "⟦pathdepth.family_salvage⟧",
-    "yield_per_level_pct": 5,
-    "yield_now_pct": 0,
-    "yield_next_pct": 5,
+    "gains": {
+     "effects": [
+      {
+       "label": "⟦techtree.gain_mission_yield⟧",
+       "cls": null,
+       "now": "",
+       "gain": "+5 %"
+      }
+     ],
+     "unlocks_now": [],
+     "unlocks_next": []
+    },
     "missions": [
      "⟦missions.mission_find_salvage_name⟧",
      "⟦missions.mission_salvage_sweep_name⟧",
@@ -8431,9 +9717,18 @@
     "locked_until": null,
     "key": "supply",
     "name": "⟦pathdepth.family_supply⟧",
-    "yield_per_level_pct": 5,
-    "yield_now_pct": 0,
-    "yield_next_pct": 5,
+    "gains": {
+     "effects": [
+      {
+       "label": "⟦techtree.gain_mission_yield⟧",
+       "cls": null,
+       "now": "",
+       "gain": "+5 %"
+      }
+     ],
+     "unlocks_now": [],
+     "unlocks_next": []
+    },
     "missions": [
      "⟦missions.mission_supply_run_name⟧",
      "⟦missions.mission_aid_transport_name⟧"
@@ -8455,9 +9750,18 @@
     "locked_until": null,
     "key": "trade",
     "name": "⟦pathdepth.family_trade⟧",
-    "yield_per_level_pct": 5,
-    "yield_now_pct": 0,
-    "yield_next_pct": 5,
+    "gains": {
+     "effects": [
+      {
+       "label": "⟦techtree.gain_mission_yield⟧",
+       "cls": null,
+       "now": "",
+       "gain": "+5 %"
+      }
+     ],
+     "unlocks_now": [],
+     "unlocks_next": []
+    },
     "missions": [
      "⟦missions.mission_courier_run_name⟧",
      "⟦missions.mission_trade_convoy_name⟧"
@@ -8479,9 +9783,18 @@
     "locked_until": null,
     "key": "protection",
     "name": "⟦pathdepth.family_protection⟧",
-    "yield_per_level_pct": 5,
-    "yield_now_pct": 0,
-    "yield_next_pct": 5,
+    "gains": {
+     "effects": [
+      {
+       "label": "⟦techtree.gain_mission_yield⟧",
+       "cls": null,
+       "now": "",
+       "gain": "+5 %"
+      }
+     ],
+     "unlocks_now": [],
+     "unlocks_next": []
+    },
     "missions": [
      "⟦missions.mission_escort_convoy_name⟧",
      "⟦missions.mission_perimeter_patrol_name⟧"
@@ -9314,7 +10627,6 @@
       "value": "⟦comm_log.seg_received⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "colony.passive_credits"
    },
    {
@@ -9338,7 +10650,6 @@
       "value": "⟦comm_log.seg_received⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "colony.passive_credits"
    },
    {
@@ -9362,7 +10673,6 @@
       "value": "⟦comm_log.seg_received⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "colony.passive_credits"
    },
    {
@@ -9376,7 +10686,6 @@
       "value": "⟦comm_log.desc.storm_resolved|{\"abgewehrt\":1,\"beschaedigt\":6,\"kritisch\":0}⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "encounter.storm_resolved"
    },
    {
@@ -9400,7 +10709,6 @@
       "value": "⟦comm_log.seg_received⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "colony.passive_credits"
    },
    {
@@ -9409,7 +10717,6 @@
     "event": "colony.nexus_repayment",
     "area": "colony",
     "segments": [],
-    "icon": "bi-journal-text",
     "text": "colony.nexus_repayment"
    },
    {
@@ -9418,7 +10725,6 @@
     "event": "colony.nexus_delivery",
     "area": "colony",
     "segments": [],
-    "icon": "bi-journal-text",
     "text": "colony.nexus_delivery"
    },
    {
@@ -9427,7 +10733,6 @@
     "event": "colony.building_secured",
     "area": "colony",
     "segments": [],
-    "icon": "bi-journal-text",
     "text": "colony.building_secured"
    },
    {
@@ -9441,7 +10746,6 @@
       "value": "⟦comm_log.desc.storm_warning_colony⟧"
      }
     ],
-    "icon": "bi-journal-text",
     "text": "encounter.storm_warning"
    }
   ],
@@ -9590,17 +10894,12 @@
       "required_desc": null,
       "required_list": [],
       "description": "⟦buildings.harvester_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [
-       {
-        "text": "⟦techtree.building_bioFacility⟧",
-        "chip": null
-       },
-       {
-        "text": "⟦techtree.knowledge_geology⟧",
-        "chip": null
-       }
+      "effects": [],
+      "unlocks_now": [
+       "⟦techtree.building_bioFacility⟧",
+       "⟦techtree.knowledge_geology⟧"
       ],
+      "unlocks_next": [],
       "max_level": 1,
       "key": "building_harvester",
       "image_slug": "harvester",
@@ -9609,22 +10908,6 @@
       "is_path": false,
       "instance_count": 1,
       "max_instances": 1,
-      "instances": [
-       {
-        "instance_id": 1,
-        "level": 1,
-        "max_level": 1,
-        "status_points": 12,
-        "max_status_points": 20,
-        "q": 1,
-        "r": 0,
-        "ap_cap": {
-         "cap": 3,
-         "spent": 0,
-         "remaining": 3
-        }
-       }
-      ],
       "tier_label": null,
       "workplaces": 2,
       "menu_buildable": false,
@@ -9651,13 +10934,48 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_bioFacility⟧\",\"level\":1}⟧"
       ],
       "description": "⟦buildings.commandCenter_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [
+      "effects": [
        {
-        "text": "⟦techtree.building_monument⟧",
-        "chip": null
+        "label": "⟦techtree.gain_colonists⟧",
+        "cls": "Sup",
+        "now": "10",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_advisor_slots⟧",
+        "cls": null,
+        "now": "4",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_fields⟧",
+        "cls": null,
+        "now": "15",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_building_level⟧",
+        "cls": null,
+        "now": "5",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_knowledge_level⟧",
+        "cls": null,
+        "now": "5",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_path_buildings⟧",
+        "cls": null,
+        "now": "3",
+        "gain": ""
        }
       ],
+      "unlocks_now": [
+       "⟦techtree.building_monument⟧"
+      ],
+      "unlocks_next": [],
       "max_level": 5,
       "key": "building_commandCenter",
       "image_slug": "command-center",
@@ -9666,22 +10984,6 @@
       "is_path": false,
       "instance_count": 1,
       "max_instances": null,
-      "instances": [
-       {
-        "instance_id": 1,
-        "level": 5,
-        "max_level": 5,
-        "status_points": 14,
-        "max_status_points": 20,
-        "q": null,
-        "r": null,
-        "ap_cap": {
-         "cap": 3,
-         "spent": 0,
-         "remaining": 3
-        }
-       }
-      ],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -9713,8 +11015,16 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_harvester⟧\",\"level\":1}⟧"
       ],
       "description": "⟦buildings.bioFacility_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_organics⟧",
+        "cls": "Or",
+        "now": "66",
+        "gain": ""
+       }
+      ],
+      "unlocks_now": [],
+      "unlocks_next": [],
       "max_level": 3,
       "key": "building_bioFacility",
       "image_slug": "bio-facility",
@@ -9723,22 +11033,6 @@
       "is_path": false,
       "instance_count": 1,
       "max_instances": null,
-      "instances": [
-       {
-        "instance_id": 1,
-        "level": 3,
-        "max_level": 3,
-        "status_points": 12,
-        "max_status_points": 20,
-        "q": 1,
-        "r": 0,
-        "ap_cap": {
-         "cap": 3,
-         "spent": 0,
-         "remaining": 3
-        }
-       }
-      ],
       "tier_label": "⟦techtree.tier_bioFacility_3⟧",
       "workplaces": 6,
       "menu_buildable": true,
@@ -9765,8 +11059,16 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":1}⟧"
       ],
       "description": "⟦buildings.housingComplex_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_colonists⟧",
+        "cls": "Sup",
+        "now": "8",
+        "gain": "+8"
+       }
+      ],
+      "unlocks_now": [],
+      "unlocks_next": [],
       "max_level": 3,
       "key": "building_housingComplex",
       "image_slug": "housing-complex",
@@ -9775,22 +11077,6 @@
       "is_path": false,
       "instance_count": 1,
       "max_instances": 6,
-      "instances": [
-       {
-        "instance_id": 1,
-        "level": 1,
-        "max_level": 3,
-        "status_points": 10,
-        "max_status_points": 20,
-        "q": 0,
-        "r": 1,
-        "ap_cap": {
-         "cap": 3,
-         "spent": 0,
-         "remaining": 3
-        }
-       }
-      ],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": true,
@@ -9817,8 +11103,6 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":1}⟧"
       ],
       "description": "⟦advisors.engineer_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
       "max_level": null,
       "key": "techs_engineer",
       "image_slug": null,
@@ -9827,7 +11111,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -9854,8 +11137,11 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":1}⟧"
       ],
       "description": "⟦knowledge.construction_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [],
+      "unlocks_now": [],
+      "unlocks_next": [
+       "⟦missions.mission_salvage_sweep_name⟧"
+      ],
       "max_level": 5,
       "key": "knowledge_construction",
       "image_slug": null,
@@ -9864,7 +11150,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -9899,17 +11184,22 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_bioFacility⟧\",\"level\":1}⟧"
       ],
       "description": "⟦knowledge.agronomy_desc⟧",
-      "unlocks_next_level": [
+      "effects": [
        {
-        "text": "⟦techtree.effect_agrardom_yield⟧",
-        "chip": {
-         "abbr": "OR",
-         "cls": "Or",
-         "value": "+1/Sol"
-        }
+        "label": "⟦techtree.gain_trust⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+1"
+       },
+       {
+        "label": "⟦techtree.gain_agrardom_organics⟧",
+        "cls": "Or",
+        "now": "",
+        "gain": "+1"
        }
       ],
-      "effects_current_level": [],
+      "unlocks_now": [],
+      "unlocks_next": [],
       "max_level": 5,
       "key": "knowledge_agronomy",
       "image_slug": null,
@@ -9918,7 +11208,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -9953,21 +11242,22 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_harvester⟧\",\"level\":1}⟧"
       ],
       "description": "⟦knowledge.geology_desc⟧",
-      "unlocks_next_level": [
+      "effects": [
        {
-        "text": "⟦techtree.effect_harvester_yield⟧",
-        "chip": {
-         "abbr": "RG",
-         "cls": "Rg",
-         "value": "+3/Sol"
-        }
+        "label": "⟦techtree.gain_harvester_regolith⟧",
+        "cls": "Rg",
+        "now": "",
+        "gain": "+3"
        },
        {
-        "text": "-3% ⟦techtree.effect_instability_risk⟧",
-        "chip": null
+        "label": "⟦techtree.gain_instability_risk⟧",
+        "cls": null,
+        "now": "",
+        "gain": "−3 %"
        }
       ],
-      "effects_current_level": [],
+      "unlocks_now": [],
+      "unlocks_next": [],
       "max_level": 5,
       "key": "knowledge_geology",
       "image_slug": null,
@@ -9976,7 +11266,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -10016,8 +11305,28 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":2}⟧"
       ],
       "description": "⟦buildings.uplinkStation_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_credits⟧",
+        "cls": "Cr",
+        "now": "135",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_free_scan⟧",
+        "cls": null,
+        "now": "1",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_import_time⟧",
+        "cls": null,
+        "now": "3",
+        "gain": ""
+       }
+      ],
+      "unlocks_now": [],
+      "unlocks_next": [],
       "max_level": 3,
       "key": "building_uplinkStation",
       "image_slug": "uplink-station",
@@ -10026,22 +11335,6 @@
       "is_path": false,
       "instance_count": 1,
       "max_instances": null,
-      "instances": [
-       {
-        "instance_id": 1,
-        "level": 3,
-        "max_level": 3,
-        "status_points": 12,
-        "max_status_points": 20,
-        "q": 0,
-        "r": -1,
-        "ap_cap": {
-         "cap": 3,
-         "spent": 0,
-         "remaining": 3
-        }
-       }
-      ],
       "tier_label": null,
       "workplaces": 18,
       "menu_buildable": true,
@@ -10068,13 +11361,30 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":2}⟧"
       ],
       "description": "⟦buildings.hangar_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [
+      "effects": [
        {
-        "text": "⟦techtree.ship_corvette⟧",
-        "chip": null
+        "label": "⟦techtree.gain_bays⟧",
+        "cls": null,
+        "now": "3",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_training⟧",
+        "cls": null,
+        "now": "5",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_training_kinds⟧",
+        "cls": null,
+        "now": "5",
+        "gain": ""
        }
       ],
+      "unlocks_now": [
+       "⟦techtree.ship_corvette⟧"
+      ],
+      "unlocks_next": [],
       "max_level": 3,
       "key": "building_hangar",
       "image_slug": "hangar",
@@ -10083,22 +11393,6 @@
       "is_path": true,
       "instance_count": 1,
       "max_instances": null,
-      "instances": [
-       {
-        "instance_id": 1,
-        "level": 3,
-        "max_level": 3,
-        "status_points": 12,
-        "max_status_points": 20,
-        "q": -1,
-        "r": 1,
-        "ap_cap": {
-         "cap": 3,
-         "spent": 0,
-         "remaining": 3
-        }
-       }
-      ],
       "tier_label": "⟦techtree.tier_hangar_3⟧",
       "workplaces": 18,
       "menu_buildable": true,
@@ -10125,8 +11419,16 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":2}⟧"
       ],
       "description": "⟦buildings.sciencelab_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_knowledge_ap⟧",
+        "cls": null,
+        "now": "−1",
+        "gain": ""
+       }
+      ],
+      "unlocks_now": [],
+      "unlocks_next": [],
       "max_level": 5,
       "key": "building_sciencelab",
       "image_slug": "sciencelab",
@@ -10135,22 +11437,6 @@
       "is_path": true,
       "instance_count": 1,
       "max_instances": null,
-      "instances": [
-       {
-        "instance_id": 1,
-        "level": 3,
-        "max_level": 5,
-        "status_points": 12,
-        "max_status_points": 20,
-        "q": -1,
-        "r": 0,
-        "ap_cap": {
-         "cap": 3,
-         "spent": 0,
-         "remaining": 3
-        }
-       }
-      ],
       "tier_label": null,
       "workplaces": 18,
       "menu_buildable": true,
@@ -10177,8 +11463,48 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":2}⟧"
       ],
       "description": "⟦buildings.bar_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_trust⟧",
+        "cls": null,
+        "now": "6",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_bar_offers⟧",
+        "cls": null,
+        "now": "4",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_bar_duration⟧",
+        "cls": null,
+        "now": "3",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_bar_encounter⟧",
+        "cls": null,
+        "now": "36 %",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_bar_concern⟧",
+        "cls": null,
+        "now": "18 %",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_bar_stakes⟧",
+        "cls": null,
+        "now": "⟦techtree.value_highest⟧",
+        "gain": ""
+       }
+      ],
+      "unlocks_now": [
+       "⟦techtree.gain_long_talks⟧"
+      ],
+      "unlocks_next": [],
       "max_level": 3,
       "key": "building_bar",
       "image_slug": "cantina",
@@ -10187,22 +11513,6 @@
       "is_path": true,
       "instance_count": 1,
       "max_instances": null,
-      "instances": [
-       {
-        "instance_id": 1,
-        "level": 3,
-        "max_level": 3,
-        "status_points": 12,
-        "max_status_points": 20,
-        "q": 0,
-        "r": 1,
-        "ap_cap": {
-         "cap": 3,
-         "spent": 0,
-         "remaining": 3
-        }
-       }
-      ],
       "tier_label": null,
       "workplaces": 18,
       "menu_buildable": true,
@@ -10229,13 +11539,30 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":2}⟧"
       ],
       "description": "⟦buildings.securityHub_desc⟧",
-      "unlocks_next_level": [
+      "effects": [
        {
-        "text": "⟦techtree.knowledge_defense⟧",
-        "chip": null
+        "label": "⟦techtree.gain_trust⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+1"
+       },
+       {
+        "label": "⟦techtree.gain_storm_damage⟧",
+        "cls": null,
+        "now": "",
+        "gain": "−25 %"
+       },
+       {
+        "label": "⟦techtree.gain_trust_loss⟧",
+        "cls": null,
+        "now": "",
+        "gain": "−1"
        }
       ],
-      "effects_current_level": [],
+      "unlocks_now": [],
+      "unlocks_next": [
+       "⟦techtree.knowledge_defense⟧"
+      ],
       "max_level": 3,
       "key": "building_securityHub",
       "image_slug": "security-hub",
@@ -10244,7 +11571,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": true,
@@ -10271,8 +11597,6 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
       ],
       "description": "⟦advisors.pilot_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
       "max_level": null,
       "key": "techs_pilot",
       "image_slug": null,
@@ -10281,7 +11605,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -10308,8 +11631,6 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_sciencelab⟧\",\"level\":1}⟧"
       ],
       "description": "⟦advisors.scientist_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
       "max_level": null,
       "key": "techs_scientist",
       "image_slug": null,
@@ -10318,7 +11639,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -10345,8 +11665,6 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_bar⟧\",\"level\":1}⟧"
       ],
       "description": "⟦advisors.trader_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
       "max_level": null,
       "key": "techs_trader",
       "image_slug": null,
@@ -10355,7 +11673,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -10382,13 +11699,24 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_securityHub⟧\",\"level\":1}⟧"
       ],
       "description": "⟦knowledge.defense_desc⟧",
-      "unlocks_next_level": [
+      "effects": [
        {
-        "text": "-3% ⟦techtree.effect_storm_risk⟧",
-        "chip": null
+        "label": "⟦techtree.gain_trust⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+1"
+       },
+       {
+        "label": "⟦techtree.gain_storm_risk⟧",
+        "cls": null,
+        "now": "",
+        "gain": "−3 %"
        }
       ],
-      "effects_current_level": [],
+      "unlocks_now": [],
+      "unlocks_next": [
+       "⟦missions.mission_perimeter_patrol_name⟧"
+      ],
       "max_level": 5,
       "key": "knowledge_defense",
       "image_slug": null,
@@ -10397,7 +11725,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -10432,8 +11759,11 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
       ],
       "description": "⟦knowledge.cartography_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [],
+      "unlocks_now": [],
+      "unlocks_next": [
+       "⟦missions.mission_data_sweep_name⟧"
+      ],
       "max_level": 5,
       "key": "knowledge_cartography",
       "image_slug": null,
@@ -10442,7 +11772,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -10477,8 +11806,36 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
       ],
       "description": "⟦ships.drone_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_ship_price⟧",
+        "cls": "Cr",
+        "now": "300",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_ship_delivery⟧",
+        "cls": null,
+        "now": "1",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_ship_wear⟧",
+        "cls": null,
+        "now": "1⟦techtree.decimal_mark⟧5",
+        "gain": ""
+       }
+      ],
+      "unlocks_now": [
+       "⟦missions.mission_courier_run_name⟧",
+       "⟦missions.mission_recon_flight_name⟧",
+       "⟦missions.mission_find_salvage_name⟧",
+       "⟦missions.mission_data_sweep_name⟧",
+       "⟦missions.mission_long_range_expedition_name⟧",
+       "⟦techtree.gain_find_small⟧",
+       "⟦techtree.gain_find_medium⟧"
+      ],
+      "unlocks_next": [],
       "max_level": null,
       "key": "ship_drone",
       "image_slug": null,
@@ -10487,7 +11844,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -10514,17 +11870,24 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_bar⟧\",\"level\":1}⟧"
       ],
       "description": "⟦knowledge.trade_desc⟧",
-      "unlocks_next_level": [
+      "effects": [
        {
-        "text": "+2% ⟦techtree.effect_trade_price⟧",
-        "chip": null
+        "label": "⟦techtree.gain_trade_advantage⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+2 %"
        },
        {
-        "text": "+1% ⟦techtree.effect_negotiate⟧",
-        "chip": null
+        "label": "⟦techtree.gain_negotiate⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+1 %"
        }
       ],
-      "effects_current_level": [],
+      "unlocks_now": [],
+      "unlocks_next": [
+       "⟦missions.mission_trade_convoy_name⟧"
+      ],
       "max_level": 5,
       "key": "knowledge_trade",
       "image_slug": null,
@@ -10533,7 +11896,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -10573,8 +11935,38 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":2}⟧"
       ],
       "description": "⟦ships.freighter_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_ship_price⟧",
+        "cls": "Cr",
+        "now": "500",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_ship_delivery⟧",
+        "cls": null,
+        "now": "2",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_ship_wear⟧",
+        "cls": null,
+        "now": "1",
+        "gain": ""
+       }
+      ],
+      "unlocks_now": [
+       "⟦missions.mission_find_salvage_name⟧",
+       "⟦missions.mission_supply_run_name⟧",
+       "⟦missions.mission_trade_convoy_name⟧",
+       "⟦missions.mission_aid_transport_name⟧",
+       "⟦missions.mission_salvage_sweep_name⟧",
+       "⟦missions.mission_ruin_expedition_name⟧",
+       "⟦techtree.gain_find_small⟧",
+       "⟦techtree.gain_find_medium⟧",
+       "⟦techtree.gain_find_large⟧"
+      ],
+      "unlocks_next": [],
       "max_level": null,
       "key": "ship_freighter",
       "image_slug": null,
@@ -10583,7 +11975,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -10610,13 +12001,24 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":3}⟧"
       ],
       "description": "⟦buildings.infirmary_desc⟧",
-      "unlocks_next_level": [
+      "effects": [
        {
-        "text": "⟦techtree.knowledge_health⟧",
-        "chip": null
+        "label": "⟦techtree.gain_trust⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+3"
+       },
+       {
+        "label": "⟦techtree.gain_illness_risk⟧",
+        "cls": null,
+        "now": "",
+        "gain": "−8 %"
        }
       ],
-      "effects_current_level": [],
+      "unlocks_now": [],
+      "unlocks_next": [
+       "⟦techtree.knowledge_health⟧"
+      ],
       "max_level": 3,
       "key": "building_infirmary",
       "image_slug": "infirmary",
@@ -10625,7 +12027,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": true,
@@ -10652,13 +12053,22 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_infirmary⟧\",\"level\":1}⟧"
       ],
       "description": "⟦knowledge.health_desc⟧",
-      "unlocks_next_level": [
+      "effects": [
        {
-        "text": "-3% ⟦techtree.effect_plague_risk⟧",
-        "chip": null
+        "label": "⟦techtree.gain_trust⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+2"
+       },
+       {
+        "label": "⟦techtree.gain_illness_risk⟧",
+        "cls": null,
+        "now": "",
+        "gain": "−3 %"
        }
       ],
-      "effects_current_level": [],
+      "unlocks_now": [],
+      "unlocks_next": [],
       "max_level": 5,
       "key": "knowledge_health",
       "image_slug": null,
@@ -10667,7 +12077,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -10707,8 +12116,16 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":4}⟧"
       ],
       "description": "⟦buildings.tradingPost_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_trade_bar⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+12 %"
+       }
+      ],
+      "unlocks_now": [],
+      "unlocks_next": [],
       "max_level": 3,
       "key": "building_tradingPost",
       "image_slug": "trading-post",
@@ -10717,7 +12134,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": true,
@@ -10744,8 +12160,33 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":3}⟧"
       ],
       "description": "⟦ships.corvette_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_ship_price⟧",
+        "cls": "Cr",
+        "now": "800",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_ship_delivery⟧",
+        "cls": null,
+        "now": "3",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_ship_wear⟧",
+        "cls": null,
+        "now": "0⟦techtree.decimal_mark⟧75",
+        "gain": ""
+       }
+      ],
+      "unlocks_now": [
+       "⟦missions.mission_salvage_sweep_name⟧",
+       "⟦missions.mission_ruin_expedition_name⟧",
+       "⟦missions.mission_escort_convoy_name⟧",
+       "⟦missions.mission_perimeter_patrol_name⟧"
+      ],
+      "unlocks_next": [],
       "max_level": null,
       "key": "ship_corvette",
       "image_slug": null,
@@ -10754,7 +12195,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -10781,8 +12221,16 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":5}⟧"
       ],
       "description": "⟦buildings.monument_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_trust⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+2"
+       }
+      ],
+      "unlocks_now": [],
+      "unlocks_next": [],
       "max_level": 1,
       "key": "building_monument",
       "image_slug": "monument",
@@ -10791,7 +12239,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": true,
@@ -10818,8 +12265,16 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":4}⟧"
       ],
       "description": "⟦buildings.temple_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_trust⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+2"
+       }
+      ],
+      "unlocks_now": [],
+      "unlocks_next": [],
       "max_level": 1,
       "key": "building_temple",
       "image_slug": "temple",
@@ -10828,7 +12283,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": true,
@@ -10993,6 +12447,24 @@
      "unavailable_until_tick": null,
      "upkeep": 25
     },
+    "gains": {
+     "effects": [
+      {
+       "label": "⟦techtree.gain_ap⟧",
+       "cls": null,
+       "now": "1",
+       "gain": "+1"
+      },
+      {
+       "label": "⟦techtree.gain_cap_building⟧",
+       "cls": null,
+       "now": "3",
+       "gain": ""
+      }
+     ],
+     "unlocks_now": [],
+     "unlocks_next": []
+    },
     "is_path_open": false,
     "preview_advisor_key": null,
     "path_choices": [],
@@ -11021,6 +12493,24 @@
      "is_unavailable": false,
      "unavailable_until_tick": null,
      "upkeep": 25
+    },
+    "gains": {
+     "effects": [
+      {
+       "label": "⟦techtree.gain_ap⟧",
+       "cls": null,
+       "now": "1",
+       "gain": "+1"
+      },
+      {
+       "label": "⟦techtree.gain_cap_knowledge⟧",
+       "cls": null,
+       "now": "3",
+       "gain": ""
+      }
+     ],
+     "unlocks_now": [],
+     "unlocks_next": []
     },
     "is_path_open": false,
     "preview_advisor_key": null,
@@ -11051,6 +12541,30 @@
      "unavailable_until_tick": null,
      "upkeep": 25
     },
+    "gains": {
+     "effects": [
+      {
+       "label": "⟦techtree.gain_ap⟧",
+       "cls": null,
+       "now": "1",
+       "gain": "+1"
+      },
+      {
+       "label": "⟦techtree.gain_cap_training⟧",
+       "cls": null,
+       "now": "3",
+       "gain": ""
+      },
+      {
+       "label": "⟦techtree.gain_mission_chance⟧",
+       "cls": null,
+       "now": "10 %",
+       "gain": "+5"
+      }
+     ],
+     "unlocks_now": [],
+     "unlocks_next": []
+    },
     "is_path_open": false,
     "preview_advisor_key": null,
     "path_choices": [],
@@ -11079,6 +12593,51 @@
      "is_unavailable": false,
      "unavailable_until_tick": null,
      "upkeep": 25
+    },
+    "gains": {
+     "effects": [
+      {
+       "label": "⟦techtree.gain_ap⟧",
+       "cls": null,
+       "now": "1",
+       "gain": "+1"
+      },
+      {
+       "label": "⟦techtree.gain_ship_discount⟧",
+       "cls": "Cr",
+       "now": "180",
+       "gain": "+30"
+      },
+      {
+       "label": "⟦techtree.gain_trade_bar⟧",
+       "cls": null,
+       "now": "20 %",
+       "gain": "+10"
+      },
+      {
+       "label": "⟦techtree.gain_negotiate⟧",
+       "cls": null,
+       "now": "65 %",
+       "gain": "+5"
+      },
+      {
+       "label": "⟦techtree.gain_bar_guests⟧",
+       "cls": null,
+       "now": "2",
+       "gain": ""
+      },
+      {
+       "label": "⟦techtree.gain_merchant_forecast⟧",
+       "cls": null,
+       "now": "2",
+       "gain": "+1"
+      }
+     ],
+     "unlocks_now": [],
+     "unlocks_next": [
+      "⟦techtree.gain_sure_guest⟧",
+      "⟦techtree.gain_merchant_compounds⟧"
+     ]
     },
     "is_path_open": false,
     "preview_advisor_key": null,
@@ -11158,9 +12717,14 @@
      {
       "level": 1,
       "ap": 4,
-      "regolith": 0
+      "regolith": 0,
+      "unlocks": [
+       "⟦techtree.building_bioFacility⟧",
+       "⟦techtree.knowledge_geology⟧"
+      ]
      }
     ],
+    "effects": [],
     "is_path": false
    },
    {
@@ -11183,27 +12747,112 @@
      {
       "level": 1,
       "ap": 4,
-      "regolith": 30
+      "regolith": 30,
+      "unlocks": [
+       "⟦techtree.building_housingComplex⟧",
+       "⟦techtree.techs_engineer⟧",
+       "⟦techtree.knowledge_construction⟧"
+      ]
      },
      {
       "level": 2,
       "ap": 8,
-      "regolith": 60
+      "regolith": 60,
+      "unlocks": [
+       "⟦techtree.building_sciencelab⟧",
+       "⟦techtree.building_hangar⟧",
+       "⟦techtree.building_bar⟧",
+       "⟦techtree.building_securityHub⟧",
+       "⟦techtree.building_uplinkStation⟧",
+       "⟦nexusdb.gain_nexus_credit⟧"
+      ]
      },
      {
       "level": 3,
       "ap": 16,
-      "regolith": 90
+      "regolith": 90,
+      "unlocks": [
+       "⟦techtree.building_infirmary⟧"
+      ]
      },
      {
       "level": 4,
       "ap": 24,
-      "regolith": 120
+      "regolith": 120,
+      "unlocks": [
+       "⟦techtree.building_temple⟧",
+       "⟦techtree.building_tradingPost⟧"
+      ]
      },
      {
       "level": 5,
       "ap": 32,
-      "regolith": 150
+      "regolith": 150,
+      "unlocks": [
+       "⟦techtree.building_monument⟧"
+      ]
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_colonists⟧",
+      "values": [
+       "10",
+       "10",
+       "10",
+       "10",
+       "10"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_advisor_slots⟧",
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "4"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_fields⟧",
+      "values": [
+       "6",
+       "9",
+       "12",
+       "15",
+       "15"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_building_level⟧",
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_knowledge_level⟧",
+      "values": [
+       "3",
+       "3",
+       "3",
+       "4",
+       "5"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_path_buildings⟧",
+      "values": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "3"
+      ]
      }
     ],
     "is_path": false
@@ -11228,17 +12877,33 @@
      {
       "level": 1,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": [
+       "⟦techtree.building_commandCenter⟧",
+       "⟦techtree.knowledge_agronomy⟧"
+      ]
      },
      {
       "level": 2,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_organics⟧",
+      "values": [
+       "16",
+       "36",
+       "66"
+      ]
      }
     ],
     "is_path": false
@@ -11260,17 +12925,30 @@
      {
       "level": 1,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
      },
      {
       "level": 2,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_colonists⟧",
+      "values": [
+       "8",
+       "16",
+       "24"
+      ]
      }
     ],
     "is_path": false
@@ -11292,17 +12970,48 @@
      {
       "level": 1,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": [
+       "⟦nexusdb.gain_nexus_import⟧"
+      ]
      },
      {
       "level": 2,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_credits⟧",
+      "values": [
+       "45",
+       "90",
+       "135"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_free_scan⟧",
+      "values": [
+       "0",
+       "1",
+       "1"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_import_time⟧",
+      "values": [
+       "5",
+       "4",
+       "3"
+      ]
      }
     ],
     "is_path": false
@@ -11324,17 +13033,55 @@
      {
       "level": 1,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": [
+       "⟦techtree.ship_drone⟧",
+       "⟦techtree.techs_pilot⟧",
+       "⟦techtree.knowledge_cartography⟧"
+      ]
      },
      {
       "level": 2,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": [
+       "⟦techtree.ship_freighter⟧",
+       "⟦nexusdb.gain_find_large⟧"
+      ]
      },
      {
       "level": 3,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": [
+       "⟦techtree.ship_corvette⟧"
+      ]
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_bays⟧",
+      "values": [
+       "1",
+       "2",
+       "3"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_training⟧",
+      "values": [
+       "2",
+       "4",
+       "5"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_training_kinds⟧",
+      "values": [
+       "2",
+       "4",
+       "5"
+      ]
      }
     ],
     "is_path": true
@@ -11356,27 +13103,46 @@
      {
       "level": 1,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": [
+       "⟦techtree.techs_scientist⟧"
+      ]
      },
      {
       "level": 2,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
      },
      {
       "level": 4,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
      },
      {
       "level": 5,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_knowledge_ap⟧",
+      "values": [
+       "0",
+       "0",
+       "−1",
+       "−1",
+       "−2"
+      ]
      }
     ],
     "is_path": true
@@ -11398,17 +13164,115 @@
      {
       "level": 1,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": [
+       "⟦techtree.techs_trader⟧",
+       "⟦techtree.knowledge_trade⟧"
+      ]
      },
      {
       "level": 2,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": [
+       "⟦nexusdb.gain_long_talks⟧"
+      ]
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_trust⟧",
+      "values": [
+       "2",
+       "4",
+       "6"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_bar_offers⟧",
+      "values": [
+       "2",
+       "3",
+       "4"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_bar_duration⟧",
+      "values": [
+       "2",
+       "3",
+       "3"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_bar_encounter⟧",
+      "values": [
+       "20 %",
+       "28 %",
+       "36 %"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_bar_concern⟧",
+      "values": [
+       "10 %",
+       "14 %",
+       "18 %"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_wager_stake⟧",
+      "values": [
+       "15",
+       "20",
+       "25"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_wager_payout⟧",
+      "values": [
+       "80",
+       "110",
+       "140"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_auction_give⟧",
+      "values": [
+       "20",
+       "30",
+       "40"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_auction_payout⟧",
+      "values": [
+       "50",
+       "76",
+       "100"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_contract_credits⟧",
+      "values": [
+       "16",
+       "24",
+       "32"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_doctor_compounds⟧",
+      "values": [
+       "15",
+       "16",
+       "17"
+      ]
      }
     ],
     "is_path": true
@@ -11431,17 +13295,56 @@
      {
       "level": 1,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": [
+       "⟦techtree.knowledge_defense⟧"
+      ]
      },
      {
       "level": 2,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_trust⟧",
+      "values": [
+       "1",
+       "2",
+       "3"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_storm_damage⟧",
+      "values": [
+       "−25 %",
+       "−25 %",
+       "−25 %"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_trust_loss⟧",
+      "values": [
+       "−1",
+       "−1",
+       "−1"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_recycling⟧",
+      "values": [
+       "0 %",
+       "0 %",
+       "10 %"
+      ]
      }
     ],
     "is_path": false
@@ -11464,17 +13367,40 @@
      {
       "level": 1,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": [
+       "⟦techtree.knowledge_health⟧"
+      ]
      },
      {
       "level": 2,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_trust⟧",
+      "values": [
+       "3",
+       "6",
+       "9"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_illness_risk⟧",
+      "values": [
+       "−8 %",
+       "−16 %",
+       "−24 %"
+      ]
      }
     ],
     "is_path": false
@@ -11497,17 +13423,46 @@
      {
       "level": 1,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
      },
      {
       "level": 2,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_trade_bar⟧",
+      "values": [
+       "12 %",
+       "12 %",
+       "12 %"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_trade_merchant⟧",
+      "values": [
+       "0 %",
+       "12 %",
+       "12 %"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_trade_nexus⟧",
+      "values": [
+       "0 %",
+       "0 %",
+       "12 %"
+      ]
      }
     ],
     "is_path": false
@@ -11530,7 +13485,16 @@
      {
       "level": 1,
       "ap": 8,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_trust⟧",
+      "values": [
+       "2"
+      ]
      }
     ],
     "is_path": false
@@ -11553,7 +13517,16 @@
      {
       "level": 1,
       "ap": 4,
-      "regolith": 25
+      "regolith": 25,
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_trust⟧",
+      "values": [
+       "2"
+      ]
      }
     ],
     "is_path": false
@@ -11575,31 +13548,61 @@
      {
       "level": 1,
       "ap": 8,
-      "effects": []
+      "unlocks": [
+       "⟦missions.mission_salvage_sweep_name⟧"
+      ]
      },
      {
       "level": 2,
       "ap": 11,
-      "effects": [
-       "-1 AP ⟦techtree.effect_large_builds⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 14,
-      "effects": []
+      "unlocks": []
      },
      {
       "level": 4,
       "ap": 18,
-      "effects": [
-       "-1 AP ⟦techtree.effect_large_builds⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 5,
       "ap": 21,
-      "effects": []
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_large_builds⟧",
+      "values": [
+       "0",
+       "−1",
+       "−1",
+       "−2",
+       "−2"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_mission_chance⟧",
+      "values": [
+       "0 %",
+       "3 %",
+       "6 %",
+       "9 %",
+       "12 %"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_mission_organics⟧",
+      "values": [
+       "0",
+       "−1",
+       "−2",
+       "−2",
+       "−2"
+      ]
      }
     ]
    },
@@ -11618,41 +13621,48 @@
      {
       "level": 1,
       "ap": 8,
-      "effects": [
-       "⟦techtree.effect_agrardom_yield⟧ +1/Sol",
-       "⟦nexusdb.effect_trust|{\"n\":\"+1\"}⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 2,
       "ap": 11,
-      "effects": [
-       "⟦techtree.effect_agrardom_yield⟧ +2/Sol",
-       "⟦nexusdb.effect_trust|{\"n\":\"+1\"}⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 14,
-      "effects": [
-       "⟦techtree.effect_agrardom_yield⟧ +2/Sol",
-       "⟦nexusdb.effect_trust|{\"n\":\"+1\"}⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 4,
       "ap": 18,
-      "effects": [
-       "⟦techtree.effect_agrardom_yield⟧ +1/Sol",
-       "⟦nexusdb.effect_trust|{\"n\":\"+1\"}⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 5,
       "ap": 21,
-      "effects": [
-       "⟦techtree.effect_agrardom_yield⟧ +1/Sol",
-       "⟦nexusdb.effect_trust|{\"n\":\"+1\"}⟧"
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_trust⟧",
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_agrardom_organics⟧",
+      "values": [
+       "1",
+       "3",
+       "5",
+       "6",
+       "7"
       ]
      }
     ]
@@ -11672,41 +13682,48 @@
      {
       "level": 1,
       "ap": 8,
-      "effects": [
-       "⟦techtree.effect_harvester_yield⟧ +3/Sol",
-       "-3% ⟦techtree.effect_instability_risk⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 2,
       "ap": 11,
-      "effects": [
-       "⟦techtree.effect_harvester_yield⟧ +3/Sol",
-       "-5% ⟦techtree.effect_instability_risk⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 14,
-      "effects": [
-       "⟦techtree.effect_harvester_yield⟧ +2/Sol",
-       "-5% ⟦techtree.effect_instability_risk⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 4,
       "ap": 18,
-      "effects": [
-       "⟦techtree.effect_harvester_yield⟧ +2/Sol",
-       "-4% ⟦techtree.effect_instability_risk⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 5,
       "ap": 21,
-      "effects": [
-       "⟦techtree.effect_harvester_yield⟧ +2/Sol",
-       "-3% ⟦techtree.effect_instability_risk⟧"
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_harvester_regolith⟧",
+      "values": [
+       "3",
+       "6",
+       "8",
+       "10",
+       "12"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_instability_risk⟧",
+      "values": [
+       "−3 %",
+       "−8 %",
+       "−13 %",
+       "−17 %",
+       "−20 %"
       ]
      }
     ]
@@ -11726,41 +13743,70 @@
      {
       "level": 1,
       "ap": 8,
-      "effects": [
-       "-3% ⟦techtree.effect_storm_risk⟧",
-       "⟦nexusdb.effect_trust|{\"n\":\"+1\"}⟧"
+      "unlocks": [
+       "⟦missions.mission_perimeter_patrol_name⟧"
       ]
      },
      {
       "level": 2,
       "ap": 11,
-      "effects": [
-       "-5% ⟦techtree.effect_storm_risk⟧",
-       "⟦nexusdb.effect_trust|{\"n\":\"+1\"}⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 14,
-      "effects": [
-       "-5% ⟦techtree.effect_storm_risk⟧",
-       "⟦nexusdb.effect_trust|{\"n\":\"+1\"}⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 4,
       "ap": 18,
-      "effects": [
-       "-4% ⟦techtree.effect_storm_risk⟧",
-       "⟦nexusdb.effect_trust|{\"n\":\"+1\"}⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 5,
       "ap": 21,
-      "effects": [
-       "-3% ⟦techtree.effect_storm_risk⟧",
-       "⟦nexusdb.effect_trust|{\"n\":\"+1\"}⟧"
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_trust⟧",
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_storm_risk⟧",
+      "values": [
+       "−3 %",
+       "−8 %",
+       "−13 %",
+       "−17 %",
+       "−20 %"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_mission_chance⟧",
+      "values": [
+       "0 %",
+       "3 %",
+       "6 %",
+       "9 %",
+       "12 %"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_mission_organics⟧",
+      "values": [
+       "0",
+       "−1",
+       "−2",
+       "−2",
+       "−2"
       ]
      }
     ]
@@ -11780,31 +13826,73 @@
      {
       "level": 1,
       "ap": 8,
-      "effects": []
+      "unlocks": [
+       "⟦missions.mission_data_sweep_name⟧"
+      ]
      },
      {
       "level": 2,
       "ap": 11,
-      "effects": [
-       "-1 AP ⟦techtree.effect_long_missions⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 14,
-      "effects": []
+      "unlocks": [
+       "⟦missions.mission_long_range_expedition_name⟧"
+      ]
      },
      {
       "level": 4,
       "ap": 18,
-      "effects": [
-       "+1 ⟦techtree.effect_free_explore⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 5,
       "ap": 21,
-      "effects": []
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_long_missions⟧",
+      "values": [
+       "0",
+       "−1",
+       "−1",
+       "−1",
+       "−1"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_free_explore⟧",
+      "values": [
+       "0",
+       "0",
+       "0",
+       "1",
+       "1"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_mission_chance⟧",
+      "values": [
+       "0 %",
+       "3 %",
+       "6 %",
+       "9 %",
+       "12 %"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_mission_organics⟧",
+      "values": [
+       "0",
+       "−1",
+       "−2",
+       "−2",
+       "−2"
+      ]
      }
     ]
    },
@@ -11823,43 +13911,80 @@
      {
       "level": 1,
       "ap": 8,
-      "effects": [
-       "+2% ⟦techtree.effect_trade_price⟧",
-       "+1% ⟦techtree.effect_negotiate⟧"
+      "unlocks": [
+       "⟦missions.mission_trade_convoy_name⟧"
       ]
      },
      {
       "level": 2,
       "ap": 11,
-      "effects": [
-       "+1 ⟦techtree.effect_bar_slot⟧",
-       "+3% ⟦techtree.effect_trade_price⟧",
-       "+2% ⟦techtree.effect_negotiate⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 14,
-      "effects": [
-       "+1 ⟦techtree.effect_bar_slot⟧",
-       "+3% ⟦techtree.effect_trade_price⟧",
-       "+2% ⟦techtree.effect_negotiate⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 4,
       "ap": 18,
-      "effects": [
-       "+2% ⟦techtree.effect_trade_price⟧",
-       "+2% ⟦techtree.effect_negotiate⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 5,
       "ap": 21,
-      "effects": [
-       "+2% ⟦techtree.effect_trade_price⟧",
-       "+1% ⟦techtree.effect_negotiate⟧"
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_bar_offers⟧",
+      "values": [
+       "0",
+       "1",
+       "2",
+       "2",
+       "2"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_trade_advantage⟧",
+      "values": [
+       "2 %",
+       "5 %",
+       "8 %",
+       "10 %",
+       "12 %"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_negotiate⟧",
+      "values": [
+       "1 %",
+       "3 %",
+       "5 %",
+       "7 %",
+       "8 %"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_mission_chance⟧",
+      "values": [
+       "0 %",
+       "3 %",
+       "6 %",
+       "9 %",
+       "12 %"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_mission_organics⟧",
+      "values": [
+       "0",
+       "−1",
+       "−2",
+       "−2",
+       "−2"
       ]
      }
     ]
@@ -11879,41 +14004,48 @@
      {
       "level": 1,
       "ap": 8,
-      "effects": [
-       "-3% ⟦techtree.effect_plague_risk⟧",
-       "⟦nexusdb.effect_trust|{\"n\":\"+2\"}⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 2,
       "ap": 11,
-      "effects": [
-       "-5% ⟦techtree.effect_plague_risk⟧",
-       "⟦nexusdb.effect_trust|{\"n\":\"+2\"}⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 3,
       "ap": 14,
-      "effects": [
-       "-5% ⟦techtree.effect_plague_risk⟧",
-       "⟦nexusdb.effect_trust|{\"n\":\"+2\"}⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 4,
       "ap": 18,
-      "effects": [
-       "-4% ⟦techtree.effect_plague_risk⟧",
-       "⟦nexusdb.effect_trust|{\"n\":\"+2\"}⟧"
-      ]
+      "unlocks": []
      },
      {
       "level": 5,
       "ap": 21,
-      "effects": [
-       "-3% ⟦techtree.effect_plague_risk⟧",
-       "⟦nexusdb.effect_trust|{\"n\":\"+2\"}⟧"
+      "unlocks": []
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_trust⟧",
+      "values": [
+       "2",
+       "4",
+       "6",
+       "8",
+       "10"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_illness_risk⟧",
+      "values": [
+       "−3 %",
+       "−8 %",
+       "−13 %",
+       "−17 %",
+       "−20 %"
       ]
      }
     ]
@@ -11930,8 +14062,40 @@
       "level": 1
      }
     ],
-    "nexus_cost": 300,
-    "delivery_sols": 1
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_ship_price⟧",
+      "values": [
+       "300"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_ship_delivery⟧",
+      "values": [
+       "1"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_ship_wear⟧",
+      "values": [
+       "1⟦techtree.decimal_mark⟧5"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "level": 1,
+      "unlocks": [
+       "⟦missions.mission_courier_run_name⟧",
+       "⟦missions.mission_recon_flight_name⟧",
+       "⟦missions.mission_find_salvage_name⟧",
+       "⟦missions.mission_data_sweep_name⟧",
+       "⟦missions.mission_long_range_expedition_name⟧",
+       "⟦nexusdb.gain_find_small⟧",
+       "⟦nexusdb.gain_find_medium⟧"
+      ]
+     }
+    ]
    },
    {
     "key": "ship_freighter",
@@ -11943,8 +14107,42 @@
       "level": 2
      }
     ],
-    "nexus_cost": 500,
-    "delivery_sols": 2
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_ship_price⟧",
+      "values": [
+       "500"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_ship_delivery⟧",
+      "values": [
+       "2"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_ship_wear⟧",
+      "values": [
+       "1"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "level": 1,
+      "unlocks": [
+       "⟦missions.mission_find_salvage_name⟧",
+       "⟦missions.mission_supply_run_name⟧",
+       "⟦missions.mission_trade_convoy_name⟧",
+       "⟦missions.mission_aid_transport_name⟧",
+       "⟦missions.mission_salvage_sweep_name⟧",
+       "⟦missions.mission_ruin_expedition_name⟧",
+       "⟦nexusdb.gain_find_small⟧",
+       "⟦nexusdb.gain_find_medium⟧",
+       "⟦nexusdb.gain_find_large⟧"
+      ]
+     }
+    ]
    },
    {
     "key": "ship_corvette",
@@ -11956,8 +14154,37 @@
       "level": 3
      }
     ],
-    "nexus_cost": 800,
-    "delivery_sols": 3
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_ship_price⟧",
+      "values": [
+       "800"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_ship_delivery⟧",
+      "values": [
+       "3"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_ship_wear⟧",
+      "values": [
+       "0⟦techtree.decimal_mark⟧75"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "level": 1,
+      "unlocks": [
+       "⟦missions.mission_salvage_sweep_name⟧",
+       "⟦missions.mission_ruin_expedition_name⟧",
+       "⟦missions.mission_escort_convoy_name⟧",
+       "⟦missions.mission_perimeter_patrol_name⟧"
+      ]
+     }
+    ]
    }
   ],
   "advisors": [
@@ -11977,29 +14204,49 @@
      {
       "rank": 1,
       "cost": 300,
-      "upkeep": 10,
-      "bonuses": [
-       "⟦nexusdb.bonus_ap|{\"n\":1}⟧",
-       "⟦nexusdb.bonus_ap_cap|{\"n\":2}⟧"
-      ]
+      "upkeep": 10
      },
      {
       "rank": 2,
       "cost": 150,
-      "upkeep": 25,
-      "bonuses": [
-       "⟦nexusdb.bonus_ap|{\"n\":1}⟧",
-       "⟦nexusdb.bonus_ap_cap|{\"n\":3}⟧"
-      ]
+      "upkeep": 25
      },
      {
       "rank": 3,
       "cost": 250,
-      "upkeep": 35,
-      "bonuses": [
-       "⟦nexusdb.bonus_ap|{\"n\":2}⟧",
-       "⟦nexusdb.bonus_ap_cap|{\"n\":3}⟧"
+      "upkeep": 35
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_ap⟧",
+      "values": [
+       "1",
+       "1",
+       "2"
       ]
+     },
+     {
+      "label": "⟦nexusdb.gain_cap_building⟧",
+      "values": [
+       "2",
+       "3",
+       "3"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "level": 1,
+      "unlocks": []
+     },
+     {
+      "level": 2,
+      "unlocks": []
+     },
+     {
+      "level": 3,
+      "unlocks": []
      }
     ]
    },
@@ -12019,32 +14266,57 @@
      {
       "rank": 1,
       "cost": 500,
-      "upkeep": 10,
-      "bonuses": [
-       "⟦nexusdb.bonus_ap|{\"n\":1}⟧",
-       "⟦nexusdb.bonus_ap_cap_training|{\"n\":2}⟧",
-       "⟦nexusdb.bonus_mission_chance|{\"n\":5}⟧"
-      ]
+      "upkeep": 10
      },
      {
       "rank": 2,
       "cost": 150,
-      "upkeep": 25,
-      "bonuses": [
-       "⟦nexusdb.bonus_ap|{\"n\":1}⟧",
-       "⟦nexusdb.bonus_ap_cap_training|{\"n\":3}⟧",
-       "⟦nexusdb.bonus_mission_chance|{\"n\":10}⟧"
-      ]
+      "upkeep": 25
      },
      {
       "rank": 3,
       "cost": 250,
-      "upkeep": 35,
-      "bonuses": [
-       "⟦nexusdb.bonus_ap|{\"n\":2}⟧",
-       "⟦nexusdb.bonus_ap_cap_training|{\"n\":3}⟧",
-       "⟦nexusdb.bonus_mission_chance|{\"n\":15}⟧"
+      "upkeep": 35
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_ap⟧",
+      "values": [
+       "1",
+       "1",
+       "2"
       ]
+     },
+     {
+      "label": "⟦nexusdb.gain_cap_training⟧",
+      "values": [
+       "2",
+       "3",
+       "3"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_mission_chance⟧",
+      "values": [
+       "5 %",
+       "10 %",
+       "15 %"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "level": 1,
+      "unlocks": []
+     },
+     {
+      "level": 2,
+      "unlocks": []
+     },
+     {
+      "level": 3,
+      "unlocks": []
      }
     ]
    },
@@ -12064,29 +14336,49 @@
      {
       "rank": 1,
       "cost": 400,
-      "upkeep": 10,
-      "bonuses": [
-       "⟦nexusdb.bonus_ap|{\"n\":1}⟧",
-       "⟦nexusdb.bonus_ap_cap_lab|{\"n\":2}⟧"
-      ]
+      "upkeep": 10
      },
      {
       "rank": 2,
       "cost": 150,
-      "upkeep": 25,
-      "bonuses": [
-       "⟦nexusdb.bonus_ap|{\"n\":1}⟧",
-       "⟦nexusdb.bonus_ap_cap_lab|{\"n\":3}⟧"
-      ]
+      "upkeep": 25
      },
      {
       "rank": 3,
       "cost": 250,
-      "upkeep": 35,
-      "bonuses": [
-       "⟦nexusdb.bonus_ap|{\"n\":2}⟧",
-       "⟦nexusdb.bonus_ap_cap_lab|{\"n\":3}⟧"
+      "upkeep": 35
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_ap⟧",
+      "values": [
+       "1",
+       "1",
+       "2"
       ]
+     },
+     {
+      "label": "⟦nexusdb.gain_cap_knowledge⟧",
+      "values": [
+       "2",
+       "3",
+       "3"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "level": 1,
+      "unlocks": []
+     },
+     {
+      "level": 2,
+      "unlocks": []
+     },
+     {
+      "level": 3,
+      "unlocks": []
      }
     ]
    },
@@ -12106,31 +14398,83 @@
      {
       "rank": 1,
       "cost": 350,
-      "upkeep": 10,
-      "bonuses": [
-       "⟦nexusdb.bonus_ap|{\"n\":1}⟧",
-       "⟦nexusdb.bonus_ship_discount|{\"n\":150}⟧",
-       "⟦nexusdb.bonus_merchant_forecast|{\"n\":1}⟧"
-      ]
+      "upkeep": 10
      },
      {
       "rank": 2,
       "cost": 150,
-      "upkeep": 25,
-      "bonuses": [
-       "⟦nexusdb.bonus_ap|{\"n\":1}⟧",
-       "⟦nexusdb.bonus_ship_discount|{\"n\":180}⟧",
-       "⟦nexusdb.bonus_merchant_forecast|{\"n\":2}⟧"
-      ]
+      "upkeep": 25
      },
      {
       "rank": 3,
       "cost": 250,
-      "upkeep": 35,
-      "bonuses": [
-       "⟦nexusdb.bonus_ap|{\"n\":2}⟧",
-       "⟦nexusdb.bonus_ship_discount|{\"n\":210}⟧",
-       "⟦nexusdb.bonus_merchant_forecast|{\"n\":3}⟧"
+      "upkeep": 35
+     }
+    ],
+    "effects": [
+     {
+      "label": "⟦nexusdb.gain_ap⟧",
+      "values": [
+       "1",
+       "1",
+       "2"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_ship_discount⟧",
+      "values": [
+       "150",
+       "180",
+       "210"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_trade_bar⟧",
+      "values": [
+       "10 %",
+       "20 %",
+       "30 %"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_negotiate⟧",
+      "values": [
+       "60 %",
+       "65 %",
+       "70 %"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_bar_guests⟧",
+      "values": [
+       "1",
+       "2",
+       "2"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_merchant_forecast⟧",
+      "values": [
+       "1",
+       "2",
+       "3"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "level": 1,
+      "unlocks": []
+     },
+     {
+      "level": 2,
+      "unlocks": []
+     },
+     {
+      "level": 3,
+      "unlocks": [
+       "⟦nexusdb.gain_sure_guest⟧",
+       "⟦nexusdb.gain_merchant_compounds⟧"
       ]
      }
     ]

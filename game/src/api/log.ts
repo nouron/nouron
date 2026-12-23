@@ -1,6 +1,7 @@
 // The comm log (CommLogController) and the character codex (UserController::codexData).
 import { buildingById, config, reference } from '../data.ts';
 import { isLocked } from '../rules/ap.ts';
+import { SCIENCELAB } from '../rules/ids.ts';
 import { sanctionOpen, sanctionTerms } from '../rules/objectives.ts';
 import type { GameState } from '../state.ts';
 import type { Texts, Translate } from './i18n.ts';
@@ -47,6 +48,16 @@ function sanctionView(state: GameState, t: Translate) {
   };
 }
 
+/** Colour of a Nexus badge; it hangs on the event, so every language gets the same one. */
+function badgeTone(event: string): string {
+  if (event === 'run.run_completed') return 'success';
+  if (/^run\.(run_failed|nexus_sanction)_/.test(event)) return 'danger';
+  if (['run.nexus_warning_sol50', 'run.nexus_trust_critical', 'run.nexus_countdown_sol80'].includes(event)) {
+    return 'critical';
+  }
+  return ['run.nexus_warning_sol30', 'run.nexus_phase1_warning'].includes(event) ? 'warning' : 'neutral';
+}
+
 /** Only messages from Nexus can be unread. */
 export const unreadNexus = (run: { state: GameState; nexusReadUpTo: number }): number =>
   run.state.events.slice(run.nexusReadUpTo).filter(isNexus).length;
@@ -58,14 +69,8 @@ const num = (value: unknown): number => (typeof value === 'number' ? value : 0);
 const str = (value: unknown): string => (typeof value === 'string' ? value : '');
 const seg = (value: string): Segment => ({ type: 'text', value });
 const amount = (abbr: string, value: number, variant = 'res'): Segment => ({ type: 'amount', abbr, value, variant });
-const entity = (type: string, key: string, label: string, tooltip: Params | []): Segment => ({
-  type,
-  key,
-  label,
-  tooltip,
-});
-
-function describe(e: Event, t: Translate, texts: Texts): Segment[] {
+const REWARD_ABBR: Partial<Record<string, string>> = { credits: 'CR', regolith: 'RG', compounds: 'CO', organics: 'OR' };
+function describe(e: Event, t: Translate, texts: Texts, lab: boolean): Segment[] {
   const p: Params = e.params ?? {};
   const desc = (key: string, params: Record<string, string | number> = {}) => t(`comm_log.desc.${key}`, params);
   // Laravel echoes a missing key back; the local translator may do the same or return nothing.
@@ -73,25 +78,33 @@ function describe(e: Event, t: Translate, texts: Texts): Segment[] {
     const known = t(`techtree.${key}`);
     return known === `techtree.${key}` ? key : known;
   };
-  const building = (id: number, level: number | null): Segment => {
-    const key = buildingById(id).name;
-    const instance = num(p.instance_id);
-    return entity('building', key, name(key), {
-      level,
-      link: `/colony?building=${String(id)}${instance > 0 ? `&instance=${String(instance)}` : ''}`,
-      link_label: t('entity_chip.label_tile_link'),
-    });
-  };
+  const building = (id: number) => seg(name(buildingById(id).name));
   const id = num(p.building_id);
+
+  /** "What happened: 180 CR, 2 sectors charted." */
+  const withYield = (text: string, rewards: Params): Segment[] => {
+    const parts = Object.entries(rewards).flatMap(([type, raw]): Segment[] => {
+      const n = num(raw);
+      const abbr = REWARD_ABBR[type];
+      if (n === 0) return [];
+      if (abbr) return [amount(abbr, n)];
+      if (type === 'trust')
+        return [seg(`${t('missions.reward_trust')}${lab ? ` ${n > 0 ? '+' : ''}${String(n)}` : ''}`)];
+      if (type === 'reveal_tiles') return [seg(desc(n === 1 ? 'sector_charted' : 'sectors_charted', { count: n }))];
+      return [];
+    });
+    if (!parts.length) return [seg(`${text}.`)];
+    return [seg(`${text}: `), ...parts.flatMap((part, i) => (i > 0 ? [seg(', '), part] : [part])), seg('.')];
+  };
 
   switch (e.event) {
     case 'colony.building_placed':
-      return [building(id, null), seg(t('comm_log.seg_placed'))];
+      return [building(id), seg(t('comm_log.seg_placed'))];
     case 'colony.building_invested':
       return [
         amount('AP', num(p.ap_spend), 'ap'),
         seg(t('comm_log.seg_in')),
-        building(id, p.level_up === true ? num(p.new_level) : null),
+        building(id),
         seg(
           p.level_up === true
             ? t('comm_log.seg_invested_done', { level: num(p.new_level) })
@@ -100,7 +113,7 @@ function describe(e: Event, t: Translate, texts: Texts): Segment[] {
       ];
     case 'colony.building_repaired':
       return [
-        building(id, null),
+        building(id),
         seg(
           t('comm_log.seg_repaired', {
             current: Math.trunc(num(p.status_points)),
@@ -135,7 +148,7 @@ function describe(e: Event, t: Translate, texts: Texts): Segment[] {
           ? source
           : t(mission);
       const key = str(p.knowledge_key);
-      const knowledge = key ? t(`knowledge.${key}`) : '?';
+      const knowledge = key ? name(`knowledge_${key}`) : '?';
       const reason = str(p.block_reason);
       if (e.event === 'knowledge.bonus_lapsed') {
         return [
@@ -164,38 +177,32 @@ function describe(e: Event, t: Translate, texts: Texts): Segment[] {
     case 'colony.tile_deep_scanned':
       return [seg(desc('tile_deep_scanned'))];
     case 'colony.tile_salvaged':
-      return [seg(desc(p.completed === true ? 'tile_salvaged_done' : 'tile_salvaged'))];
+      return p.completed === true
+        ? withYield(desc('tile_salvaged_done'), { regolith: p.rg })
+        : [seg(desc('tile_salvaged'))];
     case 'colony.renamed':
       return [seg(desc('colony_renamed'))];
     case 'techtree.level_down': {
       const level = num(p.new_level);
-      const chip =
-        p.entity_type === 'knowledge'
-          ? entity('knowledge', str(p.entity_name), name(str(p.entity_name)), { level, link: '/nexus-db' })
-          : building(num(p.tech_id), level);
-      return [seg(t('comm_log.seg_level_of')), chip, seg(t('comm_log.seg_level_down', { level }))];
+      const what = p.entity_type === 'knowledge' ? seg(name(str(p.entity_name))) : building(num(p.tech_id));
+      return [what, seg(t('comm_log.seg_level_down', { level }))];
     }
     case 'techtree.advisor_hired': {
       const type = str(p.advisor_type);
       const known = t(`techtree.${type}`);
       const label = known === `techtree.${type}` ? t(`advisors.${type}`) : known;
-      const chip = entity('advisor', type, label, { link: '/nexus-db' });
       const cost = num(p.credits_cost);
       return cost > 0
-        ? [chip, seg(t('comm_log.seg_hired_cost')), amount('CR', -cost), seg('.')]
-        : [chip, seg(t('comm_log.seg_hired'))];
+        ? [seg(label), seg(t('comm_log.seg_hired_cost')), amount('CR', cost), seg('.')]
+        : [seg(label), seg(t('comm_log.seg_hired'))];
     }
     case 'trade.bar_accepted': {
-      const resource = (value: unknown): Segment => {
-        const row = reference.resources.find((r) => r.id === value);
-        const key = row?.name ?? `res_${String(num(value))}`;
-        return entity('resource', key, t(`resources.${key}`), []);
-      };
+      const goods = (id: unknown, value: unknown): Segment =>
+        amount(reference.resources.find((r) => r.id === id)?.abbreviation ?? '', num(value));
       return [
-        seg(`${String(num(p.give_amount))} `),
-        resource(p.give_resource_id),
-        seg(`${t('comm_log.seg_trade_for')}${String(num(p.get_amount))} `),
-        resource(p.get_resource_id),
+        goods(p.give_resource_id, p.give_amount),
+        seg(t('comm_log.seg_trade_for')),
+        goods(p.get_resource_id, p.get_amount),
         seg(t('comm_log.seg_trade_done')),
       ];
     }
@@ -203,6 +210,14 @@ function describe(e: Event, t: Translate, texts: Texts): Segment[] {
       return [seg(desc('merchant_purchase'))];
     case 'merchant.visit':
       return [seg(desc('merchant_visit'))];
+    case 'hangar.mission_completed':
+    case 'hangar.mission_failed':
+    case 'hangar.mission_aborted': {
+      const key = `missions.${str(p.mission_key)}_name`;
+      if (lookup(texts, key) === undefined) return [];
+      if (p.find_missing === true) return [seg(`${t('missions.sol_report_find_missing')}.`)];
+      return withYield(desc(e.event.replace('hangar.', ''), { name: t(key) }), (p.rewards ?? {}) as Params);
+    }
     case 'encounter.storm_warning':
       return [seg(desc('storm_warning_colony'))];
     case 'encounter.storm_resolved': {
@@ -230,7 +245,7 @@ function describe(e: Event, t: Translate, texts: Texts): Segment[] {
     case 'colony.stipend_purchased':
       return [
         seg(`${t('colony.stipend_button')} (${p.tier ? t(`colony.stipend_tier_${str(p.tier)}`) : '?'}): `),
-        amount('CR', -num(p.cost)),
+        amount('CR', num(p.cost)),
         seg(t('comm_log.seg_paid_out')),
       ];
     default:
@@ -241,8 +256,8 @@ function describe(e: Event, t: Translate, texts: Texts): Segment[] {
 /** Neighbouring entries of one Sol that belong together become one line. */
 function collapse<E extends Event>(events: E[]): E[] {
   const key = (e: Event): string | null =>
-    e.event === 'colony.tile_explored'
-      ? `${String(e.tick)}:explored`
+    e.event === 'colony.tile_explored' || e.event === 'colony.tile_deep_scanned'
+      ? `${String(e.tick)}:${e.event}`
       : e.event === 'colony.building_invested'
         ? `${String(e.tick)}:${String(e.params?.building_id)}:${String(e.params?.instance_id)}`
         : e.event === 'colony.pathdepth_invested'
@@ -255,10 +270,12 @@ function collapse<E extends Event>(events: E[]): E[] {
     const current = key(e);
     const last = result.at(-1);
     if (current !== null && current === previous && last) {
-      if (e.event !== 'colony.tile_explored') {
+      if (e.params?.ap_spend !== undefined) {
+        // Newest first: a level reached by an earlier click must survive in the joined line.
+        const level = e.params.level_up === true && last.params?.level_up !== true ? e.params : {};
         result[result.length - 1] = {
           ...last,
-          params: { ...last.params, ap_spend: num(last.params?.ap_spend) + num(e.params?.ap_spend) },
+          params: { ...last.params, ...level, ap_spend: num(last.params?.ap_spend) + num(e.params.ap_spend) },
         };
       }
     } else result.push(e);
@@ -276,12 +293,14 @@ function commLog({ session, query, t, deps }: Ctx): Res {
     .map((e, i) => ({ ...e, id: i + 1 }))
     .reverse()
     .sort((a, b) => b.tick - a.tick);
+  // Exact trust is what the laboratory gives (see the command center).
+  const lab = run.state.buildings.some((b) => b.buildingId === SCIENCELAB && b.level >= 1);
   const entry = (e: Event & { id?: number }) => ({
     id: e.id,
     sol: e.tick,
     event: e.event,
     area: e.area,
-    segments: describe(e, t, texts),
+    segments: describe(e, t, texts, lab),
   });
 
   if (query.tab === 'nexus') {
@@ -294,13 +313,12 @@ function commLog({ session, query, t, deps }: Ctx): Res {
         entries: newest.filter(isNexus).map((e) => {
           const key = `comm_log.nexus_events.${e.event}`;
           const badge = has(`${key}.badge`) ? t(`${key}.badge`) : null;
-          const raw = lookup(texts, `${key}.badge`);
           return {
             ...entry(e),
             title: has(`${key}.title`) ? t(`${key}.title`) : e.event,
             body: has(`${key}.body`) ? t(`${key}.body`) : null,
             badge,
-            badge_class: `comm-nexus-badge--${badge && typeof raw === 'string' ? slug(badge) : 'neutral'}`,
+            badge_class: `comm-nexus-badge--${badgeTone(e.event)}`,
           };
         }),
         unreadCount: 0,
@@ -315,11 +333,9 @@ function commLog({ session, query, t, deps }: Ctx): Res {
     body: {
       tab: 'log',
       entries: collapse(shown).map((e) => {
-        const icon = t(`comm_log.area_icons.${e.area}`);
         const key = `comm_log.events.${e.event}`;
         return {
           ...entry(e),
-          icon: icon.startsWith('bi-') ? icon : 'bi-journal-text',
           text: lookup(texts, key) === undefined ? e.event : t(key),
         };
       }),
@@ -327,19 +343,6 @@ function commLog({ session, query, t, deps }: Ctx): Res {
     },
   };
 }
-
-/** Laravel's Str::slug, as far as badge labels need it. */
-const slug = (text: string): string =>
-  text
-    .toLowerCase()
-    .replace(/ä/g, 'a')
-    .replace(/ö/g, 'o')
-    .replace(/ü/g, 'u')
-    .replace(/ß/g, 'ss')
-    .replace(/_/g, '-')
-    .replace(/[^a-z0-9\s-]/g, '')
-    .replace(/[\s-]+/g, '-')
-    .replace(/^-|-$/g, '');
 
 function codex({ session }: Ctx): Res {
   const max = config.game.character_codex.entries_per_character;

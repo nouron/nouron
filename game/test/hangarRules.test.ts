@@ -329,6 +329,10 @@ describe('the flight home', () => {
     const recon = outcome('mission_recon_flight', 'normal', true);
     const open = (s: GameState) => s.tiles.filter((t) => t.isExplored).length;
     expect(open(recon.state)).toBe(open(newRun(7n)) + 2);
+    const paid = (s: GameState) => s.events.find((e) => e.event === 'hangar.mission_completed')?.params?.rewards;
+    expect(paid(recon.state)).toEqual({ reveal_tiles: 2 });
+    const aid = outcome('mission_aid_transport', 'normal', true, FREIGHTER);
+    expect(paid(aid.state)).toMatchObject({ trust: config.game.trust.events.encounter_won });
     const sweep = outcome('mission_data_sweep', 'normal', true);
     expect(sweep.state.events.some((e) => e.event.startsWith('knowledge.bonus'))).toBe(true);
     const convoy = outcome('mission_aid_transport', 'normal', true, FREIGHTER);

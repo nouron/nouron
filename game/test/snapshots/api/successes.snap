@@ -66,6 +66,24 @@
      "unavailable_until_tick": null,
      "upkeep": 25
     },
+    "gains": {
+     "effects": [
+      {
+       "label": "⟦techtree.gain_ap⟧",
+       "cls": null,
+       "now": "1",
+       "gain": "+1"
+      },
+      {
+       "label": "⟦techtree.gain_cap_building⟧",
+       "cls": null,
+       "now": "3",
+       "gain": ""
+      }
+     ],
+     "unlocks_now": [],
+     "unlocks_next": []
+    },
     "is_path_open": false,
     "preview_advisor_key": null,
     "path_choices": [],
@@ -94,6 +112,48 @@
      "is_unavailable": false,
      "unavailable_until_tick": null,
      "upkeep": 10
+    },
+    "gains": {
+     "effects": [
+      {
+       "label": "⟦techtree.gain_ap⟧",
+       "cls": null,
+       "now": "1",
+       "gain": ""
+      },
+      {
+       "label": "⟦techtree.gain_ship_discount⟧",
+       "cls": "Cr",
+       "now": "150",
+       "gain": "+30"
+      },
+      {
+       "label": "⟦techtree.gain_trade_bar⟧",
+       "cls": null,
+       "now": "10 %",
+       "gain": "+10"
+      },
+      {
+       "label": "⟦techtree.gain_negotiate⟧",
+       "cls": null,
+       "now": "60 %",
+       "gain": "+5"
+      },
+      {
+       "label": "⟦techtree.gain_bar_guests⟧",
+       "cls": null,
+       "now": "1",
+       "gain": "+1"
+      },
+      {
+       "label": "⟦techtree.gain_merchant_forecast⟧",
+       "cls": null,
+       "now": "1",
+       "gain": "+1"
+      }
+     ],
+     "unlocks_now": [],
+     "unlocks_next": []
     },
     "is_path_open": false,
     "preview_advisor_key": null,
@@ -252,7 +312,7 @@
    "leveled_up": false,
    "ap_forfeited": 0,
    "block_reason": null,
-   "knowledge_name": "⟦knowledge.construction⟧",
+   "knowledge_name": "⟦techtree.knowledge_construction⟧",
    "has_lab": false,
    "ap_spend": null,
    "ap_for_levelup": null,

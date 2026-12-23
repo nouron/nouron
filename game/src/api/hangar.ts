@@ -10,6 +10,7 @@ import { dailySpent, type KnowledgeKey, knowledgeLevel } from '../rules/knowledg
 import { yieldFactor } from '../rules/training.ts';
 import type { GameState } from '../state.ts';
 import { tileView } from './colony.ts';
+import { isShip, shipFacts, trainingEffects } from './gains.ts';
 import type { Translate } from './i18n.ts';
 import type { Ctx, Res, Routes } from './index.ts';
 import { openTask } from './commandCenter.ts';
@@ -107,6 +108,7 @@ function slots(state: GameState, t: Translate) {
             id: ship.id,
             ship_id: ship.shipId,
             name: shipName(ship.shipId),
+            ...factsOf(ship.shipId, t),
             description: t(`ships.${shipEntry(ship.shipId)?.[0] ?? ''}_desc`),
             required_list: [
               t('colony.level_requirement', { name: t('techtree.building_hangar'), level: requiredLevel(ship.shipId) }),
@@ -320,10 +322,15 @@ function familyState(state: GameState, key: Family) {
   };
 }
 
+/** The same facts as on the techtree card. */
+function factsOf(shipId: number, t: Translate) {
+  const key = shipEntry(shipId)?.[0] ?? '';
+  return isShip(key) ? shipFacts(key, t) : {};
+}
+
 function trainingFamilies(state: GameState, t: Translate) {
   const rules = config.path_depth;
   const gates: Partial<Record<string, number>> = rules.building_gate;
-  const pct = (levels: number) => Math.round(rules.yield_per_level * levels * 100);
   return (Object.keys(rules.families) as Family[]).map((key) => {
     const s = familyState(state, key);
     const next = gates[String(s.level + 1)];
@@ -332,9 +339,7 @@ function trainingFamilies(state: GameState, t: Translate) {
       ...s,
       key,
       name: t(`pathdepth.family_${key}`),
-      yield_per_level_pct: pct(1),
-      yield_now_pct: pct(s.level),
-      yield_next_pct: s.level < rules.max_level ? pct(s.level + 1) : null,
+      gains: trainingEffects(s.level, t),
       missions: rules.families[key].map((mission) => t(`missions.${mission}_name`)),
       lock_reason:
         need === null ? null : t('pathdepth.ui_locked_building', { building: t('buildings.hangar'), level: need }),

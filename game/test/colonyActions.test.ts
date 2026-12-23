@@ -152,7 +152,7 @@ describe('salvage without a hangar', () => {
     expect(state.resources.regolith).toBe(regolith + finds.types[kind].rg);
     expect(state.apUsed.amount).toBe(finds.types[kind].ap);
     expect(tile).toMatchObject({ eventType: null, isDeepScanned: false });
-    expect(state.events.at(-1)?.event).toBe('colony.tile_salvaged');
+    expect(state.events.at(-1)).toMatchObject({ event: 'colony.tile_salvaged', params: { rg: finds.types[kind].rg } });
   });
 
   it('needs the AP', () => {
@@ -204,12 +204,12 @@ describe('find flights', () => {
   it('completing a flight brings the Regolith home and clears the tile; a lost or too large find stays', () => {
     const { state, tile } = withFind('find_medium', true);
     const regolith = state.resources.regolith;
-    expect(completeFindFlight(state, { q: tile.q, r: tile.r }, corvette)).toBe(false);
-    expect(completeFindFlight(state, { q: 99, r: 99 }, drone)).toBe(false);
-    expect(completeFindFlight(state, { q: tile.q, r: tile.r }, drone)).toBe(true);
+    expect(completeFindFlight(state, { q: tile.q, r: tile.r }, corvette)).toBeNull();
+    expect(completeFindFlight(state, { q: 99, r: 99 }, drone)).toBeNull();
+    expect(completeFindFlight(state, { q: tile.q, r: tile.r }, drone)).toBe(finds.types.find_medium.rg);
     expect(state.resources.regolith).toBe(regolith + finds.types.find_medium.rg);
     expect(tile).toMatchObject({ eventType: null, isDeepScanned: false });
-    expect(completeFindFlight(state, { q: tile.q, r: tile.r }, drone)).toBe(false);
+    expect(completeFindFlight(state, { q: tile.q, r: tile.r }, drone)).toBeNull();
   });
 });
 

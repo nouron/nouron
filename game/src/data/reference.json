@@ -315,18 +315,6 @@
       "max_status_points": 10,
       "is_active": 1,
       "phase": 2
-    },
-    {
-      "id": 93,
-      "purpose": "military",
-      "name": "techs_strategist",
-      "required_building_id": 25,
-      "required_building_level": 3,
-      "row": 0,
-      "column": 0,
-      "max_status_points": 10,
-      "is_active": 1,
-      "phase": 0
     }
   ],
   "researches": [

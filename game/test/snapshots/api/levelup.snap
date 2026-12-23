@@ -27,37 +27,54 @@
    "label": "⟦techtree.building_commandCenter⟧",
    "image_slug": "command-center",
    "description": "⟦buildings.commandCenter_desc⟧",
-   "effects_current_level": [
+   "effects": [
     {
-     "text": "⟦techtree.building_sciencelab⟧",
-     "chip": null
+     "label": "⟦techtree.gain_colonists⟧",
+     "cls": "Sup",
+     "now": "10",
+     "gain": ""
     },
     {
-     "text": "⟦techtree.building_hangar⟧",
-     "chip": null
+     "label": "⟦techtree.gain_advisor_slots⟧",
+     "cls": null,
+     "now": "2",
+     "gain": "+1"
     },
     {
-     "text": "⟦techtree.building_bar⟧",
-     "chip": null
+     "label": "⟦techtree.gain_fields⟧",
+     "cls": null,
+     "now": "9",
+     "gain": "+3"
     },
     {
-     "text": "⟦techtree.building_securityHub⟧",
-     "chip": null
+     "label": "⟦techtree.gain_building_level⟧",
+     "cls": null,
+     "now": "2",
+     "gain": "+1"
     },
     {
-     "text": "⟦techtree.building_uplinkStation⟧",
-     "chip": null
+     "label": "⟦techtree.gain_knowledge_level⟧",
+     "cls": null,
+     "now": "3",
+     "gain": ""
+    },
+    {
+     "label": "⟦techtree.gain_path_buildings⟧",
+     "cls": null,
+     "now": "1",
+     "gain": "+1"
     }
    ],
-   "unlocks_next_level": [
-    {
-     "text": "⟦techtree.building_infirmary⟧",
-     "chip": null
-    },
-    {
-     "text": "⟦techtree.techs_strategist⟧",
-     "chip": null
-    }
+   "unlocks_now": [
+    "⟦techtree.building_sciencelab⟧",
+    "⟦techtree.building_hangar⟧",
+    "⟦techtree.building_bar⟧",
+    "⟦techtree.building_securityHub⟧",
+    "⟦techtree.building_uplinkStation⟧",
+    "⟦techtree.gain_nexus_credit⟧"
+   ],
+   "unlocks_next": [
+    "⟦techtree.building_infirmary⟧"
    ],
    "required_list": [
     "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_bioFacility⟧\",\"level\":1}⟧"
@@ -763,6 +780,8 @@
     "spent": 1,
     "remaining": 0
    },
+   "rough_progress": 2,
+   "rough_progress_label": "⟦knowledge.rough_progress_2⟧",
    "status": "available"
   },
   "ap_available": 3,
@@ -1079,17 +1098,12 @@
       "required_desc": null,
       "required_list": [],
       "description": "⟦buildings.harvester_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [
-       {
-        "text": "⟦techtree.building_bioFacility⟧",
-        "chip": null
-       },
-       {
-        "text": "⟦techtree.knowledge_geology⟧",
-        "chip": null
-       }
+      "effects": [],
+      "unlocks_now": [
+       "⟦techtree.building_bioFacility⟧",
+       "⟦techtree.knowledge_geology⟧"
       ],
+      "unlocks_next": [],
       "max_level": 1,
       "key": "building_harvester",
       "image_slug": "harvester",
@@ -1098,22 +1112,6 @@
       "is_path": false,
       "instance_count": 1,
       "max_instances": 1,
-      "instances": [
-       {
-        "instance_id": 1,
-        "level": 1,
-        "max_level": 1,
-        "status_points": 16,
-        "max_status_points": 20,
-        "q": 1,
-        "r": 0,
-        "ap_cap": {
-         "cap": 2,
-         "spent": 0,
-         "remaining": 2
-        }
-       }
-      ],
       "tier_label": null,
       "workplaces": 2,
       "menu_buildable": false,
@@ -1140,37 +1138,54 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_bioFacility⟧\",\"level\":1}⟧"
       ],
       "description": "⟦buildings.commandCenter_desc⟧",
-      "unlocks_next_level": [
+      "effects": [
        {
-        "text": "⟦techtree.building_infirmary⟧",
-        "chip": null
+        "label": "⟦techtree.gain_colonists⟧",
+        "cls": "Sup",
+        "now": "10",
+        "gain": ""
        },
        {
-        "text": "⟦techtree.techs_strategist⟧",
-        "chip": null
+        "label": "⟦techtree.gain_advisor_slots⟧",
+        "cls": null,
+        "now": "2",
+        "gain": "+1"
+       },
+       {
+        "label": "⟦techtree.gain_fields⟧",
+        "cls": null,
+        "now": "9",
+        "gain": "+3"
+       },
+       {
+        "label": "⟦techtree.gain_building_level⟧",
+        "cls": null,
+        "now": "2",
+        "gain": "+1"
+       },
+       {
+        "label": "⟦techtree.gain_knowledge_level⟧",
+        "cls": null,
+        "now": "3",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_path_buildings⟧",
+        "cls": null,
+        "now": "1",
+        "gain": "+1"
        }
       ],
-      "effects_current_level": [
-       {
-        "text": "⟦techtree.building_sciencelab⟧",
-        "chip": null
-       },
-       {
-        "text": "⟦techtree.building_hangar⟧",
-        "chip": null
-       },
-       {
-        "text": "⟦techtree.building_bar⟧",
-        "chip": null
-       },
-       {
-        "text": "⟦techtree.building_securityHub⟧",
-        "chip": null
-       },
-       {
-        "text": "⟦techtree.building_uplinkStation⟧",
-        "chip": null
-       }
+      "unlocks_now": [
+       "⟦techtree.building_sciencelab⟧",
+       "⟦techtree.building_hangar⟧",
+       "⟦techtree.building_bar⟧",
+       "⟦techtree.building_securityHub⟧",
+       "⟦techtree.building_uplinkStation⟧",
+       "⟦techtree.gain_nexus_credit⟧"
+      ],
+      "unlocks_next": [
+       "⟦techtree.building_infirmary⟧"
       ],
       "max_level": 5,
       "key": "building_commandCenter",
@@ -1180,22 +1195,6 @@
       "is_path": false,
       "instance_count": 1,
       "max_instances": null,
-      "instances": [
-       {
-        "instance_id": 1,
-        "level": 2,
-        "max_level": 5,
-        "status_points": 20,
-        "max_status_points": 20,
-        "q": null,
-        "r": null,
-        "ap_cap": {
-         "cap": 2,
-         "spent": 1,
-         "remaining": 1
-        }
-       }
-      ],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -1227,17 +1226,19 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_harvester⟧\",\"level\":1}⟧"
       ],
       "description": "⟦buildings.bioFacility_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [
+      "effects": [
        {
-        "text": "⟦techtree.building_commandCenter⟧",
-        "chip": null
-       },
-       {
-        "text": "⟦techtree.knowledge_agronomy⟧",
-        "chip": null
+        "label": "⟦techtree.gain_organics⟧",
+        "cls": "Or",
+        "now": "16",
+        "gain": "+20"
        }
       ],
+      "unlocks_now": [
+       "⟦techtree.building_commandCenter⟧",
+       "⟦techtree.knowledge_agronomy⟧"
+      ],
+      "unlocks_next": [],
       "max_level": 3,
       "key": "building_bioFacility",
       "image_slug": "bio-facility",
@@ -1246,22 +1247,6 @@
       "is_path": false,
       "instance_count": 1,
       "max_instances": null,
-      "instances": [
-       {
-        "instance_id": 1,
-        "level": 1,
-        "max_level": 3,
-        "status_points": 20,
-        "max_status_points": 20,
-        "q": 1,
-        "r": 0,
-        "ap_cap": {
-         "cap": 2,
-         "spent": 0,
-         "remaining": 2
-        }
-       }
-      ],
       "tier_label": null,
       "workplaces": 2,
       "menu_buildable": true,
@@ -1288,8 +1273,16 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":1}⟧"
       ],
       "description": "⟦buildings.housingComplex_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_colonists⟧",
+        "cls": "Sup",
+        "now": "8",
+        "gain": "+8"
+       }
+      ],
+      "unlocks_now": [],
+      "unlocks_next": [],
       "max_level": 3,
       "key": "building_housingComplex",
       "image_slug": "housing-complex",
@@ -1298,22 +1291,6 @@
       "is_path": false,
       "instance_count": 1,
       "max_instances": 6,
-      "instances": [
-       {
-        "instance_id": 1,
-        "level": 1,
-        "max_level": 3,
-        "status_points": 16,
-        "max_status_points": 20,
-        "q": 0,
-        "r": 1,
-        "ap_cap": {
-         "cap": 2,
-         "spent": 0,
-         "remaining": 2
-        }
-       }
-      ],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": true,
@@ -1340,8 +1317,6 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":1}⟧"
       ],
       "description": "⟦advisors.engineer_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
       "max_level": null,
       "key": "techs_engineer",
       "image_slug": null,
@@ -1350,7 +1325,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -1377,8 +1351,11 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":1}⟧"
       ],
       "description": "⟦knowledge.construction_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [],
+      "unlocks_now": [],
+      "unlocks_next": [
+       "⟦missions.mission_salvage_sweep_name⟧"
+      ],
       "max_level": 5,
       "key": "knowledge_construction",
       "image_slug": null,
@@ -1387,7 +1364,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -1401,8 +1377,8 @@
        "spent": 1,
        "remaining": 0
       },
-      "rough_progress": null,
-      "rough_progress_label": null,
+      "rough_progress": 2,
+      "rough_progress_label": "⟦knowledge.rough_progress_2⟧",
       "bonus_progress": false,
       "investable": true
      },
@@ -1422,17 +1398,22 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_bioFacility⟧\",\"level\":1}⟧"
       ],
       "description": "⟦knowledge.agronomy_desc⟧",
-      "unlocks_next_level": [
+      "effects": [
        {
-        "text": "⟦techtree.effect_agrardom_yield⟧",
-        "chip": {
-         "abbr": "OR",
-         "cls": "Or",
-         "value": "+1/Sol"
-        }
+        "label": "⟦techtree.gain_trust⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+1"
+       },
+       {
+        "label": "⟦techtree.gain_agrardom_organics⟧",
+        "cls": "Or",
+        "now": "",
+        "gain": "+1"
        }
       ],
-      "effects_current_level": [],
+      "unlocks_now": [],
+      "unlocks_next": [],
       "max_level": 5,
       "key": "knowledge_agronomy",
       "image_slug": null,
@@ -1441,7 +1422,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -1476,21 +1456,22 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_harvester⟧\",\"level\":1}⟧"
       ],
       "description": "⟦knowledge.geology_desc⟧",
-      "unlocks_next_level": [
+      "effects": [
        {
-        "text": "⟦techtree.effect_harvester_yield⟧",
-        "chip": {
-         "abbr": "RG",
-         "cls": "Rg",
-         "value": "+3/Sol"
-        }
+        "label": "⟦techtree.gain_harvester_regolith⟧",
+        "cls": "Rg",
+        "now": "",
+        "gain": "+3"
        },
        {
-        "text": "-3% ⟦techtree.effect_instability_risk⟧",
-        "chip": null
+        "label": "⟦techtree.gain_instability_risk⟧",
+        "cls": null,
+        "now": "",
+        "gain": "−3 %"
        }
       ],
-      "effects_current_level": [],
+      "unlocks_now": [],
+      "unlocks_next": [],
       "max_level": 5,
       "key": "knowledge_geology",
       "image_slug": null,
@@ -1499,7 +1480,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -1539,8 +1519,24 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":2}⟧"
       ],
       "description": "⟦buildings.uplinkStation_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_credits⟧",
+        "cls": "Cr",
+        "now": "",
+        "gain": "+45"
+       },
+       {
+        "label": "⟦techtree.gain_import_time⟧",
+        "cls": null,
+        "now": "",
+        "gain": "5"
+       }
+      ],
+      "unlocks_now": [],
+      "unlocks_next": [
+       "⟦techtree.gain_nexus_import⟧"
+      ],
       "max_level": 3,
       "key": "building_uplinkStation",
       "image_slug": "uplink-station",
@@ -1549,7 +1545,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": true,
@@ -1576,21 +1571,32 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":2}⟧"
       ],
       "description": "⟦buildings.hangar_desc⟧",
-      "unlocks_next_level": [
+      "effects": [
        {
-        "text": "⟦techtree.ship_drone⟧",
-        "chip": null
+        "label": "⟦techtree.gain_bays⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+1"
        },
        {
-        "text": "⟦techtree.techs_pilot⟧",
-        "chip": null
+        "label": "⟦techtree.gain_training⟧",
+        "cls": null,
+        "now": "",
+        "gain": "2"
        },
        {
-        "text": "⟦techtree.knowledge_cartography⟧",
-        "chip": null
+        "label": "⟦techtree.gain_training_kinds⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+2"
        }
       ],
-      "effects_current_level": [],
+      "unlocks_now": [],
+      "unlocks_next": [
+       "⟦techtree.ship_drone⟧",
+       "⟦techtree.techs_pilot⟧",
+       "⟦techtree.knowledge_cartography⟧"
+      ],
       "max_level": 3,
       "key": "building_hangar",
       "image_slug": "hangar",
@@ -1599,7 +1605,6 @@
       "is_path": true,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": true,
@@ -1626,22 +1631,19 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":2}⟧"
       ],
       "description": "⟦buildings.sciencelab_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [
-       {
-        "text": "⟦techtree.techs_scientist⟧",
-        "chip": null
-       }
+      "effects": [],
+      "unlocks_now": [
+       "⟦techtree.techs_scientist⟧"
       ],
+      "unlocks_next": [],
       "max_level": 5,
       "key": "building_sciencelab",
       "image_slug": "sciencelab",
       "hire_cost": null,
       "is_instanced": false,
       "is_path": true,
-      "instance_count": 1,
+      "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 6,
       "menu_buildable": true,
@@ -1668,17 +1670,43 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":2}⟧"
       ],
       "description": "⟦buildings.bar_desc⟧",
-      "unlocks_next_level": [
+      "effects": [
        {
-        "text": "⟦techtree.techs_trader⟧",
-        "chip": null
+        "label": "⟦techtree.gain_trust⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+2"
        },
        {
-        "text": "⟦techtree.knowledge_trade⟧",
-        "chip": null
+        "label": "⟦techtree.gain_bar_offers⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+2"
+       },
+       {
+        "label": "⟦techtree.gain_bar_duration⟧",
+        "cls": null,
+        "now": "",
+        "gain": "2"
+       },
+       {
+        "label": "⟦techtree.gain_bar_encounter⟧",
+        "cls": null,
+        "now": "",
+        "gain": "20 %"
+       },
+       {
+        "label": "⟦techtree.gain_bar_concern⟧",
+        "cls": null,
+        "now": "",
+        "gain": "10 %"
        }
       ],
-      "effects_current_level": [],
+      "unlocks_now": [],
+      "unlocks_next": [
+       "⟦techtree.techs_trader⟧",
+       "⟦techtree.knowledge_trade⟧"
+      ],
       "max_level": 3,
       "key": "building_bar",
       "image_slug": "cantina",
@@ -1687,7 +1715,6 @@
       "is_path": true,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": true,
@@ -1714,13 +1741,30 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":2}⟧"
       ],
       "description": "⟦buildings.securityHub_desc⟧",
-      "unlocks_next_level": [
+      "effects": [
        {
-        "text": "⟦techtree.knowledge_defense⟧",
-        "chip": null
+        "label": "⟦techtree.gain_trust⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+1"
+       },
+       {
+        "label": "⟦techtree.gain_storm_damage⟧",
+        "cls": null,
+        "now": "",
+        "gain": "−25 %"
+       },
+       {
+        "label": "⟦techtree.gain_trust_loss⟧",
+        "cls": null,
+        "now": "",
+        "gain": "−1"
        }
       ],
-      "effects_current_level": [],
+      "unlocks_now": [],
+      "unlocks_next": [
+       "⟦techtree.knowledge_defense⟧"
+      ],
       "max_level": 3,
       "key": "building_securityHub",
       "image_slug": "security-hub",
@@ -1729,7 +1773,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": true,
@@ -1756,8 +1799,6 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
       ],
       "description": "⟦advisors.pilot_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
       "max_level": null,
       "key": "techs_pilot",
       "image_slug": null,
@@ -1766,7 +1807,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -1793,8 +1833,6 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_sciencelab⟧\",\"level\":1}⟧"
       ],
       "description": "⟦advisors.scientist_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
       "max_level": null,
       "key": "techs_scientist",
       "image_slug": null,
@@ -1803,7 +1841,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -1830,8 +1867,6 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_bar⟧\",\"level\":1}⟧"
       ],
       "description": "⟦advisors.trader_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
       "max_level": null,
       "key": "techs_trader",
       "image_slug": null,
@@ -1840,7 +1875,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -1867,13 +1901,24 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_securityHub⟧\",\"level\":1}⟧"
       ],
       "description": "⟦knowledge.defense_desc⟧",
-      "unlocks_next_level": [
+      "effects": [
        {
-        "text": "-3% ⟦techtree.effect_storm_risk⟧",
-        "chip": null
+        "label": "⟦techtree.gain_trust⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+1"
+       },
+       {
+        "label": "⟦techtree.gain_storm_risk⟧",
+        "cls": null,
+        "now": "",
+        "gain": "−3 %"
        }
       ],
-      "effects_current_level": [],
+      "unlocks_now": [],
+      "unlocks_next": [
+       "⟦missions.mission_perimeter_patrol_name⟧"
+      ],
       "max_level": 5,
       "key": "knowledge_defense",
       "image_slug": null,
@@ -1882,7 +1927,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -1917,8 +1961,11 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
       ],
       "description": "⟦knowledge.cartography_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [],
+      "unlocks_now": [],
+      "unlocks_next": [
+       "⟦missions.mission_data_sweep_name⟧"
+      ],
       "max_level": 5,
       "key": "knowledge_cartography",
       "image_slug": null,
@@ -1927,7 +1974,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -1962,8 +2008,36 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
       ],
       "description": "⟦ships.drone_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_ship_price⟧",
+        "cls": "Cr",
+        "now": "300",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_ship_delivery⟧",
+        "cls": null,
+        "now": "1",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_ship_wear⟧",
+        "cls": null,
+        "now": "1⟦techtree.decimal_mark⟧5",
+        "gain": ""
+       }
+      ],
+      "unlocks_now": [
+       "⟦missions.mission_courier_run_name⟧",
+       "⟦missions.mission_recon_flight_name⟧",
+       "⟦missions.mission_find_salvage_name⟧",
+       "⟦missions.mission_data_sweep_name⟧",
+       "⟦missions.mission_long_range_expedition_name⟧",
+       "⟦techtree.gain_find_small⟧",
+       "⟦techtree.gain_find_medium⟧"
+      ],
+      "unlocks_next": [],
       "max_level": null,
       "key": "ship_drone",
       "image_slug": null,
@@ -1972,7 +2046,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -1999,17 +2072,24 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_bar⟧\",\"level\":1}⟧"
       ],
       "description": "⟦knowledge.trade_desc⟧",
-      "unlocks_next_level": [
+      "effects": [
        {
-        "text": "+2% ⟦techtree.effect_trade_price⟧",
-        "chip": null
+        "label": "⟦techtree.gain_trade_advantage⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+2 %"
        },
        {
-        "text": "+1% ⟦techtree.effect_negotiate⟧",
-        "chip": null
+        "label": "⟦techtree.gain_negotiate⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+1 %"
        }
       ],
-      "effects_current_level": [],
+      "unlocks_now": [],
+      "unlocks_next": [
+       "⟦missions.mission_trade_convoy_name⟧"
+      ],
       "max_level": 5,
       "key": "knowledge_trade",
       "image_slug": null,
@@ -2018,7 +2098,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -2058,8 +2137,38 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":2}⟧"
       ],
       "description": "⟦ships.freighter_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_ship_price⟧",
+        "cls": "Cr",
+        "now": "500",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_ship_delivery⟧",
+        "cls": null,
+        "now": "2",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_ship_wear⟧",
+        "cls": null,
+        "now": "1",
+        "gain": ""
+       }
+      ],
+      "unlocks_now": [
+       "⟦missions.mission_find_salvage_name⟧",
+       "⟦missions.mission_supply_run_name⟧",
+       "⟦missions.mission_trade_convoy_name⟧",
+       "⟦missions.mission_aid_transport_name⟧",
+       "⟦missions.mission_salvage_sweep_name⟧",
+       "⟦missions.mission_ruin_expedition_name⟧",
+       "⟦techtree.gain_find_small⟧",
+       "⟦techtree.gain_find_medium⟧",
+       "⟦techtree.gain_find_large⟧"
+      ],
+      "unlocks_next": [],
       "max_level": null,
       "key": "ship_freighter",
       "image_slug": null,
@@ -2068,7 +2177,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -2095,13 +2203,24 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":3}⟧"
       ],
       "description": "⟦buildings.infirmary_desc⟧",
-      "unlocks_next_level": [
+      "effects": [
        {
-        "text": "⟦techtree.knowledge_health⟧",
-        "chip": null
+        "label": "⟦techtree.gain_trust⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+3"
+       },
+       {
+        "label": "⟦techtree.gain_illness_risk⟧",
+        "cls": null,
+        "now": "",
+        "gain": "−8 %"
        }
       ],
-      "effects_current_level": [],
+      "unlocks_now": [],
+      "unlocks_next": [
+       "⟦techtree.knowledge_health⟧"
+      ],
       "max_level": 3,
       "key": "building_infirmary",
       "image_slug": "infirmary",
@@ -2110,7 +2229,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": true,
@@ -2137,13 +2255,22 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_infirmary⟧\",\"level\":1}⟧"
       ],
       "description": "⟦knowledge.health_desc⟧",
-      "unlocks_next_level": [
+      "effects": [
        {
-        "text": "-3% ⟦techtree.effect_plague_risk⟧",
-        "chip": null
+        "label": "⟦techtree.gain_trust⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+2"
+       },
+       {
+        "label": "⟦techtree.gain_illness_risk⟧",
+        "cls": null,
+        "now": "",
+        "gain": "−3 %"
        }
       ],
-      "effects_current_level": [],
+      "unlocks_now": [],
+      "unlocks_next": [],
       "max_level": 5,
       "key": "knowledge_health",
       "image_slug": null,
@@ -2152,7 +2279,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -2192,8 +2318,16 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":4}⟧"
       ],
       "description": "⟦buildings.tradingPost_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_trade_bar⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+12 %"
+       }
+      ],
+      "unlocks_now": [],
+      "unlocks_next": [],
       "max_level": 3,
       "key": "building_tradingPost",
       "image_slug": "trading-post",
@@ -2202,7 +2336,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": true,
@@ -2229,8 +2362,33 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":3}⟧"
       ],
       "description": "⟦ships.corvette_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_ship_price⟧",
+        "cls": "Cr",
+        "now": "800",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_ship_delivery⟧",
+        "cls": null,
+        "now": "3",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_ship_wear⟧",
+        "cls": null,
+        "now": "0⟦techtree.decimal_mark⟧75",
+        "gain": ""
+       }
+      ],
+      "unlocks_now": [
+       "⟦missions.mission_salvage_sweep_name⟧",
+       "⟦missions.mission_ruin_expedition_name⟧",
+       "⟦missions.mission_escort_convoy_name⟧",
+       "⟦missions.mission_perimeter_patrol_name⟧"
+      ],
+      "unlocks_next": [],
       "max_level": null,
       "key": "ship_corvette",
       "image_slug": null,
@@ -2239,7 +2397,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": false,
@@ -2266,8 +2423,16 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":5}⟧"
       ],
       "description": "⟦buildings.monument_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_trust⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+2"
+       }
+      ],
+      "unlocks_now": [],
+      "unlocks_next": [],
       "max_level": 1,
       "key": "building_monument",
       "image_slug": "monument",
@@ -2276,7 +2441,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": true,
@@ -2303,8 +2467,16 @@
        "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":4}⟧"
       ],
       "description": "⟦buildings.temple_desc⟧",
-      "unlocks_next_level": [],
-      "effects_current_level": [],
+      "effects": [
+       {
+        "label": "⟦techtree.gain_trust⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+2"
+       }
+      ],
+      "unlocks_now": [],
+      "unlocks_next": [],
       "max_level": 1,
       "key": "building_temple",
       "image_slug": "temple",
@@ -2313,7 +2485,6 @@
       "is_path": false,
       "instance_count": 0,
       "max_instances": null,
-      "instances": [],
       "tier_label": null,
       "workplaces": 0,
       "menu_buildable": true,

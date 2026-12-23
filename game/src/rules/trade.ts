@@ -12,7 +12,7 @@ import { booked } from './ledger.ts';
 export type Channel = 'bar' | 'merchant' | 'nexus';
 
 /** Handelsposten tier from which a channel gets its discount. */
-const TRADING_POST_TIER: Record<Channel, number> = { bar: 1, merchant: 2, nexus: 3 };
+export const TRADING_POST_TIER: Record<Channel, number> = { bar: 1, merchant: 2, nexus: 3 };
 
 /** Trader advisor rank, 0 without one. A locked advisor does not count. */
 export function consulRank(state: GameState): number {

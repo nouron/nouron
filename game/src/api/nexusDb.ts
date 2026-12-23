@@ -2,9 +2,9 @@
 import { config, reference } from '../data.ts';
 import { levelupAp, levelupRegolith, placementCost } from '../rules/economy.ts';
 import { COMMAND_CENTER, HANGAR, SCIENCELAB } from '../rules/ids.ts';
+import { advisorArchive, buildingArchive, isAdvisor, isShip, knowledgeArchive, shipArchive } from './gains.ts';
 import type { Translate } from './i18n.ts';
 import type { Routes } from './index.ts';
-import { effectsAt } from './techtree.ts';
 
 interface Row {
   id: number;
@@ -46,6 +46,7 @@ function buildings(t: Translate) {
         [4, compounds],
       ].filter(([, amount]) => (amount ?? 0) > 0),
     ) as Record<number, number>;
+    const { effects, unlocks } = buildingArchive(b.id, maxLevel, t);
     return {
       key: b.name,
       label: t(`techtree.${b.name}`),
@@ -62,7 +63,9 @@ function buildings(t: Translate) {
         level: i + 1,
         ap: levelupAp(b.id, i + 1),
         regolith: levelupRegolith(b.id, i + 1),
+        unlocks: unlocks[i] ?? [],
       })),
+      effects,
       is_path: [SCIENCELAB, HANGAR, 52].includes(b.id),
     };
   });
@@ -70,18 +73,12 @@ function buildings(t: Translate) {
 
 function knowledge(t: Translate) {
   return listed(reference.researches).map((r) => {
-    const key = r.name.replace(/^knowledge_/, '');
-    const definition = (
-      config.knowledge as Partial<Record<string, { trust_per_lv?: number; levelup_costs: Record<string, number> }>>
-    )[key];
-    const trust = definition?.trust_per_lv ?? 0;
-    const levels = Object.entries(definition?.levelup_costs ?? {}).map(([level, ap]) => ({
-      level: Number(level),
+    const key = r.name.replace(/^knowledge_/, '') as keyof typeof config.knowledge;
+    const { effects, unlocks } = knowledgeArchive(key, t);
+    const levels = Object.values(config.knowledge[key].levelup_costs).map((ap, i) => ({
+      level: i + 1,
       ap,
-      effects: [
-        ...effectsAt(key, Number(level), t).map((line) => line.text + (line.chip ? ` ${line.chip.value}` : '')),
-        ...(trust === 0 ? [] : [t('nexusdb.effect_trust', { n: `${trust > 0 ? '+' : ''}${String(trust)}` })]),
-      ],
+      unlocks: unlocks[i] ?? [],
     }));
     return {
       key: r.name,
@@ -90,6 +87,7 @@ function knowledge(t: Translate) {
       requires: requirements(r, t),
       max_level: levels.length,
       levels,
+      effects,
     };
   });
 }
@@ -97,14 +95,14 @@ function knowledge(t: Translate) {
 function ships(t: Translate) {
   return listed(reference.ships).map((r) => {
     const key = r.name.replace(/^ship_/, '');
-    const ship = (config.ships as Partial<Record<string, { nexus_cost: number; nexus_delivery_ticks: number }>>)[key];
+    const { effects = [], unlocks = [] } = isShip(key) ? shipArchive(key, t) : {};
     return {
       key: r.name,
       label: t(`ships.${key}`),
       description: t(`techtree.desc_techs_${key}`),
       requires: requirements(r, t),
-      nexus_cost: ship?.nexus_cost ?? 0,
-      delivery_sols: ship?.nexus_delivery_ticks ?? 0,
+      effects,
+      levels: unlocks.map((names, i) => ({ level: i + 1, unlocks: names })),
     };
   });
 }
@@ -115,55 +113,32 @@ const FOCUS: Partial<Record<string, string>> = {
   trader: 'building_bar',
 };
 
-function ranks(key: string, hireCost: number, t: Translate) {
-  const game = config.game;
-  const at = (table: object, rank: string): number => (table as Partial<Record<string, number>>)[rank] ?? 0;
-  return Object.entries(game.advisor.upkeep).map(([rank, upkeep]) => {
-    const n = (value: number) => ({ n: value });
-    const cap = at(game.advisor.cap_bonus_per_rank, rank);
-    const bonuses = [t('nexusdb.bonus_ap', n(at(game.advisor.ap_per_rank, rank)))];
-    if (key === 'engineer') bonuses.push(t('nexusdb.bonus_ap_cap', n(game.build.ap_cap_per_sol.base + cap)));
-    else if (key === 'scientist') {
-      bonuses.push(t('nexusdb.bonus_ap_cap_lab', n(game.knowledge_ap_cap_per_sol.base + cap)));
-    } else if (key === 'pilot') {
-      bonuses.push(
-        t('nexusdb.bonus_ap_cap_training', n(config.path_depth.training_ap_cap_per_sol.base + cap)),
-        t(
-          'nexusdb.bonus_mission_chance',
-          n(Math.round(Number(rank) * game.missions.difficulty.pilot_rank_bonus_pct * 100)),
-        ),
-      );
-    } else if (key === 'trader') {
-      bonuses.push(
-        t('nexusdb.bonus_ship_discount', n(at(game.hangar.consul_ap_discount, rank))),
-        t('nexusdb.bonus_merchant_forecast', n(at(game.merchant.forecast_sols, rank))),
-      );
-    }
-    return {
-      rank: Number(rank),
-      cost: rank === '1' ? hireCost : at(game.advisor.promotion_costs, rank),
-      upkeep,
-      bonuses,
-    };
-  });
+function ranks(hireCost: number) {
+  const { upkeep, promotion_costs: promotion } = config.game.advisor;
+  return Object.entries(upkeep).map(([rank, credits]) => ({
+    rank: Number(rank),
+    cost: rank === '1' ? hireCost : ((promotion as Partial<Record<string, number>>)[rank] ?? 0),
+    upkeep: credits,
+  }));
 }
 
 function advisors(t: Translate) {
-  return listed(reference.personell)
-    .filter((r) => r.name !== 'techs_strategist')
-    .map((r) => {
-      const key = r.name.replace(/^techs_/, '');
-      const hireCost = (config.advisors as Partial<Record<string, { credits: number }>>)[key]?.credits ?? 0;
-      return {
-        key: r.name,
-        label: t(`advisors.${key}`),
-        description: t(`advisors.${key}_desc`),
-        requires: requirements(r, t),
-        hire_cost: hireCost,
-        focus_building: FOCUS[key] ?? null,
-        ranks: ranks(key, hireCost, t),
-      };
-    });
+  return listed(reference.personell).map((r) => {
+    const key = r.name.replace(/^techs_/, '');
+    const hireCost = (config.advisors as Partial<Record<string, { credits: number }>>)[key]?.credits ?? 0;
+    const { effects = [], unlocks = [] } = isAdvisor(key) ? advisorArchive(key, t) : {};
+    return {
+      key: r.name,
+      label: t(`advisors.${key}`),
+      description: t(`advisors.${key}_desc`),
+      requires: requirements(r, t),
+      hire_cost: hireCost,
+      focus_building: FOCUS[key] ?? null,
+      ranks: ranks(hireCost),
+      effects,
+      levels: unlocks.map((names, i) => ({ level: i + 1, unlocks: names })),
+    };
+  });
 }
 
 export const nexusDbRoutes: Routes = {

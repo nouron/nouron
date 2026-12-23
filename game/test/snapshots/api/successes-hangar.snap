@@ -27,17 +27,12 @@
    "label": "⟦techtree.building_harvester⟧",
    "image_slug": "harvester",
    "description": "⟦buildings.harvester_desc⟧",
-   "effects_current_level": [
-    {
-     "text": "⟦techtree.building_bioFacility⟧",
-     "chip": null
-    },
-    {
-     "text": "⟦techtree.knowledge_geology⟧",
-     "chip": null
-    }
+   "effects": [],
+   "unlocks_now": [
+    "⟦techtree.building_bioFacility⟧",
+    "⟦techtree.knowledge_geology⟧"
    ],
-   "unlocks_next_level": [],
+   "unlocks_next": [],
    "required_list": [],
    "workplaces": 2,
    "in_transit": true,
@@ -99,6 +94,36 @@
      "id": 2,
      "ship_id": 85,
      "name": "ship_drone",
+     "effects": [
+      {
+       "label": "⟦techtree.gain_ship_price⟧",
+       "cls": "Cr",
+       "now": "300",
+       "gain": ""
+      },
+      {
+       "label": "⟦techtree.gain_ship_delivery⟧",
+       "cls": null,
+       "now": "1",
+       "gain": ""
+      },
+      {
+       "label": "⟦techtree.gain_ship_wear⟧",
+       "cls": null,
+       "now": "1⟦techtree.decimal_mark⟧5",
+       "gain": ""
+      }
+     ],
+     "unlocks_now": [
+      "⟦missions.mission_courier_run_name⟧",
+      "⟦missions.mission_recon_flight_name⟧",
+      "⟦missions.mission_find_salvage_name⟧",
+      "⟦missions.mission_data_sweep_name⟧",
+      "⟦missions.mission_long_range_expedition_name⟧",
+      "⟦techtree.gain_find_small⟧",
+      "⟦techtree.gain_find_medium⟧"
+     ],
+     "unlocks_next": [],
      "description": "⟦ships.drone_desc⟧",
      "required_list": [
       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
@@ -161,6 +186,36 @@
      "id": 1,
      "ship_id": 85,
      "name": "ship_drone",
+     "effects": [
+      {
+       "label": "⟦techtree.gain_ship_price⟧",
+       "cls": "Cr",
+       "now": "300",
+       "gain": ""
+      },
+      {
+       "label": "⟦techtree.gain_ship_delivery⟧",
+       "cls": null,
+       "now": "1",
+       "gain": ""
+      },
+      {
+       "label": "⟦techtree.gain_ship_wear⟧",
+       "cls": null,
+       "now": "1⟦techtree.decimal_mark⟧5",
+       "gain": ""
+      }
+     ],
+     "unlocks_now": [
+      "⟦missions.mission_courier_run_name⟧",
+      "⟦missions.mission_recon_flight_name⟧",
+      "⟦missions.mission_find_salvage_name⟧",
+      "⟦missions.mission_data_sweep_name⟧",
+      "⟦missions.mission_long_range_expedition_name⟧",
+      "⟦techtree.gain_find_small⟧",
+      "⟦techtree.gain_find_medium⟧"
+     ],
+     "unlocks_next": [],
      "description": "⟦ships.drone_desc⟧",
      "required_list": [
       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
@@ -240,6 +295,36 @@
     "id": 2,
     "ship_id": 85,
     "name": "ship_drone",
+    "effects": [
+     {
+      "label": "⟦techtree.gain_ship_price⟧",
+      "cls": "Cr",
+      "now": "300",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_ship_delivery⟧",
+      "cls": null,
+      "now": "1",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_ship_wear⟧",
+      "cls": null,
+      "now": "1⟦techtree.decimal_mark⟧5",
+      "gain": ""
+     }
+    ],
+    "unlocks_now": [
+     "⟦missions.mission_courier_run_name⟧",
+     "⟦missions.mission_recon_flight_name⟧",
+     "⟦missions.mission_find_salvage_name⟧",
+     "⟦missions.mission_data_sweep_name⟧",
+     "⟦missions.mission_long_range_expedition_name⟧",
+     "⟦techtree.gain_find_small⟧",
+     "⟦techtree.gain_find_medium⟧"
+    ],
+    "unlocks_next": [],
     "description": "⟦ships.drone_desc⟧",
     "required_list": [
      "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
@@ -318,6 +403,8 @@
     "spent": 0,
     "remaining": 3
    },
+   "rough_progress": null,
+   "rough_progress_label": null,
    "status": "built"
   },
   "ap_available": 7,
