@@ -2,6 +2,7 @@
 // The ruin expedition is not ported: the PHP game never generates a ruin to fly to.
 import { RuleError } from '../action.ts';
 import { config } from '../data.ts';
+import { record } from '../events.ts';
 import { crc32, reduceSeed, seededInt } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { advisorId, apAvailable, spendAp, isLocked } from './ap.ts';
@@ -64,10 +65,6 @@ function addShip(state: GameState, ship: Omit<Ship, 'id' | 'statusPoints' | 'apS
   state.ships.push({ id: state.nextShipId++, statusPoints: maxStatus(), apSpent: 0, ...ship });
 }
 
-const log = (state: GameState, event: string, params?: Record<string, unknown>): void => {
-  state.events.push({ tick: state.tick, event, area: 'colony', ...(params ? { params } : {}) });
-};
-
 /** The gift drone lands on the apron with the first hangar level, once. */
 export function ensureGiftDrone(state: GameState): void {
   if (hangarLevel(state) < 1 || shipInBay(state, APRON)) return;
@@ -78,7 +75,7 @@ export function ensureGiftDrone(state: GameState): void {
     deliverAtTick: state.tick,
     pendingUntilTick: null,
   });
-  log(state, 'hangar.gift_drone');
+  record(state, 'hangar.gift_drone');
 }
 
 /** Builds towards the first free bay, or waits for one. */
@@ -315,7 +312,7 @@ export function hangarMissions(state: GameState): void {
       ship.state = 'docked';
       mission.state = 'aborted';
       mission.recallTick = state.tick;
-      log(state, 'hangar.mission_aborted', { mission_key: mission.key });
+      record(state, 'hangar.mission_aborted', { mission_key: mission.key });
       continue;
     }
     ship.statusPoints = status;
@@ -346,10 +343,12 @@ export function hangarMissions(state: GameState): void {
     ship.state = 'docked';
     mission.state = 'completed';
     mission.succeeded = success;
-    log(state, success ? 'hangar.mission_completed' : 'hangar.mission_failed', {
-      mission_key: mission.key,
-      ...(success ? { rewards } : {}),
-      ...(!success && mission.key === FIND_MISSION ? { find_missing: true } : {}),
-    });
+    if (success) record(state, 'hangar.mission_completed', { mission_key: mission.key, rewards });
+    else {
+      record(state, 'hangar.mission_failed', {
+        mission_key: mission.key,
+        ...(mission.key === FIND_MISSION ? { find_missing: true } : {}),
+      });
+    }
   }
 }

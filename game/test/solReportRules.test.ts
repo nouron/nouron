@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { GameEvent } from '../src/events.ts';
 import { newRun } from '../src/rules/newRun.ts';
 import { solReport, taskLabel, type Translate } from '../src/rules/solReport.ts';
 import type { GameState } from '../src/state.ts';
@@ -12,7 +13,7 @@ function report(change: (after: GameState) => void, events: [string, Record<stri
   after.tick = 5;
   change(after);
   for (const [event, params] of events)
-    after.events.push({ tick: 5, event, area: 'colony', ...(params ? { params } : {}) });
+    after.events.push({ tick: 5, event, area: 'colony', ...(params ? { params } : {}) } as GameEvent);
   return solReport(before, after, t);
 }
 const lines = (r: ReturnType<typeof report>, key: string) => r.groups.find((g) => g.key === key)?.lines ?? [];

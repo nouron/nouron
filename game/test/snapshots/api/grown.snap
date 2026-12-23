@@ -11053,7 +11053,32 @@
     "sol": 6,
     "event": "colony.nexus_import_requested",
     "area": "colony",
-    "segments": [],
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.nexus_import_requested⟧: "
+     },
+     {
+      "type": "amount",
+      "abbr": "Rg",
+      "value": 20,
+      "variant": "res"
+     },
+     {
+      "type": "text",
+      "value": "⟦comm_log.seg_for⟧"
+     },
+     {
+      "type": "amount",
+      "abbr": "CR",
+      "value": 700,
+      "variant": "res"
+     },
+     {
+      "type": "text",
+      "value": "⟦comm_log.seg_arrives|{\"sol\":9}⟧"
+     }
+    ],
     "text": "colony.nexus_import_requested"
    },
    {
@@ -11061,7 +11086,32 @@
     "sol": 6,
     "event": "colony.compounds_imported",
     "area": "colony",
-    "segments": [],
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.compounds_imported⟧: "
+     },
+     {
+      "type": "amount",
+      "abbr": "CO",
+      "value": 5,
+      "variant": "res"
+     },
+     {
+      "type": "text",
+      "value": "⟦comm_log.seg_for⟧"
+     },
+     {
+      "type": "amount",
+      "abbr": "CR",
+      "value": 825,
+      "variant": "res"
+     },
+     {
+      "type": "text",
+      "value": "."
+     }
+    ],
     "text": "colony.compounds_imported"
    },
    {

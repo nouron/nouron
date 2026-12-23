@@ -1,17 +1,14 @@
 // Nexus delivery and repayment: the two announced tasks the player acts on.
 import { RuleError } from '../action.ts';
 import { config } from '../data.ts';
+import { type EventName, record } from '../events.ts';
 import type { GameState } from '../state.ts';
 import { levelOf } from './economy.ts';
 import { UPLINK_STATION } from './ids.ts';
 import { booked } from './ledger.ts';
 
-const log = (state: GameState, event: string): void => {
-  state.events.push({ tick: state.tick, event, area: 'colony' });
-};
-
 /** Times the task was done, if it is still open; refuses otherwise. */
-function progress(state: GameState, taskKey: string, event: string, interval: number, prefix: string): number {
+function progress(state: GameState, taskKey: string, event: EventName, interval: number, prefix: string): number {
   const objective = state.run.objectives.find((o) => o.taskKey === taskKey && o.completedAt === null);
   const past = state.events.filter((e) => e.event === event);
   if (!objective || past.length >= objective.target) throw new RuleError(`${prefix}_not_active`);
@@ -36,7 +33,11 @@ export function deliver(state: GameState): void {
   booked('nexus_delivery', -task.packet_regolith);
   resources.organics -= task.packet_organics;
   resources.compounds -= task.packet_compounds;
-  log(state, 'colony.nexus_delivery');
+  record(state, 'colony.nexus_delivery', {
+    regolith: task.packet_regolith,
+    organics: task.packet_organics,
+    compounds: task.packet_compounds,
+  });
 }
 
 export function repay(state: GameState): void {
@@ -48,5 +49,5 @@ export function repay(state: GameState): void {
   if (state.resources.credits < due) throw new RuleError('repayment_no_credits');
   state.resources.credits -= due;
   state.run.nexusDebt = Math.min(state.run.nexusDebt, planned(done + 1));
-  log(state, 'colony.nexus_repayment');
+  record(state, 'colony.nexus_repayment', { cost: due });
 }

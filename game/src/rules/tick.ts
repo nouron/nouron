@@ -2,6 +2,7 @@
 // credits and advisor upkeep. The order of the phases is part of the behaviour.
 import { isLocked } from './ap.ts';
 import { buildingById, config } from '../data.ts';
+import { record } from '../events.ts';
 import type { GameState } from '../state.ts';
 import { freeSupply, levelOf, statusValue, supplyCap, workplaces } from './economy.ts';
 import { BIO_FACILITY, COMMAND_CENTER, HARVESTER, SECURITY_HUB, UPLINK_STATION } from './ids.ts';
@@ -18,10 +19,6 @@ import { booked } from './ledger.ts';
 
 /** PHP round(): halves away from zero (Math.round goes towards +infinity). */
 const round = (value: number): number => Math.sign(value) * Math.round(Math.abs(value));
-
-const event = (state: GameState, name: string, area: string, params?: Record<string, unknown>): void => {
-  state.events.push({ tick: state.tick, event: name, area, ...(params ? { params } : {}) });
-};
 
 function decay(state: GameState): void {
   const hubLevel = levelOf(state, SECURITY_HUB);
@@ -210,7 +207,7 @@ function credits(state: GameState): void {
   const total = subsidy + levelOf(state, UPLINK_STATION) * relay;
   state.resources.credits += total;
   if (total > 0) {
-    event(state, 'colony.passive_credits', 'colony', {
+    record(state, 'colony.passive_credits', {
       subsidy,
       relay_bonus: levelOf(state, UPLINK_STATION) * relay,
       total,

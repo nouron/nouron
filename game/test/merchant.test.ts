@@ -172,7 +172,10 @@ describe('buying from Corvan', () => {
     buyItem(state, sol, first.type);
     expect(state.resources.credits).toBe(5000 - first.cost);
     expect(first.sold).toBe(true);
-    expect(state.events.at(-1)?.event).toBe('trade.merchant_purchase');
+    expect(state.events.at(-1)).toMatchObject({
+      event: 'trade.merchant_purchase',
+      params: { item: first.type, cost: first.cost },
+    });
   });
 
   it('a trading post of tier 2 lowers the price', () => {

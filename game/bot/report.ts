@@ -81,8 +81,9 @@ function regolithSources(inflows: Record<string, number>): Record<string, number
 function missionOrganics(b: BotSession): number {
   return sum(
     b.state.events
-      .filter((e) => e.tick === b.sol && e.event === 'hangar.mission_completed')
-      .map((e) => (e.params?.['rewards'] as { organics?: number } | undefined)?.organics ?? 0),
+      .filter((e) => e.event === 'hangar.mission_completed')
+      .filter((e) => e.tick === b.sol)
+      .map((e) => e.params.rewards['organics'] ?? 0),
   );
 }
 

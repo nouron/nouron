@@ -1,6 +1,7 @@
 // What the player sees after ending a Sol. Texts come from the caller's
 // translate function, so this file knows language keys only.
 import { config } from '../data.ts';
+import type { EventName, EventParams } from '../events.ts';
 import type { GameState } from '../state.ts';
 import { freeSupply, levelOf } from './economy.ts';
 import { SCIENCELAB } from './ids.ts';
@@ -30,7 +31,7 @@ interface Group {
 }
 
 type Params = Record<string, unknown>;
-type Events = (event: string) => Params[];
+type Events = <K extends EventName>(event: K) => EventParams[K][];
 
 const signed = (n: number): string => (n > 0 ? '+' : '') + String(n);
 const thousands = (n: number): string => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -63,7 +64,7 @@ function decay(before: GameState, after: GameState, events: Events, t: Translate
 
 function happenings(events: Events, t: Translate): Group | null {
   const lines: Line[] = [];
-  const mission = (p: Params) => t(`missions.${text(p.mission_key)}_name`);
+  const mission = (p: { mission_key: string }) => t(`missions.${text(p.mission_key)}_name`);
 
   if (events('merchant.visit').length > 0) lines.push(plain(t('colony.sol_report_event_merchant'), 'good'));
   for (const p of events('hangar.mission_completed')) {
@@ -96,8 +97,7 @@ function happenings(events: Events, t: Translate): Group | null {
     });
   }
   for (const p of events('encounter.storm_resolved')) {
-    const counts = (p.counts ?? {}) as Partial<Record<string, number>>;
-    const { abgewehrt = 0, beschaedigt = 0, kritisch = 0 } = counts;
+    const { abgewehrt, beschaedigt, kritisch } = p.counts;
     lines.push({
       label: t('colony.sol_report_event_storm'),
       detail: t('colony.sol_report_storm_detail', { abgewehrt, beschaedigt, kritisch }),
@@ -333,7 +333,8 @@ export function phaseProgress(state: GameState, t: Translate) {
 /** The report for the Sol change from `before` to `after`. */
 export function solReport(before: GameState, after: GameState, t: Translate) {
   const atSol = after.events.filter((e) => e.tick === after.tick);
-  const events: Events = (event) => atSol.filter((e) => e.event === event).map((e) => e.params ?? {});
+  const events: Events = <K extends EventName>(event: K) =>
+    atSol.filter((e) => e.event === event).map((e) => (e.params ?? {}) as EventParams[K]);
   const sol = Math.max(1, after.tick);
   const ended = finale(after, t);
 

@@ -2,6 +2,7 @@
 import { sanctionOpen } from '../rules/objectives.ts';
 import { unreadNexus } from './log.ts';
 import { buildingById, config } from '../data.ts';
+import type { GameEvent } from '../events.ts';
 import { apAvailable, apTotal, isLocked } from '../rules/ap.ts';
 import { freeSupply, levelOf, reservesFirstLevel, workplaces } from '../rules/economy.ts';
 import { activeHint } from '../rules/hints.ts';
@@ -174,23 +175,23 @@ export function hintView(state: GameState, profile: Profile, t: Translate) {
 }
 
 function notices(state: GameState, t: Translate) {
-  const texts: Partial<Record<string, (params: Record<string, unknown>) => string>> = {
-    'encounter.storm_warning': () => t('colony.encounter_notice_storm_warning'),
-    'encounter.storm_resolved': (p) => {
-      const counts = (p.counts ?? {}) as Partial<Record<string, number>>;
-      return t('colony.encounter_notice_storm_resolved', {
-        abgewehrt: counts.abgewehrt ?? 0,
-        beschaedigt: counts.beschaedigt ?? 0,
-        kritisch: counts.kritisch ?? 0,
-      });
-    },
-    'encounter.instability_triggered': () =>
-      t('comm_log.desc.instability_triggered', { sols: config.game.encounter.instability.outage_sols }),
-    'encounter.plague_triggered': () => t('comm_log.desc.plague_triggered'),
+  const notice = (e: GameEvent): string | null => {
+    switch (e.event) {
+      case 'encounter.storm_warning':
+        return t('colony.encounter_notice_storm_warning');
+      case 'encounter.storm_resolved':
+        return t('colony.encounter_notice_storm_resolved', e.params.counts);
+      case 'encounter.instability_triggered':
+        return t('comm_log.desc.instability_triggered', { sols: config.game.encounter.instability.outage_sols });
+      case 'encounter.plague_triggered':
+        return t('comm_log.desc.plague_triggered');
+      default:
+        return null;
+    }
   };
   return state.events.flatMap((e) => {
-    const text = e.tick === state.tick ? texts[e.event] : undefined;
-    return text ? [{ event: e.event, text: text(e.params ?? {}) }] : [];
+    const text = e.tick === state.tick ? notice(e) : null;
+    return text === null ? [] : [{ event: e.event, text }];
   });
 }
 

@@ -2,6 +2,7 @@
 import { RuleError } from '../action.ts';
 import { isLocked } from './ap.ts';
 import { config } from '../data.ts';
+import { type EventName, type PlainEvent, record } from '../events.ts';
 import { reduceSeed, seededInt } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { organicsBalance } from './tick.ts';
@@ -30,7 +31,7 @@ function knowledgeSum(state: GameState, excluded: readonly string[] = []): numbe
   return sum(state.knowledge.filter((k) => !ids.has(k.researchId)).map((k) => k.level));
 }
 
-const happened = (state: GameState, event: string): number => state.events.filter((e) => e.event === event).length;
+const happened = (state: GameState, event: EventName): number => state.events.filter((e) => e.event === event).length;
 
 export function updateObjectives(state: GameState): void {
   const tasks = config.game.run.tasks;
@@ -122,8 +123,8 @@ interface Sanction {
 
 interface Checkpoint {
   requirements: number[];
-  event: string;
-  notice_event?: string;
+  event: PlainEvent;
+  notice_event?: PlainEvent;
   sanction?: Sanction;
 }
 
@@ -142,14 +143,14 @@ function chargeFee(state: GameState): void {
   const paid = Math.min(state.resources.credits, fee);
   state.resources.credits -= paid;
   state.run.nexusDebt += fee - paid;
-  state.events.push({ tick: state.tick, event: 'run.nexus_sanction_fee', area: 'run' });
+  record(state, 'run.nexus_sanction_fee');
 }
 
 export function nexusCheckpoint(state: GameState): void {
   const checkpoint = checkpoints()[String(state.tick - (state.run.phase2StartTick ?? state.tick))];
   if (!checkpoint) return;
-  const push = (event: string) => {
-    if (happened(state, event) === 0) state.events.push({ tick: state.tick, event, area: 'run' });
+  const push = (event: PlainEvent) => {
+    if (happened(state, event) === 0) record(state, event);
   };
   if (meetsLadder(state, checkpoint.requirements)) {
     if (checkpoint.notice_event) push(checkpoint.notice_event);
@@ -176,7 +177,7 @@ export function answerSanction(state: GameState, choice: 'fee' | 'advisor', pers
     const advisor = freeAdvisors(state).find((a) => a.personellId === personellId);
     if (!advisor) throw new RuleError('advisor_not_found');
     open.personellId = advisor.personellId;
-    state.events.push({ tick: state.tick, event: 'run.nexus_sanction_withdrawn', area: 'run' });
+    record(state, 'run.nexus_sanction_withdrawn');
   }
 }
 
@@ -196,7 +197,7 @@ export function settleSanction(state: GameState): void {
     return;
   }
   lockRandomAdvisor(state, state.tick + 1 + terms.lock_sols_unanswered);
-  state.events.push({ tick: state.tick, event: 'run.nexus_sanction_lapsed', area: 'run' });
+  record(state, 'run.nexus_sanction_lapsed');
 }
 
 export function score(state: GameState): number {

@@ -1,6 +1,7 @@
 // Trade advantage, trading post and Nexus imports.
 import { RuleError } from '../action.ts';
 import { config } from '../data.ts';
+import { record } from '../events.ts';
 import type { GameState } from '../state.ts';
 import { advisorId, isLocked } from './ap.ts';
 import { levelOf } from './economy.ts';
@@ -45,34 +46,32 @@ export function unitPrice(state: GameState, resourceId: number): number {
   return applyToPrice(base, tradeAdvantage(state, 'nexus'));
 }
 
-const log = (state: GameState, event: string): void => {
-  state.events.push({ tick: state.tick, event, area: 'colony' });
-};
-
-/** Checks in the order of the PHP routes; returns what was paid for one unit. */
-function payImport(state: GameState, resourceId: number, amount: number): void {
+/** Checks in the order of the PHP routes; returns the price paid. */
+function payImport(state: GameState, resourceId: number, amount: number): number {
   if (!Number.isInteger(amount) || amount < 1 || amount > 9999) throw new RuleError('invalid_amount');
   if (levelOf(state, UPLINK_STATION) < 1) throw new RuleError('uplink_required');
   const cost = amount * unitPrice(state, resourceId);
   if (cost > state.resources.credits) throw new RuleError('credit_limit');
   state.resources.credits -= cost;
+  return cost;
 }
 
 /** Werkstoffe arrive at once. */
 export function importCompounds(state: GameState, amount: number): void {
-  payImport(state, 4, amount);
+  const cost = payImport(state, 4, amount);
   state.resources.compounds += amount;
-  log(state, 'colony.compounds_imported');
+  record(state, 'colony.compounds_imported', { amount, cost });
 }
 
 /** Regolith and Organics arrive some Sols later. */
 export function importDelayed(state: GameState, resourceId: number, amount: number): void {
   if (resourceId !== 3 && resourceId !== 5) throw new RuleError('invalid_resource');
-  payImport(state, resourceId, amount);
+  const cost = payImport(state, resourceId, amount);
   const delays: Partial<Record<string, number>> = config.game.economy.delayed_import_delivery_ticks;
   const level = Math.min(levelOf(state, UPLINK_STATION), Math.max(...Object.keys(delays).map(Number)));
-  state.nexusImports.push({ resourceId, amount, deliverAtTick: state.tick + (delays[String(level)] ?? 5) });
-  log(state, 'colony.nexus_import_requested');
+  const arrives = state.tick + (delays[String(level)] ?? 5);
+  state.nexusImports.push({ resourceId, amount, deliverAtTick: arrives });
+  record(state, 'colony.nexus_import_requested', { resource_id: resourceId, amount, cost, arrives });
 }
 
 /** Sol tick: due imports go into stock. */
@@ -82,7 +81,7 @@ export function nexusImportDeliveries(state: GameState): void {
     const key = RESOURCE_KEYS.get(resourceId as 3);
     if (key) state.resources[key] += amount;
     if (key === 'regolith') booked('import', amount);
-    log(state, 'colony.nexus_import_delivered');
+    record(state, 'colony.nexus_import_delivered', { resource_id: resourceId, amount });
   }
   state.nexusImports = state.nexusImports.filter((i) => !due(i));
 }

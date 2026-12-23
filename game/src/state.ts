@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { buildings, config, researches } from './data.ts';
+import type { GameEvent } from './events.ts';
 
 export const SAVE_VERSION = 1;
 
@@ -100,6 +101,14 @@ const merchantSchema = z.object({
     }),
   ),
 });
+
+/** Only the frame is checked: a name or detail from an older save must not make it unreadable. */
+const eventSchema = z.object({
+  tick: int,
+  event: z.string(),
+  area: z.string(),
+  params: z.record(z.string(), z.unknown()).optional(),
+}) as unknown as z.ZodType<GameEvent>;
 
 export const stateSchema = z.object({
   version: z.literal(SAVE_VERSION),
@@ -241,15 +250,7 @@ export const stateSchema = z.object({
   cantina: cantinaSchema,
   merchant: merchantSchema,
   tiles: z.array(tileSchema),
-  events: z.array(
-    z.object({
-      tick: int,
-      event: z.string(),
-      area: z.string(),
-      /** What the Sol report says about the event. */
-      params: z.record(z.string(), z.unknown()).optional(),
-    }),
-  ),
+  events: z.array(eventSchema),
   /** Every successful player action, in order: the basis for replaying a run later. */
   actions: z.array(z.object({ tick: int, action: z.looseObject({ type: z.string() }) })),
 });

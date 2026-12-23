@@ -5,6 +5,7 @@ import { createLocalApi } from '../src/api/index.ts';
 import { routes } from '../src/api/routes.ts';
 import { memorySessionStore, parseSession, type Session } from '../src/api/session.ts';
 import { config } from '../src/data.ts';
+import type { GameEvent } from '../src/events.ts';
 import de from '../src/data/lang/de.json' with { type: 'json' };
 import en from '../src/data/lang/en.json' with { type: 'json' };
 import { act } from '../src/rules/actions.ts';
@@ -107,7 +108,7 @@ describe('C15: the Sol report names new Nexus debt', () => {
 describe('U6: the log groups repeated clicks of one Sol', () => {
   it('shows three trainings of one family as one line with their AP', async () => {
     const { api } = await load((s) => {
-      const click = {
+      const click: GameEvent = {
         tick: s.tick,
         area: 'colony',
         event: 'colony.pathdepth_invested',

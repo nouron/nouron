@@ -10716,7 +10716,22 @@
     "sol": 6,
     "event": "colony.nexus_repayment",
     "area": "colony",
-    "segments": [],
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.nexus_repayment⟧: "
+     },
+     {
+      "type": "amount",
+      "abbr": "CR",
+      "value": 1000,
+      "variant": "res"
+     },
+     {
+      "type": "text",
+      "value": "."
+     }
+    ],
     "text": "colony.nexus_repayment"
    },
    {
@@ -10724,7 +10739,42 @@
     "sol": 6,
     "event": "colony.nexus_delivery",
     "area": "colony",
-    "segments": [],
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦comm_log.desc.nexus_delivery⟧: "
+     },
+     {
+      "type": "amount",
+      "abbr": "RG",
+      "value": 60,
+      "variant": "res"
+     },
+     {
+      "type": "text",
+      "value": ", "
+     },
+     {
+      "type": "amount",
+      "abbr": "OR",
+      "value": 40,
+      "variant": "res"
+     },
+     {
+      "type": "text",
+      "value": ", "
+     },
+     {
+      "type": "amount",
+      "abbr": "CO",
+      "value": 6,
+      "variant": "res"
+     },
+     {
+      "type": "text",
+      "value": "."
+     }
+    ],
     "text": "colony.nexus_delivery"
    },
    {
@@ -10732,7 +10782,16 @@
     "sol": 6,
     "event": "colony.building_secured",
     "area": "colony",
-    "segments": [],
+    "segments": [
+     {
+      "type": "text",
+      "value": "⟦techtree.building_commandCenter⟧"
+     },
+     {
+      "type": "text",
+      "value": "⟦comm_log.seg_secured⟧"
+     }
+    ],
     "text": "colony.building_secured"
    },
    {

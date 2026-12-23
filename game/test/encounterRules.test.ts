@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { RuleError } from '../src/action.ts';
 import { config } from '../src/data.ts';
+import type { GameEvent } from '../src/events.ts';
 import { encounters, pendingStorm, secure } from '../src/rules/encounters.ts';
 import { COMMAND_CENTER, HARVESTER, HOUSING } from '../src/rules/ids.ts';
 import { newRun } from '../src/rules/newRun.ts';
@@ -47,7 +48,10 @@ describe('securing a building', () => {
     secure(state, COMMAND_CENTER, 1);
     expect(state.apUsed.amount).toBe(rules.secure.ap_per_building);
     expect(state.secured).toEqual([{ tick: 10, warningTick: 9, buildingId: COMMAND_CENTER, instanceId: 1 }]);
-    expect(state.events.at(-1)?.event).toBe('colony.building_secured');
+    expect(state.events.at(-1)).toMatchObject({
+      event: 'colony.building_secured',
+      params: { building_id: COMMAND_CENTER, instance_id: 1 },
+    });
     expect(
       refusal(() => {
         secure(state, COMMAND_CENTER, 1);
@@ -170,7 +174,7 @@ describe('rolled dangers', () => {
       const state = newRun(7n);
       state.tick = 40;
       state.run.phase = 2;
-      state.events.push({ tick: 39, event: 'encounter.plague_triggered', area: 'encounter' });
+      state.events.push({ tick: 39, event: 'encounter.plague_triggered', area: 'encounter' } as GameEvent);
       encounters(state);
       expect(state.events.filter((e) => e.event === 'encounter.storm_warning')).toEqual([]);
     });

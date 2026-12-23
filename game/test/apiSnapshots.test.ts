@@ -5,6 +5,7 @@ import { createLocalApi } from '../src/api/index.ts';
 import { routes } from '../src/api/routes.ts';
 import { memorySessionStore, parseSession, type Session } from '../src/api/session.ts';
 import { config } from '../src/data.ts';
+import type { GameEvent } from '../src/events.ts';
 import { cantinaSol } from '../src/rules/cantina.ts';
 import { BAR, COMMAND_CENTER, HANGAR, SCIENCELAB, UPLINK_STATION } from '../src/rules/ids.ts';
 import { seat } from '../src/rules/presence.ts';
@@ -196,7 +197,7 @@ describe('API answers', () => {
     const s = await scenario((state) => {
       state.tick = 9;
       const entry = (event: string, params: Record<string, unknown> = {}, tick = 8) => {
-        state.events.push({ tick, event, area: event.split('.')[0] ?? 'colony', params });
+        state.events.push({ tick, event, area: event.split('.')[0] ?? 'colony', params } as unknown as GameEvent);
       };
       entry('colony.building_placed', { building_id: 41, instance_id: 1 });
       entry('colony.building_invested', {
@@ -229,8 +230,6 @@ describe('API answers', () => {
         'colony.tile_explored',
         'colony.tile_explored',
         'colony.tile_deep_scanned',
-        'colony.tile_salvaged',
-        'colony.renamed',
         'trade.merchant_purchase',
         'merchant.visit',
         'encounter.storm_warning',
@@ -240,10 +239,9 @@ describe('API answers', () => {
       ]) {
         entry(event);
       }
-      entry('colony.tile_salvaged', { completed: true });
+      entry('colony.tile_salvaged', { rg: 0 });
       entry('encounter.storm_resolved', { counts: { abgewehrt: 1, beschaedigt: 2, kritisch: 0 } });
       entry('techtree.level_down', { entity_type: 'building', tech_id: 28, new_level: 0 });
-      entry('techtree.level_down', { entity_type: 'knowledge', entity_name: 'knowledge_geology', new_level: 1 });
       entry('colony.passive_credits', { total: 40 });
       entry('colony.stipend_purchased', { tier: 'small', cost: 100 });
       entry('hangar.mission_completed', { mission_key: 'mission_supply_run' });

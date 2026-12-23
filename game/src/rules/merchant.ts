@@ -1,6 +1,7 @@
 // The travelling merchant: Corvan's visits, the special inventory and the everyday trade.
 import { RuleError } from '../action.ts';
 import { buildingById, config } from '../data.ts';
+import { record } from '../events.ts';
 import type { GameState } from '../state.ts';
 import { addOffer, offerKey, roll, SLOT_MERCHANT_BUY, SLOT_MERCHANT_LOT } from './cantina.ts';
 import { levelOf, statusValue } from './economy.ts';
@@ -88,7 +89,7 @@ export function merchantSol(state: GameState): void {
     items: pickItems(state, tick).map((type) => ({ type, cost: items[type]?.cost ?? 0, sold: false })),
   });
   commodityOffers(state, tickEnd);
-  state.events.push({ tick, event: 'merchant.visit', area: 'colony' });
+  record(state, 'merchant.visit');
 }
 
 type Effect = { amount?: number; ap_amount?: number; sp_amount?: number };
@@ -129,7 +130,7 @@ export function buyItem(state: GameState, visit: number, type: string): void {
   state.resources.credits -= price;
   applyItem(state, type);
   item.sold = true;
-  state.events.push({ tick: state.tick, event: 'trade.merchant_purchase', area: 'trade' });
+  record(state, 'trade.merchant_purchase', { item: type, cost: price });
 }
 
 export function openMerchant(state: GameState): void {

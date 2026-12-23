@@ -1,5 +1,6 @@
 // The command center screen (CommandCenterController) with the stipend and the Nexus actions.
 import { buildingById, config } from '../data.ts';
+import type { EventName } from '../events.ts';
 import { act, type Action } from '../rules/actions.ts';
 import { levelOf } from '../rules/economy.ts';
 import { COMMAND_CENTER, SCIENCELAB, TRADING_POST, UPLINK_STATION } from '../rules/ids.ts';
@@ -87,7 +88,7 @@ function nexusImport(state: GameState, t: Translate) {
   };
 }
 
-export function openTask(state: GameState, taskKey: string, event: string, interval: number) {
+export function openTask(state: GameState, taskKey: string, event: EventName, interval: number) {
   const objective = state.run.objectives.find((o) => o.taskKey === taskKey && o.completedAt === null);
   const past = state.events.filter((e) => e.event === event);
   if (!objective || past.length >= objective.target) return null;
@@ -286,7 +287,7 @@ const taskError = (error: string) =>
   error === 'uplink_required' ? 'colony.nexus_import_uplink_required' : `colony.nexus_${error}`;
 const target = (state: GameState, taskKey: string) =>
   state.run.objectives.find((o) => o.taskKey === taskKey)?.target ?? 0;
-const times = (state: GameState, event: string) => state.events.filter((e) => e.event === event).length;
+const times = (state: GameState, event: EventName) => state.events.filter((e) => e.event === event).length;
 
 export const commandCenterRoutes: Routes = {
   'GET /command-center': data,

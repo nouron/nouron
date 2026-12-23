@@ -1,4 +1,5 @@
 import { buildingById, config } from '../data.ts';
+import { record } from '../events.ts';
 import type { GameState } from '../state.ts';
 import { buildingConfig } from './economy.ts';
 import { booked } from './ledger.ts';
@@ -16,17 +17,12 @@ export const RESOURCE_KEYS = new Map([
 export function levelDown(state: GameState, b: GameState['buildings'][number], hubLevel: number): void {
   b.level = Math.max(1, b.level - 1);
   b.statusPoints = buildingById(b.buildingId).maxStatusPoints;
-  state.events.push({
-    tick: state.tick,
-    event: 'techtree.level_down',
-    area: 'techtree',
-    params: {
-      entity_type: 'building',
-      entity_name: buildingById(b.buildingId).name,
-      new_level: b.level,
-      tech_id: b.buildingId,
-      instance_id: b.instanceId,
-    },
+  record(state, 'techtree.level_down', {
+    entity_type: 'building',
+    entity_name: buildingById(b.buildingId).name,
+    new_level: b.level,
+    tech_id: b.buildingId,
+    instance_id: b.instanceId,
   });
 
   const { recycle_min_level: minLevel, recycle_pct: pct } = config.buildings.securityHub;

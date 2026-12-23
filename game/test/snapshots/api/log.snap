@@ -5,7 +5,7 @@
   "tab": "log",
   "entries": [
    {
-    "id": 29,
+    "id": 26,
     "sol": 8,
     "event": "hangar.mission_aborted",
     "area": "hangar",
@@ -13,7 +13,7 @@
     "text": "hangar.mission_aborted"
    },
    {
-    "id": 28,
+    "id": 25,
     "sol": 8,
     "event": "hangar.mission_failed",
     "area": "hangar",
@@ -21,7 +21,7 @@
     "text": "hangar.mission_failed"
    },
    {
-    "id": 27,
+    "id": 24,
     "sol": 8,
     "event": "hangar.mission_completed",
     "area": "hangar",
@@ -29,7 +29,7 @@
     "text": "hangar.mission_completed"
    },
    {
-    "id": 26,
+    "id": 23,
     "sol": 8,
     "event": "colony.stipend_purchased",
     "area": "colony",
@@ -52,7 +52,7 @@
     "text": "colony.stipend_purchased"
    },
    {
-    "id": 25,
+    "id": 22,
     "sol": 8,
     "event": "colony.passive_credits",
     "area": "colony",
@@ -75,24 +75,7 @@
     "text": "colony.passive_credits"
    },
    {
-    "id": 24,
-    "sol": 8,
-    "event": "techtree.level_down",
-    "area": "techtree",
-    "segments": [
-     {
-      "type": "text",
-      "value": "⟦techtree.knowledge_geology⟧"
-     },
-     {
-      "type": "text",
-      "value": "⟦comm_log.seg_level_down|{\"level\":1}⟧"
-     }
-    ],
-    "text": "techtree.level_down"
-   },
-   {
-    "id": 23,
+    "id": 21,
     "sol": 8,
     "event": "techtree.level_down",
     "area": "techtree",
@@ -109,7 +92,7 @@
     "text": "techtree.level_down"
    },
    {
-    "id": 22,
+    "id": 20,
     "sol": 8,
     "event": "encounter.storm_resolved",
     "area": "encounter",
@@ -122,7 +105,7 @@
     "text": "encounter.storm_resolved"
    },
    {
-    "id": 21,
+    "id": 19,
     "sol": 8,
     "event": "colony.tile_salvaged",
     "area": "colony",
@@ -135,7 +118,7 @@
     "text": "colony.tile_salvaged"
    },
    {
-    "id": 20,
+    "id": 18,
     "sol": 8,
     "event": "colony.unknown_thing",
     "area": "colony",
@@ -143,7 +126,7 @@
     "text": "colony.unknown_thing"
    },
    {
-    "id": 19,
+    "id": 17,
     "sol": 8,
     "event": "encounter.plague_triggered",
     "area": "encounter",
@@ -156,7 +139,7 @@
     "text": "encounter.plague_triggered"
    },
    {
-    "id": 18,
+    "id": 16,
     "sol": 8,
     "event": "encounter.instability_triggered",
     "area": "encounter",
@@ -169,7 +152,7 @@
     "text": "encounter.instability_triggered"
    },
    {
-    "id": 17,
+    "id": 15,
     "sol": 8,
     "event": "encounter.storm_warning",
     "area": "encounter",
@@ -182,7 +165,7 @@
     "text": "encounter.storm_warning"
    },
    {
-    "id": 16,
+    "id": 14,
     "sol": 8,
     "event": "merchant.visit",
     "area": "merchant",
@@ -195,43 +178,12 @@
     "text": "merchant.visit"
    },
    {
-    "id": 15,
+    "id": 13,
     "sol": 8,
     "event": "trade.merchant_purchase",
     "area": "trade",
-    "segments": [
-     {
-      "type": "text",
-      "value": "⟦comm_log.desc.merchant_purchase⟧"
-     }
-    ],
+    "segments": [],
     "text": "trade.merchant_purchase"
-   },
-   {
-    "id": 14,
-    "sol": 8,
-    "event": "colony.renamed",
-    "area": "colony",
-    "segments": [
-     {
-      "type": "text",
-      "value": "⟦comm_log.desc.colony_renamed⟧"
-     }
-    ],
-    "text": "colony.renamed"
-   },
-   {
-    "id": 13,
-    "sol": 8,
-    "event": "colony.tile_salvaged",
-    "area": "colony",
-    "segments": [
-     {
-      "type": "text",
-      "value": "⟦comm_log.desc.tile_salvaged⟧"
-     }
-    ],
-    "text": "colony.tile_salvaged"
    },
    {
     "id": 12,
@@ -409,7 +361,7 @@
   "tab": "log",
   "entries": [
    {
-    "id": 29,
+    "id": 26,
     "sol": 8,
     "event": "hangar.mission_aborted",
     "area": "hangar",
@@ -417,7 +369,7 @@
     "text": "hangar.mission_aborted"
    },
    {
-    "id": 28,
+    "id": 25,
     "sol": 8,
     "event": "hangar.mission_failed",
     "area": "hangar",
@@ -425,7 +377,7 @@
     "text": "hangar.mission_failed"
    },
    {
-    "id": 27,
+    "id": 24,
     "sol": 8,
     "event": "hangar.mission_completed",
     "area": "hangar",
@@ -433,7 +385,7 @@
     "text": "hangar.mission_completed"
    },
    {
-    "id": 26,
+    "id": 23,
     "sol": 8,
     "event": "colony.stipend_purchased",
     "area": "colony",
@@ -456,7 +408,7 @@
     "text": "colony.stipend_purchased"
    },
    {
-    "id": 25,
+    "id": 22,
     "sol": 8,
     "event": "colony.passive_credits",
     "area": "colony",
@@ -479,24 +431,7 @@
     "text": "colony.passive_credits"
    },
    {
-    "id": 24,
-    "sol": 8,
-    "event": "techtree.level_down",
-    "area": "techtree",
-    "segments": [
-     {
-      "type": "text",
-      "value": "⟦techtree.knowledge_geology⟧"
-     },
-     {
-      "type": "text",
-      "value": "⟦comm_log.seg_level_down|{\"level\":1}⟧"
-     }
-    ],
-    "text": "techtree.level_down"
-   },
-   {
-    "id": 23,
+    "id": 21,
     "sol": 8,
     "event": "techtree.level_down",
     "area": "techtree",
@@ -513,7 +448,7 @@
     "text": "techtree.level_down"
    },
    {
-    "id": 22,
+    "id": 20,
     "sol": 8,
     "event": "encounter.storm_resolved",
     "area": "encounter",
@@ -526,7 +461,7 @@
     "text": "encounter.storm_resolved"
    },
    {
-    "id": 21,
+    "id": 19,
     "sol": 8,
     "event": "colony.tile_salvaged",
     "area": "colony",
@@ -539,7 +474,7 @@
     "text": "colony.tile_salvaged"
    },
    {
-    "id": 20,
+    "id": 18,
     "sol": 8,
     "event": "colony.unknown_thing",
     "area": "colony",
@@ -547,7 +482,7 @@
     "text": "colony.unknown_thing"
    },
    {
-    "id": 19,
+    "id": 17,
     "sol": 8,
     "event": "encounter.plague_triggered",
     "area": "encounter",
@@ -560,7 +495,7 @@
     "text": "encounter.plague_triggered"
    },
    {
-    "id": 18,
+    "id": 16,
     "sol": 8,
     "event": "encounter.instability_triggered",
     "area": "encounter",
@@ -573,7 +508,7 @@
     "text": "encounter.instability_triggered"
    },
    {
-    "id": 17,
+    "id": 15,
     "sol": 8,
     "event": "encounter.storm_warning",
     "area": "encounter",
@@ -586,7 +521,7 @@
     "text": "encounter.storm_warning"
    },
    {
-    "id": 16,
+    "id": 14,
     "sol": 8,
     "event": "merchant.visit",
     "area": "merchant",
@@ -599,43 +534,12 @@
     "text": "merchant.visit"
    },
    {
-    "id": 15,
+    "id": 13,
     "sol": 8,
     "event": "trade.merchant_purchase",
     "area": "trade",
-    "segments": [
-     {
-      "type": "text",
-      "value": "⟦comm_log.desc.merchant_purchase⟧"
-     }
-    ],
+    "segments": [],
     "text": "trade.merchant_purchase"
-   },
-   {
-    "id": 14,
-    "sol": 8,
-    "event": "colony.renamed",
-    "area": "colony",
-    "segments": [
-     {
-      "type": "text",
-      "value": "⟦comm_log.desc.colony_renamed⟧"
-     }
-    ],
-    "text": "colony.renamed"
-   },
-   {
-    "id": 13,
-    "sol": 8,
-    "event": "colony.tile_salvaged",
-    "area": "colony",
-    "segments": [
-     {
-      "type": "text",
-      "value": "⟦comm_log.desc.tile_salvaged⟧"
-     }
-    ],
-    "text": "colony.tile_salvaged"
    },
    {
     "id": 12,
