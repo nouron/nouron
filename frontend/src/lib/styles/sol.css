@@ -120,6 +120,20 @@
     backdrop-filter: blur(3px);
     padding: 1rem;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    /* The <dialog> itself fills the screen and is the scrim: undo the browser's dialog box. */
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border: 0;
+}
+.sol-overlay--report:not([open]) {
+    display: none;
+}
+.sol-overlay--report::backdrop {
+    background: none;
 }
 .sol-report {
     background: #ffffff;
