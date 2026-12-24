@@ -42,7 +42,7 @@ describe('every screen answers on a fresh run', () => {
     ['/codex', ['characters']],
     ['/techtree', ['phases', 'edges']],
     ['/advisors', ['slots', 'slotInfo']],
-    ['/lobby', ['active', 'pending', 'finished']],
+    ['/lobby', ['active', 'finishedRuns']],
     ['/settings', ['locale', 'supported_locales']],
     ['/nexus-db', ['buildings', 'knowledge', 'ships', 'advisors']],
   ] as const)('GET %s', async (path, keys) => {

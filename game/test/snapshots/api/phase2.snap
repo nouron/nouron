@@ -606,7 +606,7 @@
   ],
   "colony": {
    "id": 1,
-   "name": "⟦lobby.colony_unnamed⟧"
+   "name": "PU-824"
   },
   "ccLevel": 5,
   "buildingCcLevelOffset": 0,
@@ -3008,12 +3008,12 @@
   },
   "current_sol": 7,
   "sol_limit": 100,
-  "nexus_debt": null,
+  "nexus_debt": 3000,
   "nexus_debt_max": 12000,
-  "in_active_run": false,
-  "bar_built": false,
-  "hangar_built": false,
-  "sciencelab_built": false,
+  "in_active_run": true,
+  "bar_built": true,
+  "hangar_built": true,
+  "sciencelab_built": true,
   "unread_nexus_count": 1,
   "sanction_open": false,
   "trust": {
@@ -5062,21 +5062,15 @@
  "call": "GET /lobby",
  "status": 200,
  "answer": {
-  "active": [],
-  "pending": [
+  "active": [
    {
     "id": 1,
-    "status": "active",
-    "colony_name": "⟦lobby.colony_unnamed⟧",
-    "current_tick": 6,
+    "colony_name": "PU-824",
     "current_sol": 7,
     "tick_limit": 100,
-    "supply_cap": null,
-    "started_at": null,
-    "ended_at": null
+    "started_at": "today"
    }
   ],
-  "finished": [],
   "finishedRuns": [],
   "rules": {
    "sols": 100,
@@ -8149,7 +8143,7 @@
   ],
   "colony": {
    "id": 1,
-   "name": "⟦lobby.colony_unnamed⟧"
+   "name": "PU-824"
   },
   "ccLevel": 5,
   "buildingCcLevelOffset": 0,
@@ -10353,12 +10347,12 @@
   },
   "current_sol": 11,
   "sol_limit": 100,
-  "nexus_debt": null,
+  "nexus_debt": 2000,
   "nexus_debt_max": 12000,
-  "in_active_run": false,
-  "bar_built": false,
-  "hangar_built": false,
-  "sciencelab_built": false,
+  "in_active_run": true,
+  "bar_built": true,
+  "hangar_built": true,
+  "sciencelab_built": true,
   "unread_nexus_count": 1,
   "sanction_open": false,
   "trust": {
@@ -12614,21 +12608,15 @@
  "call": "GET /lobby",
  "status": 200,
  "answer": {
-  "active": [],
-  "pending": [
+  "active": [
    {
     "id": 1,
-    "status": "active",
-    "colony_name": "⟦lobby.colony_unnamed⟧",
-    "current_tick": 10,
+    "colony_name": "PU-824",
     "current_sol": 11,
     "tick_limit": 100,
-    "supply_cap": null,
-    "started_at": null,
-    "ended_at": null
+    "started_at": "today"
    }
   ],
-  "finished": [],
   "finishedRuns": [],
   "rules": {
    "sols": 100,
@@ -14445,21 +14433,15 @@
  "call": "GET /lobby",
  "status": 200,
  "answer": {
-  "active": [],
-  "pending": [
+  "active": [
    {
     "id": 1,
-    "status": "active",
-    "colony_name": "⟦lobby.colony_unnamed⟧",
-    "current_tick": 10,
+    "colony_name": "PU-824",
     "current_sol": 11,
     "tick_limit": 100,
-    "supply_cap": null,
-    "started_at": null,
-    "ended_at": null
+    "started_at": "today"
    }
   ],
-  "finished": [],
   "finishedRuns": [],
   "rules": {
    "sols": 100,
@@ -14519,23 +14501,10 @@
  "status": 200,
  "answer": {
   "active": [],
-  "pending": [],
-  "finished": [
-   {
-    "id": 1,
-    "status": "failed",
-    "colony_name": "⟦lobby.colony_unnamed⟧",
-    "current_tick": 10,
-    "current_sol": 11,
-    "tick_limit": 100,
-    "supply_cap": null,
-    "started_at": null,
-    "ended_at": "today"
-   }
-  ],
   "finishedRuns": [
    {
     "id": 1,
+    "name": "PU-824",
     "status": "failed",
     "current_tick": 10,
     "tick_limit": 100,

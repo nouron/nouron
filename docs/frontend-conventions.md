@@ -34,7 +34,7 @@ Der umgekehrte Weg — den übersetzten Satz in `error` zu legen — macht das F
 
 **Im Frontend:** Aktionen rufen `api(path, { method, body, allowError: true })` (`#lib/stores/auth.ts`) und verzweigen auf das JSON-Feld `res.ok`, nie auf den HTTP-Status — so behält jede Aufrufstelle ihre spezifische Meldung. Ohne `allowError` wirft `api()` bei Nicht-2xx einen `ApiError` (für Datenabrufe). 401 meldet ab. Anzeige immer als `res.message ?? res.error`.
 
-**Ohne gestarteten Run** antworten die Spiel-Endpunkte mit 409 `{ "ok": false, "error": "run_not_started" }`; das Frontend schickt dann in die Lobby.
+**Ohne laufenden Run** antworten die Spiel-Endpunkte mit 409 `{ "ok": false, "error": "run_not_started" }`; das Frontend schickt dann in die Lobby.
 
 ---
 
@@ -45,12 +45,11 @@ Der umgekehrte Weg — den übersetzten Satz in `error` zu legen — macht das F
 Einstiegspunkt vor und nach einem Run.
 
 - Kein Subnav, keine Resource Bar
-- Maximale Breite: `56rem`, zentriert (`margin: 0 auto`)
-- Padding: `2rem` oben, `3rem` unten
-- H1 (Libre Baskerville, uppercase) als Seiten-Titel, Untertitel als Muted-Text direkt darunter
-- Sektionen (Aktive Runs, Ausstehende Runs, Abgeschlossene Runs, Highscore) durch H2-Überschriften mit Border-bottom getrennt
-- Run-Cards im Card-Grid, Highscore-Tabelle am Ende
-- Leerer Zustand: zentrierter Text in Muted-Farbe, padding `3rem 1rem`
+- Volle Breite der zentralen Spalte (`--page-max`), auf Desktop und Handy dieselbe Anordnung
+- **Kein laufender Run:** Begrüßung mit sichtbarer H1, Text und Zeichnung (`/img/lobby/welcome.webp`, randlos; ihr leerer Himmel schiebt sich unter den Text). Darunter die Knöpfe, danach die Fakten in Muted-Farbe
+- Die Höhe der Zeichnung folgt der Bildschirmhöhe (`--art-h`), damit der Hauptknopf ohne Scrollen sichtbar bleibt
+- **Laufender Run:** seine Karte steht ganz oben, keine Begrüßung, H1 nur `sr-only`
+- Sektionen durch H2-Überschriften mit Border-bottom getrennt; „Vergangene Runs“ am Ende und nur, wenn es welche gibt
 
 ### 3.2 In-Run Screens (Standard)
 

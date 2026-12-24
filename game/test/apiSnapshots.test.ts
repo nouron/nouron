@@ -103,7 +103,6 @@ describe('API answers', () => {
     await s.call(['POST', '/advisors/hire', { personell_id: config.advisors.engineer.id }]);
     await s.call(['POST', '/advisors/hire', { personell_id: config.advisors.engineer.id }]);
     await s.call(['POST', '/hint/dismiss', { hint_key: 'hint_1' }]);
-    await s.call(['PATCH', '/colony/name', { name: 'Kesh' }]);
     for (let i = 0; i < 4; i++) await s.call(['POST', '/sol/next']);
     await s.screens();
     await s.snapshot('fresh');
