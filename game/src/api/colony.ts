@@ -260,7 +260,6 @@ function colonyData({ session, t }: Ctx) {
   if (!run) return { status: 404, body: { message: 'Not Found' } };
   const { state } = run;
   const tiles = tileViews(state, t);
-  const workedKeys = new Set(tiles.filter((x) => 'regolith_max' in x).map((x) => `${String(x.q)},${String(x.r)}`));
   const freeScan =
     levelOf(state, UPLINK_STATION) >= config.game.finds.free_scan_uplink_level && dailySpent(state, 'free_scan') === 0;
 
@@ -300,10 +299,6 @@ function colonyData({ session, t }: Ctx) {
         dailySpent(state, 'free:explore') === 0,
       relocateApPerHex: config.game.harvester.relocate_ap_per_hex,
       phaseProgress: phaseProgress(state, t),
-      regolithFallbackTiles: state.tiles
-        .filter((x) => x.isExplored && (x.resourceMax ?? 0) > 0 && (x.resourceAmount ?? 0) > 0)
-        .filter((x) => !workedKeys.has(`${String(x.q)},${String(x.r)}`))
-        .map((x) => ({ q: x.q, r: x.r })),
       // The one-time card: latched by the rules, shown only while it is still true.
       supplyCapFull:
         state.supplyCapFull &&

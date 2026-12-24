@@ -86,7 +86,6 @@ export type ColonyData = {
 	// Cartography's free exploration of the Sol is still open: exploring costs 0 AP.
 	freeExploreToday: boolean;
 	relocateApPerHex: number;
-	regolithFallbackTiles: { q: number; r: number }[];
 	[k: string]: unknown;
 };
 

@@ -1165,16 +1165,6 @@
     }
    ]
   },
-  "regolithFallbackTiles": [
-   {
-    "q": 0,
-    "r": -3
-   },
-   {
-    "q": 1,
-    "r": 2
-   }
-  ],
   "supplyCapFull": false,
   "findTotal": 7
  }
@@ -8718,16 +8708,6 @@
     }
    ]
   },
-  "regolithFallbackTiles": [
-   {
-    "q": 0,
-    "r": -3
-   },
-   {
-    "q": 1,
-    "r": 2
-   }
-  ],
   "supplyCapFull": true,
   "findTotal": 7
  }
