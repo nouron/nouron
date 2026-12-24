@@ -6,8 +6,8 @@ declare global {
 		// interface Locals {}
 		// interface PageData {}
 		interface PageState {
-			/** Id of the open MobileSheet (back button closes it). */
-			sheet?: string;
+			/** Open layers (cards, popups) this history entry stands for: lib/backCloses.svelte.ts. */
+			layers?: number;
 		}
 		// interface Platform {}
 	}

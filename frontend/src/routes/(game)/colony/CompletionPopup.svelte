@@ -1,10 +1,12 @@
 <script lang="ts">
 	// Shown once when a milestone building is finished (B4).
 	import { cardIn, cardOut } from '#lib/cardMotion.ts';
+	import { backCloses } from '#lib/backCloses.svelte.ts';
 	import Typed from '#lib/components/Typed.svelte';
 	import { t } from '#lib/i18n.ts';
 
 	let { popup, onclose }: { popup: { title: string; text: string } | null; onclose: () => void } = $props();
+	backCloses(() => popup !== null, () => onclose());
 </script>
 
 <svelte:window onkeydown={(e) => e.key === 'Escape' && onclose()} />

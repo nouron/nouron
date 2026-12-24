@@ -14,6 +14,7 @@
 	import Typed from '#lib/components/Typed.svelte';
 	import KnowledgeResultLine, { type KnowledgeResult } from './KnowledgeResultLine.svelte';
 	import { Carousel } from '#lib/carousel.svelte.ts';
+	import { backCloses } from '#lib/backCloses.svelte.ts';
 	import { swipeDismiss } from '#lib/swipeDismiss.ts';
 	import { cardIn, cardOut, scrimIn, scrimOut, type Fling } from '#lib/cardMotion.ts';
 	import { assignSeats, PAGES, type Figure } from '#lib/cantinaSeats.ts';
@@ -259,6 +260,8 @@
 			open(null);
 		}
 	});
+
+	backCloses(() => activeModal !== null, () => open(null));
 
 	// The dialog takes the focus and hands it back, so keyboard and screen-reader users can use and close it.
 	let modalClose = $state<HTMLButtonElement>();

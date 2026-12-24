@@ -153,13 +153,6 @@
     }
 }
 
-.hint-bar--open .hint-bar__text.hint-bar__link {
-    white-space: normal;
-}
-.hint-bar--open .hint-bar__marquee {
-    display: inline;
-}
-
 @media (prefers-reduced-motion: reduce) {
     .hint-bar__marquee--run {
         animation: none;
@@ -251,15 +244,6 @@
 }
 .hint-bar__toggle .hint-bar__marquee::after {
     content: none;
-}
-.hint-bar__go {
-    flex-shrink: 0;
-    min-width: 32px;
-    line-height: 32px;
-    text-align: center;
-    font-weight: 700;
-    color: #78350f;
-    text-decoration: none;
 }
 
 .hint-bar__toggle:hover {

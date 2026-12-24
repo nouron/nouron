@@ -443,8 +443,8 @@ function initHexGrid(container, tiles, opts = {}) {
     // Horizontal pages for swiping: left edge, centre, right edge (only those that exist).
     const pages = isMobile ? [...new Set([panXMin, Math.max(panXMin, Math.min(0, panXMax)), panXMax])] : [];
     const nearestPage = (x) => pages.reduce((best, p, i) => (Math.abs(p - x) < Math.abs(pages[best] - x) ? i : best), 0);
-    const dots = document.createElement('div');
-    dots.className = 'hex-dots';
+    const dots = opts.dotsEl; // element of the page, over the lower edge of the map
+    dots.replaceChildren();
     let anim = 0;
     const applyView = () => {
         svg.setAttribute('viewBox', `${panX} ${panY} ${svgW} ${svgH}`);
@@ -539,7 +539,6 @@ function initHexGrid(container, tiles, opts = {}) {
 
     container.innerHTML = '';
     container.appendChild(svg);
-    if (dots.children.length) container.appendChild(dots);
     applyView();
 }
 
@@ -1049,4 +1048,4 @@ function svgCircle(cx, cy, r, fill, stroke) {
 }
 
 // Shared with the SvelteKit colony page (ADR 0006), which imports this file as a module.
-window.NouronHexGrid = { initHexGrid, isBuildableTile };
+window.NouronHexGrid = { initHexGrid, isBuildableTile, BUILDING_ABBR };

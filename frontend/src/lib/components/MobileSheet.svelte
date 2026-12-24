@@ -2,10 +2,10 @@
 	// Detail sheet for a tile, tech or advisor, the same at every width. Plain role="dialog" (not a native
 	// <dialog>) on purpose, so toasts (z-index 500) stay visible above it. It fills the room between the header rows
 	// and the bottom navigation, which both stay in reach, hence not modal.
-	import { tick, untrack, type Snippet } from 'svelte';
-	import { beforeNavigate, pushState } from '$app/navigation';
-	import { page } from '$app/state';
+	import { tick, type Snippet } from 'svelte';
+	import { beforeNavigate } from '$app/navigation';
 	import { t } from '#lib/i18n.ts';
+	import { backCloses } from '#lib/backCloses.svelte.ts';
 	import { swipeDismiss } from '#lib/swipeDismiss.ts';
 	import { cardIn, cardOut, scrimIn, scrimOut, type Fling } from '#lib/cardMotion.ts';
 
@@ -59,37 +59,15 @@
 		};
 	});
 
-	// Phone back button / back swipe closes the sheet instead of leaving the page: opening adds a
-	// shallow history entry; going back past it closes, closing by X/Esc removes it again.
-	// `onTop` turns true once our entry is the current one (page.state updates after pushState).
-	let pushed = false;
-	let onTop = false;
-	// Leaving by the navigation below the sheet: the history.back() of the cleanup would cancel that move.
+	backCloses(() => open, () => onclose());
+
+	// Leaving by the navigation below the sheet: the card must not play its way out on the page that goes.
 	let leaving = $state(false);
 	beforeNavigate((nav) => {
 		if (nav.type === 'popstate') return;
-		pushed = onTop = false;
 		// A tap on this page's own navigation tile stays here: just close.
 		if (open && nav.to?.url.pathname === nav.from?.url.pathname) onclose();
 		else leaving = true;
-	});
-	$effect(() => {
-		if (!open) return;
-		untrack(() => pushState('', { ...page.state, sheet: titleId }));
-		pushed = true;
-		return () => {
-			if (pushed && onTop && untrack(() => page.state.sheet) === titleId) history.back();
-			pushed = onTop = false;
-		};
-	});
-	$effect(() => {
-		const current = page.state.sheet === titleId;
-		if (!open || !pushed) return;
-		if (current) onTop = true;
-		else if (onTop) {
-			pushed = onTop = false;
-			onclose();
-		}
 	});
 
 	// Card look: swipe the card away (lib/swipeDismiss.ts). The card follows the finger while it moves.

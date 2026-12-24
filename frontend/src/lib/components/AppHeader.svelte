@@ -1,15 +1,23 @@
 <script lang="ts">
 	// Header: logo, AP ring, trust, end-Sol button; below it the hint bar and the materials row.
 	// Navigation, including the user menu, lives in BottomNav.
+	import { page } from '$app/state';
+	import { backCloses } from '#lib/backCloses.svelte.ts';
 	import type { Shell } from '#lib/stores/shell.ts';
 	import HintBar from './HintBar.svelte';
-	import ResourceBar from './ResourceBar.svelte';
+	import ResourceBar, { canHover } from './ResourceBar.svelte';
 	import SolButton from './SolButton.svelte';
 
-	let { s }: { s: Shell } = $props();
+	let { s, onhint }: { s: Shell; onhint: () => void } = $props();
 
 	// Open header popup (trust / AP / a material); one at a time.
 	let open = $state<string | null>(null);
+	// With a mouse the popups come and go by hovering: nothing for the back button.
+	backCloses(() => open !== null && !canHover(), () => (open = null));
+	$effect(() => {
+		void page.url.pathname;
+		open = null;
+	});
 </script>
 
 <svelte:window
@@ -33,7 +41,7 @@
 		</div>
 	</div>
 
-	<HintBar {s} />
+	<HintBar {s} onopen={onhint} />
 
 	{#if s.in_active_run}
 		<div class="materials"><ResourceBar {s} bind:open /></div>

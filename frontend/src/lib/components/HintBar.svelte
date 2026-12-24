@@ -4,19 +4,18 @@
 	import { t } from '#lib/i18n.ts';
 	import type { Shell } from '#lib/stores/shell.ts';
 
-	let { s }: { s: Shell } = $props();
+	let { s, onopen }: { s: Shell; /** Show the whole text (HintCard). */ onopen: () => void } = $props();
 
 	type Hint = NonNullable<Shell['active_hint']>;
 	let completed = $state<Hint | null>(null);
 	let prev: Hint | null = null;
 	let timer: ReturnType<typeof setTimeout>;
-	let expanded = $state(false);
 
 	// One line: a hint that does not fit runs through as an endless ticker (right to left, a separator between
 	// the repeats); a short one stands still. `loop` is the width of one text plus separator.
 	let overflow = $state(0);
 	let loop = $state(0);
-	const running = $derived(overflow > 0 && !expanded);
+	const running = $derived(overflow > 0);
 	function measure(el: HTMLElement) {
 		const ro = new ResizeObserver(() => {
 			const copy = el.querySelector<HTMLElement>('.hint-bar__copy');
@@ -39,7 +38,6 @@
 			clearTimeout(timer);
 			timer = setTimeout(() => (completed = null), 1000);
 		}
-		if ((hint?.key ?? null) !== (prev?.key ?? null)) expanded = false;
 		prev = hint;
 	});
 </script>
@@ -72,20 +70,17 @@
 	{/if}
 	{#if s.active_hint}
 		{#key s.active_hint.key}
-			<div class="hint-bar hint-bar--enter" class:hint-bar--open={expanded}>
+			<div class="hint-bar hint-bar--enter">
 				<span class="hint-bar__icon" aria-hidden="true" title={t('colony.hint_not_mandatory')}>!</span>
-				{#if overflow > 0 || expanded}
-					<!-- A cut-off hint opens first; its arrow then leads to the screen. -->
+				{#if overflow > 0}
+					<!-- A cut-off hint opens as a card, which leads on to the screen. -->
 					<button
 						class="hint-bar__text hint-bar__link hint-bar__toggle plain"
 						type="button"
-						aria-expanded={expanded}
-						onclick={() => (expanded = !expanded)}
+						aria-haspopup="dialog"
+						onclick={onopen}
 						{@attach measure}>{@render marquee(s.active_hint.text)}</button
 					>
-					{#if expanded}
-						<a class="hint-bar__go" href={s.active_hint.target_url} aria-label={t('colony.hint_go')}>→</a>
-					{/if}
 				{:else}
 					<a
 						class="hint-bar__text hint-bar__link"

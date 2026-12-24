@@ -43,24 +43,53 @@
     padding: 0.25rem;
 }
 
-/* Page dots of the swipeable phone map (colony-hexgrid.js). */
+/* Over the lower edge of the map: page dots of the swipeable phone map (colony-hexgrid.js) and the legend button.
+   Taps go through to the tiles, only the legend button takes them; paging is a swipe (dots stay usable by keyboard). */
+.map-foot {
+    position: absolute;
+    inset: auto 0 0;
+    height: 44px;
+    pointer-events: none;
+}
 .hex-dots {
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    inset: auto 0 0;
     display: flex;
     justify-content: center;
 }
+.legend-btn {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--color-text-secondary);
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+    pointer-events: auto;
+}
+/* White disc behind the icon, readable on dark tiles. */
+.legend-btn i {
+    border-radius: 50%;
+    corner-shape: round;
+    background: var(--color-bg);
+}
 .hex-dots button {
-    width: 32px;
-    height: 28px;
+    width: 20px;
+    height: 20px;
     margin: 0;
     padding: 0;
     border: 0;
     background: none;
     box-shadow: none;
-    cursor: pointer;
 }
 .hex-dots button::before {
     content: "";
@@ -71,6 +100,7 @@
     border-radius: 50%;
     corner-shape: round;
     background: var(--color-border-strong, #b8b8c0);
+    box-shadow: 0 0 0 2px var(--color-bg);
 }
 .hex-dots button.on::before {
     background: var(--color-accent);
@@ -100,30 +130,58 @@
     filter: brightness(1.14);
 }
 
-/* ── Canvas info bar (map legend, always visible) ────────────────────────── */
+/* ── Map legend (card) ───────────────────────────────────────────────────── */
 
-.canvas-info-bar {
-    background: transparent;
-    flex-shrink: 0;
-    padding: 0.25rem 0.4rem;
+.legend-card {
+    padding: 0 1rem;
 }
-
-.hex-legend {
+.hex-legend,
+.abbr-list {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.15rem 0.3rem;
-    font-size: 0.64rem;
-    line-height: 1.2;
-    color: #4a4f5a;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem 0.75rem;
+    font-size: 0.85rem;
+    line-height: 1.25;
+}
+.hex-legend__item:last-child {
+    grid-column: 1 / -1;
+}
+.legend-card .dialog-actions {
+    margin-top: 0;
+}
+.legend-card h3 {
+    margin: 1rem 0 0.5rem;
+    font-size: 0.85rem;
+}
+.abbr-list {
+    gap: 0.35rem 0.75rem;
+}
+.abbr-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+}
+/* Same look as the label on the tile. */
+.abbr-list b {
+    flex: 0 0 2.2rem;
+    padding: 0.1rem 0;
+    border-radius: 3px;
+    background: rgba(30, 30, 30, 0.72);
+    color: #fff;
+    font-size: 0.75rem;
+    text-align: center;
 }
 
 .hex-legend__item {
     display: flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: 0.5rem;
     min-width: 0;
     hyphens: auto;
     overflow-wrap: anywhere;
@@ -131,8 +189,8 @@
 
 .hex-legend__swatch {
     flex: 0 0 auto;
-    width: 1rem;
-    height: 1rem;
+    width: 1.75rem;
+    height: 1.75rem;
     border-radius: 3px;
     display: inline-flex;
     align-items: center;
@@ -154,11 +212,9 @@
     position: relative;
 }
 
-/* Padlock hint on the "soon buildable" swatch. */
-.hex-legend__swatch--soon::after {
-    content: "\1F512";
-    font-size: 0.6rem;
-    color: #3c4252;
+/* The padlock of the map tile. */
+.hex-legend__swatch .bi-lock-fill {
+    color: rgb(60 66 82 / 0.78);
 }
 
 .hex-legend__swatch--zonefog {
@@ -186,8 +242,6 @@
 }
 
 .hex-legend__swatch--scene {
-    width: 1.25rem;
-    height: 1.25rem;
     background-size: cover;
     background-position: center;
     background-blend-mode: multiply;

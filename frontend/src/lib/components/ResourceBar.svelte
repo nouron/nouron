@@ -1,3 +1,8 @@
+<script module lang="ts">
+	/** Hover opens popups only for real pointers; on touch a tap toggles (a click with a mouse keeps the hover popup open). */
+	export const canHover = () => matchMedia('(hover: hover)').matches;
+</script>
+
 <script lang="ts">
 	import ResText from '#lib/components/ResText.svelte';
 	// Resource chips + breakdown popups. Rendered twice in AppHeader: with `top` next to the logo (trust, AP ring) and
@@ -39,9 +44,6 @@
 
 	// Trust band -> chip tone (T59 §4): riot negative, restless warning, stable neutral, content/euphoric positive.
 	const TRUST_TONE: Record<string, string> = { riot: 'neg', restless: 'warn', stable: 'neu', content: 'pos', euphoric: 'pos' };
-
-	// Hover opens popups only for real pointers; on touch a tap toggles (a click with a mouse keeps the hover popup open; the rail also handles Esc/outside clicks).
-	const canHover = () => typeof matchMedia === 'function' && matchMedia('(hover: hover)').matches;
 
 	const fmt = (n: number) => Math.round(n).toLocaleString('de-DE');
 	const signed = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
