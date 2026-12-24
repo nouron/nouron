@@ -6,6 +6,7 @@
 - Koloniekarte am Handy größer: Die Legende öffnet sich als Karte über einen „?“-Knopf und erklärt auch Gebäudekürzel und Kolonisten-Zahl. Knopf und Seitenpunkte schweben über dem unteren Kartenrand; Tipps gehen durch die Punkte hindurch auf die Felder, geblättert wird per Wischen.
 - Ein Tipp auf einen langen Hinweis öffnet den ganzen Text als Karte mit Knopf zum passenden Bildschirm; Ressourcenleiste und Karte bleiben dabei stehen.
 - Der violette Pfeil auf Regolith-Feldern entfällt, das Regolith-Symbol genügt. Es verschwindet, sobald das Vorkommen erschöpft ist.
+- 15 nicht mehr benutzte Texte der Kolonie entfernt.
 
 ## 2026-12-23
 

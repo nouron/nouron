@@ -331,10 +331,6 @@
     letter-spacing: 0.04em;
 }
 
-.chip--locked {
-    background: #eee;
-    color: #999;
-}
 .chip--fog {
     background: #f0f0f0;
     color: #888;
