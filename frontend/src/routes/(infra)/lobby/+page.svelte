@@ -3,7 +3,7 @@
 	import { onMount, type ComponentProps } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { api, ApiError } from '#lib/stores/api.ts';
-	import { refreshShell } from '#lib/stores/shell.ts';
+	import { refreshShell, runIntro } from '#lib/stores/shell.ts';
 	import { t } from '#lib/i18n.ts';
 	import { showToast } from '#lib/stores/toast.ts';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
@@ -83,6 +83,7 @@
 		const res = await send('/run/new');
 		if (!res.ok) return void showToast(res.message ?? '');
 		await refreshShell();
+		runIntro.set(true);
 		goto('/colony');
 	}
 

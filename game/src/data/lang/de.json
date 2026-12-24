@@ -769,6 +769,7 @@
         "sol_report_next_screen": "Weiter",
         "sol_report_screen3_starts": "startet",
         "sol_report_screen3_begin": "Mission fortsetzen",
+        "run_intro_begin": "Mission beginnen",
         "sol_report_finale_win_cta": "Run abschließen",
         "sol_report_finale_lose_cta": "Run beenden",
         "encounter_notice_storm_warning": "Sturmwarnung: Ein Sturm zieht über die Kolonie auf. Sichere Gebäude in der Kommandozentrale, ungesicherte trifft er härter.",
@@ -1473,6 +1474,48 @@
         "family_supply": "Versorgung",
         "family_trade": "Handel",
         "family_protection": "Schutz"
+    },
+    "quotes": {
+        "wells_stars": {
+            "text": "Der Anblick dieser Sterne ließ mit einem Mal meine eigenen Sorgen und alle Lasten des irdischen Lebens klein werden.",
+            "source": "H. G. Wells, Die Zeitmaschine (1895)"
+        },
+        "wells_change": {
+            "text": "Es gibt keine Intelligenz, wo es keinen Wandel und keine Notwendigkeit zum Wandel gibt.",
+            "source": "H. G. Wells, Die Zeitmaschine (1895)"
+        },
+        "wells_habit": {
+            "text": "Die Natur ruft den Verstand erst, wenn Gewohnheit und Instinkt nichts mehr nützen.",
+            "source": "H. G. Wells, Die Zeitmaschine (1895)"
+        },
+        "wells_mars": {
+            "text": "Die Chancen, dass es auf dem Mars etwas Menschenähnliches gibt, stehen eins zu einer Million.",
+            "source": "H. G. Wells, Der Krieg der Welten (1898)"
+        },
+        "wells_beginning": {
+            "text": "Alles Vergangene ist nur der Anfang eines Anfangs.",
+            "source": "H. G. Wells, Die Entdeckung der Zukunft (1902)"
+        },
+        "shelley_change": {
+            "text": "Nichts ist für den menschlichen Geist so schmerzhaft wie eine große und plötzliche Veränderung.",
+            "source": "Mary Shelley, Frankenstein (1818)"
+        },
+        "shelley_chaos": {
+            "text": "Erfinden heißt nicht, aus der Leere zu schaffen, sondern aus dem Chaos.",
+            "source": "Mary Shelley, Vorwort zu Frankenstein (1831)"
+        },
+        "verne_worst": {
+            "text": "Besser, man rechnet gleich mit dem Schlimmsten und hebt sich nur die Überraschung des Besseren auf.",
+            "source": "Jules Verne, Die geheimnisvolle Insel (1874)"
+        },
+        "verne_errors": {
+            "text": "Die Wissenschaft besteht aus Irrtümern, aber aus solchen, die zu begehen gut ist, denn sie führen nach und nach zur Wahrheit.",
+            "source": "Jules Verne, Reise zum Mittelpunkt der Erde (1864)"
+        },
+        "verne_end": {
+            "text": "Alles, was begonnen hat, hat in dieser Welt zwangsläufig ein Ende.",
+            "source": "Jules Verne, 20.000 Meilen unter dem Meer (1870)"
+        }
     },
     "resources": {
         "res_credits": "Credits",

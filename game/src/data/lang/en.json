@@ -769,6 +769,7 @@
         "sol_report_next_screen": "Continue",
         "sol_report_screen3_starts": "starts",
         "sol_report_screen3_begin": "Continue mission",
+        "run_intro_begin": "Begin mission",
         "sol_report_finale_win_cta": "Complete run",
         "sol_report_finale_lose_cta": "End run",
         "encounter_notice_storm_warning": "Storm warning: a storm is gathering over the colony. Secure buildings in the Command Center; unsecured ones are hit harder.",
@@ -1474,6 +1475,48 @@
                 "I would have so much to tell you — about valves, about seals, about everything! But I cannot even get my elbows apart in here. Expand!",
                 "A long talk needs room for the samples, Director. More cantina, more Voss!"
             ]
+        }
+    },
+    "quotes": {
+        "wells_stars": {
+            "text": "Looking at these stars suddenly dwarfed my own troubles and all the gravities of terrestrial life.",
+            "source": "H. G. Wells, The Time Machine (1895)"
+        },
+        "wells_change": {
+            "text": "There is no intelligence where there is no change and no need of change.",
+            "source": "H. G. Wells, The Time Machine (1895)"
+        },
+        "wells_habit": {
+            "text": "Nature never appeals to intelligence until habit and instinct are useless.",
+            "source": "H. G. Wells, The Time Machine (1895)"
+        },
+        "wells_mars": {
+            "text": "The chances against anything manlike on Mars are a million to one.",
+            "source": "H. G. Wells, The War of the Worlds (1898)"
+        },
+        "wells_beginning": {
+            "text": "All the past is but the beginning of a beginning.",
+            "source": "H. G. Wells, The Discovery of the Future (1902)"
+        },
+        "shelley_change": {
+            "text": "Nothing is so painful to the human mind as a great and sudden change.",
+            "source": "Mary Shelley, Frankenstein (1818)"
+        },
+        "shelley_chaos": {
+            "text": "Invention … does not consist in creating out of void, but out of chaos.",
+            "source": "Mary Shelley, introduction to Frankenstein (1831)"
+        },
+        "verne_worst": {
+            "text": "Better to expect the worst at once and keep only the surprise of the better.",
+            "source": "Jules Verne, The Mysterious Island (1874)"
+        },
+        "verne_errors": {
+            "text": "Science is made of errors, but of errors it is good to commit, for they lead little by little to the truth.",
+            "source": "Jules Verne, Journey to the Centre of the Earth (1864)"
+        },
+        "verne_end": {
+            "text": "Everything that has begun must have an end in this world.",
+            "source": "Jules Verne, Twenty Thousand Leagues Under the Sea (1870)"
         }
     },
     "resources": {

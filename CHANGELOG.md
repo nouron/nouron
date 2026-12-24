@@ -18,6 +18,7 @@
 - Beziehungen lassen sich nur noch mit Figuren pflegen, die an diesem Sol in der Cantina sitzen; der Bereich „Beziehung pflegen“ entfällt. Wer da ist, bleibt bis zum Sol-Ende, auch nach erledigtem Handel. Nach einer geplatzten Verhandlung tauschen die übrigen Gäste nicht mehr die Gesichter.
 - Schriftzug, Titel und große Überschriften stehen wieder in Libre Baskerville; Knöpfe, Navigation und Kartennamen bleiben in der neuen Schrift.
 - Design-System nachgezogen: Regeltext, Beispielseiten und Referenzkomponenten beschreiben das neue Aussehen; `tools/design-system-build.mjs` erzeugt Vorschau-Bündel, Manifest und Prüfregeln daraus.
+- Ein neuer Run beginnt mit einem Science-Fiction-Zitat (Wells, Verne, Shelley; Liste in den Sprachdateien unter `quotes`), danach erscheint „Sol 1 startet“. Der Knopf auf diesem Bildschirm ist wieder ein schlichter Umriss.
 
 ## 2026-12-23
 

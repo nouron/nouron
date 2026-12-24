@@ -2691,7 +2691,7 @@ Jeder Run beginnt mit einem **Lobby-Screen**, der nach Login erscheint wenn kein
 #### Ablauf
 
 1. **Startseite:** `/lobby` ist der Einstieg. Ohne laufenden Run steht dort die Begrüßung mit „Neuen Run starten“, mit laufendem Run dessen Karte mit „Run fortsetzen“.
-2. **„Neuen Run starten“** legt den Run an, startet ihn sofort und führt direkt in die Kolonie. Einen Zwischenschritt gibt es nicht (Owner 2026-12-24).
+2. **„Neuen Run starten“** legt den Run an, startet ihn sofort und führt direkt in die Kolonie. Einen Zwischenschritt gibt es nicht (Owner 2026-12-24). Dort eröffnet ein kurzes Science-Fiction-Zitat den Run, danach folgt derselbe Bildschirm „Sol 1 startet“ wie bei jedem späteren Sol (Owner 2026-12-24).
 3. **Name:** Jeder Run bekommt vom Nexus automatisch ein Kürzel aus zwei Buchstaben und drei Ziffern, zum Beispiel „AC-721“. Es hängt am Zufallswert des Runs, steht auf der Run-Karte und in der Liste vergangener Runs und lässt sich nicht ändern.
 
 #### Erklärung „So funktioniert ein Run“ (R14)

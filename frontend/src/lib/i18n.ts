@@ -29,6 +29,9 @@ export function t(key: string, replace: Record<string, string | number> = {}): s
 	return text;
 }
 
+/** The quotes a run can open with. */
+export const quotes = () => Object.values((dict.quotes ?? {}) as Record<string, { text: string; source: string }>);
+
 /** A text cut at the names of buildings, knowledge, ships and advisors. */
 export const mentions = (text: string, except?: string) => find(text, except);
 

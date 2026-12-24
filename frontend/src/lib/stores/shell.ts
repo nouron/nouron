@@ -57,6 +57,9 @@ export const shell = writable<Shell | null>(null);
 /** Bumped when a new Sol starts: the (game) layout remounts the page so it reloads its data. */
 export const solEpoch = writable(0);
 
+/** Set right before entering a new run: the (game) layout opens it with a quote and "Sol 1 starts". */
+export const runIntro = writable(false);
+
 export async function refreshShell(): Promise<void> {
 	const s = await api<Shell>('/shell');
 	useLocale(s.locale); // player changed the language (other device, settings page)
