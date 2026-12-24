@@ -1,7 +1,9 @@
-<!-- @dsCard group="Spacing" viewport="700x90" name="Radius &amp; shadow" subtitle="4px card radius, pill radius, card shadow" -->
+<!-- @dsCard group="Spacing" viewport="700x110" name="Cut corners &amp; shadow" subtitle="Four bevel sizes, soft panel shadow" -->
 <link rel="stylesheet" href="../styles.css">
-<div style="display:flex;gap:16px;align-items:center;padding:16px;font-family:system-ui;font-size:11px;color:#666;background:var(--color-bg);height:100%;box-sizing:border-box">
-<div style="width:64px;height:40px;background:#fff;border:1px solid var(--color-border);border-radius:var(--radius-sm)"></div><span>radius-sm 4px</span>
-<div style="width:64px;height:24px;background:#fff;border:1px solid var(--color-border);border-radius:var(--radius-round)"></div><span>radius-round</span>
-<div style="width:64px;height:40px;background:#fff;box-shadow:var(--shadow-card)"></div><span>shadow-card</span>
+<style>.b{height:56px;width:76px;border:1px solid transparent;corner-shape:bevel;background:var(--face-panel) padding-box,var(--frame-panel) border-box}</style>
+<div style="display:flex;gap:12px;align-items:center;padding:16px;font-family:var(--font-body);font-size:11px;color:var(--color-text-secondary);background:var(--color-canvas);height:100%;box-sizing:border-box">
+<div class="b" style="border-radius:var(--bevel-sm)"></div><span>sm 5px<br>chips</span>
+<div class="b" style="border-radius:0 var(--bevel-header) 0 var(--bevel-header)"></div><span>header 8px</span>
+<div class="b" style="border-radius:0 var(--bevel-md) 0 var(--bevel-md)"></div><span>md 10px<br>buttons</span>
+<div class="b" style="border-radius:var(--bevel-lg);box-shadow:var(--shadow-card)"></div><span>lg 16px<br>panels, dialogs</span>
 </div>

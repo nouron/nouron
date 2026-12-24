@@ -16,6 +16,8 @@
 - Rahmenlinien sind überall gleich dünn und neutral grau statt anthrazit, auch an Ressourcenleiste und Navigation. Beraterkarten drehen sich wieder als Ganzes mit sauberen Ecken.
 - Cantina: Das Bild füllt den ganzen Raum zwischen Ressourcenleiste und Navigation, auf jeder Breite; was nicht hineinpasst, wird geblättert. Handelsvorteil und Marktbericht schweben klein über dem Bild.
 - Beziehungen lassen sich nur noch mit Figuren pflegen, die an diesem Sol in der Cantina sitzen; der Bereich „Beziehung pflegen“ entfällt. Wer da ist, bleibt bis zum Sol-Ende, auch nach erledigtem Handel. Nach einer geplatzten Verhandlung tauschen die übrigen Gäste nicht mehr die Gesichter.
+- Schriftzug, Titel und große Überschriften stehen wieder in Libre Baskerville; Knöpfe, Navigation und Kartennamen bleiben in der neuen Schrift.
+- Design-System nachgezogen: Regeltext, Beispielseiten und Referenzkomponenten beschreiben das neue Aussehen; `tools/design-system-build.mjs` erzeugt Vorschau-Bündel, Manifest und Prüfregeln daraus.
 
 ## 2026-12-23
 

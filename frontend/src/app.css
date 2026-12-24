@@ -49,7 +49,7 @@ body {
 
 h1,
 h2 {
-	font-family: var(--font-display);
+	font-family: var(--font-title);
 	font-weight: var(--text-h1-weight);
 	text-transform: uppercase;
 	letter-spacing: var(--text-h1-tracking);

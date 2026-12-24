@@ -7,4 +7,4 @@ Modal confirm/info dialog for actions that lose something or block the game (Sol
 </Dialog>
 ```
 
-Notable: beveled top-right corner (`clip-path`) + 3px red accent stripe on the left edge is the signature shape — reused from `dialogs.css`'s `.sol-modal`. Backdrop is `rgba(14,14,26,.65)` + 3px blur. Omit `title` to skip the header; omit `footer` to skip the action row. Escape key and backdrop click both close.
+Shape: four cut corners (`--bevel-lg`), 1px red frame (`--frame-red`), title in Libre Baskerville above a grey rule that starts with a red piece, scrim `--color-scrim` + blur. Omit `title` to skip the header; omit `footer` to skip the action row. Escape key and backdrop click both close.

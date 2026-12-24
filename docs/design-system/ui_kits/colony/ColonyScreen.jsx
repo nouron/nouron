@@ -32,26 +32,26 @@ function ColonyScreen({ onExit }) {
   const pendingAp = 2;
 
   return (
-    <div style={{fontFamily:"var(--font-body)",color:"var(--color-text-primary)",background:"#fff"}}>
+    <div style={{fontFamily:"var(--font-body)",color:"var(--color-text-primary)",background:"var(--color-canvas)"}}>
       <Navbar items={NAV_ITEMS} active={active} onSelect={(k)=>{ if(k==="colony") setActive(k); else setActive(k); }} rightSlot={<><Button variant="ghost" onClick={onExit}>Exit</Button><Button variant="primary" onClick={()=>pendingAp>0?setConfirmEnd(true):null}>End Sol</Button></>} />
       <ResourceBar sol={42} credits={3120} supply={18} trust={64} resources={[{abbr:"Rg",amount:210},{abbr:"Co",amount:40},{abbr:"Or",amount:12}]} />
       <SubnavTabs tabs={[{key:"overview",label:"Overview"},{key:"legend",label:"Legend"}]} active={tab} onSelect={setTab} />
 
       <div style={{display:"grid",gridTemplateColumns:"1fr 320px",minHeight:"420px"}}>
-        <div style={{background:"#fafafa",borderRight:"1px solid var(--color-border)",display:"flex",alignItems:"center",justifyContent:"center",padding:"1.5rem"}}>
+        <div style={{background:"var(--grid-canvas), var(--color-canvas)",borderRight:"1px solid var(--color-border)",display:"flex",alignItems:"center",justifyContent:"center",padding:"1.5rem"}}>
           <svg width="480" height="300" viewBox="0 0 480 300">
             {TILES.map((t) => <Hex key={t.id} {...t} selected={selected.id===t.id} onClick={()=>setSelected(t)} />)}
           </svg>
         </div>
         <div style={{padding:"1.25rem",display:"flex",flexDirection:"column",gap:"1rem"}}>
           <div style={{paddingBottom:"0.6rem",borderBottom:"2px solid var(--color-accent)"}}>
-            <h3 style={{margin:0,fontSize:"1rem",fontWeight:700,textTransform:"uppercase",letterSpacing:"0.06em"}}>{selected.label}</h3>
+            <h3 style={{margin:0,fontFamily:"var(--font-display)",fontSize:"1.2rem",fontWeight:700,textTransform:"uppercase",letterSpacing:"0.06em"}}>{selected.label}</h3>
           </div>
           <p style={{margin:0,fontSize:"0.85rem",color:"var(--color-text-secondary)"}}>{selected.type}{selected.level!=null && ` — Level ${selected.level}`}</p>
           {selected.id==="cc" && <EntityChip type="building" label="Command Center" level={2} description="Coordinates colony administration and unlocks new build tiers." />}
           {selected.level != null && (
             <div>
-              <div style={{fontSize:"0.72rem",color:"#888",marginBottom:"0.25rem",display:"flex",justifyContent:"space-between"}}><span>Condition</span><span>80%</span></div>
+              <div style={{fontSize:"0.72rem",color:"var(--color-text-secondary)",marginBottom:"0.25rem",display:"flex",justifyContent:"space-between"}}><span>Condition</span><span>80%</span></div>
               <ProgressBar value={80} max={100} color="#2196f3" />
             </div>
           )}

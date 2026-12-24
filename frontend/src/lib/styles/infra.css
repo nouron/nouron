@@ -10,11 +10,11 @@
 
 /* ── Brand ──────────────────────────────────────────────────────────────── */
 .infra-brand {
-    font-family: var(--font-display);
-    font-weight: 700;
+    font-family: var(--font-title);
+    font-weight: 400;
     letter-spacing: var(--text-logo-tracking);
     text-transform: uppercase;
-    font-size: 1.35rem;
+    font-size: 1.05rem;
     text-decoration: none !important;
     color: var(--infra-text) !important;
 }

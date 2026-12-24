@@ -21,7 +21,7 @@
 		padding: 18vh var(--space-md) var(--space-lg);
 	}
 	.code {
-		font: 700 5rem var(--font-display, inherit);
+		font: 400 5rem var(--font-title, inherit);
 		color: var(--color-text-secondary);
 		margin: 0 0 var(--space-sm);
 	}
