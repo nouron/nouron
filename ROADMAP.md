@@ -215,7 +215,7 @@ Befund 2026-09-26: Sieg im Median bei Sol 31 statt im Korridor Sol 85–95; 3 Zi
 
 R4 Server & Deployment, R6 Backups, R7 Fehler-Monitoring und R20 Passwort-Reset entfallen mit dem Online-Betrieb (Wortlaut in der Git-Historie). Kommt ein Online-Zusatz, werden sie neu geplant.
 
-- [ ] **Staging unter `staging.nouron.de`** (Owner 2026-12-24) — Firebase Hosting, Workflow `staging.yml`. Offen: schlüssellose Anmeldung (Workload Identity Federation) einrichten, DNS-Eintrag, Handy-Test (Installation, Vollbild, Offline, Update nach Deploy). — Klein
+- [x] **Staging unter `staging.nouron.de`** (Owner 2026-12-24) — Firebase Hosting, Workflow `staging.yml`, schlüssellose Anmeldung. Handy-Test vom Owner bestätigt.
 - [ ] **Spiel unter `play.nouron.de`, Landingpage `nouron.de` ebenfalls zu Firebase** (Owner 2026-12-24) — nach dem Staging-Test. Kostenloser Tarif: 10 GB Datenverkehr im Monat, danach ist die Seite bis zum Monatswechsel aus. — Klein
 
 #### P1 — Spielerlebnis & Feedback
