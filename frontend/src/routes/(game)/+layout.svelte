@@ -6,7 +6,8 @@
 	import BottomNav from '#lib/components/BottomNav.svelte';
 	import AppHeader from '#lib/components/AppHeader.svelte';
 	import HintCard from '#lib/components/HintCard.svelte';
-	import { refreshShell, shell, solEpoch } from '#lib/stores/shell.ts';
+	import RunIntro from '#lib/components/RunIntro.svelte';
+	import { refreshShell, runIntro, shell, solEpoch } from '#lib/stores/shell.ts';
 
 	let { children } = $props();
 	let hintOpen = $state(false);
@@ -50,6 +51,10 @@
 
 {#if $shell}
 	<AppHeader s={$shell} onhint={() => (hintOpen = true)} />
+{/if}
+
+{#if $runIntro && $shell?.current_sol}
+	<RunIntro sol={$shell.current_sol} />
 {/if}
 
 {#key page.url.pathname + page.url.search + ':' + $solEpoch}

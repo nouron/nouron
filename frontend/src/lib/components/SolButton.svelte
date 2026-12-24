@@ -1,5 +1,6 @@
 <script lang="ts">
 	import ResText from '#lib/components/ResText.svelte';
+	import SolLaunch from '#lib/components/SolLaunch.svelte';
 	// AP check → confirm → POST /sol/next → animated
 	// Sol report (groups with counters) → optional phase success → phase progress → "Sol N starts".
 	import '#lib/styles/sol.css';
@@ -48,7 +49,6 @@
 	let finished = $state(false);
 	let counters = $state<Record<string, number>>({});
 	let shakeKey = $state<string | null>(null);
-	let launchPhase = $state(0); // 0 nothing, 1 Sol number, 2 "starts", 3 button
 	let reportDialog = $state<HTMLDialogElement>();
 	let timers: ReturnType<typeof setTimeout>[] = [];
 	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -76,7 +76,6 @@
 			visibleGroup = -1;
 			finished = false;
 			screen = 1;
-			launchPhase = 0;
 			report = r;
 			loading = false;
 			if (r.finale) finished = true;
@@ -143,14 +142,6 @@
 		finished = true;
 	}
 
-	function goLaunch() {
-		screen = 3;
-		if (reduceMotion) return void (launchPhase = 3);
-		schedule(() => (launchPhase = 1), 150);
-		schedule(() => (launchPhase = 2), 900);
-		schedule(() => (launchPhase = 3), 2000);
-	}
-
 	// The new Sol starts on the colony view (remounted when already there).
 	async function begin() {
 		clearTimers();
@@ -163,9 +154,9 @@
 	/** End of the report, by button or Escape: the new Sol, or the result page when the run is over. */
 	const leave = () => (report?.finale && report.result_url ? goto(report.result_url) : begin());
 
-	// Each screen replaces the previous one and its focused button: hand the focus to the new button once it shows.
+	// Each screen replaces the previous one and its focused button: hand the focus to the new button once it shows (SolLaunch does it itself).
 	$effect(() => {
-		if (report && finished && (screen !== 3 || launchPhase >= 3)) reportDialog?.querySelector('button')?.focus();
+		if (report && finished && screen !== 3) reportDialog?.querySelector('button')?.focus();
 	});
 
 	// Trust without numbers: a band change reads "Stabil → Zufrieden", otherwise the band word the server sent.
@@ -385,37 +376,13 @@
 					</ul>
 				</div>
 				<footer class="sol-report__footer sol-phase__footer">
-					<button type="button" class="sol-btn sol-btn--primary sol-report__continue" onclick={goLaunch}
+					<button type="button" class="sol-btn sol-btn--primary sol-report__continue" onclick={() => (screen = 3)}
 						>{t('colony.sol_report_next_screen')}</button
 					>
 				</footer>
 			</div>
 		{:else}
-			<div class="sol-launch">
-				<div class="sol-launch__text" id="sol-report-title">
-					<div
-						class="sol-launch__sol"
-						style:opacity={launchPhase >= 1 ? 1 : 0}
-						style:transform={launchPhase >= 1 ? 'translateY(0)' : 'translateY(1.5rem)'}
-					>
-						SOL {r.next_sol}
-					</div>
-					<div
-						class="sol-launch__starts"
-						style:opacity={launchPhase >= 2 ? 1 : 0}
-						style:transform={launchPhase >= 2 ? 'translateY(0)' : 'translateY(1rem)'}
-					>
-						{t('colony.sol_report_screen3_starts')}
-					</div>
-				</div>
-				<button
-					type="button"
-					class="sol-btn sol-btn--ghost sol-launch__begin"
-					style:opacity={launchPhase >= 3 ? 1 : 0}
-					style:pointer-events={launchPhase >= 3 ? 'auto' : 'none'}
-					onclick={leave}>{t('colony.sol_report_screen3_begin')}</button
-				>
-			</div>
+			<SolLaunch sol={r.next_sol} label={t('colony.sol_report_screen3_begin')} titleId="sol-report-title" onbegin={leave} />
 		{/if}
 	</dialog>
 {/if}
