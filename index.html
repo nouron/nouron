@@ -1,623 +1,308 @@
 <!DOCTYPE html>
-<html lang="de" data-lang="de" data-theme="light">
+<html lang="de" data-lang="de">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nouron — A Free Space Opera Browsergame</title>
-  <meta name="description" content="Nouron ist ein rundenbasiertes Weltraum-Strategiespiel mit Roguelike-Elementen für Mobile und Browser — für Spieler die lieber nachdenken als viel klicken." />
-  <meta property="og:title" content="Nouron — A Free Space Opera Browsergame" />
-  <meta property="og:description" content="Eine Kolonie. Ein Direktor. Echte Entscheidungen. Rundenbasiertes Weltraum-Strategiespiel mit Roguelike-Elementen für Mobile und Browser." />
+  <title>Nouron – Strategiespiel im Browser</title>
+  <meta name="description" content="Nouron ist ein kostenloses, rundenbasiertes Strategiespiel für eine Person. Du hältst eine kleine Kolonie auf einem kargen Planeten am Leben, mit geliehenem Geld und höchstens 100 Runden Zeit." />
+  <link rel="canonical" href="https://nouron.de/" />
+  <meta property="og:title" content="Nouron – Strategiespiel im Browser" />
+  <meta property="og:description" content="Eine kleine Kolonie, geliehenes Geld und höchstens 100 Runden Zeit. Kostenlos und ohne Konto im Browser spielbar, auf Handy und Desktop." />
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://nouron.de/" />
+  <meta property="og:image" content="https://nouron.de/img/site/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#8c2030" />
+  <link rel="icon" href="img/site/icon-192.png" />
 
-  <!-- Init language from localStorage before render — prevents flash -->
-  <script>try{var _l=localStorage.getItem('nouron-lang');if(_l){document.documentElement.dataset.lang=_l;document.documentElement.lang=_l;}}catch(e){}</script>
+  <!-- Init language from localStorage before render, prevents a flash of the wrong language -->
+  <script>try{var _l=localStorage.getItem('nouron-lang');if(_l==='de'||_l==='en'){document.documentElement.dataset.lang=_l;document.documentElement.lang=_l;}}catch(e){}</script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css" />
-
+  <link rel="preload" href="fonts/libre-baskerville-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body>
+<body id="top">
 
-  <nav class="container-fluid">
-    <ul>
-      <li><a href="#" class="nav-logo">Nouron</a></li>
-    </ul>
-    <ul>
-      <li><a href="#features">Features</a></li>
-      <li><a href="#gameplay">Gameplay</a></li>
-      <li><a href="#status">Status</a></li>
-      <li><a href="#geschichte"><span class="lang-de">Geschichte</span><span class="lang-en">History</span></a></li>
-      <li><a href="https://x.com/_nouron" target="_blank" rel="noopener" aria-label="X _nouron"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.747l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
-      <li><a href="https://github.com/nouron/nouron" target="_blank" rel="noopener" aria-label="GitHub"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
-      <li><button id="lang-toggle" class="lang-toggle-btn" onclick="toggleLang()">EN</button></li>
-      <li><a href="#spielen" class="nav-cta"><span class="lang-de">Spielen</span><span class="lang-en">Play</span></a></li>
-    </ul>
-  </nav>
+  <a class="skip" href="#main"><span class="lang-de">Zum Inhalt</span><span class="lang-en" lang="en">Skip to content</span></a>
 
-  <div class="hero">
-    <div class="hero-inner">
-    <h1>Nouron</h1>
-    <p class="hero-tagline">
-      <span class="lang-de">Eine Kolonie. Ein Direktor. Echte Entscheidungen.</span>
-      <span class="lang-en">One Colony. One Director. Real Decisions.</span>
-    </p>
-    <p class="hero-sub lang-de">
-      Die Direktiven von Nexus sitzen dir im Nacken, während deine Kolonisten erwarten,
-      dass du die Kolonie zusammenhältst — und die Entropie still an allem nagt.
-      Ein kostenloses Weltraum-Strategiespiel im Browser, rundenbasiert, mit Roguelike-Elementen.
-      Für Spieler, die lieber nachdenken als klicken.
-    </p>
-    <p class="hero-sub lang-en">
-      The directives from Nexus are breathing down your neck while your colonists expect you
-      to hold the colony together — and entropy quietly eats away at everything you've built.
-      A free space strategy game in your browser, turn-based, with roguelike elements.
-      For players who prefer thinking over clicking.
-    </p>
-    <div class="hero-actions">
-      <a href="#spielen" role="button"><span class="lang-de">Jetzt spielen</span><span class="lang-en">Play now</span></a>
-      <a href="https://github.com/nouron/nouron" target="_blank" rel="noopener" role="button" class="secondary outline" aria-label="GitHub">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
-        </svg>
-        GitHub
-      </a>
-    </div>
-    <div class="hero-chips lang-de">
-      <span class="chip">Singleplayer</span>
-      <span class="chip">Multiplayer (geplant)</span>
-      <span class="chip">Sol-basiert</span>
-      <span class="chip">Roguelike-Elemente</span>
-      <span class="chip">Browsergame</span>
-      <span class="chip">Kostenlos</span>
-      <span class="chip">Open Source</span>
-    </div>
-    <div class="hero-chips lang-en">
-      <span class="chip">Singleplayer</span>
-      <span class="chip">Multiplayer (planned)</span>
-      <span class="chip">Sol-based</span>
-      <span class="chip">Roguelike elements</span>
-      <span class="chip">Browser game</span>
-      <span class="chip">Free to play</span>
-      <span class="chip">Open Source</span>
-    </div>
-    </div><!-- /.hero-inner -->
-  </div><!-- /.hero -->
+  <header class="site-nav">
+    <a href="#top" class="wordmark">Nouron</a>
+    <nav aria-label="Navigation">
+      <a href="#spiel"><span class="lang-de">Das Spiel</span><span class="lang-en" lang="en">The game</span></a>
+      <a href="#run"><span class="lang-de">Ein Run</span><span class="lang-en" lang="en">A run</span></a>
+      <a href="#cantina">Cantina</a>
+      <a href="#geschichte"><span class="lang-de">Geschichte</span><span class="lang-en" lang="en">History</span></a>
+    </nav>
+    <button id="lang-toggle" type="button">EN</button>
+    <a href="#mitspielen" class="nav-play"><span class="lang-de">Spielen</span><span class="lang-en" lang="en">Play</span></a>
+  </header>
 
-  <main class="container">
+  <main id="main">
 
-    <section id="features">
-      <div class="lang-de">
-        <p class="section-label">Was ist Nouron?</p>
-        <h2>Sechs Merkmale, ein Grundgedanke</h2>
-        <p class="lead">
-          Nouron belohnt Spieler, die ihren Fokus bewusst setzen und mit begrenzten Mitteln das Beste
-          herausholen — kein Imperium-Aufbau, kein Dauerklicken. Das Frontier-Szenario: eine kleine
-          Kolonie, ein begrenzter Horizont, echte Konsequenzen.
-        </p>
-        <div class="feature-grid">
-          <div class="feature-card">
-            <div class="card-header">
-              <svg class="card-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"/></svg>
-              <h3>Verfall als Systemprinzip</h3>
-            </div>
-            <p>Ohne aktive Wartung verfallen Gebäude, Schiffe nutzen ab. Wer die Kolonie vernachlässigt,
-            verliert sie langsam — nicht durch Gegner, sondern durch Entropie.
-            Jeder Sol ist eine echte Ressourcenentscheidung.</p>
-          </div>
-          <div class="feature-card">
-            <div class="card-header">
-              <svg class="card-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-              <h3>Rundenbasiertes Spieltempo</h3>
-            </div>
-            <p>Keine Echtzeit-Hektik. Entscheidungen werden pro Runde (1 Sol = 1 Tag im Spiel) getroffen und pro Runde
-            ausgeführt. Das Spiel passt sich dem Spieler an — nicht umgekehrt.
-            Perfekt auch als Zweitspiel.</p>
-          </div>
-          <div class="feature-card">
-            <div class="card-header">
-              <svg class="card-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-              <h3>Nur eine Kolonie — Tiefe statt Breite</h3>
-            </div>
-            <p>Kein Micromanagement von zehn Außenposten. Eine Kolonie, ein Direktor — alle
-            Entscheidungen betreffen denselben Ort und dieselbe Gemeinschaft.
-            Größe entsteht durch Bedeutung, nicht durch Anzahl.</p>
-          </div>
-          <div class="feature-card">
-            <div class="card-header">
-              <svg class="card-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01M8 8h.01M8 16h.01M16 16h.01M12 12h.01"/></svg>
-              <h3>Roguelike-Runs</h3>
-            </div>
-            <p>Jeder Run hat variable Direktiven, zufällige Ereignisse und echte Konsequenzen.
-            Scheitern ist möglich — und lehrreich. Kein Run ist identisch,
-            aber die Kolonie fühlt sich immer nach Heimat an.</p>
-          </div>
-          <div class="feature-card">
-            <div class="card-header">
-              <svg class="card-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-              <h3>Direktiven von oben, Vertrauen von unten</h3>
-            </div>
-            <p>Die Direktiven von Nexus sitzen dir im Nacken, während gleichzeitig deine Kolonisten
-            darauf vertrauen, dass du die Kolonie zusammenhältst. Bricht dieses Vertrauen, ist der Run
-            verloren — ganz unabhängig davon was Nexus entscheidet. Beiden gerecht zu werden ist die
-            eigentliche Herausforderung.</p>
-          </div>
-          <div class="feature-card">
-            <div class="card-header">
-              <svg class="card-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10M12 3v18M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>
-              <h3>Schutz als Opportunitätsentscheidung</h3>
-            </div>
-            <p>Eine Korvette kann die Kolonie bewachen — aber eine Korvette, die patrouilliert,
-            handelt nicht. Konfrontative Aktionen kosten strukturell mehr AP als zivile.
-            Wer Schutz will, bezahlt mit Aufbau.</p>
-          </div>
+    <section class="hero">
+      <div class="hero-text">
+        <h1 class="wordmark">Nouron</h1>
+        <p class="lang-de tagline">Halte eine kleine Kolonie am Leben.</p><p class="lang-en tagline" lang="en">Keep a small colony alive.</p>
+        <p class="lang-de">Nouron ist ein rundenbasiertes Strategiespiel für eine Person. Du leitest eine Siedlung auf einem kargen Planeten, und zwar auf Pump: Das Startgeld kommt vom Nexus, einem Konsortium, das dafür Fortschritte sehen will.</p><p class="lang-en" lang="en">Nouron is a turn-based strategy game for one player. You run a settlement on a barren planet, and you run it on credit. The starting money comes from the Nexus, a consortium that wants to see progress in return.</p>
+        <div class="actions">
+          <a class="btn" href="https://staging.nouron.de"><span class="lang-de">Jetzt spielen</span><span class="lang-en" lang="en">Play now</span> <small><span class="lang-de">Testversion</span><span class="lang-en" lang="en">Test version</span></small></a>
+          <a class="btn btn-quiet" href="#run"><span class="lang-de">So läuft ein Run</span><span class="lang-en" lang="en">How a run works</span></a>
+        </div>
+        <p class="lang-de fine">Kostenlos und ohne Konto. Läuft im Browser, auch auf dem Handy.</p><p class="lang-en fine" lang="en">Free, no account needed. Runs in your browser, on your phone too.</p>
+      </div>
+      <picture>
+          <source media="(max-width: 599px)" srcset="img/site/hero-m.webp" width="760" height="751" />
+          <img src="img/site/hero.webp" width="1672" height="941" fetchpriority="high" alt="Tuschezeichnung: Eine Person im Raumanzug blickt von einem Felsen auf eine kleine Kolonie mit Kuppeln und Landeplatz." data-alt-en="Ink drawing: a person in a space suit looks down from a rock at a small colony with domes and a landing pad." />
+        </picture>
+    </section>
+
+    <section id="spiel" class="wrap row">
+      <div class="shot cut">
+        <picture>
+          <source media="(max-width: 599px)" srcset="img/site/colony-m.webp" width="700" height="1274" />
+          <img src="img/site/colony.webp" width="1280" height="1113" loading="lazy" alt="Spielbild: Hexfeld-Karte der Kolonie mit Kommandozentrale, Harvester, Agrardom und weiteren Gebäuden." data-alt-en="Game screen: hex map of the colony with Command Center, Harvester, Agrarian Dome and other buildings." />
+        </picture>
+      </div>
+      <div>
+        <h2><span class="lang-de">Deine Kolonie in Zone Ypsilon-7</span><span class="lang-en" lang="en">Your colony in Zone Ypsilon-7</span></h2>
+        <p class="lang-de">Zum Bauen brauchst du Regolith, den der Harvester aus dem Boden holt. Irgendwann ist sein Vorkommen leer, und dann solltest du schon ein neues erkundet haben.</p><p class="lang-en" lang="en">Building takes Regolith, which the Harvester digs out of the ground. At some point its deposit runs dry, and by then you should have explored a new one.</p>
+        <p class="lang-de">Gebäude verschleißen auch bei gutem Wetter. Eine Sturmfront siehst du ein paar Tage vorher kommen. Einzelne Gebäude kannst du dann noch sichern, die übrigen trifft es härter.</p><p class="lang-en" lang="en">Buildings wear down even in good weather. You can see a storm front coming a few days ahead. That’s enough time to secure a few buildings, and the rest get hit harder.</p>
+      </div>
+    </section>
+
+    <section class="wrap focus-row">
+      <div class="intro">
+        <h2><span class="lang-de">Labor, Hangar oder Cantina</span><span class="lang-en" lang="en">Lab, Hangar or Cantina</span></h2>
+        <p class="lang-de">Mit einem der drei fängst du an, und du suchst dir aus, mit welchem. Die anderen kannst du später nachholen.</p><p class="lang-en" lang="en">You start with one of the three, and which one is up to you. You can add the others later.</p>
+      </div>
+      <ul class="focus-list">
+        <li>
+          <img src="img/site/sciencelab.webp" width="600" height="600" loading="lazy" alt="" />
+          <h3><span class="lang-de">Analytik-Labor</span><span class="lang-en" lang="en">Analytics Lab</span></h3>
+          <p class="focus"><span class="lang-de">Fokus: Kenntnisse</span><span class="lang-en" lang="en">Focus: Knowledge</span></p>
+          <p class="lang-de">Mit Geologie fördert der Harvester dauerhaft mehr. Ein ausgebautes Labor macht Kenntnisse billiger.</p><p class="lang-en" lang="en">Geology permanently raises what the Harvester digs up. An upgraded lab makes Knowledge cheaper.</p>
+        </li>
+        <li>
+          <img src="img/site/hangar.webp" width="600" height="600" loading="lazy" alt="" />
+          <h3><span class="lang-de">Hangar</span><span class="lang-en" lang="en">Hangar</span></h3>
+          <p class="focus"><span class="lang-de">Fokus: Missionen</span><span class="lang-en" lang="en">Focus: Missions</span></p>
+          <p class="lang-de">Die Drohne fliegt Post zum nächsten Relais, der Frachter klappert entlegene Depots ab.</p><p class="lang-en" lang="en">The drone flies mail to the nearest relay, the freighter does the rounds of remote depots.</p>
+        </li>
+        <li>
+          <img src="img/site/cantina.webp" width="600" height="600" loading="lazy" alt="" />
+          <h3><span class="lang-de">Cantina</span><span class="lang-en" lang="en">Cantina</span></h3>
+          <p class="focus"><span class="lang-de">Fokus: Beziehungen</span><span class="lang-en" lang="en">Focus: Relationships</span></p>
+          <p class="lang-de">Voss kauft dir Überschüsse ab, Zara will mit dir wetten. Mit der Zeit kennt man sich.</p><p class="lang-en" lang="en">Voss buys your surplus, Zara wants to make a bet. You get to know people after a while.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="wrap">
+      <div class="row row-flip">
+        <div class="shot cut">
+          <picture>
+          <source media="(max-width: 599px)" srcset="img/site/techtree-m.webp" width="700" height="897" />
+          <img src="img/site/techtree.webp" width="1280" height="974" loading="lazy" alt="Spielbild: Techtree mit Gebäuden, Kenntnissen und Beratern, durch farbige Pfeile verbunden." data-alt-en="Game screen: tech tree with buildings, knowledge and advisors, connected by coloured arrows." />
+        </picture>
+        </div>
+        <div>
+          <h2><span class="lang-de">Aktionspunkte für alles</span><span class="lang-en" lang="en">Action Points for everything</span></h2>
+          <p class="lang-de">Pro Runde hast du einen Vorrat an Aktionspunkten (AP), und davon geht alles ab, vom Bauen bis zum Handeln. Wenn du heute den Hangar ausbaust, muss die Reparatur am Agrardom vielleicht bis morgen warten.</p><p class="lang-en" lang="en">Each turn you get one pool of Action Points (AP), and everything comes out of it, from building to trading. If you upgrade the Hangar today, the repairs on the Agrarian Dome may have to wait until tomorrow.</p>
+          <p class="lang-de">Mehr AP bekommst du durch diese vier Berater. Bezahlt werden wollen sie alle.</p><p class="lang-en" lang="en">These four advisors get you more AP. They all expect to be paid.</p>
         </div>
       </div>
-      <div class="lang-en">
-        <p class="section-label">What is Nouron?</p>
-        <h2>Six traits, one idea</h2>
-        <p class="lead">
-          Nouron rewards players who set their focus deliberately and make the most of limited resources —
-          no empire building, no constant clicking. The frontier scenario: a small colony,
-          a limited horizon, real consequences.
-        </p>
-        <div class="feature-grid">
-          <div class="feature-card">
-            <div class="card-header">
-              <svg class="card-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"/></svg>
-              <h3>Decay as a System Principle</h3>
-            </div>
-            <p>Without active maintenance, buildings decay and ships wear down. Neglect the colony and lose
-            it slowly — not to enemies, but to entropy.
-            Every Sol is a real resource decision.</p>
-          </div>
-          <div class="feature-card">
-            <div class="card-header">
-              <svg class="card-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-              <h3>Turn-Based Pace</h3>
-            </div>
-            <p>No real-time pressure. Decisions are made per round (1 Sol = 1 day in game) and executed per round.
-            The game adapts to the player — not the other way around.
-            Perfect as a second game.</p>
-          </div>
-          <div class="feature-card">
-            <div class="card-header">
-              <svg class="card-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-              <h3>One Colony — Depth Over Breadth</h3>
-            </div>
-            <p>No micromanaging ten outposts. One colony, one director — all decisions affect
-            the same place and the same community.
-            Scale comes from meaning, not from quantity.</p>
-          </div>
-          <div class="feature-card">
-            <div class="card-header">
-              <svg class="card-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01M8 8h.01M8 16h.01M16 16h.01M12 12h.01"/></svg>
-              <h3>Roguelike Runs</h3>
-            </div>
-            <p>Each run has variable directives, random events and real consequences.
-            Failure is possible — and instructive. No run is identical,
-            but the colony always feels like home.</p>
-          </div>
-          <div class="feature-card">
-            <div class="card-header">
-              <svg class="card-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-              <h3>Directives from Above, Trust from Below</h3>
-            </div>
-            <p>The directives from Nexus are breathing down your neck while your colonists trust you
-            to hold the colony together. If that trust breaks, the run is over — regardless of what
-            Nexus decides. Serving both at the same time is the real challenge.</p>
-          </div>
-          <div class="feature-card">
-            <div class="card-header">
-              <svg class="card-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10M12 3v18M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>
-              <h3>Protection as an Opportunity Cost</h3>
-            </div>
-            <p>A corvette can guard the colony — but a patrolling corvette isn't trading.
-            Confrontational actions structurally cost more AP than civilian ones.
-            Want protection? Pay with development.</p>
-          </div>
+      <ul class="people advisors">
+        <li>
+          <div class="cut"><img src="img/site/engineer.webp" width="460" height="614" loading="lazy" alt="" /></div>
+          <strong><span class="lang-de">Baumeister</span><span class="lang-en" lang="en">Engineer</span></strong>
+          <p class="lang-de">Bau und Reparatur</p><p class="lang-en" lang="en">Building and repairs</p>
+        </li>
+        <li>
+          <div class="cut"><img src="img/site/analyst.webp" width="460" height="614" loading="lazy" alt="" /></div>
+          <strong><span class="lang-de">Analytiker</span><span class="lang-en" lang="en">Analyst</span></strong>
+          <p class="lang-de">Kenntnisse</p><p class="lang-en" lang="en">Knowledge</p>
+        </li>
+        <li>
+          <div class="cut"><img src="img/site/pilot.webp" width="460" height="614" loading="lazy" alt="" /></div>
+          <strong><span class="lang-de">Raumfahrer</span><span class="lang-en" lang="en">Pilot</span></strong>
+          <p class="lang-de">Erkundung und Missionen</p><p class="lang-en" lang="en">Exploration and missions</p>
+        </li>
+        <li>
+          <div class="cut"><img src="img/site/consul.webp" width="460" height="614" loading="lazy" alt="" /></div>
+          <strong><span class="lang-de">Konsul</span><span class="lang-en" lang="en">Consul</span></strong>
+          <p class="lang-de">Handel</p><p class="lang-en" lang="en">Trade</p>
+        </li>
+      </ul>
+    </section>
+
+    <section id="run" class="band">
+      <div class="wrap">
+        <div class="intro">
+          <h2><span class="lang-de">So läuft ein Run</span><span class="lang-en" lang="en">How a run works</span></h2>
+          <p class="lang-de">Ein Run ist eine Partie und dauert höchstens 100 Runden. Eine Runde heißt Sol, das ist ein Tag auf dem Planeten.</p><p class="lang-en" lang="en">A run is one complete game and lasts 100 turns at most. A turn is called a Sol, which is one day on the planet.</p>
+        </div>
+        <ol class="track">
+          <li>
+            <span class="sol">Sol 1–20</span>
+            <h3><span class="lang-de">Phase 1: Grundaufbau</span><span class="lang-en" lang="en">Phase 1: foundation</span></h3>
+            <p class="lang-de">Du hast 20 Sol, um die nötigsten Gebäude hochzuziehen und zwei Berater einzustellen.</p><p class="lang-en" lang="en">You have 20 Sols to put up the essential buildings and hire two advisors.</p>
+          </li>
+          <li>
+            <span class="sol"><span class="lang-de">bis Sol 100</span><span class="lang-en" lang="en">up to Sol 100</span></span>
+            <h3><span class="lang-de">Phase 2: Drei Ziele vom Nexus</span><span class="lang-en" lang="en">Phase 2: three objectives from the Nexus</span></h3>
+            <p class="lang-de">Sobald der Grundaufbau fertig ist, gibt dir der Nexus drei Ziele, in jedem Run neu gemischt. Zum Beispiel sollst du dein Darlehen abzahlen. Zwei erfüllte Ziele reichen zum Sieg.</p><p class="lang-en" lang="en">Once the foundation is complete, the Nexus gives you three objectives, a new mix in every run. Paying off your loan can be one of them. Completing two is enough to win.</p>
+          </li>
+        </ol>
+        <h3><span class="lang-de">Wann du verlierst</span><span class="lang-en" lang="en">When you lose</span></h3>
+        <ul class="fails">
+          <li><span class="lang-de">Der Grundaufbau ist nach Sol 20 immer noch nicht fertig.</span><span class="lang-en" lang="en">The foundation still isn’t finished after Sol 20.</span></li>
+          <li><span class="lang-de">Das Vertrauen der Kolonisten ist im Keller, zum Beispiel weil sie hungern.</span><span class="lang-en" lang="en">The colonists’ Trust hits rock bottom, for example because they are hungry.</span></li>
+          <li><span class="lang-de">Die Schulden beim Nexus wachsen dir über den Kopf.</span><span class="lang-en" lang="en">Your debt to the Nexus gets out of hand.</span></li>
+          <li><span class="lang-de">Nach 100 Sol hast du höchstens ein Ziel erfüllt.</span><span class="lang-en" lang="en">After 100 Sols you have completed one objective at most.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="cantina" class="cantina">
+      <div class="wrap intro">
+        <h2><span class="lang-de">Zu Gast in der Cantina</span><span class="lang-en" lang="en">Guests at the Cantina</span></h2>
+        <p class="lang-de">Tomas steht immer hinterm Tresen, die Gäste wechseln. Dax murmelt etwas von Fracht, die niemand vermissen wird. Sarka kommt allein nicht mehr durch ihre Wartungsliste. Und wenn Tomas dich besser kennt, hat er öfter einen Rat für dich.</p><p class="lang-en" lang="en">Tomas is always behind the counter, while the guests come and go. Dax mutters something about cargo nobody will miss. Sarka can’t get through her maintenance list on her own. And once Tomas knows you better, he has advice for you more often.</p>
+      </div>
+      <img src="img/site/cantina-room.webp" width="1536" height="864" class="room" loading="lazy" alt="Tuschezeichnung: der leere Gastraum der Cantina mit Tresen, Tischen und einem Panoramafenster auf die Kolonie." data-alt-en="Ink drawing: the empty Cantina with a counter, tables and a panorama window overlooking the colony." />
+      <ul class="wrap people guests">
+        <li>
+          <div class="cut cut-accent"><img src="img/site/bartender.webp" width="360" height="495" loading="lazy" alt="" /></div>
+          <strong>Tomas</strong>
+          <p class="lang-de">Barkeeper</p><p class="lang-en" lang="en">Bartender</p>
+        </li>
+        <li>
+          <div class="cut cut-accent"><img src="img/site/information_broker.webp" width="360" height="495" loading="lazy" alt="" /></div>
+          <strong>Vesper</strong>
+          <p class="lang-de">Informationshändlerin</p><p class="lang-en" lang="en">Information Broker</p>
+        </li>
+        <li>
+          <div class="cut cut-accent"><img src="img/site/smuggler.webp" width="360" height="495" loading="lazy" alt="" /></div>
+          <strong>Dax</strong>
+          <p class="lang-de">Schmuggler</p><p class="lang-en" lang="en">Smuggler</p>
+        </li>
+        <li>
+          <div class="cut cut-accent"><img src="img/site/gambler.webp" width="360" height="495" loading="lazy" alt="" /></div>
+          <strong>Zara</strong>
+          <p class="lang-de">Berufsspielerin</p><p class="lang-en" lang="en">Professional Gambler</p>
+        </li>
+        <li>
+          <div class="cut cut-accent"><img src="img/site/mechanic.webp" width="360" height="495" loading="lazy" alt="" /></div>
+          <strong>Sarka</strong>
+          <p class="lang-de">Erschöpfte Mechanikerin</p><p class="lang-en" lang="en">Exhausted Mechanic</p>
+        </li>
+        <li>
+          <div class="cut cut-accent"><img src="img/site/scrap_dealer.webp" width="360" height="495" loading="lazy" alt="" /></div>
+          <strong>Voss</strong>
+          <p class="lang-de">Schrotthändler</p><p class="lang-en" lang="en">Scrap Dealer</p>
+        </li>
+      </ul>
+    </section>
+
+    <section id="mitspielen" class="play">
+      <div class="wrap">
+        <div>
+          <h2><span class="lang-de">Spiel die Testversion</span><span class="lang-en" lang="en">Play the test version</span></h2>
+          <p class="lang-de">Einmal geladen, läuft Nouron auch ohne Internet. Über das Browsermenü kannst du es als App installieren. Dein Spielstand liegt nur in deinem Browser. Wenn du dort die Websitedaten löschst, ist er weg.</p><p class="lang-en" lang="en">Once it has loaded, Nouron also works offline. You can install it as an app from the browser menu. Your save game exists only in your browser, so if you clear the site data there, it’s gone.</p>
+          <p class="lang-de">Ich arbeite noch daran, also rechne mit Fehlern. Melde sie mir bitte auf GitHub.</p><p class="lang-en" lang="en">I’m still working on it, so expect some bugs. Please report them to me on GitHub.</p>
+        </div>
+        <div class="actions">
+          <a class="btn btn-light" href="https://staging.nouron.de"><span class="lang-de">Jetzt spielen</span><span class="lang-en" lang="en">Play now</span> <small><span class="lang-de">Testversion</span><span class="lang-en" lang="en">Test version</span></small></a>
+          <a class="btn btn-ghost" href="https://github.com/nouron/nouron/issues"><span class="lang-de">Fehler melden</span><span class="lang-en" lang="en">Report a bug</span></a>
         </div>
       </div>
     </section>
 
-    <section id="gameplay">
-      <div class="lang-de">
-        <p class="section-label">Spielablauf</p>
-        <h2>Ein Run — von Anfang bis Ende</h2>
-        <p class="lead">
-          Jeder Run beginnt bei Sol 1 mit einer Kolonie, die gerade so steht — und endet spätestens
-          bei Sol 100 mit einer Abrechnung von Nexus. Dazwischen: zwei Phasen, konkrete Direktiven
-          und unzählige Momente, in denen jeder Invest zählt.
-        </p>
-        <div class="phases">
-          <div class="phase-card">
-            <span class="phase-label">Phase 1</span>
-            <h3>Kolonie aufbauen</h3>
-            <p>Errichte Kommandozentrale, Wohnhabitate und erste Produktionsgebäude.
-            Stelle Berater ein, die täglich Aktionspunkte generieren.
-            Erkunde das System, bevor der Verfall dir zuvorkommt.</p>
-          </div>
-          <div class="phase-card">
-            <span class="phase-label">Phase 2</span>
-            <h3>Direktiven erfüllen</h3>
-            <p>Nexus gibt drei Direktiven. Du weißt nicht, was dich erwartet —
-            Berater enthüllen die Aufgaben nach und nach. Zwei von drei müssen
-            erfüllt werden. Nexus-Interventionen bei Sol 30, 50, 65 und 80.</p>
-          </div>
-          <div class="phase-card">
-            <span class="phase-label">Ende</span>
-            <h3>Sieg oder Scheitern</h3>
-            <p>Sol 100, Nexus wertet aus: zwei von drei Direktiven erfüllt bedeutet Erfolg.
-            Zerbrochenes Vertrauen, zu hohe Nexus-Schulden oder verfehlte Direktiven bedeuten
-            Scheitern. Der Score zeigt wie knapp es war — der nächste Run stellt andere Fragen.</p>
-          </div>
-          <div class="phase-card">
-            <span class="phase-label">System</span>
-            <h3>Berater &amp; Aktionspunkte</h3>
-            <p>Berater generieren täglich Aktionspunkte aus einem gemeinsamen Pool.
-            Jede Aktion kostet AP — egal ob Bau, Forschung, Navigation oder Wirtschaft.
-            Wer seine Berater klug einsetzt, entscheidet den Run.</p>
-          </div>
-        </div>
+    <section id="geschichte" class="wrap history">
+      <div>
+        <h2><span class="lang-de">Von 2008 bis heute</span><span class="lang-en" lang="en">From 2008 to today</span></h2>
+        <p class="lang-de">2008 habe ich mit Nouron angefangen. Damals sollte es ein Browsergame für viele Spieler werden, mit verschiedenen Rassen und galaktischen Imperien, Diplomatie inklusive. Das wurde zu groß. 2014 blieb das Projekt liegen.</p><p class="lang-en" lang="en">I started Nouron in 2008. Back then it was going to be a browser game for lots of players, with different races and galactic empires, diplomacy included. It got too big. In 2014 the project came to a halt.</p>
+        <p class="lang-de">Seit 2026 arbeite ich wieder daran. Aus den Imperien ist eine einzige Kolonie geworden, du spielst allein, und nach spätestens 100 Runden ist Schluss.</p><p class="lang-en" lang="en">In 2026 I picked it up again. The empires have become a single colony, you play alone, and after 100 turns at most it’s over.</p>
+        <figure>
+          <div class="cut"><img src="img/site/sketch-2009.webp" width="600" height="308" loading="lazy" alt="Bleistiftzeichnung: Hochhäuser einer Stadt auf einem fremden Planeten." data-alt-en="Pencil drawing: high-rise buildings of a city on an alien planet." /></div>
+          <figcaption><span class="lang-de">Skizze von 2009</span><span class="lang-en" lang="en">Sketch from 2009</span></figcaption>
+        </figure>
       </div>
-      <div class="lang-en">
-        <p class="section-label">Gameplay</p>
-        <h2>One run — start to finish</h2>
-        <p class="lead">
-          Every run starts at Sol 1 with a colony barely holding together — and ends no later than
-          Sol 100 with an evaluation from Nexus. In between: two phases, concrete directives
-          and countless moments where every investment counts.
-        </p>
-        <div class="phases">
-          <div class="phase-card">
-            <span class="phase-label">Phase 1</span>
-            <h3>Build the Colony</h3>
-            <p>Establish the Command Center, housing habitats and first production buildings.
-            Hire advisors that generate action points daily.
-            Explore the system before decay gets ahead of you.</p>
+      <div>
+        <h3><span class="lang-de">Vorbilder</span><span class="lang-en" lang="en">Influences</span></h3>
+        <dl>
+          <div>
+            <dt><a href="https://en.wikipedia.org/wiki/Reunion_(video_game)">Reunion</a> (1994)</dt>
+            <dd><span class="lang-de">Daher kommen der eine Heimatplanet und die Cantina</span><span class="lang-en" lang="en">Where the single home planet and the Cantina come from</span></dd>
           </div>
-          <div class="phase-card">
-            <span class="phase-label">Phase 2</span>
-            <h3>Fulfill Directives</h3>
-            <p>Nexus assigns three directives. You don't know what to expect —
-            advisors reveal the objectives gradually. Two of three must be completed.
-            Nexus interventions at Sol 30, 50, 65 and 80.</p>
+          <div>
+            <dt><a href="https://en.wikipedia.org/wiki/FTL:_Faster_Than_Light">FTL: Faster Than Light</a> (2012)</dt>
+            <dd><span class="lang-de">Runs, in denen der Zufall mitspielt und die auch schiefgehen dürfen</span><span class="lang-en" lang="en">Runs where chance plays a part and failing is allowed</span></dd>
           </div>
-          <div class="phase-card">
-            <span class="phase-label">End</span>
-            <h3>Victory or Failure</h3>
-            <p>Sol 100, Nexus evaluates: two of three directives fulfilled means success.
-            Collapsed trust, runaway Nexus debt or missed directives mean failure.
-            The score shows how close it was — the next run will ask different questions.</p>
+          <div>
+            <dt><a href="https://en.wikipedia.org/wiki/Catan">Catan</a> (1995)</dt>
+            <dd><span class="lang-de">Irgendein Rohstoff fehlt immer, also wird getauscht</span><span class="lang-en" lang="en">You’re always short of something, so you trade</span></dd>
           </div>
-          <div class="phase-card">
-            <span class="phase-label">System</span>
-            <h3>Advisors &amp; Action Points</h3>
-            <p>Advisors generate action points daily from a shared pool.
-            Every action costs AP — whether construction, research, navigation or trade.
-            Using advisors wisely decides the run.</p>
+          <div>
+            <dt><a href="https://en.wikipedia.org/wiki/Master_of_Orion">Master of Orion</a> (1993)</dt>
+            <dd><span class="lang-de">Erkunden, ausbauen und forschen, hier nur in klein</span><span class="lang-en" lang="en">Exploring, expanding and researching, on a small scale here</span></dd>
           </div>
-        </div>
+        </dl>
       </div>
     </section>
 
-    <section id="status">
-      <div class="lang-de">
-        <p class="section-label">Entwicklungsstand</p>
-        <h2>Offen entwickelt — live auf GitHub</h2>
-        <p class="lead">
-          Nouron ist ein aktives Open-Source-Projekt. Was passiert, steht im Code und im
-          Changelog — beides lebt auf GitHub und ist immer aktuell.
-          Der Kern ist spielbar und wächst laufend.
-        </p>
-        <div class="status-links">
-          <a href="https://github.com/nouron/nouron" target="_blank" rel="noopener">Code &amp; Commits →</a>
-          <a href="https://github.com/nouron/nouron/blob/master/CHANGELOG.md" target="_blank" rel="noopener">Changelog →</a>
-        </div>
-        <div class="hero-chips" style="margin-top: 2rem;">
-          <span class="chip">Run-System</span>
-          <span class="chip">Vertrauenssystem</span>
-          <span class="chip">Berater</span>
-          <span class="chip">Verfall</span>
-          <span class="chip">Supply-System</span>
-          <span class="chip">Techtree</span>
-          <span class="chip">Hex-Grid Kolonie</span>
-          <span class="chip">Cantina</span>
-          <span class="chip">Hangar</span>
-          <span class="chip">Flottenorders</span>
-          <span class="chip">Kolonieprotokoll</span>
-        </div>
-      </div>
-      <div class="lang-en">
-        <p class="section-label">Development Status</p>
-        <h2>Built in the open — live on GitHub</h2>
-        <p class="lead">
-          Nouron is an active open-source project. What's happening lives in the code and
-          the changelog — both on GitHub, always up to date.
-          The core is playable and keeps growing.
-        </p>
-        <div class="status-links">
-          <a href="https://github.com/nouron/nouron" target="_blank" rel="noopener">Code &amp; commits →</a>
-          <a href="https://github.com/nouron/nouron/blob/master/CHANGELOG.md" target="_blank" rel="noopener">Changelog →</a>
-        </div>
-        <div class="hero-chips" style="margin-top: 2rem;">
-          <span class="chip">Run system</span>
-          <span class="chip">Trust system</span>
-          <span class="chip">Advisors</span>
-          <span class="chip">Decay</span>
-          <span class="chip">Supply system</span>
-          <span class="chip">Tech tree</span>
-          <span class="chip">Hex-grid colony</span>
-          <span class="chip">Cantina</span>
-          <span class="chip">Hangar</span>
-          <span class="chip">Fleet orders</span>
-          <span class="chip">Comm-log</span>
-        </div>
+    <section id="quellcode" class="wrap source">
+      <h2><span class="lang-de">Offener Quellcode</span><span class="lang-en" lang="en">Open source</span></h2>
+      <p class="lang-de">Nouron ist mein Hobbyprojekt. Es kostet nichts, und einen Item-Shop gibt es auch nicht. Geschrieben ist es in TypeScript mit SvelteKit und läuft ohne Server und Datenbank. Der Code steht unter der GPLv3.</p><p class="lang-en" lang="en">Nouron is my hobby project. It costs nothing, and there’s no item shop either. It’s written in TypeScript with SvelteKit and runs without a server or a database. The code is licensed under the GPLv3.</p>
+      <div class="actions">
+        <a class="btn btn-quiet" href="https://github.com/nouron/nouron"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> <span class="lang-de">Code auf GitHub</span><span class="lang-en" lang="en">Code on GitHub</span></a>
+        <a class="btn btn-quiet" href="https://github.com/nouron/nouron/blob/master/CHANGELOG.md"><span class="lang-de">Changelog lesen</span><span class="lang-en" lang="en">Read the changelog</span></a>
       </div>
     </section>
 
-    <section id="spielen">
-      <div class="cta-box">
-        <div class="lang-de">
-          <p class="section-label">Mitspielen</p>
-          <h2>Playtest beitreten</h2>
-          <p class="lead">
-            Nouron befindet sich im aktiven Playtest. Das Spiel ist kostenlos — und bleibt es.
-            Interesse? Öffne ein GitHub Issue oder schreib direkt (Kontakt im Impressum).
-          </p>
-        </div>
-        <div class="lang-en">
-          <p class="section-label">Join</p>
-          <h2>Join the playtest</h2>
-          <p class="lead">
-            Nouron is in active playtest. The game is free — and will stay that way.
-            Interested? Open a GitHub Issue or find contact details in the legal notice.
-          </p>
-        </div>
-        <div class="cta-actions">
-          <a href="https://github.com/nouron/nouron/issues" target="_blank" rel="noopener" role="button">GitHub Issues</a>
-          <a href="#impressum" role="button" class="secondary outline">
-            <span class="lang-de">Impressum / Kontakt</span>
-            <span class="lang-en">Legal Notice / Contact</span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <section id="vorbilder">
-      <div class="lang-de">
-        <p class="section-label">Einflüsse</p>
-        <h2>Vorbilder</h2>
-        <p class="lead">Nouron ist kein Klon — aber es wäre ohne diese vier Spiele nicht dasselbe.</p>
-      </div>
-      <div class="lang-en">
-        <p class="section-label">Influences</p>
-        <h2>Inspirations</h2>
-        <p class="lead">Nouron is not a clone — but it wouldn't be the same without these four games.</p>
-      </div>
-      <div class="inspo-grid">
-        <div class="inspo-card">
-          <h4><a href="https://en.wikipedia.org/wiki/Reunion_(video_game)" target="_blank" rel="noopener">Reunion</a></h4>
-          <span class="inspo-year">1994 · Starkos</span>
-          <p class="lang-de">Stärkster Einfluss: ein Spieler, ein Heimatplanet, maximale Tiefe statt Breite.
-          Die Cantina, der Alltag der Kolonie, das Gefühl von Ort.</p>
-          <p class="lang-en">Strongest influence: one player, one home planet, maximum depth over breadth.
-          The cantina, the everyday life of the colony, the sense of place.</p>
-        </div>
-        <div class="inspo-card">
-          <h4><a href="https://en.wikipedia.org/wiki/FTL:_Faster_Than_Light" target="_blank" rel="noopener">FTL: Faster Than Light</a></h4>
-          <span class="inspo-year">2012 · Subset Games</span>
-          <p class="lang-de">Vorbild für die Run-Struktur: variables Ziel, zufällige Ereignisse,
-          echtes Scheitern als Teil des Spiels — nicht als Bestrafung.</p>
-          <p class="lang-en">Model for the run structure: variable goal, random events,
-          real failure as part of the game — not as punishment.</p>
-        </div>
-        <div class="inspo-card">
-          <h4><a href="https://en.wikipedia.org/wiki/Catan" target="_blank" rel="noopener">Catan</a></h4>
-          <span class="inspo-year">1995 · Klaus Teuber</span>
-          <p class="lang-de">Vorbild für das Ressourcenmanagement mit Knappheit: jede Ressource hat Gewicht,
-          Tausch ist eine Kernmechanik, nicht ein Komfort-Feature.</p>
-          <p class="lang-en">Model for resource management with scarcity: every resource has weight,
-          trading is a core mechanic, not a convenience feature.</p>
-        </div>
-        <div class="inspo-card">
-          <h4><a href="https://en.wikipedia.org/wiki/Master_of_Orion" target="_blank" rel="noopener">Master of Orion</a></h4>
-          <span class="inspo-year">1993 · Simtex</span>
-          <p class="lang-de">Vorbild für das Mini-4X-Grundgerüst und die Kommandopunkte-Mechanik.
-          Tiefe durch Systeme, nicht durch Komplexität um ihrer selbst willen.</p>
-          <p class="lang-en">Model for the mini-4X framework and the command-point mechanic.
-          Depth through systems, not complexity for its own sake.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="geschichte">
-      <div class="lang-de">
-        <p class="section-label">Geschichte</p>
-        <h2>Von 2008 bis heute</h2>
-        <p class="lead">
-          Nouron begann als klassisches Multiplayer-Browsergame mit Rassen, Diplomatie und galaktischem
-          Imperium-Aufbau — sieben Jahre Entwicklung, dann Stillstand. 2026 folgte ein radikaler Neustart
-          mit einem komplett neuen Spielkonzept.
-        </p>
-        <div class="history-grid">
-          <div class="feature-card">
-            <h3>Ursprüngliche Vision (2008–2014)</h3>
-            <p>Klassisches Multiplayer-Space-4X: mehrere Rassen mit eigenen Boni, Diplomatie,
-            Fraktionen, Krieg und Allianz. Viele Kolonien, ein galaktisches Imperium als Ziel.
-            Das Projekt wuchs zu groß — zu viele Systeme, zu wenig spielbarer Kern. 2014 eingestellt.</p>
-          </div>
-          <div class="feature-card">
-            <h3>Neustart 2026 — komplett neu gedacht</h3>
-            <p>Keine Rassen, kein Imperium, keine Diplomatie. Stattdessen: ein Roguelike-Mini-4X
-            mit konkretem Ziel, echtem Scheitern und klarem Ende. Singleplayer first —
-            Multiplayer kommt als play-by-email-Variante im Brettspiel-Stil zurück.</p>
-          </div>
-        </div>
-      </div>
-      <div class="lang-en">
-        <p class="section-label">History</p>
-        <h2>From 2008 to today</h2>
-        <p class="lead">
-          Nouron began as a classic multiplayer browser game with races, diplomacy and galactic
-          empire building — seven years of development, then a standstill. 2026 brought a radical
-          restart with a completely new game concept.
-        </p>
-        <div class="history-grid">
-          <div class="feature-card">
-            <h3>Original Vision (2008–2014)</h3>
-            <p>Classic multiplayer space 4X: multiple races with unique bonuses, diplomacy,
-            factions, war and alliance. Many colonies, a galactic empire as the goal.
-            The project grew too large — too many systems, too little playable core. Discontinued 2014.</p>
-          </div>
-          <div class="feature-card">
-            <h3>Restart 2026 — Completely Rethought</h3>
-            <p>No races, no empire, no diplomacy. Instead: a roguelike mini-4X with a concrete goal,
-            real failure and a clear ending. Singleplayer first —
-            multiplayer returns as a play-by-email board-game variant.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="dev">
-      <div class="lang-de">
-        <p class="section-label">Entwicklung</p>
-        <h2>Open Source &amp; Hobbyprojekt</h2>
-        <p class="lead">
-          Nouron ist ein privates Hobbyprojekt, entwickelt seit 2008, seit 2026 wieder aktiv.
-          Der gesamte Quellcode ist auf GitHub verfügbar und offen für Feedback.
-        </p>
-      </div>
-      <div class="lang-en">
-        <p class="section-label">Development</p>
-        <h2>Open Source &amp; Hobby Project</h2>
-        <p class="lead">
-          Nouron is a private hobby project, in development since 2008, active again since 2026.
-          The entire source code is available on GitHub and open to feedback.
-        </p>
-      </div>
-      <div class="dev-grid">
-        <div class="dev-item">
-          <div class="card-header">
-            <svg class="card-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-            <h4>Tech Stack</h4>
-          </div>
-          <p>PHP / Laravel · SQLite<br>Alpine.js · PicoCSS · SVG<br>Blade-Templates</p>
-        </div>
-        <div class="dev-item">
-          <div class="card-header">
-            <svg class="card-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-            <h4>Open Source</h4>
-          </div>
-          <p><a href="https://github.com/nouron/nouron" target="_blank" rel="noopener">github.com/nouron/nouron</a><br>
-          <span class="lang-de">Issues, Forks und Pull Requests willkommen.</span>
-          <span class="lang-en">Issues, forks and pull requests welcome.</span></p>
-        </div>
-        <div class="dev-item">
-          <div class="card-header">
-            <svg class="card-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            <h4><span class="lang-de">Wer steckt dahinter?</span><span class="lang-en">Who's behind it?</span></h4>
-          </div>
-          <p>
-            <span class="lang-de">Ein Solo-Entwickler aus Leidenschaft. Details im <a href="#impressum">Impressum</a>.</span>
-            <span class="lang-en">A solo developer by passion. Details in the <a href="#impressum">legal notice</a>.</span>
-          </p>
-        </div>
-        <div class="dev-item">
-          <div class="card-header">
-            <svg class="card-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" x2="19.07" y1="4.93" y2="19.07"/></svg>
-            <h4><span class="lang-de">Kein Pay-to-Win</span><span class="lang-en">No Pay-to-Win</span></h4>
-          </div>
-          <p>
-            <span class="lang-de">Keine Premium-Accounts, kein Item-Shop, keine Reflinks. Das Spiel ist kostenlos — jetzt und in Zukunft.</span>
-            <span class="lang-en">No premium accounts, no item shop, no referral links. The game is free — now and in the future.</span>
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <section id="impressum" style="padding:0">
+    <section id="impressum" class="wrap">
       <details class="impressum-details">
-        <summary>
-          <span class="lang-de">Impressum / Rechtliches</span>
-          <span class="lang-en">Legal Notice</span>
-        </summary>
-        <div class="impressum-box">
-          <p class="lang-en" style="font-size:.85rem;">
-            This legal notice is required by German law (§ 5 TMG) for websites accessible from Germany.
-          </p>
-          <h3>Angaben gemäß § 5 TMG</h3>
-          <p>
-            <span class="name-protect" data-fn="TWFyaW8=" data-ln="R2Vobmtl"></span><br>
-            <span class="email-protect" data-eu="bWFyaW8uZ2Vobmtl" data-ed="b3V0bG9vay5kZQ=="></span>
-          </p>
-          <h3><span class="lang-de">Haftungsausschluss</span><span class="lang-en">Disclaimer</span></h3>
-          <p class="lang-de">
-            Dieses Projekt ist ein privates, nicht-kommerzielles Hobbyprojekt ohne Gewinnerzielungsabsicht.
-            Für externe Links wird keine Haftung übernommen.
-          </p>
-          <p class="lang-en">
-            This project is a private, non-commercial hobby project with no profit motive.
-            No liability is accepted for external links.
-          </p>
-        </div>
-      </details>
+      <summary>
+        <span class="lang-de">Impressum / Rechtliches</span>
+        <span class="lang-en">Legal Notice</span>
+      </summary>
+      <div class="impressum-box">
+        <p class="lang-en">
+          This legal notice is required by German law (§ 5 DDG) for websites accessible from Germany.
+        </p>
+        <h2>Angaben gemäß § 5 DDG</h2>
+        <p>
+          <span class="name-protect" data-fn="TWFyaW8=" data-ln="R2Vobmtl"></span><br>
+          <span class="email-protect" data-eu="bWFyaW8uZ2Vobmtl" data-ed="b3V0bG9vay5kZQ=="></span>
+        </p>
+        <h2><span class="lang-de">Haftungsausschluss</span><span class="lang-en">Disclaimer</span></h2>
+        <p class="lang-de">
+          Dieses Projekt ist ein privates, nicht-kommerzielles Hobbyprojekt ohne Gewinnerzielungsabsicht.
+          Für externe Links wird keine Haftung übernommen.
+        </p>
+        <p class="lang-en">
+          This project is a private, non-commercial hobby project with no profit motive.
+          No liability is accepted for external links.
+        </p>
+      </div>
+    </details>
     </section>
 
   </main>
 
   <footer>
-    <div class="container">
-      <div class="footer-inner">
-        <span>
-          <span class="footer-logo">Nouron</span>
-          &nbsp;—&nbsp;<span class="lang-de">Ein Hobbyprojekt</span><span class="lang-en">A hobby project</span>
-        </span>
-        <span>
-          <a href="https://github.com/nouron/nouron" target="_blank" rel="noopener" aria-label="GitHub"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a> ·
-          <a href="https://x.com/_nouron" target="_blank" rel="noopener" aria-label="X @_nouron"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.747l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a> ·
-          <a href="#impressum"><span class="lang-de">Impressum</span><span class="lang-en">Legal Notice</span></a>
-        </span>
-      </div>
+    <div class="wrap">
+      <span class="wordmark">Nouron</span>
+      <span><span class="lang-de">Ein Hobbyprojekt seit 2008</span><span class="lang-en" lang="en">A hobby project since 2008</span></span>
+      <a href="datenschutz.html"><span class="lang-de">Datenschutz</span><span class="lang-en" lang="en">Privacy</span></a>
+      <a href="#impressum"><span class="lang-de">Impressum</span><span class="lang-en" lang="en">Legal Notice</span></a>
+      <a href="https://github.com/nouron/nouron" aria-label="GitHub"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <a href="https://x.com/_nouron" aria-label="X @_nouron"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.747l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
     </div>
   </footer>
 
-  <script>
-    function toggleLang() {
-      setLang(document.documentElement.dataset.lang === 'de' ? 'en' : 'de');
-    }
-
-    function setLang(lang) {
-      document.documentElement.dataset.lang = lang;
-      document.documentElement.lang = lang;
-      try { localStorage.setItem('nouron-lang', lang); } catch(e) {}
-      var btn = document.getElementById('lang-toggle');
-      if (btn) btn.textContent = lang === 'de' ? 'EN' : 'DE';
-    }
-
-    // Sync toggle button label with current language on load
-    (function() {
-      var lang = document.documentElement.dataset.lang || 'de';
-      var btn = document.getElementById('lang-toggle');
-      if (btn) btn.textContent = lang === 'de' ? 'EN' : 'DE';
-    })();
-
-    document.addEventListener('DOMContentLoaded', function() {
-      // Email + name: base64-encoded in HTML, assembled in JS only — never plain text in source
-      document.querySelectorAll('.email-protect').forEach(function(el) {
-        var addr = atob(el.dataset.eu) + '@' + atob(el.dataset.ed);
-        el.innerHTML = '<a href="mailto:' + addr + '">' + addr + '</a>';
-      });
-      // Name obfuscation — base64 encoded parts
-      document.querySelectorAll('.name-protect').forEach(function(el) {
-        el.textContent = atob(el.dataset.fn) + ' ' + atob(el.dataset.ln);
-      });
-    });
-  </script>
+  <script src="site.js"></script>
 
 </body>
 </html>
