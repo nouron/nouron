@@ -1,0 +1,54 @@
+name: Staging
+
+# Publishes the game to staging.nouron.de (Firebase Hosting): every push to master,
+# or any other branch by hand via "Run workflow". The next push to master replaces it again.
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'frontend/**'
+      - 'game/**'
+      - 'docs/design-system/**'
+      - '.github/workflows/staging.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # Keyless login: GitHub proves with this token which repository is running.
+  id-token: write
+
+concurrency:
+  group: staging
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            game/package-lock.json
+      - name: npm ci
+        run: npm ci
+      # The build bundles the game core, so its dependencies have to be there.
+      - name: npm ci (game)
+        run: npm ci
+        working-directory: game
+      - name: Build
+        run: npm run build
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/445968523311/locations/global/workloadIdentityPools/github/providers/nouron
+          service_account: github-deploy@nouron-staging.iam.gserviceaccount.com
+      - name: Deploy
+        run: npx --yes firebase-tools@16 deploy --only hosting --non-interactive -m "$GITHUB_REF_NAME ${GITHUB_SHA::8}"

@@ -7,6 +7,7 @@
 - Ein Tipp auf einen langen Hinweis öffnet den ganzen Text als Karte mit Knopf zum passenden Bildschirm; Ressourcenleiste und Karte bleiben dabei stehen.
 - Der violette Pfeil auf Regolith-Feldern entfällt, das Regolith-Symbol genügt. Es verschwindet, sobald das Vorkommen erschöpft ist.
 - 15 nicht mehr benutzte Texte der Kolonie entfernt.
+- Staging vorbereitet: Der Workflow `staging.yml` baut das Spiel bei jeder Änderung an master (oder per Knopfdruck aus einem anderen Branch) und veröffentlicht es auf Firebase Hosting unter `staging.nouron.de`, für Suchmaschinen gesperrt. Die Anmeldung bei Google läuft ohne gespeicherten Schlüssel.
 
 ## 2026-12-23
 

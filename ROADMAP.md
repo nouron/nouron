@@ -2,7 +2,7 @@
 
 Stand: 2026-12-23
 
-Aktueller Stand: reines TypeScript (offline im Browser, kein PHP, keine Datenbank; letzter PHP-Stand = Git-Tag `letzter-php-stand`), Phase 3 („Das Spiel zeigen“) abgeschlossen, Singleplayer Roguelike Mini-4X. **Owner-Entscheidung 2026-12-20: Online-Betrieb und Closed Beta (gehostet, Einladungen, Konten) sind gestrichen;** das Spiel läuft lokal im Browser, ein Online-Zusatz bleibt für später offen, Hosting ist noch zu besprechen. Parallel läuft die Pacing-/Eröffnungs-Arbeit (T30, T35, T36) mit Handtests und Bot-Messungen. Der Playtest-Bot (`game/bot/`, `npm run bot`) bleibt das Balance-Werkzeug, ergänzt um menschliches Feedback. **Vor jedem Bot-Batch beim Owner nachfragen** (Dauer, Läufe).
+Aktueller Stand: reines TypeScript (offline im Browser, kein PHP, keine Datenbank; letzter PHP-Stand = Git-Tag `letzter-php-stand`), Phase 3 („Das Spiel zeigen“) abgeschlossen, Singleplayer Roguelike Mini-4X. **Owner-Entscheidung 2026-12-20: Online-Betrieb und Closed Beta (gehostet, Einladungen, Konten) sind gestrichen;** das Spiel läuft lokal im Browser, ein Online-Zusatz bleibt für später offen. **Hosting der fertigen Dateien (Owner 2026-12-24):** Firebase Hosting, kostenloser Tarif; siehe P0-2/P0-3. Parallel läuft die Pacing-/Eröffnungs-Arbeit (T30, T35, T36) mit Handtests und Bot-Messungen. Der Playtest-Bot (`game/bot/`, `npm run bot`) bleibt das Balance-Werkzeug, ergänzt um menschliches Feedback. **Vor jedem Bot-Batch beim Owner nachfragen** (Dauer, Läufe).
 
 Abgeschlossene Arbeit liegt in den Archiv-Dateien:
 - Ältere Audits und Übergaben (bis 2026-10) wurden am 2026-12-22 gelöscht; sie stehen in der Git-Historie (`git show b32dac6c:docs/<datei>`).
@@ -214,6 +214,9 @@ Befund 2026-09-26: Sieg im Median bei Sol 31 statt im Korridor Sol 85–95; 3 Zi
 #### P0-2/P0-3 — Hosting, Betrieb, Zugang (gestrichen 2026-12-20)
 
 R4 Server & Deployment, R6 Backups, R7 Fehler-Monitoring und R20 Passwort-Reset entfallen mit dem Online-Betrieb (Wortlaut in der Git-Historie). Kommt ein Online-Zusatz, werden sie neu geplant.
+
+- [ ] **Staging unter `staging.nouron.de`** (Owner 2026-12-24) — Firebase Hosting, Workflow `staging.yml`. Offen: schlüssellose Anmeldung (Workload Identity Federation) einrichten, DNS-Eintrag, Handy-Test (Installation, Vollbild, Offline, Update nach Deploy). — Klein
+- [ ] **Spiel unter `play.nouron.de`, Landingpage `nouron.de` ebenfalls zu Firebase** (Owner 2026-12-24) — nach dem Staging-Test. Kostenloser Tarif: 10 GB Datenverkehr im Monat, danach ist die Seite bis zum Monatswechsel aus. — Klein
 
 #### P1 — Spielerlebnis & Feedback
 
