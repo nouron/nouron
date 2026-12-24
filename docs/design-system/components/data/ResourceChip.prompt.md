@@ -1,4 +1,4 @@
-The resource pill — an "existing, well-functioning pattern kept unchanged" per the design guide. Each resource has a fixed abbreviation and its own accent color; never spelled out, never translated.
+The resource tag, with small cut corners. Each resource has a fixed abbreviation and its own accent color; never spelled out, never translated.
 
 ```jsx
 <ResourceChip abbr="Cr" amount={3000} />

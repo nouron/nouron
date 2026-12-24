@@ -7,6 +7,6 @@ export function StatusBadge({tone="neutral",children}) {
     neutral:{background:"var(--color-surface)",color:"var(--color-text-secondary)",border:"1px solid var(--color-border)"},
   };
   return (
-    <span style={{display:"inline-block",padding:"0.15em 0.6em",borderRadius:"0.3em",fontSize:"0.78rem",fontWeight:600,textTransform:"uppercase",letterSpacing:"0.03em",fontFamily:"var(--font-body)",whiteSpace:"nowrap",...map[tone]}}>{children}</span>
+    <span style={{display:"inline-block",padding:"0.15em 0.6em",borderRadius:"var(--radius-pill)",cornerShape:"bevel",fontSize:"0.78rem",fontWeight:700,textTransform:"uppercase",letterSpacing:"0.03em",fontFamily:"var(--font-display)",whiteSpace:"nowrap",...map[tone]}}>{children}</span>
   );
 }

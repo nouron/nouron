@@ -190,8 +190,8 @@
 
 /* Every dialog heading reads the same. */
 :is(dialog.sol-modal > article > header > :is(h2, h3, strong, p), .sol-dialog__title, .sol-report__title, dialog.advisor-dialog h3) {
-    font: 700 1.25rem/1.2 var(--font-display);
-    letter-spacing: 0.06em;
+    font: 400 1.15rem/1.3 var(--font-title);
+    letter-spacing: 0.08em;
     text-transform: uppercase;
 }
 

@@ -155,7 +155,6 @@
 /* Section headings */
 .lobby-section-heading {
     font-size: var(--text-h3-size);
-    font-weight: var(--text-h3-weight);
     margin: 1.75rem 0 0.25rem;
     padding-bottom: 0.35rem;
     border-bottom: 1px solid var(--color-border);

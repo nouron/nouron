@@ -1,5 +1,5 @@
 /**
- * Colored outline pill for one resource/currency amount — the game's most-repeated atom (res-chip).
+ * Colored cut-corner tag for one resource/currency amount — the game's most-repeated atom (res-chip).
  */
 export interface ResourceChipProps {
   /** Fixed abbreviation — never translated (Cr, Rg, Co, Or, Sup, Tr, Sol, NX). */

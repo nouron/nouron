@@ -27,8 +27,8 @@
     backdrop-filter: blur(2px);
 }
 .sol-dialog__title {
-    font-family: var(--font-display);
-    font-weight: 700;
+    font-family: var(--font-title);
+    font-weight: 400;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     font-size: 1.35rem;
@@ -79,7 +79,7 @@
     color: #ffffff;
 }
 .sol-loading__text {
-    font-family: var(--font-display);
+    font-family: var(--font-title);
     font-size: 1.1rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -146,8 +146,8 @@
     border-bottom: 1px solid var(--color-border);
 }
 .sol-report__title {
-    font-family: var(--font-display);
-    font-weight: 700;
+    font-family: var(--font-title);
+    font-weight: 400;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     font-size: 1.35rem;
@@ -334,8 +334,8 @@
     color: var(--color-accent);
 }
 .sol-finale__title {
-    font-family: var(--font-display);
-    font-weight: 700;
+    font-family: var(--font-title);
+    font-weight: 400;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     font-size: 1.5rem;
@@ -439,7 +439,7 @@
     gap: 0.5rem;
 }
 .sol-launch__sol {
-    font-family: var(--font-display);
+    font-family: var(--font-title);
     font-size: clamp(2.5rem, 8vw, 5rem);
     font-weight: 400;
     letter-spacing: 0.08em;
@@ -451,7 +451,7 @@
         transform 0.7s ease;
 }
 .sol-launch__starts {
-    font-family: var(--font-display);
+    font-family: var(--font-title);
     font-size: clamp(1.1rem, 3vw, 1.6rem);
     font-weight: 400;
     letter-spacing: 0.08em;

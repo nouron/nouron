@@ -8,7 +8,7 @@ export function SubnavTabs({tabs,active,onSelect}) {
           href="#"
           onClick={(e)=>{e.preventDefault(); onSelect && onSelect(t.key);}}
           style={{
-            padding:"0.6rem 0",fontSize:"0.875rem",textDecoration:"none",
+            padding:"0.6rem 0",fontSize:"0.875rem",fontWeight:active===t.key?600:400,textDecoration:"none",
             color: active===t.key ? "var(--color-accent)" : "var(--color-text-secondary)",
             borderBottom: active===t.key ? "2px solid var(--color-accent)" : "2px solid transparent",
           }}

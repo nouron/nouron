@@ -53,7 +53,6 @@ dialog.sol-modal > article > header > strong,
 dialog.sol-modal > article > header > p {
     margin: 0;
     font-size: 1.2rem;
-    font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--color-anthracite);

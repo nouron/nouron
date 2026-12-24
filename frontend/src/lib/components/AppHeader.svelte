@@ -67,11 +67,11 @@
 		padding: 0 var(--space-md);
 	}
 	.logo {
-		font-family: var(--font-display);
+		font-family: var(--font-title);
 		text-transform: uppercase;
-		font-weight: 700;
+		font-weight: 400;
 		letter-spacing: var(--text-logo-tracking);
-		font-size: 1.35rem;
+		font-size: 1.05rem;
 		color: var(--color-text-primary);
 		text-decoration: none;
 		flex-shrink: 0;
@@ -102,7 +102,7 @@
 	}
 	@media (max-width: 359px) {
 		.logo {
-			font-size: 1.05rem;
+			font-size: 0.85rem;
 			letter-spacing: 0.16em;
 		}
 	}

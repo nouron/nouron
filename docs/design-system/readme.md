@@ -1,52 +1,44 @@
 # Nouron Design System
 
-Source of truth for **Nouron**, a turn-based sci-fi browser strategy game (Laravel JSON API, SvelteKit frontend with Svelte 5 and its own CSS on these tokens, MySQL 8). You manage a small colony in "Zone Ypsilon-7" — the ruins of a supernova-erased civilisation — under a distant, ambivalent overseer called Nexus. Progress advances one "Sol" (game day) at a time.
+Source of truth for **Nouron**, a turn-based sci-fi browser strategy game (pure TypeScript, offline in the browser: rules in `game/`, SvelteKit frontend with Svelte 5 and its own CSS on these tokens). You manage a small colony in "Zone Ypsilon-7" — the ruins of a supernova-erased civilisation — under a distant, ambivalent overseer called Nexus. Progress advances one "Sol" (game day) at a time.
 
-**Status (updated 2026-11-15):** the rules in this readme describe the live SvelteKit UI. The React files under `components/` and `ui_kits/` are the original Claude Design export from August 2026 (built from the former Blade views); they still show the old layout and serve as a visual reference only. Where they disagree with this readme or with `docs/frontend-conventions.md`, the readme wins.
+**Status (updated 2026-12-24):** the rules in this readme describe the live SvelteKit UI. The React files under `components/` and `ui_kits/` come from a Claude Design export of August 2026. Colours, type and shapes of the components follow the current tokens; their layout (top navigation, chips per AP category) is the old one and serves as a visual reference only. Where they disagree with this readme or with `docs/frontend-conventions.md`, the readme wins.
 
 **Sources used to build this system** (repo not guaranteed accessible to every reader — explore it yourself for more depth):
-- GitHub: [`nouron/nouron`](https://github.com/nouron/nouron) (branch `master`) — Laravel API, SvelteKit app in `frontend/`, game docs.
+- GitHub: [`nouron/nouron`](https://github.com/nouron/nouron) (branch `master`) — game core in `game/`, SvelteKit app in `frontend/`, game docs.
 - Original export read: `docs/design-guide.md` (removed 2026-08-01, split into this folder and `docs/frontend-conventions.md`), `docs/narrative/lore_foundation.md`, `docs/adr/0001-graphics-asset-format.md`, the former Blade views and `public/css/*.css`, `lang/en/*.php`.
 - Live code today: `frontend/src/lib/components/*.svelte`, `frontend/src/lib/styles/*.css`, `frontend/src/app.css`; engineering rules (breakpoints, layout heights, sync contracts) in `docs/frontend-conventions.md`.
 
 This is the only product surface in the repo — a single browser game (no separate marketing site or mobile app was found).
 
-## SC2-light (trial branch `feat/sc2-light-design`, 2026-12-24)
+## SC2-light
 
-Owner design made with Google Gemini, "StarCraft II, but bright", merged with the system below. Goal: the UI should look like a game. **Where this section and an older rule disagree, this section wins.** Faces, frames and gloss are tokens in `tokens/effects.css`; they are applied in `frontend/src/lib/styles/controls.css`.
+The look since 2026-12-24: "StarCraft II, but bright", designed by the owner with Google Gemini. Goal: the UI should look like a game. White panels with thin metal frames and cut corners on a cool grey canvas, glossy buttons, dark red as the only accent. Faces, frames and gloss are tokens in `tokens/effects.css`; `frontend/src/lib/styles/controls.css` applies them to every control.
 
-| Topic | Before | Now | From |
-|---|---|---|---|
-| Ground | white page | cool grey canvas with a fine grid, white panels on it | new |
-| Colours | warm red `#8c2030`, neutral greys | dark red `--color-accent`, anthracite structure, bright red only for danger | new |
-| Type | Libre Baskerville, system-ui | Rajdhani (headings, buttons, navigation; uppercase), Inter (text), JetBrains Mono (values); all self-hosted | new |
-| Panels, sheets | hairline, small cut | thin (1px) neutral grey gradient frame, four cut corners; the same 1px everywhere, also header and navigation (owner 2026-12-24), soft shadow | new |
-| Dialogs | hairline, broken accent bar | red gradient frame, header rule that starts with a red piece | new |
-| Buttons | flat, filled red primary | light glossy face with a hard horizon in a metal frame; primary = red frame and lettering, destructive = bright red lettering in a grey frame; red side bars grow on hover | new, cut (top right, bottom left) as before |
-| End-Sol button | flat red | solid red face (the "attack" command), the only filled button | combined |
-| Tabs | underlined text | unchanged: underlined text (trapezoids tried and rejected, owner 2026-12-24) | old |
-| Bottom navigation | plain icons | one continuous bar with a soft gradient; the active item has a red top line and a faint red wash. No button frames, no cut corners (owner 2026-12-24) | combined |
-| Bars | thin and flat | sunken track, striped lit fill | new; the fill keeps its meaning colour |
-| Inputs, checkbox, slider | flat | sunken, square, red handle | new |
-| Run end (win, loss) | near-black card with a glowing symbol | light dialog; loss with the red frame, win with a gold one | combined |
-| Toasts | dark, filled | light, red or green left edge | new; two tones and position as before |
-| Hint bar | flat amber | amber gradient with an edge | old meaning kept (a hint is no alarm) |
+Owner decisions of 2026-12-24, not to be reopened by accident:
 
-Kept from the existing system because the new one is silent on it: resource, AP and kind colours, icons, illustrations, layout, breakpoints, all interaction patterns, motion. Not taken over: hotkey labels (the game has none) and Google Fonts over the network (the game runs offline). Cut corners use `corner-shape` with gradient borders instead of the wrapper elements of the draft; browsers without `corner-shape` show rounded corners.
+- **Frames are thin and neutral grey everywhere** (1px), also on the header, the materials row and the navigation. Thick lines and anthracite lines were tried and rejected.
+- **Navigation and tabs are not buttons:** no button face, no cut corners. Tabs are underlined text; trapezoids were rejected.
+- **Libre Baskerville stays** for the wordmark, titles and large headings.
+- **The cantina picture fills the screen**; notes float small above it.
+- **Cards turn over as a whole:** each face carries its own frame, never the turning element behind it.
+
+Not part of the look: hotkey labels (the game has none), dark panels, fonts or icons from the network (the game runs offline).
 
 ## Index
 
 - `styles.css` — root stylesheet, `@import`s everything in `tokens/`.
-- `tokens/` — `colors.css`, `typography.css`, `spacing.css`, `effects.css` (radius/shadow/motion).
-- `guidelines/` — foundation specimen cards (Colors, Type, Spacing, Brand) shown in the Design System tab.
+- `tokens/` — `colors.css`, `typography.css`, `spacing.css`, `effects.css` (corners, shadow, motion, faces and frames).
+- `guidelines/` — foundation specimen cards (Colors, Surfaces, Type, Spacing, Motion, Brand) shown in the Design System tab.
 - `assets/` — copied illustration samples (buildings, advisors, characters, backgrounds) and the favicon. See ICONOGRAPHY below — no logo file exists.
-- `components/` — 12 React primitives grouped by concern:
+- `components/` — 18 React primitives grouped by concern:
   - `components/core/` — **Button**, **Card**
   - `components/navigation/` — **Navbar**, **SubnavTabs**
   - `components/data/` — **ResourceChip**, **ResourceBar**, **APChip**, **StatusBadge**, **EntityChip** (im Spiel abgelöst durch `.kind-name`, siehe `docs/frontend-conventions.md`), **Table**, **ProgressBar**
-  - `components/feedback/` — **Dialog** (beveled sci-fi confirm/info modal)
+  - `components/feedback/` — **Dialog** (confirm/info modal with cut corners and a red frame)
   - `components/forms/` — **Input**, **Select**, **Checkbox**, **Switch**, **RangeSlider**, **FormField** (label/hint/error wrapper)
 - `ui_kits/colony/` — click-through recreation of the Lobby and in-run Colony screens.
+- `_ds_bundle.js`, `_ds_manifest.json`, `_adherence.oxlintrc.json` — generated from `components/` and `tokens/`; after a change there run `node tools/design-system-build.mjs`.
 - `SKILL.md` — Claude Code / Agent Skill wrapper for this system.
 
 ## Company & product context
@@ -57,7 +49,7 @@ Nouron is a solo-developed (Mario Gehnke, GPLv3 code / CC BY-NC-SA assets) brows
 
 No component library or Figma file was attached — the design-guide.md's §5 ("Komponenten") enumerates the UI's real component families (Navbar, Resource Bar, Subnav/Tabs, Cards, Buttons, Resource Pills, Tables, Status Badges/AP chips), plus two more found directly in the Blade templates (Entity Chip, Sol Button) and the segmented/linear progress patterns used for repair and Sol-run progress.
 
-A second pass added the **Dialog** (`dialogs.css`'s `.sol-modal` — beveled corner, red accent stripe, blurred scrim, used across Advisors fire, Hangar Nexus-request/mission-dispatch, and the Sol-confirm and hex-discovery dialogs) and the **form primitives** found in the auth forms, Hangar dialogs and Settings screen: `Input` (text/number/password), `Select`, `Checkbox` (plain, login "remember me"), `Switch` (`role="switch"` pill toggle, Nexus-credit/onboarding-hints), and `RangeSlider` (Consul-AP spend slider). `FormField` (label/hint/error stack) is the one intentional addition — see below.
+A second pass added the **Dialog** (`dialogs.css`'s `.sol-modal`, used across Advisors fire, Hangar Nexus-request/mission-dispatch, and the Sol-confirm and hex-discovery dialogs) and the **form primitives** found in the auth forms, Hangar dialogs and Settings screen: `Input` (text/number/password), `Select`, `Checkbox` (plain, login "remember me"), `Switch` (`role="switch"` toggle, Nexus-credit/onboarding-hints), and `RangeSlider` (Consul-AP spend slider). `FormField` (label/hint/error stack) is the one intentional addition — see below.
 
 ## Content fundamentals
 
@@ -75,20 +67,24 @@ A second pass added the **Dialog** (`dialogs.css`'s `.sol-modal` — beveled cor
 
 ## Visual foundations
 
-- **Palette:** white/near-white base (`#ffffff` bg, `#f7f7f5` surface), anthracite text (`#1a1a1e` primary, `#6b6b7a` secondary), hairline borders (`#e8e8ec`). One brand accent, Nouron-red `#8c2030`, used **sparingly** — active nav states and primary actions only, never warnings or errors (those are separate semantic colors, see below). Design-guide quote: "Nouron-Rot (#8c2030) ist eine elegante Markenfarbe, kein Signal-Rot" (an elegant brand color, not a signal red).
-  - **Two reds, two jobs.** Accent red `#8c2030` (`--color-accent`) is the brand: primary actions, active states, selection on the map, decorative lines. Error red `#c0392b` (`--color-danger`) is the signal: error text, failed states, and buttons that destroy something (fire an advisor, abandon a run). Always through the token, never as a hex value; a destructive button must not look like a primary one.
-- **Type:** two families, strictly separated by role. **Libre Baskerville** (serif, weight 400) is reserved for H1/H2 and the "NOURON" wordmark — always uppercase, 0.45em letter-spacing, never for buttons or body copy. **system-ui** carries everything functional: H3/H4 (not uppercase), body, labels, buttons, nav. Mixing the two within one hierarchy level is explicitly disallowed.
+- **Palette:** cool grey canvas with a fine grid (`--color-canvas`, `--grid-canvas`), white panels on it, anthracite text (`--color-text-primary`, `--color-text-secondary`), light grey hairlines (`--color-border`, `--color-border-strong`). One accent, dark red (`--color-accent`), used **sparingly**: active states, primary actions, selection. Values stand in `tokens/colors.css`; always use the token, never a hex value.
+  - **Two reds, two jobs.** Dark red (`--color-accent`) is the brand: primary actions, active states, selection on the map, decorative lines. Bright red (`--color-danger`) is the signal: error text, failed states, and buttons that destroy something (fire an advisor, abandon a run). A destructive button must not look like a primary one: it has bright red lettering in a grey frame, the primary one a red frame.
+- **Type:** four families, separated by role, always through the token. **Libre Baskerville** (`--font-title`, weight 400 only, never bold): wordmark, H1/H2, dialog titles, Sol report, win and loss; uppercase, 0.12em tracking (wordmark 0.3em). **Rajdhani** (`--font-display`): buttons, navigation, card and sheet names, H3/H4. **Inter** (`--font-body`): text. **JetBrains Mono** (`--font-mono`): numbers.
 - **Spacing:** 8px base scale (4/8/16/32/64/96px = xs/sm/md/lg/xl/2xl). Card/panel internal padding is a fixed 1.5rem.
-- **Backgrounds:** flat and light by default — "hell, fokussiert, viel Luft" (bright, focused, generous whitespace). No gradients, no dark mode default (`data-theme="light"` is forced). The one deliberate exception is the Cantina/Bar screen, which uses a full-bleed illustrated background image with a ~92%-opaque white surface panel laid over it for legibility — the only screen type with photographic/illustrated atmosphere as a backdrop.
-- **Animation:** short and purposeful, never ornamental; it is what makes the UI feel like a game instead of a website. Every interactive element answers the pointer (see hover/press). Screens arrive with a short rise-and-fade (`ds-page-in`, ~0.28s), cards on a screen follow one after another (45ms apart), dialogs scale in while their accent bar draws from the left. Alert/hint bars slide in (`translateY`, ~0.35s ease-out) and fade out; resource/AP chips flash briefly when a value changes; the Sol report animates counters. No bounce, no elastic easing — `--ease-out` (a fast start that settles), all sub-second. Tokens and keyframes in `tokens/effects.css`. One attention cue is allowed per screen: the End-Sol button pulses softly once all AP are spent. Reduced-motion variants are not a development focus for now (owner, 2026-11-15) — keep existing ones, do not block work on missing ones.
-- **Hover/press states (micro-interactions, owner 2026-11-16: on every interactive element):** boxed buttons lift 1px on hover and sink 1px on press, without any glow or ring (owner 2026-11-23); nav tiles raise their icon; the active nav tile (top edge) and the active tab (bottom edge) draw the same accent line from the middle (0.22s); selectable rows and cards slide 2px right behind an accent marker on their left edge; close crosses turn a quarter. Results answer too: a changed number in the header pops once (0.36s, not on load), an invested AP lights up its field and bars glide to the new width (0.4s), a toast rises in (0.2s). Apart from the header number (`ResourceBar.svelte`) and the toast, all of it lives in `frontend/src/lib/styles/controls.css` — a new control gets the behaviour without own code, and must not define a competing one. Cards that are not clickable have no hover state.
-- **Borders vs. shadows:** a card uses a 1px border **or** a soft shadow (`0 1px 4px rgba(0,0,0,.06)`) — never both. Popovers/dropdowns use a slightly heavier shadow (`0 4px 12px rgba(0,0,0,.1)`).
-- **Corners are cut, not rounded (game-UI layer, test branch 2026-11-16).** `corner-shape: bevel` is set globally, so every `border-radius` is a straight 45° cut and borders, shadows and focus rings follow it. Three sizes: `--bevel-sm` 5px (chips, small square buttons), `--bevel-md` 9px (buttons, cut top right + bottom left), `--bevel-lg` 20px (dialogs, same two corners). Chips are cut-corner tags (`--radius-pill` is now 5px), no longer pills. True circles (dots, AP ring, portraits) write `corner-shape: round` next to their `50%`. Browsers without `corner-shape` fall back to today's small rounded corners. The intent is Swiss-clean with a technical edge: white stays the dominant surface, no gradients, no glow, no dark panels — the sci-fi comes from shape and motion only.
-- **Dialogs:** one frame for all (list in `controls.css`): white, 1px anthracite hairline, large cut top right + bottom left, a short accent bar at the top left that draws in on open, blurred scrim. No coloured title bar. The bar breaks up towards the right into four ever shorter pieces. **Actions end a dialog:** buttons stand at the bottom edge of a dialog, popup or dialog column; anything that explains a button (outcome, expiry, notes) stands above it.
+- **Surfaces:** a panel is a face plus a frame: `border: 1px solid transparent; background: var(--face-panel) padding-box, var(--frame-panel) border-box`, so the frame follows the cut corners. Gradients are allowed only through the face, frame and gloss tokens: panels nearly flat, buttons with a hard horizon at half height. No dark mode, no dark panels, no glow.
+- **Buttons:** light glossy face in a metal frame. Primary = red frame and lettering, secondary = dark frame, destructive = bright red lettering in a grey frame, disabled = one neutral grey look. The End-Sol button is the only filled one (`--face-strong`).
+- **Bars and fields:** sunken (`--color-recessed`, `--shadow-inset`); a bar fill is striped and lit (`--gloss-bar`) and keeps its meaning colour. Checkbox and slider are square with a red handle.
+- **Cantina:** the illustrated picture fills the space between materials row and navigation and is paged when it is wider than the column. Figures are portrait cards in the picture; notes (trade bonus, market report) float small above it on a translucent white strip.
+- **Animation:** short and purposeful, never ornamental; it is what makes the UI feel like a game instead of a website. Every interactive element answers the pointer (see hover/press). Screens arrive with a short rise-and-fade (`ds-page-in`, ~0.28s), cards on a screen follow one after another (45ms apart), dialogs scale in while the red piece of their header rule draws from the left. Alert/hint bars slide in (`translateY`, ~0.35s ease-out) and fade out; resource/AP chips flash briefly when a value changes; the Sol report animates counters. No bounce, no elastic easing — `--ease-out` (a fast start that settles), all sub-second. Tokens and keyframes in `tokens/effects.css`. One attention cue is allowed per screen: the End-Sol button pulses softly once all AP are spent. Reduced-motion variants are not a development focus for now (owner, 2026-11-15) — keep existing ones, do not block work on missing ones.
+- **Hover/press states (micro-interactions, owner 2026-11-16: on every interactive element):** buttons grow two red bars along their sides on hover and sink on press, without any glow or ring (owner 2026-11-23); nav tiles raise their icon; the active nav tile (top edge) and the active tab (bottom edge) draw the same accent line from the middle (0.22s); selectable rows and cards slide 2px right behind an accent marker on their left edge; close crosses turn a quarter. Results answer too: a changed number in the header pops once (0.36s, not on load), an invested AP lights up its field and bars glide to the new width (0.4s), a toast rises in (0.2s). Apart from the header number (`ResourceBar.svelte`) and the toast, all of it lives in `frontend/src/lib/styles/controls.css` — a new control gets the behaviour without own code, and must not define a competing one. Cards that are not clickable have no hover state.
+- **Shadows:** panels carry the frame and a soft shadow (`--shadow-card`); rows of a list only the frame. Popovers and dropdowns use `--shadow-dropdown`, dialogs `--shadow-dialog`.
+- **Corners are cut, not rounded.** `corner-shape: bevel` is set globally, so every `border-radius` is a straight 45° cut and borders, shadows and focus rings follow it. Four sizes: `--bevel-sm` (chips, small square buttons), `--bevel-header` (trust and End-Sol in the header, one cut for both), `--bevel-md` (buttons, cut top right + bottom left), `--bevel-lg` (panels and dialogs, all four corners). Chips are cut-corner tags (`--radius-pill`), not pills. True circles (dots, AP ring) write `corner-shape: round` next to their `50%`. Browsers without `corner-shape` show small rounded corners.
+- **Dialogs:** one frame for all (list in `controls.css`): panel face, 1px red frame (`--frame-red`), four cut corners, blurred scrim. The title stands in Libre Baskerville above a grey rule that starts with a red piece and draws in on open. No coloured title bar. Win and loss are light dialogs too: loss with the red frame, win with a gold one. **Actions end a dialog:** buttons stand at the bottom edge of a dialog, popup or dialog column; anything that explains a button (outcome, expiry, notes) stands above it.
+- **Toasts and hint bar:** toasts are light with a red or green left edge. The hint bar is amber, because a hint is no alarm.
 - **Typed text (`Typed.svelte`):** spoken lines and short system notes (cantina dialogue, first-visit notes, discoveries) reveal character by character behind an accent block cursor, done within about 1.3 s. Never for numbers, labels or controls. The full text is in the DOM from the start, so nothing jumps.
 - **Small details, used sparingly:** page titles settle in from a wider tracking; level and progress tracks fill from zero; a single scan line passes down a portrait (cantina cards and advisor cards on hover, the portrait of an opened cantina dialog once; on the advisor card in view it repeats slowly, owner 2026-12-11). Shape and motion only, no new colours.
 - **Cantina figures:** every figure in the scene is the same plain portrait card (the portrait its dialog shows; unknown guests use the stranger), no name label, no pulse ring.
-- **Transparency & blur:** reserved for modal/dialog scrims (`rgba(26,26,30,.55–.78)` + `backdrop-filter: blur(2–3px)`) and the Cantina surface panel — never for everyday surfaces.
+- **Transparency & blur:** reserved for dialog scrims (`--color-scrim` + `backdrop-filter: blur(2–3px)`), captions on pictures and the notes over the cantina picture — never for everyday surfaces.
 - **Imagery:** illustrated/hand-drawn WebP artwork (buildings, advisor portraits, NPC characters, starfields, cantina scenes) — no photography, no pixel art. Warm-neutral, painterly, 2× HiDPI-delivered. See `docs/adr/0001-graphics-asset-format.md` in the source repo for the full spec.
 - **Layout:** slim top bar (wordmark left; right: trust, AP ring, square End-Sol button with the Sol number inside), below it a full-width materials row (icon + amount, always visible), below that a one-line hint bar (ticker when the text does not fit, expandable). Bottom navigation in a run: colony, lab, cantina, hangar, data archive, menu. Outside a run (lobby, codex, settings) the bottom navigation carries those destinations instead.
 - **One centred column** (`--page-max` in `app.css`) holds everything at every width; desktop looks and behaves like mobile.
@@ -106,7 +102,7 @@ Rules that came out of the owner's play-tests in November 2026. They apply to ev
 - Each header value opens a popup below it on click; Escape or a click elsewhere closes it.
 
 **Action cards** (advisor, building, ship, cantina offer)
-- **Title = what it is** (role or name, display font); the effect line sits directly under the title; lore follows in italics, clamped to a few lines.
+- **Title = what it is** (role or name, `--font-display`); the effect line sits directly under the title; lore follows in italics, clamped to a few lines.
 - **The main action is one large button at the card's bottom edge**, full card width, at least 44px high (48px on phones).
 - **A one-off cost is a chip inside that button** (label left, "CR 300" right), as with building. Recurring cost and gain stand as one line above it ("CR 10 je Sol · +1 AP"). AP cost follows the same chip rule.
 - **No confirmation popup when the card already shows everything.** The click acts. Popups stay for actions that lose something (firing an advisor, ending a Sol with AP left, tearing down a building) — that boundary is the working rule so far, not yet an explicit owner decision.
@@ -127,18 +123,18 @@ Rules that came out of the owner's play-tests in November 2026. They apply to ev
 
 ## Iconography
 
-- **Bootstrap Icons** (`bootstrap-icons@1.11.3`, CDN) is the system's only icon set — loaded via one `<link>` in `frontend/src/app.html`, used as `<i class="bi bi-hexagon">` inline glyphs throughout the navbar, entity chips, and status indicators. No custom icon font, no SVG icon sprite.
+- **Bootstrap Icons** (`bootstrap-icons`, bundled as an npm package through `frontend/src/app.css`; only the preview pages here load it from a CDN) is the system's only icon set, used as `<i class="bi bi-hexagon">` inline glyphs throughout the navbar, entity chips, and status indicators. No custom icon font, no SVG icon sprite.
 - **SVG** is reserved for structural UI (the hex-grid canvas, clip-paths) — never for illustrated artwork.
 - **No emoji, no unicode-symbol icons** except a single ⚠ on warning badges and a decorative "⬡" (hollow hex) glyph used as an empty-state placeholder.
 - Illustrated game-object icons (resources, buildings, ships, advisor portraits) are hand-drawn WebP images, not part of the icon font — see `assets/` for samples copied from the source repo (`frontend/static/img/buildings`, `frontend/static/img/advisors`, `frontend/static/img/characters`).
 
 ## Logo
 
-**No logo/brand mark exists in the source.** The wordmark is plain text — "NOURON" in Libre Baskerville, uppercase, 0.45em letter-spacing — used everywhere a mark would normally go (navbar, loading screens). Do not draw or invent a symbol; if a mark is ever supplied, add it under `assets/brand/`.
+**No logo/brand mark exists in the source.** The wordmark is plain text — "NOURON" in Libre Baskerville, uppercase, 0.3em letter-spacing — used everywhere a mark would normally go (navbar, loading screens). Do not draw or invent a symbol; if a mark is ever supplied, add it under `assets/brand/`.
 
 ## Fonts
 
-Libre Baskerville is loaded via the same Google Fonts CDN `@import` the source repo itself uses (`tokens/typography.css`) — not self-hosted. No substitution was needed. system-ui resolves to the OS default sans-serif and needs no font file.
+All fonts are self-hosted in `fonts/` (the game runs offline) and declared in `tokens/typography.css`. Latin subset; Libre Baskerville only in weight 400. Licence: `fonts/LICENSE`.
 
 ## Intentional additions
 

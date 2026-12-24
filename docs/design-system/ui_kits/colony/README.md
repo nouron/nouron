@@ -1,5 +1,7 @@
 # Colony UI Kit
 
+> The kit keeps the layout of August 2026 (top navigation, chips per AP category). Colours, type and controls follow the current tokens; the live layout is described in `../../readme.md`.
+
 Click-through recreation of Nouron's two core screens, built from `docs/design-guide.md` and the Blade/CSS in the source repo (`resources/views/lobby/index.blade.php`, `resources/views/layouts/colony.blade.php`, `public/css/colony.css`).
 
 - **Lobby** — mission list, active-run progress, highscore table.
