@@ -5,9 +5,11 @@
 	import { page } from '$app/state';
 	import BottomNav from '#lib/components/BottomNav.svelte';
 	import AppHeader from '#lib/components/AppHeader.svelte';
+	import HintCard from '#lib/components/HintCard.svelte';
 	import { refreshShell, shell, solEpoch } from '#lib/stores/shell.ts';
 
 	let { children } = $props();
+	let hintOpen = $state(false);
 
 	$effect(() => {
 		refreshShell().catch(() => {});
@@ -47,12 +49,13 @@
 </script>
 
 {#if $shell}
-	<AppHeader s={$shell} />
+	<AppHeader s={$shell} onhint={() => (hintOpen = true)} />
 {/if}
 
 {#key page.url.pathname + page.url.search + ':' + $solEpoch}
 	<main>
 		{@render children()}
+		<HintCard hint={$shell?.active_hint ?? null} bind:open={hintOpen} />
 	</main>
 {/key}
 

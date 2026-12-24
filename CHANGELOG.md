@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-24
+
+- Zurück-Taste am Handy: Sie schließt zuerst das oberste offene Element (Karte, Untermenü, Popup, Cantina-Gespräch), erst danach wechselt der Bildschirm. Ein gemeinsamer Baustein regelt das (`frontend/src/lib/backCloses.svelte.ts`).
+- Koloniekarte am Handy größer: Die Legende öffnet sich als Karte über einen „?“-Knopf und erklärt auch die Gebäudekürzel. Knopf und Seitenpunkte schweben über dem unteren Kartenrand; Tipps gehen durch die Punkte hindurch auf die Felder, geblättert wird per Wischen.
+- Ein Tipp auf einen langen Hinweis öffnet den ganzen Text als Karte mit Knopf zum passenden Bildschirm; Ressourcenleiste und Karte bleiben dabei stehen.
+
 ## 2026-12-23
 
 - Desktop wie Mobil: alles liegt in einer zentralen Spalte (920 px). Kolonie und Techtree zeigen Details als schwebende Karte statt in der Seitenleiste, Berater und Hangar blättern überall gleich. Der eigene Desktop-Code dafür ist entfernt.

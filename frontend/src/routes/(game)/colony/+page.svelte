@@ -9,6 +9,7 @@
 	import '#lib/styles/resources.css';
 	import '#lib/js/colony-hexgrid.js';
 
+	import { backCloses } from '#lib/backCloses.svelte.ts';
 	import { dialogOut } from '#lib/cardMotion.ts';
 	import { onMount, tick } from 'svelte';
 	import { page } from '$app/state';
@@ -31,6 +32,7 @@
 			NouronHexGrid: {
 				initHexGrid(el: HTMLElement, tiles: Tile[], opts: object): void;
 				isBuildableTile(tile: Tile): boolean;
+				BUILDING_ABBR: Record<string, string>;
 			};
 		}
 	).NouronHexGrid;
@@ -40,6 +42,8 @@
 	let selectedTile = $state<Tile | null>(null);
 	let sheetOpen = $state(false);
 	let gridEl = $state<HTMLElement>();
+	let dotsEl = $state<HTMLElement>();
+	let legendOpen = $state(false);
 	let eventDiscovery = $state<Tile | null>(null);
 	// Tutorial popup when a milestone building is finished (B4).
 	let completionPopup = $state<{ title: string; text: string } | null>(null);
@@ -50,6 +54,8 @@
 	let availableBuildings = $state<AvailableBuilding[]>([]);
 	let buildTargetTile = $state<Tile | null>(null);
 	let harvesterMoveMode = $state(false);
+
+	backCloses(() => harvesterMoveMode, () => cancelHarvesterMove());
 
 	// Plain (non-reactive) renderer bookkeeping.
 	const polygons = new Map<string, SVGPolygonElement & { _defaultStroke?: string; _defaultStrokeW?: string }>();
@@ -112,6 +118,7 @@
 		if (!data || !gridEl) return;
 		positions.clear();
 		hex.initHexGrid(gridEl, data.tiles, {
+			dotsEl,
 			onSelect: (tile: Tile) => onTileClick(tile),
 			onHarvesterMoveConfirm: (tile: Tile) => moveHarvester(tile),
 			polygonMap: polygons,
@@ -498,14 +505,14 @@
 
 	const legend: [string, string][] = [
 		['buildable', 'legend_buildable'],
-		['soon', 'legend_soon_buildable'],
 		['zonefog', 'legend_zone_fog'],
 		['explorefog', 'legend_explore_fog'],
 		['regolith', 'legend_regolith'],
 		['cc', 'legend_cc'],
 		['hazard', 'legend_hazard'],
 		['impassable', 'legend_impassable'],
-		['event', 'legend_event']
+		['event', 'legend_event'],
+		['soon', 'legend_soon_buildable'] // longest text: last, over the full width
 	];
 	const swatchText: Record<string, string> = { zonefog: '+', explorefog: '?' };
 	// Legend swatches show the same scene as the map tile, over the same fill colour.
@@ -518,6 +525,11 @@
 		hazard: 'terrain_hazard',
 		impassable: 'terrain_impassable'
 	};
+
+	// Labels on the map, explained in the legend: only the buildings that stand there.
+	const mapBuildings = $derived([
+		...new Set((data?.buildings ?? []).filter((b) => data && isPlaced(b, data)).map((b) => b.building_key))
+	]);
 
 	// The hint bar lives in the shell; redraw when it changes so the grid's hint highlight follows.
 	let lastHint: unknown = undefined;
@@ -581,26 +593,14 @@
 				</a>
 			{/if}
 
-
 			<div class="hex-canvas" bind:this={gridEl} tabindex="-1"></div>
 
-			{#if data}
-				<div class="canvas-info-bar">
-					<ul class="hex-legend" aria-label={t('colony.legend_title')}>
-						{#each legend as [mod, label] (mod)}
-							<li class="hex-legend__item">
-								<span
-									class="hex-legend__swatch hex-legend__swatch--{mod}"
-									class:hex-legend__swatch--scene={swatchScene[mod]}
-									style:background-image={swatchScene[mod] ? `url(/img/tiles/${swatchScene[mod]}.webp)` : undefined}
-									>{swatchText[mod] ?? ''}</span
-								>
-								<span>{t(`colony.${label}`)}</span>
-							</li>
-						{/each}
-					</ul>
-				</div>
-			{/if}
+			<div class="map-foot">
+				<div class="hex-dots" bind:this={dotsEl}></div>
+				<button type="button" class="legend-btn" aria-label={t('colony.legend_open')} onclick={() => (legendOpen = true)}>
+					<i class="bi bi-question-circle" aria-hidden="true"></i>
+				</button>
+			</div>
 		</div>
 
 		{#snippet scanButton(tile: Tile)}
@@ -809,6 +809,36 @@
 		</MobileSheet>
 	</div>
 </div>
+
+<MobileSheet open={legendOpen} title={t('colony.legend_title')} onclose={() => (legendOpen = false)} card fit bottom>
+	<div class="legend-card">
+		<ul class="hex-legend">
+			{#each legend as [mod, label] (mod)}
+				<li class="hex-legend__item">
+					<span
+						class="hex-legend__swatch hex-legend__swatch--{mod}"
+						class:hex-legend__swatch--scene={swatchScene[mod]}
+						style:background-image={swatchScene[mod] ? `url(/img/tiles/${swatchScene[mod]}.webp)` : undefined}
+						aria-hidden="true"
+						>{#if mod === 'soon'}<i class="bi bi-lock-fill"></i>{:else}{swatchText[mod] ?? ''}{/if}</span
+					>
+					<span>{t(`colony.${label}`)}</span>
+				</li>
+			{/each}
+		</ul>
+		<h3>{t('colony.legend_abbr_title')}</h3>
+		<ul class="abbr-list">
+			{#each mapBuildings as k (k)}
+				<li><b>{hex.BUILDING_ABBR[k]}</b><span>{buildingLabel(k)}</span></li>
+			{/each}
+		</ul>
+		<div class="card-actions">
+			<div class="dialog-actions">
+				<button type="button" onclick={() => (legendOpen = false)}>{t('colony.sheet_close')}</button>
+			</div>
+		</div>
+	</div>
+</MobileSheet>
 
 {#if harvesterMoveMode && !sheetOpen}
 	<button type="button" class="harvester-move-cancel" onclick={cancelHarvesterMove}>

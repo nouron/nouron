@@ -4,6 +4,7 @@
 	import { tick } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { page } from '$app/state';
+	import { backCloses } from '#lib/backCloses.svelte.ts';
 	import { t } from '#lib/i18n.ts';
 	import type { Shell } from '#lib/stores/shell.ts';
 
@@ -93,6 +94,8 @@
 		openKey = null;
 		if (returnFocus && key) root?.querySelector<HTMLElement>(`[data-trigger="${key}"]`)?.focus();
 	}
+
+	backCloses(() => openKey !== null, () => close(true));
 
 	// After every route change: close the sub-navigation and show the screen's own bar again.
 	$effect(() => {
