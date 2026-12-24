@@ -21,8 +21,8 @@
     gap: 0.4rem;
     padding: 0.75rem 1rem;
     margin: 0;
-    border: 1px solid var(--pico-muted-border-color, #ddd);
-    border-radius: var(--pico-border-radius, 6px);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
     background: #fff;
     transition: opacity 0.2s ease;
 }
@@ -61,9 +61,9 @@
     container-type: inline-size;
     overflow: hidden;
     touch-action: pan-y; /* horizontal drags page through the picture (Carousel), vertical ones scroll */
-    border-radius: var(--pico-border-radius, 8px);
-    border: 1px solid var(--pico-muted-border-color, #e8e8ec);
-    background: #f7f7f5;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
     margin-bottom: 2rem;
     user-select: none;
     -webkit-user-select: none;
@@ -138,13 +138,13 @@
 
 .cantina-hotspot {
     background: var(--color-surface);
-    border: 2px solid var(--color-accent, #8c2030);
+    border: 2px solid var(--color-accent);
     cursor: pointer;
     padding: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--color-accent, #8c2030);
+    color: var(--color-accent);
     overflow: hidden;
     z-index: 10;
 }
@@ -172,7 +172,7 @@
     height: 22px;
     border-radius: 50%;
     corner-shape: round;
-    background: var(--color-accent, #8c2030);
+    background: var(--color-accent);
     color: #ffffff;
     display: flex;
     align-items: center;
@@ -200,33 +200,13 @@
     background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    border: 1px solid var(--pico-muted-border-color, #e8e8ec);
+    border: 1px solid var(--color-border);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
     /* Portrait fills the dialog edge-to-edge (.cantina-dialog handles its own
        padding for the body column) — clip it to the dialog's rounded corners. */
     padding: 0;
     overflow: hidden;
     transition: translate 0.18s ease-out; /* a short swipe springs back; coming and going: lib/cardMotion.ts */
-}
-
-/* Same frame as every other dialog (controls.css): anthracite hairline, cut corners, accent bar breaking up to the right.
-   Copied rather than shared because the shared frame animates with transform, which this modal uses for its position. */
-.cantina-modal {
-    border-color: var(--color-anthracite);
-    background-image: linear-gradient(var(--color-accent), var(--color-accent)), linear-gradient(var(--color-accent), var(--color-accent)), linear-gradient(var(--color-accent), var(--color-accent)), linear-gradient(var(--color-accent), var(--color-accent)), linear-gradient(var(--color-accent), var(--color-accent));
-    background-repeat: no-repeat;
-    background-position:
-        0 0,
-        68px 0,
-        84px 0,
-        95px 0,
-        103px 0;
-    background-size:
-        64px 3px,
-        12px 3px,
-        7px 3px,
-        4px 3px,
-        2px 3px;
 }
 
 /* Mobile drawer (slides up from bottom) */
@@ -237,9 +217,6 @@
         left: 0.75rem;
         right: 0.75rem;
         max-height: 88dvh;
-        border-radius: 6px;
-        border-color: #c0c0d8;
-        background-image: none;
     }
 }
 
@@ -249,7 +226,6 @@
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
-        border-radius: 0 var(--bevel-lg) 0 var(--bevel-lg);
         width: 720px;
         max-width: calc(100vw - 2rem);
         max-height: calc(100vh - 4rem);
@@ -269,7 +245,7 @@
 .cantina-dialog__portrait {
     flex: 0 0 34%;
     align-self: stretch;
-    background: #f0f0f2;
+    background: var(--color-surface);
 }
 
 .cantina-dialog__portrait img {
@@ -296,7 +272,7 @@
 }
 
 .cantina-dialog__role {
-    color: var(--pico-muted-color);
+    color: var(--color-text-secondary);
     font-weight: 500;
     margin-bottom: 0.5rem;
 }
@@ -491,7 +467,7 @@
     background: rgba(255, 255, 255, 0.9);
     padding: 1rem 2rem;
     border-radius: 6px;
-    border: 1px solid var(--pico-muted-border-color);
+    border: 1px solid var(--color-border);
     text-align: center;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
@@ -504,14 +480,14 @@
     gap: 0.75rem;
     margin-top: 0.75rem;
     padding: 0.5rem 0.75rem;
-    border-radius: var(--pico-border-radius, 6px);
+    border-radius: var(--radius-sm);
     background: rgba(0, 0, 0, 0.03);
-    border: 1px solid var(--pico-muted-border-color, #ddd);
+    border: 1px solid var(--color-border);
 }
 
 .market-report > i {
     font-size: 1.25rem;
-    color: var(--color-accent, #8c2030);
+    color: var(--color-accent);
     flex-shrink: 0;
 }
 
@@ -523,7 +499,7 @@
 
 .market-report__text span {
     font-size: 0.82rem;
-    color: var(--pico-muted-color, #666);
+    color: var(--color-text-secondary);
 }
 
 /* ── Handelsvorteil (A13 P2b, GDD §12) ────────────────────────────────────
@@ -537,14 +513,14 @@
     margin-top: 0.75rem;
     padding: 0.35rem 0.75rem;
     font-size: 0.82rem;
-    color: var(--color-text-secondary, #6b6b7a);
-    background: var(--color-surface, #f7f7f5);
-    border: 1px solid var(--color-border, #e8e8ec);
-    border-radius: var(--pico-border-radius, 6px);
+    color: var(--color-text-secondary);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
 }
 
 .trade-advantage-bar > i {
-    color: var(--color-success-fg, #166534);
+    color: var(--color-success-fg);
     flex-shrink: 0;
 }
 
@@ -553,11 +529,11 @@
     margin: 0;
     font-size: 0.8rem;
     line-height: 1.35;
-    color: var(--color-text-secondary, #6b6b7a);
+    color: var(--color-text-secondary);
 }
 
 .trade-price-line {
-    color: var(--color-success-fg, #166534);
+    color: var(--color-success-fg);
     font-weight: 500;
 }
 
@@ -580,7 +556,7 @@
 
 .merchant-item-bar__base {
     font-size: 0.8rem;
-    color: rgba(255, 255, 255, 0.75);
+    color: var(--color-text-secondary);
 }
 
 .offer-terms {
@@ -588,8 +564,8 @@
     flex-direction: column;
     gap: 0.2rem;
     padding: 0.6rem 0.85rem;
-    background: var(--color-surface, #f7f7f5);
-    border: 1px solid var(--pico-muted-border-color, #e8e8ec);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
     border-radius: 6px;
     font-size: 0.88rem;
 }
@@ -602,7 +578,7 @@
 }
 
 .offer-terms__label {
-    color: var(--color-text-secondary, #6b6b7a);
+    color: var(--color-text-secondary);
     min-width: 0;
 }
 
@@ -645,19 +621,19 @@
 .offer-terms__row--result {
     margin-top: 0.3rem;
     padding-top: 0.45rem;
-    border-top: 1px solid var(--color-border-strong, #d0d0dc);
+    border-top: 1px solid var(--color-border-strong);
     align-items: center;
 }
 
 .offer-terms__row--result .offer-terms__label {
-    color: var(--color-text-primary, #1a1a1e);
+    color: var(--color-text-primary);
     font-weight: 600;
 }
 
 .offer-terms__plus {
     font-size: 0.78rem;
     font-weight: 500;
-    color: var(--color-success-fg, #166534);
+    color: var(--color-success-fg);
 }
 
 .offer-terms__swap {
@@ -668,7 +644,7 @@
 
 .offer-terms__arrow {
     font-size: 1.25rem;
-    color: var(--color-text-secondary, #6b6b7a);
+    color: var(--color-text-secondary);
 }
 
 .offer-actions {
@@ -712,7 +688,7 @@
 }
 
 .offer-action__lose {
-    color: var(--color-text-secondary, #6b6b7a);
+    color: var(--color-text-secondary);
 }
 
 .offer-notes {
@@ -720,14 +696,14 @@
     flex-direction: column;
     gap: 0.15rem;
     padding-left: 0.6rem;
-    border-left: 2px solid var(--color-border-strong, #d0d0dc);
+    border-left: 2px solid var(--color-border-strong);
 }
 
 .offer-note {
     margin: 0;
     font-size: 0.78rem;
     line-height: 1.35;
-    color: var(--color-text-secondary, #6b6b7a);
+    color: var(--color-text-secondary);
 }
 
 .offer-status {
@@ -735,7 +711,7 @@
 }
 
 .offer-status--ok {
-    color: var(--color-success-fg, #166534);
+    color: var(--color-success-fg);
 }
 
 .offer-status--fail {
@@ -797,7 +773,7 @@
     corner-shape: round;
     object-fit: cover;
     object-position: top center;
-    background: #f0f0f2;
+    background: var(--color-surface);
 }
 
 .bar-relationship-chip__text {
@@ -862,7 +838,7 @@
 .cantina-bartender {
     z-index: 15;
     padding: 0;
-    border: 2px solid var(--color-accent, #8c2030);
+    border: 2px solid var(--color-accent);
     background: var(--color-surface);
     cursor: pointer;
     overflow: hidden;

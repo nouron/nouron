@@ -52,7 +52,7 @@
 }
 
 .carousel-arrow:hover:not(:disabled) {
-    background: #f0f0f0;
+    background: var(--color-surface);
 }
 
 .carousel-arrow:disabled {
@@ -103,7 +103,7 @@
     height: 8px;
     border-radius: 50%;
     corner-shape: round;
-    background: #ccc;
+    background: var(--color-border-strong);
     transition: background 0.15s;
 }
 

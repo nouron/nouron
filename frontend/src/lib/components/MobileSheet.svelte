@@ -164,7 +164,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: var(--space-sm, 0.5rem);
+		gap: var(--space-sm);
 		flex-shrink: 0;
 		padding: 0 0.5rem 0 1rem;
 		min-height: 48px;
@@ -173,9 +173,9 @@
 	.mobile-sheet__title {
 		/* Same as .card-caption__title. */
 		margin: 0;
-		font: 600 1.15rem/1.3 var(--font-body);
-		letter-spacing: 0.03em;
-		text-transform: none;
+		font: 700 1.35rem/1.15 var(--font-display);
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
 		min-width: 0;
 		overflow-wrap: break-word;
 	}
@@ -190,9 +190,9 @@
 		font-size: 1.2rem;
 		line-height: 1;
 		background: transparent;
-		border: 1px solid var(--color-border-strong, #d0d0dc);
+		border: 1px solid var(--color-border-strong);
 		border-radius: 4px;
-		color: var(--color-anthracite, #333);
+		color: var(--color-anthracite);
 	}
 	/* Card look: the sheet stays the touch area, the card floats on it. No X: tap beside the card, back swipe or Esc. */
 	.mobile-sheet--card {
@@ -237,7 +237,7 @@
 		max-width: 34rem;
 		margin-inline: auto;
 		background: #fff;
-		border: 1px solid var(--color-border-strong, #d0d0dc);
+		border: 1px solid var(--color-border-strong);
 		border-radius: 6px;
 		box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
 		overflow: hidden;

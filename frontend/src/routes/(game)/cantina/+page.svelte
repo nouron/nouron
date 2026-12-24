@@ -1257,7 +1257,7 @@
 		margin: var(--space-md);
 		padding: var(--space-md);
 		background: #fff;
-		border: 1px solid #c0c0d8;
+		border: 1px solid var(--color-border-strong);
 		border-radius: 6px;
 		text-align: center;
 	}
@@ -1352,7 +1352,7 @@
 		grid-template-columns: 1fr auto 1fr;
 		align-items: center;
 		gap: 0.75rem;
-		background: #f7f7f5;
+		background: var(--color-surface);
 		padding: 0.75rem 1rem;
 		border-radius: 6px;
 		border: 1px solid var(--color-border);

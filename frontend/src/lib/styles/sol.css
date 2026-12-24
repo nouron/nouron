@@ -27,17 +27,17 @@
     backdrop-filter: blur(2px);
 }
 .sol-dialog__title {
-    font-family: "Libre Baskerville", Baskerville, Georgia, serif;
-    font-weight: 400;
-    letter-spacing: 0.2em;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    font-size: 1.1rem;
-    color: var(--color-text-primary, #1a1a1e);
+    font-size: 1.35rem;
+    color: var(--color-text-primary);
     margin: 0 0 1rem;
 }
 .sol-dialog__body {
     font-size: 0.9rem;
-    color: var(--color-text-secondary, #6b6b7a);
+    color: var(--color-text-secondary);
     line-height: 1.5;
     margin: 0 0 0.5rem;
 }
@@ -54,15 +54,15 @@
 }
 .sol-btn--ghost {
     background: transparent;
-    border-color: var(--color-border, #e8e8ec);
-    color: var(--color-text-secondary, #6b6b7a);
+    border-color: var(--color-border);
+    color: var(--color-text-secondary);
 }
 .sol-btn--ghost:hover {
     opacity: 0.75;
 }
 .sol-btn--primary {
-    background: var(--color-accent, #8c2030);
-    border-color: var(--color-accent, #8c2030);
+    background: var(--color-accent);
+    border-color: var(--color-accent);
     color: #ffffff;
 }
 .sol-btn--primary:hover {
@@ -79,9 +79,9 @@
     color: #ffffff;
 }
 .sol-loading__text {
-    font-family: "Libre Baskerville", Baskerville, Georgia, serif;
+    font-family: var(--font-display);
     font-size: 1.1rem;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     margin: 0;
     opacity: 0.95;
@@ -143,15 +143,15 @@
 }
 .sol-report__header {
     padding: 1.5rem 2rem 0.75rem;
-    border-bottom: 1px solid var(--color-border, #e8e8ec);
+    border-bottom: 1px solid var(--color-border);
 }
 .sol-report__title {
-    font-family: "Libre Baskerville", Baskerville, Georgia, serif;
-    font-weight: 400;
-    letter-spacing: 0.2em;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    font-size: 1.15rem;
-    color: var(--color-text-primary, #1a1a1e);
+    font-size: 1.35rem;
+    color: var(--color-text-primary);
     margin: 0;
 }
 .sol-report__groups {
@@ -162,7 +162,7 @@
 }
 .sol-report__group {
     padding: 1rem 0;
-    border-bottom: 1px solid var(--color-border, #e8e8ec);
+    border-bottom: 1px solid var(--color-border);
     animation: sol-group-in 0.25s ease both;
 }
 .sol-report__group:last-child {
@@ -182,22 +182,17 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    font-family:
-        system-ui,
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        sans-serif;
+    font-family: var(--font-body);
     font-weight: 600;
     font-size: 0.8rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--color-text-secondary, #6b6b7a);
+    color: var(--color-text-secondary);
     margin: 0 0 0.6rem;
 }
 .sol-report__group-title .bi {
     font-size: 1rem;
-    color: var(--color-accent, #8c2030);
+    color: var(--color-accent);
 }
 .sol-report__lines {
     list-style: none;
@@ -215,10 +210,10 @@
     font-size: 0.9rem;
     padding: 0.3rem 0.5rem;
     border-radius: 5px;
-    color: var(--color-text-primary, #1a1a1e);
+    color: var(--color-text-primary);
 }
 .sol-report__label {
-    color: var(--color-text-primary, #1a1a1e);
+    color: var(--color-text-primary);
 }
 .sol-report__value {
     display: inline-flex;
@@ -254,10 +249,10 @@
 }
 .sol-report__line--danger .sol-report__detail,
 .sol-report__line--danger .sol-report__counter {
-    color: var(--color-accent, #8c2030);
+    color: var(--color-accent);
 }
 .sol-report__line--neutral .sol-report__detail {
-    color: var(--color-text-secondary, #6b6b7a);
+    color: var(--color-text-secondary);
 }
 
 /* Beat highlights — emotional moments */
@@ -301,7 +296,7 @@
 
 .sol-report__footer {
     padding: 1rem 2rem 1.5rem;
-    border-top: 1px solid var(--color-border, #e8e8ec);
+    border-top: 1px solid var(--color-border);
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
@@ -337,7 +332,7 @@
     background: linear-gradient(90deg, transparent, #d4a017 40%, #d4a017 60%, transparent);
 }
 .sol-report--finale-lose::before {
-    background: linear-gradient(90deg, transparent, #8c2030 40%, #8c2030 60%, transparent);
+    background: linear-gradient(90deg, transparent, var(--color-accent) 40%, var(--color-accent) 60%, transparent);
 }
 .sol-finale__glyph {
     font-size: 4rem;
@@ -350,13 +345,13 @@
     text-shadow: 0 0 40px rgba(212, 160, 23, 0.45);
 }
 .sol-report--finale-lose .sol-finale__glyph {
-    color: var(--color-accent, #8c2030);
+    color: var(--color-accent);
     text-shadow: 0 0 40px rgba(140, 32, 48, 0.4);
 }
 .sol-finale__title {
-    font-family: "Libre Baskerville", Baskerville, Georgia, serif;
-    font-weight: 400;
-    letter-spacing: 0.2em;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     font-size: 1.5rem;
     color: #f0ede8;
@@ -383,7 +378,7 @@
     font-size: 0.8rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--color-text-secondary, #6b6b7a);
+    color: var(--color-text-secondary);
     margin: 0.25rem 0 0;
 }
 .sol-phase__body {
@@ -406,7 +401,7 @@
     align-items: baseline;
     gap: 0.6rem;
     font-size: 0.9rem;
-    color: var(--color-text-primary, #1a1a1e);
+    color: var(--color-text-primary);
     padding: 0.4rem 0.5rem;
     border-radius: 5px;
 }
@@ -415,7 +410,7 @@
     background: #f2faf3;
 }
 .sol-phase__item--hidden {
-    color: var(--color-text-secondary, #6b6b7a);
+    color: var(--color-text-secondary);
     font-style: italic;
 }
 .sol-phase__icon {
@@ -426,7 +421,7 @@
     color: #2e7d32;
 }
 .sol-phase__item--hidden .sol-phase__icon {
-    color: var(--color-text-secondary, #6b6b7a);
+    color: var(--color-text-secondary);
 }
 .sol-phase__label {
     flex: 1 1 auto;
@@ -436,7 +431,7 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
     font-size: 0.85rem;
-    color: var(--color-text-secondary, #6b6b7a);
+    color: var(--color-text-secondary);
 }
 .sol-phase__item--done .sol-phase__progress {
     color: #2e7d32;
@@ -459,10 +454,10 @@
     gap: 0.5rem;
 }
 .sol-launch__sol {
-    font-family: "Libre Baskerville", Baskerville, Georgia, serif;
+    font-family: var(--font-display);
     font-size: clamp(2.5rem, 8vw, 5rem);
     font-weight: 400;
-    letter-spacing: 0.35em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: #ffffff;
     line-height: 1;
@@ -471,10 +466,10 @@
         transform 0.7s ease;
 }
 .sol-launch__starts {
-    font-family: "Libre Baskerville", Baskerville, Georgia, serif;
+    font-family: var(--font-display);
     font-size: clamp(1.1rem, 3vw, 1.6rem);
     font-weight: 400;
-    letter-spacing: 0.5em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: rgba(255, 255, 255, 0.65);
     transition:

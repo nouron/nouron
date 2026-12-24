@@ -17,8 +17,7 @@
     padding-bottom: calc(0.8rem + (var(--seg-rows, 1) - 1) * (0.28rem + 2px));
 }
 
-/* On the Ausbauen button (secondary white, or red primary when no repair is
-   pending): green fill reads on both; neutral translucent empty track. */
+/* Green fill on the light button face; neutral translucent empty track. */
 .btn-segbar--ap .btn-seg {
     background: rgba(0, 0, 0, 0.14);
 }
@@ -70,7 +69,7 @@
     bottom: calc(100% + 0.35rem); /* above: nothing stands below a card's button */
     padding: 0.45rem 0.6rem;
     border-radius: 4px;
-    background: #333;
+    background: var(--color-anthracite);
     color: #fff;
     font-size: 0.75rem;
     font-weight: 400;
@@ -81,35 +80,6 @@
 .tile-action-btn--hascap:hover .tile-action-btn__tip,
 .tile-action-btn--hascap:focus-visible .tile-action-btn__tip {
     display: block;
-}
-
-/* Red primary variant (no Reparieren button next to it, e.g. Kenntnis): green on red
-   is unreadable, so the bar switches to white tones. The light (secondary) and the grey
-   (capped) variant above are untouched. */
-.ap-upgrade-btn:not(.tile-action-btn--secondary, .tile-action-btn--capped) .btn-seg {
-    background: rgba(255, 255, 255, 0.3);
-}
-.ap-upgrade-btn:not(.tile-action-btn--secondary, .tile-action-btn--capped) .btn-seg--filled {
-    background: #fff;
-}
-.ap-upgrade-btn:not(.tile-action-btn--secondary, .tile-action-btn--capped) .btn-seg--today {
-    background: #c8f7d4;
-}
-.ap-upgrade-btn:not(.tile-action-btn--secondary, .tile-action-btn--capped) .btn-seg--free {
-    background: transparent;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8);
-}
-.ap-upgrade-btn:not(.tile-action-btn--secondary, .tile-action-btn--capped) .btn-seg--locked {
-    background: rgba(255, 255, 255, 0.1);
-}
-.ap-upgrade-btn:not(.tile-action-btn--secondary, .tile-action-btn--capped) .btn-seg-limit {
-    background: #fff;
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.65);
-}
-@media (hover: hover) and (pointer: fine) {
-    .ap-upgrade-btn:not(.tile-action-btn--secondary, .tile-action-btn--capped) .btn-seg--ghost {
-        background: rgba(255, 255, 255, 0.7);
-    }
 }
 
 /* Why it cannot be raised yet: always readable, above the button. */

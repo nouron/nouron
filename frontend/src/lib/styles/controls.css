@@ -1,7 +1,6 @@
 /* controls.css: the game-UI layer shared by every screen (loaded once from app.css).
- * Shape: cut corners (top right + bottom left) instead of rounded ones.
- * Feel: every control lifts on hover, sinks on press, shows a soft accent ring.
- * Colours stay those of the design tokens; white remains the dominant surface. */
+ * Look: StarCraft-like command console in daylight (docs/design-system/readme.md, "SC2-light"): cut corners, metal
+ * frames, glossy faces with a hard horizon, dark red accent. Faces and frames are tokens (tokens/effects.css). */
 
 /* ── Shape ───────────────────────────────────────────────────────────────────
  * corner-shape turns every existing border-radius into a straight cut, so borders,
@@ -66,60 +65,162 @@
     outline-offset: 2px;
 }
 
-/* ── Dialog frame ────────────────────────────────────────────────────────────
- * One frame for every dialog and popup card: white, hairline in anthracite, large cut
- * top right + bottom left, a short accent bar that draws in at the top left.
- * The bar is a background layer, so no pseudo-element of the dialog is taken. */
-dialog.sol-modal > article,
-.sol-dialog,
-.sol-report,
-dialog.advisor-dialog,
-.first-visit-popup__card {
-    border: 1px solid var(--color-anthracite) !important;
-    border-radius: 0 var(--bevel-lg) 0 var(--bevel-lg) !important;
-    box-shadow: var(--shadow-dialog) !important;
-    /* Accent bar that breaks up towards the right: four ever shorter pieces after the solid part. */
-    background-image: linear-gradient(var(--color-accent), var(--color-accent)), linear-gradient(var(--color-accent), var(--color-accent)), linear-gradient(var(--color-accent), var(--color-accent)), linear-gradient(var(--color-accent), var(--color-accent)), linear-gradient(var(--color-accent), var(--color-accent)) !important;
-    background-repeat: no-repeat !important;
-    background-position:
-        0 0,
-        68px 0,
-        84px 0,
-        95px 0,
-        103px 0 !important;
-    background-size:
-        64px 3px,
-        12px 3px,
-        7px 3px,
-        4px 3px,
-        2px 3px !important;
-    animation: ds-bar-draw 0.55s var(--ease-out) 0.3s backwards;
+/* ── Buttons ─────────────────────────────────────────────────────────────────
+ * One light, glossy face in a metal frame for every boxed button; a variant only sets the variables. !important because
+ * some twenty stylesheets give their own buttons a flat colour. Two red bars grow at the sides on hover. */
+:root {
+    --btn-face: var(--face-btn);
+    --btn-face-hover: var(--face-btn-hover);
+    --btn-frame: var(--frame-btn);
+    --btn-ink: var(--color-text-primary);
 }
-
-@keyframes ds-bar-draw {
-    from {
-        background-size:
-            0 3px,
-            0 3px,
-            0 3px,
-            0 3px,
-            0 3px;
-    }
+:root :is(.btn, .btn-hire--full, .btn-fire--full, .btn-hangar-action, .btn-hangar-nexus-request, .tile-action-btn, .dialog-actions > button,
+    .sol-btn, .info-card__dismiss, .first-visit-popup__dismiss, .stipend-tier-btn, .hangar-ship-btn, .bar-conversation-btn,
+    .harvester-move-cancel, .lobby :is(.primary, .outline, .btn-link)) {
+    border: 1px solid transparent !important;
+    background:
+        var(--btn-face) padding-box,
+        var(--btn-frame) border-box !important;
+    box-shadow:
+        inset 0 1px 0 #fff,
+        var(--shadow-btn) !important;
+    color: var(--btn-ink) !important;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.2;
+    letter-spacing: var(--text-button-tracking);
+    text-transform: uppercase;
 }
-
-/* ── Disabled ────────────────────────────────────────────────────────────────
- * One neutral look for every button that cannot be pressed, never a paler accent. Red cost chips keep their
- * strength: they say why. `aria-disabled` is for buttons that stay focusable for their tooltip. */
-:root :is(.tile-action-btn, .btn, .btn-hire, .btn-fire, .btn-hangar-action, .btn-hangar-nexus-request,
-    .sol-btn, .bar-conversation-btn, .dialog-actions > button, .stipend-tier-btn, .hangar-ship-btn, .lobby button):is(:disabled, [aria-disabled="true"]):not(.btn-hire--done) {
-    background: var(--color-border);
-    border-color: var(--color-border-strong);
-    color: var(--color-text-secondary);
-    opacity: 1;
+:where(.btn, .btn-hire--full, .btn-fire--full, .btn-hangar-action, .btn-hangar-nexus-request, .tile-action-btn, .dialog-actions > button,
+    .sol-btn, .info-card__dismiss, .first-visit-popup__dismiss, .stipend-tier-btn, .hangar-ship-btn, .bar-conversation-btn, .lobby :is(.primary, .outline, .btn-link)) {
+    position: relative; /* carries the side bars; any own position wins */
+}
+/* Primary: red frame and red lettering on the light face. */
+:root :is(.btn.primary, .btn-hire--full, .btn-hangar-action:not(.btn-hangar-action--secondary, .btn-hangar-action--danger), .btn-hangar-nexus-request,
+    .tile-action-btn:not(.tile-action-btn--secondary), .dialog-primary, .sol-btn--primary, .bar-conversation-btn,
+    .harvester-move-cancel, .lobby :is(.primary, .btn-link)) {
+    --btn-face-hover: var(--face-btn-hover-red);
+    --btn-frame: var(--frame-btn-red);
+    --btn-ink: var(--color-accent);
+}
+/* Quiet, and destructive: a grey frame, so neither can be taken for the primary action. */
+:root :is(.btn.ghost, .sol-btn--ghost) {
+    --btn-frame: var(--frame-btn-quiet);
+    --btn-ink: var(--color-text-secondary);
+}
+:root :is(.btn-fire--full, .btn-hangar-action--danger, .lobby-btn-danger-outline) {
+    --btn-face-hover: var(--face-btn-hover-red);
+    --btn-frame: var(--frame-btn-quiet);
+    --btn-ink: var(--color-danger);
+}
+:root .btn-hire--done {
+    --btn-frame: linear-gradient(var(--color-success), var(--color-success-fg));
+    --btn-ink: var(--color-success-fg);
+}
+/* Cannot be pressed: one neutral look, never a paler accent. Red cost chips keep their strength: they say why.
+   `aria-disabled` is for buttons that stay focusable for their tooltip. */
+:root button:is(:disabled, [aria-disabled="true"]):not(.btn-hire--done) {
+    --btn-face: var(--face-btn-off) !important;
+    --btn-face-hover: var(--face-btn-off) !important;
+    --btn-frame: linear-gradient(var(--color-border-strong), var(--color-border-strong)) !important;
+    --btn-ink: var(--color-locked-fg) !important;
     cursor: not-allowed;
+}
+:is(.btn, .btn-hire--full, .btn-fire--full, .btn-hangar-action, .btn-hangar-nexus-request, .tile-action-btn, .dialog-actions > button,
+    .sol-btn, .info-card__dismiss, .stipend-tier-btn, .hangar-ship-btn, .bar-conversation-btn, .lobby :is(.primary, .outline, .btn-link))::after {
+    content: "";
+    position: absolute;
+    inset: 50% 0;
+    border-inline: 3px solid var(--color-accent);
+    pointer-events: none;
+    transition: inset 0.22s var(--ease-out);
+}
+@media (hover: hover) {
+    :root :is(.btn, .btn-hire--full, .btn-fire--full, .btn-hangar-action, .btn-hangar-nexus-request, .tile-action-btn, .dialog-actions > button,
+        .sol-btn, .info-card__dismiss, .first-visit-popup__dismiss, .stipend-tier-btn, .hangar-ship-btn, .bar-conversation-btn,
+        .harvester-move-cancel, .lobby :is(.primary, .outline, .btn-link)):hover {
+        --btn-face: var(--btn-face-hover);
+        opacity: 1;
+    }
+    :is(button, .btn-link):hover:not(:disabled, [aria-disabled="true"])::after {
+        inset-block: 11px; /* clear of the cut corners */
+    }
 }
 :is(button:disabled, button[aria-disabled="true"]) .ap-cost-chip:not(.cost-chip--short) {
     opacity: 0.6;
+}
+
+/* ── Panels ──────────────────────────────────────────────────────────────────
+ * Every card and sheet: white face, metal frame, four cut corners, soft shadow. Dialogs carry the red frame. */
+:is(.cc-card, .nexusdb-item, .comm-nexus-card, .lobby-run-card, .settings > section, .run-result__score-wrap, .info-card, .hangar-training-card,
+    .advisor-flip, .hangar-flip.advisor-flip, .hangar-bay, .cantina-modal, .mobile-sheet--card:not(.mobile-sheet--bare) .mobile-sheet__frame) {
+    border: 2px solid transparent !important;
+    border-radius: var(--bevel-lg) !important;
+    background:
+        var(--face-panel) padding-box,
+        var(--frame-panel) border-box !important;
+    box-shadow: var(--shadow-card) !important;
+}
+.hangar-bay {
+    background:
+        url("/img/hangar/bay.webp") center / cover no-repeat padding-box,
+        var(--frame-panel) border-box !important;
+}
+.advisor-face {
+    border-radius: calc(var(--bevel-lg) - 1px) !important;
+}
+/* Rows of a list are small panels: less cut, no shadow. */
+.nexusdb-item {
+    border-width: 1px !important;
+    border-radius: var(--bevel-md) !important;
+    box-shadow: none !important;
+}
+:is(dialog.sol-modal > article, .sol-dialog, .sol-report:not(.sol-report--finale), dialog.advisor-dialog, .first-visit-popup__card, .lobby-run-card, .cantina-modal) {
+    border: 2px solid transparent !important;
+    border-radius: var(--bevel-lg) !important;
+    background:
+        var(--face-panel) padding-box,
+        var(--frame-red) border-box !important;
+}
+:is(dialog.sol-modal > article, .sol-dialog, .sol-report, dialog.advisor-dialog, .first-visit-popup__card, .cantina-modal) {
+    box-shadow: var(--shadow-dialog) !important;
+}
+
+/* Header of a panel: a grey rule that starts with a red piece, drawn in from the left. */
+:is(.cc-card-title, .settings h2, .lobby-section-heading, dialog.sol-modal > article > header, .sol-dialog__title, .sol-report__header, dialog.advisor-dialog h3,
+    .bar-relationships-title, .run-result__obj-title) {
+    padding-bottom: 0.45rem;
+    border-bottom: 0 !important;
+    background:
+        linear-gradient(var(--color-accent), var(--color-accent)) 0 100% / 68px 2px no-repeat,
+        linear-gradient(var(--color-border), var(--color-border)) 0 100% / 100% 2px no-repeat !important;
+    animation: ds-bar-draw 0.55s var(--ease-out) backwards;
+}
+@keyframes ds-bar-draw {
+    from {
+        background-size:
+            0 2px,
+            100% 2px;
+    }
+}
+
+/* ── Bars ────────────────────────────────────────────────────────────────────
+ * Sunken track, filled with a striped, lit bar. The fill keeps the colour of its own rule. */
+:is(.cc-nexus-debt-bar, .hangar-status-track, .hangar-construction-bar, .cantina-relation__bar, .tile-bar-wrap) {
+    height: 12px !important;
+    padding: 2px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 3px !important;
+    background: var(--color-recessed) !important;
+    box-shadow: var(--shadow-inset);
+}
+:is(.cc-nexus-debt-bar-fill, .hangar-status-fill, .cantina-relation__bar > span, .tile-bar) {
+    border-radius: 0 !important;
+    background-image: var(--gloss-bar) !important;
+}
+:is(.btn-seg--filled, .btn-seg--today, .cantina-relation__pip--on) {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, transparent 50%, rgba(0, 0, 0, 0.22) 100%) !important;
 }
 
 /* A cost that cannot be paid. */
@@ -141,17 +242,7 @@ dialog.advisor-dialog,
     min-height: 44px;
     margin: 0;
     padding: 0.4rem 0.75rem;
-    font: 600 0.875rem/1.25 var(--font-body);
-    background: var(--color-bg);
-    border: 1px solid var(--color-border-strong);
-    border-radius: 4px;
-    color: var(--color-text-primary);
     cursor: pointer;
-}
-.dialog-actions > .dialog-primary {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
-    color: #fff;
 }
 
 /* ── Actions of a card ───────────────────────────────────────────────────────
@@ -343,7 +434,7 @@ main :is(h1, h2) {
 @keyframes ds-title-in {
     from {
         opacity: 0;
-        letter-spacing: 0.7em;
+        letter-spacing: 0.3em;
     }
 }
 
@@ -408,28 +499,48 @@ main :is(h1, h2) {
     }
 }
 
-/* Tabs are text with an underline on the active one; never button chrome. */
-.plain-tab {
+/* Tabs: a row of trapezoids on a common edge; the active one is white with a red upper edge. */
+.plain-tab,
+.nexusdb-tabs > button {
     min-height: 44px;
     margin: 0;
     padding: 0 var(--space-md);
-    background: none;
-    border: 0;
-    border-bottom: 2px solid transparent;
+    border: 0 !important;
     border-radius: 0 !important;
     corner-shape: round;
+    clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 100%, 0 100%) !important;
+    background: linear-gradient(180deg, #e6eaef 0%, #d3d9e1 100%);
     box-shadow: none;
-    font: inherit;
-    font-size: 0.85rem;
+    font: 700 0.95rem/1.1 var(--font-display);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
     color: var(--color-text-secondary);
     cursor: pointer;
 }
-/* Tab bar: equal fields across the full width (hangar, Nexus-Funk). */
-.tab-bar {
+:is(.plain-tab, .nexusdb-tabs > button):hover {
+    color: var(--color-text-primary);
+    background: linear-gradient(180deg, #f0f2f5 0%, #e2e6ec 100%);
+}
+:is(.plain-tab, .nexusdb-tabs > button):focus-visible {
+    outline-offset: -5px; /* inside: the shape would cut it off */
+}
+:is(.plain-tab--active, .nexusdb-tabs > button.active) {
+    color: var(--color-accent) !important;
+    background:
+        linear-gradient(var(--color-accent), var(--color-accent)) top / 100% 3px no-repeat,
+        var(--face-panel) !important;
+}
+/* Tab bar: equal fields across the full width. */
+:is(.tab-bar, .nexusdb-tabs, .techtree-tabs, .instance-tabs) {
     display: flex;
     flex-shrink: 0;
+    gap: 2px;
+    padding: 4px 4px 0;
+    border-bottom: 2px solid var(--color-border-strong) !important;
+    background: var(--color-recessed);
+}
+.tab-bar {
     margin-bottom: var(--space-md);
-    border-bottom: 1px solid var(--color-border);
 }
 .tab-bar .plain-tab {
     flex: 1 1 0;
@@ -439,11 +550,6 @@ main :is(h1, h2) {
     justify-content: center;
     gap: 0.4rem;
     text-decoration: none;
-}
-.plain-tab--active {
-    color: var(--color-accent);
-    border-bottom-color: var(--color-accent);
-    font-weight: 600;
 }
 
 .sr-only {
@@ -499,13 +605,76 @@ main :is(h1, h2) {
 }
 .card-caption__title {
     margin: 0;
-    font-size: 1.15rem;
-    font-weight: 600;
-    letter-spacing: 0.03em;
+    font-size: 1.35rem;
+    line-height: 1.15;
 }
 
 .card-caption__sub {
     margin: 0.15rem 0 0;
     font-size: 0.8rem;
     color: var(--color-text-secondary);
+}
+
+
+/* Numbers that are read as values: instrument lettering. */
+:is(.res-amount, .ap-ring__n, .sol-report__counter, .lobby-highscore-score, .phase-criteria__count, .run-result__score-value, .hangar-stat-value) {
+    font-family: var(--font-mono);
+    font-weight: 700;
+}
+
+/* Switch and slider: square and mechanical. */
+input[type="checkbox"] {
+    appearance: none;
+    flex-shrink: 0;
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    border: 1px solid var(--color-text-secondary);
+    border-radius: 0 4px 0 4px;
+    background: var(--color-input-bg);
+    box-shadow: var(--shadow-inset);
+    cursor: pointer;
+}
+input[type="checkbox"]:checked {
+    border-color: #5c0000;
+    background: var(--face-strong);
+}
+input[type="checkbox"]:checked::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    background: #fff;
+}
+input[type="range"] {
+    appearance: none;
+    height: 12px;
+    margin-block: 10px !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: var(--color-recessed) !important;
+    cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 20px;
+    height: 28px;
+    border: 1px solid #3d0000;
+    border-radius: 4px;
+    background: var(--face-strong);
+}
+input[type="range"]::-moz-range-thumb {
+    width: 20px;
+    height: 28px;
+    border: 1px solid #3d0000;
+    border-radius: 4px;
+    background: var(--face-strong);
+}
+
+/* Arrows and round-the-card controls: small command tiles. */
+.carousel-arrow {
+    border: 1px solid var(--color-border-strong) !important;
+    border-bottom: 3px solid var(--color-border-strong) !important;
+    background: var(--face-command) !important;
 }

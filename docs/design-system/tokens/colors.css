@@ -1,31 +1,34 @@
 :root {
+    /* SC2-light palette (2026-12-24): white panels on a cool grey canvas, anthracite structure, dark red accent. */
+    --color-canvas: #e6e9ed; /* page ground behind the panels */
+    --color-recessed: #dde2e7; /* sunken tracks and frames */
     --color-bg: #ffffff;
-    --color-surface: #f7f7f5;
-    --color-surface-alt: #fafafa;
-    --color-text-primary: #1a1a1e;
-    --color-text-secondary: #6b6b7a;
-    --color-border: #e8e8ec;
-    --color-border-strong: #d0d0dc;
-    --color-input-bg: #fafafa;
-    --color-scrim: rgba(14, 14, 26, 0.65);
-    --color-anthracite: #333333;
-    --color-accent: #8c2030;
-    --color-accent-hover: #731a27;
-    --color-accent-tint: rgba(140, 32, 48, 0.06);
-    --color-accent-wash: #fff0ee;
+    --color-surface: #f0f2f5;
+    --color-surface-alt: #eceff2;
+    --color-text-primary: #23272f;
+    --color-text-secondary: #4f5766;
+    --color-border: #d8dde4;
+    --color-border-strong: #9da5b4;
+    --color-input-bg: #e8ecf1;
+    --color-scrim: rgba(22, 25, 30, 0.55);
+    --color-anthracite: #23272f;
+    --color-accent: #8b0000;
+    --color-accent-hover: #a80000;
+    --color-accent-tint: rgba(139, 0, 0, 0.08);
+    --color-accent-wash: #fceaea;
     --color-navbar-bg: #ffffff;
-    --color-navbar-border: #e8e8ec;
+    --color-navbar-border: #c5cbd4;
     --color-success: #27ae60;
     --color-success-bg: #dcfce7;
     --color-success-fg: #166534;
-    --color-danger: #c0392b;
-    --color-danger-bg: #fdf0f2;
-    --color-danger-fg: #8c2030;
+    --color-danger: #c41212;
+    --color-danger-bg: #fceaea;
+    --color-danger-fg: #8b0000;
     --color-warning: #d4a017;
     --color-warning-bg: #fef9e7;
     --color-warning-fg: #7a5500;
-    --color-locked: #eeeeee;
-    --color-locked-fg: #999999;
+    --color-locked: #dde2e7;
+    --color-locked-fg: #6d7787;
     --res-credits: #e6c84a;
     --res-credits-bg: #fff8dc;
     --res-supply: #aaaaaa;

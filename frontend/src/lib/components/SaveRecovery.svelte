@@ -54,7 +54,7 @@
 		padding: 12vh var(--space-md) var(--space-lg);
 	}
 	h1 {
-		font-size: var(--text-h3-size, 1.25rem);
+		font-size: var(--text-h3-size);
 	}
 	.actions {
 		display: flex;

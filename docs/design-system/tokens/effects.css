@@ -2,10 +2,10 @@
     --radius-sm: 4px;
     --radius-pill: 5px; /* chips are cut-corner tags since 2026-11-16, no longer pills */
     --radius-round: 999px;
-    --shadow-card: 0 1px 4px rgba(0, 0, 0, 0.06);
+    --shadow-card: 0 4px 10px rgba(22, 25, 30, 0.14);
     --shadow-dropdown: 0 4px 12px rgba(0, 0, 0, 0.1);
     --shadow-flyout: 0 6px 20px rgba(0, 0, 0, 0.12);
-    --shadow-dialog: 0 8px 32px rgba(0, 0, 0, 0.18);
+    --shadow-dialog: 0 10px 32px rgba(22, 25, 30, 0.34);
     --shadow-report: 0 12px 40px rgba(0, 0, 0, 0.28);
     --ease-standard: ease; /* @kind other */
     --duration-fast: 0.15s; /* @kind other */
@@ -55,8 +55,8 @@
 /* Game-UI layer (2026-11-16, test branch): cut corners instead of rounded ones, and one shared feel for every control. */
 :root {
     --bevel-sm: 5px;
-    --bevel-md: 9px;
-    --bevel-lg: 20px;
+    --bevel-md: 10px;
+    --bevel-lg: 16px;
     --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1); /* @kind other */
     --duration-press: 0.08s; /* @kind other */
 }
@@ -73,4 +73,36 @@
         opacity: 0;
         translate: 0 8px;
     }
+}
+
+/* SC2-light surfaces (2026-12-24). A face is the filling, a frame the metal edge around it. Used together as
+   `border: 1px solid transparent; background: <face> padding-box, <frame> border-box`, so the frame follows the
+   cut corners. Buttons and command tiles carry the hard "horizon" at half height. */
+:root {
+    --face-panel: linear-gradient(180deg, #ffffff 0%, #f5f7fa 100%);
+    --face-bar: linear-gradient(180deg, #ffffff 0%, #eceff2 100%);
+    --face-btn: linear-gradient(180deg, #ffffff 0%, #f4f6f9 49%, #e6e9ee 50%, #dce1e8 100%);
+    --face-btn-hover: linear-gradient(180deg, #ffffff 0%, #f0f3f7 49%, #dfe4ec 50%, #d3dae4 100%);
+    --face-btn-hover-red: linear-gradient(180deg, #ffffff 0%, #fff4f4 49%, #fceaea 50%, #f7dfdf 100%);
+    --face-btn-off: linear-gradient(180deg, #f0f2f5 0%, #e6e9ee 49%, #dce0e6 50%, #d4d9e0 100%);
+    --face-command: linear-gradient(180deg, #ffffff 0%, #f1f4f8 49%, #e3e7ed 50%, #d5dbe3 100%);
+    --face-command-active: linear-gradient(180deg, #ffffff 0%, #fceaea 49%, #f4d8d8 50%, #ebc7c7 100%);
+    --face-strong: linear-gradient(180deg, #b51b1b 0%, #990808 49%, #780000 50%, #5c0000 100%);
+    --face-strong-hover: linear-gradient(180deg, #d12626 0%, #ad0e0e 49%, #8b0000 50%, #660000 100%);
+    --face-dark: linear-gradient(180deg, #3a414e 0%, #16191e 100%);
+    --frame-panel: linear-gradient(180deg, #b8c0cc 0%, #6d7787 48%, #4f5766 52%, #23272f 100%);
+    --frame-red: linear-gradient(180deg, #d95353 0%, #8b0000 45%, #5c0000 55%, #23272f 100%);
+    --frame-btn: linear-gradient(180deg, #6d7787 0%, #3a414e 50%, #23272f 100%);
+    --frame-btn-red: linear-gradient(180deg, #c41212 0%, #8b0000 50%, #5c0000 100%);
+    --frame-btn-quiet: linear-gradient(180deg, #c5cbd4 0%, #9da5b4 100%);
+    /* Laid over the colour of a bar: diagonal stripes and a rounded, lit upper edge. */
+    --gloss-bar:
+        repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.16) 0 8px, transparent 8px 16px),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, transparent 50%, rgba(0, 0, 0, 0.3) 100%);
+    --shadow-btn: 0 3px 5px rgba(22, 25, 30, 0.16);
+    --shadow-inset: inset 0 2px 4px rgba(22, 25, 30, 0.16);
+    /* Fine tactical grid on the canvas. */
+    --grid-canvas:
+        linear-gradient(rgba(35, 39, 47, 0.035) 1px, transparent 1px) 0 0 / 32px 32px,
+        linear-gradient(90deg, rgba(35, 39, 47, 0.035) 1px, transparent 1px) 0 0 / 32px 32px;
 }

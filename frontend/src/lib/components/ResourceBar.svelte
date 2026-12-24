@@ -559,6 +559,7 @@
 	}
 	/* ── Header variant (`top`): chips in a row; Sol is a slim label line, AP a segmented ring. ── */
 	.chips--top {
+		--rail-chip-bg: var(--face-command);
 		flex-direction: row;
 		align-items: center;
 		gap: var(--space-sm);
@@ -616,7 +617,7 @@
 		corner-shape: round;
 		background: none;
 		color: var(--color-text-primary);
-		font: 700 0.95rem/1 var(--font-body);
+		font: 700 1rem/1 var(--font-mono);
 		font-variant-numeric: tabular-nums;
 		cursor: pointer;
 	}

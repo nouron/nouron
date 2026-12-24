@@ -23,24 +23,27 @@
 <style>
 	.toast {
 		position: fixed;
-		inset: calc(max(var(--app-header-h, 0px), 60px) + 0.75rem) auto auto 50%;
+		inset: calc(max(var(--app-header-h), 60px) + 0.75rem) auto auto 50%;
 		transform: translateX(-50%);
 		width: max-content;
 		max-width: min(24rem, 100vw - 2rem);
 		margin: 0;
 		padding: 0.6rem 1rem;
-		border: 0;
-		border-radius: 4px;
-		font-size: 0.85rem;
-		font-weight: 500;
+		border: 1px solid var(--color-border-strong);
+		border-left: 5px solid var(--tone);
+		border-radius: var(--bevel-sm);
+		background: var(--face-bar);
+		box-shadow: var(--shadow-flyout);
+		font-size: 0.875rem;
+		font-weight: 600;
 		line-height: 1.4;
-		color: #fff;
+		color: var(--color-text-primary);
 		pointer-events: none;
 	}
 	.toast--error {
-		background: #7f1d1d;
+		--tone: var(--color-danger);
 	}
 	.toast--info {
-		background: #14532d;
+		--tone: var(--color-success);
 	}
 </style>

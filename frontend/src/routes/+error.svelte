@@ -26,7 +26,7 @@
 		margin: 0 0 var(--space-sm);
 	}
 	h1 {
-		font-size: var(--text-h3-size, 1.25rem);
+		font-size: var(--text-h3-size);
 		margin: 0 0 var(--space-sm);
 	}
 	.text {

@@ -151,7 +151,7 @@
 		background: var(--color-surface);
 	}
 	h2 {
-		font-size: var(--text-h4-size, 1rem);
+		font-size: var(--text-h4-size);
 		margin: 0 0 var(--space-sm);
 	}
 	@media (max-width: 599px) {

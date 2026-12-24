@@ -52,8 +52,10 @@
 		color: var(--color-text-secondary);
 	}
 	details {
-		border-bottom: 1px solid var(--color-border);
-		padding: 0.75rem 0;
+		margin-bottom: 4px;
+		padding: 0.75rem;
+		border-left: 3px solid var(--color-border-strong);
+		background: var(--face-panel);
 	}
 	summary {
 		cursor: pointer;

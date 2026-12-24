@@ -432,9 +432,9 @@
 		height: 52px;
 		padding: 0;
 		margin: 0;
-		font: 600 1.05rem/1 var(--font-body);
+		font: 700 1.05rem/1 var(--font-display);
 		color: #fff;
-		background: var(--color-accent);
+		background: var(--face-strong);
 		border: 0;
 		border-radius: 0;
 		/* Cut corners bottom-left and top-right. */
@@ -447,7 +447,7 @@
 		outline-offset: -5px;
 	}
 	.btn-sol__num {
-		font-size: 0.62rem;
+		font-size: 0.8rem;
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
 		font-variant-numeric: tabular-nums;

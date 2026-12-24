@@ -4,6 +4,8 @@
 
 Migriert aus `docs/design-guide.md` (2026-08-01, abgelöst) — nur die Abschnitte ohne visuelles Gegenstück im Design System.
 
+> **Optik auf dem Testbranch `feat/sc2-light-design`:** Knöpfe, Karten, Reiter und Balken zeichnet `controls.css` (Abschnitt „SC2-light“ in `docs/design-system/readme.md`). Ein neuer Knopf- oder Kartentyp wird dort in die Liste eingetragen, statt eigene Farben zu setzen.
+
 ---
 
 ## 1. Live-Sync nach Aktionen (verbindlich)

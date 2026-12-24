@@ -101,9 +101,7 @@
 	}
 	h3 {
 		margin: 0.75rem 0 0.5rem;
-		font-size: 1.15rem;
-		font-weight: 600;
-		letter-spacing: 0.03em;
+		font-size: 1.35rem;
 	}
 	p {
 		margin: 0 0 0.4rem;

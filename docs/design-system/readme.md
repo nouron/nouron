@@ -11,6 +11,28 @@ Source of truth for **Nouron**, a turn-based sci-fi browser strategy game (Larav
 
 This is the only product surface in the repo — a single browser game (no separate marketing site or mobile app was found).
 
+## SC2-light (trial branch `feat/sc2-light-design`, 2026-12-24)
+
+Owner design made with Google Gemini, "StarCraft II, but bright", merged with the system below. Goal: the UI should look like a game. **Where this section and an older rule disagree, this section wins.** Faces, frames and gloss are tokens in `tokens/effects.css`; they are applied in `frontend/src/lib/styles/controls.css`.
+
+| Topic | Before | Now | From |
+|---|---|---|---|
+| Ground | white page | cool grey canvas with a fine grid, white panels on it | new |
+| Colours | warm red `#8c2030`, neutral greys | dark red `--color-accent`, anthracite structure, bright red only for danger | new |
+| Type | Libre Baskerville, system-ui | Rajdhani (headings, buttons, tabs, navigation; uppercase), Inter (text), JetBrains Mono (values); all self-hosted | new |
+| Panels, sheets | hairline, small cut | 2px metal gradient frame, four cut corners, soft shadow | new |
+| Dialogs | hairline, broken accent bar | red gradient frame, header rule that starts with a red piece | new |
+| Buttons | flat, filled red primary | light glossy face with a hard horizon in a metal frame; primary = red frame and lettering, destructive = bright red lettering in a grey frame; red side bars grow on hover | new, cut (top right, bottom left) as before |
+| End-Sol button | flat red | solid red face (the "attack" command), the only filled button | combined |
+| Tabs | underlined text | trapezoids, the active one white with a red upper edge | new |
+| Bottom navigation | plain icons | command tiles | combined: the 5x2 command card became the navigation |
+| Bars | thin and flat | sunken track, striped lit fill | new; the fill keeps its meaning colour |
+| Inputs, checkbox, slider | flat | sunken, square, red handle | new |
+| Toasts | dark, filled | light, red or green left edge | new; two tones and position as before |
+| Hint bar | flat amber | amber gradient with an edge | old meaning kept (a hint is no alarm) |
+
+Kept from the existing system because the new one is silent on it: resource, AP and kind colours, icons, illustrations, layout, breakpoints, all interaction patterns, motion. Not taken over: hotkey labels (the game has none) and Google Fonts over the network (the game runs offline). Cut corners use `corner-shape` with gradient borders instead of the wrapper elements of the draft; browsers without `corner-shape` show rounded corners.
+
 ## Index
 
 - `styles.css` — root stylesheet, `@import`s everything in `tokens/`.

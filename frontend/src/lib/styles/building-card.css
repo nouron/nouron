@@ -85,5 +85,5 @@ dd > .building-card__teardown {
 .find-reason {
     margin: 0;
     font-size: 0.82rem;
-    color: #777;
+    color: var(--color-text-secondary);
 }

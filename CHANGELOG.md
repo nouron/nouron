@@ -11,6 +11,7 @@
 - Startseite: Ohne laufenden Run begrüßt sie mit Bild und kurzer Erklärung, worum es im Spiel geht. „Vergangene Runs“ erscheint erst, wenn es welche gibt.
 - „Neuen Run starten“ führt direkt in die Kolonie, der Zwischenschritt „Bereit zum Start“ entfällt. Jeder Run bekommt automatisch ein Kürzel als Namen (z. B. „AC-721“), auch in der Liste vergangener Runs.
 - Vite im Frontend auf 8.4.6 aktualisiert; schließt eine kritische Lücke im Entwicklungsserver (GHSA-p4f5-76q4-ffq7). Das veröffentlichte Spiel war nicht betroffen.
+- Neues Aussehen zum Ausprobieren („StarCraft 2 in hell“, Branch `feat/sc2-light-design`): Metallrahmen mit gekappten Ecken, glänzende Knöpfe, Trapez-Reiter, Navigation als Befehlskacheln, neue Schriften (offline eingebunden). Abgleich alt/neu in `docs/design-system/readme.md`, Abschnitt „SC2-light“.
 
 ## 2026-12-23
 

@@ -29,15 +29,17 @@
 }
 
 html {
-	background: var(--color-surface);
+	background: #cdd3da;
 }
 
 body {
 	max-width: var(--page-max);
 	min-height: 100dvh;
 	margin: 0 auto;
-	box-shadow: 0 0 0 1px var(--color-border);
-	background: var(--color-bg);
+	box-shadow: 0 0 0 1px var(--color-border-strong), 0 0 40px rgba(22, 25, 30, 0.18);
+	background:
+		var(--grid-canvas),
+		var(--color-canvas);
 	color: var(--color-text-primary);
 	font-family: var(--font-body);
 	font-size: var(--text-body-size);
@@ -59,9 +61,13 @@ h1 {
 h2 {
 	font-size: var(--text-h2-size);
 }
-h3 {
+h3,
+h4 {
+	font-family: var(--font-display);
 	font-size: var(--text-h3-size);
 	font-weight: var(--text-h3-weight);
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
 }
 
 a {
@@ -70,6 +76,7 @@ a {
 
 label {
 	display: block;
+	font-weight: 500;
 	font-size: var(--text-meta-size);
 	color: var(--color-text-secondary);
 	margin-bottom: var(--space-md);
@@ -88,6 +95,7 @@ textarea {
 	background: var(--color-input-bg);
 	border: 1px solid var(--color-border-strong);
 	border-radius: var(--radius-sm);
+	box-shadow: var(--shadow-inset);
 	outline: none;
 	transition:
 		border-color var(--duration-fast),
@@ -97,6 +105,7 @@ input:focus,
 select:focus,
 textarea:focus {
 	border-color: var(--color-accent);
+	background: var(--color-bg);
 	box-shadow: 0 0 0 3px var(--color-accent-tint);
 }
 input:disabled,

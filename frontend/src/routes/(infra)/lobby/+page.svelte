@@ -187,30 +187,13 @@
 {/if}
 
 <style>
+	/* Face, frame and lettering: controls.css. */
 	button,
 	.btn-link {
 		display: inline-block;
 		padding: 0.55rem 1rem;
-		font: inherit;
-		font-weight: 600;
-		font-size: var(--text-button-size, 0.9rem);
-		border-radius: var(--radius-sm);
 		cursor: pointer;
 		text-decoration: none;
-		border: 1px solid var(--color-accent);
-	}
-	.primary,
-	.btn-link {
-		background: var(--color-accent);
-		color: #fff;
-	}
-	.primary:hover:not(:disabled),
-	.btn-link:hover {
-		background: var(--color-accent-hover);
-	}
-	.outline {
-		background: transparent;
-		color: var(--color-accent);
 	}
 	.lobby-new-run-row,
 	.lobby-run-card footer {

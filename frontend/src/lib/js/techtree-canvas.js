@@ -32,8 +32,8 @@
     var MIN_WIDE_S = 0.7; // below this scale the whole tree no longer reads: switch to one column at a time
     var MIN_S = 0.2,
         MAX_S = 2.5,
-        TOP = 44; // height of the tab row laid over the top of the stage
-    var FONT = 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        TOP = 50; // height of the tab row laid over the top of the stage
+    var FONT = '"Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 
     function rowY(r) {
         return 112 + 256 * r;
@@ -1186,6 +1186,8 @@
 
         // ── Start ──
         readPal();
+        // The canvas does not redraw on its own once the web font has arrived.
+        document.fonts?.load('600 16px Inter').then(requestDraw, function () {});
         setup(opts.items, opts.edges);
         resize();
 
