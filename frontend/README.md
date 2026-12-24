@@ -13,3 +13,16 @@ npm run build           # static site in build/, images and service worker inclu
 
 After the first visit of a build the app starts without server or network. Browsers only allow that on HTTPS or
 `localhost`.
+
+## Staging
+
+`.github/workflows/staging.yml` publishes the build to https://staging.nouron.de (Firebase Hosting, project in
+`.firebaserc`): on every push to master, or from any branch with "Run workflow" in GitHub Actions. It stores no
+key: Google trusts the workflow runs of this repository (Workload Identity Federation) and lets them act as the service
+account `github-deploy`, which has only the role Firebase Hosting Admin.
+
+`firebase.json` keeps search engines out and makes browsers revalidate every file without a content hash. The service
+worker fills its cache through the browser cache, so a stale file there would end up in the new version.
+
+Check the config locally: `npm run build && npx firebase-tools@16 emulators:start --only hosting --project demo-nouron`
+(http://localhost:5055).
