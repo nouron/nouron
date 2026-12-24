@@ -116,26 +116,8 @@
     margin-bottom: 0.25rem;
 }
 
-/* PicoCSS <progress> — reuses the accent-fill pseudo-element pattern already
-   established in infra.css (.run-result__obj-progress). */
 .lobby-run-card progress {
-    appearance: none;
-    height: 14px;
-    padding: 2px;
     margin-bottom: 0.5rem;
-    border: 1px solid var(--color-border-strong);
-    border-radius: 3px;
-    background: var(--color-recessed);
-    box-shadow: var(--shadow-inset);
-}
-.lobby-run-card progress::-webkit-progress-bar {
-    background: none;
-}
-.lobby-run-card progress::-webkit-progress-value {
-    background: var(--gloss-bar), var(--color-accent);
-}
-.lobby-run-card progress::-moz-progress-bar {
-    background: var(--gloss-bar), var(--color-accent);
 }
 
 /* Status pills — same shape/tone contract as the design system's StatusBadge */

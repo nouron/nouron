@@ -436,11 +436,16 @@
 		color: #fff;
 		background: var(--face-strong);
 		border: 0;
-		border-radius: 0;
-		/* Cut corners bottom-left and top-right. */
-		clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+		/* Same cut as the trust chip beside it. */
+		--ctl-bevel: var(--bevel-header);
+		border-radius: 0 var(--bevel-header) 0 var(--bevel-header);
 		cursor: pointer;
 		transition: opacity var(--duration-fast);
+	}
+	@media (hover: hover) {
+		.btn-sol:hover:not(:disabled) {
+			background: var(--face-strong-hover);
+		}
 	}
 	.btn-sol:focus-visible {
 		outline: 2px solid #fff;
@@ -456,7 +461,7 @@
 		opacity: 0.5;
 		cursor: wait;
 	}
-	/* On a wrapper: the button's own clip-path would cut the glow off. */
+	/* On a wrapper, so the glow follows the cut corners. */
 	.sol-glow {
 		display: flex;
 		flex-shrink: 0;

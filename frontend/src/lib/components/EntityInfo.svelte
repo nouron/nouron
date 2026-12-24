@@ -175,6 +175,9 @@
 	.entity-info__state > .entity-info__condition {
 		flex: 0 0 46%;
 	}
+	.entity-info__state dd {
+		white-space: nowrap;
+	}
 	.entity-info__condition dd {
 		flex: 1;
 	}

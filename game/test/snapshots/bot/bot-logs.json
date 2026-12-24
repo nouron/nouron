@@ -903,6 +903,7 @@
    "37 resolve_bar_concern /colony/bar/concern/N true 3 66 170 320bd94ab64a871dbff6272e7a254ae2",
    "37 ask_bartender_advice /colony/bar/talk-to-bartender true 3 66 170 320bd94ab64a871dbff6272e7a254ae2",
    "37 converse_character /colony/path-depth/character/bartender/invest true 2 66 170 15c3a1590bb013819b89b5009f7c9844",
+   "37 converse_character /colony/path-depth/character/smuggler/invest true 1 66 170 15c3a1590bb013819b89b5009f7c9844",
    "38 sol_next /sol/next true 7 90 180 d751713988987e9331980363e24189ce",
    "38 research_knowledge /techtree/research/92/order true 6 90 180 9d324de53438e8ef08730e2083ae1d74",
    "38 research_knowledge /techtree/research/92/order true 5 90 180 9d324de53438e8ef08730e2083ae1d74",

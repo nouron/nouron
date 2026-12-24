@@ -19,7 +19,7 @@
 	--page-offset-card: calc(var(--page-offset-page) + 146px); /* hangar/advisor card (page padding + header + dots) */
 	--page-offset-card-narrow: calc(var(--page-offset-page) + 120px); /* same, <900px */
 	--page-offset-slide: var(--page-offset-page); /* hangar mobile full-screen page */
-	--page-offset-cantina: var(--page-offset-page); /* cantina viewport, mobile */
+	--page-offset-cantina: var(--page-offset-page); /* cantina picture */
 }
 
 *,

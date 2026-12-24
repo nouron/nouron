@@ -161,7 +161,7 @@
 								<td data-label={t('lobby.highscore_col_status')}><span class="lobby-status-pill lobby-status-pill--{pill(e.status)}">{statusLabel(e.status)}</span></td>
 								<td data-label={t('lobby.highscore_col_sol')}>{e.current_tick} / {e.tick_limit}</td>
 								<td data-label={t('lobby.highscore_col_tasks')}>{e.completed_objectives}{e.total_objectives > 0 ? ` / ${e.total_objectives}` : ''}</td>
-								<td class="lobby-highscore-score" data-label={t('lobby.highscore_col_score')}><strong>{e.score.toLocaleString('en-US')}</strong></td>
+								<td class="lobby-highscore-score" data-label={t('lobby.highscore_col_score')}><strong>{e.score.toLocaleString('de-DE')}</strong></td>
 							</tr>
 						{/each}
 					</tbody>

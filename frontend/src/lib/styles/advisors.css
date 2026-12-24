@@ -48,6 +48,7 @@
 
 /* Air above and below the cards; the dots sit under them, outside the card area. */
 .advisors-page .carousel-viewport {
+    overflow-y: visible; /* a turning card stands out a little */
     min-height: 0;
     padding: 0.75rem 0;
     box-sizing: border-box;
@@ -114,7 +115,7 @@
 
 .advisor-card--locked .advisor-portrait,
 .advisor-card--locked .advisor-info > * {
-    opacity: 0.38;
+    opacity: 0.8; /* what it takes to unlock stays readable */
     filter: grayscale(1);
 }
 
@@ -242,7 +243,6 @@ dialog.advisor-dialog {
     height: fit-content;
     min-height: 0;
     background: #fff;
-    -webkit-backdrop-filter: none;
     backdrop-filter: none;
     border-radius: 12px;
     border: 1px solid var(--color-border);
@@ -328,7 +328,6 @@ dialog.advisor-dialog h3 {
 @media (prefers-reduced-transparency: reduce) {
     .advisor-info {
         background: #fff;
-        -webkit-backdrop-filter: none;
         backdrop-filter: none;
     }
 }
@@ -353,12 +352,6 @@ dialog.advisor-dialog h3 {
 
 .advisor-actions .btn-hire--full {
     justify-content: space-between;
-    transition: transform 0.12s ease, opacity 0.15s;
-}
-
-.advisor-actions .btn-hire--full:active:not(:disabled),
-.advisor-actions .btn-hire--done {
-    transform: scale(0.96);
 }
 
 .advisor-actions .btn-hire--full.btn-hire--done {

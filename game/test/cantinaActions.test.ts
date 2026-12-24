@@ -17,6 +17,7 @@ import {
 } from '../src/rules/cantinaActions.ts';
 import { BAR } from '../src/rules/ids.ts';
 import { knowledgeBlocker } from '../src/rules/knowledge.ts';
+import { presentCharacters, seat } from '../src/rules/presence.ts';
 
 const must = <T>(value: T | undefined | null): T => {
   if (value === undefined || value === null) throw new Error('missing value');
@@ -61,6 +62,12 @@ const takesBonus = (state: GameState): number => {
   return open.id;
 };
 const spent = (state: GameState) => state.apUsed.amount;
+/** Seats this character in the cantina for the current Sol. */
+const invite = (state: GameState, slug: string) => {
+  const { tick } = state;
+  state.cantina.concerns = [{ slug, createdTick: tick, expiresTick: tick + 1, resolved: false }];
+  state.cantina.cast = { tick, size: 1, figures: [`concern_${String(tick)}`] };
+};
 
 describe('accepting a guest offer', () => {
   it('trades the goods, costs the AP and logs the trade', () => {
@@ -197,7 +204,7 @@ describe('negotiating', () => {
     expect(negotiateChance(state)).toBe(70);
   });
 
-  it('a success marks the offer negotiated, a failure takes it away, both cost the AP', () => {
+  it('a success marks the offer negotiated, a failure closes it, both cost the AP', () => {
     let won = 0;
     let lost = 0;
     for (let tick = 1; tick < 60 && (won === 0 || lost === 0); tick++) {
@@ -207,11 +214,14 @@ describe('negotiating', () => {
       offerOf(state, [3, 10], [5, 20]);
       negotiate(state, key(state));
       expect(spent(state)).toBe(bar.ap_cost_negotiate);
-      const offer = state.cantina.offers[0];
-      if (offer) {
-        expect(offer.negotiated).toBe(true);
+      if (must(state.cantina.offers[0]).negotiated) {
         won++;
       } else {
+        expect(
+          refusal(() => {
+            acceptOffer(state, key(state), null);
+          }),
+        ).toBe('bar_offer_already_accepted');
         lost++;
       }
     }
@@ -601,7 +611,46 @@ describe('conversations', () => {
       refusal(() => {
         converse(state, 'smuggler', 1);
       }),
-    ).toBe('not_met');
+    ).toBe('not_present');
+  });
+
+  it('only somebody who is there today can be talked to, known or not', () => {
+    const state = colony();
+    build(state, BAR, 1);
+    state.cantina.relationships.push({ character: 'mechanic', level: 1, apSpent: 0 });
+    state.cantina.cast = { tick: state.tick, size: 0, figures: [] };
+    const talk = () => {
+      converse(state, 'mechanic', 1);
+    };
+    expect(refusal(talk)).toBe('not_present');
+    expect(spent(state)).toBe(0);
+    invite(state, 'mechanic');
+    expect(refusal(talk)).toBe('no error');
+  });
+
+  it('a figure whose business is done stays until the Sol ends', () => {
+    const state = colony();
+    build(state, BAR, 1);
+    invite(state, 'mechanic');
+    must(state.cantina.concerns[0]).resolved = true;
+    expect(presentCharacters(state)).toContain('mechanic');
+    state.tick += 1;
+    expect(presentCharacters(state)).not.toContain('mechanic');
+  });
+
+  it('a guest stays after the trade, and nobody else changes the face', () => {
+    const state = colony();
+    build(state, BAR, 3);
+    for (const i of [0, 1, 2]) addOffer(state, offerKey(state.tick, i), false, state.tick + 2, [3, 1, 5, 1]);
+    state.cantina.cast = {
+      tick: state.tick,
+      size: 3,
+      figures: [0, 1, 2].map((i) => `offer_${String(offerKey(state.tick, i))}`),
+    };
+    const before = presentCharacters(state);
+    acceptOffer(state, offerKey(state.tick, 0), null);
+    expect(seat(state)).toHaveLength(3);
+    expect(presentCharacters(state)).toEqual(before);
   });
 
   it('opens the relationship with the first conversation and raises it by the AP spent', () => {
@@ -628,6 +677,7 @@ describe('conversations', () => {
     // One conversation may not be larger than the per-Sol cap.
     const capped = colony();
     build(capped, BAR, 3);
+    invite(capped, 'mechanic');
     capped.cantina.relationships.push({ character: 'mechanic', level: 1, apSpent: 0 });
     const caps = config.path_depth.conversation_ap_cap_per_sol;
     const base = caps.base;
@@ -645,6 +695,8 @@ describe('conversations', () => {
 
   it('the long option needs a higher cantina, and the top level ends the relationship', () => {
     const state = colony();
+    build(state, BAR, 1);
+    invite(state, 'mechanic');
     state.cantina.relationships.push({ character: 'mechanic', level: 1, apSpent: 0 });
     expect(
       refusal(() => {
@@ -652,6 +704,8 @@ describe('conversations', () => {
       }),
     ).toBe('conversation_option_locked');
     const top = colony();
+    build(top, BAR, 1);
+    invite(top, 'mechanic');
     top.cantina.relationships.push({ character: 'mechanic', level: paths.max_level, apSpent: 0 });
     expect(
       refusal(() => {
@@ -660,6 +714,7 @@ describe('conversations', () => {
     ).toBe('max_level');
     const poor = colony();
     build(poor, BAR, 1);
+    invite(poor, 'mechanic');
     poor.cantina.relationships.push({ character: 'mechanic', level: 1, apSpent: 0 });
     poor.apUsed = { tick: poor.tick, amount: 999 };
     expect(
@@ -677,10 +732,12 @@ describe('conversations', () => {
     let sol = 5;
     for (let i = 0; i < needed - 1; i++) {
       state.tick = sol++;
+      invite(state, 'mechanic');
       converse(state, 'mechanic', 1);
       expect(level(state, 'mechanic')?.level).toBe(1);
     }
     state.tick = sol;
+    invite(state, 'mechanic');
     converse(state, 'mechanic', 1);
     expect(level(state, 'mechanic')).toMatchObject({ level: 2, apSpent: 0 });
   });

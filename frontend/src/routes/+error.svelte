@@ -12,7 +12,7 @@
 	<p class="code">{page.status}</p>
 	<h1>{t(notFound ? 'errors.not_found_title' : 'errors.error_title')}</h1>
 	<p class="text">{t(notFound ? 'errors.not_found_text' : 'errors.error_text')}</p>
-	<a href="/"><i class="bi bi-house"></i> {t('errors.back_home')}</a>
+	<a class="btn btn-link primary" href="/"><i class="bi bi-house"></i> {t('errors.back_home')}</a>
 </main>
 
 <style>
@@ -32,5 +32,13 @@
 	.text {
 		color: var(--color-text-secondary);
 		margin: 0 0 var(--space-lg);
+	}
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-height: 44px;
+		padding: 0.6rem 1.2rem;
+		text-decoration: none;
 	}
 </style>

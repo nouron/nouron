@@ -11,7 +11,11 @@
 - Startseite: Ohne laufenden Run begrüßt sie mit Bild und kurzer Erklärung, worum es im Spiel geht. „Vergangene Runs“ erscheint erst, wenn es welche gibt.
 - „Neuen Run starten“ führt direkt in die Kolonie, der Zwischenschritt „Bereit zum Start“ entfällt. Jeder Run bekommt automatisch ein Kürzel als Namen (z. B. „AC-721“), auch in der Liste vergangener Runs.
 - Vite im Frontend auf 8.4.6 aktualisiert; schließt eine kritische Lücke im Entwicklungsserver (GHSA-p4f5-76q4-ffq7). Das veröffentlichte Spiel war nicht betroffen.
-- Neues Aussehen zum Ausprobieren („StarCraft 2 in hell“, Branch `feat/sc2-light-design`): Metallrahmen mit gekappten Ecken, glänzende Knöpfe, Trapez-Reiter, Navigation als Befehlskacheln, neue Schriften (offline eingebunden). Abgleich alt/neu in `docs/design-system/readme.md`, Abschnitt „SC2-light“.
+- Neues Aussehen zum Ausprobieren („StarCraft 2 in hell“, Branch `feat/sc2-light-design`): Metallrahmen mit gekappten Ecken, glänzende Knöpfe, Navigation als Leiste mit dezenter Tiefe, neue Schriften (offline eingebunden). Abgleich alt/neu in `docs/design-system/readme.md`, Abschnitt „SC2-light“.
+- Feinschliff über alle Seiten des neuen Aussehens: einheitliche Ecken, Rahmen und Überschriften, helle Sieg- und Niederlage-Dialoge, besser lesbare gesperrte Einträge, Korrekturen für 320 px. Neue Rückmeldungen: geänderte Werte in der Kopfzeile springen kurz auf, Balken gleiten, Toasts fahren herein.
+- Rahmenlinien sind überall gleich dünn und neutral grau statt anthrazit, auch an Ressourcenleiste und Navigation. Beraterkarten drehen sich wieder als Ganzes mit sauberen Ecken.
+- Cantina: Das Bild füllt den ganzen Raum zwischen Ressourcenleiste und Navigation, auf jeder Breite; was nicht hineinpasst, wird geblättert. Handelsvorteil und Marktbericht schweben klein über dem Bild.
+- Beziehungen lassen sich nur noch mit Figuren pflegen, die an diesem Sol in der Cantina sitzen; der Bereich „Beziehung pflegen“ entfällt. Wer da ist, bleibt bis zum Sol-Ende, auch nach erledigtem Handel. Nach einer geplatzten Verhandlung tauschen die übrigen Gäste nicht mehr die Gesichter.
 
 ## 2026-12-23
 

@@ -30,7 +30,7 @@
 		margin: 0;
 		padding: 0.6rem 1rem;
 		border: 1px solid var(--color-border-strong);
-		border-left: 5px solid var(--tone);
+		border-left: 3px solid var(--tone);
 		border-radius: var(--bevel-sm);
 		background: var(--face-bar);
 		box-shadow: var(--shadow-flyout);
@@ -39,6 +39,7 @@
 		line-height: 1.4;
 		color: var(--color-text-primary);
 		pointer-events: none;
+		animation: ds-page-in 0.2s var(--ease-out);
 	}
 	.toast--error {
 		--tone: var(--color-danger);

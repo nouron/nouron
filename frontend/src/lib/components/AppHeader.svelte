@@ -55,7 +55,7 @@
 		/* Above the bottom chrome (200) and page panels, so header popups are never covered; MobileSheet (300) stays on top. */
 		z-index: 250;
 		background: var(--face-bar);
-		border-bottom: 2px solid var(--color-anthracite);
+		border-bottom: 1px solid var(--color-border-strong);
 		box-shadow: 0 4px 12px rgba(22, 25, 30, 0.12);
 	}
 	.topbar {

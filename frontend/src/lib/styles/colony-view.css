@@ -305,8 +305,7 @@
 }
 
 .tile-panel-title__name {
-    font-size: 1rem;
-    font-weight: 700;
+    font: 700 1.1rem/1.2 var(--font-display);
     color: var(--color-anthracite);
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -834,11 +833,11 @@ dialog.discovery-dialog {
 }
 
 .building-list-item--disabled .building-list-row:not(.building-list-row--costs) {
-    opacity: 0.5;
+    opacity: 0.8;
 }
 
 .building-list-item--disabled .building-list-row--costs > :not(.building-list-chip--missing) {
-    opacity: 0.55;
+    opacity: 0.8;
 }
 
 /* Cannot afford: the missing cost chip turns red (design system, action cards). */

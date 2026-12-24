@@ -15,7 +15,6 @@ dialog.sol-modal {
 dialog.sol-modal::backdrop {
     background: rgba(14, 14, 26, 0.65);
     backdrop-filter: blur(3px);
-    -webkit-backdrop-filter: blur(3px);
 }
 
 /* ── Card ───────────────────────────────────────────────────────────────────

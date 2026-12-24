@@ -310,29 +310,16 @@
 
 /* ── Sol-Report finale (run end) ───────────────────────────────────────── */
 .sol-report--finale {
-    background: #111116;
-    border: 1px solid rgba(255, 255, 255, 0.06);
     align-items: center;
     text-align: center;
     padding: 3rem 2.5rem;
     cursor: default;
-    position: relative;
-    overflow: hidden;
 }
-/* Top accent stripe */
-.sol-report--finale::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-}
-.sol-report--finale-win::before {
-    background: linear-gradient(90deg, transparent, #d4a017 40%, #d4a017 60%, transparent);
-}
-.sol-report--finale-lose::before {
-    background: linear-gradient(90deg, transparent, var(--color-accent) 40%, var(--color-accent) 60%, transparent);
+/* Red frame like every dialog; a win gets a gold one. */
+.sol-report.sol-report--finale-win {
+    background:
+        var(--face-panel) padding-box,
+        linear-gradient(180deg, #e6c84a 0%, #d4a017 45%, #7a5500 55%, #23272f 100%) border-box !important;
 }
 .sol-finale__glyph {
     font-size: 4rem;
@@ -342,11 +329,9 @@
 }
 .sol-report--finale-win .sol-finale__glyph {
     color: #d4a017;
-    text-shadow: 0 0 40px rgba(212, 160, 23, 0.45);
 }
 .sol-report--finale-lose .sol-finale__glyph {
     color: var(--color-accent);
-    text-shadow: 0 0 40px rgba(140, 32, 48, 0.4);
 }
 .sol-finale__title {
     font-family: var(--font-display);
@@ -354,13 +339,13 @@
     letter-spacing: 0.08em;
     text-transform: uppercase;
     font-size: 1.5rem;
-    color: #f0ede8;
+    color: var(--color-text-primary);
     margin: 0 0 0.9rem;
 }
 .sol-finale__body {
     font-size: 0.95rem;
     line-height: 1.65;
-    color: rgba(240, 237, 232, 0.6);
+    color: var(--color-text-secondary);
     margin: 0 0 1.75rem;
     max-width: 26rem;
 }
@@ -495,10 +480,6 @@
         padding-left: 1.25rem;
         padding-right: 1.25rem;
     }
-    .sol-report__title {
-        font-size: 1rem;
-        letter-spacing: 0.12em;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -516,17 +497,6 @@
         animation: none;
     }
 }
-
-.bar-page {
-    padding: 1.5rem 2rem 2rem;
-}
-
-@media (max-width: 767px) {
-    .bar-page {
-        padding: 0;
-    }
-}
-
 
 /* Groups are laid out from the start and fade in one by one: no jumping card height. */
 .sol-report__group {

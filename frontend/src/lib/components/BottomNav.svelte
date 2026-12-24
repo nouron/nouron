@@ -202,9 +202,9 @@
 		display: flex;
 		justify-content: center;
 		min-height: 64px;
-		padding: 4px var(--space-sm) calc(4px + env(safe-area-inset-bottom));
-		background: linear-gradient(180deg, #d3d9e1 0%, #e6e9ed 100%);
-		border-top: 2px solid var(--color-anthracite);
+		padding: 0 var(--space-sm) env(safe-area-inset-bottom);
+		background: linear-gradient(180deg, #ffffff 0%, #dfe4ea 100%);
+		border-top: 1px solid var(--color-border-strong);
 		box-shadow: 0 -4px 12px rgba(22, 25, 30, 0.12);
 	}
 	/* Five equal fields on both levels: four in the sliding pane, the fifth for the swap tile. */
@@ -230,7 +230,6 @@
 	.slot {
 		flex: 0 0 25%;
 		min-width: 0;
-		padding-inline: 2px;
 		display: flex;
 	}
 	/* Seven equal fields: four colony, three account. */
@@ -265,27 +264,21 @@
 		color: var(--color-text-secondary);
 		white-space: nowrap;
 		text-decoration: none;
-		--face: var(--face-command);
-		--edge: var(--color-border-strong);
-		--foot: var(--color-border-strong);
-		/* Edge as a background layer: borders of two colours leak into each other on cut corners. */
-		border: 1px solid transparent;
-		border-bottom-width: 3px;
-		background:
-			var(--face) padding-box,
-			linear-gradient(var(--edge) calc(100% - 4px), var(--foot) 0) border-box;
-		border-radius: var(--bevel-sm);
-		box-shadow: inset 0 1px 0 #fff;
+		/* No button look (owner 2026-12-24): the bar itself carries the depth. */
+		background: none;
+		border: 0;
+		border-radius: 0;
+		corner-shape: round;
 		cursor: pointer;
 	}
-	.tile .bi:first-child {
+	.tile > .bi:first-child {
 		font-size: 1.25rem;
 		transition: translate 0.18s var(--ease-out);
 	}
-	.tile:hover:not(.locked) .bi:first-child {
+	.tile:hover:not(.locked) > .bi:first-child {
 		translate: 0 -2px;
 	}
-	.tile:active:not(.locked) .bi:first-child {
+	.tile:active:not(.locked) > .bi:first-child {
 		translate: 0 1px;
 	}
 	.tile:hover {
@@ -293,9 +286,7 @@
 	}
 	.tile.active {
 		color: var(--color-accent);
-		--face: var(--face-command-active);
-		--edge: #c99;
-		--foot: var(--color-accent);
+		background: linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent);
 	}
 	.tile.locked {
 		opacity: 0.45;
@@ -312,8 +303,8 @@
 	.caret {
 		line-height: 1;
 		margin-left: 0.25em;
-		font-size: 0.45em;
-		opacity: 0.4;
+		font-size: 0.8em;
+		opacity: 0.6;
 		transition: transform var(--duration-fast);
 	}
 	.caret.flipped {
@@ -365,9 +356,9 @@
 		display: flex;
 		justify-content: center;
 		margin: 0;
-		padding: 4px 2px;
+		padding: 0 2px;
 		list-style: none;
-		background: linear-gradient(180deg, #e6e9ed 0%, #d3d9e1 100%);
+		background: linear-gradient(180deg, #ffffff 0%, #eceff2 100%);
 		border-top: 1px solid var(--color-navbar-border);
 		box-shadow: var(--shadow-flyout);
 		animation: subnav-up 0.2s var(--ease-out);
@@ -397,7 +388,7 @@
 		white-space: normal;
 		text-align: center;
 	}
-	.subnav .tile .bi:first-child {
+	.subnav .tile > .bi:first-child {
 		font-size: 1.05rem;
 	}
 	.subnav .label {

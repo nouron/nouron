@@ -55,6 +55,7 @@
 /* Game-UI layer (2026-11-16, test branch): cut corners instead of rounded ones, and one shared feel for every control. */
 :root {
     --bevel-sm: 5px;
+    --bevel-header: 8px; /* trust chip and End-Sol button: one cut for both */
     --bevel-md: 10px;
     --bevel-lg: 16px;
     --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1); /* @kind other */
@@ -86,12 +87,11 @@
     --face-btn-hover-red: linear-gradient(180deg, #ffffff 0%, #fff4f4 49%, #fceaea 50%, #f7dfdf 100%);
     --face-btn-off: linear-gradient(180deg, #f0f2f5 0%, #e6e9ee 49%, #dce0e6 50%, #d4d9e0 100%);
     --face-command: linear-gradient(180deg, #ffffff 0%, #f1f4f8 49%, #e3e7ed 50%, #d5dbe3 100%);
-    --face-command-active: linear-gradient(180deg, #ffffff 0%, #fceaea 49%, #f4d8d8 50%, #ebc7c7 100%);
     --face-strong: linear-gradient(180deg, #b51b1b 0%, #990808 49%, #780000 50%, #5c0000 100%);
     --face-strong-hover: linear-gradient(180deg, #d12626 0%, #ad0e0e 49%, #8b0000 50%, #660000 100%);
     --face-dark: linear-gradient(180deg, #3a414e 0%, #16191e 100%);
-    --frame-panel: linear-gradient(180deg, #b8c0cc 0%, #6d7787 48%, #4f5766 52%, #23272f 100%);
-    --frame-red: linear-gradient(180deg, #d95353 0%, #8b0000 45%, #5c0000 55%, #23272f 100%);
+    --frame-panel: linear-gradient(180deg, #c5cbd4 0%, #9da5b4 50%, #7d8797 100%); /* neutral grey: anthracite looked sharp-edged on a thin line (owner 2026-12-24) */
+    --frame-red: linear-gradient(180deg, #d95353 0%, #8b0000 45%, #5c0000 100%);
     --frame-btn: linear-gradient(180deg, #6d7787 0%, #3a414e 50%, #23272f 100%);
     --frame-btn-red: linear-gradient(180deg, #c41212 0%, #8b0000 50%, #5c0000 100%);
     --frame-btn-quiet: linear-gradient(180deg, #c5cbd4 0%, #9da5b4 100%);

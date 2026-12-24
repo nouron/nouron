@@ -47,72 +47,31 @@
 .merchant-item-bar__label {
     font-weight: 500;
     font-size: 0.9rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 
 /* ── Cantina Viewport & Panning ────────────────────────────────────────── */
 
 .cantina-viewport {
     position: relative;
-    width: 100%;
-    aspect-ratio: 16 / 9; /* the picture's own ratio: seats (lib/cantina-seats.json) are % of the picture */
-    container-type: inline-size;
-    overflow: hidden;
+    height: calc(100dvh - var(--page-offset-cantina)); /* all the room between resource bar and navigation */
+    min-height: 20rem;
+    overflow: clip; /* not hidden: the browser would scroll a focused figure into view on its own */
     touch-action: pan-y; /* horizontal drags page through the picture (Carousel), vertical ones scroll */
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--color-border);
     background: var(--color-surface);
-    margin-bottom: 2rem;
     user-select: none;
     -webkit-user-select: none;
 }
 
+/* Width, offset and paging are set inline by the page; the height follows from the picture's own ratio, so nothing is
+   stretched and the seats (lib/cantina-seats.json, % of the picture) stay right. A low screen cuts the ceiling. */
 .cantina-background-wrapper {
     position: absolute;
-    top: 0;
     left: 0;
-    height: 100%;
-    width: 100%;
-    background-image: url("/img/cantina/cantina-interior.webp");
-    background-size: 100% 100%; /* the wrapper has the picture's ratio, so nothing is cropped or stretched */
-    background-repeat: no-repeat;
+    aspect-ratio: 16 / 9;
+    container-type: inline-size;
+    background: url("/img/cantina/cantina-interior.webp") 0 0 / 100% 100% no-repeat;
     transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
     will-change: transform;
-}
-
-/* On mobile, full-bleed viewport — breaks out of any parent padding */
-@media (max-width: 767px) {
-    .cantina-viewport {
-        height: calc(100vh - var(--page-offset-cantina)); /* fallback for browsers without dvh */
-        height: calc(100dvh - var(--page-offset-cantina));
-        aspect-ratio: auto;
-        border-radius: 0;
-        border: none;
-        margin-bottom: 0;
-        width: 100vw;
-        position: relative;
-        left: 50%;
-        transform: translateX(-50%);
-    }
-    /* 4 screens wide at the picture's ratio. Short screens cut the ceiling; the bottom 8% (bare floor, below every
-       seat) hangs below the edge so the seats from the bar (top) to the front tables still fit on a 360x640 phone. */
-    .cantina-background-wrapper {
-        --slide-w: 100vw;
-        width: 400%;
-        height: auto;
-        aspect-ratio: 16 / 9;
-        top: auto;
-        bottom: -18vw; /* 8% of the wrapper height (400vw * 9/16 = 225vw) */
-    }
-}
-
-/* Force static background on desktop (prevent translation) */
-@media (min-width: 768px) {
-    .cantina-background-wrapper {
-        transform: none !important;
-    }
 }
 
 /* ── Hotspots ──────────────────────────────────────────────────────────── */
@@ -129,7 +88,7 @@
     margin-left: calc(var(--card-w) / -2);
     margin-top: calc(var(--card-w) * -11 / 16);
 }
-@media (max-width: 767px) {
+@media (max-width: 599px) {
     .cantina-hotspot,
     .cantina-bartender {
         --card-w: 140px;
@@ -138,7 +97,7 @@
 
 .cantina-hotspot {
     background: var(--color-surface);
-    border: 2px solid var(--color-accent);
+    border: 1px solid var(--color-accent);
     cursor: pointer;
     padding: 0;
     display: flex;
@@ -199,7 +158,6 @@
     z-index: 1000;
     background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
     border: 1px solid var(--color-border);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
     /* Portrait fills the dialog edge-to-edge (.cantina-dialog handles its own
@@ -457,36 +415,40 @@
 }
 
 .cantina-empty-hint {
-    position: absolute;
-    bottom: 3rem;
-    left: 50%;
-    transform: translateX(-50%);
-    box-sizing: border-box;
-    width: max-content;
-    max-width: min(90vw, 26rem);
-    background: rgba(255, 255, 255, 0.9);
     padding: 1rem 2rem;
-    border-radius: 6px;
-    border: 1px solid var(--color-border);
     text-align: center;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
-/* ── Marktbericht (Konsul, A13) — quiet, non-interactive notice above the
-   character banners; deliberately not clickable (planning information only). */
+/* Notes hover over the floor of the picture, above the dots; swipes and taps go through to the picture. */
+.cantina-notes {
+    position: absolute;
+    bottom: 2.25rem;
+    left: var(--space-md);
+    right: var(--space-md);
+    z-index: 5; /* below the figures (10) */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xs);
+    pointer-events: none;
+}
+.cantina-notes > div {
+    max-width: 26rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--bevel-sm);
+    background: rgba(255, 255, 255, 0.88);
+}
+
+/* ── Marktbericht (Konsul, A13) — quiet, non-interactive note; deliberately not clickable (planning information only). */
 .market-report {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    margin-top: 0.75rem;
-    padding: 0.5rem 0.75rem;
-    border-radius: var(--radius-sm);
-    background: rgba(0, 0, 0, 0.03);
-    border: 1px solid var(--color-border);
+    gap: 0.5rem;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.78rem;
 }
 
 .market-report > i {
-    font-size: 1.25rem;
     color: var(--color-accent);
     flex-shrink: 0;
 }
@@ -498,7 +460,6 @@
 }
 
 .market-report__text span {
-    font-size: 0.82rem;
     color: var(--color-text-secondary);
 }
 
@@ -510,13 +471,9 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    margin-top: 0.75rem;
-    padding: 0.35rem 0.75rem;
-    font-size: 0.82rem;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.78rem;
     color: var(--color-text-secondary);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
 }
 
 .trade-advantage-bar > i {
@@ -719,74 +676,6 @@
 }
 
 
-/* Compact overview of met characters under the scene; each entry opens the
-   character's dialog (relationship column included). */
-.bar-relationships {
-    margin: var(--space-md) 0;
-}
-
-.bar-relationships-title {
-    margin: 0;
-    font-size: 1.125rem;
-}
-
-.bar-relationships-hint {
-    margin: 0 0 var(--space-sm);
-    color: var(--color-text-secondary);
-    font-size: 0.875rem;
-}
-
-.bar-relationships-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-sm);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.bar-relationship-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-sm);
-    min-height: 44px;
-    margin: 0;
-    padding: var(--space-xs) var(--space-md) var(--space-xs) var(--space-xs);
-    font: inherit;
-    font-size: 0.875rem;
-    color: var(--color-text-primary);
-    text-align: left;
-    background: var(--color-bg);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-pill);
-    cursor: pointer;
-}
-
-.bar-relationship-chip:hover {
-    background: var(--color-surface);
-}
-
-.bar-relationship-chip img {
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 50%;
-    corner-shape: round;
-    object-fit: cover;
-    object-position: top center;
-    background: var(--color-surface);
-}
-
-.bar-relationship-chip__text {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.2;
-}
-
-.bar-relationship-chip__level {
-    font-size: 0.78rem;
-    color: var(--color-text-secondary);
-}
-
 .bar-conversation {
     display: flex;
     flex-direction: column;
@@ -838,7 +727,7 @@
 .cantina-bartender {
     z-index: 15;
     padding: 0;
-    border: 2px solid var(--color-accent);
+    border: 1px solid var(--color-accent);
     background: var(--color-surface);
     cursor: pointer;
     overflow: hidden;
@@ -872,7 +761,7 @@
     white-space: nowrap;
 }
 
-/* Phones: arrows in the bottom corners, level with the dots, show there is more of the cantina to either side
+/* Arrows in the bottom corners, level with the dots, show there is more of the cantina to either side
    (the floor strip below the front tables stays free of cards). */
 .carousel-arrow.cantina-arrow {
     position: absolute;
@@ -886,17 +775,4 @@
 }
 .cantina-arrow--next {
     right: var(--space-sm);
-}
-@media (min-width: 768px) {
-    .carousel-arrow.cantina-arrow {
-        display: none;
-    }
-}
-
-/* Desktop: the 16:9 scene must fit between header and bottom nav, so its width follows the free height. */
-@media (min-width: 768px) {
-    .cantina-viewport {
-        max-width: max(40rem, calc((100dvh - 15rem) * 16 / 9));
-        margin-inline: auto;
-    }
 }

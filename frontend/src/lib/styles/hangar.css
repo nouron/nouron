@@ -621,7 +621,7 @@
 
 /* Locked: the content dims, reason and button stay fully readable (like the training cards). */
 .hangar-mission-card--locked > :not(.hangar-mission-card-footer) {
-    opacity: 0.55;
+    opacity: 0.8;
 }
 .hangar-mission-card--locked {
     cursor: default;
@@ -771,7 +771,7 @@
 
 .hangar-mission-gate-hint {
     font-size: 0.7rem;
-    color: #b45309;
+    color: var(--color-warning-fg);
     flex: 1 1 100%;
 }
 
@@ -786,6 +786,7 @@
     gap: 0.5rem;
     padding-inline: 0.7rem;
     font-size: 0.8rem;
+    flex-wrap: wrap;
     max-width: 100%;
     margin-left: auto;
 }
@@ -832,9 +833,11 @@
     padding: 0.6rem 1rem 0.9rem;
 }
 /* Locked: content dims, the lock line stays fully readable (design system, locked cards). */
-.hangar-training-card--locked .hangar-training-img,
-.hangar-training-card--locked .hangar-training-body > :not(.hangar-training-action) {
+.hangar-training-card--locked .hangar-training-img {
     opacity: 0.45;
+}
+.hangar-training-card--locked .hangar-training-body > :not(.hangar-training-action) {
+    opacity: 0.8;
 }
 .hangar-training-body > h3 {
     margin: 0;
@@ -902,15 +905,6 @@
 .hangar-card {
     position: relative;
     perspective: 1400px;
-}
-.hangar-flip.advisor-flip {
-    border: 1px solid var(--color-border-strong);
-    border-radius: 12px;
-    box-shadow: 0 4px 14px rgba(26, 26, 46, 0.18);
-}
-
-.hangar-flip .advisor-face {
-    border-radius: 11px;
 }
 .hangar-front.advisor-face--front {
     background: #fff;
@@ -990,10 +984,6 @@
     perspective: 1400px;
 }
 /* Ordered or on a mission: the bay is reserved, the ship is not there. */
-.hangar-docked--away .hangar-flip.advisor-flip {
-    border-style: dashed;
-    box-shadow: none;
-}
 .hangar-docked--away .hangar-ship-img {
     opacity: 0.3;
 }
@@ -1012,10 +1002,14 @@
 .hangar-bay-empty .hangar-status-chip {
     align-self: flex-start;
 }
+/* The bay label stands outside the docked card: no room to keep for it. */
+.hangar-docked .hangar-ship-img {
+    padding-block: 0.4rem 0;
+}
 /* Short cards: the picture gives way, never the buttons; in the worst case the face scrolls. */
 .hangar-docked .hangar-icon-area--image {
     flex: 0 1 47%;
-    min-height: 4.5rem;
+    min-height: 5.5rem;
 }
 .hangar-docked .hangar-info {
     flex: 1 0 auto;

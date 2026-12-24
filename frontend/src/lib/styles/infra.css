@@ -24,7 +24,7 @@
 
 /* ── Header ─────────────────────────────────────────────────────────────── */
 .infra-header {
-    border-bottom: 2px solid var(--color-anthracite);
+    border-bottom: 1px solid var(--color-border-strong);
     background: var(--face-bar);
     box-shadow: 0 4px 12px rgba(22, 25, 30, 0.12);
     padding: 0 1rem;
@@ -63,12 +63,12 @@
     border-radius: 6px;
 }
 .run-result__status--win {
-    background: #f5f0e8;
-    border: 1px solid #d4a017;
-    border-left: 4px solid #d4a017;
+    background: var(--color-warning-bg);
+    border: 1px solid var(--color-warning);
+    border-left: 4px solid var(--color-warning);
 }
 .run-result__status--lose {
-    background: #fdf0f2;
+    background: var(--color-danger-bg);
     border: 1px solid var(--infra-accent);
     border-left: 4px solid var(--infra-accent);
 }
@@ -121,10 +121,9 @@
     margin-bottom: 1.5rem;
 }
 .run-result__obj-title {
-    font-size: 0.75rem;
+    font: 700 var(--text-h3-size) var(--font-display);
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--infra-text-muted);
+    letter-spacing: 0.04em;
     margin: 0 0 0.75rem;
 }
 .run-result__obj-list {
@@ -137,19 +136,16 @@
 }
 .run-result__obj-item {
     display: grid;
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 0.75rem 1rem;
     padding: 0.75rem 1rem;
-    border: 1px solid var(--infra-border);
-    border-radius: 6px;
-    background: var(--color-surface);
 }
 .run-result__obj-label {
     font-size: 0.85rem;
     font-weight: 600;
     color: var(--infra-text);
-    grid-column: 1;
+    grid-column: 1 / -1;
 }
 .run-result__obj-bar {
     grid-column: 1;
@@ -159,22 +155,7 @@
 }
 .run-result__obj-progress {
     flex: 1;
-    height: 4px;
-    appearance: none;
-    border-radius: 2px;
-    overflow: hidden;
-    background: var(--infra-border);
-    border: none;
-}
-.run-result__obj-progress::-webkit-progress-bar {
-    background: var(--infra-border);
-}
-.run-result__obj-progress::-webkit-progress-value {
-    background: var(--infra-accent);
-    border-radius: 2px;
-}
-.run-result__obj-progress::-moz-progress-bar {
-    background: var(--infra-accent);
+    min-width: 0;
 }
 .run-result__obj-count {
     font-size: 0.75rem;
@@ -182,7 +163,6 @@
     white-space: nowrap;
 }
 .run-result__obj-badge {
-    grid-row: span 2;
     grid-column: 2;
     align-self: center;
     display: inline-flex;

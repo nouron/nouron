@@ -32,7 +32,7 @@
     var MIN_WIDE_S = 0.7; // below this scale the whole tree no longer reads: switch to one column at a time
     var MIN_S = 0.2,
         MAX_S = 2.5,
-        TOP = 50; // height of the tab row laid over the top of the stage
+        TOP = 44; // height of the tab row laid over the top of the stage
     var FONT = '"Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 
     function rowY(r) {

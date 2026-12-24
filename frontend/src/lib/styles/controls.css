@@ -114,7 +114,7 @@
     --btn-frame: var(--frame-btn-quiet);
     --btn-ink: var(--color-danger);
 }
-:root .btn-hire--done {
+:root .advisor-actions .btn-hire--full.btn-hire--done {
     --btn-frame: linear-gradient(var(--color-success), var(--color-success-fg));
     --btn-ink: var(--color-success-fg);
 }
@@ -152,10 +152,11 @@
 }
 
 /* ── Panels ──────────────────────────────────────────────────────────────────
- * Every card and sheet: white face, metal frame, four cut corners, soft shadow. Dialogs carry the red frame. */
-:is(.cc-card, .nexusdb-item, .comm-nexus-card, .lobby-run-card, .settings > section, .run-result__score-wrap, .info-card, .hangar-training-card,
-    .advisor-flip, .hangar-flip.advisor-flip, .hangar-bay, .cantina-modal, .mobile-sheet--card:not(.mobile-sheet--bare) .mobile-sheet__frame) {
-    border: 2px solid transparent !important;
+ * Every card and sheet: white face, metal frame, four cut corners, soft shadow. Dialogs carry the red frame.
+ * :where() keeps the whole list at one class, so the variants below win. */
+:is(.cc-card, .nexusdb-item, .comm-nexus-card, .lobby-run-card, :where(.settings) > section, .run-result__score-wrap, .info-card, .hangar-training-card,
+    .advisor-face, .hangar-bay, .cantina-modal, :where(.mobile-sheet--card:not(.mobile-sheet--bare)) .mobile-sheet__frame) {
+    border: 1px solid transparent !important;
     border-radius: var(--bevel-lg) !important;
     background:
         var(--face-panel) padding-box,
@@ -167,17 +168,17 @@
         url("/img/hangar/bay.webp") center / cover no-repeat padding-box,
         var(--frame-panel) border-box !important;
 }
-.advisor-face {
-    border-radius: calc(var(--bevel-lg) - 1px) !important;
-}
 /* Rows of a list are small panels: less cut, no shadow. */
-.nexusdb-item {
-    border-width: 1px !important;
+:is(.nexusdb-item, .run-result__obj-item) {
+    background:
+        var(--face-panel) padding-box,
+        var(--frame-panel) border-box !important;
+    border: 1px solid transparent !important;
     border-radius: var(--bevel-md) !important;
     box-shadow: none !important;
 }
-:is(dialog.sol-modal > article, .sol-dialog, .sol-report:not(.sol-report--finale), dialog.advisor-dialog, .first-visit-popup__card, .lobby-run-card, .cantina-modal) {
-    border: 2px solid transparent !important;
+:is(dialog.sol-modal > article, .sol-dialog, .sol-report, dialog.advisor-dialog, .first-visit-popup__card, .lobby-run-card, .cantina-modal) {
+    border: 1px solid transparent !important;
     border-radius: var(--bevel-lg) !important;
     background:
         var(--face-panel) padding-box,
@@ -187,9 +188,16 @@
     box-shadow: var(--shadow-dialog) !important;
 }
 
+/* Every dialog heading reads the same. */
+:is(dialog.sol-modal > article > header > :is(h2, h3, strong, p), .sol-dialog__title, .sol-report__title, dialog.advisor-dialog h3) {
+    font: 700 1.25rem/1.2 var(--font-display);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
 /* Header of a panel: a grey rule that starts with a red piece, drawn in from the left. */
 :is(.cc-card-title, .settings h2, .lobby-section-heading, dialog.sol-modal > article > header, .sol-dialog__title, .sol-report__header, dialog.advisor-dialog h3,
-    .bar-relationships-title, .run-result__obj-title) {
+    .run-result__obj-title) {
     padding-bottom: 0.45rem;
     border-bottom: 0 !important;
     background:
@@ -218,9 +226,33 @@
 :is(.cc-nexus-debt-bar-fill, .hangar-status-fill, .cantina-relation__bar > span, .tile-bar) {
     border-radius: 0 !important;
     background-image: var(--gloss-bar) !important;
+    transition: width 0.4s var(--ease-out);
 }
 :is(.btn-seg--filled, .btn-seg--today, .cantina-relation__pip--on) {
     background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, transparent 50%, rgba(0, 0, 0, 0.22) 100%) !important;
+}
+.btn-seg,
+.cantina-relation__pip {
+    transition: background-color 0.4s var(--ease-out); /* an AP put in lights up its field */
+}
+
+progress {
+    appearance: none;
+    height: 14px;
+    padding: 2px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 3px;
+    background: var(--color-recessed);
+    box-shadow: var(--shadow-inset);
+}
+progress::-webkit-progress-bar {
+    background: none;
+}
+progress::-webkit-progress-value {
+    background: var(--gloss-bar), var(--color-accent);
+}
+progress::-moz-progress-bar {
+    background: var(--gloss-bar), var(--color-accent);
 }
 
 /* A cost that cannot be paid. */
@@ -241,8 +273,15 @@
     flex: 1 1 0;
     min-height: 44px;
     margin: 0;
-    padding: 0.4rem 0.75rem;
+    min-width: 0;
+    padding: 0.4rem 0.5rem;
     cursor: pointer;
+}
+@media (max-width: 359px) {
+    .dialog-actions > button {
+        font-size: 0.9rem !important;
+        letter-spacing: 0.02em !important;
+    }
 }
 
 /* ── Actions of a card ───────────────────────────────────────────────────────
@@ -256,7 +295,7 @@
     gap: 0.5rem;
     margin-top: 0.6rem;
     padding: 0.6rem 0 1rem;
-    background: #fff;
+    background: #f6f8fa; /* the lower end of --face-panel, or the bar shows as a white box */
     border-top: 1px solid var(--color-border);
 }
 
@@ -439,7 +478,7 @@ main :is(h1, h2) {
 }
 
 /* Level and progress tracks fill up from zero when they appear. */
-.cantina-relation__bar > span {
+:is(.cantina-relation__bar > span, .cc-nexus-debt-bar-fill, .hangar-status-fill, .tile-bar) {
     animation: ds-fill-in 0.7s var(--ease-out) backwards;
 }
 @keyframes ds-fill-in {
@@ -499,48 +538,28 @@ main :is(h1, h2) {
     }
 }
 
-/* Tabs: a row of trapezoids on a common edge; the active one is white with a red upper edge. */
-.plain-tab,
-.nexusdb-tabs > button {
+/* Tabs are text with an underline on the active one, drawn from the middle on a change; never button chrome. */
+.plain-tab {
+    position: relative;
     min-height: 44px;
     margin: 0;
     padding: 0 var(--space-md);
-    border: 0 !important;
+    background: none;
+    border: 0;
     border-radius: 0 !important;
     corner-shape: round;
-    clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 100%, 0 100%) !important;
-    background: linear-gradient(180deg, #e6eaef 0%, #d3d9e1 100%);
     box-shadow: none;
-    font: 700 0.95rem/1.1 var(--font-display);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    font: inherit;
+    font-size: 0.85rem;
     color: var(--color-text-secondary);
     cursor: pointer;
 }
-:is(.plain-tab, .nexusdb-tabs > button):hover {
-    color: var(--color-text-primary);
-    background: linear-gradient(180deg, #f0f2f5 0%, #e2e6ec 100%);
-}
-:is(.plain-tab, .nexusdb-tabs > button):focus-visible {
-    outline-offset: -5px; /* inside: the shape would cut it off */
-}
-:is(.plain-tab--active, .nexusdb-tabs > button.active) {
-    color: var(--color-accent) !important;
-    background:
-        linear-gradient(var(--color-accent), var(--color-accent)) top / 100% 3px no-repeat,
-        var(--face-panel) !important;
-}
-/* Tab bar: equal fields across the full width. */
-:is(.tab-bar, .nexusdb-tabs, .techtree-tabs, .instance-tabs) {
+/* Tab bar: equal fields across the full width (hangar, Nexus-Funk). */
+.tab-bar {
     display: flex;
     flex-shrink: 0;
-    gap: 2px;
-    padding: 4px 4px 0;
-    border-bottom: 2px solid var(--color-border-strong) !important;
-    background: var(--color-recessed);
-}
-.tab-bar {
     margin-bottom: var(--space-md);
+    border-bottom: 1px solid var(--color-border);
 }
 .tab-bar .plain-tab {
     flex: 1 1 0;
@@ -550,6 +569,27 @@ main :is(h1, h2) {
     justify-content: center;
     gap: 0.4rem;
     text-decoration: none;
+}
+.plain-tab--active {
+    color: var(--color-accent);
+    font-weight: 600;
+}
+@media (hover: hover) {
+    .plain-tab:hover:not(.plain-tab--active) {
+        color: var(--color-text-primary);
+    }
+}
+/* Active destination: one line, below a tab or on top of a navigation tile. */
+:is(.plain-tab--active, .bottom-nav .tile.active)::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--color-accent);
+    animation: ds-line-draw 0.22s var(--ease-out);
+}
+.bottom-nav .tile.active::before {
+    inset: 0 0 auto;
 }
 
 .sr-only {
@@ -641,11 +681,16 @@ input[type="checkbox"]:checked {
     border-color: #5c0000;
     background: var(--face-strong);
 }
-input[type="checkbox"]:checked::before {
+input[type="checkbox"]::before {
     content: "";
     width: 8px;
     height: 8px;
     background: #fff;
+    scale: 0;
+    transition: scale var(--duration-fast) var(--ease-out);
+}
+input[type="checkbox"]:checked::before {
+    scale: 1;
 }
 input[type="range"] {
     appearance: none;
@@ -675,6 +720,5 @@ input[type="range"]::-moz-range-thumb {
 /* Arrows and round-the-card controls: small command tiles. */
 .carousel-arrow {
     border: 1px solid var(--color-border-strong) !important;
-    border-bottom: 3px solid var(--color-border-strong) !important;
     background: var(--face-command) !important;
 }

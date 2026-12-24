@@ -1,7 +1,7 @@
 /* carousel.css — shared card-carousel primitives (Berater, Hangar, future screens)
  *
  * Pattern: horizontal swipe carousel with floating arrows + dot pager.
- * The Cantina panorama reuses the swipe (4 screen-wide pages, its own arrows on the picture).
+ * The Cantina panorama reuses the swipe (its own pages and arrows on the picture).
  *
  * Same at every width: one card centred, its neighbours peeking in, dots below, arrows floating at both edges.
  */

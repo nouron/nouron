@@ -46,7 +46,7 @@
     font-size: 0.7rem;
     font-weight: 700;
     /* Faded text via colour, not opacity: opacity would also fade the icon drawn in ::before. */
-    color: color-mix(in srgb, currentColor 65%, transparent);
+    color: color-mix(in srgb, currentColor 80%, transparent);
     text-transform: uppercase;
     letter-spacing: 0.03em;
 }
@@ -174,10 +174,10 @@
 }
 
 .res-popup-header {
-    font-size: 0.78rem;
-    font-weight: 500;
+    font: 700 1.05rem/1.2 var(--font-display);
     color: var(--color-text-primary);
-    letter-spacing: 0.02em;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     margin-bottom: 0.2rem;
 }
 
@@ -269,35 +269,6 @@
 .ap-chip--trust-neg {
     background: var(--color-danger-bg);
     color: var(--color-danger-fg);
-}
-
-/* Pulse when AP pool or resource amount shrinks — value change alone is easy to miss */
-@keyframes ap-chip-flash {
-    0% {
-        transform: scale(1.18);
-        background: var(--color-accent);
-        color: #fff;
-    }
-    100% {
-        transform: scale(1);
-    }
-}
-.ap-chip--flash {
-    animation: ap-chip-flash 0.6s ease-out;
-}
-
-@keyframes res-chip-flash {
-    0% {
-        transform: scale(1.12);
-        filter: brightness(0.8);
-    }
-    100% {
-        transform: scale(1);
-        filter: brightness(1);
-    }
-}
-.res-chip--flash {
-    animation: res-chip-flash 0.5s ease-out;
 }
 
 /* ── Resource icons (public/img/icons via --icon-* from the root layout) ──

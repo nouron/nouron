@@ -102,19 +102,10 @@
     }
 }
 
-/* Tabs: Konzepte / Gebäude */
-.nexusdb-tabs {
-    overflow-x: auto;
-    scrollbar-width: none;
-    margin-bottom: var(--space-md);
-}
-
-.nexusdb-tabs button {
-    flex: 1 1 0;
-    min-width: 0;
+/* Five equal fields: the longest label must fit on 320px. */
+.nexusdb-tabs .plain-tab {
     padding: 0;
-    letter-spacing: 0;
-    font-size: min(0.95rem, 2.9vw); /* five equal fields: the longest label must fit on 320px */
+    font-size: min(0.85rem, 3vw);
 }
 
 .nexusdb-path {
