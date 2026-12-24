@@ -2690,18 +2690,9 @@ Jeder Run beginnt mit einem **Lobby-Screen**, der nach Login erscheint wenn kein
 
 #### Ablauf
 
-1. **Nach Registrierung:** `OnboardingService::setupNewPlayer()` erstellt Colony, Startressourcen und Gebäude — setzt aber `started_at = null`. Der Run hat `status = 'active'`, ist aber noch nicht gestartet.
-2. **Nach Login:** Route `/lobby` ist der feste Einstieg. Controller-Logik:
-   - Run `status = 'active'` UND `started_at != null` → direkter Redirect zur Colony-Ansicht.
-   - Run `status = 'active'` UND `started_at = null` → Lobby-Screen anzeigen.
-   - Kein aktiver Run (Run beendet, oder noch kein Run) → Lobby-Screen mit "Neuen Run starten"-Option.
-3. **"Mission starten"-Button:** POST-Request setzt `started_at = now()`, Redirect zur Colony-Ansicht. Das ist der einzige Ort wo `started_at` geschrieben wird.
-
-#### Was der Screen zeigt (Minimal-Version)
-
-- Koloniename — editierbar vor dem ersten Klick auf "Mission starten", danach fix
-- Nexus-Briefing — statischer Lore-Text als narrativer Einstieg: "Direktor, Ihre Konzession wurde aktiviert. Die Kolonie wartet auf Ihre Ankunft."
-- "Mission starten"-Button
+1. **Startseite:** `/lobby` ist der Einstieg. Ohne laufenden Run steht dort die Begrüßung mit „Neuen Run starten“, mit laufendem Run dessen Karte mit „Run fortsetzen“.
+2. **„Neuen Run starten“** legt den Run an, startet ihn sofort und führt direkt in die Kolonie. Einen Zwischenschritt gibt es nicht (Owner 2026-12-24).
+3. **Name:** Jeder Run bekommt vom Nexus automatisch ein Kürzel aus zwei Buchstaben und drei Ziffern, zum Beispiel „AC-721“. Es hängt am Zufallswert des Runs, steht auf der Run-Karte und in der Liste vergangener Runs und lässt sich nicht ändern.
 
 #### Erklärung „So funktioniert ein Run“ (R14)
 
@@ -2717,10 +2708,6 @@ Ein Knopf auf der Runs-Seite öffnet ein Popup mit vier Karten zum Durchblätter
 
 Ein Modal bietet keinen Platz für die spätere Erweiterung (Highscores, Run-Liste). Die feste Route `/lobby` ist der kanonische Einstiegspunkt — sie bleibt auch nach Phase 3 stabil. Ein Modal wäre Sackgasse.
 
-#### Technische Anmerkung zu `started_at = null`
-
-`started_at = null` bei `status = 'active'` ist kein neuer Run-Status, sondern ein Zustand "vorbereitet, nicht gestartet". `scopeActive()` filtert nur auf `status`, nicht auf `started_at` — das ist korrekt, weil Colony und Ressourcen bereits existieren und z.B. für den Onboarding-Screen gebraucht werden. Kein anderer Game-Loop-Code (TickService, GameTick) verarbeitet einen Run ohne `started_at`.
-
 ---
 
 ### Implementierungshinweise
@@ -2730,7 +2717,7 @@ Ein Modal bietet keinen Platz für die spätere Erweiterung (Highscores, Run-Lis
 - `run_objectives.best_streak_value`: bester Serienstand je Serien-Aufgabe im Run, zählt für die Kontrollpunkte als Fortschritt
 - Run-Struktur läuft als Schritt 15 nach der Tick-Transaktion (`GameTick.php`): Phase-1-Check, Objective-Fortschritt, Nexus-Interventionen, Sieg-/Fail-Prüfung
 - Nexus-Interventionen erzeugen Nexus-Funk-Nachrichten mit `sender = 'nexus'`
-- Lobby-Route: `GET /lobby` (LobbyController@show) + `POST /lobby/start` (LobbyController@start). Auth-Middleware, kein Game-Loop-Zugriff vor `started_at != null`.
+- Lobby-Routen der lokalen API: `GET /lobby` und `POST /run/new` (`game/src/api/lobby.ts`).
 
 ---
 

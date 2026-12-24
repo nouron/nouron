@@ -11,17 +11,14 @@
 
 	type RunRow = {
 		id: number;
-		status: string;
 		colony_name: string;
-		current_tick: number;
 		current_sol: number;
 		tick_limit: number;
-		supply_cap: number | null;
 		started_at: string | null;
-		ended_at: string | null;
 	};
 	type Score = {
 		id: number;
+		name: string;
 		status: string;
 		current_tick: number;
 		tick_limit: number;
@@ -32,17 +29,14 @@
 	};
 	type Data = {
 		active: RunRow[];
-		pending: RunRow[];
-		finished: RunRow[];
 		finishedRuns: Score[];
 		allowMultiple: boolean;
 		resultRunId: number | null;
 		rules: ComponentProps<typeof RunGuide>['rules'];
 	};
-	type Result = { ok: boolean; message?: string; errors?: Record<string, string[]> };
+	type Result = { ok: boolean; message?: string };
 
 	let d = $state<Data | null>(null);
-	let names = $state<Record<number, string>>({});
 	let busy = $state(false);
 	let guideOpen = $state(false);
 
@@ -52,7 +46,6 @@
 		const r = await api<Data>('/lobby');
 		if (jump && r.resultRunId) return goto(`/run/${r.resultRunId}`, { replaceState: true });
 		d = r;
-		names = Object.fromEntries(r.pending.map((p) => [p.id, p.colony_name]));
 	}
 
 	async function send(path: string, method = 'POST', body: object = {}): Promise<Result> {
@@ -64,13 +57,6 @@
 		} finally {
 			busy = false;
 		}
-	}
-
-	async function start() {
-		const res = await send('/lobby/start');
-		if (!res.ok) return void showToast(res.message ?? '');
-		await refreshShell();
-		goto('/colony');
 	}
 
 	// Themed confirm dialog state (replaces window.confirm).
@@ -92,18 +78,12 @@
 		await load(true);
 	}
 
-	// No confirmation: the button only exists while no run is active or pending, so nothing is lost.
+	// No confirmation: the button only exists while no run is active, so nothing is lost.
 	async function newRun() {
 		const res = await send('/run/new');
-		showToast(res.message ?? '', res.ok ? 'info' : 'error');
-		await load();
-	}
-
-	async function rename(id: number, e: SubmitEvent) {
-		e.preventDefault();
-		const res = await send('/colony/name', 'PATCH', { name: names[id] });
-		if (!res.ok) return void showToast(res.errors?.name?.[0] ?? res.message ?? '');
-		showToast(t('lobby.rename_success'), 'info');
+		if (!res.ok) return void showToast(res.message ?? '');
+		await refreshShell();
+		goto('/colony');
 	}
 
 	const pill = (status: string) => (status === 'completed' ? 'completed' : 'failed');
@@ -118,9 +98,14 @@
 
 {#if d}
 	<div class="lobby">
-		<h1 class="sr-only">{t('lobby.page_title')}</h1>
-
-		{#if d.active.length}
+		{#if !d.active.length}
+			<section class="lobby-welcome">
+				<h1>{t('lobby.welcome_title')}</h1>
+				<p>{t('lobby.welcome_text')}</p>
+				<img src="/img/lobby/welcome.webp" width="1672" height="941" alt="" />
+			</section>
+		{:else}
+			<h1 class="sr-only">{t('lobby.page_title')}</h1>
 			<h2 class="lobby-section-heading">{t('lobby.active_runs')}</h2>
 			<div class="lobby-run-grid">
 				{#each d.active as run (run.id)}
@@ -141,42 +126,20 @@
 			</div>
 		{/if}
 
-		{#if d.pending.length}
-			<h2 class="lobby-section-heading">{t('lobby.pending_runs')}</h2>
-			<div class="lobby-run-grid">
-				{#each d.pending as run (run.id)}
-					<article class="lobby-run-card">
-						<header>
-							<h3>{run.colony_name}</h3>
-						</header>
-						<p class="lobby-sol-progress">{t('lobby.colony_ready')}</p>
-						<form class="lobby-rename-form" onsubmit={(e) => rename(run.id, e)}>
-							<input type="text" bind:value={names[run.id]} minlength="2" maxlength="50" required aria-label={t('lobby.rename_label')} />
-							<button type="submit" class="outline" disabled={busy}>{t('lobby.rename_button')}</button>
-						</form>
-						<ul class="lobby-meta">
-							<li>{t('lobby.tick_limit')}: <strong>{run.tick_limit}</strong></li>
-							{#if run.supply_cap !== null}<li>{t('lobby.supply_cap')}: <strong>{run.supply_cap}</strong></li>{/if}
-						</ul>
-						<footer>
-							<button class="primary" disabled={busy} onclick={start}>{t('lobby.start_button')}</button>
-						</footer>
-					</article>
-				{/each}
-			</div>
-		{/if}
-
 		<div class="lobby-new-run-row">
-			<!-- Whenever no run is pending or active: the way to start the next mission (the result page links here). -->
-			{#if !d.pending.length && !d.active.length}
+			<!-- Whenever no run is active: the way to start the next mission (the result page links here). -->
+			{#if !d.active.length}
 				<button class="primary" disabled={busy} onclick={newRun}>{t('lobby.new_run_button')}</button>
 			{/if}
 			<button class="outline" aria-haspopup="dialog" onclick={() => (guideOpen = true)}>{t('lobby.guide_title')}</button>
 		</div>
+		{#if !d.active.length}
+			<p class="lobby-facts">{t('lobby.welcome_facts', { sols: d.rules.sols })}<br />{t('lobby.welcome_save')}</p>
+		{/if}
 		<RunGuide rules={d.rules} open={guideOpen} onclose={() => (guideOpen = false)} />
 
-		<h2 class="lobby-section-heading lobby-highscore-heading">{t('lobby.highscore_title')}</h2>
 		{#if d.finishedRuns.length}
+			<h2 class="lobby-section-heading lobby-highscore-heading">{t('lobby.highscore_title')}</h2>
 			<div class="lobby-highscore-scroll">
 				<table class="lobby-highscore-table">
 					<thead>
@@ -192,7 +155,7 @@
 						{#each d.finishedRuns as e (e.id)}
 							<tr>
 								<td data-label={t('lobby.highscore_col_mission')}>
-									{t('lobby.run_number', { id: e.id })}
+									{e.name}
 									{#if e.ended_at}<br /><small class="lobby-hs-meta">{t('lobby.highscore_ended', { date: e.ended_at })}</small>{/if}
 								</td>
 								<td data-label={t('lobby.highscore_col_status')}><span class="lobby-status-pill lobby-status-pill--{pill(e.status)}">{statusLabel(e.status)}</span></td>
@@ -204,8 +167,6 @@
 					</tbody>
 				</table>
 			</div>
-		{:else}
-			<p class="lobby-hs-empty">{t('lobby.highscore_no_runs')}</p>
 		{/if}
 	</div>
 {/if}
@@ -251,14 +212,22 @@
 		background: transparent;
 		color: var(--color-accent);
 	}
-	.lobby-rename-form input {
-		margin-top: 0;
-	}
 	.lobby-new-run-row,
 	.lobby-run-card footer {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--space-sm);
+	}
+	.lobby-new-run-row button {
+		padding-block: 0.7rem;
+	}
+	@media (max-width: 599px) {
+		.lobby-new-run-row button,
+		.lobby-run-card footer > * {
+			flex: 1 1 100%;
+			padding-block: 0.8rem;
+			text-align: center;
+		}
 	}
 </style>

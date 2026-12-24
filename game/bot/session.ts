@@ -75,10 +75,8 @@ export class BotSession {
 
   static async boot(seed: number, profile: Profile): Promise<BotSession> {
     const bot = new BotSession(seed, profile);
-    for (const path of ['/run/new', '/lobby/start']) {
-      const res = await bot.call('POST', path);
-      if (res.status >= 400) throw new Error(`${path} answered ${res.status}: ${JSON.stringify(res.body)}`);
-    }
+    const res = await bot.call('POST', '/run/new');
+    if (res.status >= 400) throw new Error(`/run/new answered ${res.status}: ${JSON.stringify(res.body)}`);
     bot.regolithStartStock = bot.state.resources.regolith;
     return bot;
   }

@@ -37,6 +37,56 @@
     --pico-card-background-color: var(--color-bg, #ffffff);
 }
 
+/* ── Welcome ────────────────────────────────────────────────────────────── */
+/* The full column, so the drawing runs to its edges. */
+.infra-main:has(> .lobby) {
+    max-width: var(--page-max);
+    padding-top: var(--space-md);
+}
+.lobby-welcome {
+    /* The drawing takes the height the text and the buttons leave, so the main button stays on the first screen. */
+    --rest: 19rem;
+    --art-h: clamp(13rem, 100dvh - var(--rest), 32.35rem);
+    isolation: isolate;
+}
+.lobby-welcome h1 {
+    margin: 0 0 var(--space-sm);
+    font-size: var(--text-h2-size);
+    text-wrap: balance;
+}
+.lobby-welcome p {
+    max-width: 42rem;
+    margin: 0;
+}
+.lobby-welcome img {
+    display: block;
+    width: calc(100% + 2 * var(--space-md));
+    max-width: none;
+    height: var(--art-h);
+    /* The top fifth of the picture is empty sky: it slides under the text. */
+    margin: calc(var(--art-h) * -0.2) calc(-1 * var(--space-md)) 0;
+    position: relative;
+    z-index: -1;
+    /* Narrow: astronaut and command center stay in view. Low: cuts mostly the rocks, never the sky under the text. */
+    object-fit: cover;
+    object-position: 28% 25%;
+}
+.lobby-facts {
+    margin: var(--space-md) 0 0;
+    font-size: var(--text-meta-size);
+    color: var(--color-text-secondary);
+}
+@media (max-width: 599px) {
+    .lobby-welcome {
+        --rest: 30rem;
+    }
+    .lobby-welcome h1 {
+        font-size: 1.25rem;
+    }
+    .lobby :is(h1, h2) {
+        letter-spacing: 0.2em;
+    }
+}
 /* ── Run card grid ──────────────────────────────────────────────────────── */
 .lobby-run-grid {
     display: grid;
@@ -141,22 +191,6 @@
     border-radius: var(--radius-sm, 4px);
 }
 
-/* Bypass warning badge */
-/* Settings meta list */
-.lobby-meta {
-    font-size: var(--text-meta-size, 0.85rem);
-    color: var(--color-text-secondary, #6b6b7a);
-    margin: 0.5rem 0 0;
-    padding: 0;
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1rem;
-}
-.lobby-meta li::before {
-    content: none;
-}
-
 /* Status pills — same shape/tone contract as the design system's StatusBadge */
 .lobby-status-pill {
     display: inline-block;
@@ -189,24 +223,6 @@
     padding: 0.25rem 0;
 }
 
-/* Colony rename form */
-.lobby-rename-form {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-    margin: 0.5rem 0 0;
-}
-.lobby-rename-form input {
-    flex: 1;
-    min-width: 0;
-    margin: 0;
-    font-size: 1rem; /* >=16px prevents iOS focus zoom */
-}
-.lobby-rename-form button {
-    margin: 0;
-    white-space: nowrap;
-    width: auto;
-}
 /* Section headings */
 .lobby-section-heading {
     font-size: var(--text-h3-size, 1.1rem);
@@ -216,16 +232,13 @@
     border-bottom: 1px solid var(--color-border, #e8e8ec);
     color: var(--color-text-primary, #1a1a1e);
 }
-.lobby-section-heading:first-child {
+.lobby .sr-only + .lobby-section-heading {
     margin-top: 0;
 }
 
 /* ── New-run action row ─────────────────────────────────────────────────── */
 .lobby-new-run-row {
-    margin-top: 1.5rem;
-}
-.lobby-new-run-row form {
-    display: inline;
+    margin-top: var(--space-md);
 }
 
 /* Abandon-run button — outlined danger action, kept visually secondary to
@@ -320,11 +333,6 @@ button.lobby-btn-danger-outline.outline:focus-visible {
 .lobby-hs-meta {
     font-size: 0.78rem;
     color: var(--color-text-secondary, #6b6b7a);
-}
-.lobby-hs-empty {
-    font-size: 0.9rem;
-    color: var(--color-text-secondary, #6b6b7a);
-    margin-top: 0.75rem;
 }
 
 /* ── Highscore section spacing ──────────────────────────────────────────── */

@@ -606,7 +606,7 @@
   ],
   "colony": {
    "id": 1,
-   "name": "⟦lobby.colony_unnamed⟧"
+   "name": "PU-824"
   },
   "ccLevel": 1,
   "buildingCcLevelOffset": 0,
@@ -2283,9 +2283,9 @@
   },
   "current_sol": 1,
   "sol_limit": 100,
-  "nexus_debt": null,
+  "nexus_debt": 3000,
   "nexus_debt_max": 12000,
-  "in_active_run": false,
+  "in_active_run": true,
   "bar_built": false,
   "hangar_built": false,
   "sciencelab_built": false,
@@ -4184,21 +4184,15 @@
  "call": "GET /lobby",
  "status": 200,
  "answer": {
-  "active": [],
-  "pending": [
+  "active": [
    {
     "id": 1,
-    "status": "active",
-    "colony_name": "⟦lobby.colony_unnamed⟧",
-    "current_tick": 0,
+    "colony_name": "PU-824",
     "current_sol": 1,
     "tick_limit": 100,
-    "supply_cap": null,
-    "started_at": null,
-    "ended_at": null
+    "started_at": "today"
    }
   ],
-  "finished": [],
   "finishedRuns": [],
   "rules": {
    "sols": 100,
@@ -6414,16 +6408,6 @@
  }
 }
 {
- "call": "PATCH /colony/name",
- "body": {
-  "name": "Kesh"
- },
- "status": 200,
- "answer": {
-  "ok": true
- }
-}
-{
  "call": "POST /sol/next",
  "status": 200,
  "answer": {
@@ -7551,7 +7535,7 @@
   ],
   "colony": {
    "id": 1,
-   "name": "Kesh"
+   "name": "PU-824"
   },
   "ccLevel": 1,
   "buildingCcLevelOffset": 0,
@@ -9241,9 +9225,9 @@
   },
   "current_sol": 5,
   "sol_limit": 100,
-  "nexus_debt": null,
+  "nexus_debt": 3000,
   "nexus_debt_max": 12000,
-  "in_active_run": false,
+  "in_active_run": true,
   "bar_built": false,
   "hangar_built": false,
   "sciencelab_built": false,
@@ -11307,21 +11291,15 @@
  "call": "GET /lobby",
  "status": 200,
  "answer": {
-  "active": [],
-  "pending": [
+  "active": [
    {
     "id": 1,
-    "status": "active",
-    "colony_name": "Kesh",
-    "current_tick": 4,
+    "colony_name": "PU-824",
     "current_sol": 5,
     "tick_limit": 100,
-    "supply_cap": null,
-    "started_at": null,
-    "ended_at": null
+    "started_at": "today"
    }
   ],
-  "finished": [],
   "finishedRuns": [],
   "rules": {
    "sols": 100,

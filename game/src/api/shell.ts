@@ -200,7 +200,7 @@ const built = (state: GameState, id: number): boolean =>
 
 function shell({ session, t }: Ctx) {
   const { run, profile } = session;
-  const active = run?.state.run.status === 'active' && run.startedAt !== null ? run.state : null;
+  const active = run?.state.run.status === 'active' ? run.state : null;
   const limit = config.game.run.tick_limit;
   const state = run?.state ?? null;
   const base = {

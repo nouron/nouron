@@ -21,6 +21,7 @@ import type { GameState, Tile } from '../state.ts';
 import { buildingEffects } from './gains.ts';
 import type { Translate } from './i18n.ts';
 import type { Ctx, Routes } from './index.ts';
+import { nameOf } from './lobby.ts';
 import { hintView } from './shell.ts';
 
 const AGRARDOME = 41;
@@ -266,7 +267,7 @@ function colonyData({ session, t }: Ctx) {
   return {
     body: {
       tiles,
-      colony: { id: 1, name: run.name || t('lobby.colony_unnamed') },
+      colony: { id: 1, name: nameOf(run, t) },
       ccLevel: levelOf(state, COMMAND_CENTER),
       buildingCcLevelOffset: config.game.building_cc_level_offset,
       ccGateTemplate: t('colony.error_building_cc_gate', { level: ':level' }),
