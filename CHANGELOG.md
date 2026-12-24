@@ -10,6 +10,7 @@
 - Staging vorbereitet: Der Workflow `staging.yml` baut das Spiel bei jeder Änderung an master (oder per Knopfdruck aus einem anderen Branch) und veröffentlicht es auf Firebase Hosting unter `staging.nouron.de`, für Suchmaschinen gesperrt. Die Anmeldung bei Google läuft ohne gespeicherten Schlüssel.
 - Startseite: Ohne laufenden Run begrüßt sie mit Bild und kurzer Erklärung, worum es im Spiel geht. „Vergangene Runs“ erscheint erst, wenn es welche gibt.
 - „Neuen Run starten“ führt direkt in die Kolonie, der Zwischenschritt „Bereit zum Start“ entfällt. Jeder Run bekommt automatisch ein Kürzel als Namen (z. B. „AC-721“), auch in der Liste vergangener Runs.
+- Vite im Frontend auf 8.4.6 aktualisiert; schließt eine kritische Lücke im Entwicklungsserver (GHSA-p4f5-76q4-ffq7). Das veröffentlichte Spiel war nicht betroffen.
 
 ## 2026-12-23
 
