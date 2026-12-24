@@ -1330,7 +1330,7 @@
     "pathdepth": {
         "error_invalid_ap": "Ungültige AP-Menge.",
         "error_unknown_entity": "Diese Familie oder Figur gibt es nicht.",
-        "error_not_met": "Du hast diese Figur in diesem Lauf noch nicht getroffen.",
+        "error_not_present": "Diese Figur ist heute nicht in der Cantina.",
         "error_max_level": "Die höchste Stufe ist bereits erreicht.",
         "error_building_level_cap": "Die nächste Stufe braucht eine höhere Gebäudestufe.",
         "error_insufficient_ap": "Dafür fehlen AP.",
@@ -1353,9 +1353,6 @@
         "ui_training_ap_today_short": "heute :spent/:cap",
         "ui_training_ap_cap_tooltip": "Dieses Training nimmt pro Sol nur begrenzt AP auf. Morgen geht es weiter — oder bei einer anderen Familie.",
         "ui_locked_building": "Nicht freigeschaltet: :building braucht Stufe :level.",
-        "ui_relationship_title": "Beziehung pflegen",
-        "ui_relationship_run_hint": "Vertrautheit wächst nur in diesem Lauf. Was du über eine Figur erfährst, bleibt im Kodex stehen.",
-        "ui_relationship_met_only": "Gelistet sind nur Figuren, mit denen du in diesem Lauf schon gesprochen hast.",
         "relationship_level_0": "fremd",
         "relationship_level_1": "neu kennengelernt",
         "relationship_level_2": "bekannt",

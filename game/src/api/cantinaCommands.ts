@@ -201,15 +201,15 @@ export const cantinaCommandRoutes: Routes = {
   ),
   'POST /colony/bar/negotiate/:id': command(
     (ctx) => ({ type: 'negotiate', offer: id(ctx) }),
-    (before, after, action) => {
+    (_before, after, action) => {
       if (action.type !== 'negotiate') return {};
       const offer = after.cantina.offers.find((o) => o.rollKey === action.offer);
-      if (!offer) {
-        const gone = before.cantina.offers.find((o) => o.rollKey === action.offer);
+      if (!offer) return {};
+      if (!offer.negotiated) {
         return {
           success: false,
-          give_resource_id: gone?.giveResourceId,
-          give_amount: gone?.giveAmount,
+          give_resource_id: offer.giveResourceId,
+          give_amount: offer.giveAmount,
           ap_spent: config.game.bar.ap_cost_negotiate,
           ap_available: apAvailable(after),
         };

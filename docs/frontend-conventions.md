@@ -4,6 +4,8 @@
 
 Migriert aus `docs/design-guide.md` (2026-08-01, abgelöst) — nur die Abschnitte ohne visuelles Gegenstück im Design System.
 
+> **Optik auf dem Testbranch `feat/sc2-light-design`:** Knöpfe, Karten, Reiter und Balken zeichnet `controls.css` (Abschnitt „SC2-light“ in `docs/design-system/readme.md`). Ein neuer Knopf- oder Kartentyp wird dort in die Liste eingetragen, statt eigene Farben zu setzen.
+
 ---
 
 ## 1. Live-Sync nach Aktionen (verbindlich)
@@ -85,6 +87,7 @@ Screens mit Carousel-Navigation (aktuell: Berater-Screen, Hangar-Screen).
 - Hintergrundbild als dekoratives Layer, nicht als Content-Hintergrund
 - Overlay/Surface-Panel (`#ffffff` oder `rgba(255,255,255,0.92)`) damit Text lesbar bleibt
 - NPC-Charaktere als klickbare Portraits (Hotspots) wenn handelbar
+- Nur die Szene, kein Bereich darunter: Das Bild füllt den Raum zwischen Ressourcenleiste und Navigation; Handelsvorteil und Marktbericht schweben klein darüber. Gespräche beginnen immer bei einer Figur in der Szene (Owner 2026-12-24)
 - Kein dunkles Theme für die Cantina — die Atmosphäre kommt durch das Bild, nicht durch dunkle Flächen
 
 ---
@@ -104,7 +107,7 @@ Verbindliches Set — keine weiteren Schwellwerte einführen:
 - **Mobile-first:** Neue Styles mobil als Basis schreiben, Desktop additiv über `min-width`. Bestehende `max-width`-Blöcke werden bei Migrationen schrittweise umgedreht.
 - **Komplemente:** `max-width` immer 599 / 767 / 899 — nie 600 / 768 / 900, sonst matchen `min`- und `max`-Query bei exakter Breite gleichzeitig.
 - **Viewport-Höhen:** `dvh` statt `vh` (mobile Adressleiste); `vh`-Zeile als Fallback davor stehen lassen.
-- **JS spiegelt CSS:** Techtree: passt der ganze Baum nicht mehr lesbar in die Bühne, zeigt er Spalte für Spalte (`MIN_WIDE_S`), `< 768` (Cantina-Panorama).
+- **JS spiegelt CSS:** Techtree: passt der ganze Baum nicht mehr lesbar in die Bühne, zeigt er Spalte für Spalte (`MIN_WIDE_S`); Cantina: das Bild füllt die freie Höhe, was breiter ist als die Spalte, wird geblättert (jede Breite).
 - **Navigation (unten, `BottomNav.svelte`; Kopfzeile `AppHeader.svelte`: Logo, rechts Vertrauen, AP-Ring, Sol-Zeile mit SolButton darunter, Nutzermenü — die drei Anzeigen sind `ResourceBar` mit `top`, Popups öffnen unter dem Chip; der AP-Ring hat ein Segment je AP des Sol, verbrauchte grau; der SolButton pulsiert bei 0 AP, auf Handys nur Symbol):** Kachelleiste am unteren Rand, auf Desktop und Mobil gleich, keine Breakpoint-Staffel. Kacheln ≥ 44 px, Leiste ~64 px + `env(safe-area-inset-bottom)`; Labels niemals umbrechen (`white-space: nowrap`). Gruppen: Kolonie ▲ (Kommandozentrale, Karte, Berater), Labor, Cantina, Hangar, Datenarchiv ▲ (Log, Nexus-DB, Codex); ▲-Gruppen klappen eine Kachelreihe direkt über der Leiste auf (Esc schließt und gibt den Fokus zurück, Klick außerhalb schließt, Fokus auf erste Kachel). Aktive Seite `aria-current="page"`. Gesperrte Ziele: grau, `aria-disabled`, Voraussetzung im `title` und per `aria-describedby` für Screenreader. Die Admin-Debug-Leiste sitzt unter der Navigation (einklappbar, Zustand in localStorage).
 - **Ressourcenleiste (`ResourceBar.svelte`, gemountet in `AppHeader.svelte`):** eine Zeile mit gleich breiten Zellen (Icon + Zahl, Kürzel nur für Screenreader), immer sichtbar, nicht einklappbar, Teil von `--app-header-h`. Popups öffnen unter dem Chip.
 - **Ressourcen-Beträge (`Res.svelte`, `ResText.svelte`, seit 2026-11-22):** Jeder Ressourcen-Betrag läuft über `Res` (Icon + Kürzel + Betrag); handgebaute `res-chip`-Spans sind nicht mehr erlaubt. Standard ist der Chip; `plain` (nur Icon + Betrag, ohne Pille) für enge Stellen wie Baulisten, Kosten an Aktionsknöpfen und Fließtext. Texte aus `lang/*` mit Beträgen („300 CR“) über `ResText`, das Beträge selbst erkennt. Schreibweise der Kürzel: `CR`, `RG`, `OR`, `CO`, `KOL`.

@@ -202,19 +202,16 @@
 		display: flex;
 		justify-content: center;
 		min-height: 64px;
-		padding: 4px var(--space-sm) calc(4px + env(safe-area-inset-bottom));
-		background: var(--color-navbar-bg);
-		border-top: 1px solid var(--color-navbar-border);
-		box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.04);
+		padding: 0 var(--space-sm) env(safe-area-inset-bottom);
+		background: linear-gradient(180deg, #ffffff 0%, #dfe4ea 100%);
+		border-top: 1px solid var(--color-border-strong);
+		box-shadow: 0 -4px 12px rgba(22, 25, 30, 0.12);
 	}
-	/* 4px headroom: the active tile's accent line sits above the tile. */
 	/* Five equal fields on both levels: four in the sliding pane, the fifth for the swap tile. */
 	.viewport {
 		flex: 0 1 36rem;
 		min-width: 0;
 		overflow: hidden;
-		margin-top: -4px;
-		padding-top: 4px;
 	}
 	.track {
 		display: flex;
@@ -260,55 +257,43 @@
 		justify-content: center;
 		gap: 2px;
 		padding: 2px 4px;
-		font: inherit;
-		font-size: 0.72rem;
+		font: 700 0.85rem var(--font-display);
+		letter-spacing: 0.03em;
+		text-transform: uppercase;
 		line-height: 1.2;
-		color: #4a4a58;
+		color: var(--color-text-secondary);
 		white-space: nowrap;
 		text-decoration: none;
+		/* No button look (owner 2026-12-24): the bar itself carries the depth. */
 		background: none;
-		border: none;
-		border-radius: 6px;
+		border: 0;
+		border-radius: 0;
+		corner-shape: round;
 		cursor: pointer;
 	}
-	.tile .bi:first-child {
+	.tile > .bi:first-child {
 		font-size: 1.25rem;
 		transition: translate 0.18s var(--ease-out);
 	}
-	.tile:hover:not(.locked) .bi:first-child {
+	.tile:hover:not(.locked) > .bi:first-child {
 		translate: 0 -2px;
 	}
-	.tile:active:not(.locked) .bi:first-child {
+	.tile:active:not(.locked) > .bi:first-child {
 		translate: 0 1px;
-	}
-	/* Accent line on the top edge: draws in when the tile becomes the active one. */
-	.tile::before {
-		content: '';
-		position: absolute;
-		top: -4px;
-		left: 18%;
-		right: 18%;
-		height: 2px;
-		background: var(--color-accent);
-		transform: scaleX(0);
-		transition: transform 0.3s var(--ease-out);
-	}
-	.tile.active::before {
-		transform: scaleX(1);
 	}
 	.tile:hover {
 		color: var(--color-text-primary);
 	}
 	.tile.active {
 		color: var(--color-accent);
-		font-weight: 600;
+		background: linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent);
 	}
 	.tile.locked {
 		opacity: 0.45;
 		cursor: not-allowed;
 	}
 	.tile.locked:hover {
-		color: #4a4a58;
+		color: var(--color-text-secondary);
 	}
 	.label {
 		display: inline-flex;
@@ -318,8 +303,8 @@
 	.caret {
 		line-height: 1;
 		margin-left: 0.25em;
-		font-size: 0.45em;
-		opacity: 0.4;
+		font-size: 0.8em;
+		opacity: 0.6;
 		transition: transform var(--duration-fast);
 	}
 	.caret.flipped {
@@ -328,7 +313,7 @@
 	/* The swap tile is not a destination: set apart by a divider. */
 	.slot--swap {
 		flex: 0 1 9rem;
-		border-left: 1px solid var(--color-navbar-border);
+		border-left: 1px solid var(--color-border-strong);
 	}
 	@media (max-width: 480px) {
 		.bottom-nav {
@@ -338,15 +323,11 @@
 		.tile {
 			min-width: 0;
 			padding: 2px 0;
-			font-size: 0.66rem;
+			font-size: min(0.74rem, 2.85vw); /* "Einstellungen" must fit its tile */
+			letter-spacing: 0;
 		}
 		.caret {
 			margin-left: 0.1em;
-		}
-	}
-	@media (max-width: 359px) {
-		.tile {
-			font-size: 0.58rem;
 		}
 	}
 	.badge {
@@ -375,9 +356,9 @@
 		display: flex;
 		justify-content: center;
 		margin: 0;
-		padding: 2px;
+		padding: 0 2px;
 		list-style: none;
-		background: var(--color-navbar-bg);
+		background: linear-gradient(180deg, #ffffff 0%, #eceff2 100%);
 		border-top: 1px solid var(--color-navbar-border);
 		box-shadow: var(--shadow-flyout);
 		animation: subnav-up 0.2s var(--ease-out);
@@ -407,7 +388,7 @@
 		white-space: normal;
 		text-align: center;
 	}
-	.subnav .tile .bi:first-child {
+	.subnav .tile > .bi:first-child {
 		font-size: 1.05rem;
 	}
 	.subnav .label {

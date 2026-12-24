@@ -16,8 +16,8 @@
     min-height: 340px;
     max-height: 680px;
     border-radius: 12px;
-    border: 1px solid #e4e4ef;
-    background: #f5f5f8;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -48,6 +48,7 @@
 
 /* Air above and below the cards; the dots sit under them, outside the card area. */
 .advisors-page .carousel-viewport {
+    overflow-y: visible; /* a turning card stands out a little */
     min-height: 0;
     padding: 0.75rem 0;
     box-sizing: border-box;
@@ -105,7 +106,7 @@
 .advisor-card--current {
     transform: none;
     box-shadow: none;
-    border-color: #c0c0d8;
+    border-color: var(--color-border-strong);
 }
 
 /* Locked card: prereq + effects sections stay visible, portrait + info content dimmed. The info panel itself is not
@@ -114,7 +115,7 @@
 
 .advisor-card--locked .advisor-portrait,
 .advisor-card--locked .advisor-info > * {
-    opacity: 0.38;
+    opacity: 0.8; /* what it takes to unlock stays readable */
     filter: grayscale(1);
 }
 
@@ -122,7 +123,7 @@
 
 .advisor-portrait {
     flex: 0 0 38%;
-    background-color: #f5f5f8;
+    background-color: var(--color-surface);
     background-size: cover;
     background-position: center top;
     background-repeat: no-repeat;
@@ -137,13 +138,13 @@
 .advisor-portrait-placeholder {
     width: 64px;
     height: 64px;
-    color: #d0d0dc;
+    color: var(--color-border-strong);
 }
 
 /* Guidance text shown in advisor-stats for unlocked path-open slots */
 .path-open-guidance {
     font-size: 0.7rem;
-    color: var(--color-text-secondary, #6b6b7a);
+    color: var(--color-text-secondary);
     margin: 0;
     line-height: 1.4;
     font-style: italic;
@@ -156,7 +157,7 @@
     display: flex;
     flex-direction: column;
     padding: 0.65rem 0.85rem 0.75rem;
-    border-top: 1px solid #eeeef4;
+    border-top: 1px solid var(--color-border);
     overflow: hidden;
 }
 
@@ -187,7 +188,7 @@
     font-size: 0.72rem;
     padding: 0.3rem 0.7rem;
     border-radius: 6px;
-    border: 1px solid #ddd;
+    border: 1px solid var(--color-border);
     background: transparent;
     color: var(--color-danger);
     cursor: pointer;
@@ -242,7 +243,6 @@ dialog.advisor-dialog {
     height: fit-content;
     min-height: 0;
     background: #fff;
-    -webkit-backdrop-filter: none;
     backdrop-filter: none;
     border-radius: 12px;
     border: 1px solid var(--color-border);
@@ -272,7 +272,7 @@ dialog.advisor-dialog h3 {
 /* Stat rows: AP gain, one-time cost, upkeep */
 .dialog-cost {
     font-size: 0.85rem;
-    color: #555;
+    color: var(--color-text-secondary);
     margin-bottom: 1rem;
 }
 
@@ -328,7 +328,6 @@ dialog.advisor-dialog h3 {
 @media (prefers-reduced-transparency: reduce) {
     .advisor-info {
         background: #fff;
-        -webkit-backdrop-filter: none;
         backdrop-filter: none;
     }
 }
@@ -353,12 +352,6 @@ dialog.advisor-dialog h3 {
 
 .advisor-actions .btn-hire--full {
     justify-content: space-between;
-    transition: transform 0.12s ease, opacity 0.15s;
-}
-
-.advisor-actions .btn-hire--full:active:not(:disabled),
-.advisor-actions .btn-hire--done {
-    transform: scale(0.96);
 }
 
 .advisor-actions .btn-hire--full.btn-hire--done {

@@ -7,15 +7,15 @@
 .techtree-page {
     /* Canvas palette (read by lib/js/techtree-canvas.js). Kind colours: buildings blue,
        knowledge green, ships yellow, advisors violet. */
-    --tt-bg: #ffffff;
-    --tt-surface: #f7f7f5;
+    --tt-bg: var(--color-canvas);
+    --tt-surface: var(--color-surface);
     --tt-raised: #ffffff;
-    --tt-text: #1a1a1e;
-    --tt-text-2: #6b6b7a;
-    --tt-border: #e8e8ec;
-    --tt-border-strong: #d0d0dc;
-    --tt-accent: var(--color-accent, #8c2030);
-    --tt-anthracite: #333333;
+    --tt-text: var(--color-text-primary);
+    --tt-text-2: var(--color-text-secondary);
+    --tt-border: var(--color-border);
+    --tt-border-strong: var(--color-border-strong);
+    --tt-accent: var(--color-accent);
+    --tt-anthracite: var(--color-anthracite);
     --tt-cb: var(--kind-building);
     --tt-cb-fg: #1e40af;
     --tt-cb-bg: #dbeafe;
@@ -40,7 +40,8 @@
     align-items: center;
     gap: 0.35rem 1.1rem;
     padding: 0.55rem 16px;
-    border-top: 1px solid var(--tt-border);
+    background: var(--face-bar);
+    border-top: 1px solid var(--color-border-strong);
     font-size: 0.78rem;
     color: var(--tt-text-2);
 }
@@ -94,7 +95,7 @@
     outline: none;
 }
 .techtree-canvas:focus-visible {
-    outline: 2px solid var(--color-accent, #8c2030);
+    outline: 2px solid var(--color-accent);
     outline-offset: -3px;
 }
 .techtree-canvas.drag {
@@ -141,7 +142,7 @@
     height: 8px;
     border-radius: 50%;
     corner-shape: round;
-    background: #ccc;
+    background: var(--color-border-strong);
     transition: background 0.15s;
 }
 .techtree-dots button.on::before {
@@ -199,12 +200,12 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--color-text-secondary, #9a9aa4);
+    color: var(--color-text-secondary);
 }
 
 .tech-panel .detail-ap-hint {
     font-size: 0.75rem;
-    color: var(--color-text-secondary, #9a9aa4);
+    color: var(--color-text-secondary);
     margin: 0.6rem 0 0;
     line-height: 1.4;
 }
@@ -218,8 +219,8 @@
     right: 0;
     display: flex;
     justify-content: center;
-    background: rgba(255, 255, 255, 0.92);
-    border-bottom: 1px solid var(--color-border);
+    background: color-mix(in srgb, var(--color-canvas) 92%, transparent);
+    border-bottom: 1px solid var(--color-border-strong);
 }
 
 /* Tier tabs: equal fields across the full width. */
@@ -237,7 +238,7 @@
 .techtree-dots {
     bottom: 0;
     padding-bottom: 6px;
-    background: linear-gradient(transparent, var(--color-bg, #fff) 70%);
+    background: linear-gradient(transparent, var(--color-canvas) 70%);
 }
 
 .tech-panel.tech-panel--sheet .detail-body {

@@ -20,18 +20,18 @@
 
 .nexusdb-item {
     background: #fff;
-    border: 1px solid #e4e4ef;
+    border: 1px solid var(--color-border);
     border-radius: 10px;
     overflow: hidden;
     /* Override PicoCSS <details> default padding/margin */
     padding: 0;
     margin: 0;
     /* Reset PicoCSS color cascade that bleeds into <details> content */
-    color: #1a1a2e;
+    color: var(--color-text-primary);
 }
 
 .nexusdb-item[open] {
-    border-color: #c5cff0;
+    border-color: var(--color-border-strong);
 }
 
 /* Summary row ────────────────────────────────────────────────────────────── */
@@ -41,11 +41,10 @@
     align-items: center;
     justify-content: space-between;
     padding: 0.85rem 1.1rem;
-    font-size: 0.78rem;
-    font-weight: 800;
+    font: 700 1rem var(--font-display);
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: #1a1a2e;
+    color: var(--color-text-primary);
     cursor: pointer;
     user-select: none;
     list-style: none;
@@ -67,8 +66,8 @@
     flex-shrink: 0;
     width: 7px;
     height: 7px;
-    border-right: 2px solid #bbb;
-    border-bottom: 2px solid #bbb;
+    border-right: 2px solid var(--color-border-strong);
+    border-bottom: 2px solid var(--color-border-strong);
     transform: rotate(-45deg);
     transition: transform 0.18s ease;
     margin-left: 0.5rem;
@@ -81,7 +80,7 @@
 }
 
 .nexusdb-item-title:hover {
-    background: #f8f8fc;
+    background: var(--color-surface);
 }
 
 /* Body text — explicit color overrides PicoCSS <details> cascade ─────────── */
@@ -90,9 +89,9 @@
     margin: 0;
     padding: 0.75rem 1.1rem 1rem;
     font-size: 0.85rem;
-    color: #555;
+    color: var(--color-text-secondary);
     line-height: 1.65;
-    border-top: 1px solid #eeeef4;
+    border-top: 1px solid var(--color-border);
 }
 
 /* ── Mobile ───────────────────────────────────────────────────────────────── */
@@ -103,45 +102,17 @@
     }
 }
 
-/* Tabs: Konzepte / Gebäude */
-.nexusdb-tabs {
-    display: flex;
-    overflow-x: auto;
-    scrollbar-width: none;
-    border-bottom: 1px solid var(--color-border);
-    margin-bottom: var(--space-md);
-}
-
-.nexusdb-tabs button {
-    flex: 1 1 0;
-    min-height: 44px;
-    margin: 0;
-    min-width: 0;
+/* Five equal fields: the longest label must fit on 320px. */
+.nexusdb-tabs .plain-tab {
     padding: 0;
-    background: none;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    border-radius: 0 !important;
-    corner-shape: round;
-    clip-path: none;
-    box-shadow: none;
-    font: inherit;
-    font-size: min(0.78rem, 2.9vw); /* five equal fields: the longest label must fit on 320px */
-    color: var(--color-text-secondary);
-    cursor: pointer;
-}
-
-.nexusdb-tabs button.active {
-    color: var(--color-accent);
-    border-bottom-color: var(--color-accent);
-    font-weight: 600;
+    font-size: min(0.85rem, 3vw);
 }
 
 .nexusdb-path {
     font-weight: 600;
     text-transform: none;
     letter-spacing: 0;
-    color: var(--color-accent, #8c2030);
+    color: var(--color-accent);
 }
 
 .nexusdb-facts {
@@ -153,7 +124,7 @@
 }
 
 .nexusdb-facts dt {
-    color: #888;
+    color: var(--color-text-secondary);
 }
 
 .nexusdb-facts dd {
@@ -169,7 +140,7 @@
 
 .nexusdb-levels caption {
     text-align: left;
-    color: #888;
+    color: var(--color-text-secondary);
     padding-bottom: 0.25rem;
 }
 
@@ -177,7 +148,7 @@
 .nexusdb-levels td {
     text-align: left;
     padding: 0.2rem 0.5rem 0.2rem 0;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--color-border);
 }
 
 .nexusdb-levels + .nexusdb-levels {
@@ -202,5 +173,5 @@
     margin: 0.5rem 0 0;
     font-size: 0.8rem;
     font-weight: 600;
-    color: var(--color-accent, #8c2030);
+    color: var(--color-accent);
 }

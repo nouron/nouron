@@ -38,16 +38,26 @@
     z-index: 2;
     padding: 2.4rem 1rem 0.9rem;
 }
-.advisor-face__hint {
+/* The turn-over sign: the same plain disc in the same place on both faces. */
+.advisor-face__hint,
+.advisor-flipback {
     position: absolute;
-    top: 0.6rem;
-    right: 0.6rem;
-    z-index: 3;
-    padding: 0.6rem;
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 4;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
     border-radius: 50%;
+    corner-shape: round;
     background: rgba(255, 255, 255, 0.85);
     color: var(--color-text-secondary);
     line-height: 1;
+    cursor: pointer;
 }
 
 .advisor-ghost {
@@ -60,22 +70,6 @@
     background-repeat: no-repeat;
     pointer-events: none;
 }
-.advisor-flipback {
-    position: absolute;
-    top: 0.5rem;
-    right: 0.5rem;
-    z-index: 4;
-    width: 44px;
-    height: 44px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.85);
-    color: var(--color-text-secondary);
-    cursor: pointer;
-}
-
 /* The info block on the back: plain content on the faint portrait, no glass panel and no fixed height. */
 .advisor-face--back .advisor-info {
     position: relative;
@@ -117,31 +111,12 @@
     pointer-events: none;
 }
 
-/* The frame belongs to the turning part, so the edges turn with the faces (the card itself is only the stage). */
+/* Each face carries the frame itself (controls.css), so the whole card turns; the card is only the stage. */
 .advisor-card,
 .advisor-card--current {
     background: transparent;
     border-color: transparent;
     box-shadow: none;
     overflow: visible;
-    perspective: 1400px;
+    perspective: 2400px; /* far away: the near edge of a full-height card must not grow past the page */
 }
-.advisor-flip {
-    box-sizing: border-box;
-    border: 1px solid #e4e4ef;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(26, 26, 46, 0.06);
-}
-.advisor-card--current .advisor-flip {
-    border-color: #c0c0d8;
-}
-.advisor-face {
-    border-radius: 11px;
-}
-.advisor-face--front {
-    background: #f5f5f8;
-}
-.advisor-flip {
-    box-shadow: none;
-}
-

@@ -1332,7 +1332,7 @@
     "pathdepth": {
         "error_invalid_ap": "Invalid AP amount.",
         "error_unknown_entity": "No such family or character.",
-        "error_not_met": "You have not met this character in this run yet.",
+        "error_not_present": "This character is not in the cantina today.",
         "error_max_level": "The highest level has already been reached.",
         "error_building_level_cap": "The next level needs a higher building level.",
         "error_training_ap_cap": "No more than :cap AP can go into this training today. It continues tomorrow — or with another family.",
@@ -1355,9 +1355,6 @@
         "ui_training_ap_today_short": "today :spent/:cap",
         "ui_training_ap_cap_tooltip": "This training takes only a limited amount of AP per Sol. It continues tomorrow — or with another family.",
         "ui_locked_building": "Not unlocked: :building needs level :level.",
-        "ui_relationship_title": "Nurture relationship",
-        "ui_relationship_run_hint": "Familiarity grows only within this run. What you learn about a character stays in the codex.",
-        "ui_relationship_met_only": "Only characters you have already spoken to in this run are listed.",
         "relationship_level_0": "stranger",
         "relationship_level_1": "newly met",
         "relationship_level_2": "acquainted",

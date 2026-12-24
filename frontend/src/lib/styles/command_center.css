@@ -18,7 +18,7 @@
 
 .cc-card {
     background: #ffffff;
-    border: 1px solid #e4e4ef;
+    border: 1px solid var(--color-border);
     border-radius: 8px;
     padding: 1rem 1.1rem;
     display: block;
@@ -26,30 +26,30 @@
 }
 
 .cc-card-title {
-    font-size: 0.9rem;
+    font-size: 1.2rem;
     font-weight: 700;
-    color: #1a1a1e;
+    color: var(--color-text-primary);
     margin: 0 0 0.6rem;
 }
 
 .cc-card-hint {
     font-size: 0.8rem;
-    color: #6b6b7a;
+    color: var(--color-text-secondary);
     margin: 0 0 0.4rem;
 }
 
 .cc-stat {
     font-size: 0.95rem;
     font-weight: 600;
-    color: #333;
+    color: var(--color-anthracite);
     margin: 0 0 0.4rem;
 }
 
 .cc-card-link {
     display: inline-block;
-    margin-top: 0.6rem;
+    padding: 0.6rem 0;
     font-size: 0.78rem;
-    color: #3a5a7a;
+    color: var(--color-accent);
     text-decoration: none;
 }
 
@@ -73,7 +73,7 @@
     justify-content: space-between;
     gap: 0.75rem;
     font-size: 0.8rem;
-    color: #444;
+    color: var(--color-text-secondary);
 }
 
 .cc-list-item-good {
@@ -82,7 +82,7 @@
 }
 
 .cc-list-item-danger {
-    color: var(--color-accent, #8c2030);
+    color: var(--color-accent);
     font-weight: 600;
 }
 
@@ -96,21 +96,21 @@
     display: flex;
     justify-content: space-between;
     font-size: 0.75rem;
-    color: #6b6b7a;
+    color: var(--color-text-secondary);
     margin-bottom: 0.3rem;
 }
 
 .cc-nexus-debt-bar {
     height: 6px;
     border-radius: 3px;
-    background: #eceef2;
+    background: var(--color-border);
     overflow: hidden;
 }
 
 .cc-nexus-debt-bar-fill {
     height: 100%;
     border-radius: 3px;
-    background: #6b6b7a;
+    background: var(--color-text-secondary);
 }
 
 .cc-nexus-debt-bar-fill--warning {
@@ -118,7 +118,7 @@
 }
 
 .cc-nexus-debt-bar-fill--danger {
-    background: var(--color-accent, #8c2030);
+    background: var(--color-accent);
 }
 
 /* ── Phase progress criteria list (moved from colony.css — was the phase-progress
@@ -138,7 +138,7 @@
     align-items: center;
     gap: 0.35rem;
     font-size: 0.8rem;
-    color: #555;
+    color: var(--color-text-secondary);
     min-width: 0;
 }
 
@@ -151,7 +151,7 @@
     font-size: 0.7rem;
     width: 1em;
     text-align: center;
-    color: var(--color-text-secondary, #6b6b7a);
+    color: var(--color-text-secondary);
 }
 
 .phase-criteria__item--done .phase-criteria__check {
@@ -165,7 +165,7 @@
 .phase-criteria__count {
     flex-shrink: 0;
     font-size: 0.7rem;
-    color: var(--color-text-secondary, #6b6b7a);
+    color: var(--color-text-secondary);
     font-variant-numeric: tabular-nums;
 }
 
@@ -182,19 +182,20 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 0.5rem;
     padding: 0.6rem 0.9rem;
     background: #fff;
-    border: 1px solid #d0d4db;
+    border: 1px solid var(--color-border-strong);
     border-radius: 8px;
     font-size: 0.85rem;
-    color: #333;
+    color: var(--color-anthracite);
     cursor: pointer;
     text-align: left;
 }
 
 .stipend-tier-btn:hover:not(:disabled) {
-    border-color: #aaa;
-    background: #f5f5f7;
+    border-color: var(--color-border-strong);
+    background: var(--color-surface);
 }
 
 .cc-chip-row {
@@ -205,7 +206,7 @@
 }
 
 .cc-card-hint--warning {
-    color: var(--color-warning-fg, #7a5500);
+    color: var(--color-warning-fg);
 }
 
 /* ── Nexus compound import (moved from colony.css — was the build panel widget on
@@ -229,7 +230,7 @@
 }
 
 .cc-nexus-price-base {
-    color: #6b6b7a;
+    color: var(--color-text-secondary);
     font-size: 0.75rem;
 }
 

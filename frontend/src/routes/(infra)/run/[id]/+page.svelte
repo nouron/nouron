@@ -57,7 +57,7 @@
 
 		<div class="run-result__score-wrap">
 			<p class="run-result__score-label">{t('run.result_score_label')}</p>
-			<p class="run-result__score-value">{r.score.toLocaleString('en-US')}</p>
+			<p class="run-result__score-value">{r.score.toLocaleString('de-DE')}</p>
 			{#if won}
 				<p class="run-result__score-sub">{t('run.result_ticks_label', { current: r.current_tick, limit: r.tick_limit })}</p>
 			{/if}
@@ -87,7 +87,7 @@
 		</div>
 
 		<div class="run-result__actions">
-			<a class="primary" href="/lobby"><i class="bi bi-arrow-left"></i> {t('run.result_btn_new_run')}</a>
+			<a class="btn btn-link primary" href="/lobby"><i class="bi bi-arrow-left"></i> {t('run.result_btn_new_run')}</a>
 		</div>
 	</div>
 {/if}
@@ -98,20 +98,12 @@
 		padding: 1rem;
 		color: var(--color-text-secondary);
 	}
-	.primary {
+	.btn {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.4rem;
-		padding: 0.6rem 1.1rem;
-		font: inherit;
-		font-weight: 600;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-accent);
-		cursor: pointer;
+		gap: 0.5rem;
+		min-height: 44px;
+		padding: 0.6rem 1.2rem;
 		text-decoration: none;
-	}
-	.primary {
-		background: var(--color-accent);
-		color: #fff;
 	}
 </style>

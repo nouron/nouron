@@ -11,6 +11,29 @@ Source of truth for **Nouron**, a turn-based sci-fi browser strategy game (Larav
 
 This is the only product surface in the repo — a single browser game (no separate marketing site or mobile app was found).
 
+## SC2-light (trial branch `feat/sc2-light-design`, 2026-12-24)
+
+Owner design made with Google Gemini, "StarCraft II, but bright", merged with the system below. Goal: the UI should look like a game. **Where this section and an older rule disagree, this section wins.** Faces, frames and gloss are tokens in `tokens/effects.css`; they are applied in `frontend/src/lib/styles/controls.css`.
+
+| Topic | Before | Now | From |
+|---|---|---|---|
+| Ground | white page | cool grey canvas with a fine grid, white panels on it | new |
+| Colours | warm red `#8c2030`, neutral greys | dark red `--color-accent`, anthracite structure, bright red only for danger | new |
+| Type | Libre Baskerville, system-ui | Rajdhani (headings, buttons, navigation; uppercase), Inter (text), JetBrains Mono (values); all self-hosted | new |
+| Panels, sheets | hairline, small cut | thin (1px) neutral grey gradient frame, four cut corners; the same 1px everywhere, also header and navigation (owner 2026-12-24), soft shadow | new |
+| Dialogs | hairline, broken accent bar | red gradient frame, header rule that starts with a red piece | new |
+| Buttons | flat, filled red primary | light glossy face with a hard horizon in a metal frame; primary = red frame and lettering, destructive = bright red lettering in a grey frame; red side bars grow on hover | new, cut (top right, bottom left) as before |
+| End-Sol button | flat red | solid red face (the "attack" command), the only filled button | combined |
+| Tabs | underlined text | unchanged: underlined text (trapezoids tried and rejected, owner 2026-12-24) | old |
+| Bottom navigation | plain icons | one continuous bar with a soft gradient; the active item has a red top line and a faint red wash. No button frames, no cut corners (owner 2026-12-24) | combined |
+| Bars | thin and flat | sunken track, striped lit fill | new; the fill keeps its meaning colour |
+| Inputs, checkbox, slider | flat | sunken, square, red handle | new |
+| Run end (win, loss) | near-black card with a glowing symbol | light dialog; loss with the red frame, win with a gold one | combined |
+| Toasts | dark, filled | light, red or green left edge | new; two tones and position as before |
+| Hint bar | flat amber | amber gradient with an edge | old meaning kept (a hint is no alarm) |
+
+Kept from the existing system because the new one is silent on it: resource, AP and kind colours, icons, illustrations, layout, breakpoints, all interaction patterns, motion. Not taken over: hotkey labels (the game has none) and Google Fonts over the network (the game runs offline). Cut corners use `corner-shape` with gradient borders instead of the wrapper elements of the draft; browsers without `corner-shape` show rounded corners.
+
 ## Index
 
 - `styles.css` — root stylesheet, `@import`s everything in `tokens/`.
@@ -58,7 +81,7 @@ A second pass added the **Dialog** (`dialogs.css`'s `.sol-modal` — beveled cor
 - **Spacing:** 8px base scale (4/8/16/32/64/96px = xs/sm/md/lg/xl/2xl). Card/panel internal padding is a fixed 1.5rem.
 - **Backgrounds:** flat and light by default — "hell, fokussiert, viel Luft" (bright, focused, generous whitespace). No gradients, no dark mode default (`data-theme="light"` is forced). The one deliberate exception is the Cantina/Bar screen, which uses a full-bleed illustrated background image with a ~92%-opaque white surface panel laid over it for legibility — the only screen type with photographic/illustrated atmosphere as a backdrop.
 - **Animation:** short and purposeful, never ornamental; it is what makes the UI feel like a game instead of a website. Every interactive element answers the pointer (see hover/press). Screens arrive with a short rise-and-fade (`ds-page-in`, ~0.28s), cards on a screen follow one after another (45ms apart), dialogs scale in while their accent bar draws from the left. Alert/hint bars slide in (`translateY`, ~0.35s ease-out) and fade out; resource/AP chips flash briefly when a value changes; the Sol report animates counters. No bounce, no elastic easing — `--ease-out` (a fast start that settles), all sub-second. Tokens and keyframes in `tokens/effects.css`. One attention cue is allowed per screen: the End-Sol button pulses softly once all AP are spent. Reduced-motion variants are not a development focus for now (owner, 2026-11-15) — keep existing ones, do not block work on missing ones.
-- **Hover/press states (micro-interactions, owner 2026-11-16: on every interactive element):** boxed buttons lift 1px on hover and sink 1px on press, without any glow or ring (owner 2026-11-23); nav tiles raise their icon and the active tile draws an accent line on its top edge; selectable rows and cards slide 2px right behind an accent marker on their left edge; close crosses turn a quarter. All of it lives in `frontend/src/lib/styles/controls.css` — a new control gets the behaviour without own code, and must not define a competing one. Cards that are not clickable have no hover state.
+- **Hover/press states (micro-interactions, owner 2026-11-16: on every interactive element):** boxed buttons lift 1px on hover and sink 1px on press, without any glow or ring (owner 2026-11-23); nav tiles raise their icon; the active nav tile (top edge) and the active tab (bottom edge) draw the same accent line from the middle (0.22s); selectable rows and cards slide 2px right behind an accent marker on their left edge; close crosses turn a quarter. Results answer too: a changed number in the header pops once (0.36s, not on load), an invested AP lights up its field and bars glide to the new width (0.4s), a toast rises in (0.2s). Apart from the header number (`ResourceBar.svelte`) and the toast, all of it lives in `frontend/src/lib/styles/controls.css` — a new control gets the behaviour without own code, and must not define a competing one. Cards that are not clickable have no hover state.
 - **Borders vs. shadows:** a card uses a 1px border **or** a soft shadow (`0 1px 4px rgba(0,0,0,.06)`) — never both. Popovers/dropdowns use a slightly heavier shadow (`0 4px 12px rgba(0,0,0,.1)`).
 - **Corners are cut, not rounded (game-UI layer, test branch 2026-11-16).** `corner-shape: bevel` is set globally, so every `border-radius` is a straight 45° cut and borders, shadows and focus rings follow it. Three sizes: `--bevel-sm` 5px (chips, small square buttons), `--bevel-md` 9px (buttons, cut top right + bottom left), `--bevel-lg` 20px (dialogs, same two corners). Chips are cut-corner tags (`--radius-pill` is now 5px), no longer pills. True circles (dots, AP ring, portraits) write `corner-shape: round` next to their `50%`. Browsers without `corner-shape` fall back to today's small rounded corners. The intent is Swiss-clean with a technical edge: white stays the dominant surface, no gradients, no glow, no dark panels — the sci-fi comes from shape and motion only.
 - **Dialogs:** one frame for all (list in `controls.css`): white, 1px anthracite hairline, large cut top right + bottom left, a short accent bar at the top left that draws in on open, blurred scrim. No coloured title bar. The bar breaks up towards the right into four ever shorter pieces. **Actions end a dialog:** buttons stand at the bottom edge of a dialog, popup or dialog column; anything that explains a button (outcome, expiry, notes) stands above it.

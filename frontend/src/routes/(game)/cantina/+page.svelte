@@ -17,7 +17,7 @@
 	import { backCloses } from '#lib/backCloses.svelte.ts';
 	import { swipeDismiss } from '#lib/swipeDismiss.ts';
 	import { cardIn, cardOut, scrimIn, scrimOut, type Fling } from '#lib/cardMotion.ts';
-	import { assignSeats, PAGES, type Figure } from '#lib/cantinaSeats.ts';
+	import { assignSeats, type Figure } from '#lib/cantinaSeats.ts';
 
 	type Char = { slug?: string; name?: string; role?: string; game_role?: string };
 	type Offer = { id: number; visit_id: number | null; expires_tick: number; get_resource_id: number; give_resource_id: number };
@@ -214,6 +214,9 @@
 		};
 	});
 
+	// Their business is done, but they stay until the Sol ends and can still be talked to.
+	const staying = $derived(d?.relationships.filter((r) => r.present && !modalFor(r.key)) ?? []);
+
 	// Who stands where in the picture (lib/cantinaSeats.ts); keyed like the dialogs.
 	const seatOf = $derived.by(() => {
 		if (!d || !scene) return {};
@@ -230,6 +233,7 @@
 		if (scene.story) figures.push(fig('story', d.storyEncounterSlug));
 		if (scene.concern) figures.push(fig('concern', d.concern?.character_slug));
 		if (scene.info) figures.push(fig('information', d.informationEncounter?.character_slug));
+		for (const r of staying) figures.push(fig(`rel_${r.key}`, r.key));
 		return assignSeats(figures);
 	});
 
@@ -244,8 +248,29 @@
 		!!d && !d.offers.length && !d.merchantVisit && !d.encounter && !d.concern && !d.informationEncounter
 	);
 
-	// ── Swipe: phones page through the picture in 4 screen-wide steps (same drag as advisors/hangar) ──
-	const carousel = new Carousel(PAGES, { breakpoint: 768, swipeMin: 40, gapPx: 0 });
+	// ── Swipe: the picture fills the space between resource bar and navigation; what is wider than the screen is paged through ──
+	const carousel = new Carousel(1, { breakpoint: Infinity, swipeMin: 40, gapPx: 0 });
+	let viewW = $state(0);
+	let viewH = $state(0);
+	const phone = $derived(viewW < 600);
+	// Phones: 4 screens wide, and the bottom 8% (bare floor, below every seat) hangs below the edge, so the seats from
+	// the bar (top) to the front tables still fit on a 360x640 phone.
+	const pictureW = $derived(phone ? Math.max(4 * viewW, (viewH / 0.92) * (16 / 9)) : Math.max(viewW, viewH * (16 / 9)));
+	const pages = $derived(viewW ? Math.max(1, Math.ceil(pictureW / viewW - 0.01)) : 1);
+	const step = $derived(pages > 1 ? (pictureW - viewW) / (pages - 1) : 0);
+	const pictureStyle = $derived(
+		`width:${pictureW}px;bottom:${phone ? -pictureW * (9 / 16) * 0.08 : 0}px;--slide-w:${step}px;${carousel.trackStyle}`
+	);
+	$effect(() => {
+		carousel.count = pages;
+		if (carousel.index >= pages) carousel.goTo(pages - 1);
+	});
+
+	/** Tabbing to a figure outside the visible part brings it in. */
+	function showFocused(e: FocusEvent) {
+		const el = e.target as HTMLElement;
+		if (step && el.matches(':focus-visible')) carousel.goTo(Math.round((el.offsetLeft + el.offsetWidth / 2 - viewW / 2) / step));
+	}
 
 	// ── Helpers ──
 
@@ -446,8 +471,7 @@
 	}
 
 	// ── Relationships (path depth of met characters, T41) ──
-	// Shown as the relationship column inside each character dialog; the overview
-	// under the scene only lists met characters and opens their dialog.
+	// Shown as the relationship column inside each character dialog. Only figures in the scene can be talked to.
 
 	const relFor = (slug: string | null) => (slug ? (d?.relationships.find((r) => r.key === slug) ?? null) : null);
 
@@ -481,7 +505,7 @@
 	}
 
 	// The first trade/encounter/talk marks a character as met server-side; reload the
-	// relationship list so the overview chips pick the character up.
+	// relationship list so the panel is up to date.
 	async function refreshRelationships(slug: string | null) {
 		if (!slug || relFor(slug)?.met || !d?.characters[slug]) return;
 		const r = await api<Data>('/cantina').catch(() => null);
@@ -845,12 +869,14 @@
 			<!-- svelte-ignore a11y_no_static_element_interactions (swipe shortcut; dots stay usable) -->
 			<div
 				class="cantina-viewport"
+				bind:clientWidth={viewW}
+				bind:clientHeight={viewH}
 				{@attach carousel.attach}
 				ontouchstart={carousel.touchstart}
 				ontouchmove={carousel.touchmove}
 				ontouchend={carousel.touchend}
 			>
-				<div class="cantina-background-wrapper" style={carousel.trackStyle}>
+				<div class="cantina-background-wrapper" style={pictureStyle} onfocusin={showFocused}>
 					{#if data.merchantVisit || corvanOffers.length}
 						<button class="cantina-hotspot has-portrait hotspot-merchant hs" style={seatStyle('merchant')} onclick={openMerchant}>
 							<span class="hotspot-badge"><i class="bi bi-exclamation-lg"></i></span>
@@ -931,47 +957,57 @@
 							<span class="hotspot-label">{c.char?.name ?? t('colony.bar_information_heading')}</span>
 						</button>
 					{/if}
-				</div>
 
-				<!-- Phones: the picture is 4 screens wide; arrows and dots show there is more to either side. -->
-				<button class="carousel-arrow cantina-arrow cantina-arrow--prev" onclick={carousel.prev} disabled={carousel.index === 0} aria-label={t('colony.cantina_prev_view')}>&#8249;</button>
-				<button class="carousel-arrow cantina-arrow cantina-arrow--next" onclick={carousel.next} disabled={carousel.index >= PAGES - 1} aria-label={t('colony.cantina_next_view')}>&#8250;</button>
-				<div class="carousel-dots cantina-dots">
-					{#each Array.from({ length: PAGES }, (_, i) => i) as i (i)}
-						<button class="carousel-dot" class:carousel-dot--active={carousel.index === i} onclick={() => carousel.goTo(i)} aria-label="{i + 1} / {PAGES}"></button>
+					{#each staying as r (r.key)}
+						<button class="cantina-hotspot has-portrait hs" style={seatStyle(`rel_${r.key}`)} onclick={() => open(`rel_${r.key}`)}>
+							{@render hotspotImg(r.key, r.name)}
+						</button>
 					{/each}
 				</div>
 
-				{#if empty}
-					<div class="cantina-empty-hint"><p class="empty-text">{t('colony.bar_no_offers')}</p></div>
-				{/if}
-			</div>
-
-			{#if data.tradeAdvantage?.summary}
-				<div class="trade-advantage-bar">
-					<i class="bi bi-graph-up-arrow" aria-hidden="true"></i>
-					<span><ResText text={data.tradeAdvantage.summary} /></span>
-				</div>
-			{/if}
-
-			<!-- Marktbericht (Konsul): announces Corvan's next visit — read-only planning info. -->
-			{#if data.merchantForecast}
-				{@const f = data.merchantForecast}
-				<div class="market-report">
-					<i class="bi bi-megaphone" aria-hidden="true"></i>
-					<div class="market-report__text">
-						<strong>{t('colony.merchant_forecast_title')}</strong>
-						<span>{f.sols === 1 ? t('colony.merchant_forecast_tomorrow') : t('colony.merchant_forecast_in_sols', { sols: f.sols })}</span>
-						{#if f.categories !== null}
-							<span
-								>{t('colony.merchant_forecast_inventory', {
-									categories: f.categories.map((c) => t(`colony.merchant_category_${c}`)).join(', ')
-								})}</span
-							>
-						{/if}
+				{#if pages > 1}
+					<!-- Arrows and dots show there is more to either side. -->
+					<button class="carousel-arrow cantina-arrow cantina-arrow--prev" onclick={carousel.prev} disabled={carousel.index === 0} aria-label={t('colony.cantina_prev_view')}>&#8249;</button>
+					<button class="carousel-arrow cantina-arrow cantina-arrow--next" onclick={carousel.next} disabled={carousel.index >= pages - 1} aria-label={t('colony.cantina_next_view')}>&#8250;</button>
+					<div class="carousel-dots cantina-dots">
+						{#each Array.from({ length: pages }, (_, i) => i) as i (i)}
+							<button class="carousel-dot" class:carousel-dot--active={carousel.index === i} onclick={() => carousel.goTo(i)} aria-label="{i + 1} / {pages}"></button>
+						{/each}
 					</div>
+				{/if}
+
+				<!-- Quiet notes over the floor of the picture, above the dots. -->
+				<div class="cantina-notes">
+					{#if empty}
+						<div class="cantina-empty-hint"><p class="empty-text">{t('colony.bar_no_offers')}</p></div>
+					{/if}
+					{#if data.tradeAdvantage?.summary}
+						<div class="trade-advantage-bar">
+							<i class="bi bi-graph-up-arrow" aria-hidden="true"></i>
+							<span><ResText text={data.tradeAdvantage.summary} /></span>
+						</div>
+					{/if}
+
+					<!-- Marktbericht (Konsul): announces Corvan's next visit — read-only planning info. -->
+					{#if data.merchantForecast}
+						{@const f = data.merchantForecast}
+						<div class="market-report">
+							<i class="bi bi-megaphone" aria-hidden="true"></i>
+							<div class="market-report__text">
+								<strong>{t('colony.merchant_forecast_title')}</strong>
+								<span>{f.sols === 1 ? t('colony.merchant_forecast_tomorrow') : t('colony.merchant_forecast_in_sols', { sols: f.sols })}</span>
+								{#if f.categories !== null}
+									<span
+										>{t('colony.merchant_forecast_inventory', {
+											categories: f.categories.map((c) => t(`colony.merchant_category_${c}`)).join(', ')
+										})}</span
+									>
+								{/if}
+							</div>
+						</div>
+					{/if}
 				</div>
-			{/if}
+			</div>
 
 			{#if activeModal !== null}
 				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
@@ -1179,7 +1215,7 @@
 					</CantinaDialog>
 				{/if}
 
-				<!-- Met earlier, not in the scene today: portrait | relationship only. -->
+				<!-- Business done, still here: portrait | relationship only. -->
 				{#if activeModal?.startsWith('rel_') && activeSlug}
 					{@const ch = data.characters[activeSlug]}
 					<CantinaDialog slug={activeSlug} name={ch?.name ?? relFor(activeSlug)?.name ?? '???'} role={ch?.role ?? ''}>
@@ -1216,34 +1252,6 @@
 			</div>
 			{/if}
 
-			<!-- Beziehung pflegen overview: met characters; each opens their dialog (T41). -->
-			{#if data.relationships.some((r) => r.met)}
-				<section class="bar-relationships">
-					<h3 class="bar-relationships-title">{t('pathdepth.ui_relationship_title')}</h3>
-					<p class="bar-relationships-hint">{t('pathdepth.ui_relationship_met_only')}</p>
-					<p class="bar-relationships-hint">{t('pathdepth.ui_relationship_run_hint')}</p>
-					<ul class="bar-relationships-list">
-						{#each data.relationships.filter((r) => r.met) as rel (rel.key)}
-							<li>
-								<button
-									type="button"
-									class="bar-relationship-chip"
-									data-character={rel.key}
-									onclick={() => open(modalFor(rel.key) ?? `rel_${rel.key}`)}
-								>
-									<img src="{portrait(rel.key)}.webp" alt="" />
-									<span class="bar-relationship-chip__text">
-										<strong>{rel.name}</strong>
-										<span class="bar-relationship-chip__level"
-											>{t(`pathdepth.relationship_level_${rel.level}`)}</span
-										>
-									</span>
-								</button>
-							</li>
-						{/each}
-					</ul>
-				</section>
-			{/if}
 		{/if}
 	</div>
 
@@ -1257,20 +1265,11 @@
 		margin: var(--space-md);
 		padding: var(--space-md);
 		background: #fff;
-		border: 1px solid #c0c0d8;
+		border: 1px solid var(--color-border-strong);
 		border-radius: 6px;
 		text-align: center;
 	}
-	/* Phones: the viewport stays full-bleed, the text sections keep the 16px gutter. */
-	@media (max-width: 599px) {
-		.bar-relationships,
-		.trade-advantage-bar,
-		.market-report {
-			margin-left: var(--space-md);
-			margin-right: var(--space-md);
-		}
-	}
-	/* Phone-only page dots on the picture. */
+	/* Page dots on the picture. */
 	.cantina-dots {
 		position: absolute;
 		bottom: 0.75rem;
@@ -1283,14 +1282,11 @@
 		pointer-events: auto;
 	}
 	/* Over the light picture the shared light-grey dots disappear. */
-	.cantina-dots .carousel-dot:not(.carousel-dot--active)::before {
-		background: var(--color-anthracite);
-		opacity: 0.35;
+	.cantina-dots .carousel-dot::before {
+		box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
 	}
-	@media (min-width: 768px) {
-		.cantina-dots {
-			display: none;
-		}
+	.cantina-dots .carousel-dot:not(.carousel-dot--active)::before {
+		background: var(--color-text-secondary);
 	}
 	.empty-text {
 		margin: 0;
@@ -1318,6 +1314,7 @@
 	}
 	.auto {
 		width: auto;
+		flex: 1; /* alone in its row: as wide as the buttons below it */
 	}
 	.muted {
 		color: var(--color-text-secondary);
@@ -1352,7 +1349,7 @@
 		grid-template-columns: 1fr auto 1fr;
 		align-items: center;
 		gap: 0.75rem;
-		background: #f7f7f5;
+		background: var(--color-surface);
 		padding: 0.75rem 1rem;
 		border-radius: 6px;
 		border: 1px solid var(--color-border);

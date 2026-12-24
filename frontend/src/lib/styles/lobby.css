@@ -10,33 +10,6 @@
     display: none !important;
 }
 
-/* ── Scoped Pico primary override ───────────────────────────────────────────
- * Scoped to .lobby (not :root) so only this screen's default Pico buttons
- * (Continue / Start Mission) pick up the Nouron accent instead of Pico's
- * stock blue — custom properties on an element beat the inherited root
- * value regardless of Pico's own :root specificity.
- * ─────────────────────────────────────────────────────────────────────────── */
-.lobby {
-    --pico-primary: var(--color-accent, #8c2030);
-    --pico-primary-background: var(--color-accent, #8c2030);
-    --pico-primary-border: var(--color-accent, #8c2030);
-    --pico-primary-underline: var(--color-accent, #8c2030);
-    --pico-primary-hover: var(--color-accent-hover, #731a27);
-    --pico-primary-hover-background: var(--color-accent-hover, #731a27);
-    --pico-primary-hover-border: var(--color-accent-hover, #731a27);
-    /* No token covers a 25%-alpha focus ring — closest token
-       (--color-accent-tint) is a 6%-alpha wash meant for tinted
-       backgrounds, not focus rings. Literal kept deliberately. */
-    --pico-primary-focus: rgba(140, 32, 48, 0.25);
-    --pico-primary-inverse: #ffffff;
-    /* Bind Pico's semantic vars to DS tokens so hgroup subtitles, muted
-       borders and card backgrounds inherit the token values instead of
-       Pico's own defaults (which win on specificity over a plain class). */
-    --pico-muted-color: var(--color-text-secondary, #6b6b7a);
-    --pico-muted-border-color: var(--color-border, #e8e8ec);
-    --pico-card-background-color: var(--color-bg, #ffffff);
-}
-
 /* ── Welcome ────────────────────────────────────────────────────────────── */
 /* The full column, so the drawing runs to its edges. */
 .infra-main:has(> .lobby) {
@@ -48,6 +21,10 @@
     --rest: 19rem;
     --art-h: clamp(13rem, 100dvh - var(--rest), 32.35rem);
     isolation: isolate;
+    /* The drawing (white paper) is multiplied onto the canvas, so its sky has no edge. The ground reaches as far as it does. */
+    margin-inline: calc(-1 * var(--space-md));
+    padding-inline: var(--space-md);
+    background: var(--color-canvas);
 }
 .lobby-welcome h1 {
     margin: 0 0 var(--space-sm);
@@ -67,6 +44,7 @@
     margin: calc(var(--art-h) * -0.2) calc(-1 * var(--space-md)) 0;
     position: relative;
     z-index: -1;
+    mix-blend-mode: multiply;
     /* Narrow: astronaut and command center stay in view. Low: cuts mostly the rocks, never the sky under the text. */
     object-fit: cover;
     object-position: 28% 25%;
@@ -83,9 +61,6 @@
     .lobby-welcome h1 {
         font-size: 1.25rem;
     }
-    .lobby :is(h1, h2) {
-        letter-spacing: 0.2em;
-    }
 }
 /* ── Run card grid ──────────────────────────────────────────────────────── */
 .lobby-run-grid {
@@ -95,40 +70,13 @@
     margin-top: 0.75rem;
 }
 
-/* PicoCSS article cards — full accent frame + beveled top-right corner,
-   matching components/core/Card.jsx (accent-filled outer frame, clipped
-   corner) and the same bevel shape as dialogs.css's .sol-modal. Inset
-   box-shadow is clipped along with the box by clip-path, so the frame
-   traces the cut corner without a separate layer/markup change. Per the
-   design guide ("a card uses a border OR a shadow, never both") this is
-   frame-only — no drop-shadow. */
+/* Panel look (red frame): controls.css. */
 .lobby-run-card {
     position: relative;
     margin: 0;
-    padding: var(--card-padding, 1.5rem);
-    background: var(--color-bg, #ffffff);
-    color: var(--color-text-primary, #1a1a1e);
-    border: none;
-    box-shadow: inset 0 0 0 2px var(--color-accent, #8c2030);
-    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
-}
-
-/* The inset frame is clipped away along the bevel; redraw the diagonal. */
-.lobby-run-card::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 16px;
-    height: 16px;
-    pointer-events: none;
-    background: linear-gradient(
-        to top right,
-        transparent calc(50% - 2px),
-        var(--color-accent, #8c2030) calc(50% - 2px),
-        var(--color-accent, #8c2030) 50%,
-        transparent 50%
-    );
+    padding: var(--card-padding);
+    background: var(--color-bg);
+    color: var(--color-text-primary);
 }
 
 .lobby-run-card header {
@@ -145,9 +93,9 @@
 
 .lobby-run-card header h3 {
     margin: 0;
-    font-size: var(--text-h3-size, 1.1rem);
-    font-weight: var(--text-h3-weight, 600);
-    color: var(--color-text-primary, #1a1a1e);
+    font-size: var(--text-h3-size);
+    font-weight: var(--text-h3-weight);
+    color: var(--color-text-primary);
 }
 
 .lobby-run-card footer {
@@ -163,39 +111,20 @@
 
 /* Sol progress label */
 .lobby-sol-progress {
-    font-size: var(--text-meta-size, 0.85rem);
-    color: var(--color-text-secondary, #6b6b7a);
+    font-size: var(--text-meta-size);
+    color: var(--color-text-secondary);
     margin-bottom: 0.25rem;
 }
 
-/* PicoCSS <progress> — reuses the accent-fill pseudo-element pattern already
-   established in infra.css (.run-result__obj-progress). */
 .lobby-run-card progress {
-    appearance: none;
-    height: 0.5rem;
     margin-bottom: 0.5rem;
-    border-radius: var(--radius-sm, 4px);
-    overflow: hidden;
-    background: var(--color-surface, #f7f7f5);
-    border: none;
-}
-.lobby-run-card progress::-webkit-progress-bar {
-    background: var(--color-surface, #f7f7f5);
-}
-.lobby-run-card progress::-webkit-progress-value {
-    background: var(--color-accent, #8c2030);
-    border-radius: var(--radius-sm, 4px);
-}
-.lobby-run-card progress::-moz-progress-bar {
-    background: var(--color-accent, #8c2030);
-    border-radius: var(--radius-sm, 4px);
 }
 
 /* Status pills — same shape/tone contract as the design system's StatusBadge */
 .lobby-status-pill {
     display: inline-block;
     padding: 0.15em 0.6em;
-    border-radius: var(--radius-sm, 4px);
+    border-radius: var(--radius-sm);
     font-size: 0.78rem;
     font-weight: 600;
     text-transform: uppercase;
@@ -203,7 +132,7 @@
     white-space: nowrap;
 }
 .lobby-status-pill--completed {
-    background: var(--color-success, #27ae60);
+    background: var(--color-success);
     color: #fff;
 }
 .lobby-status-pill--failed {
@@ -214,23 +143,23 @@
 /* PicoCSS <details>/<summary> in cards */
 .lobby-run-card details {
     margin-top: 0.75rem;
-    font-size: var(--text-meta-size, 0.85rem);
+    font-size: var(--text-meta-size);
 }
 .lobby-run-card details summary {
     cursor: pointer;
-    color: var(--color-accent, #8c2030);
-    font-size: var(--text-meta-size, 0.85rem);
+    color: var(--color-accent);
+    font-size: var(--text-meta-size);
     padding: 0.25rem 0;
 }
 
 /* Section headings */
 .lobby-section-heading {
-    font-size: var(--text-h3-size, 1.1rem);
-    font-weight: var(--text-h3-weight, 600);
+    font-size: var(--text-h3-size);
+    font-weight: var(--text-h3-weight);
     margin: 1.75rem 0 0.25rem;
     padding-bottom: 0.35rem;
-    border-bottom: 1px solid var(--color-border, #e8e8ec);
-    color: var(--color-text-primary, #1a1a1e);
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text-primary);
 }
 .lobby .sr-only + .lobby-section-heading {
     margin-top: 0;
@@ -239,20 +168,6 @@
 /* ── New-run action row ─────────────────────────────────────────────────── */
 .lobby-new-run-row {
     margin-top: var(--space-md);
-}
-
-/* Abandon-run button — outlined danger action, kept visually secondary to
-   the primary "Continue" button in the same footer. */
-button.lobby-btn-danger-outline.outline {
-    color: var(--color-danger);
-    border-color: var(--color-danger);
-    background-color: transparent;
-}
-button.lobby-btn-danger-outline.outline:hover:not(:disabled),
-button.lobby-btn-danger-outline.outline:focus-visible {
-    color: #ffffff;
-    background-color: var(--color-danger);
-    border-color: var(--color-danger);
 }
 
 .lobby-highscore-scroll {
@@ -270,7 +185,7 @@ button.lobby-btn-danger-outline.outline:focus-visible {
 .lobby-highscore-table td {
     padding: 0.55rem 0.75rem;
     text-align: left;
-    border-bottom: 1px solid var(--color-border, #e8e8ec);
+    border-bottom: 1px solid var(--color-border);
     vertical-align: middle;
 }
 .lobby-highscore-table thead th {
@@ -278,15 +193,15 @@ button.lobby-btn-danger-outline.outline:focus-visible {
     font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: var(--color-text-secondary, #6b6b7a);
-    border-bottom: 2px solid var(--color-border, #e8e8ec);
+    color: var(--color-text-secondary);
+    border-bottom: 2px solid var(--color-border);
 }
 .lobby-highscore-table tbody tr:last-child td {
     border-bottom: none;
 }
 .lobby-highscore-table tbody tr:hover td {
-    background: var(--color-surface, #f7f7f5);
-    transition: background var(--duration-fast, 0.15s) var(--ease-standard, ease);
+    background: var(--color-surface);
+    transition: background var(--duration-fast) var(--ease-standard);
 }
 .lobby-highscore-score {
     text-align: right !important;
@@ -311,7 +226,7 @@ button.lobby-btn-danger-outline.outline:focus-visible {
     .lobby-highscore-table tr {
         margin-bottom: 0.6rem;
         padding: 0.35rem 0.75rem;
-        border: 1px solid var(--color-border, #e8e8ec);
+        border: 1px solid var(--color-border);
         border-radius: 6px;
     }
     .lobby-highscore-table td,
@@ -327,15 +242,15 @@ button.lobby-btn-danger-outline.outline:focus-visible {
         content: attr(data-label);
         flex: none;
         font-size: 0.75rem;
-        color: var(--color-text-secondary, #6b6b7a);
+        color: var(--color-text-secondary);
     }
 }
 .lobby-hs-meta {
     font-size: 0.78rem;
-    color: var(--color-text-secondary, #6b6b7a);
+    color: var(--color-text-secondary);
 }
 
 /* ── Highscore section spacing ──────────────────────────────────────────── */
 .lobby-highscore-heading {
-    margin-top: var(--space-lg, 2rem);
+    margin-top: var(--space-lg);
 }

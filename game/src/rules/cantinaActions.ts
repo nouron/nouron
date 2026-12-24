@@ -106,7 +106,7 @@ export function negotiateChance(state: GameState): number {
   return Math.min(base + bonus, Math.round(config.game.bar.trade_terms.negotiate_chance_max * 100));
 }
 
-/** A failed negotiation is not an error: the AP are spent and the offer is gone. */
+/** A failed negotiation is not an error: the AP are spent and the offer is closed. */
 export function negotiate(state: GameState, rollKey: number): void {
   const offer = openOffer(state, rollKey);
   if (offer.negotiated) fail('bar_offer_already_negotiated');
@@ -120,7 +120,7 @@ export function negotiate(state: GameState, rollKey: number): void {
   const success = roll(state, offer.rollKey * 7919 + state.tick * 131, 0, 99) < negotiateChance(state);
   payAp(state, cost);
   if (!success) {
-    state.cantina.offers = state.cantina.offers.filter((o) => o !== offer);
+    offer.accepted = true; // closed; it stays in the list so the other guests keep their spots
     return;
   }
   offer.negotiated = true;
@@ -311,10 +311,9 @@ export function converse(state: GameState, character: string, ap: number): void 
   if (!Number.isInteger(ap) || ap < 1) fail('invalid_ap');
   if (!Object.values<number>(rules.conversation_options).includes(ap)) fail('invalid_option');
   const known = state.cantina.relationships.find((r) => r.character === character);
-  // Somebody sitting in the cantina today can be talked to before the first trade.
-  const here = presentCharacters(state).includes(character);
   if (!(character in config.characters)) fail('unknown_entity');
-  if (!known && character !== BARTENDER && !here) fail('not_met');
+  // Only somebody who sits in the cantina today, met before or not (owner 2026-12-24).
+  if (character !== BARTENDER && !presentCharacters(state).includes(character)) fail('not_present');
   const level = known?.level ?? 0;
   if (level >= rules.max_level) fail('max_level');
   if (levelOf(state, BAR) < requiredLevel(ap)) fail('conversation_option_locked');

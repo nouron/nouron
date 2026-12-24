@@ -23,12 +23,7 @@
     font-size: 0.65rem;
     font-weight: 700;
     line-height: 1;
-    font-family:
-        system-ui,
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        sans-serif;
+    font-family: var(--font-body);
     /* Offset slightly so it sits above the tab text baseline */
     vertical-align: middle;
     margin-left: 0.1rem;
@@ -46,15 +41,15 @@
     gap: 0.75rem;
     min-height: 44px;
     margin-top: 0.5rem;
-    background: #ffffff;
+    background: var(--color-canvas);
     font-size: 0.8rem;
 }
 
 .comm-sol-divider h2 {
     margin: 0;
-    font: 600 0.72rem system-ui, sans-serif;
+    font: 700 1rem var(--font-display);
     letter-spacing: 0.06em;
-    color: var(--color-text-secondary, #6b6b7a);
+    color: var(--color-text-secondary);
     animation: none;
 }
 
@@ -62,7 +57,7 @@
     content: "";
     flex: 1;
     height: 1px;
-    background: #e8e8ec;
+    background: var(--color-border);
 }
 
 .comm-sol-divider a {
@@ -80,21 +75,13 @@
     display: flex;
     align-items: center;
     gap: 0.65rem;
-    padding: 0.55rem 0;
-    border-bottom: 1px solid #f0f0f4;
+    margin-bottom: 4px;
+    padding: 0.5rem 0.75rem;
+    border-left: 3px solid var(--color-border-strong);
+    background: var(--face-panel);
     font-size: 0.875rem;
-    color: #1a1a1e;
-    font-family:
-        system-ui,
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        sans-serif;
-}
-
-.comm-entry:last-child,
-.comm-entry:has(+ .comm-sol-divider) {
-    border-bottom: none;
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
 }
 
 /* ── Entry label ──────────────────────────────────────────────────────────── */
@@ -114,8 +101,8 @@
 .comm-entry-collapsed {
     flex-shrink: 0;
     font-size: 0.7rem;
-    color: var(--color-text-secondary, #6b6b7a);
-    background: #f0f0f4;
+    color: var(--color-text-secondary);
+    background: var(--color-border);
     padding: 0.1rem 0.45rem;
     border-radius: var(--radius-pill);
     font-weight: 600;
@@ -126,17 +113,12 @@
 
 .comm-nexus-card {
     background: #ffffff;
-    border: 1px solid #e4e4ef;
+    border: 1px solid var(--color-border);
     border-radius: 8px;
     padding: 1rem 1.1rem 0.8rem;
     margin-bottom: 0.75rem;
     /* Use border only — no shadow; consistent with design guide rule */
-    font-family:
-        system-ui,
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        sans-serif;
+    font-family: var(--font-body);
     /* Override PicoCSS <article> default margin/padding */
     display: block;
 }
@@ -163,13 +145,13 @@
     gap: 0.4rem;
     font-size: 0.875rem;
     font-weight: 700;
-    color: #1a1a1e;
+    color: var(--color-text-primary);
     line-height: 1.3;
 }
 
 .comm-nexus-card-title .bi {
     font-size: 0.9rem;
-    color: #6b6b7a;
+    color: var(--color-text-secondary);
     flex-shrink: 0;
 }
 
@@ -177,7 +159,7 @@
 
 .comm-nexus-card-body {
     font-size: 0.85rem;
-    color: #555563;
+    color: var(--color-text-secondary);
     line-height: 1.65;
     margin: 0 0 0.6rem;
 }
@@ -197,19 +179,14 @@
     text-transform: uppercase;
     letter-spacing: 0.04em;
     white-space: nowrap;
-    font-family:
-        system-ui,
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        sans-serif;
+    font-family: var(--font-body);
     line-height: 1.4;
 }
 
 .comm-nexus-badge--neutral {
-    background: #f0f0f4;
-    color: #6b6b7a;
-    border: 1px solid #d8d8e4;
+    background: var(--color-border);
+    color: var(--color-text-secondary);
+    border: 1px solid var(--color-border);
 }
 
 .comm-nexus-badge--warning {
@@ -241,14 +218,9 @@
 .comm-empty {
     padding: 3rem 1rem;
     text-align: center;
-    color: var(--color-text-secondary, #6b6b7a);
+    color: var(--color-text-secondary);
     font-size: 0.9rem;
-    font-family:
-        system-ui,
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        sans-serif;
+    font-family: var(--font-body);
 }
 
 /* ── Mobile ───────────────────────────────────────────────────────────────── */

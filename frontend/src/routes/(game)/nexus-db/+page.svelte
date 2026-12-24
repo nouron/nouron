@@ -108,9 +108,9 @@
 {#if firstVisit}<InfoSheet screen="nexusdb" ondismiss={() => (firstVisit = false)} />{/if}
 <div class="nexusdb-page">
 	<h1 class="sr-only">{t('colony.nav_nexusdb')}</h1>
-	<div class="nexusdb-tabs" role="tablist">
+	<div class="tab-bar nexusdb-tabs" role="tablist">
 		{#each TABS as k (k)}
-			<button role="tab" aria-selected={tab === k} class:active={tab === k} onclick={() => (tab = k)}>{t(`nexusdb.tab_${k}`)}</button>
+			<button type="button" role="tab" class="plain-tab" class:plain-tab--active={tab === k} aria-selected={tab === k} onclick={() => (tab = k)}>{t(`nexusdb.tab_${k}`)}</button>
 		{/each}
 	</div>
 	{#if tab === 'concepts'}

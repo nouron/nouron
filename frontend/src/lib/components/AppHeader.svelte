@@ -54,7 +54,9 @@
 		top: 0;
 		/* Above the bottom chrome (200) and page panels, so header popups are never covered; MobileSheet (300) stays on top. */
 		z-index: 250;
-		background: var(--color-navbar-bg);
+		background: var(--face-bar);
+		border-bottom: 1px solid var(--color-border-strong);
+		box-shadow: 0 4px 12px rgba(22, 25, 30, 0.12);
 	}
 	.topbar {
 		display: flex;
@@ -67,8 +69,9 @@
 	.logo {
 		font-family: var(--font-display);
 		text-transform: uppercase;
-		letter-spacing: var(--text-h1-tracking);
-		font-size: 0.9rem;
+		font-weight: 700;
+		letter-spacing: var(--text-logo-tracking);
+		font-size: 1.35rem;
 		color: var(--color-text-primary);
 		text-decoration: none;
 		flex-shrink: 0;
@@ -84,7 +87,8 @@
 	}
 	.materials {
 		border-top: 1px solid var(--color-navbar-border);
-		border-bottom: 1px solid var(--color-navbar-border);
+		background: linear-gradient(180deg, #dde2e7 0%, #eceff2 100%);
+		box-shadow: inset 0 2px 4px rgba(22, 25, 30, 0.12);
 	}
 	/* A visible hint already draws the line between itself and the materials. */
 	.app-header :global(.hint-bar-stack:not(:empty) + .materials) {
@@ -98,7 +102,7 @@
 	}
 	@media (max-width: 359px) {
 		.logo {
-			font-size: 0.72rem;
+			font-size: 1.05rem;
 			letter-spacing: 0.16em;
 		}
 	}

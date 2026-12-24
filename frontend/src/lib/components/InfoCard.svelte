@@ -38,7 +38,7 @@
 		flex-direction: column;
 		box-sizing: border-box;
 		background: #fff;
-		border: 1px solid #c0c0d8;
+		border: 1px solid var(--color-border-strong);
 		border-radius: 6px;
 		overflow-y: auto;
 	}
@@ -49,8 +49,8 @@
 		min-height: 3rem;
 		display: grid;
 		place-items: center;
-		background: #f0f0f2;
-		color: var(--color-anthracite, #333);
+		background: var(--color-surface);
+		color: var(--color-anthracite);
 		font-size: 4rem;
 	}
 	.info-card__icon img {
@@ -68,15 +68,13 @@
 	}
 	.info-card__title {
 		margin-block: 1rem 0.5rem;
-		font-size: 1.15rem;
-		font-weight: 600;
-		letter-spacing: 0.03em;
+		font-size: 1.35rem;
 	}
 	.info-card__text {
 		margin-block: 0 1rem;
 		font-size: 0.9rem;
 		line-height: 1.55;
-		color: var(--color-text-secondary, #6b6b78);
+		color: var(--color-text-secondary);
 	}
 	.info-card__dismiss {
 		min-height: 44px;

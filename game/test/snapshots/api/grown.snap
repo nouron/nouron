@@ -7203,8 +7203,8 @@
  "status": 422,
  "answer": {
   "ok": false,
-  "error": "bar_offer_not_found",
-  "message": "⟦colony.bar_offer_not_found⟧"
+  "error": "bar_offer_already_accepted",
+  "message": "⟦colony.bar_offer_already_accepted⟧"
  }
 }
 {
@@ -9536,11 +9536,59 @@
     "ap_spend": 0,
     "ap_for_levelup": 1,
     "level_cap": 5,
+    "met": false,
+    "ap_cap": null,
+    "unlock_level": null,
+    "locked_until": null,
+    "present": true,
+    "conversation": {
+     "cap": {
+      "cap": 2,
+      "spent": 0,
+      "remaining": 2
+     },
+     "talked_today": false,
+     "to_next_level": 1,
+     "options": [
+      {
+       "key": "short",
+       "name": "short",
+       "ap": 1,
+       "cost": 1,
+       "wasted": 0,
+       "capped": false,
+       "available": true,
+       "requires_cantina_level": 1,
+       "locked_line_key": null,
+       "locked_line": null
+      },
+      {
+       "key": "long",
+       "name": "long",
+       "ap": 2,
+       "cost": 2,
+       "wasted": 1,
+       "capped": false,
+       "available": true,
+       "requires_cantina_level": 3,
+       "locked_line_key": null,
+       "locked_line": null
+      }
+     ]
+    },
+    "key": "gambler",
+    "name": "Zara"
+   },
+   {
+    "level": 0,
+    "ap_spend": 0,
+    "ap_for_levelup": 1,
+    "level_cap": 5,
     "met": true,
     "ap_cap": null,
     "unlock_level": null,
     "locked_until": null,
-    "present": false,
+    "present": true,
     "conversation": {
      "cap": {
       "cap": 2,
@@ -9653,7 +9701,8 @@
   },
   "offerSpots": {
    "500": "spot_1",
-   "600": "spot_2"
+   "501": "spot_2",
+   "600": "spot_3"
   },
   "firstVisit": true,
   "offerApCost": 1,

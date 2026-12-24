@@ -273,6 +273,16 @@
 	const apLeft = $derived(s.colony_ap ?? 0);
 	const apSegments = $derived(Math.max(s.ap_breakdown?.total ?? 0, apLeft, 1));
 
+	// A changed value pops once (not when it is first drawn).
+	function pop(el: HTMLElement, value: string | number) {
+		return {
+			update(next: string | number) {
+				if (next !== value) el.animate([{ scale: 1 }, { scale: 1.3, offset: 0.3 }, { scale: 1 }], { duration: 360, easing: 'ease-out' });
+				value = next;
+			}
+		};
+	}
+
 	// Place a popup below its chip, kept inside the viewport (position: fixed).
 	function place(el: HTMLElement) {
 		const host = el.parentElement!.getBoundingClientRect();
@@ -315,16 +325,16 @@
 							/>
 						{/each}
 					</svg>
-					<span class="ap-ring__n">{apLeft}</span>
+					<span class="ap-ring__n" use:pop={apLeft}>{apLeft}</span>
 					<span class="ap-ring__u">AP</span>
 				{:else}
 				<span class={chip.ap ? 'ap-label' : 'res-abbr'}>{chip.abbr ?? chip.label}</span>
 				{#if chip.split}
-					<span class="res-amount res-amount--split" aria-label={String(chip.amount)}
+					<span class="res-amount res-amount--split" use:pop={chip.split[0]} aria-label={String(chip.amount)}
 						><span>{chip.split[0]}</span><span>{chip.split[1]}</span></span
 					>
 				{:else}
-					<span class="res-amount">{chip.amount}</span>
+					<span class="res-amount" use:pop={chip.amount}>{chip.amount}</span>
 				{/if}
 				{/if}
 			</button>
@@ -571,10 +581,26 @@
 		align-items: center;
 		gap: 2px;
 		padding: 0;
-		border-radius: var(--radius-sm);
+		--ctl-bevel: var(--bevel-header);
+		border-radius: 0 var(--bevel-header) 0 var(--bevel-header);
+		/* Same light metal edge on all sides; a band colour (below) replaces it. */
+		border: 1px solid transparent;
+		background:
+			var(--face-command) padding-box,
+			var(--frame-btn-quiet) border-box !important;
 		/* "Euphorisch" must fit the square. */
-		font-size: 0.52rem;
-		letter-spacing: -0.02em;
+		font-size: 0.64rem;
+		letter-spacing: 0;
+	}
+	.chips--top .chip-btn .res-amount {
+		font-family: var(--font-display); /* a word, not a number */
+	}
+	@media (hover: hover) {
+		.chips--top .chip-btn:hover {
+			background:
+				var(--face-btn-hover) padding-box,
+				var(--frame-btn) border-box !important;
+		}
 	}
 	.chips--top .chip-btn .ap-label {
 		display: flex;
@@ -616,7 +642,7 @@
 		corner-shape: round;
 		background: none;
 		color: var(--color-text-primary);
-		font: 700 0.95rem/1 var(--font-body);
+		font: 700 1rem/1 var(--font-mono);
 		font-variant-numeric: tabular-nums;
 		cursor: pointer;
 	}
@@ -707,9 +733,11 @@
 		position: fixed;
 		/* Above the hint bar and everything else inside the header. */
 		z-index: 500;
-		background: var(--color-bg);
-		border: 1px solid var(--color-border);
-		border-radius: 6px;
+		background:
+			var(--face-panel) padding-box,
+			var(--frame-panel) border-box;
+		border: 1px solid transparent;
+		border-radius: var(--bevel-md);
 		box-shadow: var(--shadow-flyout);
 		padding: 0.5rem 0.75rem;
 		display: flex;

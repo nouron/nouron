@@ -1,5 +1,6 @@
 <script lang="ts">
 	// What the player learned about each figure.
+	import '#lib/styles/nexusdb.css';
 	import { onMount } from 'svelte';
 	import { api, ApiError } from '#lib/stores/api.ts';
 	import { characterRole, t } from '#lib/i18n.ts';
@@ -24,12 +25,12 @@
 	<p class="muted">{t('colony.codex_page_intro')}</p>
 
 	{#each characters as c (c.slug)}
-		<details>
-			<summary>
-				<strong>{c.name ?? t('colony.codex_locked_entry')}</strong>
-				{#if c.role}<small class="muted"> — {characterRole(c.slug, c.role)}</small>{/if}
+		<details class="nexusdb-item">
+			<summary class="nexusdb-item-title">
+				<span class="who">{c.name ?? t('colony.codex_locked_entry')}{#if c.role}<small class="muted">{characterRole(c.slug, c.role)}</small>{/if}</span>
 				<span class="count">{c.unlocked.length} / {c.max_entries}</span>
 			</summary>
+			<div class="nexusdb-item-body">
 			{#if c.unlocked.length === 0}
 				<p class="muted">{t('colony.codex_no_entries_yet')}</p>
 			{:else}
@@ -40,6 +41,7 @@
 					{/each}
 				</ul>
 			{/if}
+			</div>
 		</details>
 	{/each}
 </div>
@@ -52,18 +54,23 @@
 		color: var(--color-text-secondary);
 	}
 	details {
-		border-bottom: 1px solid var(--color-border);
-		padding: 0.75rem 0;
+		margin-bottom: var(--space-sm);
 	}
-	summary {
-		cursor: pointer;
+	.who {
+		flex: 1;
+	}
+	small {
+		display: block;
+		font: 400 0.8rem/1.3 var(--font-body);
+		letter-spacing: 0;
+		text-transform: none;
 	}
 	.count {
-		float: inline-end;
-		font-size: 0.85rem;
+		font: 700 0.85rem var(--font-mono);
+		letter-spacing: 0;
 		color: var(--color-text-secondary);
 	}
-	ul {
-		margin: 0.5rem 0 0;
+	.nexusdb-item-body > :is(ul, p) {
+		margin: 0;
 	}
 </style>
