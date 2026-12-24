@@ -274,6 +274,18 @@
     border: 1px solid #b09a40;
 }
 
+/* Round marker on a tile: colonists a building employs. */
+.hex-legend__swatch--colonists {
+    width: 1.35rem;
+    height: 1.35rem;
+    margin: 0.2rem;
+    border-radius: 50%;
+    corner-shape: round;
+    background: #64748b;
+    color: #fff;
+    font-weight: 700;
+}
+
 /* ── Tile card ───────────────────────────────────────────────────────────── */
 
 /* Action strip: quick-action bar above the section header */
@@ -319,10 +331,6 @@
     letter-spacing: 0.04em;
 }
 
-.chip--locked {
-    background: #eee;
-    color: #999;
-}
 .chip--fog {
     background: #f0f0f0;
     color: #888;

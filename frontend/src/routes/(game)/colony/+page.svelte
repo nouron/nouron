@@ -140,9 +140,7 @@
 			relocateApPerHex: data.relocateApPerHex,
 			siteMarkerTooltip: t('colony.site_marker_tooltip'),
 			colonistsTooltip: t('colony.map_colonists'),
-			panState,
-			regolithFallbackTiles: data.regolithFallbackTiles,
-			regolithFallbackTileHint: t('colony.regolith_fallback_tile_hint')
+			panState
 		});
 		if (selectedTile) highlight(selectedTile);
 	}
@@ -512,9 +510,10 @@
 		['hazard', 'legend_hazard'],
 		['impassable', 'legend_impassable'],
 		['event', 'legend_event'],
+		['colonists', 'legend_colonists'],
 		['soon', 'legend_soon_buildable'] // longest text: last, over the full width
 	];
-	const swatchText: Record<string, string> = { zonefog: '+', explorefog: '?' };
+	const swatchText: Record<string, string> = { zonefog: '+', explorefog: '?', colonists: '2' };
 	// Legend swatches show the same scene as the map tile, over the same fill colour.
 	const swatchScene: Record<string, string> = {
 		buildable: 'terrain_empty_2',
