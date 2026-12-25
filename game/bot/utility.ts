@@ -244,7 +244,12 @@ function upgradeValue(b: BotSession, ctx: Ctx, row: w.Row): Estimate {
     if (food > 0) terms['food'] = stream(ctx, food * ctx.prices.organics, 1);
   }
   const output = weighted(ctx, 'task_engineering_output');
-  if (output && weights.w_objective > 0) terms['objective'] = weights.w_objective / Math.max(1, output.target);
+  if (output && weights.w_objective > 0) {
+    terms['objective'] = weights.w_objective / Math.max(1, output.target);
+    // The level is the goal itself, so its Regolith is no loss (as for the command center). Without
+    // this a level costs more than its share of the objective is worth, and the bot hoards.
+    terms['structural'] = regolith * weights.structural_offset;
+  }
   if (id === BIO_FACILITY) selfSufficiency(ctx, terms, config.buildings.bioFacility.max_level);
   return { terms, apCost: Math.max(1, cycleAp - row.apSpent), regolithCost: regolith, cycleAp };
 }

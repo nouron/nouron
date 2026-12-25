@@ -234,3 +234,17 @@ Ergebnis (gemessen, je 144 Läufe; Kontrolle: 18 Läufe einer unveränderten Kop
 A und B widerlegt: weniger Kolonisten je Wohnstufe machen das Spiel leichter. Beobachtet: weniger Hunger, bei A außerdem Bauleistung deutlich öfter erfüllt (zusätzliche Wohnstufen zählen mit). Die Ursache ist nicht belegt. Bauleistung 38 erreicht der Bot in keinem Lauf. Keine Werte geändert.
 
 D (8 Kolonisten, Bauleistung 35, gemessen, 144 Läufe): Siege 3 / 14 / 37 (Basis 6 / 18 / 40, Ziele ≤2 / ~14 / 34–38). Bauleistung in 0 von 60 gestellten Fällen erfüllt; kein Lauf kommt über 34 Gebäudestufen. Die Siegzahlen entsprechen also einem Ziel, das der Bot nicht erreicht; ob ein Mensch 35 erreicht, ist nicht gemessen. Owner 2026-12-22: Bauleistung 35 übernommen, Kolonisten und AP bleiben.
+
+### M23 und M24: Bot verfolgt die Bauleistung (2026-12-25)
+
+Je 144 Läufe (Seeds 1–16), Spielwerte unverändert gegenüber M22 D.
+
+- M23 (Stand nach dem Cantina-Umbau, Beziehungen nur mit Anwesenden): Siege 3 / 14 / 37 wie M22 D, Stammrunde 22 von 24 wie zuvor. Der Bot sprach schon immer nur mit Anwesenden, die Messung sagt also nichts über Spieler, die es anders machten.
+- M24 (Bot-Korrektur: Regolith einer Ausbaustufe zählt nicht als Verlust, wenn die Bauleistung sein Ziel ist). Hypothese: `aimless` unverändert, `focus` erfüllt etwa die Hälfte und kommt auf etwa 42 Siege, `default` kaum besser.
+
+| gemessen | M23 | M24 |
+|---|---|---|
+| Siege `aimless` / `default` / `focus` (je 48) | 3 / 14 / 37 | 3 / 14 / 43 |
+| Bauleistung erfüllt (von je 20 gestellten) | 0 / 0 / 0 | 0 / 1 / 13 |
+
+Hypothese bestätigt. Bauleistung 35 ist erreichbar, wenn man sie verfolgt (`focus`: Sol 56 bis 84), und fällt niemandem nebenbei zu. `default` verfolgt nur die erste Karte; das war in einem der 20 Fälle die Bauleistung, und dieser Lauf erfüllte sie. Die 0 von 60 aus M22 D lagen am Bot, nicht am Zielwert. `focus` liegt mit 43 Siegen jetzt über dem Zielbereich 34–38.

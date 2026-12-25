@@ -3,6 +3,7 @@
 ## 2026-12-25
 
 - Learnings aus den Sessions seit 2026-12-11 in Agenten und Skills übernommen: neuer Skill `nouron-ui-check` mit Prüfliste, gemeinsamer Browser-Helfer `tools/uicheck/lib.cjs` (Spielstand laden, Wischgesten, auch gegen den Build), Agenten-Dateien und Frontend-Konventionen von Resten der PHP-Zeit befreit.
+- Playtest-Bot: Er verfolgt das Ziel Bauleistung jetzt. Bisher zählte er die Regolith-Kosten einer Ausbaustufe voll, ihren Nutzen für das Ziel aber kaum, und ließ billige Ausbauten liegen.
 
 ## 2026-12-24
 
