@@ -26,15 +26,15 @@ Responsives Spiel-UI für Nouron bauen: SvelteKit-SPA in `frontend/` (Svelte 5 m
 - `docs/GDD.md`, `ROADMAP.md`, `CHANGELOG.md` NICHT anfassen.
 
 ## TDD-Hinweis
-Kein JS-Testrunner im Frontend. Braucht eine UI-Interaktion einen neuen API-Endpoint/Response-Contract: Contract mit game-developer klären, der schreibt den Test zuerst (`game/test/`). Frontend-Änderungen im Browser verifizieren (Playwright aus dem Scratchpad, `tools/uicheck/uicheck`: eigener Dev-Server auf Port 5199).
+Kein JS-Testrunner im Frontend. Braucht eine UI-Interaktion einen neuen API-Endpoint/Response-Contract: Contract mit game-developer klären, der schreibt den Test zuerst (`game/test/`). Frontend-Änderungen im Browser verifizieren (siehe „Prüfen“).
 
 ## Aufbau
 - `frontend/src/routes/(game)/` — Seiten im laufenden Run (Layout mit AppHeader + Ressourcenleiste; ohne gestarteten Run → `/lobby`)
-- `frontend/src/routes/(infra)/` — Lobby, Ergebnis, Einstellungen, Codex, Admin
-- `frontend/src/routes/(auth)/` — Login, Registrierung
-- `frontend/src/lib/stores/auth.ts` — `api()` (Bearer-Token, 401 → Logout), `login()`, `register()`
-- `frontend/src/lib/stores/shell.ts` — Kopfdaten (`GET /api/v1/shell`): `refreshShell()`, `setAp()`, `setHint()`
-- `frontend/src/lib/components/` — AppHeader, SolButton, HintBar, ApUpgradeButton, ResText, FirstVisit, Button, DebugBar, …
+- `frontend/src/routes/(infra)/` — Lobby, Ergebnis (`run/[id]`), Einstellungen, Codex
+- `frontend/src/lib/stores/api.ts` — `api()` fragt den Spielkern im Browser, `ApiError`
+- `frontend/src/lib/stores/shell.ts` — Kopfdaten: `refreshShell()`, `setAp()`, `setHint()`; `toast.ts` — `showToast()`
+- `frontend/src/lib/components/` — `EntityCard`/`EntityInfo` (Gebäude, Kenntnis, Schiff), `AdvisorCard`, `InfoCard`, `MobileSheet`, `ApUpgradeButton`, `Res`/`ResText`, …
+- `frontend/src/lib/carousel.svelte.ts`, `cardMotion.ts`, `backCloses.svelte.ts` — Wischen, Kartenbewegung, Zurück-Taste
 - `frontend/src/lib/styles/` — Seiten-CSS; `frontend/src/lib/js/` — framework-freie Zeichner (`colony-hexgrid.js`, `techtree-canvas.js`, `ap-bar.js`)
 - Bilder liegen in `frontend/static/img/`, im Frontend als `/img/…` laden.
 
@@ -42,13 +42,17 @@ Kein JS-Testrunner im Frontend. Braucht eine UI-Interaktion einen neuen API-Endp
 - **Ressourcenleiste live halten**: Jede Aktion, die AP/Ressourcen ändert, danach `refreshShell()` (oder `setAp()` mit dem Wert aus der Antwort). Sonst hinkt die Kopfzeile bis zum nächsten Laden hinterher — häufigster Review-Fund.
 - **Action-Buttons**: während des Requests deaktivieren, Fehler (`{ok:false, error, message}`) als Meldung zeigen.
 - **AP-Kosten** als Chip am Button (Konvention).
-- **Timer**: servergesteuerte Werte, nie Client-Uhr.
+- **Eine Sache = eine Karte = ein Code**: dieselbe Komponente an jedem Ort; nur die Aktionen unterscheiden sich. Kein eigener Desktop-Zweig.
+- **Muster geändert → alle Seiten mit dem Muster mitziehen** (Reiter, Karten, Knöpfe). Nur die gemeldete Seite zu reparieren, war der häufigste Grund für eine zweite Runde.
+- **Nur ein `MobileSheet` zugleich**: Inhalt innen wechseln, sonst schließt sich die neue Karte sofort.
+- **CSS-Reihenfolge** ist im Build anders als im Dev-Server: gleich spezifische Regeln in geteilten Dateien mit Seitenpräfix schreiben.
 - **Hex-Grid** (pointy-top axial): Ring = `max(|q|, |r|, |q+r|)`.
 
 ## Prüfen
 - `cd frontend && npm run check` (svelte-check) muss 0 Fehler/Warnungen melden.
 - Node 22 (`source ~/.nvm/nvm.sh`).
-- Browser-Check Desktop + Handy (390 px), keine Konsolenfehler.
+- Ablauf und Prüfliste aus `.claude/skills/nouron-ui-check/SKILL.md` durchgehen: am Build, Handy (411×821) und Desktop, echte Wischgesten, Bilder selbst ansehen. Im Bericht nennen, was ungeprüft ist.
+- Review-Auftrag: nur Bericht, keine Datei ändern.
 
 ## Output-Format
 Vollständige Svelte-/TS-/CSS-Änderungen. Abhängigkeiten von der lokalen API (`game/src/api`) flaggen. Neue Lang-Keys notieren.

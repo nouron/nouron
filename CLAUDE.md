@@ -104,7 +104,7 @@ Bei reaktivierten/bestehenden Dateien mit Coverage-Lücke (siehe `npx vitest run
 - Owner: Mario (tech.mario@outlook.de)
 - **Balance-Arbeit** (Kosten, AP, Einnahmen, Pacing, Bot-Messungen): zuerst Skill `nouron-balance-pass` und `docs/superpowers/specs/2026-10-16-phase1-pacing-entscheidungen.md` lesen — messen vor rechnen, eine Änderung pro Messung.
 - **Begriffe:** `GLOSSAR.md` (Spielbegriff ↔ Code-Schlüssel ↔ Bedeutung) zuerst lesen. Berichte an den Owner nennen den **Spielbegriff** (Labor, Baustelle, AP-Deckel), den Code-Schlüssel höchstens einmal in Klammern. Neue Entität oder Mechanik bekommt einen Glossar-Eintrag (eine Zeile, ein Satz, keine Zahlen).
-- **Agenten-Aufträge:** Briefing-Vorlage in `.claude/agents/README.md` verwenden; Browser-Checks mit `tools/uicheck/uicheck` (eigener Dev-Server auf Port 5199).
+- **Agenten-Aufträge:** Briefing-Vorlage in `.claude/agents/README.md` verwenden; Browser-Checks nach Skill `nouron-ui-check` (`tools/uicheck/uicheck`, eigener Server auf Port 5199).
 
 ### Pre-commit Lint-Hook
 

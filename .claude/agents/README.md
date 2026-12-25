@@ -7,7 +7,7 @@ Subagenten-Definitionen für Nouron-Projekt.
 | Bereich | Sprache |
 |---|---|
 | TypeScript, JS, CSS, Kommentare im Code | **Englisch** |
-| Konfigurationskeys, DB-Spaltennamen | **Englisch** |
+| Konfigurationskeys, Spielstand-Felder | **Englisch** |
 | `game/src/data/lang/de.json` Werte (User-facing Strings) | **Deutsch** |
 | GDD, ROADMAP, CHANGELOG, ADRs | **Deutsch** |
 | Svelte-Seiten (User-facing Text) | immer via `t('key')` aus `game/src/data/lang/*.json`, nie hardcoded |
@@ -51,9 +51,9 @@ CHANGELOG.md            ← Release-Log pro Session (project-manager)
 
 Jeder Auftrag an einen Agenten enthält diese Blöcke (kurz, aber vollständig; sie fehlen sonst erfahrungsgemäß):
 
-1. **Ziel und Kontext:** eine Zeile Ziel; gemessene Fakten mit Quelle (Datei/Report), nie nur gerechnete Zahlen.
-2. **Grenzen:** welche Dateien erlaubt sind (z. B. nur `game/bot/**` und `game/test/**`); kein Commit/Push; Port 5173 (Dev-Server des Owners) tabu; nichts ändern, was der Browser ausliefert, solange der Owner spielt.
-3. **Läufe:** Tests in `game/` mit `npm test` (oder `npx vitest run <datei>`); Browser-Checks mit `tools/uicheck/uicheck` (eigener Dev-Server auf Port 5199); Bot-Batches mit `npm run bot -- --out=<dir> --jobs=N` (Berichte nach `storage/logs/playtest/<batch>`); nur ein Batch gleichzeitig; `--jobs` bewusst wählen (wenig, wenn der Owner parallel arbeitet).
+1. **Ziel und Kontext:** eine Zeile Ziel; Wünsche des Owners **wörtlich** zitieren, dazu seine schon getroffenen Entscheidungen (Agenten sehen das Memory nicht); gemessene Fakten mit Quelle (Datei/Report), nie nur gerechnete Zahlen.
+2. **Grenzen:** welche Dateien erlaubt sind (z. B. nur `game/bot/**` und `game/test/**`); kein Commit/Push; Ports 5173 und 4173 (Server des Owners) tabu; nichts ändern, was der Browser ausliefert, solange der Owner spielt.
+3. **Läufe:** Tests in `game/` mit `npm test` (oder `npx vitest run <datei>`); Browser-Checks nach Skill `nouron-ui-check` (`tools/uicheck/uicheck`, eigener Server auf Port 5199); Bot-Batches mit `npm run bot -- --out=<dir> --jobs=N` (Berichte nach `storage/logs/playtest/<batch>`); nur ein Batch gleichzeitig; `--jobs` bewusst wählen (wenig, wenn der Owner parallel arbeitet).
 4. **TDD:** Test zuerst, Rot bestätigen, dann Code (`CLAUDE.md`); bei UI-Aufträgen den Test **vor** der Implementierung schreiben.
 5. **Messregeln:** vorab Hypothese mit erwarteten Zahlen; eine Änderung pro Messung; Berichtszahlen als *gemessen* (Quelle) oder *gerechnet* kennzeichnen; eigene Deutungen als *Annahme* (siehe Skill `nouron-balance-pass`). Batches mit Zeitfenster in einen Ordner sortieren und je Zelle die Report-Anzahl prüfen.
 6. **Berichtsformat:** Höchstzeilen nennen, Fakten zuerst, Datei:Zeile für Fundstellen, Überraschungen als eigener Punkt, am Ende Owner-Fragen mit empfohlener Antwort.
