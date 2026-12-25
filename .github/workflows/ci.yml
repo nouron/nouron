@@ -8,6 +8,10 @@ on:
   push:
     branches: [master]
 
+# The checks only read the code.
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
