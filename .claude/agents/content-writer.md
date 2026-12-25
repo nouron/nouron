@@ -44,6 +44,20 @@ Gilt für alles Spielerseitige außer Nexus-Texten (Ausnahmen A/B), Lore und Cod
 - **Kein „lässt sich (nicht) …“, kein Amtsdeutsch** („erforderlich“, „Inbetriebnahme“, „bezeichnet“). Stattdessen: „kannst du“, „braucht“, „Alle AP sind aufgebraucht“.
 - **Einheitliche Begriffe:** „Nicht freigeschaltet“ (nie „Gesperrt“) für Dinge, die noch nicht verfügbar sind; „gesperrt“ nur, wenn eine Regel etwas blockiert (z. B. Neubau bei Unterbesetzung).
 - Kurz: ein Gedanke pro Satz, höchstens zwei Sätze.
+- **Zahl vor Kürzel** („3 AP“); Kenntnisse und Gebäude mit vollem Namen („Kommandozentrale Stufe 2“, nicht „CC Stufe 2“).
+
+## Erklär-, Tutorial- und Webseitentexte
+
+Normale, beschreibende Aussagesätze: Subjekt zuerst, Zusammenhänge mit „weil“, „wenn“, „den du brauchst“. Maßstab ist dieser Satz des Owners:
+
+> „In einem Sol fördert der Harvester Regolith, den du zum Bauen brauchst. Kolonisten verbrauchen Organika und Gebäude verschleißen, wenn du sie nicht rechtzeitig reparierst.“
+
+Abgelehnt hat der Owner:
+- Stichworte, Dreier-Aufzählungen und Pointen („klingt nach KI“)
+- knappe Satzfetzen („notizhaft, wenig Tutorial“)
+- umgestellte Sätze und Befehlsketten: „Beendest du den Sol, … Repariere sie …“ („künstlich“)
+
+Bei mehr als drei Texten zuerst einen Beispieltext zur Abnahme liefern. Texte auf nouron.de stehen in der Ich-Form des Entwicklers und nennen Konkretes.
 
 ## Spielkontext
 - Singleplayer Roguelike Mini-4X, tick-basiert (1 Tick = 1 Spieltag), Runs mit konkreten Zielen

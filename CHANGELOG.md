@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-25
+
+- Learnings aus den Sessions seit 2026-12-11 in Agenten und Skills übernommen: neuer Skill `nouron-ui-check` mit Prüfliste, gemeinsamer Browser-Helfer `tools/uicheck/lib.cjs` (Spielstand laden, Wischgesten, auch gegen den Build), Agenten-Dateien und Frontend-Konventionen von Resten der PHP-Zeit befreit.
+
 ## 2026-12-24
 
 - Zurück-Taste am Handy: Sie schließt zuerst das oberste offene Element (Karte, Untermenü, Popup, Cantina-Gespräch), erst danach wechselt der Bildschirm. Ein gemeinsamer Baustein regelt das (`frontend/src/lib/backCloses.svelte.ts`).

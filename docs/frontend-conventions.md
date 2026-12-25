@@ -1,6 +1,6 @@
 # Nouron — Frontend Engineering Conventions
 
-**Verbindlich für:** Alle Seiten des SvelteKit-Frontends (`frontend/`) und die JSON-API dahinter (`/api/v1`, ADR 0006). Ergänzt `docs/design-system/` (Optik/Tokens/Komponenten) um technische Verträge, die kein Design-System-Export abdeckt — Backend-Response-Contracts, Screen-Kompositionsregeln, Breakpoint-Implementierungsdetails.
+**Verbindlich für:** Alle Seiten des SvelteKit-Frontends (`frontend/`) und die lokale API dahinter (`game/src/api`, ADR 0006 und 0008; sie antwortet im Browser, es gibt keinen Server). Ergänzt `docs/design-system/` (Optik/Tokens/Komponenten) um technische Verträge, die kein Design-System-Export abdeckt — Antwortformate der lokalen API, Screen-Kompositionsregeln, Breakpoint-Implementierungsdetails.
 
 Migriert aus `docs/design-guide.md` (2026-08-01, abgelöst) — nur die Abschnitte ohne visuelles Gegenstück im Design System.
 
@@ -10,17 +10,17 @@ Migriert aus `docs/design-guide.md` (2026-08-01, abgelöst) — nur die Abschnit
 
 ## 1. Live-Sync nach Aktionen (verbindlich)
 
-Kopfzeile und Ressourcenleiste lesen den Store `shell` (`frontend/src/lib/stores/shell.ts`, Quelle `GET /api/v1/shell`). Sie aktualisieren sich nicht von selbst. **Jede Seite mit Aktionen, die AP oder Ressourcen verändern, ruft nach einer erfolgreichen Aktion `refreshShell()` auf** (oder `setAp()` mit dem AP-Wert aus der Antwort, wenn nur AP betroffen sind; `setHint()` für einen mitgelieferten Hinweis).
+Kopfzeile und Ressourcenleiste lesen den Store `shell` (`frontend/src/lib/stores/shell.ts`, Quelle `GET /shell`). Sie aktualisieren sich nicht von selbst. **Jede Seite mit Aktionen, die AP oder Ressourcen verändern, ruft nach einer erfolgreichen Aktion `refreshShell()` auf** (oder `setAp()` mit dem AP-Wert aus der Antwort, wenn nur AP betroffen sind; `setHint()` für einen mitgelieferten Hinweis).
 
 Eine Seite **ohne** diesen Sync gilt als unvollständig — Symptom: Ressourcenleiste hinkt hinterher und korrigiert sich erst beim nächsten Laden.
 
-**Abkürzungen sind fix und werden nie übersetzt:** `Cr`, `Rg`, `Co`, `Or`, `Sup`, `Nav`/`Con`/`Res`/`Eco`/`Str` + `AP` — jeder Kosten-/Ertrags-Chip verwendet dieselbe Abkürzung wie die Resource Bar, nie den ausgeschriebenen Ressourcennamen (auch nicht via `__()`/Lang-Key).
+**Abkürzungen sind fix und werden nie übersetzt:** `Cr`, `Rg`, `Co`, `Or`, `Sup`, `Nav`/`Con`/`Res`/`Eco`/`Str` + `AP` — jeder Kosten-/Ertrags-Chip verwendet dieselbe Abkürzung wie die Resource Bar, nie den ausgeschriebenen Ressourcennamen (auch nicht via Lang-Key).
 
 **„Sol" ohne Kontext ist reserviert** für den absoluten Tageszähler-Chip der Resource Bar. Relative Zeitspannen (Missionsdauer, Cooldowns, Lieferzeiten o.ä.) brauchen ein Präfix (z.B. „Dauer: X Sole"), nie bloß „X Sole" — sonst wirkt es wie derselbe Zähler.
 
 ---
 
-## 2. Fehlerantworten aus AJAX-Aktionen (verbindlich)
+## 2. Fehlerantworten aus Aktionen (verbindlich)
 
 Eine Aktion, die die Spielregeln verbieten, antwortet mit **HTTP 422** und diesem Body:
 
@@ -29,12 +29,12 @@ Eine Aktion, die die Spielregeln verbieten, antwortet mit **HTTP 422** und diese
 ```
 
 - **`error` ist immer ein stabiler Maschinencode** (snake_case), nie Anzeigetext. Er ist der Schlüssel, auf den Code verzweigen und zählen darf.
-- **`message` ist immer der Spielertext** (via `__()`), nie ein Code. Nur er wird angezeigt.
+- **`message` ist immer der Spielertext** (aus der Sprachdatei), nie ein Code. Nur er wird angezeigt.
 - Zusatzkontext kommt als eigene Felder daneben (`ap_type`, `current`, `cost`).
 
-Der umgekehrte Weg — den übersetzten Satz in `error` zu legen — macht das Feld als Schlüssel unbrauchbar: jede Übersetzungsänderung bricht dann still alles, was darauf verzweigt oder aggregiert. Referenz: `ColonyController::fail()`.
+Der umgekehrte Weg — den übersetzten Satz in `error` zu legen — macht das Feld als Schlüssel unbrauchbar: jede Übersetzungsänderung bricht dann still alles, was darauf verzweigt oder aggregiert. Referenz: `fail()` in `game/src/api/actions.ts`.
 
-**Im Frontend:** Aktionen rufen `api(path, { method, body, allowError: true })` (`#lib/stores/auth.ts`) und verzweigen auf das JSON-Feld `res.ok`, nie auf den HTTP-Status — so behält jede Aufrufstelle ihre spezifische Meldung. Ohne `allowError` wirft `api()` bei Nicht-2xx einen `ApiError` (für Datenabrufe). 401 meldet ab. Anzeige immer als `res.message ?? res.error`.
+**Im Frontend:** Aktionen rufen `api(path, { method, body, allowError: true })` (`#lib/stores/api.ts`) und verzweigen auf das JSON-Feld `res.ok`, nie auf den HTTP-Status — so behält jede Aufrufstelle ihre spezifische Meldung. Ohne `allowError` wirft `api()` bei Nicht-2xx einen `ApiError` (für Datenabrufe). Anzeige immer als `res.message ?? res.error`.
 
 **Ohne laufenden Run** antworten die Spiel-Endpunkte mit 409 `{ "ok": false, "error": "run_not_started" }`; das Frontend schickt dann in die Lobby.
 
@@ -132,7 +132,7 @@ Verbindliches Set — keine weiteren Schwellwerte einführen:
 
 | Do | Don't |
 |---|---|
-| Svelte-State + `api()` aus `#lib/stores/auth.ts` für alle Interaktionen | Eigene `fetch()`-Aufrufe am Token vorbei; jQuery/Alpine (entfernt) |
+| Svelte-State + `api()` aus `#lib/stores/api.ts` für alle Interaktionen | Eigene `fetch()`-Aufrufe an der lokalen API vorbei |
 | Container in `em`/`rem` | Fixe `px`-Grössen für Icons und Portraits |
 | Seitenspezifisches CSS im `<style>`-Block der Komponente (automatisch gescoped); geteilte Stylesheets in `lib/styles/` mit Wrapper-Präfix | Globale bare Klassen in geteilten Stylesheets — kollidieren seitenübergreifend |
 | Sekundäre Detail-Zeilen (Werte neben Meta-Labels, Listeneinträge) klein + `font-weight: 500` halten, angelehnt an die Description-Textgröße (~0.8rem) | Body-Werte in Sidebars mit `font-weight: 600–700` + `~0.95rem` — wirkt in schmalen Panels zu groß/prägnant, nicht "modern/elegant/minimal" |

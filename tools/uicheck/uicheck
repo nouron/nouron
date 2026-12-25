@@ -1,30 +1,42 @@
 #!/usr/bin/env bash
-# Dev-Server fuer Browser-Checks auf eigenem Port (5173 gehoert dem Owner). Der Spielstand liegt im Browser,
+# Dev-Server fuer Browser-Checks auf eigenem Port (5173 und 4173 gehoeren dem Owner). Der Spielstand liegt im Browser,
 # jeder neue Playwright-Kontext beginnt also leer.
 #
-#   tools/uicheck/uicheck start    Server starten
-#   tools/uicheck/uicheck status   laeuft er?
-#   tools/uicheck/uicheck stop     Server per PID beenden
+#   tools/uicheck/uicheck start         Dev-Server starten
+#   tools/uicheck/uicheck start build   den fertigen Build ausliefern (wie beim Owner; vorher `npm run build`).
+#                                       CSS wird im Build anders sortiert, Layout deshalb hier pruefen.
+#   tools/uicheck/uicheck status        laeuft er?
+#   tools/uicheck/uicheck stop          Server per PID beenden
 #
 # Ueberschreibbar: UICHECK_PORT=5200 tools/uicheck/uicheck start. Playwright-Vorlage: tools/uicheck/example.js
 set -euo pipefail
 
+SELF="$(realpath "$0")"
 cd "$(dirname "$0")/../../frontend"
 PORT="${UICHECK_PORT:-5199}"
 PIDFILE="${TMPDIR:-/tmp}/uicheck-${PORT}.pid"
 running() { [[ -f "$PIDFILE" ]] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; }
 
-if [[ "$PORT" == "5173" ]]; then
-    echo "Verweigert: Port 5173 gehoert dem Owner." >&2
+if [[ "$PORT" == "5173" || "$PORT" == "4173" ]]; then
+    echo "Verweigert: Port $PORT gehoert dem Owner." >&2
     exit 2
 fi
 
 case "${1:-}" in
 start)
     if ! running; then
-        nohup node_modules/.bin/vite dev --port "$PORT" --strictPort >"${PIDFILE%.pid}.log" 2>&1 </dev/null &
+        PW="$HOME/.cache/nouron-uicheck"
+        [[ -d "$PW/node_modules/playwright-core" ]] || npm i --silent --no-audit --no-fund --prefix "$PW" playwright-core
+        if [[ "${2:-}" == "build" ]]; then
+            [[ -f build/index.html ]] || { echo "Kein Build: erst 'npm run build' in frontend/." >&2; exit 1; }
+            CMD=(npx --yes serve -s build -l "$PORT")
+        else
+            CMD=(node_modules/.bin/vite dev --port "$PORT" --strictPort)
+        fi
+        # Own process group, so stop also ends the children of npx.
+        setsid nohup "${CMD[@]}" >"${PIDFILE%.pid}.log" 2>&1 </dev/null &
         echo $! >"$PIDFILE"
-        sleep 3
+        for _ in {1..30}; do curl -so /dev/null "http://localhost:${PORT}" && break; sleep 0.5; done
     fi
     running || { cat "${PIDFILE%.pid}.log"; exit 1; }
     echo "Bereit: http://localhost:${PORT}  (PID $(cat "$PIDFILE"))"
@@ -33,11 +45,11 @@ status)
     if running; then echo "Server: PID $(cat "$PIDFILE") auf Port ${PORT}"; else echo "Server: aus"; fi
     ;;
 stop)
-    if running; then kill "$(cat "$PIDFILE")"; echo "Server beendet."; else echo "Kein Server."; fi
+    if running; then kill -- "-$(cat "$PIDFILE")"; echo "Server beendet."; else echo "Kein Server."; fi
     rm -f "$PIDFILE" "${PIDFILE%.pid}.log"
     ;;
 *)
-    sed -n 2,9p "$0" | sed 's/^# \{0,1\}//'
+    sed -n 2,11p "$SELF" | sed 's/^# \{0,1\}//'
     exit 1
     ;;
 esac

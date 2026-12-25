@@ -1,6 +1,6 @@
 ---
 name: nouron-balance-pass
-description: Proaktiv einsetzen, auch ohne dass der Owner den Skill nennt, sobald es um Nouron-Balancing geht - Kosten/Einnahmen/AP-Werte ändern, Pacing-Ziele (Phase-1-Ende, Sol-Fenster), Bot-Messungen (game:playtest, Playtest-Bot-Verhalten), "zu teuer/zu schnell/zu langsam", Hebel für Gebäude-, Regolith- oder AP-Werte vorschlagen. Erzwingt Messen vor Rechnen, eine Änderung pro Messung und ein gepflegtes Entscheidungsdokument.
+description: Proaktiv einsetzen, auch ohne dass der Owner den Skill nennt, sobald es um Nouron-Balancing geht - Kosten/Einnahmen/AP-Werte ändern, Pacing-Ziele (Phase-1-Ende, Sol-Fenster), Bot-Messungen (npm run bot, Playtest-Bot-Verhalten), "zu teuer/zu schnell/zu langsam", Hebel für Gebäude-, Regolith- oder AP-Werte vorschlagen. Erzwingt Messen vor Rechnen, eine Änderung pro Messung und ein gepflegtes Entscheidungsdokument.
 ---
 
 # Nouron Balance-Pass
@@ -21,7 +21,9 @@ Verfahren für jede Balancing- oder Pacing-Arbeit. Hintergrund: Am 2026-10-16 kr
 5. **Hypothese vorher notieren.** Vor jeder Messung: welcher eine Hebel ändert sich, welche Zahlen erwarte ich. Eine Änderung pro Messung. Weicht das Ergebnis ab, zuerst mit der Tabelle erklären (welche Zeile hat sich bewegt?), dann erst neuer Hebel.
 6. **Bot-Profil einfrieren.** Bot-Verhalten ist eine fixierte Größe. Änderungen am Bot (Regeln, Erkundung, Extras) sind eigene, benannte Schritte mit Test (TDD), nie ein Nebeneffekt einer Balance-Messung.
 7. **Metriken, die täuschen.** "Rg-Bestand am Ende" ist als Puffer ungeeignet (Bot gibt Reste aus). Puffer = verfügbares Rg bis Phase-1-Ende minus Minimum. Siehe auch Seed-Regel: mind. 8 Seeds, nicht 3; Same-Seed-Vergleiche erst ab Fix vom 2026-09-13 zuverlässig.
-8. **Entscheidungsdokument pflegen.** Neue Erkenntnis -> Zeile in "Messhistorie", geänderte Entscheidung -> Eintrag unter "Änderungen" mit Datum und Abhängigem. Entscheidungen des Owners dürfen sich ändern; jede hat Status (fest/vorläufig) und Auslöser. Eigene Deutungen als Annahme markieren, nie als Owner-Entscheidung.
+8. **Streuung und Nebenwirkung.** Bei 48 Läufen je Profil schwanken Siege um etwa ±4; kleinere Unterschiede sind kein Befund. Ein Hebel kann über eine andere Größe umgekehrt wirken: weniger Kolonisten je Wohnhabitat machten das Spiel leichter, weil der Hunger sank (M22). Deshalb die Kopplungen in der Hypothese nennen.
+9. **Schwierigkeit zuerst per Bot.** Ist es schon für die Bots zu leicht, keinen Handtest vorschlagen (Owner 2026-12-22).
+10. **Entscheidungsdokument pflegen.** Neue Erkenntnis -> Zeile in "Messhistorie", geänderte Entscheidung -> Eintrag unter "Änderungen" mit Datum und Abhängigem. Entscheidungen des Owners dürfen sich ändern; jede hat Status (fest/vorläufig) und Auslöser. Eigene Deutungen als Annahme markieren, nie als Owner-Entscheidung.
 
 ## Messprotokoll
 
