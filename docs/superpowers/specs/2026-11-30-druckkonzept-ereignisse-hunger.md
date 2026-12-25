@@ -248,3 +248,23 @@ Je 144 Läufe (Seeds 1–16), Spielwerte unverändert gegenüber M22 D.
 | Bauleistung erfüllt (von je 20 gestellten) | 0 / 0 / 0 | 0 / 1 / 13 |
 
 Hypothese bestätigt. Bauleistung 35 ist erreichbar, wenn man sie verfolgt (`focus`: Sol 56 bis 84), und fällt niemandem nebenbei zu. `default` verfolgt nur die erste Karte; das war in einem der 20 Fälle die Bauleistung, und dieser Lauf erfüllte sie. Die 0 von 60 aus M22 D lagen am Bot, nicht am Zielwert. `focus` liegt mit 43 Siegen jetzt über dem Zielbereich 34–38.
+
+### M25 bis M27: Bot wägt mehr Aktionen ab (2026-12-25)
+
+Spielwerte unverändert, nur der Bot. Volle Messungen mit 144 Läufen (Seeds 1–16), Zwischenschritte mit weniger Läufen.
+
+- M25 (Selbstversorgung): Der Bot wächst gezielt bis zur geforderten Größe, sichert Agrardom und Wohnhabitate zuerst und repariert vor einem angekündigten Sturm, was sonst eine Stufe verlöre. Nur das Wachstum (M25a) brachte fast nichts, die Reparatur vor dem Sturm den großen Sprung.
+- M26 (je 48 Läufe, jede Aktion einzeln): Verhandeln, Kolonisten-Zulage und verzögerter Import werden genutzt, ändern die Siege aber nicht messbar.
+- M27 (alles zusammen, dazu das Vertrauensziel): Der Bot baut für Vertrauen, solange er es ernähren kann, und legt die nächste Darlehensrate zurück.
+
+| gemessen | M24 | M25 | M27 |
+|---|---|---|---|
+| Siege `aimless` / `default` / `focus` (je 48) | 3 / 14 / 43 | 3 / 25 / 45 | 3 / 25 / 45 |
+| Selbstversorgung erfüllt (von je 14) | 0 / 3 / 5 | 0 / 9 / 9 | 0 / 10 / 10 |
+| Vertrauensziel erfüllt (von je 17) | 5 / 7 / 4 | 5 / 8 / 4 | 5 / 8 / 10 |
+
+Befunde zum Spiel:
+
+- `default` liegt mit 25 Siegen deutlich über dem Ziel (~14), `focus` mit 45 über 34–38. Wer Stürme vorbereitet, verliert kaum noch Stufen.
+- Krankenstation und Medizin lohnen sich kaum. Eine Variante, die gezielt darauf hinarbeitete, verlor Siege: Die Werkstoffe sind im Einkauf kaum bezahlbar, und jede Stufe bringt so viele Esser, dass Hunger mehr Vertrauen kostet, als sie einbringt. Verworfen.
+- Weiter ungenutzt: Berater entlassen, Rückbau, Mission abbrechen, Schiff einem Platz zuweisen.

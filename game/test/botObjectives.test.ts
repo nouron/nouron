@@ -75,6 +75,13 @@ describe('the self-sufficiency objective', () => {
   });
 });
 
+describe('the prosperity objective', () => {
+  it.each(['focus', 'default'])('makes %s raise the trust', async (profile) => {
+    const without = (await colony('task_trade_volume', 99, profile, 30, 20)).resources.trust;
+    expect((await colony('task_colony_prosperity', 99, profile, 30, 20)).resources.trust).toBeGreaterThan(without);
+  });
+});
+
 describe('an announced storm', () => {
   const worn = async (profile: string) => {
     const bot = await BotSession.boot(8, namedProfile(profile, 'labor', 'utility'));

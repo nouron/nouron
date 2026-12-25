@@ -4,6 +4,8 @@
 
 - Learnings aus den Sessions seit 2026-12-11 in Agenten und Skills übernommen: neuer Skill `nouron-ui-check` mit Prüfliste, gemeinsamer Browser-Helfer `tools/uicheck/lib.cjs` (Spielstand laden, Wischgesten, auch gegen den Build), Agenten-Dateien und Frontend-Konventionen von Resten der PHP-Zeit befreit.
 - Playtest-Bot: Er verfolgt das Ziel Bauleistung jetzt. Bisher zählte er die Regolith-Kosten einer Ausbaustufe voll, ihren Nutzen für das Ziel aber kaum, und ließ billige Ausbauten liegen.
+- Playtest-Bot: Vor einem angekündigten Sturm repariert er abgenutzte Gebäude, damit sie keine Stufe verlieren. Für die Selbstversorgung wächst er gezielt, für das Vertrauensziel wächst er nur so weit, wie die eigene Ernte reicht.
+- Playtest-Bot: Drei Aktionen kennt er jetzt zusätzlich und wägt sie ab: Verhandeln in der Cantina, Kolonisten-Zulage, verzögerter Import von Organika. Die nächste Darlehensrate bleibt dabei zurückgelegt.
 
 ## 2026-12-24
 

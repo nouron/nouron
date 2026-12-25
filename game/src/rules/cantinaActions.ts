@@ -52,7 +52,7 @@ function openOffer(state: GameState, rollKey: number): Offer {
 }
 
 /** Corvan's sell lots: no Handelsvorteil, no negotiation. */
-const fixedPrice = (offer: Offer): boolean =>
+export const fixedPrice = (offer: Offer): boolean =>
   config.game.bar.trade_terms.fixed_price_offers && offer.fromMerchant && offer.getResourceId === CREDITS;
 
 /** What a negotiation adds to the goods; an earned success keeps at least the first rank's value. */
