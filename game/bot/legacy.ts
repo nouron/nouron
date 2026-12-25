@@ -5,7 +5,7 @@ import { stormOutlook } from '../src/api/actions.ts';
 import { buildingById, config } from '../src/data.ts';
 import { capBonus } from '../src/rules/ap.ts';
 import { curveYield, knowledgeBlocker, dailySpent } from '../src/rules/knowledge.ts';
-import { levelupRegolith, placementCost, reservesFirstLevel } from '../src/rules/economy.ts';
+import { levelupAp, levelupRegolith, placementCost, reservesFirstLevel } from '../src/rules/economy.ts';
 import { BAR, BIO_FACILITY, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, UPLINK_STATION } from '../src/rules/ids.ts';
 import { presentCharacters } from '../src/rules/presence.ts';
 import { foodNeed, organicsBalance, staffingShare } from '../src/rules/tick.ts';
@@ -157,14 +157,22 @@ const REPAIR_MAINTENANCE_PCT = 0.6;
 const repairClickRegolith = (): number => config.game.repair.sp_per_click * config.game.repair.regolith_per_sp;
 const share = (row: w.Row): number => row.statusPoints / buildingById(row.buildingId).maxStatusPoints;
 
+/** Self-sufficiency starts over after one bad Sol: what feeds and houses the colonists matters most then. */
+const guardsHarvest = (b: BotSession): boolean =>
+  w.preparesFor(b, 'task_self_sufficiency') && w.activeObjective(b, 'task_self_sufficiency');
+const HARVEST_ORDER = [BIO_FACILITY, HOUSING];
+const REPAIR_GUARDED_PCT = 0.9;
+
 function repairCandidate(b: BotSession, below: number, mayPay: boolean): w.Row | null {
   const apOnly = [COMMAND_CENTER, HARVESTER];
   const canPay = mayPay && w.regolith(b) >= repairClickRegolith();
+  const guarded = guardsHarvest(b) ? HARVEST_ORDER : [];
   return (
     b.state.buildings
       .filter((r) => {
         if (r.tileX === null && r.buildingId !== COMMAND_CENTER) return false;
-        if (r.level < 1 || r.statusPoints >= buildingById(r.buildingId).maxStatusPoints * below) return false;
+        const limit = below === REPAIR_MAINTENANCE_PCT && guarded.includes(r.buildingId) ? REPAIR_GUARDED_PCT : below;
+        if (r.level < 1 || r.statusPoints >= buildingById(r.buildingId).maxStatusPoints * limit) return false;
         if (r.buildingId === HARVESTER) {
           const tile = w.tileAt(b, r.tileX, r.tileY);
           if (!w.regolithTile(tile) || (tile.resourceAmount ?? 0) <= 0) return false;
@@ -185,18 +193,52 @@ function maintenanceMaySpendRegolith(b: BotSession): boolean {
   return fitsAbove(b, ccResearchReserve(b), repairClickRegolith());
 }
 
-function secureCandidate(b: BotSession) {
+export function secureCandidate(b: BotSession) {
   const front = stormOutlook(b.state, (key) => key);
   if (!front || front.cap_left < 1 || w.ap(b) < front.secure_cost) return null;
   if (b.profile.horizon <= 1 && front.sols_left > 1) return null;
   const shares = new Map(
     b.state.buildings.filter((r) => r.level > 0).map((r) => [`${r.buildingId}:${r.instanceId}`, share(r)]),
   );
+  const guarded = guardsHarvest(b) ? HARVEST_ORDER : [];
+  const rank = (id: number) => (guarded.includes(id) ? guarded.indexOf(id) : guarded.length);
   return (
     front.buildings
       .filter((r) => !r.secured)
-      .sort(w.by((r) => [shares.get(`${r.building_id}:${r.instance_id}`) ?? 1, r.building_id, r.instance_id]))[0] ??
-    null
+      .sort(
+        w.by((r) => [
+          rank(r.building_id),
+          shares.get(`${r.building_id}:${r.instance_id}`) ?? 1,
+          r.building_id,
+          r.instance_id,
+        ]),
+      )[0] ?? null
+  );
+}
+
+/**
+ * A building in good shape loses no level in a storm, and a few repairs cost less than the level.
+ * The most expensive level goes first.
+ */
+export function repairBeforeStorm(b: BotSession): w.Row | null {
+  if (b.profile.horizon <= 1 || w.ap(b) < 1 || w.regolith(b) < repairClickRegolith()) return null;
+  const front = stormOutlook(b.state, (key) => key);
+  if (!front) return null;
+  const secured = new Set(
+    front.buildings.filter((r) => r.secured).map((r) => `${String(r.building_id)}:${String(r.instance_id)}`),
+  );
+  const levelCost = (r: w.Row) => levelupAp(r.buildingId, r.level);
+  return (
+    b.state.buildings
+      .filter((r) => {
+        if (r.level < 1 || r.buildingId === HARVESTER || secured.has(`${String(r.buildingId)}:${String(r.instanceId)}`))
+          return false;
+        const { maxStatusPoints: max, decayRate } = buildingById(r.buildingId);
+        const missing =
+          max * config.game.encounter.damaged_threshold_pct + decayRate * (front.sols_left + 1) - r.statusPoints;
+        return missing > 0 && Math.ceil(missing / config.game.repair.sp_per_click) <= levelCost(r);
+      })
+      .sort(w.by((r) => [-levelCost(r), -share(r), r.buildingId, r.instanceId]))[0] ?? null
   );
 }
 
@@ -984,6 +1026,7 @@ export function rules(profile: BotSession['profile']): Rule[] {
         instance_id: r.instance_id,
       })(b),
     ),
+    onRow('repair_before_storm', REPAIR, repairBeforeStorm),
     rule('hire_advisor', nextHire, (b, id) => post('hire_advisor', '/advisors/hire', { personell_id: id })(b)),
     rule('promote_advisor', promoteCandidate, (b, id) => post('promote_advisor', `/advisors/${String(id)}/promote`)(b)),
     rule('repay_nexus_loan', repaymentCandidate, post('repay_nexus_loan', '/colony/nexus/repay')),

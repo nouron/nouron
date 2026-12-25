@@ -188,6 +188,18 @@ function selfSufficiency(ctx: Ctx, terms: Record<string, number>, steps: number)
   terms['objective'] = (terms['objective'] ?? 0) + weight / Math.max(1, steps) / 2;
 }
 
+/**
+ * Self-sufficiency only counts from a minimum of fed colonists on, for many Sols in a row. So the farm and
+ * workplaces are worth something until that size is reached, with room for one lost housing level.
+ */
+function selfSufficiencyGrowth(b: BotSession, ctx: Ctx, row: w.Row): number {
+  const weight = ctx.weights.w_objective;
+  if (weight <= 0 || !weighted(ctx, 'task_self_sufficiency')) return 0;
+  if (row.buildingId === BIO_FACILITY) return weight / config.buildings.bioFacility.max_level / 2;
+  const wanted = config.game.run.tasks.task_self_sufficiency.min_fed + config.buildings.housingComplex.supply_cap;
+  return foodNeed(b.state) < wanted ? (weight * w.levelupWorkplaces(row)) / wanted : 0;
+}
+
 function waitingFindValue(b: BotSession, ctx: Ctx, target: number): number {
   let value = 0;
   let large = 0;
@@ -250,7 +262,11 @@ function upgradeValue(b: BotSession, ctx: Ctx, row: w.Row): Estimate {
     // this a level costs more than its share of the objective is worth, and the bot hoards.
     terms['structural'] = regolith * weights.structural_offset;
   }
-  if (id === BIO_FACILITY) selfSufficiency(ctx, terms, config.buildings.bioFacility.max_level);
+  const growth = selfSufficiencyGrowth(b, ctx, row);
+  if (growth > 0) {
+    terms['objective'] = (terms['objective'] ?? 0) + growth;
+    terms['structural'] = regolith * weights.structural_offset;
+  }
   return { terms, apCost: Math.max(1, cycleAp - row.apSpent), regolithCost: regolith, cycleAp };
 }
 
