@@ -5,10 +5,12 @@ import { stormOutlook } from '../src/api/actions.ts';
 import { buildingById, config } from '../src/data.ts';
 import { capBonus } from '../src/rules/ap.ts';
 import { curveYield, knowledgeBlocker, dailySpent } from '../src/rules/knowledge.ts';
-import { levelupRegolith, placementCost, reservesFirstLevel } from '../src/rules/economy.ts';
+import { levelOf, levelupAp, levelupRegolith, placementCost, reservesFirstLevel } from '../src/rules/economy.ts';
 import { BAR, BIO_FACILITY, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, UPLINK_STATION } from '../src/rules/ids.ts';
 import { presentCharacters } from '../src/rules/presence.ts';
-import { foodNeed, organicsBalance, staffingShare } from '../src/rules/tick.ts';
+import { consulRank, unitPrice } from '../src/rules/trade.ts';
+import { fixedPrice, getAmount, negotiateChance } from '../src/rules/cantinaActions.ts';
+import { foodNeed, nextTrust, organicsBalance, staffingShare } from '../src/rules/tick.ts';
 import type { Tile } from '../src/state.ts';
 import type { Answer, BotSession } from './session.ts';
 import * as w from './world.ts';
@@ -104,9 +106,11 @@ function promotionReserve(b: BotSession): number {
 
 // --- own harvest ----------------------------------------------------------
 
+/** Null: this player does not mind buying food. Hunger costs the trust that prosperity needs. */
 function ownHarvestRoom(b: BotSession, focused?: boolean): number | null {
-  if (!(focused ?? w.preparesFor(b, 'task_self_sufficiency')) || !w.activeObjective(b, 'task_self_sufficiency'))
-    return null;
+  const fed = ['task_self_sufficiency', 'task_colony_prosperity'];
+  const cares = (t: string) => ((t === fed[0] ? focused : undefined) ?? w.preparesFor(b, t)) && w.activeObjective(b, t);
+  if (!fed.some(cares)) return null;
   const { harvest, need } = organicsBalance(b.state);
   return harvest - need;
 }
@@ -157,14 +161,22 @@ const REPAIR_MAINTENANCE_PCT = 0.6;
 const repairClickRegolith = (): number => config.game.repair.sp_per_click * config.game.repair.regolith_per_sp;
 const share = (row: w.Row): number => row.statusPoints / buildingById(row.buildingId).maxStatusPoints;
 
+/** Self-sufficiency starts over after one bad Sol: what feeds and houses the colonists matters most then. */
+const guardsHarvest = (b: BotSession): boolean =>
+  w.preparesFor(b, 'task_self_sufficiency') && w.activeObjective(b, 'task_self_sufficiency');
+const HARVEST_ORDER = [BIO_FACILITY, HOUSING];
+const REPAIR_GUARDED_PCT = 0.9;
+
 function repairCandidate(b: BotSession, below: number, mayPay: boolean): w.Row | null {
   const apOnly = [COMMAND_CENTER, HARVESTER];
   const canPay = mayPay && w.regolith(b) >= repairClickRegolith();
+  const guarded = guardsHarvest(b) ? HARVEST_ORDER : [];
   return (
     b.state.buildings
       .filter((r) => {
         if (r.tileX === null && r.buildingId !== COMMAND_CENTER) return false;
-        if (r.level < 1 || r.statusPoints >= buildingById(r.buildingId).maxStatusPoints * below) return false;
+        const limit = below === REPAIR_MAINTENANCE_PCT && guarded.includes(r.buildingId) ? REPAIR_GUARDED_PCT : below;
+        if (r.level < 1 || r.statusPoints >= buildingById(r.buildingId).maxStatusPoints * limit) return false;
         if (r.buildingId === HARVESTER) {
           const tile = w.tileAt(b, r.tileX, r.tileY);
           if (!w.regolithTile(tile) || (tile.resourceAmount ?? 0) <= 0) return false;
@@ -185,19 +197,101 @@ function maintenanceMaySpendRegolith(b: BotSession): boolean {
   return fitsAbove(b, ccResearchReserve(b), repairClickRegolith());
 }
 
-function secureCandidate(b: BotSession) {
+export function secureCandidate(b: BotSession) {
   const front = stormOutlook(b.state, (key) => key);
   if (!front || front.cap_left < 1 || w.ap(b) < front.secure_cost) return null;
   if (b.profile.horizon <= 1 && front.sols_left > 1) return null;
   const shares = new Map(
     b.state.buildings.filter((r) => r.level > 0).map((r) => [`${r.buildingId}:${r.instanceId}`, share(r)]),
   );
+  const guarded = guardsHarvest(b) ? HARVEST_ORDER : [];
+  const rank = (id: number) => (guarded.includes(id) ? guarded.indexOf(id) : guarded.length);
   return (
     front.buildings
       .filter((r) => !r.secured)
-      .sort(w.by((r) => [shares.get(`${r.building_id}:${r.instance_id}`) ?? 1, r.building_id, r.instance_id]))[0] ??
-    null
+      .sort(
+        w.by((r) => [
+          rank(r.building_id),
+          shares.get(`${r.building_id}:${r.instance_id}`) ?? 1,
+          r.building_id,
+          r.instance_id,
+        ]),
+      )[0] ?? null
   );
+}
+
+/**
+ * A building in good shape loses no level in a storm, and a few repairs cost less than the level.
+ * The most expensive level goes first.
+ */
+export function repairBeforeStorm(b: BotSession): w.Row | null {
+  if (b.profile.horizon <= 1 || w.ap(b) < 1 || w.regolith(b) < repairClickRegolith()) return null;
+  const front = stormOutlook(b.state, (key) => key);
+  if (!front) return null;
+  const secured = new Set(
+    front.buildings.filter((r) => r.secured).map((r) => `${String(r.building_id)}:${String(r.instance_id)}`),
+  );
+  const levelCost = (r: w.Row) => levelupAp(r.buildingId, r.level);
+  return (
+    b.state.buildings
+      .filter((r) => {
+        if (r.level < 1 || r.buildingId === HARVESTER || secured.has(`${String(r.buildingId)}:${String(r.instanceId)}`))
+          return false;
+        const { maxStatusPoints: max, decayRate } = buildingById(r.buildingId);
+        const missing =
+          max * config.game.encounter.damaged_threshold_pct + decayRate * (front.sols_left + 1) - r.statusPoints;
+        return missing > 0 && Math.ceil(missing / config.game.repair.sp_per_click) <= levelCost(r);
+      })
+      .sort(w.by((r) => [-levelCost(r), -share(r), r.buildingId, r.instanceId]))[0] ?? null
+  );
+}
+
+// --- stipend, haggling, delayed import ---
+/** What is left for optional spending after the next loan instalment and the upkeep. */
+const looseCredits = (b: BotSession): number => spendableCredits(b) - w.repaymentReserve(b, true) - w.upkeepGap(b);
+
+const plans = (b: BotSession): boolean => b.profile.horizon > 1;
+
+/** The cheapest stipend that keeps the streak of the prosperity objective alive, if it can be kept up. */
+export function stipendTier(b: BotSession): string | null {
+  const task = 'task_colony_prosperity';
+  if (!w.preparesFor(b, task) || !w.activeObjective(b, task)) return null;
+  const gap = (config.game.trust.bands.find((x) => x.key === 'content')?.min ?? 0) - nextTrust(b.state);
+  if (gap <= 0) return null;
+  const events: Partial<Record<string, number>> = config.game.trust.events;
+  const tier = Object.entries(config.game.stipend.tiers)
+    .sort(w.by(([, t]) => [t.cost]))
+    .find(([, t]) => (events[t.event_key] ?? 0) >= gap);
+  if (!tier) return null;
+  const goal = b.state.run.objectives.find((o) => o.taskKey === task);
+  const sols = Math.min(b.profile.horizon, (goal?.target ?? 0) - (goal?.streak ?? 0));
+  return looseCredits(b) >= tier[1].cost * Math.max(1, sols) ? tier[0] : null;
+}
+
+/** Haggling closes the offer when it fails, so it only pays for offers that are hardly worth taking. */
+export async function haggle(b: BotSession) {
+  if (!plans(b) || consulRank(b.state) < 1 || w.ap(b) < config.game.bar.ap_cost_negotiate) return null;
+  const offer = await barOffer(b);
+  if (!offer || offer.negotiated || fixedPrice(offer)) return null;
+  const prices: Partial<Record<number, number>> = { 1: 1, ...config.game.bar.base_prices };
+  const paid = offer.giveAmount * (prices[offer.giveResourceId] ?? 0);
+  const gain = (negotiated: boolean) =>
+    getAmount(b.state, { ...offer, negotiated }) * (prices[offer.getResourceId] ?? 0) - paid;
+  return (negotiateChance(b.state) / 100) * gain(true) > gain(false) ? offer : null;
+}
+
+/** Food takes some Sols to arrive: ordered as soon as the stock will not last that long. */
+export function delayedImport(b: BotSession): { resource_id: number; amount: number } | null {
+  if (!plans(b) || !w.uplinkStanding(b)) return null;
+  const delays: Partial<Record<string, number>> = config.game.economy.delayed_import_delivery_ticks;
+  const sols = (delays[String(levelOf(b.state, UPLINK_STATION))] ?? 5) + 1;
+  const { harvest, need } = organicsBalance(b.state);
+  const ordered = b.state.nexusImports.filter((i) => i.resourceId === 5).reduce((sum, i) => sum + i.amount, 0);
+  if (w.organics(b) + ordered >= sols * (need - harvest)) return null;
+  const missing = (sols + b.profile.horizon) * (need - harvest) - w.organics(b) - ordered;
+  const affordable = Math.floor(looseCredits(b) / unitPrice(b.state, 5));
+  const amount = Math.min(missing, affordable);
+  return amount >= need - harvest ? { resource_id: 5, amount } : null;
 }
 
 // --- advisors, merchant, nexus --------------------------------------------
@@ -826,7 +920,7 @@ const balance = (b: BotSession, resourceId: number): number =>
   ({ 1: w.credits(b), 3: w.regolith(b), 4: w.compounds(b), 5: w.organics(b) })[resourceId] ?? 0;
 
 async function barOffer(b: BotSession) {
-  if (w.ap(b) < config.game.bar.ap_cost_accept || w.barLevel(b) < 1) return null;
+  if (w.barLevel(b) < 1) return null;
   const onlyIncome = creditReserveGuardBlocks(b);
   const ccReserve = regolithReserve(b);
   const surplus = w.regolith(b) - ccReserve;
@@ -835,6 +929,7 @@ async function barOffer(b: BotSession) {
       (o) =>
         o.expiresTick > w.tick(b) &&
         !o.accepted &&
+        (o.negotiated || w.ap(b) >= config.game.bar.ap_cost_accept) &&
         (!onlyIncome || o.getResourceId === 1) &&
         (ccReserve <= 0 || o.giveResourceId !== 3 || o.giveAmount <= surplus),
     )
@@ -984,12 +1079,15 @@ export function rules(profile: BotSession['profile']): Rule[] {
         instance_id: r.instance_id,
       })(b),
     ),
+    onRow('repair_before_storm', REPAIR, repairBeforeStorm),
     rule('hire_advisor', nextHire, (b, id) => post('hire_advisor', '/advisors/hire', { personell_id: id })(b)),
     rule('promote_advisor', promoteCandidate, (b, id) => post('promote_advisor', `/advisors/${String(id)}/promote`)(b)),
     rule('repay_nexus_loan', repaymentCandidate, post('repay_nexus_loan', '/colony/nexus/repay')),
     rule('buy_merchant_item', merchantItem, (b, id) =>
       post('buy_merchant_item', `/colony/merchant/buy/${String(id)}`)(b),
     ),
+    rule('pay_stipend', stipendTier, (b, tier) => post('pay_stipend', '/colony/stipend', { tier })(b)),
+    rule('import_food', delayedImport, (b, o) => post('import_food', '/colony/nexus/import-delayed', o)(b)),
     rule('deliver_nexus_order', deliveryCandidate, post('deliver_nexus_order', '/colony/nexus/deliver')),
     rule('import_compounds_for_delivery', deliveryImport, (b, amount) =>
       post('import_compounds_for_delivery', '/colony/nexus/import-compounds', { amount })(b),
@@ -1070,6 +1168,9 @@ export function rules(profile: BotSession['profile']): Rule[] {
       post('resolve_information_encounter', `/colony/bar/information-encounter/${String(c.id)}`, {
         knowledge_id: c.knowledgeId,
       })(b),
+    ),
+    rule('negotiate_bar_offer', haggle, (b, o) =>
+      post('negotiate_bar_offer', `/colony/bar/negotiate/${String(o.rollKey)}`)(b),
     ),
     rule('accept_bar_offer', barOffer, (b, o) =>
       post('accept_bar_offer', `/colony/bar/accept/${String(o.rollKey)}`)(b),

@@ -44,6 +44,7 @@ const WEIGHTS = {
   min_net: 0.01,
 };
 
+const TRUST_MARGIN = 5;
 const sum = (values: number[]): number => values.reduce((a, b) => a + b, 0);
 interface Entry {
   id: number;
@@ -188,6 +189,26 @@ function selfSufficiency(ctx: Ctx, terms: Record<string, number>, steps: number)
   terms['objective'] = (terms['objective'] ?? 0) + weight / Math.max(1, steps) / 2;
 }
 
+/**
+ * Self-sufficiency only counts from a minimum of fed colonists on, for many Sols in a row. So the farm and
+ * workplaces are worth something until that size is reached, with room for one lost housing level.
+ */
+function selfSufficiencyGrowth(b: BotSession, ctx: Ctx, row: w.Row): number {
+  const weight = ctx.weights.w_objective;
+  if (weight <= 0 || !weighted(ctx, 'task_self_sufficiency')) return 0;
+  if (row.buildingId === BIO_FACILITY) return weight / config.buildings.bioFacility.max_level / 2;
+  const wanted = config.game.run.tasks.task_self_sufficiency.min_fed + config.buildings.housingComplex.supply_cap;
+  return foodNeed(b.state) < wanted ? (weight * w.levelupWorkplaces(row)) / wanted : 0;
+}
+
+/** The prosperity objective needs trust above a band for many Sols in a row: worth more until there is a margin. */
+function prosperity(b: BotSession, ctx: Ctx, trust: number): number {
+  if (trust <= 0 || !weighted(ctx, 'task_colony_prosperity')) return 0;
+  const { min_band: key } = config.game.run.tasks.task_colony_prosperity;
+  const wanted = (config.game.trust.bands.find((x) => x.key === key)?.min ?? 0) + TRUST_MARGIN;
+  return b.state.resources.trust < wanted ? (ctx.weights.w_objective * trust) / (2 * TRUST_MARGIN) : 0;
+}
+
 function waitingFindValue(b: BotSession, ctx: Ctx, target: number): number {
   let value = 0;
   let large = 0;
@@ -250,7 +271,11 @@ function upgradeValue(b: BotSession, ctx: Ctx, row: w.Row): Estimate {
     // this a level costs more than its share of the objective is worth, and the bot hoards.
     terms['structural'] = regolith * weights.structural_offset;
   }
-  if (id === BIO_FACILITY) selfSufficiency(ctx, terms, config.buildings.bioFacility.max_level);
+  const growth = selfSufficiencyGrowth(b, ctx, row) + prosperity(b, ctx, trust);
+  if (growth > 0) {
+    terms['objective'] = (terms['objective'] ?? 0) + growth;
+    terms['structural'] = regolith * weights.structural_offset;
+  }
   return { terms, apCost: Math.max(1, cycleAp - row.apSpent), regolithCost: regolith, cycleAp };
 }
 
@@ -346,6 +371,8 @@ function researchValue(b: BotSession, ctx: Ctx, id: number, at: number, apSpent:
   if (breadth && !excluded.includes(key)) objective = breadth;
   objective ??= missionGate(ctx, key, target);
   if (objective && weights.w_objective > 0) terms['objective'] = weights.w_objective / Math.max(1, objective.target);
+  const prospers = prosperity(b, ctx, trust);
+  if (prospers > 0) terms['objective'] = (terms['objective'] ?? 0) + prospers;
   if (id === AGRONOMY) {
     const levels: Record<string, number> = w.knowledgeEntry(AGRONOMY).rules.levelup_costs;
     selfSufficiency(ctx, terms, Math.max(...Object.keys(levels).map(Number)));
