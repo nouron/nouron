@@ -41,6 +41,9 @@ Would never say: „Und wie heißt du?" / "And what's your name?" (He would be a
 - **Sorel:** She pays for people who would not ask, he keeps the tab and says the pot was too full.
 - **The stranger:** Serves her without a question and pours the full glass away. He has understood that she has no papers, nothing more.
 - **Fen:** Says she comes back for his beer. He has tasted it.
+- **Juno:** Keeps the seat against the back wall free for her and holds up the glass when he asks what she would like.
+- **Zara:** Moves her table to the middle when the evening is slow. She pays for the glasses that get knocked over.
+- **Vesper:** Knows as much as she does and sells none of it. She has stopped asking him.
 - **Nexus:** The staff list says Tomas, and he signs it that way.
 
 ## Everyday Life

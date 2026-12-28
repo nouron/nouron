@@ -550,12 +550,12 @@
         "bar_concern_prospector_failure": "You dig until dark and find only dust. \"Nothing,\" Fen says. She is already drawing the next route on her map. \"Then I'll keep looking.\"",
         "bar_concern_mercenary_intro": "\"Got good ears?\" Juno asks. \"A freighter is paying me to test its alarms. Come along and tell me which one is too quiet. Then we split the Credits.\"",
         "bar_concern_mercenary_success": "You raise your hand whenever you hear an alarm. Juno only ever looks at your hand. \"The third one was too quiet, wasn't it?\" She counts out your Credits.",
-        "bar_concern_founder_intro": "Aldra rummages in an old bag. \"I still have blueprints from the first years — maybe some of it is still good today.\"",
-        "bar_concern_founder_success": "The old plans turn out to be usable — much has barely changed since the first years. Aldra nods, satisfied, as if she had known.",
-        "bar_concern_founder_failure": "The plans are too outdated to fit anymore. Aldra sighs. \"Some things stay in the past.\"",
-        "bar_concern_preacher_intro": "Sorel folds her hands. \"A quarrel is brewing in the colony that nobody speaks of openly. Someone has to mediate before it grows.\"",
-        "bar_concern_preacher_success": "The mediation works — not perfectly, but enough. Sorel nods, satisfied. \"That was worth it.\"",
-        "bar_concern_preacher_failure": "The quarrel cannot be settled — if anything, it gets worse. Sorel presses her lips together. \"Some wounds need more than a conversation.\"",
+        "bar_concern_founder_intro": "Aldra smooths out a building plan. \"This is how we built in my old colony. Go through it with me. If it fits here, your next upgrade will take less work.\"",
+        "bar_concern_founder_success": "You redraw two pipes, the rest fits. \"Your next upgrade will take less work now,\" Aldra says. \"Start soon. Back then we waited too long.\"",
+        "bar_concern_founder_failure": "\"There should be a wall here,\" Aldra says. In your colony that's the airlock. She slowly rolls up the plan. \"It only fits my old colony. Pity about the evening.\"",
+        "bar_concern_preacher_intro": "\"Two families are fighting over the warmer quarters,\" Sorel says. \"Come and hear them both, in front of everyone. If it goes well they'll trust you more, if not, less.\"",
+        "bar_concern_preacher_success": "The families take turns now, and the plan hangs in the corridor for all to see. \"Everyone saw how you decided,\" Sorel says. \"That is why they trust you more now.\"",
+        "bar_concern_preacher_failure": "One of the families gets up mid-sentence and leaves. The others look at you. \"They think you had already decided,\" Sorel says. \"So they trust you less.\"",
         "bar_concern_stranger_intro": "The stranger slides you a note that lists nothing but Compounds. \"Leave them outside the airlock tonight. Sometimes there are Credits there afterwards … sometimes nothing.\"",
         "bar_concern_stranger_intro_2": "\"Put a few crates of Compounds behind the radio mast,\" the stranger says. You ask who pays for them. She thinks for a long time. \"Some don't. Some pay very well.\"",
         "bar_concern_stranger_intro_3": "An empty cart stands outside the Cantina. \"Load it with Compounds and leave it,\" the stranger says. \"Mostly it comes back empty. On good nights, full of Credits.\"",
@@ -570,14 +570,14 @@
         "bar_information_expired": "The opportunity has passed.",
         "bar_information_heading": "Tactical information",
         "bar_information_resolve": "Ask further",
-        "bar_information_veteran_drill_buffer": "Deva shows you a move that, when it counts, costs time — the other side's.",
-        "bar_information_veteran_knowledge_boost": "Deva thinks for a moment and passes on a targeted tip.",
-        "bar_information_veteran_narrative_1": "Deva mentions an old deployment in passing — nothing that helps you here.",
-        "bar_information_veteran_narrative_2": "Deva gives you a curt nod and stays silent for the rest of the conversation.",
-        "bar_information_ai_researcher_nav_discount": "Lenn types something into a datapad and hands it to you — the next expedition is prepared.",
-        "bar_information_ai_researcher_knowledge_boost": "Lenn mutters something about mapping algorithms and pushes the notes across to you.",
-        "bar_information_ai_researcher_narrative_1": "Lenn gets lost in a theory you can't quite follow.",
-        "bar_information_ai_researcher_narrative_2": "Lenn seems distracted and quickly changes the subject.",
+        "bar_information_veteran_drill_buffer": "Deva puts down a stopwatch. \"Harvester's out, half of you are sick. Who does what?\" You drill it three times. \"Good. Whichever comes first, it'll hit you less.\"",
+        "bar_information_veteran_knowledge_boost": "\"Ask.\" You ask. Deva answers in four sentences, and you write down all four. \"Anything else? No. Carry on.\"",
+        "bar_information_veteran_narrative_1": "\"Outpost. Eight people, one stove, four months of fog,\" Deva says. \"The cook won every card game.\" That is all she tells you.",
+        "bar_information_veteran_narrative_2": "The door opens, and Deva looks at every face. It is the late shift. \"Go on,\" she says, but you hadn't said anything.",
+        "bar_information_ai_researcher_nav_discount": "\"Go left. No, fine, left.\" Lenn isn't talking to you. Then he slides you a route. \"For your next exploration. All worked out, it won't cost you any work.\"",
+        "bar_information_ai_researcher_knowledge_boost": "\"Maps always lie at the edges, because … is there any soup left? … because nobody's been there.\" Lenn draws it for you. After that you read your maps differently.",
+        "bar_information_ai_researcher_narrative_1": "Lenn explains why machines never want to know what happens next. He listens for a moment. \"All right, you do,\" he says, and carries on about something else entirely.",
+        "bar_information_ai_researcher_narrative_2": "\"Got a capacitor, about so big, no, smaller?\" You don't. \"Then I'll ask Voss,\" Lenn says. He listens. \"And then I'll fit it. And then … I don't know.\"",
         "codex_heading": "Character Codex",
         "codex_entry_bartender_1": "Tomas was behind the counter when it was still a plank on two crates. After your second visit you no longer have to order.",
         "codex_entry_bartender_2": "Tomas has three bars and a circle on his left forearm. The mark belongs to a supply station in the Outer Reach that officially no longer exists.",
@@ -604,26 +604,26 @@
         "codex_entry_corporate_rep_3": "His datapad never leaves him — what is stored on it, he shows to no one.",
         "codex_entry_corporate_rep_4": "He is polite in a way that allows no closeness — friendliness as a tool, not as an offer.",
         "codex_entry_corporate_rep_5": "What he really wants rarely matches what he says — everyone in the Cantina knows that by now.",
-        "codex_entry_founder_1": "Aldra was there when the first structural modules were set — long before the Nexus had a say.",
-        "codex_entry_founder_2": "She still calls every place in the colony by its original name — names nobody else remembers.",
-        "codex_entry_founder_3": "Her plans for the colony envisioned a settlement that sustains itself — not a supply station for corporate interests. Nothing came of it.",
-        "codex_entry_founder_4": "She stayed because she belongs nowhere else — not because she agrees with what became of her colony.",
-        "codex_entry_founder_5": "She watches the Director with a mix of hope and scepticism — as if she had worn that look many times before.",
+        "codex_entry_founder_1": "Aldra once founded and led a colony of her own, somewhere else. Here she is an ordinary colonist who lends a hand with the unloading.",
+        "codex_entry_founder_2": "Aldra often uses the names from her old colony here. When she arranges to meet at the well, she means the airlock, because there is no well here.",
+        "codex_entry_founder_3": "The colonists say that the Nexus took Aldra's old colony away from her. When she is sitting there, she listens and says nothing about it.",
+        "codex_entry_founder_4": "The food once ran out in Aldra's old colony. After that came deliveries from the Nexus, and the corporation has been in charge there ever since.",
+        "codex_entry_founder_5": "Aldra has kept the contract by which the Nexus took over her old colony. It begins \"At the request of the colony's leadership\", and her signature is at the bottom.",
         "codex_entry_gambler_1": "Zara bets on everything, even on which lamp in the corridor will go out next. Half the Cantina is usually watching.",
         "codex_entry_gambler_2": "Zara pays her debts the same evening. That is why the colonists bet against her again, even when they have just lost.",
         "codex_entry_gambler_3": "Zara has no quarters of her own in the colony. Anyone who wants to know where she sleeps may guess, but only for a stake.",
         "codex_entry_gambler_4": "When Corvan is in the colony, Zara gives him a thick letter to take home for her. She pays him the postage without making a bet of it.",
         "codex_entry_gambler_5": "The sender on Zara's letters is the colony's administration, where she has never worked. The smooth ring on her finger was once meant to be engraved with the date of a graduation.",
-        "codex_entry_ai_researcher_1": "Lenn used to work for a research facility close to the Nexus — until the approved parameters were left too far behind.",
-        "codex_entry_ai_researcher_2": "What Lenn is developing stays unsaid — only that it needs computing power the colony barely monitors.",
-        "codex_entry_ai_researcher_3": "The earpiece with the little LED is almost never off — whether a program runs there or something else, remains open.",
-        "codex_entry_ai_researcher_4": "Sometimes Lenn holds half a conversation with someone who isn't there — nobody asks why anymore.",
-        "codex_entry_ai_researcher_5": "Now and then components are needed that appear in no regular catalogue — where else they come from, nobody knows.",
-        "codex_entry_veteran_1": "Deva served thirty years, last as a company commander on security missions at the edge of uncharted sectors.",
-        "codex_entry_veteran_2": "She is not in the colony for military reasons — she was looking for someone, never found them, and stayed.",
-        "codex_entry_veteran_3": "Security protocols and tactical assessments she shares only when she deems the occasion worthy.",
-        "codex_entry_veteran_4": "She never explains the old scar from temple to chin — ask, and you get no answer.",
-        "codex_entry_veteran_5": "She never drinks more than two glasses — and watches everyone who drinks more than she does.",
+        "codex_entry_ai_researcher_1": "Lenn used to build thinking programs in a lab that works for the Nexus. He tried out more than had been approved, so he no longer has a licence.",
+        "codex_entry_ai_researcher_2": "At night Lenn lets the colony's computers work for him, because hardly anyone needs the power then. He has not told anyone what he is building.",
+        "codex_entry_ai_researcher_3": "Lenn searches Voss's crates for parts that nobody else wants. He says out loud what each one is, and Voss remembers every word.",
+        "codex_entry_ai_researcher_4": "A small light is almost always on at Lenn's ear. Sometimes, in the middle of a conversation, he answers someone nobody else can hear.",
+        "codex_entry_ai_researcher_5": "Lenn's earpiece has an old tin with \"Lenn's first program\" written on it in a child's hand. Anyone sitting close to him sometimes hears a quiet voice ask, \"And then?\"",
+        "codex_entry_veteran_1": "Deva served for thirty years and last protected outposts at the edge of the known sectors. Today she gives advice when somebody asks a clear question.",
+        "codex_entry_veteran_2": "Deva drinks two glasses in an evening and never a third. When someone has had too much, she takes them to their quarters and leaves before they can thank her.",
+        "codex_entry_veteran_3": "Deva came to the colony because she was looking for someone. She did not find him, and she stayed.",
+        "codex_entry_veteran_4": "When a ship lands, Deva stands at the airlock and looks every arrival in the face. Then she helps with the unloading, as if that were why she had come.",
+        "codex_entry_veteran_5": "Deva once paid for a flight for her son, and the advance came back without him. Dax always sits a long way from her. She has never asked him why.",
         "codex_entry_stranger_1": "Nobody knows how long the stranger has been coming to the Cantina. Ask around, and every colonist names a different evening.",
         "codex_entry_stranger_2": "The stranger sits over the same glass for hours. It is still almost full when she leaves, and Tomas pours it away without a word.",
         "codex_entry_stranger_3": "Tomas serves her without asking — whatever the reason, only he knows it.",
@@ -634,11 +634,11 @@
         "codex_entry_doctor_3": "In the evening Maret switches the device on her wrist to silent. She still checks every few minutes whether anyone has called.",
         "codex_entry_doctor_4": "Maret is the colony's only doctor. When someone asks when a second one will finally come, she says that nobody is coming.",
         "codex_entry_doctor_5": "The Nexus once approved a second doctor for the colony. The reply turning it down is one sentence long, and it is signed with the infirmary's initials.",
-        "codex_entry_preacher_1": "Sorel quotes no scripture — she argues as if explaining something self-evident that others simply haven't seen yet.",
-        "codex_entry_preacher_2": "She holds a worldview, not a religion — and never lets that distinction go unmentioned.",
-        "codex_entry_preacher_3": "Her influence reaches into questions of how resources are distributed and how the colony treats strangers.",
-        "codex_entry_preacher_4": "She changes the hand-printed cloth around her neck regularly — as if each one had a meaning of its own.",
-        "codex_entry_preacher_5": "Whether she is right about what she preaches is a question nobody in the Cantina dares to ask aloud.",
+        "codex_entry_preacher_1": "People call Sorel a preacher, but she has no scripture. She talks about who gets how much in the colony and who decides that.",
+        "codex_entry_preacher_2": "Sorel kept asking, calmly, until the food rations were posted in the corridor for all to see. Since then everyone can read what they are entitled to.",
+        "codex_entry_preacher_3": "Sorel always wears a printed cloth around her neck and owns several of them. On some evenings she changes it just before the food is ready.",
+        "codex_entry_preacher_4": "Maret sends some of her patients on to Sorel after the examination. They are people who have grown thin and do not want to talk about it.",
+        "codex_entry_preacher_5": "When Sorel wears her blue cloth, Tomas tells certain tables that he made too much stew today. The plates turn up on Sorel's tab later.",
         "codex_entry_prospector_1": "For thirty years Fen has been looking for deposits that the survey teams missed. She comes to the colony to stock up on supplies.",
         "codex_entry_prospector_2": "Fen judges the weight and the value of everything she picks up. She does it even with things nobody wants to sell.",
         "codex_entry_prospector_3": "Fen says she keeps coming back for the beer. Tomas makes no comment, because he has tasted his beer.",
@@ -684,8 +684,16 @@
         "bar_trade_flavor_mechanic_3": "Sarka has nodded off in her chair. She opens her eyes when you sit down. \"I'm awake. I've got something to swap, but be quick, my break's nearly over.\"",
         "bar_trade_flavor_mechanic_run": "Sarka runs her thumb down a maintenance list. \"I go through this again in bed at night, line by line … never mind. I've got something to swap.\"",
         "bar_trade_flavor_mechanic_win": "Sarka ticks something off her list, then crosses the tick out again. \"Ticked off doesn't mean checked. There was this one time … So, want to swap?\"",
-        "story_encounter_preacher": "Sorel speaks calmly of what the colony owes its settlers, smoothing her cloth, lost in thought.",
-        "story_encounter_founder": "Aldra points to a corner of the Cantina and calls it by its old name, one nobody else remembers.",
+        "story_encounter_preacher": "\"The water belongs to everyone,\" Sorel says. \"So everyone may see who gets how much. So the list belongs on the wall.\" She holds out a pen to you.",
+        "story_encounter_preacher_2": "Sorel counts the empty chairs. \"Three are missing. Anyone who is hungry and still doesn't come is ashamed. So we must not ask them about it.\"",
+        "story_encounter_preacher_3": "Two colonists are about to leave when Sorel comes in with a blue cloth around her neck. They sit down again. \"Take your time eating,\" Sorel says.",
+        "story_encounter_preacher_run": "Sorel orders only water. \"I have already eaten,\" she says, for the third evening in a row. Without a word, Tomas puts a full plate in front of her.",
+        "story_encounter_preacher_win": "\"Did you ever have to ask for a plate in front of everyone?\" Sorel asks. You say no. \"I did, once,\" she says. \"That is why nobody here …\" She straightens her cloth.",
+        "story_encounter_founder": "\"Meet me at the well later,\" Aldra says. There is no well here. She thinks for a moment. \"That's what we called it in my old colony. I mean the airlock.\"",
+        "story_encounter_founder_2": "\"How long will the supplies last?\" Aldra asks. You give her a number. \"Did you count them yourself?\" You looked at the list. \"So did I, back then.\"",
+        "story_encounter_founder_3": "Aldra cuts her bread into thin slices with her old knife. \"Who does the bread here belong to?\" she asks. \"Us,\" you say. \"Then see that it stays that way.\"",
+        "story_encounter_founder_run": "\"To Aldra, who had her colony taken by the Nexus!\" someone shouts at the bar and buys her a beer. She slides it over to you. \"You drink it. I haven't earned that.\"",
+        "story_encounter_founder_win": "\"Who do you call when the food runs out?\" Aldra asks. You have no answer. \"I had one, back then,\" she says. \"I'd do it …\" She puts her knife away.",
         "story_encounter_stranger": "\"Is there always a light on in the storeroom at night?\" the stranger asks. You say yes. Only outside does it occur to you that you can't see the storeroom from her seat.",
         "story_encounter_stranger_2": "The stranger asks if you are sleeping better now. You thank her and say yes. In bed it occurs to you that you never told anyone about it.",
         "story_encounter_stranger_3": "\"Did everyone come back today?\" the stranger asks. You nod. On the way home you count the jackets by the airlock anyway. They are all there.",
@@ -1454,8 +1462,8 @@
                 "Not here, not this cramped. Maybe once the cantina is bigger."
             ],
             "bartender": [
-                "I have no room for more here — expand the cantina.",
-                "Barely any elbow room behind this counter. More space, more time for you.",
+                "I have no room for more here. Expand the cantina.",
+                "Three glasses and the counter is full. Build on, and I'll have more time for you.",
                 "Long evenings? I need a bigger cantina for that first."
             ],
             "smuggler": [
@@ -1469,8 +1477,8 @@
                 "I do not discuss details between the door and the counter. Expand the cantina, and I will make the time."
             ],
             "mechanic": [
-                "I am stuck between the door and the counter. Get me a table, then we talk.",
-                "Long talks? Here? Might as well do it in a vent shaft — never mind. Expand first.",
+                "The chair wobbles and the door keeps hitting my back. Expand, then we talk.",
+                "Long talks? Here? Might as well climb into the vent shaft … never mind. Expand first.",
                 "Too cramped. Too loud. Once the cantina is bigger, I will explain everything. Maybe."
             ],
             "corporate_rep": [
@@ -1479,22 +1487,22 @@
                 "Good cooperation needs the right setting. This room does not quite offer it yet."
             ],
             "founder": [
-                "My story is a long one. It needs more than this corner.",
-                "Back then, five of us sat on crates and talked anyway. But for what I want to tell you, expand the cantina.",
-                "Back then there was only a counter here. It has grown already. A little more, and I will sit down with you."
+                "What I have to tell takes a while. Expand the cantina, and I'll set the evening aside.",
+                "Back then, in my old colony, we sat on crates. These days my back wants a chair and some room. Expand the cantina.",
+                "Our cantina was only a counter at first, back then. Build on a little more, and I'll sit down with you."
             ],
             "gambler": [
-                "Nobody plays long at a crowded table. Build on, and I will stay seated.",
+                "There's hardly room for an audience in here! Two to one you'll build on. Then I'll stay seated.",
                 "My big game needs a stage, Director, not a spot standing at the counter! Make the cantina bigger.",
                 "Enough for a quick round. For the long night? That takes more room."
             ],
             "ai_researcher": [
-                "Too loud, too cramped. My head needs more room than this.",
-                "I wanted to tell you about the — no, wait, not here, I cannot think in here. When the cantina is bigger.",
-                "Long thoughts need a quiet table. This cantina does not have one. Not yet."
+                "Too loud in here, I can barely hear him … you, I mean. You. Expand the cantina, then we'll talk.",
+                "I wanted to tell you about the … no, wait, not here, I can't think in here. When the cantina is bigger.",
+                "This takes longer, and I need a table for the parts, and then … yes, exactly. Expand the cantina first."
             ],
             "veteran": [
-                "No back to the wall, no clear view. I do not stay that long here.",
+                "No wall behind me, no view of the door. I won't stay long like this. Expand.",
                 "Short, yes. Long, no. Too cramped. Expand.",
                 "Too many people, too little distance. Bigger cantina, then I stay."
             ],
@@ -1504,28 +1512,28 @@
                 "This place is… still too small. For what there would be to say."
             ],
             "doctor": [
-                "I barely have room to sit. For a long talk we need more space.",
-                "I would like to listen to you longer. But in this crowd nobody truly listens. When the cantina grows.",
-                "A good conversation needs rest, like a wound does. There is none to be found here yet."
+                "I barely have room to sit here. For a long talk we need more space.",
+                "I would like to listen to you longer, but not in this crowd. When the cantina is bigger, I will take the time.",
+                "For a long talk I need some quiet, and here there is always someone coughing. Expand the cantina."
             ],
             "preacher": [
-                "Even the word needs a place where it can breathe.",
-                "Every community grows with its rooms. When this cantina grows, so will our conversations.",
-                "What needs saying does not bear a crowd. Give it a larger room."
+                "If we sit here for long, somebody else has to stand. So expand the cantina, and then we will talk.",
+                "A long talk takes two free chairs. There is hardly one free here, so the cantina has to grow.",
+                "Everyone may hear what I have to say. For that, everyone has to fit in here. Expand the cantina."
             ],
             "prospector": [
-                "More room, more stories. This cramped, I only tell the short ones.",
-                "You do not explain the good sites standing up. Expand the cantina, and I will spread out the map.",
-                "My bag does not even fit under the table here. Longer talks need more space."
+                "This cramped, I only tell the short stories. Build on and you'll get a long one.",
+                "Four paces wide, two of them chairs. Expand the cantina, and I'll stay an evening longer.",
+                "My bag doesn't even fit under the table here. If you want to talk longer, build on."
             ],
             "mercenary": [
-                "Short works. For anything else, this place is too cramped.",
-                "I do not talk long where everyone listens in. Bigger cantina, then we talk.",
-                "Give me a table with some distance. This cantina does not have one yet."
+                "Three people are talking at once here. Which one am I supposed to watch? Expand the cantina, and I'll sit with you.",
+                "See a free chair along the wall? Neither do I. Build on, then we talk.",
+                "Can you see everyone's face from here? No? Then expand the cantina, and we'll talk longer."
             ],
             "scrap_dealer": [
                 "Everything is piled up in here. Make room, then we can talk longer.",
-                "I would have so much to tell you — about valves, about seals, about everything! But I cannot even get my elbows apart in here. Expand!",
+                "I'd have so much to tell you, about valves and about seals and about everything! But I can't even get my elbows apart in here. Expand!",
                 "A long talk needs room for the samples, Director. More cantina, more Voss!"
             ]
         }
