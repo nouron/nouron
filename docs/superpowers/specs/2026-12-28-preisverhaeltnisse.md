@@ -24,6 +24,17 @@ Geprüft wurde die Sorge, billigeres Regolith mache die Frühphase leichter: nic
 
 Grenze der Messung: Begegnungen mit Rohstoffeinsatz sind selten. Wie lohnend sich Voss, Zara und die Gestalt anfühlen, zeigt erst ein Playtest.
 
+### Nachmessung mit 32 Karten (M31/M32)
+
+Der Bot baute in M27 bis M30 die Pflichtgebäude zu spät. Nach der Korrektur (PR #586) wurden alte und neue Preise auf denselben 32 Karten gespielt, 288 Läufe je Seite.
+
+| gemessen | M31 (alte Preise) | M32 (neue Preise) |
+|---|---|---|
+| Siege `aimless` / `default` / `focus` (je 96) | 10 / 35 / 86 | 13 / 38 / 86 |
+| `default` nach Eröffnung Labor / Hangar / Cantina (je 32) | 5 / 9 / 21 | 5 / 7 / 26 |
+
+Phase 2 beginnt im Median in Sol 9 bis 10, nicht in Sol 11. Die Unterschiede zwischen den Preisen liegen in der Streuung (±6). Der Vorsprung der Cantina-Eröffnung besteht schon mit den alten Preisen und ist ein eigenes Thema.
+
 ## Offen (je einzeln messen, Entscheidung Owner)
 
 - Tauschmengen der Gäste nach Wert statt nach Stück.
