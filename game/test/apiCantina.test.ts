@@ -2,6 +2,8 @@
 // recordings (apiCantina*) check the same screens along whole runs.
 import { describe, expect, it } from 'vitest';
 import { createLocalApi } from '../src/api/index.ts';
+import de from '../src/data/lang/de.json' with { type: 'json' };
+import en from '../src/data/lang/en.json' with { type: 'json' };
 import { routes } from '../src/api/routes.ts';
 import { memorySessionStore, parseSession } from '../src/api/session.ts';
 import { cantinaSol } from '../src/rules/cantina.ts';
@@ -118,5 +120,23 @@ describe('cantina commands', () => {
     expect((await current()).merchant.visits[0]?.items[0]?.sold).toBe(true);
     expect(r.body['credits']).toBe((await current()).resources.credits);
     expect((await post(`/colony/merchant/buy/${String(tick * 10)}`)).status).toBe(422);
+  });
+});
+
+describe('cantina lines', () => {
+  it('sends the wording of the Sol for every trading guest', async () => {
+    const { get } = await withBar();
+    const lines = (await get('/cantina'))['lines'] as Record<string, { key: string; unlocked: string | null }>;
+    expect(lines['bar_trade_flavor_mechanic']).toEqual({ key: 'colony.bar_trade_flavor_mechanic', unlocked: null });
+  });
+
+  it.each([de, en])('every variant of a request has its matching outcome', (lang) => {
+    const colony: Record<string, unknown> = lang.colony;
+    const variants = Object.keys(colony).filter((key) => /^bar_concern_.*_intro_/.test(key));
+    for (const key of variants) {
+      expect(colony).toHaveProperty(key.replace('_intro_', '_success_'));
+      const failure = key.replace(/_intro_.*/, '_failure');
+      if (failure in colony) expect(colony).toHaveProperty(key.replace('_intro_', '_failure_'));
+    }
   });
 });

@@ -325,6 +325,44 @@
   "negotiateApCost": 1,
   "hasConsul": true,
   "encounter": null,
+  "lines": {
+   "bar_trade_flavor_smuggler": {
+    "key": "colony.bar_trade_flavor_smuggler",
+    "unlocked": null
+   },
+   "bar_trade_flavor_information_broker": {
+    "key": "colony.bar_trade_flavor_information_broker",
+    "unlocked": null
+   },
+   "bar_trade_flavor_mechanic": {
+    "key": "colony.bar_trade_flavor_mechanic",
+    "unlocked": null
+   },
+   "bar_trade_flavor_doctor": {
+    "key": "colony.bar_trade_flavor_doctor",
+    "unlocked": null
+   },
+   "bar_trade_flavor_prospector": {
+    "key": "colony.bar_trade_flavor_prospector",
+    "unlocked": null
+   },
+   "bar_trade_flavor_mercenary": {
+    "key": "colony.bar_trade_flavor_mercenary",
+    "unlocked": null
+   },
+   "bar_concern_prospector_intro": {
+    "key": "colony.bar_concern_prospector_intro",
+    "unlocked": null
+   },
+   "bar_concern_prospector_success": {
+    "key": "colony.bar_concern_prospector_success",
+    "unlocked": null
+   },
+   "bar_concern_prospector_failure": {
+    "key": "colony.bar_concern_prospector_failure",
+    "unlocked": null
+   }
+  },
   "storyEncounterSlug": null,
   "concern": {
    "id": 102,
@@ -898,6 +936,32 @@
   "negotiateApCost": 1,
   "hasConsul": true,
   "encounter": null,
+  "lines": {
+   "bar_trade_flavor_smuggler": {
+    "key": "colony.bar_trade_flavor_smuggler",
+    "unlocked": null
+   },
+   "bar_trade_flavor_information_broker": {
+    "key": "colony.bar_trade_flavor_information_broker",
+    "unlocked": null
+   },
+   "bar_trade_flavor_mechanic": {
+    "key": "colony.bar_trade_flavor_mechanic",
+    "unlocked": null
+   },
+   "bar_trade_flavor_doctor": {
+    "key": "colony.bar_trade_flavor_doctor",
+    "unlocked": null
+   },
+   "bar_trade_flavor_prospector": {
+    "key": "colony.bar_trade_flavor_prospector",
+    "unlocked": null
+   },
+   "bar_trade_flavor_mercenary": {
+    "key": "colony.bar_trade_flavor_mercenary",
+    "unlocked": null
+   }
+  },
   "storyEncounterSlug": null,
   "concern": null,
   "informationEncounter": null,

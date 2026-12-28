@@ -26,11 +26,11 @@
 			icon: 'bi-hexagon',
 			label: t('colony.nav_group_colony'),
 			href: '',
-			badge: s.unread_nexus_count,
+			badge: s.unread_nexus_count + s.advice_count,
 			children: [
 				{ key: 'cc', icon: 'bi-diagram-2', label: t('command_center.nav_label').replace('zentrale', '\u00ADzentrale'), href: '/command-center' },
 				{ key: 'map', icon: 'bi-map', label: t('colony.nav_map'), href: '/colony' },
-				{ key: 'advisors', icon: 'bi-people', label: t('colony.nav_advisors'), href: '/advisors' },
+				{ key: 'advisors', icon: 'bi-people', label: t('colony.nav_advisors'), href: '/advisors', badge: s.advice_count },
 				{ key: 'log', icon: 'bi-journal-text', label: t('colony.nav_log'), href: '/comm-log', badge: s.unread_nexus_count },
 				{ key: 'nexusdb', icon: 'bi-database', label: t('colony.nav_nexusdb'), href: '/nexus-db' }
 			]

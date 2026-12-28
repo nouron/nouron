@@ -1205,6 +1205,22 @@ export default {
     // explore hint stops firing regardless of current_tick — they have clearly
     // engaged with the mechanic already and do not need further nudging.
     hint_explore_max_explored_tiles: 6,
+
+    // Sols the upkeep hint stays after the first danger of a run (2026-12-28; it
+    // used to rank behind the fallback and never showed).
+    hint_encounter_sols: 2,
+
+    // Advice from the hired advisors (owner 2026-12-28), Sols as displayed. All
+    // values are proposals: three quarters of the bot runs have their path building
+    // at Lv2 by Sol 15-17, the median reaches Lv3 at Sol 23-25, so the advice
+    // speaks to latecomers and does not prescribe an opening.
+    advice: {
+      from_sol: 20, // path building still at Lv1; fields missing for the objective
+      objective_from_sol: 26, // Lv3 missing for an open objective
+      general_until_sol: 70, // later an upgrade without an objective no longer pays
+      min_age_sols: 10, // a building placed late gets time first
+      lab_min_open_levels: 8, // below this the way to lab Lv3 costs more AP than it saves (computed)
+    },
   },
 
   // Hangar mission difficulty and success-chance mechanics (GDD §8b, ADR 0004).

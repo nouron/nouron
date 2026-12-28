@@ -876,6 +876,7 @@
   "hangar_built": false,
   "sciencelab_built": false,
   "unread_nexus_count": 1,
+  "advice_count": 0,
   "sanction_open": false,
   "trust": {
    "band": "stable",

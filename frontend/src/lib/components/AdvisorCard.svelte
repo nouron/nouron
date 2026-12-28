@@ -31,6 +31,7 @@
 		preview_advisor_key: string | null;
 		dismissed_this_tick?: boolean;
 		gains?: Gains;
+		advice?: { key: string; text: string; unread: boolean };
 	};
 	export type Result = {
 		ok: boolean;
@@ -210,6 +211,7 @@
 						? t('advisors.ui_locked_label')
 						: t('advisors.ui_vacant')}
 			</p>
+			{#if slot.advice}<p class="advisor-advice"><ResText text={slot.advice.text} /></p>{/if}
 		</div>
 		<i class="bi bi-arrow-repeat advisor-face__hint" aria-hidden="true"></i>
 	</div>
@@ -343,6 +345,14 @@
 </dialog>
 
 <style>
+	.advisor-advice {
+		margin: 0.6rem 0 0;
+		padding-left: 0.7rem;
+		border-left: 3px solid var(--color-accent);
+		font-size: 0.95rem;
+		line-height: 1.45;
+		text-align: left;
+	}
 	:global(.hire-cost--short) {
 		background: var(--color-danger-bg) !important;
 		border-color: var(--color-danger) !important;

@@ -2,9 +2,10 @@
 	import AdvisorCard, { type Slot, type Result } from '#lib/components/AdvisorCard.svelte';
 	import InfoCard from '#lib/components/InfoCard.svelte';
 	import '#lib/styles/advisors.css';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
+	import { page } from '$app/state';
 	import { api, ApiError } from '#lib/stores/api.ts';
-	import { refreshShell, setAp, setHint, type Shell } from '#lib/stores/shell.ts';
+	import { dismissHint, refreshShell, setAp, setHint, type Shell } from '#lib/stores/shell.ts';
 	import { t } from '#lib/i18n.ts';
 	import { Carousel } from '#lib/carousel.svelte.ts';
 
@@ -28,6 +29,21 @@
 		if ('activeHint' in res) setHint(res.activeHint as Shell['active_hint']);
 		refreshShell();
 	}
+
+	// The hint bar links to the advisor who has advice.
+	const wanted = $derived(page.url.searchParams.get('advisor'));
+	$effect(() => {
+		const i = slots.findIndex((s) => s.key === wanted);
+		if (i >= 0) untrack(() => carousel.goTo(i + off));
+	});
+
+	// Advice counts as read once its card is in the middle.
+	$effect(() => {
+		const advice = slots[carousel.index - off]?.advice;
+		if (!advice?.unread) return;
+		advice.unread = false;
+		void dismissHint(advice.key).then(refreshShell);
+	});
 
 	onMount(() => {
 		api<{ slots: Slot[]; slotInfo: SlotInfo; junior_upkeep: number; first_visit?: boolean }>('/advisors')

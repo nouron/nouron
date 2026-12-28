@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-28
+
+- Rat der Berater: Hält ein Fokus-Gebäude den Spieler auf (Stufe zu niedrig für ein offenes Ziel, Fächer fehlen), sagt es der zuständige Berater als Zitat auf seiner Karte. Hinweisleiste und eine Zahl am Menüpunkt „Berater“ kündigen den Rat einmal pro Run an; keine AP, keine Boni.
+- Drei Hinweise standen hinter dem Rückfall-Hinweis und erschienen nie: Regolith-Vorkommen geht zur Neige (jetzt auch mit Text ohne erkundetes Ausweich-Vorkommen), erste Gefahr, Fundflüge. Sie stehen jetzt davor und enden von selbst.
+- Labor-Texte berichtigt: Das Labor schaltet keine Kenntnisse frei, es zeigt genaue Zahlen und macht Kenntnisse ab Stufe 3 billiger.
+- Hinweise und Beratertexte in normalen Sätzen neu geschrieben und dabei falsche Aussagen berichtigt (Wirkung der Berater, Wahl der Fokus-Gebäude, Vertrauen, Wohnraum). Ein fehlender Text bei zu wenigen freien Kolonisten ist ergänzt, ein Test findet solche Lücken künftig.
+- Sarka, Dax und die Fremde haben neue Gesprächs- und Codex-Texte mit eigener Stimme. Dax' Drohne kommt auch im Text nach einem Sol, wie in der Regel.
+- Cantina-Gespräche haben mehrere Fassungen, die sich abwechseln (zuerst Sarka, Dax und die Fremde). Weitere öffnen sich nach dem ersten beendeten und dem ersten gewonnenen Run und sind im Gespräch gekennzeichnet; sie bringen keine Boni.
+- Neue Vorlage für Figurenblätter (Kern, Stimme, Beziehungen, Alltag, Geheimnis). Sarkas Blatt ist als Muster ausgearbeitet, mit allen fünf Codex-Einträgen.
+- Neuer Skill `nouron-schreibstil`: Regeln und Muster für menschlich klingende Spieltexte an einer Stelle, verbindlich für alle Agenten. Figuren und Lore werden szenisch wie in Film und Spiel geschrieben, nicht wie im Roman.
+
 ## 2026-12-25
 
 - Learnings aus den Sessions seit 2026-12-11 in Agenten und Skills übernommen: neuer Skill `nouron-ui-check` mit Prüfliste, gemeinsamer Browser-Helfer `tools/uicheck/lib.cjs` (Spielstand laden, Wischgesten, auch gegen den Build), Agenten-Dateien und Frontend-Konventionen von Resten der PHP-Zeit befreit.

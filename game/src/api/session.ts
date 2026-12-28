@@ -35,7 +35,6 @@ const profileSchema = z.object({
   locale: z.string(),
   hintsEnabled: z.boolean(),
   dismissed: z.array(z.string()),
-  encounterSeen: z.boolean(),
   codex: z.record(z.string(), int),
   nextRunId: int,
   finishedRuns: z.array(finishedRunSchema),
@@ -53,7 +52,6 @@ export const emptyProfile = (): Profile => ({
   locale: 'de',
   hintsEnabled: true,
   dismissed: [],
-  encounterSeen: false,
   codex: {},
   nextRunId: 1,
   finishedRuns: [],
@@ -91,13 +89,10 @@ export function parseSession(json: string | null): Session {
   return result.data;
 }
 
-const DANGERS = new Set(['encounter.storm_warning', 'encounter.instability_triggered', 'encounter.plague_triggered']);
-
-/** What a call changed about the player rather than the run: dangers seen, a run that ended. */
+/** What a call changed about the player rather than the run: a run that ended. */
 export function settle(session: Session, today: string): void {
   const { run, profile } = session;
   if (!run) return;
-  if (!profile.encounterSeen) profile.encounterSeen = run.state.events.some((e) => DANGERS.has(e.event));
 
   const { status } = run.state.run;
   if (status === 'active' || run.endedAt !== null) return;

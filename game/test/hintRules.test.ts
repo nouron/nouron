@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { config } from '../src/data.ts';
 import { activeHint, hintList } from '../src/rules/hints.ts';
-import { HANGAR, HARVESTER } from '../src/rules/ids.ts';
+import { HARVESTER } from '../src/rules/ids.ts';
 import { newRun } from '../src/rules/newRun.ts';
 import type { GameState } from '../src/state.ts';
 
 const rules = config.game.onboarding;
 const t = (key: string) => key;
-const keys = (state: GameState, seen = false) => hintList(state, t, seen).map((h) => h.key);
+const keys = (state: GameState) => hintList(state, t).map((h) => h.key);
 const fresh = () => newRun(7n);
 
 describe('onboarding hints', () => {
@@ -70,32 +70,39 @@ describe('onboarding hints', () => {
     expect(repair?.textParams).toEqual({ building: expect.stringContaining('techtree.') as string });
   });
 
-  it('remembers a danger from an earlier run, or one in this run', () => {
+  it('explains upkeep in the Sols right after the first danger, then lets go of the bar', () => {
     const state = fresh();
+    state.tick = 20;
     expect(keys(state)).not.toContain('hint_encounter');
-    expect(keys(state, true)).toContain('hint_encounter');
-    state.events.push({ event: 'encounter.storm_warning' } as GameState['events'][number]);
+    const danger = (tick: number) =>
+      state.events.push({ event: 'encounter.storm_warning', tick } as GameState['events'][number]);
+    danger(20);
     expect(keys(state)).toContain('hint_encounter');
+    state.tick = 20 + rules.hint_encounter_sols;
+    expect(keys(state)).not.toContain('hint_encounter');
+    danger(state.tick);
+    expect(keys(state)).not.toContain('hint_encounter');
   });
 
-  it('shows the flight hint once a hangar stands', () => {
+  it('points to find flights while a scanned find waits, a ship is free and none has flown yet', () => {
     const state = fresh();
-    expect(keys(state)).not.toContain('hint_find_flight');
-    state.buildings.push({
-      buildingId: HANGAR,
-      instanceId: 1,
-      level: 1,
+    const tile = state.tiles.find((x) => x.ring > 1);
+    if (!tile) throw new Error('no tile');
+    state.ships.push({
+      id: 1,
+      shipId: 85,
+      bay: 1,
+      state: 'docked',
       statusPoints: 20,
       apSpent: 0,
-      tileX: 1,
-      tileY: 1,
+      deliverAtTick: null,
       pendingUntilTick: null,
-      placedAtTick: 0,
-      outageUntilTick: null,
-      apCapTick: null,
-      apCapSpent: 0,
     });
+    expect(keys(state)).not.toContain('hint_find_flight');
+    Object.assign(tile, { eventType: 'find_small', isExplored: true, isDeepScanned: true });
     expect(keys(state)).toContain('hint_find_flight');
+    state.missions.push({ key: 'mission_find_salvage', state: 'completed' } as GameState['missions'][number]);
+    expect(keys(state)).not.toContain('hint_find_flight');
   });
 
   it('warns when a harvester stands on a nearly empty tile', () => {
@@ -121,7 +128,13 @@ describe('onboarding hints', () => {
     tile.resourceAmount = max;
     expect(keys(state)).not.toContain('hint_harvester_low_regolith');
     tile.resourceAmount = Math.floor(max / 5);
-    expect(keys(state)).toContain('hint_harvester_low_regolith');
+    const spare = state.tiles.find((x) => x !== tile && !x.isColonyZone && (limits[x.tileType] ?? 0) > 0);
+    if (!spare) throw new Error('no second regolith tile');
+    for (const x of state.tiles) if (x !== tile) x.isExplored = false;
+    const low = () => hintList(state, t).find((h) => h.key === 'hint_harvester_low_regolith')?.textKey;
+    expect(low()).toBe('colony.onboarding_hint_harvester_low_regolith_explore');
+    spare.isExplored = true;
+    expect(low()).toBe('colony.onboarding_hint_harvester_low_regolith');
   });
 
   it('tells the player to end the Sol when no AP is left', () => {
@@ -130,6 +143,19 @@ describe('onboarding hints', () => {
     const list = keys(state);
     expect(list).toContain('hint_end_sol');
     expect(list).not.toContain('hint_spend_remaining_ap');
+  });
+
+  it('nothing is ranked behind the fallback, where the bar would never show it', () => {
+    const state = fresh();
+    const ranks = (left: number) => {
+      state.apUsed = { tick: state.tick, amount: left };
+      return hintList(state, t).at(-1);
+    };
+    expect(ranks(999)?.key).toBe('hint_end_sol');
+    const last = ranks(999)?.rank ?? 0;
+    state.tick = 20;
+    state.events.push({ event: 'encounter.storm_warning', tick: 20 } as GameState['events'][number]);
+    expect(hintList(state, t).every((h) => h.rank <= last)).toBe(true);
   });
 
   it('activeHint is the first hint not dismissed, and null when all are', () => {
