@@ -48,7 +48,7 @@ Would never say: „Kennst du zufällig einen …?" / "Do you happen to know a �
 - **Sounds and smells:** A stopwatch clicking, soap, boots that are heard before she speaks.
 
 ## In the Game
-- **Encounter:** The player asks, at no AP cost, and gets one of four outcomes (`game.bar.information_pool.veteran`). Two help and come once per run each, two only tell something.
+- **Encounter:** The player asks, at no AP cost, and gets one of four outcomes (`game.bar.information_pool.veteran`). Two help and come once per run each, two only tell something. She can also bring an ordinary guest offer; that dialog shows no line of hers and opens no codex entry.
 - **Drill:** Softens the next harvester outage or the next wave of illness, whichever comes first (`drill_buffer_reduction_pct`).
 - **Knowledge:** AP for geology or health, the player chooses (`knowledge_boost_ap`, `knowledge_choices`).
 - **Concern:** None.

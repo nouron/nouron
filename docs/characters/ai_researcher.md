@@ -48,7 +48,7 @@ Would never say: „Ich fasse kurz zusammen." / "Let me sum up briefly." (He has
 - **Sounds and smells:** A faint hum in his jacket, solder, cold soup.
 
 ## In the Game
-- **Encounter:** The player asks, at no AP cost, and gets one of four outcomes (`game.bar.information_pool.ai_researcher`). Two help and come once per run each, two only tell something.
+- **Encounter:** The player asks, at no AP cost, and gets one of four outcomes (`game.bar.information_pool.ai_researcher`). Two help and come once per run each, two only tell something. He can also bring an ordinary guest offer; that dialog shows no line of his and opens no codex entry.
 - **Route:** The next field to be explored costs no AP.
 - **Knowledge:** AP for cartography, always that one (`knowledge_boost_ap`, `knowledge_target`).
 - **Concern:** None.

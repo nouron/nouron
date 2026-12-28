@@ -44,6 +44,9 @@ Would never say: „Und wie heißt du?" / "And what's your name?" (He would be a
 - **Juno:** Keeps the seat against the back wall free for her and holds up the glass when he asks what she would like.
 - **Zara:** Moves her table to the middle when the evening is slow. She pays for the glasses that get knocked over.
 - **Vesper:** Knows as much as she does and sells none of it. She has stopped asking him.
+- **Dax, Maret, Deva:** Leaves the storeroom door unlocked for Dax, seats Maret where the door is not in view, clears Deva's glass away after the second drink.
+- **Aldra, Lenn, Orin:** Knows what Aldra means by "the well", puts Lenn's soup within reach, gives Orin the small table beside the counter.
+- **Corvan:** They haggle over the beer at every visit. Corvan always ends up paying the full price.
 - **Nexus:** The staff list says Tomas, and he signs it that way.
 
 ## Everyday Life

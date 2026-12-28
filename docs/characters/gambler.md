@@ -22,7 +22,8 @@ Zara lives off wagers and card games. She has been at the colony for years witho
 - **Afraid of:** Somebody from home walking in and asking for the administration office.
 
 ## Voice
-- **Sentences:** Lively, meant for the whole room. An exclamation, a claim, then the offer.- **Words:** „ich wette", „hältst du dagegen?", „Applaus", „Direktor!". Names odds all the time, but never in the wager dialog, which shows the real terms. Avoids „sicher", „Arbeit" and „zu Hause".
+- **Sentences:** Lively, meant for the whole room. An exclamation, a claim, then the offer.
+- **Words:** „ich wette", „hältst du dagegen?", „Applaus", „Direktor!". Names odds all the time, but never in the wager dialog, which shows the real terms. Avoids „sicher", „Arbeit" and „zu Hause".
 - **Narration:** Shows her audience, or the ring being turned and taken off. The ring moves faster when nobody is looking.
 
 Lines she would say:
@@ -47,17 +48,19 @@ Would never say: „Das hier ist mein Beruf." / "This is what I do for a living.
 - **Sounds and smells:** Metal ring on the tabletop, shuffled cards, laughter a little too early.
 
 ## In the Game
-- **Encounter:** A wager. The player stakes Regolith for a chance of Credits; the stake is gone if it fails (`game.bar.encounter.wager`, `game.bar.encounter.ap_cost_accept`). The dialog shows stake and payout, so no line names them.
+- **Encounter:** A wager. The player stakes Regolith for a chance of Credits; the stake is gone if it fails (`game.bar.encounter.wager`, `game.bar.encounter.ap_cost_accept`). The dialog shows stake and payout, so no line names them. She can also bring an ordinary guest offer; that dialog shows no line of hers.
 - **Concern:** None.
-- **Codex:** Each accepted wager opens the next entry, won or lost.
+- **Codex:** Each accepted wager opens the next entry, won or lost. An ordinary swap does not.
 - **Incidents already told:** dusty or clean boots at the door, a lamp going out, guessing where she sleeps.
 
 ## Secret (authors only)
 **Truth:** Zara left her training shortly before the final exams and wrote home that she had passed. Ever since, her letters have described an office job in the administration, with a desk, a colleague who hums and a view of the hangar. The smooth ring was a present from home, meant to be engraved with the graduation date.
+
 Every run is a new colony: she never recognises the player.
 - **From the start:** She pays Corvan without a bet and never lets the ring rest. It looks like a gambler's tic.
 - **After the first finished run (`_run`, not supported for her yet):** She asks the Director what people in the administration do all day, for a friend.
-- **After the first win (`_win`, not supported for her yet):** She reads out a line from a letter, and it is about the Director's office.- **Never shown:** Her family finding out, a visit, anyone reading the letters over her shoulder.
+- **After the first win (`_win`, not supported for her yet):** She reads out a line from a letter, and it is about the Director's office.
+- **Never shown:** Her family finding out, a visit, anyone reading the letters over her shoulder.
 
 ## Appearance
 A lean woman with sharp facial features, lively dark eyes and a smile that comes too quickly. Her hair is medium length and carelessly styled, but deliberately so. She layers clothing in vivid colours — more conspicuous than most in the colony, without tipping into gaudy. On one finger, a smooth metal ring she alternately spins and removes.

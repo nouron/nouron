@@ -52,7 +52,7 @@ Would never say: „Noch ein Fund, dann höre ich auf." / "One more find and I'l
 - **Concern:** The player follows a lead with her for AP. It can fail, and then the AP are spent and nothing is found (`game.bar.concern`: `ap_cost.prospector`, `success_chance.prospector`).
 - **Reward:** Regolith, a share of the find (`game.bar.concern.prospector.regolith_min`, `regolith_max`). She must stay an occasional chance, not a steady source (GDD §12).
 - **Codex:** Each completed trade opens the next entry. The concern does not.
-- **Incidents already told:** appraising a glass and boots, folding the map, gluing a sole, putting away the stone, a dig that works and one that does not.
+- **Incidents already told:** appraising a glass and boots, swept tracks (in the stranger's codex), folding the map, gluing a sole, putting away the stone, a dig that works and one that does not.
 
 ## Secret (authors only)
 **Truth:** Fen once found a deposit that would have made her rich. Then she would not have had to search any more, and searching is her life. So she told everybody that there was nothing to be had there, crossed the spot out and moved on. The stone in her pocket is from that place. It is the only thing she ever lies about.

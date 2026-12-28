@@ -13,6 +13,7 @@ status: draft
 
 ## Background
 People call Sorel a preacher, but she has no scripture. She talks about who gets how much, how strangers are treated and what the colony owes its settlers.
+
 ## Core
 - **Traits:** calm, tenacious, fair, proud
 - **Quirk:** She has several printed cloths and changes the one around her neck on some evenings, just before the food is ready.

@@ -12,6 +12,7 @@
 - Übersicht über Geheimnisse, Beziehungen und Stimmen aller Cantina-Figuren (`docs/characters/_overview.md`). Tomas, Voss, Maret und Dax haben ausgearbeitete Blätter und neue Codex-Einträge, Maret auch wechselnde Handelstexte.
 - Vesper, Juno, Fen und Zara ausgearbeitet: Blätter, Codex-Einträge, Anliegen und Wette neu geschrieben, die ersten drei mit wechselnden und freischaltbaren Handelstexten.
 - Aldra, Sorel, Deva und Lenn ausgearbeitet: Blätter, Codex-Einträge, Anliegen und Begegnungen. Aldra hat eine andere Kolonie geleitet, nicht die des Spielers (Owner).
+- Orin, Corvan und die Fremde ausgearbeitet, damit sind alle 16 Figurenblätter neu. Beziehungen und Texte sind über alle Blätter hinweg abgeglichen.
 - Neuer Skill `nouron-schreibstil`: Regeln und Muster für menschlich klingende Spieltexte an einer Stelle, verbindlich für alle Agenten. Figuren und Lore werden szenisch wie in Film und Spiel geschrieben, nicht wie im Roman.
 
 ## 2026-12-25
