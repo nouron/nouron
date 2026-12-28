@@ -9,6 +9,7 @@
 - Sarka, Dax und die Fremde haben neue Gesprächs- und Codex-Texte mit eigener Stimme. Dax' Drohne kommt auch im Text nach einem Sol, wie in der Regel.
 - Cantina-Gespräche haben mehrere Fassungen, die sich abwechseln (zuerst Sarka, Dax und die Fremde). Weitere öffnen sich nach dem ersten beendeten und dem ersten gewonnenen Run und sind im Gespräch gekennzeichnet; sie bringen keine Boni.
 - Neue Vorlage für Figurenblätter (Kern, Stimme, Beziehungen, Alltag, Geheimnis). Sarkas Blatt ist als Muster ausgearbeitet, mit allen fünf Codex-Einträgen.
+- Übersicht über Geheimnisse, Beziehungen und Stimmen aller Cantina-Figuren (`docs/characters/_overview.md`). Tomas, Voss, Maret und Dax haben ausgearbeitete Blätter und neue Codex-Einträge, Maret auch wechselnde Handelstexte.
 - Neuer Skill `nouron-schreibstil`: Regeln und Muster für menschlich klingende Spieltexte an einer Stelle, verbindlich für alle Agenten. Figuren und Lore werden szenisch wie in Film und Spiel geschrieben, nicht wie im Roman.
 
 ## 2026-12-25
