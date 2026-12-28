@@ -212,14 +212,13 @@ describe('story figures and acquaintances', () => {
     expect(seen.size).toBeGreaterThan(1);
   });
 
-  it('a story figure unlocks a codex entry and becomes an acquaintance once', () => {
+  it('a story figure becomes an acquaintance once, but its codex only opens for help', () => {
     const state = colony(1);
     sols(state, 200);
-    const unlocked = Object.keys(state.cantina.codex);
-    expect(unlocked.length).toBeGreaterThan(0);
     const names = state.cantina.relationships.map((r) => r.character);
     expect(new Set(names).size).toBe(names.length);
-    for (const slug of bar.story_encounter.slugs) if (unlocked.includes(slug)) expect(names).toContain(slug);
+    expect(names.some((n) => bar.story_encounter.slugs.includes(n as never))).toBe(true);
+    for (const slug of bar.story_encounter.slugs) expect(state.cantina.codex[slug]).toBeUndefined();
   });
 
   it('meet adds a known character once and ignores unknown names', () => {

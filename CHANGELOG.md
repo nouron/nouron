@@ -9,6 +9,11 @@
 - Sarka, Dax und die Fremde haben neue Gesprächs- und Codex-Texte mit eigener Stimme. Dax' Drohne kommt auch im Text nach einem Sol, wie in der Regel.
 - Cantina-Gespräche haben mehrere Fassungen, die sich abwechseln (zuerst Sarka, Dax und die Fremde). Weitere öffnen sich nach dem ersten beendeten und dem ersten gewonnenen Run und sind im Gespräch gekennzeichnet; sie bringen keine Boni.
 - Neue Vorlage für Figurenblätter (Kern, Stimme, Beziehungen, Alltag, Geheimnis). Sarkas Blatt ist als Muster ausgearbeitet, mit allen fünf Codex-Einträgen.
+- Übersicht über Geheimnisse, Beziehungen und Stimmen aller Cantina-Figuren (`docs/characters/_overview.md`). Tomas, Voss, Maret und Dax haben ausgearbeitete Blätter und neue Codex-Einträge, Maret auch wechselnde Handelstexte.
+- Vesper, Juno, Fen und Zara ausgearbeitet: Blätter, Codex-Einträge, Anliegen und Wette neu geschrieben, die ersten drei mit wechselnden und freischaltbaren Handelstexten.
+- Aldra, Sorel, Deva und Lenn ausgearbeitet: Blätter, Codex-Einträge, Anliegen und Begegnungen. Aldra hat eine andere Kolonie geleitet, nicht die des Spielers (Owner).
+- Orin, Corvan und die Fremde ausgearbeitet, damit sind alle 16 Figurenblätter neu. Beziehungen und Texte sind über alle Blätter hinweg abgeglichen.
+- Codex: Bei Aldra, Sorel und der Fremden öffnet sich ein Eintrag nur noch, wenn du ihnen bei ihrem Anliegen hilfst. Bisher genügte es, dass sie in der Cantina saßen.
 - Neuer Skill `nouron-schreibstil`: Regeln und Muster für menschlich klingende Spieltexte an einer Stelle, verbindlich für alle Agenten. Figuren und Lore werden szenisch wie in Film und Spiel geschrieben, nicht wie im Roman.
 - Neue Grundpreise bei Nexus, Corvan und Tauschgästen: Organika ist jetzt dreimal, Werkstoffe neunmal so viel wert wie Regolith. Verkäufe gegen Credits haben überall einen Festpreis, auch Regolith an Gäste. Die Schwierigkeit blieb in der Messung gleich (Spec `2026-12-28-preisverhaeltnisse.md`).
 - Voss, Zara und die namenlose Gestalt zahlen deutlich mehr, Maret verschenkt weniger Werkstoffe. Einsatz, Erfolgschance, AP-Kosten und Laufzeit stehen jetzt vor dem Annehmen im Dialog.
