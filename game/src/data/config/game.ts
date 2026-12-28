@@ -396,7 +396,8 @@ export default {
     // Outcome tiers (GDD §9 table) — SP% thresholds and consequences.
     damaged_threshold_pct: 0.66, // ≥66% SP → Abgewehrt; below → Beschädigt tier starts
     critical_threshold_pct: 0.33, // <33% SP → Kritisch
-    damaged_sp_loss_pct: 0.2, // fraction of max_status_points lost on Beschädigt
+    // 0.2 → 0.5 (Owner 2026-12-28, on trial in his playtest; M28: default 25 → 18 wins, focus 45 → 43).
+    damaged_sp_loss_pct: 0.5, // fraction of max_status_points lost on Beschädigt
   },
 
   // Advisor rank-up: cumulative active_ticks required per rank (rank => ticks).

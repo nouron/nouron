@@ -8270,7 +8270,7 @@
     "building_id": 28,
     "instance_id": 1,
     "level": 1,
-    "status_points": 10.2,
+    "status_points": 4.2,
     "ap_spend": 0,
     "tile_x": 0,
     "tile_y": 1,
@@ -8315,7 +8315,7 @@
     "building_id": 31,
     "instance_id": 1,
     "level": 3,
-    "status_points": 12.4,
+    "status_points": 6.4,
     "ap_spend": 0,
     "tile_x": -1,
     "tile_y": 0,
@@ -8360,7 +8360,7 @@
     "building_id": 41,
     "instance_id": 1,
     "level": 3,
-    "status_points": 12.8,
+    "status_points": 6.8,
     "ap_spend": 0,
     "tile_x": 1,
     "tile_y": 0,
@@ -8405,7 +8405,7 @@
     "building_id": 44,
     "instance_id": 1,
     "level": 3,
-    "status_points": 12.8,
+    "status_points": 6.8,
     "ap_spend": 0,
     "tile_x": -1,
     "tile_y": 1,
@@ -8464,7 +8464,7 @@
     "building_id": 52,
     "instance_id": 1,
     "level": 3,
-    "status_points": 12.4,
+    "status_points": 6.4,
     "ap_spend": 0,
     "tile_x": 0,
     "tile_y": 1,
@@ -8541,7 +8541,7 @@
     "building_id": 54,
     "instance_id": 1,
     "level": 3,
-    "status_points": 12.8,
+    "status_points": 6.8,
     "ap_spend": 0,
     "tile_x": 0,
     "tile_y": -1,
@@ -9743,7 +9743,7 @@
     "open": true,
     "required_level": 1,
     "hangar_level": 3,
-    "hangar_status": 12.8,
+    "hangar_status": 6.8,
     "ship": null
    },
    {
@@ -9751,7 +9751,7 @@
     "open": true,
     "required_level": 1,
     "hangar_level": 3,
-    "hangar_status": 12.8,
+    "hangar_status": 6.8,
     "ship": null
    },
    {
@@ -9759,7 +9759,7 @@
     "open": true,
     "required_level": 2,
     "hangar_level": 3,
-    "hangar_status": 12.8,
+    "hangar_status": 6.8,
     "ship": null
    },
    {
@@ -9767,7 +9767,7 @@
     "open": true,
     "required_level": 3,
     "hangar_level": 3,
-    "hangar_status": 12.8,
+    "hangar_status": 6.8,
     "ship": null
    }
   ],

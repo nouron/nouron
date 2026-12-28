@@ -747,7 +747,7 @@
     "open": true,
     "required_level": 1,
     "hangar_level": 3,
-    "hangar_status": 14,
+    "hangar_status": 8,
     "ship": null
    },
    {
@@ -755,7 +755,7 @@
     "open": true,
     "required_level": 1,
     "hangar_level": 3,
-    "hangar_status": 14,
+    "hangar_status": 8,
     "ship": {
      "id": 1,
      "ship_id": 85,
@@ -847,7 +847,7 @@
     "open": true,
     "required_level": 2,
     "hangar_level": 3,
-    "hangar_status": 14,
+    "hangar_status": 8,
     "ship": null
    },
    {
@@ -855,7 +855,7 @@
     "open": true,
     "required_level": 3,
     "hangar_level": 3,
-    "hangar_status": 14,
+    "hangar_status": 8,
     "ship": null
    }
   ],
@@ -1602,7 +1602,7 @@
     "open": true,
     "required_level": 1,
     "hangar_level": 3,
-    "hangar_status": 14,
+    "hangar_status": 8,
     "ship": null
    },
    {
@@ -1610,7 +1610,7 @@
     "open": true,
     "required_level": 1,
     "hangar_level": 3,
-    "hangar_status": 14,
+    "hangar_status": 8,
     "ship": {
      "id": 1,
      "ship_id": 85,
@@ -1702,7 +1702,7 @@
     "open": true,
     "required_level": 2,
     "hangar_level": 3,
-    "hangar_status": 14,
+    "hangar_status": 8,
     "ship": null
    },
    {
@@ -1710,7 +1710,7 @@
     "open": true,
     "required_level": 3,
     "hangar_level": 3,
-    "hangar_status": 14,
+    "hangar_status": 8,
     "ship": null
    }
   ],
@@ -2284,7 +2284,7 @@
    "open": true,
    "required_level": 1,
    "hangar_level": 3,
-   "hangar_status": 14,
+   "hangar_status": 8,
    "ship": {
     "id": 1,
     "ship_id": 85,
@@ -2420,7 +2420,7 @@
    "open": true,
    "required_level": 1,
    "hangar_level": 3,
-   "hangar_status": 14,
+   "hangar_status": 8,
    "ship": {
     "id": 1,
     "ship_id": 85,
@@ -3518,7 +3518,7 @@
     "open": true,
     "required_level": 1,
     "hangar_level": 3,
-    "hangar_status": 10.4,
+    "hangar_status": 4.4,
     "ship": null
    },
    {
@@ -3526,7 +3526,7 @@
     "open": true,
     "required_level": 1,
     "hangar_level": 3,
-    "hangar_status": 10.4,
+    "hangar_status": 4.4,
     "ship": {
      "id": 1,
      "ship_id": 85,
@@ -3618,7 +3618,7 @@
     "open": true,
     "required_level": 2,
     "hangar_level": 3,
-    "hangar_status": 10.4,
+    "hangar_status": 4.4,
     "ship": null
    },
    {
@@ -3626,7 +3626,7 @@
     "open": true,
     "required_level": 3,
     "hangar_level": 3,
-    "hangar_status": 10.4,
+    "hangar_status": 4.4,
     "ship": null
    }
   ],

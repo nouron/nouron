@@ -9015,10 +9015,16 @@
     "icon": "arrow-down-circle",
     "lines": [
      {
-      "label": "⟦colony.sol_report_wear_label⟧",
-      "detail": "⟦colony.sol_report_wear_detail⟧",
-      "tone": "neutral",
-      "beat": false
+      "label": "⟦techtree.building_sciencelab⟧",
+      "detail": "⟦colony.sol_report_level_to|{\"level\":2}⟧",
+      "tone": "danger",
+      "beat": true
+     },
+     {
+      "label": "⟦techtree.building_bar⟧",
+      "detail": "⟦colony.sol_report_level_to|{\"level\":2}⟧",
+      "tone": "danger",
+      "beat": true
      }
     ]
    },
@@ -9039,12 +9045,12 @@
      },
      {
       "label": "⟦colony.sol_report_food⟧",
-      "detail": "⟦colony.sol_report_food_gap|{\"amount\":18,\"harvest\":15}⟧",
+      "detail": "⟦colony.sol_report_food_gap|{\"amount\":18,\"harvest\":17}⟧",
       "tone": "warning"
      },
      {
       "label": "⟦colony.sol_report_staffing⟧",
-      "detail": "⟦colony.sol_report_understaffed|{\"count\":62,\"pct\":23}⟧",
+      "detail": "⟦colony.sol_report_understaffed|{\"count\":50,\"pct\":26}⟧",
       "tone": "warning"
      }
     ]
@@ -9057,13 +9063,13 @@
      {
       "key": "trust",
       "label": "⟦resources.res_trust⟧",
-      "detail": "0",
+      "detail": "-2",
       "reason": "⟦resources.popup_trust_events⟧ +1",
-      "tone": "neutral",
+      "tone": "danger",
       "band_from": "stable",
       "band_to": "stable",
       "from": 57,
-      "to": 57
+      "to": 55
      },
      {
       "label": "⟦resources.res_credits⟧",
@@ -9179,10 +9185,10 @@
        "cost": 2,
        "wasted": 1,
        "capped": false,
-       "available": true,
+       "available": false,
        "requires_cantina_level": 3,
-       "locked_line_key": null,
-       "locked_line": null
+       "locked_line_key": "pathdepth.error_conversation_option_locked",
+       "locked_line": "⟦pathdepth.error_conversation_option_locked|{\"level\":3}⟧"
       }
      ]
     },
@@ -9227,10 +9233,10 @@
        "cost": 2,
        "wasted": 1,
        "capped": false,
-       "available": true,
+       "available": false,
        "requires_cantina_level": 3,
-       "locked_line_key": null,
-       "locked_line": null
+       "locked_line_key": "pathdepth.error_conversation_option_locked",
+       "locked_line": "⟦pathdepth.error_conversation_option_locked|{\"level\":3}⟧"
       }
      ]
     },
@@ -9275,10 +9281,10 @@
        "cost": 2,
        "wasted": 1,
        "capped": false,
-       "available": true,
+       "available": false,
        "requires_cantina_level": 3,
-       "locked_line_key": null,
-       "locked_line": null
+       "locked_line_key": "pathdepth.error_conversation_option_locked",
+       "locked_line": "⟦pathdepth.error_conversation_option_locked|{\"level\":3}⟧"
       }
      ]
     },
@@ -9323,10 +9329,10 @@
        "cost": 2,
        "wasted": 1,
        "capped": false,
-       "available": true,
+       "available": false,
        "requires_cantina_level": 3,
-       "locked_line_key": null,
-       "locked_line": null
+       "locked_line_key": "pathdepth.error_conversation_option_locked",
+       "locked_line": "⟦pathdepth.error_conversation_option_locked|{\"level\":3}⟧"
       }
      ]
     },
@@ -9675,7 +9681,7 @@
     "⟦colony.trade_hint_trading_post_tier|{\"tier\":\"II\",\"percent\":12}⟧"
    ]
   },
-  "barLevel": 3,
+  "barLevel": 2,
   "currentSol": 19,
   "merchantVisit": {
    "id": 17,
@@ -9752,8 +9758,7 @@
    "1750": "spot_4",
    "1751": "spot_5",
    "1752": "spot_1",
-   "1799": "spot_2",
-   "1800": "spot_3"
+   "1799": "spot_2"
   },
   "firstVisit": true,
   "offerApCost": 1,
@@ -9942,10 +9947,16 @@
     "icon": "arrow-down-circle",
     "lines": [
      {
-      "label": "⟦colony.sol_report_wear_label⟧",
-      "detail": "⟦colony.sol_report_wear_detail⟧",
-      "tone": "neutral",
-      "beat": false
+      "label": "⟦techtree.building_commandCenter⟧",
+      "detail": "⟦colony.sol_report_level_to|{\"level\":4}⟧",
+      "tone": "danger",
+      "beat": true
+     },
+     {
+      "label": "⟦techtree.building_housingComplex⟧",
+      "detail": "⟦colony.sol_report_level_to|{\"level\":1}⟧",
+      "tone": "danger",
+      "beat": true
      }
     ]
    },
@@ -9966,12 +9977,12 @@
      },
      {
       "label": "⟦colony.sol_report_food⟧",
-      "detail": "⟦colony.sol_report_food_gap|{\"amount\":18,\"harvest\":15}⟧",
+      "detail": "⟦colony.sol_report_food_gap|{\"amount\":18,\"harvest\":17}⟧",
       "tone": "warning"
      },
      {
       "label": "⟦colony.sol_report_staffing⟧",
-      "detail": "⟦colony.sol_report_understaffed|{\"count\":62,\"pct\":23}⟧",
+      "detail": "⟦colony.sol_report_understaffed|{\"count\":50,\"pct\":26}⟧",
       "tone": "warning"
      }
     ]
@@ -9989,8 +10000,8 @@
       "tone": "neutral",
       "band_from": "stable",
       "band_to": "stable",
-      "from": 57,
-      "to": 57
+      "from": 55,
+      "to": 55
      },
      {
       "label": "⟦resources.res_credits⟧",
@@ -10106,10 +10117,10 @@
        "cost": 2,
        "wasted": 1,
        "capped": false,
-       "available": true,
+       "available": false,
        "requires_cantina_level": 3,
-       "locked_line_key": null,
-       "locked_line": null
+       "locked_line_key": "pathdepth.error_conversation_option_locked",
+       "locked_line": "⟦pathdepth.error_conversation_option_locked|{\"level\":3}⟧"
       }
      ]
     },
@@ -10154,10 +10165,10 @@
        "cost": 2,
        "wasted": 1,
        "capped": false,
-       "available": true,
+       "available": false,
        "requires_cantina_level": 3,
-       "locked_line_key": null,
-       "locked_line": null
+       "locked_line_key": "pathdepth.error_conversation_option_locked",
+       "locked_line": "⟦pathdepth.error_conversation_option_locked|{\"level\":3}⟧"
       }
      ]
     },
@@ -10202,10 +10213,10 @@
        "cost": 2,
        "wasted": 1,
        "capped": false,
-       "available": true,
+       "available": false,
        "requires_cantina_level": 3,
-       "locked_line_key": null,
-       "locked_line": null
+       "locked_line_key": "pathdepth.error_conversation_option_locked",
+       "locked_line": "⟦pathdepth.error_conversation_option_locked|{\"level\":3}⟧"
       }
      ]
     },
@@ -10250,10 +10261,10 @@
        "cost": 2,
        "wasted": 1,
        "capped": false,
-       "available": true,
+       "available": false,
        "requires_cantina_level": 3,
-       "locked_line_key": null,
-       "locked_line": null
+       "locked_line_key": "pathdepth.error_conversation_option_locked",
+       "locked_line": "⟦pathdepth.error_conversation_option_locked|{\"level\":3}⟧"
       }
      ]
     },
@@ -10298,10 +10309,10 @@
        "cost": 2,
        "wasted": 1,
        "capped": false,
-       "available": true,
+       "available": false,
        "requires_cantina_level": 3,
-       "locked_line_key": null,
-       "locked_line": null
+       "locked_line_key": "pathdepth.error_conversation_option_locked",
+       "locked_line": "⟦pathdepth.error_conversation_option_locked|{\"level\":3}⟧"
       }
      ]
     },
@@ -10346,10 +10357,10 @@
        "cost": 2,
        "wasted": 1,
        "capped": false,
-       "available": true,
+       "available": false,
        "requires_cantina_level": 3,
-       "locked_line_key": null,
-       "locked_line": null
+       "locked_line_key": "pathdepth.error_conversation_option_locked",
+       "locked_line": "⟦pathdepth.error_conversation_option_locked|{\"level\":3}⟧"
       }
      ]
     },
@@ -10368,30 +10379,30 @@
   },
   "offers": [
    {
-    "id": 1800,
+    "id": 1900,
     "visit_id": null,
-    "give_resource_id": 3,
-    "give_amount": 10,
-    "get_resource_id": 4,
-    "get_amount": 2,
-    "expires_tick": 21,
+    "give_resource_id": 5,
+    "give_amount": 30,
+    "get_resource_id": 3,
+    "get_amount": 60,
+    "expires_tick": 22,
     "is_accepted": false,
     "is_negotiated": 0
    }
   ],
   "offerTerms": {
-   "1800": {
-    "give_resource_id": 3,
-    "give_amount": 10,
-    "get_resource_id": 4,
-    "get_amount": 3,
-    "base_give_amount": 10,
-    "base_get_amount": 2,
+   "1900": {
+    "give_resource_id": 5,
+    "give_amount": 30,
+    "get_resource_id": 3,
+    "get_amount": 78,
+    "base_give_amount": 30,
+    "base_get_amount": 60,
     "fixed_price": false,
     "negotiated": false,
     "negotiation_bonus": 0,
     "negotiation_bonus_offered": 0.2,
-    "get_amount_if_negotiated": 3,
+    "get_amount_if_negotiated": 90,
     "advantage": {
      "channel": "bar",
      "sources": [
@@ -10421,18 +10432,18 @@
    }
   },
   "offerDialogs": {
-   "1800": {
+   "1900": {
     "fixed_price": false,
     "negotiated": false,
     "can_negotiate": true,
     "credits_give": false,
-    "give_resource_id": 3,
-    "get_resource_id": 4,
-    "give_label": "⟦resources.res_regolith⟧",
-    "get_label": "⟦resources.res_werkstoffe⟧",
-    "give_amount": 10,
-    "base_give": 10,
-    "base_get": 2,
+    "give_resource_id": 5,
+    "get_resource_id": 3,
+    "give_label": "⟦resources.res_organika⟧",
+    "get_label": "⟦resources.res_regolith⟧",
+    "give_amount": 30,
+    "base_give": 30,
+    "base_get": 60,
     "advantage": {
      "channel": "bar",
      "total_percent": 30,
@@ -10453,18 +10464,18 @@
       "⟦colony.trade_hint_trading_post_bar|{\"cc\":4,\"percent\":12}⟧"
      ]
     },
-    "amount_safe": 3,
-    "plus_safe": 1,
-    "amount_negotiated": 3,
-    "plus_negotiated": 1,
-    "bonus_amount": 0,
+    "amount_safe": 78,
+    "plus_safe": 18,
+    "amount_negotiated": 90,
+    "plus_negotiated": 30,
+    "bonus_amount": 12,
     "negotiation_percent": 20,
     "chance": {
      "total_percent": 70,
      "lose_percent": 30,
      "breakdown": "⟦colony.bar_offer_chance_base_only|{\"total\":70,\"rank\":3}⟧"
     },
-    "negotiation_sum": "⟦colony.bar_offer_negotiation_sum|{\"percent\":20,\"base\":2,\"advantage\":1,\"bonus\":0,\"total\":3,\"resource\":\"⟦resources.res_werkstoffe⟧\"}⟧",
+    "negotiation_sum": "⟦colony.bar_offer_negotiation_sum|{\"percent\":20,\"base\":60,\"advantage\":18,\"bonus\":12,\"total\":90,\"resource\":\"⟦resources.res_regolith⟧\"}⟧",
     "base_credits_text": null,
     "price_stays_text": null,
     "fixed_price_note": null
@@ -10492,7 +10503,7 @@
    ]
   },
   "merchantAdvantage": null,
-  "barLevel": 3,
+  "barLevel": 2,
   "currentSol": 20,
   "merchantVisit": null,
   "merchantItems": [],
@@ -10532,8 +10543,7 @@
   "offerSpots": {
    "1700": "spot_1",
    "1701": "spot_2",
-   "1800": "spot_3",
-   "1900": "spot_4"
+   "1900": "spot_3"
   },
   "firstVisit": true,
   "offerApCost": 1,
@@ -10728,24 +10738,6 @@
     "icon": "arrow-down-circle",
     "lines": [
      {
-      "label": "⟦techtree.building_commandCenter⟧",
-      "detail": "⟦colony.sol_report_level_to|{\"level\":4}⟧",
-      "tone": "danger",
-      "beat": true
-     },
-     {
-      "label": "⟦techtree.building_housingComplex⟧",
-      "detail": "⟦colony.sol_report_level_to|{\"level\":1}⟧",
-      "tone": "danger",
-      "beat": true
-     },
-     {
-      "label": "⟦techtree.building_sciencelab⟧",
-      "detail": "⟦colony.sol_report_level_to|{\"level\":2}⟧",
-      "tone": "danger",
-      "beat": true
-     },
-     {
       "label": "⟦techtree.building_bioFacility⟧",
       "detail": "⟦colony.sol_report_level_to|{\"level\":2}⟧",
       "tone": "danger",
@@ -10753,12 +10745,6 @@
      },
      {
       "label": "⟦techtree.building_hangar⟧",
-      "detail": "⟦colony.sol_report_level_to|{\"level\":2}⟧",
-      "tone": "danger",
-      "beat": true
-     },
-     {
-      "label": "⟦techtree.building_bar⟧",
       "detail": "⟦colony.sol_report_level_to|{\"level\":2}⟧",
       "tone": "danger",
       "beat": true
@@ -10778,7 +10764,7 @@
     "lines": [
      {
       "label": "⟦colony.sol_report_event_storm⟧",
-      "detail": "⟦colony.sol_report_storm_detail|{\"abgewehrt\":0,\"beschaedigt\":0,\"kritisch\":7}⟧",
+      "detail": "⟦colony.sol_report_storm_detail|{\"abgewehrt\":0,\"beschaedigt\":4,\"kritisch\":3}⟧",
       "tone": "danger",
       "beat": true
      }
@@ -10819,12 +10805,12 @@
      {
       "key": "trust",
       "label": "⟦resources.res_trust⟧",
-      "detail": "-5",
+      "detail": "-3",
       "reason": "⟦resources.popup_trust_events⟧ -2",
       "tone": "danger",
       "band_from": "stable",
       "band_to": "stable",
-      "from": 57,
+      "from": 55,
       "to": 52
      },
      {
@@ -11044,54 +11030,6 @@
       }
      ]
     },
-    "key": "gambler",
-    "name": "Zara"
-   },
-   {
-    "level": 0,
-    "ap_spend": 0,
-    "ap_for_levelup": 1,
-    "level_cap": 5,
-    "met": false,
-    "ap_cap": null,
-    "unlock_level": null,
-    "locked_until": null,
-    "present": true,
-    "conversation": {
-     "cap": {
-      "cap": 2,
-      "spent": 0,
-      "remaining": 2
-     },
-     "talked_today": false,
-     "to_next_level": 1,
-     "options": [
-      {
-       "key": "short",
-       "name": "short",
-       "ap": 1,
-       "cost": 1,
-       "wasted": 0,
-       "capped": false,
-       "available": true,
-       "requires_cantina_level": 1,
-       "locked_line_key": null,
-       "locked_line": null
-      },
-      {
-       "key": "long",
-       "name": "long",
-       "ap": 2,
-       "cost": 2,
-       "wasted": 1,
-       "capped": false,
-       "available": false,
-       "requires_cantina_level": 3,
-       "locked_line_key": "pathdepth.error_conversation_option_locked",
-       "locked_line": "⟦pathdepth.error_conversation_option_locked|{\"level\":3}⟧"
-      }
-     ]
-    },
     "key": "ai_researcher",
     "name": "Lenn"
    },
@@ -11251,13 +11189,13 @@
   },
   "offers": [
    {
-    "id": 1800,
+    "id": 1900,
     "visit_id": null,
-    "give_resource_id": 3,
-    "give_amount": 10,
-    "get_resource_id": 4,
-    "get_amount": 2,
-    "expires_tick": 21,
+    "give_resource_id": 5,
+    "give_amount": 30,
+    "get_resource_id": 3,
+    "get_amount": 60,
+    "expires_tick": 22,
     "is_accepted": false,
     "is_negotiated": 0
    },
@@ -11274,18 +11212,18 @@
    }
   ],
   "offerTerms": {
-   "1800": {
-    "give_resource_id": 3,
-    "give_amount": 10,
-    "get_resource_id": 4,
-    "get_amount": 3,
-    "base_give_amount": 10,
-    "base_get_amount": 2,
+   "1900": {
+    "give_resource_id": 5,
+    "give_amount": 30,
+    "get_resource_id": 3,
+    "get_amount": 78,
+    "base_give_amount": 30,
+    "base_get_amount": 60,
     "fixed_price": false,
     "negotiated": false,
     "negotiation_bonus": 0,
     "negotiation_bonus_offered": 0.2,
-    "get_amount_if_negotiated": 3,
+    "get_amount_if_negotiated": 90,
     "advantage": {
      "channel": "bar",
      "sources": [
@@ -11354,18 +11292,18 @@
    }
   },
   "offerDialogs": {
-   "1800": {
+   "1900": {
     "fixed_price": false,
     "negotiated": false,
     "can_negotiate": true,
     "credits_give": false,
-    "give_resource_id": 3,
-    "get_resource_id": 4,
-    "give_label": "⟦resources.res_regolith⟧",
-    "get_label": "⟦resources.res_werkstoffe⟧",
-    "give_amount": 10,
-    "base_give": 10,
-    "base_get": 2,
+    "give_resource_id": 5,
+    "get_resource_id": 3,
+    "give_label": "⟦resources.res_organika⟧",
+    "get_label": "⟦resources.res_regolith⟧",
+    "give_amount": 30,
+    "base_give": 30,
+    "base_get": 60,
     "advantage": {
      "channel": "bar",
      "total_percent": 30,
@@ -11386,18 +11324,18 @@
       "⟦colony.trade_hint_trading_post_bar|{\"cc\":4,\"percent\":12}⟧"
      ]
     },
-    "amount_safe": 3,
-    "plus_safe": 1,
-    "amount_negotiated": 3,
-    "plus_negotiated": 1,
-    "bonus_amount": 0,
+    "amount_safe": 78,
+    "plus_safe": 18,
+    "amount_negotiated": 90,
+    "plus_negotiated": 30,
+    "bonus_amount": 12,
     "negotiation_percent": 20,
     "chance": {
      "total_percent": 70,
      "lose_percent": 30,
      "breakdown": "⟦colony.bar_offer_chance_base_only|{\"total\":70,\"rank\":3}⟧"
     },
-    "negotiation_sum": "⟦colony.bar_offer_negotiation_sum|{\"percent\":20,\"base\":2,\"advantage\":1,\"bonus\":0,\"total\":3,\"resource\":\"⟦resources.res_werkstoffe⟧\"}⟧",
+    "negotiation_sum": "⟦colony.bar_offer_negotiation_sum|{\"percent\":20,\"base\":60,\"advantage\":18,\"bonus\":12,\"total\":90,\"resource\":\"⟦resources.res_regolith⟧\"}⟧",
     "base_credits_text": null,
     "price_stays_text": null,
     "fixed_price_note": null
@@ -11518,9 +11456,8 @@
    }
   },
   "offerSpots": {
-   "1800": "spot_1",
-   "1900": "spot_2",
-   "2000": "spot_3"
+   "1900": "spot_1",
+   "2000": "spot_2"
   },
   "firstVisit": true,
   "offerApCost": 1,

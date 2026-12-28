@@ -599,7 +599,7 @@ Gilt für den Sturm, je Gebäude nach seinem Zustand; ungesicherte Gebäude eine
 | Stufe | Zustand | Folge | Vertrauen |
 |---|---|---|---|
 | Abgewehrt | ≥66% | kein Schaden | +1 (encounter_won) |
-| Beschädigt | 33–65% | −20 % der Max-SP (`damaged_sp_loss_pct`; mit Leitstelle ein Viertel weniger) | −2 (encounter_lost; mit Leitstelle −1) |
+| Beschädigt | 33–65% | −50 % der Max-SP (`damaged_sp_loss_pct`; mit Leitstelle ein Viertel weniger) | −2 (encounter_lost; mit Leitstelle −1) |
 | Kritisch | <33% | Gebäude verliert eine Stufe (nie unter 1) | −3 (colony_threatened; mit Leitstelle −2) |
 
 ---

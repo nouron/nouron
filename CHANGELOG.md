@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-28
+
+- Stürme beschädigen Gebäude stärker: Ein getroffenes Gebäude verliert die Hälfte seines Zustands statt einem Fünftel. Vorläufig, bis der Owner es im Playtest beurteilt hat (Messung M28).
+
 ## 2026-12-25
 
 - Learnings aus den Sessions seit 2026-12-11 in Agenten und Skills übernommen: neuer Skill `nouron-ui-check` mit Prüfliste, gemeinsamer Browser-Helfer `tools/uicheck/lib.cjs` (Spielstand laden, Wischgesten, auch gegen den Build), Agenten-Dateien und Frontend-Konventionen von Resten der PHP-Zeit befreit.
