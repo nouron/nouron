@@ -1437,16 +1437,16 @@
   "nexusImport": {
    "resources": {
     "3": {
-     "base": 35,
-     "price": 35
+     "base": 25,
+     "price": 25
     },
     "4": {
-     "base": 165,
-     "price": 165
+     "base": 200,
+     "price": 200
     },
     "5": {
-     "base": 65,
-     "price": 65
+     "base": 60,
+     "price": 60
     }
    },
    "advantage": {
@@ -1709,7 +1709,7 @@
     "give_resource_id": 3,
     "give_amount": 30,
     "get_resource_id": 1,
-    "get_amount": 765,
+    "get_amount": 459,
     "expires_tick": 8,
     "is_accepted": false,
     "is_negotiated": 0
@@ -1720,7 +1720,7 @@
     "give_resource_id": 3,
     "give_amount": 25,
     "get_resource_id": 4,
-    "get_amount": 6,
+    "get_amount": 3,
     "expires_tick": 9,
     "is_accepted": false,
     "is_negotiated": 0
@@ -1731,38 +1731,19 @@
     "give_resource_id": 3,
     "give_amount": 30,
     "get_resource_id": 1,
-    "get_amount": 918,
+    "get_amount": 459,
     "base_give_amount": 30,
-    "base_get_amount": 765,
-    "fixed_price": false,
+    "base_get_amount": 459,
+    "fixed_price": true,
     "negotiated": false,
     "negotiation_bonus": 0,
-    "negotiation_bonus_offered": 0.2,
-    "get_amount_if_negotiated": 1071,
+    "negotiation_bonus_offered": 0,
+    "get_amount_if_negotiated": null,
     "advantage": {
      "channel": "bar",
-     "sources": [
-      {
-       "key": "consul",
-       "label_key": "colony.trade_source_consul",
-       "value": 0.2,
-       "percent": 20
-      },
-      {
-       "key": "trading_post",
-       "label_key": "colony.trade_source_trading_post",
-       "value": 0,
-       "percent": 0
-      },
-      {
-       "key": "trade_knowledge",
-       "label_key": "colony.trade_source_trade_knowledge",
-       "value": 0,
-       "percent": 0
-      }
-     ],
-     "total": 0.2,
-     "total_percent": 20,
+     "sources": [],
+     "total": 0,
+     "total_percent": 0,
      "capped": false
     }
    },
@@ -1770,14 +1751,14 @@
     "give_resource_id": 3,
     "give_amount": 25,
     "get_resource_id": 4,
-    "get_amount": 7,
+    "get_amount": 4,
     "base_give_amount": 25,
-    "base_get_amount": 6,
+    "base_get_amount": 3,
     "fixed_price": false,
     "negotiated": false,
     "negotiation_bonus": 0,
     "negotiation_bonus_offered": 0.2,
-    "get_amount_if_negotiated": 8,
+    "get_amount_if_negotiated": 4,
     "advantage": {
      "channel": "bar",
      "sources": [
@@ -1808,9 +1789,9 @@
   },
   "offerDialogs": {
    "501": {
-    "fixed_price": false,
+    "fixed_price": true,
     "negotiated": false,
-    "can_negotiate": true,
+    "can_negotiate": false,
     "credits_give": false,
     "give_resource_id": 3,
     "get_resource_id": 1,
@@ -1818,42 +1799,28 @@
     "get_label": "⟦resources.res_credits⟧",
     "give_amount": 30,
     "base_give": 30,
-    "base_get": 765,
+    "base_get": 459,
     "advantage": {
      "channel": "bar",
-     "total_percent": 20,
-     "total_text": "+20 %",
+     "total_percent": 0,
+     "total_text": "+0 %",
      "sign": "+",
-     "lines": [
-      {
-       "key": "consul",
-       "label": "⟦colony.trade_line_consul|{\"rank\":2}⟧",
-       "short": "⟦colony.trade_short_consul|{\"rank\":2}⟧ +20",
-       "percent": 20,
-       "percent_text": "+20 %"
-      }
-     ],
-     "sources_text": "⟦colony.trade_short_consul|{\"rank\":2}⟧ +20",
-     "summary": "⟦colony.trade_advantage_header|{\"total\":\"+20 %\",\"sources\":\"⟦colony.trade_short_consul|{\\\"rank\\\":2}⟧ +20\"}⟧",
-     "hints": [
-      "⟦colony.trade_hint_trading_post_bar|{\"cc\":4,\"percent\":12}⟧"
-     ]
+     "lines": [],
+     "sources_text": "",
+     "summary": null,
+     "hints": []
     },
-    "amount_safe": 918,
-    "plus_safe": 153,
-    "amount_negotiated": 1071,
-    "plus_negotiated": 306,
-    "bonus_amount": 153,
-    "negotiation_percent": 20,
-    "chance": {
-     "total_percent": 65,
-     "lose_percent": 35,
-     "breakdown": "⟦colony.bar_offer_chance_base_only|{\"total\":65,\"rank\":2}⟧"
-    },
-    "negotiation_sum": "⟦colony.bar_offer_negotiation_sum|{\"percent\":20,\"base\":765,\"advantage\":153,\"bonus\":153,\"total\":1071,\"resource\":\"⟦resources.res_credits⟧\"}⟧",
+    "amount_safe": 459,
+    "plus_safe": 0,
+    "amount_negotiated": null,
+    "plus_negotiated": null,
+    "bonus_amount": null,
+    "negotiation_percent": null,
+    "chance": null,
+    "negotiation_sum": null,
     "base_credits_text": null,
     "price_stays_text": null,
-    "fixed_price_note": null
+    "fixed_price_note": "⟦colony.bar_offer_fixed_price_note|{\"amount\":30,\"resource\":\"⟦resources.res_regolith⟧\",\"credits\":459}⟧"
    },
    "600": {
     "fixed_price": false,
@@ -1866,7 +1833,7 @@
     "get_label": "⟦resources.res_werkstoffe⟧",
     "give_amount": 25,
     "base_give": 25,
-    "base_get": 6,
+    "base_get": 3,
     "advantage": {
      "channel": "bar",
      "total_percent": 20,
@@ -1887,18 +1854,18 @@
       "⟦colony.trade_hint_trading_post_bar|{\"cc\":4,\"percent\":12}⟧"
      ]
     },
-    "amount_safe": 7,
+    "amount_safe": 4,
     "plus_safe": 1,
-    "amount_negotiated": 8,
-    "plus_negotiated": 2,
-    "bonus_amount": 1,
+    "amount_negotiated": 4,
+    "plus_negotiated": 1,
+    "bonus_amount": 0,
     "negotiation_percent": 20,
     "chance": {
      "total_percent": 65,
      "lose_percent": 35,
      "breakdown": "⟦colony.bar_offer_chance_base_only|{\"total\":65,\"rank\":2}⟧"
     },
-    "negotiation_sum": "⟦colony.bar_offer_negotiation_sum|{\"percent\":20,\"base\":6,\"advantage\":1,\"bonus\":1,\"total\":8,\"resource\":\"⟦resources.res_werkstoffe⟧\"}⟧",
+    "negotiation_sum": "⟦colony.bar_offer_negotiation_sum|{\"percent\":20,\"base\":3,\"advantage\":1,\"bonus\":0,\"total\":4,\"resource\":\"⟦resources.res_werkstoffe⟧\"}⟧",
     "base_credits_text": null,
     "price_stays_text": null,
     "fixed_price_note": null
@@ -2040,6 +2007,8 @@
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
    }
   ],
+  "concernStake": null,
+  "concernChance": 65,
   "concernApCost": 1,
   "devaKnowledgeChoices": [
    {
@@ -5532,33 +5501,33 @@
      {
       "label": "⟦nexusdb.gain_wager_stake⟧",
       "values": [
-       "15",
-       "20",
-       "25"
+       "30",
+       "40",
+       "50"
       ]
      },
      {
       "label": "⟦nexusdb.gain_wager_payout⟧",
       "values": [
-       "80",
-       "110",
-       "140"
+       "330",
+       "440",
+       "550"
       ]
      },
      {
       "label": "⟦nexusdb.gain_auction_give⟧",
       "values": [
-       "20",
-       "30",
-       "40"
+       "10",
+       "15",
+       "20"
       ]
      },
      {
       "label": "⟦nexusdb.gain_auction_payout⟧",
       "values": [
-       "50",
-       "76",
-       "100"
+       "150",
+       "225",
+       "300"
       ]
      },
      {
@@ -5572,9 +5541,9 @@
      {
       "label": "⟦nexusdb.gain_doctor_compounds⟧",
       "values": [
-       "15",
-       "16",
-       "17"
+       "8",
+       "9",
+       "10"
       ]
      }
     ],
@@ -6902,9 +6871,9 @@
  "answer": {
   "ok": true,
   "amount": 5,
-  "cost": 825,
-  "unit_price": 165,
-  "credits": 18875,
+  "cost": 1000,
+  "unit_price": 200,
+  "credits": 18700,
   "compounds": 205
  }
 }
@@ -6919,9 +6888,9 @@
   "ok": true,
   "resource_id": 3,
   "amount": 20,
-  "cost": 700,
-  "unit_price": 35,
-  "credits": 18175,
+  "cost": 500,
+  "unit_price": 25,
+  "credits": 18200,
   "deliver_at_tick": 9,
   "delivery_ticks": 3
  }
@@ -7188,23 +7157,25 @@
 }
 {
  "call": "POST /colony/bar/negotiate/501",
- "status": 200,
+ "status": 422,
  "answer": {
-  "ok": true,
-  "success": false,
-  "give_resource_id": 3,
-  "give_amount": 30,
-  "ap_spent": 1,
-  "ap_available": 5
+  "ok": false,
+  "error": "bar_offer_not_negotiable",
+  "message": "⟦colony.bar_offer_not_negotiable⟧"
  }
 }
 {
  "call": "POST /colony/bar/accept/501",
- "status": 422,
+ "status": 200,
  "answer": {
-  "ok": false,
-  "error": "bar_offer_already_accepted",
-  "message": "⟦colony.bar_offer_already_accepted⟧"
+  "ok": true,
+  "give_resource_id": 3,
+  "give_amount": 30,
+  "get_resource_id": 1,
+  "get_amount": 459,
+  "ap_available": 5,
+  "give_resource_amount": 870,
+  "get_resource_amount": 18659
  }
 }
 {
@@ -7216,14 +7187,14 @@
   "give_resource_id": 3,
   "give_amount": 25,
   "get_resource_id": 4,
-  "get_amount": 8,
+  "get_amount": 4,
   "terms": {
    "give_resource_id": 3,
    "give_amount": 25,
    "get_resource_id": 4,
-   "get_amount": 8,
+   "get_amount": 4,
    "base_give_amount": 25,
-   "base_get_amount": 6,
+   "base_get_amount": 3,
    "fixed_price": false,
    "negotiated": true,
    "negotiation_bonus": 0.2,
@@ -7257,7 +7228,7 @@
    }
   },
   "ap_available": 4,
-  "give_resource_amount": 900,
+  "give_resource_amount": 870,
   "get_resource_amount": 205
  }
 }
@@ -7269,10 +7240,10 @@
   "give_resource_id": 3,
   "give_amount": 25,
   "get_resource_id": 4,
-  "get_amount": 8,
+  "get_amount": 4,
   "ap_available": 4,
-  "give_resource_amount": 875,
-  "get_resource_amount": 213
+  "give_resource_amount": 845,
+  "get_resource_amount": 209
  }
 }
 {
@@ -7296,9 +7267,9 @@
   "success": false,
   "reward": "trust",
   "ap_available": 3,
-  "credits_balance": 18175,
-  "regolith_balance": 875,
-  "compounds_balance": 213
+  "credits_balance": 18659,
+  "regolith_balance": 845,
+  "compounds_balance": 209
  }
 }
 {
@@ -7518,7 +7489,7 @@
    }
   ],
   "pending": [],
-  "credits": 17875,
+  "credits": 18359,
   "apAvailable": 1,
   "organika": 200
  }
@@ -7909,8 +7880,8 @@
    "text": "⟦colony.onboarding_hint_1⟧"
   },
   "apAvailable": 0,
-  "regolith": 875,
-  "werkstoffe": 213,
+  "regolith": 845,
+  "werkstoffe": 209,
   "freeSupply": -56,
   "colonists": {
    "colonists": 18,
@@ -9035,8 +9006,8 @@
    }
   },
   "apAvailable": 0,
-  "regolith": 875,
-  "werkstoffe": 213,
+  "regolith": 845,
+  "werkstoffe": 209,
   "organika": 200,
   "freeSupply": -56,
   "currentSol": 7,
@@ -9372,16 +9343,16 @@
   "nexusImport": {
    "resources": {
     "3": {
-     "base": 35,
-     "price": 35
+     "base": 25,
+     "price": 25
     },
     "4": {
-     "base": 165,
-     "price": 165
+     "base": 200,
+     "price": 200
     },
     "5": {
-     "base": 65,
-     "price": 65
+     "base": 60,
+     "price": 60
     }
    },
    "advantage": {
@@ -9770,6 +9741,8 @@
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
    }
   ],
+  "concernStake": null,
+  "concernChance": null,
   "concernApCost": null,
   "devaKnowledgeChoices": [
    {
@@ -10727,7 +10700,7 @@
   "resource_bar_possessions": {
    "1": {
     "resource_id": 1,
-    "amount": 17875,
+    "amount": 18359,
     "id": 1,
     "name": "res_credits",
     "abbreviation": "Cr"
@@ -10741,14 +10714,14 @@
    },
    "3": {
     "resource_id": 3,
-    "amount": 875,
+    "amount": 845,
     "id": 3,
     "name": "res_regolith",
     "abbreviation": "Rg"
    },
    "4": {
     "resource_id": 4,
-    "amount": 213,
+    "amount": 209,
     "id": 4,
     "name": "res_werkstoffe",
     "abbreviation": "Co"
@@ -10919,7 +10892,7 @@
     "text": "colony.stipend_purchased"
    },
    {
-    "id": 10,
+    "id": 11,
     "sol": 6,
     "event": "colony.pathdepth_invested",
     "area": "colony",
@@ -10938,7 +10911,7 @@
     "text": "colony.pathdepth_invested"
    },
    {
-    "id": 9,
+    "id": 10,
     "sol": 6,
     "event": "colony.pathdepth_invested",
     "area": "colony",
@@ -10957,7 +10930,7 @@
     "text": "colony.pathdepth_invested"
    },
    {
-    "id": 8,
+    "id": 9,
     "sol": 6,
     "event": "trade.bar_accepted",
     "area": "trade",
@@ -10975,7 +10948,7 @@
      {
       "type": "amount",
       "abbr": "Co",
-      "value": 8,
+      "value": 4,
       "variant": "res"
      },
      {
@@ -10986,12 +10959,41 @@
     "text": "trade.bar_accepted"
    },
    {
-    "id": 7,
+    "id": 8,
     "sol": 6,
     "event": "trade.bar_negotiated",
     "area": "trade",
     "segments": [],
     "text": "trade.bar_negotiated"
+   },
+   {
+    "id": 7,
+    "sol": 6,
+    "event": "trade.bar_accepted",
+    "area": "trade",
+    "segments": [
+     {
+      "type": "amount",
+      "abbr": "Rg",
+      "value": 30,
+      "variant": "res"
+     },
+     {
+      "type": "text",
+      "value": "⟦comm_log.seg_trade_for⟧"
+     },
+     {
+      "type": "amount",
+      "abbr": "Cr",
+      "value": 459,
+      "variant": "res"
+     },
+     {
+      "type": "text",
+      "value": "⟦comm_log.seg_trade_done⟧"
+     }
+    ],
+    "text": "trade.bar_accepted"
    },
    {
     "id": 6,
@@ -11016,7 +11018,7 @@
      {
       "type": "amount",
       "abbr": "CR",
-      "value": 700,
+      "value": 500,
       "variant": "res"
      },
      {
@@ -11049,7 +11051,7 @@
      {
       "type": "amount",
       "abbr": "CR",
-      "value": 825,
+      "value": 1000,
       "variant": "res"
      },
      {
@@ -13549,33 +13551,33 @@
      {
       "label": "⟦nexusdb.gain_wager_stake⟧",
       "values": [
-       "15",
-       "20",
-       "25"
+       "30",
+       "40",
+       "50"
       ]
      },
      {
       "label": "⟦nexusdb.gain_wager_payout⟧",
       "values": [
-       "80",
-       "110",
-       "140"
+       "330",
+       "440",
+       "550"
       ]
      },
      {
       "label": "⟦nexusdb.gain_auction_give⟧",
       "values": [
-       "20",
-       "30",
-       "40"
+       "10",
+       "15",
+       "20"
       ]
      },
      {
       "label": "⟦nexusdb.gain_auction_payout⟧",
       "values": [
-       "50",
-       "76",
-       "100"
+       "150",
+       "225",
+       "300"
       ]
      },
      {
@@ -13589,9 +13591,9 @@
      {
       "label": "⟦nexusdb.gain_doctor_compounds⟧",
       "values": [
-       "15",
-       "16",
-       "17"
+       "8",
+       "9",
+       "10"
       ]
      }
     ],

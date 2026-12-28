@@ -47,7 +47,14 @@ async function withBar() {
     if (!run) throw new Error('no run');
     return run.state;
   };
-  return { get, post, current };
+  /** Changes the saved run. */
+  const change = async (edit: (state: GameState) => void) => {
+    const saved = parseSession(await store.load());
+    if (!saved.run) throw new Error('no run');
+    edit(saved.run.state);
+    await store.save(JSON.stringify(saved));
+  };
+  return { get, post, current, change };
 }
 
 describe('cantina screen', () => {
@@ -68,6 +75,52 @@ describe('cantina screen', () => {
     expect((screen['offers'] as { id: number }[]).map((o) => o.id)).toEqual(shown.map((o) => o.rollKey));
     expect(screen).toHaveProperty('relationships');
     expect(screen).toHaveProperty('bartender');
+  });
+});
+
+describe('what a guest asks for is on screen before the player agrees', () => {
+  const ask = async (slug: string) => {
+    const bar = await withBar();
+    await bar.change((state) => {
+      const at = state.tick;
+      state.cantina.concerns = [{ createdTick: at, slug, expiresTick: at + 2, resolved: false }];
+      state.cantina.encounters = [
+        {
+          createdTick: at,
+          type: 'wager',
+          giveResourceId: 3,
+          giveAmount: 30,
+          winChance: 0.45,
+          creditsAmount: 330,
+          durationTicks: null,
+          expiresTick: at + 2,
+          accepted: false,
+          resolved: false,
+          endsTick: null,
+        },
+      ];
+      state.cantina.cast = { tick: at, size: 9, figures: [`concern_${String(at)}`, `encounter_${String(at)}`] };
+      state.resources.compounds = 100;
+    });
+    return bar;
+  };
+
+  it('the stake of the nameless figure is the one that is taken, with its chance', async () => {
+    const { get, post, current } = await ask('stranger');
+    const screen = await get('/cantina');
+    const stake = screen['concernStake'] as { resource_id: number; amount: number };
+    expect(stake.resource_id).toBe(4);
+    expect(screen['concernChance']).toBe(35);
+    const { id } = screen['concern'] as { id: number };
+    expect((await post(`/colony/bar/concern/${String(id)}`)).status).toBe(200);
+    expect((await current()).resources.compounds).toBe(100 - stake.amount);
+  });
+
+  it('a sure thing shows no chance, a wager shows its chance and AP', async () => {
+    const screen = await (await ask('doctor')).get('/cantina');
+    expect(screen['concernStake']).toBeNull();
+    expect(screen['concernChance']).toBeNull();
+    expect(screen['encounter']).toMatchObject({ win_percent: 45, ap_cost: 1 });
   });
 });
 

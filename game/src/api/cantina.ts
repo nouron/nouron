@@ -4,7 +4,7 @@
 import { buildingById, config } from '../data.ts';
 import { isLocked } from '../rules/ap.ts';
 import { openEncounter, type Offer, roll, storyFigure } from '../rules/cantina.ts';
-import { getAmount, negotiateChance } from '../rules/cantinaActions.ts';
+import { concernStake, fixedPrice, getAmount, negotiateChance } from '../rules/cantinaActions.ts';
 import { levelOf } from '../rules/economy.ts';
 import { BAR, SCIENCELAB, TRADING_POST } from '../rules/ids.ts';
 import {
@@ -141,7 +141,7 @@ function presentAdvantage(state: GameState, data: ReturnType<typeof advantage>, 
 // ---------------------------------------------------------------- offers
 
 export function terms(state: GameState, offer: Offer) {
-  const fixed = config.game.bar.trade_terms.fixed_price_offers && offer.fromMerchant && offer.getResourceId === CREDITS;
+  const fixed = fixedPrice(offer);
   const negotiated = !fixed && offer.negotiated;
   const bar = advantage(state, 'bar', fixed);
   const bp = Math.round(bar.total * 10000);
@@ -483,6 +483,9 @@ function screen({ session, t, deps }: Ctx): Res {
     }
   }
   const { profile } = session;
+  const stake = concern ? concernStake(state, concern) : 0;
+  const successChance: Partial<Record<string, number>> = config.game.bar.concern.success_chance;
+  const concernOdds = concern ? (successChance[concern.slug] ?? 1) : 1;
   const apCosts: Partial<Record<string, number>> = config.game.bar.concern.ap_cost;
   const consul = state.advisors.find((a) => a.personellId === config.advisors.trader.id);
 
@@ -560,6 +563,8 @@ function screen({ session, t, deps }: Ctx): Res {
             give_resource_id: encounter.giveResourceId,
             give_amount: encounter.giveAmount,
             credits_amount: encounter.creditsAmount,
+            win_percent: encounter.winChance === null ? null : Math.round(encounter.winChance * 100),
+            ap_cost: config.game.bar.encounter.ap_cost_accept,
             duration_ticks: encounter.durationTicks,
             expires_tick: encounter.expiresTick,
             is_accepted: encounter.accepted,
@@ -588,6 +593,8 @@ function screen({ session, t, deps }: Ctx): Res {
           }
         : null,
       knowledgeOptions: options,
+      concernStake: stake > 0 ? { resource_id: 4, amount: stake } : null,
+      concernChance: concernOdds < 1 ? Math.round(concernOdds * 100) : null,
       concernApCost: concern ? (apCosts[concern.slug] ?? 0) : null,
       devaKnowledgeChoices: options.filter((o) => veteranChoices.includes(o.key)),
       characters: config.characters,
