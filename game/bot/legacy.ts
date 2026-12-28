@@ -151,7 +151,8 @@ export function phase1Allows(b: BotSession, id: number, targetLevel: number): bo
 export function phase1AllowsPlacement(b: BotSession, id: number): boolean {
   if (!phase1BuildingsOpen(b)) return true;
   if (w.PATH_IDS.includes(id)) return !w.PATH_IDS.some((p) => w.isPlaced(b, p));
-  return [HOUSING, BIO_FACILITY, UPLINK_STATION].includes(id);
+  if (id === HOUSING) return !w.isPlaced(b, HOUSING) || phase1SupplyBlocked(b);
+  return [BIO_FACILITY, UPLINK_STATION].includes(id);
 }
 
 // --- repairs and storm ----------------------------------------------------
@@ -607,16 +608,28 @@ function harvesterOnGoodTile(b: BotSession): boolean {
 const freeRegolithTile = (b: BotSession): Tile | null =>
   b.state.tiles
     .filter((t) => t.isExplored && w.regolithTile(t) && (t.resourceAmount ?? 0) > 0 && !w.occupied(b, t))
-    .sort(w.by((t) => [-(t.resourceAmount ?? 0), t.q, t.r]))[0] ?? null;
+    .sort(
+      w.by((t) => [
+        // The first Regolith has to come soon, the later one has to last.
+        phase1BuildingsOpen(b) ? hexesAway(w.harvesterRow(b), t) : 0,
+        -(t.resourceAmount ?? 0),
+        t.q,
+        t.r,
+      ]),
+    )[0] ?? null;
+
+function hexesAway(harvester: w.Row | undefined, tile: Tile): number {
+  const dx = tile.q - (harvester?.tileX ?? 0);
+  const dy = tile.r - (harvester?.tileY ?? 0);
+  return (Math.abs(dx) + Math.abs(dy) + Math.abs(dx + dy)) / 2;
+}
 
 function harvesterTarget(b: BotSession): Tile | null {
   const harvester = w.harvesterRow(b);
   if (!harvester || harvesterOnGoodTile(b)) return null;
   const tile = freeRegolithTile(b);
   if (!tile) return null;
-  const dx = tile.q - (harvester.tileX ?? 0);
-  const dy = tile.r - (harvester.tileY ?? 0);
-  const distance = Math.trunc((Math.abs(dx) + Math.abs(dy) + Math.abs(dx + dy)) / 2);
+  const distance = hexesAway(harvester, tile);
   const cost = Math.max(1, Math.ceil(distance * config.game.harvester.relocate_ap_per_hex));
   return w.ap(b) < cost ? null : tile;
 }
@@ -628,6 +641,10 @@ function exploreCost(b: BotSession, ring: number): number {
   const perRing: Partial<Record<string, number>> = config.game.colony.explore_cost_per_ring;
   return free ? 0 : (perRing[String(ring)] ?? config.game.colony.explore_cost_default);
 }
+
+/** Until the mandatory buildings stand, looking around waits for the AP they leave over. */
+const lookAroundWaits = (b: BotSession): boolean =>
+  phase1BuildingsOpen(b) && (harvesterOnGoodTile(b) || freeRegolithTile(b) !== null);
 
 export function exploreCandidate(b: BotSession): Tile | null {
   const onlyWhenNeeded = b.profile.exploreOnlyWhenNeeded;
@@ -1134,11 +1151,12 @@ export function rules(profile: BotSession['profile']): Rule[] {
       })(b),
     ),
     onTile('relocate_harvester', PLACE, harvesterTarget, { building_id: HARVESTER, instance_id: 1 }),
-    onTile('explore_tile', '/colony/tile/explore', exploreCandidate),
+    onTile('explore_tile', '/colony/tile/explore', (b) => (lookAroundWaits(b) ? null : exploreCandidate(b))),
     rule('place_building', placeCandidate, (b, c) =>
       post('place_building', PLACE, { building_id: c.building.building_id, q: c.tile.q, r: c.tile.r })(b),
     ),
     onRow('invest_production', INVEST, (b) => (w.ap(b) >= 1 ? productionInvest(b) : null)),
+    onTile('explore_tile', '/colony/tile/explore', (b) => (lookAroundWaits(b) ? exploreCandidate(b) : null)),
     onRow('repair_maintenance', REPAIR, (b) =>
       w.ap(b) >= 1 ? repairCandidate(b, REPAIR_MAINTENANCE_PCT, maintenanceMaySpendRegolith(b)) : null,
     ),

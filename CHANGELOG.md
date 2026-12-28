@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-28
+
+- Playtest-Bot: In Phase 1 baut er zuerst die Pflichtgebäude, erkundet mit den übrigen AP und verlegt den Harvester auf das nächste Vorkommen. Phase 2 beginnt dadurch im Median in Sol 9 bis 10, näher an den Handläufen des Owners (Sol 7 bis 9).
+- Messregel: 16 Karten zum Ausprobieren, 32 für Entscheidungen (Skill `nouron-balance-pass`).
+
 ## 2026-12-25
 
 - Learnings aus den Sessions seit 2026-12-11 in Agenten und Skills übernommen: neuer Skill `nouron-ui-check` mit Prüfliste, gemeinsamer Browser-Helfer `tools/uicheck/lib.cjs` (Spielstand laden, Wischgesten, auch gegen den Build), Agenten-Dateien und Frontend-Konventionen von Resten der PHP-Zeit befreit.

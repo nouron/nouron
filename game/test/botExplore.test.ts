@@ -2,7 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import { exploreCandidate } from '../bot/legacy.ts';
 import { namedProfile } from '../bot/profile.ts';
+import { play } from '../bot/loop.ts';
 import { BotSession } from '../bot/session.ts';
+import { utilityRules } from '../bot/utility.ts';
 
 /** Everything but the scenery is explored; `regolith` says whether a free deposit is left. */
 async function atTheEdge(regolith: boolean) {
@@ -23,5 +25,18 @@ describe('exploring the edge of the map', () => {
 
   it('starts when there is none left', async () => {
     expect(exploreCandidate(await atTheEdge(false))?.isScenery).toBe(true);
+  });
+});
+
+describe('the first Sols', () => {
+  it.each(['aimless', 'default', 'focus'])('%s raises the mandatory buildings before it looks around', async (name) => {
+    const starts: number[] = [];
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const bot = await BotSession.boot(seed, namedProfile(name, 'labor', 'utility'));
+      await play(bot, utilityRules(bot), 14);
+      starts.push(bot.state.run.phase2StartTick ?? 99);
+    }
+    // Counted from 0. A person who knows the basics gets there on 7 (Sol 8 on screen).
+    expect(starts.sort((a, b) => a - b)[2]).toBeLessThanOrEqual(8);
   });
 });
