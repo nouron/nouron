@@ -15,6 +15,10 @@
 - Orin, Corvan und die Fremde ausgearbeitet, damit sind alle 16 Figurenblätter neu. Beziehungen und Texte sind über alle Blätter hinweg abgeglichen.
 - Codex: Bei Aldra, Sorel und der Fremden öffnet sich ein Eintrag nur noch, wenn du ihnen bei ihrem Anliegen hilfst. Bisher genügte es, dass sie in der Cantina saßen.
 - Neuer Skill `nouron-schreibstil`: Regeln und Muster für menschlich klingende Spieltexte an einer Stelle, verbindlich für alle Agenten. Figuren und Lore werden szenisch wie in Film und Spiel geschrieben, nicht wie im Roman.
+- Neue Grundpreise bei Nexus, Corvan und Tauschgästen: Organika ist jetzt dreimal, Werkstoffe neunmal so viel wert wie Regolith. Verkäufe gegen Credits haben überall einen Festpreis, auch Regolith an Gäste. Die Schwierigkeit blieb in der Messung gleich (Spec `2026-12-28-preisverhaeltnisse.md`).
+- Voss, Zara und die namenlose Gestalt zahlen deutlich mehr, Maret verschenkt weniger Werkstoffe. Einsatz, Erfolgschance, AP-Kosten und Laufzeit stehen jetzt vor dem Annehmen im Dialog.
+- Playtest-Bot: In Phase 1 baut er zuerst die Pflichtgebäude, erkundet mit den übrigen AP und verlegt den Harvester auf das nächste Vorkommen. Phase 2 beginnt dadurch im Median in Sol 9 bis 10, näher an den Handläufen des Owners (Sol 7 bis 9).
+- Messregel: 16 Karten zum Ausprobieren, 32 für Entscheidungen (Skill `nouron-balance-pass`).
 
 ## 2026-12-25
 

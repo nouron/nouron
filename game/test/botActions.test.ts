@@ -81,8 +81,8 @@ describe('haggling', () => {
       {
         rollKey: 1,
         giveResourceId: 5,
-        giveAmount: 10,
-        getResourceId: 1,
+        giveAmount: 30,
+        getResourceId: 4,
         getAmount: get,
         expiresTick: state.tick + 3,
         accepted: false,
@@ -94,15 +94,15 @@ describe('haggling', () => {
     return bot;
   };
 
-  // Ten Organics are worth 500 Credits.
+  // Thirty Organics are worth ten compounds.
   it('risks an offer that is hardly worth taking, but not a good one', async () => {
-    expect((await haggle(await offer(500, 1)))?.rollKey).toBe(1);
-    expect(await haggle(await offer(1500, 1))).toBeNull();
+    expect((await haggle(await offer(10, 1)))?.rollKey).toBe(1);
+    expect(await haggle(await offer(30, 1))).toBeNull();
   });
 
   it('needs a consul and happens once', async () => {
-    expect(await haggle(await offer(500, 0))).toBeNull();
-    const bot = await offer(500, 1);
+    expect(await haggle(await offer(10, 0))).toBeNull();
+    const bot = await offer(10, 1);
     const [only] = bot.state.cantina.offers;
     if (only) only.negotiated = true;
     expect(await haggle(bot)).toBeNull();

@@ -430,6 +430,8 @@
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
    }
   ],
+  "concernStake": null,
+  "concernChance": 50,
   "concernApCost": 1,
   "devaKnowledgeChoices": [
    {
@@ -584,11 +586,11 @@
   "character_slug": "doctor",
   "success": true,
   "reward": "compounds",
-  "amount": 17,
+  "amount": 10,
   "ap_available": 6,
   "credits_balance": 20000,
   "regolith_balance": 900,
-  "compounds_balance": 217
+  "compounds_balance": 210
  }
 }
 {
@@ -606,7 +608,7 @@
   "ap_available": 5,
   "credits_balance": 20000,
   "regolith_balance": 900,
-  "compounds_balance": 217
+  "compounds_balance": 210
  }
 }
 {
@@ -1023,6 +1025,8 @@
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
    }
   ],
+  "concernStake": null,
+  "concernChance": null,
   "concernApCost": null,
   "devaKnowledgeChoices": [
    {
