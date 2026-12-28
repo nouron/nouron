@@ -43,7 +43,7 @@
 		chance: { total_percent: number; lose_percent: number; breakdown: string };
 		negotiation_sum: string;
 	};
-	type Encounter = { id: number; type: 'wager' | 'auction' | 'contract'; give_resource_id: number; give_amount: number; credits_amount: number };
+	type Encounter = { id: number; type: 'wager' | 'auction' | 'contract'; give_resource_id: number; give_amount: number; credits_amount: number; duration_ticks: number | null; win_percent: number | null; ap_cost: number };
 	// selectable=false: the knowledge cannot take bonus AP now ("wartet auf <blocked_label>").
 	type Knowledge = { id: number; key: string; name: string; selectable?: boolean; blocked_label?: string | null };
 	// Tomas' advice state (relationship level drives the bonus; level 0 = no advice).
@@ -110,6 +110,8 @@
 		concern: { id: number; character_slug: string } | null;
 		concernHasFailureLine: boolean;
 		concernApCost: number | null;
+		concernStake: { resource_id: number; amount: number } | null;
+		concernChance: number | null;
 		informationEncounter: { id: number; character_slug: string; outcome_key: string } | null;
 		informationOutcomeLines: Record<string, string>;
 		knowledgeOptions: Knowledge[];
@@ -1111,7 +1113,7 @@
 					<CantinaDialog slug={scene.encounter.slug ?? 'stranger'} name={scene.encounter.heading} role={scene.encounter.char?.role ?? ''} relation={hasRelation ? relationPanel : undefined}>
 						<p>{scene.encounter.body}</p>
 						{#if e.type === 'contract'}
-							<Res res="Cr" amount="{e.credits_amount}/Sol" />
+							<p><ResText text={t('colony.bar_contract_terms', { credits: e.credits_amount, sols: e.duration_ticks ?? 0 })} /></p>
 						{:else}
 							<div class="swap-box">
 								<div>
@@ -1125,7 +1127,9 @@
 								</div>
 							</div>
 						{/if}
+						{#if e.win_percent !== null}<p>{t('colony.bar_guest_chance', { chance: e.win_percent })}</p>{/if}
 						<div class="row-end">
+							<span class="ap-chip ap-cost-chip ap-chip--economy" aria-hidden="true">{e.ap_cost} AP</span>
 							<button class="tile-action-btn auto" onclick={acceptEncounter} disabled={encounterResolved || loading}>
 								<span class="tile-action-btn__body">{encounterResolved ? '✓' : t('colony.bar_encounter_accept')}</span>
 							</button>
@@ -1205,6 +1209,14 @@
 								<div class="gap-below">
 									{@render knowledgeSelect(t('colony.bar_concern_knowledge_label'), data.knowledgeOptions, concernKnowledgeId, (v) => (concernKnowledgeId = v))}
 								</div>
+							{/if}
+							{#if data.concernChance !== null}
+								<p>
+									{#if data.concernStake}
+										{t('colony.bar_guest_stake')}: {@render chip(data.concernStake.resource_id, data.concernStake.amount)} ·
+									{/if}
+									{t('colony.bar_guest_chance', { chance: data.concernChance })}
+								</p>
 							{/if}
 							<div class="row-between">
 								<span class="ap-chip ap-cost-chip ap-chip--economy" aria-hidden="true">{data.concernApCost ?? 1} AP</span>

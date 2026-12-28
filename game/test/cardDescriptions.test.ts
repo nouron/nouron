@@ -283,7 +283,7 @@ it('the data archive lists every effect for every level, the encounters with the
   const bar = buildings.find((b) => b.key === 'building_bar');
   const values = (key: string) => bar?.effects.find((e) => e.label === `⟦nexusdb.gain_${key}⟧`)?.values;
   expect(values('bar_encounter')).toEqual(['20 %', '28 %', '36 %']);
-  expect(values('wager_payout')).toEqual(['80', '110', '140']);
+  expect(values('wager_payout')).toEqual(['330', '440', '550']);
   expect(values('bar_stakes'), 'the card says it in one word, the archive in numbers').toBeUndefined();
   expect(bar?.levels.map((l) => l.unlocks.length)).toEqual([2, 0, 1]);
   for (const b of buildings) for (const e of b.effects) expect(e.values).toHaveLength(b.max_level);

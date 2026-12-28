@@ -51,9 +51,9 @@ function openOffer(state: GameState, rollKey: number): Offer {
   return offer;
 }
 
-/** Corvan's sell lots: no Handelsvorteil, no negotiation. */
+/** Every sale for Credits (Corvan's lots, a guest's Regolith): no Handelsvorteil, no negotiation. */
 export const fixedPrice = (offer: Offer): boolean =>
-  config.game.bar.trade_terms.fixed_price_offers && offer.fromMerchant && offer.getResourceId === CREDITS;
+  config.game.bar.trade_terms.fixed_price_offers && offer.getResourceId === CREDITS;
 
 /** What a negotiation adds to the goods; an earned success keeps at least the first rank's value. */
 const negotiationBonus = (state: GameState): number =>
@@ -230,6 +230,13 @@ export function concernSucceeds(state: GameState, concern: Concern): boolean {
 const concernSeed = (state: GameState, concern: Concern): bigint =>
   reduceSeed(BigInt(state.seed)) + BigInt(concern.createdTick);
 
+/** Compounds the nameless figure wants up front; the others ask for nothing but AP. */
+export function concernStake(state: GameState, concern: Concern): number {
+  if (concern.slug !== 'stranger') return 0;
+  const { stake_min: min, stake_max: max } = config.game.bar.concern.stranger;
+  return seededInt(concernSeed(state, concern) * 11n + BigInt(state.tick) * 13n, min, max);
+}
+
 export function resolveConcern(state: GameState, createdTick: number, knowledgeId: number | null): void {
   const concern = state.cantina.concerns.find((c) => c.createdTick === createdTick) ?? fail('bar_concern_not_found');
   if (!present(state, `concern_${String(createdTick)}`)) fail('not_present');
@@ -245,12 +252,8 @@ export function resolveConcern(state: GameState, createdTick: number, knowledgeI
   const cost = costs[slug] ?? 0;
   needAp(state, cost, 'bar_concern_insufficient_ap');
   // The stranger's stake is checked before the AP are spent.
-  let stake = 0;
-  if (slug === 'stranger') {
-    const { stake_min: min, stake_max: max } = rules.stranger;
-    stake = seededInt(concernSeed(state, concern) * 11n + BigInt(state.tick) * 13n, min, max);
-    if (state.resources.compounds < stake) fail('bar_concern_insufficient_resources');
-  }
+  const stake = concernStake(state, concern);
+  if (state.resources.compounds < stake) fail('bar_concern_insufficient_resources');
   payAp(state, cost);
   outcome(state, concern, knowledgeId, stake);
   concern.resolved = true;
