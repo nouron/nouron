@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { createLocalApi, type Routes } from '../src/api/index.ts';
 import { translator } from '../src/api/i18n.ts';
 import { emptyProfile, memorySessionStore, type SessionStore } from '../src/api/session.ts';
-import type { GameEvent } from '../src/events.ts';
 import { newRun } from '../src/rules/newRun.ts';
 
 const deps = (store: SessionStore) => ({ store, texts: {}, newSeed: () => 1, today: () => '16.12.2026' });
@@ -103,14 +102,6 @@ describe('session', () => {
     expect(saved.profile.codex).toEqual({ gambler: 2 });
     expect(saved.profile.finishedRuns).toHaveLength(1);
     expect(saved.profile.finishedRuns[0]).toMatchObject({ id: 1, status: 'failed', endedAt: '16.12.2026' });
-  });
-
-  it('remembers that a danger has struck', async () => {
-    const run = entry();
-    run.state.events.push({ tick: 0, event: 'encounter.plague_triggered', area: 'encounter' } as GameEvent);
-    const store = memorySessionStore(JSON.stringify({ run, profile: emptyProfile() }));
-    await createLocalApi(deps(store), routes).handle('POST', '/spend/1');
-    expect(JSON.parse((await store.load()) ?? '')).toMatchObject({ profile: { encounterSeen: true } });
   });
 });
 

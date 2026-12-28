@@ -20,7 +20,9 @@ import { OFFER_SPOTS, presentCharacters, seat, spotCharacter } from '../rules/pr
 import { crc32, reduceSeed } from '../rng.ts';
 import { applyToAmount, applyToPrice, consulRank, tradeAdvantage } from '../rules/trade.ts';
 import type { GameState } from '../state.ts';
+import { type Line, pickLine, runsOf } from './cantinaLines.ts';
 import type { Texts, Translate } from './i18n.ts';
+import type { Profile } from './session.ts';
 import type { Ctx, Res, Routes } from './index.ts';
 import { knowledgeEffects } from './gains.ts';
 import { roughProgress } from './techtree.ts';
@@ -446,6 +448,25 @@ function forecast(state: GameState) {
 export const notFound: Res = { status: 404, body: { message: 'Not Found' } };
 export const invalid: Res = { status: 422, body: { message: 'invalid', errors: {} } };
 
+/** The wording of every spoken line the scene can need this Sol, by its base key. */
+function lines(state: GameState, profile: Profile, texts: Texts, concern: string | null, story: string | null) {
+  const runs = runsOf(profile);
+  const today = state.tick + runs.ended;
+  // An open request keeps its wording over the Sols; the next one from the same figure brings another.
+  const helped = state.cantina.concerns.filter((c) => c.resolved && c.slug === concern).length + runs.ended;
+  const all: Record<string, Line> = {};
+  for (const [slug, c] of Object.entries(config.characters)) {
+    if (c.game_role !== 'bar_trade') continue;
+    all[`bar_trade_flavor_${slug}`] = pickLine(texts, `bar_trade_flavor_${slug}`, today, runs);
+  }
+  if (story) all[`story_encounter_${story}`] = pickLine(texts, `story_encounter_${story}`, today, runs);
+  for (const part of concern ? ['intro', 'success', 'failure'] : []) {
+    const base = `bar_concern_${String(concern)}_${part}`;
+    all[base] = pickLine(texts, base, helped, runs);
+  }
+  return all;
+}
+
 function screen({ session, t, deps }: Ctx): Res {
   if (!session.run) return notFound;
   const { state } = session.run;
@@ -572,6 +593,7 @@ function screen({ session, t, deps }: Ctx): Res {
             ends_tick: encounter.endsTick,
           }
         : null,
+      lines: lines(state, profile, deps.texts, concern?.slug ?? null, story),
       storyEncounterSlug: story !== null && inCast(`story_${story}`) ? story : null,
       concern: concern
         ? {

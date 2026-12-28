@@ -2098,6 +2098,48 @@
   "negotiateApCost": 1,
   "hasConsul": false,
   "encounter": null,
+  "lines": {
+   "bar_trade_flavor_smuggler": {
+    "key": "colony.bar_trade_flavor_smuggler",
+    "unlocked": null
+   },
+   "bar_trade_flavor_information_broker": {
+    "key": "colony.bar_trade_flavor_information_broker",
+    "unlocked": null
+   },
+   "bar_trade_flavor_mechanic": {
+    "key": "colony.bar_trade_flavor_mechanic",
+    "unlocked": null
+   },
+   "bar_trade_flavor_doctor": {
+    "key": "colony.bar_trade_flavor_doctor",
+    "unlocked": null
+   },
+   "bar_trade_flavor_prospector": {
+    "key": "colony.bar_trade_flavor_prospector",
+    "unlocked": null
+   },
+   "bar_trade_flavor_mercenary": {
+    "key": "colony.bar_trade_flavor_mercenary",
+    "unlocked": null
+   },
+   "story_encounter_founder": {
+    "key": "colony.story_encounter_founder",
+    "unlocked": null
+   },
+   "bar_concern_smuggler_intro": {
+    "key": "colony.bar_concern_smuggler_intro",
+    "unlocked": null
+   },
+   "bar_concern_smuggler_success": {
+    "key": "colony.bar_concern_smuggler_success",
+    "unlocked": null
+   },
+   "bar_concern_smuggler_failure": {
+    "key": "colony.bar_concern_smuggler_failure",
+    "unlocked": null
+   }
+  },
   "storyEncounterSlug": "founder",
   "concern": {
    "id": 1,
@@ -3061,6 +3103,7 @@
   "hangar_built": false,
   "sciencelab_built": false,
   "unread_nexus_count": 1,
+  "advice_count": 0,
   "sanction_open": false,
   "trust": {
    "band": "stable",

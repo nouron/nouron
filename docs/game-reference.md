@@ -780,6 +780,20 @@ Score = (Tasks_Done × 1000)
 
 ---
 
+## 20a. Rat der Berater (`game.onboarding.advice`)
+
+Sole wie angezeigt; alle Werte sind Vorschläge (2026-12-28).
+
+| Schlüssel | Wert | Bedeutung |
+|---|---|---|
+| `from_sol` | 20 | Cantina oder Hangar noch auf Stufe 1; Fächer oder Missionsarten fehlen für das Ziel |
+| `objective_from_sol` | 26 | Cantina (Stammrunde) oder Labor (Forschungsziele) unter Stufe 3 |
+| `general_until_sol` | 70 | danach kein Rat mehr ohne passendes Ziel |
+| `min_age_sols` | 10 | so lange steht Cantina oder Hangar mindestens, bevor der allgemeine Rat kommt |
+| `lab_min_open_levels` | 8 | so viele Kenntnisstufen müssen dem Ziel für den Labor-Rat mindestens fehlen |
+
+Hinweis nach der ersten Gefahr: `game.onboarding.hint_encounter_sols` = 2 Sole.
+
 ## 21. Verwandte Dokumente
 
 - **GDD** (`docs/GDD.md`) — vollständige Spielmechaniken-Beschreibung

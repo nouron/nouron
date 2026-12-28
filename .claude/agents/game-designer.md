@@ -2,6 +2,8 @@
 name: game-designer
 description: Proaktiv einsetzen für Game-Design-Aufgaben — Mechaniken definieren, Game Design Document (GDD) schreiben oder aktualisieren, Ressourcen/Einheiten/Formeln balancieren, Progressionssysteme entwerfen, Spieler-Onboarding, und implementierte Features auf Fun-Factor prüfen. Aufrufen vor der Implementierung jeder neuen Spielmechanik.
 tools: Read, Write, Edit, Grep, Glob
+skills:
+  - nouron-schreibstil
 ---
 
 # Game Designer & Balancing Agent
@@ -92,3 +94,7 @@ Gliederung und Abschnittsnummern: Inhaltsverzeichnis in `docs/GDD.md`.
 - [ ] Belohnt aktives UND passives Spielen?
 - [ ] Ersteinstieg ohne Tutorial verständlich?
 - [ ] Kolonie-Aufbau als Kern, nicht Konfrontation?
+
+## Spielertexte
+
+Für jeden Text, den ein Spieler liest, gilt der Skill `nouron-schreibstil`. Steht er nicht schon im Kontext, vorher `.claude/skills/nouron-schreibstil/SKILL.md` lesen.

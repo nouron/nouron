@@ -35,6 +35,8 @@ export type Shell = {
 	hangar_built: boolean;
 	sciencelab_built: boolean;
 	unread_nexus_count: number;
+	/** Hired advisors whose advice the player has not read yet. */
+	advice_count: number;
 	sanction_open: boolean;
 	trust?: TrustView;
 	colony_ap?: number;

@@ -9,6 +9,19 @@ import { organicsBalance } from './tick.ts';
 
 type Objective = GameState['run']['objectives'][number];
 
+/** Whether the card of this phase 2 objective lies face up; `index` is its place in the draw. */
+export function isRevealed(state: GameState, objective: Objective, index: number): boolean {
+  const from = (config.game.run.objective_reveal_by_sol as readonly number[])[index];
+  const pool: Partial<Record<string, { type: string; announced?: boolean }>> = config.game.run.tasks;
+  return (
+    (from !== undefined && state.tick - (state.run.phase2StartTick ?? state.tick) >= from) ||
+    objective.current > 0 ||
+    objective.best > 0 ||
+    objective.completedAt !== null ||
+    pool[objective.taskKey]?.announced === true
+  );
+}
+
 function count(objective: Objective, value: number, tick: number): void {
   objective.current = value;
   if (value >= objective.target) objective.completedAt = tick;

@@ -1,5 +1,6 @@
 // The advisor screen (AdvisorController). Locally an advisor is addressed by its type: there is one per type.
 import { config } from '../data.ts';
+import { adviceList } from '../rules/advice.ts';
 import { act, type Action } from '../rules/actions.ts';
 import { apAvailable, isLocked } from '../rules/ap.ts';
 import { levelOf } from '../rules/economy.ts';
@@ -23,7 +24,8 @@ export const rankName = (rank: number): string => RANKS[String(rank)] ?? '?';
 export const apPerRank = (rank: number): number =>
   (config.game.advisor.ap_per_rank as Partial<Record<string, number>>)[String(rank)] ?? 1;
 
-function slots(state: GameState, t: Translate) {
+function slots(state: GameState, t: Translate, dismissed: readonly string[]) {
+  const advice = adviceList(state, t);
   const upkeep: Partial<Record<string, number>> = config.game.advisor.upkeep;
   const thresholds: Partial<Record<string, number>> = config.game.advisor.rank_thresholds;
   const cc = levelOf(state, COMMAND_CENTER);
@@ -94,6 +96,9 @@ function slots(state: GameState, t: Translate) {
             upkeep: upkeep[String(advisor.rank)] ?? 10,
           }
         : null,
+      advice: advice
+        .filter((a) => a.advisor === key)
+        .map((a) => ({ key: a.key, text: a.text, unread: !dismissed.includes(a.key) }))[0],
       gains: advisorEffects(key, advisor?.rank ?? 0, t),
       is_path_open: false,
       preview_advisor_key: null,
@@ -104,11 +109,11 @@ function slots(state: GameState, t: Translate) {
   });
 }
 
-function screen(state: GameState, t: Translate) {
+function screen(state: GameState, t: Translate, dismissed: readonly string[]) {
   const cc = levelOf(state, COMMAND_CENTER);
   const max = Math.min(cc, config.game.advisor.max_slots);
   const used = state.advisors.length;
-  return { slots: slots(state, t), slotInfo: { cc_level: cc, max, used, free: Math.max(0, max - used) } };
+  return { slots: slots(state, t, dismissed), slotInfo: { cc_level: cc, max, used, free: Math.max(0, max - used) } };
 }
 
 const notFound: Res = { status: 404, body: { message: 'Not Found' } };
@@ -130,7 +135,7 @@ function change(
     return {
       body: {
         ok: true,
-        ...screen(run.state, ctx.t),
+        ...screen(run.state, ctx.t, ctx.session.profile.dismissed),
         ...(withCredits ? { credits: run.state.resources.credits } : {}),
         apAvailable: apAvailable(run.state),
         activeHint: hintView(run.state, ctx.session.profile, ctx.t),
@@ -159,7 +164,7 @@ export const advisorRoutes: Routes = {
     const { profile } = session;
     return {
       body: {
-        ...screen(session.run.state, t),
+        ...screen(session.run.state, t, profile.dismissed),
         junior_upkeep: upkeep['1'] ?? 10,
         first_visit: profile.hintsEnabled && !profile.dismissed.includes('visit_advisors'),
       },

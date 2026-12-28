@@ -5,6 +5,7 @@ import type { EventName, EventParams } from '../events.ts';
 import type { GameState } from '../state.ts';
 import { freeSupply, levelOf } from './economy.ts';
 import { SCIENCELAB } from './ids.ts';
+import { isRevealed } from './objectives.ts';
 import { phase1Criteria } from './run.ts';
 import { eventTrust, foodNeed, hungerTrust, organicsBalance, staffingShare } from './tick.ts';
 
@@ -306,19 +307,10 @@ export function phaseProgress(state: GameState, t: Translate) {
   if (state.run.status !== 'active') return { phase: 1, criteria: [] };
   if (state.run.phase === 1) return { phase: 1, criteria: phase1Labels(state, t) };
 
-  const sol = Math.max(0, state.tick - (state.run.phase2StartTick ?? state.tick));
-  const bySol: readonly number[] = config.game.run.objective_reveal_by_sol;
-  const pool: Partial<Record<string, Params>> = config.game.run.tasks;
   return {
     phase: 2,
     objectives: state.run.objectives.map((o, index) => {
-      const from = bySol[index];
-      const revealed =
-        (from !== undefined && sol >= from) ||
-        o.current > 0 ||
-        o.best > 0 ||
-        o.completedAt !== null ||
-        pool[o.taskKey]?.announced === true;
+      const revealed = isRevealed(state, o, index);
       return {
         revealed,
         label: revealed ? taskLabel(o.taskKey, o.target, t) : null,

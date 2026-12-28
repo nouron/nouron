@@ -54,7 +54,7 @@
   "werkstoffe": 0,
   "freeSupply": -20,
   "activeHint": {
-   "rank": 13,
+   "rank": 14,
    "key": "hint_explore",
    "text_key": "colony.onboarding_hint_explore",
    "text_params": {

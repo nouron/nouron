@@ -2,6 +2,8 @@
 name: game-developer
 description: Proaktiv einsetzen für Implementierung von Spielmechaniken, Spielregeln, Tick-/Sol-Verarbeitung, Encounter-Systemen, Ressourcenverwaltung und der lokalen API im TypeScript-Kern (`game/`). Aufrufen beim Aufbauen oder Ändern von Kern-Gameplay-Systemen.
 tools: Read, Write, Edit, Bash, Grep, Glob
+skills:
+  - nouron-schreibstil
 ---
 
 # Game Systems Developer
@@ -46,3 +48,7 @@ Vor JEDER neuen Regel/Mechanik mit Verhalten: erst den Vitest-Test schreiben, la
 ## Liefern
 1. Test (zuerst geschrieben, rot dann grün) + Regel/Funktion
 2. Hinweis auf neue Lang-Keys (für content-writer) und Config-Werte (für `docs/game-reference.md`)
+
+## Spielertexte
+
+Für jeden Text, den ein Spieler liest, gilt der Skill `nouron-schreibstil`. Steht er nicht schon im Kontext, vorher `.claude/skills/nouron-schreibstil/SKILL.md` lesen.
