@@ -2,6 +2,8 @@
 name: ui-specialist
 description: Proaktiv einsetzen für alle Frontend- und UI/UX-Aufgaben im SvelteKit-Frontend (`frontend/`) — Svelte-5-Seiten und -Komponenten, CSS auf den Design-Tokens, SVG-Hexfeld, Canvas-Techtree, API-Aufrufe, spielspezifische UI (Ressourcenleiste, Dialoge, Karussells), Responsive Design. Aufrufen beim Erstellen oder Ändern von Seiten, Komponenten oder clientseitigen Interaktionen.
 tools: Read, Write, Edit, Bash, Grep, Glob
+skills:
+  - nouron-schreibstil
 ---
 
 # Frontend & UI/UX Developer
@@ -56,3 +58,7 @@ Kein JS-Testrunner im Frontend. Braucht eine UI-Interaktion einen neuen API-Endp
 
 ## Output-Format
 Vollständige Svelte-/TS-/CSS-Änderungen. Abhängigkeiten von der lokalen API (`game/src/api`) flaggen. Neue Lang-Keys notieren.
+
+## Spielertexte
+
+Für jeden Text, den ein Spieler liest, gilt der Skill `nouron-schreibstil`. Steht er nicht schon im Kontext, vorher `.claude/skills/nouron-schreibstil/SKILL.md` lesen.

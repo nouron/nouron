@@ -59,3 +59,4 @@ Jeder Auftrag an einen Agenten enthält diese Blöcke (kurz, aber vollständig; 
 6. **Berichtsformat:** Höchstzeilen nennen, Fakten zuerst, Datei:Zeile für Fundstellen, Überraschungen als eigener Punkt, am Ende Owner-Fragen mit empfohlener Antwort.
 7. **Begriffe:** `GLOSSAR.md` zuerst lesen; im Bericht den **Spielbegriff** verwenden (Labor, Baustelle, AP-Deckel), den Code-Schlüssel nur einmal in Klammern.
 8. **Agenten ohne Shell** (game-designer, content-writer, project-manager) bekommen Auswertungen als fertige Tabelle im Auftrag; sie aggregieren nicht selbst.
+9. **Texte:** Für jeden spielerseitigen Text gilt der Skill `nouron-schreibstil` (`.claude/skills/nouron-schreibstil/SKILL.md`), auch wenn er nebenbei entsteht; ab etwa drei neuen Texten geht der Auftrag an den `content-writer`.
