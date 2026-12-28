@@ -846,7 +846,7 @@
         "knowledge_not_selectable": "This knowledge is waiting on :reason. Pick another one.",
         "bar_concern_knowledge_label": "Which knowledge field should the help go into?",
         "bar_information_knowledge_label": "Which knowledge field should benefit?",
-        "codex_page_intro": "Every figure in the Cantina leaves traces — the more often you meet, the more you learn about them. Unlocked entries stay with you beyond the end of a run.",
+        "codex_page_intro": "This is what you have learned about the people in the Cantina. You learn more when you trade with them, help them or listen to their advice. The entries stay with you after a run ends.",
         "codex_locked_entry": "???",
         "codex_no_entries_yet": "No entries unlocked yet.",
         "condition": "Condition",

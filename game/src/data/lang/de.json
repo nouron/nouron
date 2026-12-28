@@ -846,7 +846,7 @@
         "knowledge_not_selectable": "Diese Kenntnis wartet auf :reason. Wähl eine andere.",
         "bar_concern_knowledge_label": "In welche Kenntnis soll die Hilfe fließen?",
         "bar_information_knowledge_label": "Welche Kenntnis soll profitieren?",
-        "codex_page_intro": "Jede Figur der Cantina hinterlässt Spuren — je öfter ihr euch begegnet, desto mehr erfährst du über sie. Freigeschaltete Einträge bleiben dir über das Ende eines Runs hinaus erhalten.",
+        "codex_page_intro": "Hier steht, was du über die Leute in der Cantina erfahren hast. Du erfährst mehr, wenn du mit ihnen handelst, ihnen hilfst oder dir ihren Rat anhörst. Die Einträge bleiben auch nach dem Ende eines Runs erhalten.",
         "codex_locked_entry": "???",
         "codex_no_entries_yet": "Noch keine Einträge freigeschaltet.",
         "hangar_error_ship_not_orderable": "Diesen Schiffstyp liefert der Nexus nicht.",

@@ -3245,9 +3245,7 @@
     "slug": "founder",
     "name": "Aldra",
     "role": "Former Colony Founder",
-    "unlocked": [
-     1
-    ],
+    "unlocked": [],
     "max_entries": 5
    },
    {
@@ -10817,9 +10815,7 @@
     "slug": "founder",
     "name": "Aldra",
     "role": "Former Colony Founder",
-    "unlocked": [
-     1
-    ],
+    "unlocked": [],
     "max_entries": 5
    },
    {
@@ -10847,10 +10843,7 @@
     "slug": "stranger",
     "name": null,
     "role": "Mysterious Figure",
-    "unlocked": [
-     1,
-     2
-    ],
+    "unlocked": [],
     "max_entries": 5
    },
    {
@@ -10864,9 +10857,7 @@
     "slug": "preacher",
     "name": "Sorel",
     "role": "Frontier Preacher",
-    "unlocked": [
-     1
-    ],
+    "unlocked": [],
     "max_entries": 5
    },
    {

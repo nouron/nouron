@@ -50,7 +50,7 @@ Would never say: „Du würdest mir nicht glauben." / "You wouldn't believe me."
 - **Encounter:** On some Sols she only tells something (`story_encounter_stranger`, `game.bar.story_encounter`). No effect.
 - **Concern:** The player leaves Compounds outside, for AP, without knowing for whom. It often fails, and then the Compounds are gone (`game.bar.concern`: `ap_cost.stranger`, `success_chance.stranger`, `stranger.stake_min`, `stake_max`).
 - **Reward:** Credits (`stranger.payout_min`, `payout_max`).
-- **Codex:** Helping her opens the next entry, and so does every Sol on which she is the story figure.
+- **Codex:** Helping her opens the next entry, whether it works out or not. Seeing her in the Cantina does not.
 - **Portrait:** The game also uses her picture for unknown guests ("???") and for the short-term contract. Those are not her.
 - **Incidents already told:** storeroom light, better sleep, everyone back, the dark window, bread in nine pieces; airlock, radio mast, cart; swept tracks, names of people she never spoke to.
 

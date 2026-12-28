@@ -51,7 +51,7 @@ Would never say: „Das geht auf mich." / "This one's on me." (Then somebody wou
 - **Encounter:** On some Sols she only tells something (`story_encounter_preacher`, `game.bar.story_encounter`). No effect.
 - **Concern:** The player settles a quarrel in public for AP. It can fail (`game.bar.concern`: `ap_cost.preacher`, `success_chance.preacher`).
 - **Reward:** Trust rises, or falls if it fails (`game.trust.events`: `story_concern_resolved`, `story_concern_failed`).
-- **Codex:** Helping her opens the next entry, and so does every Sol on which she is the story figure.
+- **Codex:** Helping her opens the next entry, whether it works out or not. Seeing her in the Cantina does not.
 - **Incidents already told:** the water list, counting chairs, the blue cloth, water instead of food, asking for a plate; two families and the warmer quarters.
 
 ## Secret (authors only)

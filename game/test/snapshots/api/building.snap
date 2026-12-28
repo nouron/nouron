@@ -3363,9 +3363,7 @@
     "slug": "founder",
     "name": "Aldra",
     "role": "Former Colony Founder",
-    "unlocked": [
-     1
-    ],
+    "unlocked": [],
     "max_entries": 5
    },
    {

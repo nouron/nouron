@@ -51,7 +51,7 @@ Would never say: „Nexus hat mir alles genommen." / "Nexus took everything from
 - **Encounter:** On some Sols she only tells something (`story_encounter_founder`, `game.bar.story_encounter`). No effect.
 - **Concern:** The player goes through an old building plan with her for AP. It comes from her old colony and does not always fit; then the AP are spent for nothing (`game.bar.concern`: `ap_cost.founder`, `success_chance.founder`).
 - **Reward:** A voucher that takes AP off the next upgrade level the colony completes. It expires after a while (`game.bar.concern.founder`: `discount_ap`, `voucher_expires_sols`).
-- **Codex:** Helping her opens the next entry, and so does every Sol on which she is the story figure.
+- **Codex:** Helping her opens the next entry, whether it works out or not. Seeing her in the Cantina does not.
 - **Incidents already told:** the well, counting supplies, bread in thin slices, a free beer, who to call when the food runs out; two pipes redrawn, a wall where the airlock is.
 
 ## Secret (authors only)
