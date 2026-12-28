@@ -4,7 +4,7 @@
 	import Button from '#lib/components/Button.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import { api } from '#lib/stores/api.ts';
-	import { downloadSave, loadSave } from '#lib/js/saveFile.ts';
+	import { downloadSave, loadSave, resetSave } from '#lib/js/saveFile.ts';
 	import { locale as currentLocale, t, useLocale } from '#lib/i18n.ts';
 	import { showToast } from '#lib/stores/toast.ts';
 
@@ -57,6 +57,8 @@
 		chosen = null;
 		if (!(await loadSave(file))) showToast(t('settings.save_load_failed'));
 	}
+
+	let resetting = $state(false);
 </script>
 
 <svelte:head><title>{t('settings.title')} – Nouron</title></svelte:head>
@@ -120,6 +122,12 @@
 				<input bind:this={picker} type="file" accept=".json,application/json" style="display: none" onchange={choose} />
 			</div>
 		</section>
+
+		<section>
+			<h2><i class="bi bi-trash"></i> {t('settings.reset_title')}</h2>
+			<p class="help">{t('settings.reset_help')}</p>
+			<Button variant="secondary" onclick={() => (resetting = true)}>{t('settings.reset_title')}</Button>
+		</section>
 	</div>
 {/if}
 
@@ -131,6 +139,18 @@
 		oncancel={() => (chosen = null)}
 		onconfirm={load}
 	/>
+{/if}
+
+{#if resetting}
+	<ConfirmDialog
+		title={t('settings.reset_button')}
+		message={t('settings.reset_confirm')}
+		confirmLabel={t('settings.reset_button')}
+		oncancel={() => (resetting = false)}
+		onconfirm={resetSave}
+	>
+		<Button variant="secondary" onclick={downloadSave}>{t('settings.save_download')}</Button>
+	</ConfirmDialog>
 {/if}
 
 <style>

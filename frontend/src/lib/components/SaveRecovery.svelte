@@ -2,8 +2,7 @@
 	// Shown instead of every screen while the stored save cannot be read.
 	import Button from '#lib/components/Button.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
-	import { api } from '#lib/stores/api.ts';
-	import { downloadSave, loadSave } from '#lib/js/saveFile.ts';
+	import { downloadSave, loadSave, resetSave } from '#lib/js/saveFile.ts';
 	import { t } from '#lib/i18n.ts';
 	import { showToast } from '#lib/stores/toast.ts';
 
@@ -15,12 +14,6 @@
 		const file = input.files?.[0];
 		input.value = '';
 		if (file && !(await loadSave(file))) showToast(t('settings.save_load_failed'));
-	}
-
-	async function reset() {
-		resetting = false;
-		await api('/save', { method: 'DELETE' });
-		window.location.assign('/lobby');
 	}
 </script>
 
@@ -43,7 +36,7 @@
 		message={t('settings.recovery_reset_confirm')}
 		confirmLabel={t('settings.recovery_reset')}
 		oncancel={() => (resetting = false)}
-		onconfirm={reset}
+		onconfirm={resetSave}
 	/>
 {/if}
 
