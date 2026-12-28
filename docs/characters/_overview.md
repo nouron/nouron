@@ -11,13 +11,13 @@
 | **Sarka** `mechanic` | bar_trade | One night without getting up | She once ticked off a valve she had not checked. | Tomas, Voss, Maret (as above) | Short, breaks off at the next defect |
 | **Vesper** `information_broker` | bar_trade | To hear more than she says | Her data plug has been dead for years; she simply remembers, and lets people think otherwise. | Zara (saw through it, says nothing), Orin (they trade facts) | Complete, courteous briefings |
 | **Juno** `mercenary` | bar_trade | A seat facing everybody | She retired because she is going deaf; she reads lips. | Maret (knows), Deva (always faces her to speak) | Answers with a question |
-| **Fen** `prospector` | bar_trade | A reason to set out again | She found the deposit of her life and called it dead, because selling it would end the journey. | Corvan (route gossip), the stranger (saw swept tracks, asked nothing) | Dry; weights and grades |
+| **Fen** `prospector` | bar_trade | A reason to set out again | She once found a deposit that would have made her rich and told everybody it was dead, because she would have had no reason to go on searching. | Corvan (route gossip), the stranger (saw swept tracks, asked nothing) | Dry; weights and grades |
 | **Zara** `gambler` | dedicated | A table that is watching | Her letters home describe an office job; the smooth ring was meant for her graduation engraving. | Corvan (posts the letters), Vesper (keeps her bluff) | Showy, always offers odds |
-| **Aldra** `founder` | story_hook | The old names back in use | She invited Nexus herself, in a hungry winter, and would do it again. | Sorel (argues about what the colony owes), Orin (thinks he is after land) | Slow; "damals" |
+| **Aldra** `founder` | story_hook | To see one colony stay its own | She founded and led **another** colony, never this one. Everybody believes Nexus took it from her. In a year when the food ran out she asked Nexus in herself, and would do it again. | Sorel (argues about what a colony owes its people), Orin (thinks he is choosing the next colony to take over) | Slow; "damals" |
 | **Sorel** `preacher` | story_hook | Fair shares, openly decided | She secretly pays for other people's meals; the colour of her cloth tells them when. | Tomas (keeps the tab), Maret (sends her people), Aldra (argues) | Calm, each sentence follows from the last |
 | **Deva** `veteran` | information | To be useful without thanks | She guesses that Dax flew her son and does not ask, because the answer would end the search. | Dax, Juno (easy silence) | Orders without filler |
 | **Lenn** `ai_researcher` | information | Parts, power, no audience | The voice in his ear is a tiny program he wrote as a boy; it mostly says "and then?" | Voss (finds him parts), Dax (flew his crates) | Jumps, loops back, answers someone else |
-| **Orin** `corporate_rep` | dedicated (no mechanic yet) | To know what a place is like | He is looking for somewhere to retire; his datapad lists quiet colonies. | Vesper (wonders why he pays for trivia), Aldra (shows him the old plots) | Business phrases around odd questions |
+| **Orin** `corporate_rep` | dedicated (no mechanic yet) | To know what a place is like | He is looking for somewhere to retire; his datapad lists quiet colonies. | Vesper (wonders why he pays for trivia), Aldra (tells him nothing, which he likes) | Business phrases around odd questions |
 | **Corvan Ashe** `merchant` | not in `characters.ts` | A good margin, a better story | He still keeps a ledger column for his dead partner and cheats in her favour. | Zara (posts her letters), Fen (route gossip) | Fast; prices everything aloud |
 | **The stranger** `stranger` | story_hook | To know the colony is all right | See below. | Tomas, Fen; nobody else notices enough | Even, polite; odd an hour later |
 
@@ -32,6 +32,7 @@ Never resolved, in no line, codex entry or run stage. She belongs to a handful o
 - Nobody says a secret outright. Texts show an object or a habit; the player concludes.
 - `_run` shows what the habit costs, `_win` that there is a reason.
 - Every run is a new colony: nobody recognises the player.
+- Aldra led a different colony (owner, 2026-12-28). She calls places here by the names they had there. No line may say that she built or led this one.
 - A tie appears in both rows and both sheets. Everybody knows Tomas.
 - Tomas knows most and tells nothing. Maret keeps medical confidence. Nobody knows Maret's, Fen's or Corvan's secret.
 - Trade lines never name the goods.
