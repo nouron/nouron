@@ -89,6 +89,43 @@ export function parseSession(json: string | null): Session {
   return result.data;
 }
 
+type Result = Profile['finishedRuns'][number];
+
+/** The name comes from the seed. Runs from before the generated names never match. */
+const sameRun = (a: Pick<Result, 'name' | 'startedAt'>, b: Pick<Result, 'name' | 'startedAt'>) =>
+  a.name !== '' && a.name === b.name && a.startedAt === b.startedAt;
+
+/** A run played on from an older file: its result, and with it its codex, is already in the profile. */
+export const alreadyCounted = ({ run, profile }: Session): boolean =>
+  run !== null && profile.finishedRuns.some((f) => sameRun(f, run));
+
+/**
+ * Loads a file into the session. The file's running run replaces the one here; results and codex are joined, so
+ * nothing the player unlocked on this device is lost. A device nobody has played on takes the file as it is.
+ */
+export function mergeSave(session: Session, file: Session): void {
+  const { profile } = session;
+  if (session.run === null && profile.finishedRuns.length === 0) {
+    Object.assign(session, file);
+    return;
+  }
+  for (const [slug, n] of Object.entries(file.profile.codex)) {
+    profile.codex[slug] = Math.max(profile.codex[slug] ?? 0, n);
+  }
+  const content = (r: Result) => JSON.stringify({ ...r, id: 0 });
+  const added = file.profile.finishedRuns.filter(
+    (r) => !profile.finishedRuns.some((own) => sameRun(own, r) || content(own) === content(r)),
+  );
+  const day = (r: Result) => r.endedAt.split('.').reverse().join(''); // stored as 31.12.2026
+  profile.finishedRuns = [...profile.finishedRuns, ...added.map((r) => ({ ...r, id: profile.nextRunId++ }))].sort(
+    (a, b) => day(a).localeCompare(day(b)),
+  );
+  if (file.run?.endedAt === null) {
+    session.run = { ...file.run, id: profile.nextRunId++ };
+    profile.dismissed = file.profile.dismissed; // hints belong to the run
+  }
+}
+
 /** What a call changed about the player rather than the run: a run that ended. */
 export function settle(session: Session, today: string): void {
   const { run, profile } = session;
@@ -97,9 +134,12 @@ export function settle(session: Session, today: string): void {
   const { status } = run.state.run;
   if (status === 'active' || run.endedAt !== null) return;
   run.endedAt = today;
-  const max = config.game.character_codex.entries_per_character;
-  for (const [slug, n] of Object.entries(run.state.cantina.codex)) {
-    profile.codex[slug] = Math.min(max, (profile.codex[slug] ?? 0) + n);
+  if (alreadyCounted(session)) profile.finishedRuns = profile.finishedRuns.filter((f) => !sameRun(f, run));
+  else {
+    const max = config.game.character_codex.entries_per_character;
+    for (const [slug, n] of Object.entries(run.state.cantina.codex)) {
+      profile.codex[slug] = Math.min(max, (profile.codex[slug] ?? 0) + n);
+    }
   }
   profile.finishedRuns.push({
     id: run.id,

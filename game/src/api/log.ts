@@ -7,6 +7,7 @@ import type { EventName, GameEvent as Event } from '../events.ts';
 import type { GameState } from '../state.ts';
 import type { Texts, Translate } from './i18n.ts';
 import type { Ctx, Res, Routes } from './index.ts';
+import { alreadyCounted } from './session.ts';
 
 type Params = Record<string, unknown>;
 type Segment = Record<string, unknown>;
@@ -368,15 +369,12 @@ function commLog({ session, query, t, deps }: Ctx): Res {
 function codex({ session }: Ctx): Res {
   const max = config.game.character_codex.entries_per_character;
   const characters: Partial<Record<string, { name?: string | null; role?: string }>> = config.characters;
+  const running = session.run?.endedAt === null && !alreadyCounted(session) ? session.run.state.cantina.codex : {};
   return {
     body: {
       characters: Object.entries(characters).map(([key, character]) => {
         // Finished runs are in the profile, the running one still counts for itself.
-        const n = Math.min(
-          max,
-          (session.profile.codex[key] ?? 0) +
-            (session.run?.endedAt === null ? (session.run.state.cantina.codex[key] ?? 0) : 0),
-        );
+        const n = Math.min(max, (session.profile.codex[key] ?? 0) + (running[key] ?? 0));
         return {
           slug: key,
           name: character?.name ?? null,

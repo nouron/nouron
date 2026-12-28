@@ -21,3 +21,9 @@ export async function loadSave(file: File): Promise<boolean> {
 	if (res.ok) window.location.assign('/lobby');
 	return !!res.ok;
 }
+
+/** Deletes run, results and codex on this device. */
+export async function resetSave(): Promise<void> {
+	await api('/save', { method: 'DELETE' });
+	window.location.assign('/lobby');
+}

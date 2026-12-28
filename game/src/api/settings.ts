@@ -2,20 +2,20 @@
 // A new language takes effect with the reload the settings screen does after saving.
 import { SaveError } from '../state.ts';
 import type { Ctx, Res, Routes } from './index.ts';
-import { parseSession } from './session.ts';
+import { emptyProfile, mergeSave, parseSession } from './session.ts';
 
 const LOCALES = ['de', 'en'];
 
 const saved = ({ t }: Ctx): Res => ({ body: { ok: true, message: t('settings.saved') } });
 const refused = (field: string): Res => ({ status: 422, body: { errors: { [field]: [field] } } });
 
-/** Replaces run and profile with the file's; anything it cannot read leaves the game as it is. */
+/** Joins the file with the game on this device; anything it cannot read leaves the game as it is. */
 function load({ session, body, t }: Ctx): Res {
   const save = (body as { save?: unknown } | null | undefined)?.save;
   const failed: Res = { status: 422, body: { ok: false, message: t('settings.save_load_failed') } };
   if (typeof save !== 'string') return failed;
   try {
-    Object.assign(session, parseSession(save));
+    mergeSave(session, parseSession(save));
   } catch (error) {
     if (!(error instanceof SaveError)) throw error;
     return failed;
@@ -27,7 +27,8 @@ export const settingsRoutes: Routes = {
   'GET /save': ({ session }) => ({ body: { save: JSON.stringify(session) } }),
   'PUT /save': load,
   'DELETE /save': ({ session }) => {
-    Object.assign(session, parseSession(null));
+    // Everything goes except the language, or the player could not read what comes next.
+    Object.assign(session, { run: null, profile: { ...emptyProfile(), locale: session.profile.locale } });
     return { body: { ok: true } };
   },
   'GET /settings': ({ session: { profile } }) => ({

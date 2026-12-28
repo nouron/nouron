@@ -20,6 +20,8 @@
 - Voss, Zara und die namenlose Gestalt zahlen deutlich mehr, Maret verschenkt weniger Werkstoffe. Einsatz, Erfolgschance, AP-Kosten und Laufzeit stehen jetzt vor dem Annehmen im Dialog.
 - Playtest-Bot: In Phase 1 baut er zuerst die Pflichtgebäude, erkundet mit den übrigen AP und verlegt den Harvester auf das nächste Vorkommen. Phase 2 beginnt dadurch im Median in Sol 9 bis 10, näher an den Handläufen des Owners (Sol 7 bis 9).
 - Messregel: 16 Karten zum Ausprobieren, 32 für Entscheidungen (Skill `nouron-balance-pass`).
+- Spielstand laden führt zusammen statt zu ersetzen: Codex und Ergebnisse früherer Runs bleiben auf dem Gerät erhalten und werden aus der Datei ergänzt, nur der laufende Run wird ersetzt.
+- Einstellungen: „Alles zurücksetzen“ löscht Run, Ergebnisse, Codex und Freischaltungen, mit Warnung und angebotener Sicherung.
 
 ## 2026-12-25
 
