@@ -277,6 +277,44 @@
   "negotiateApCost": 1,
   "hasConsul": true,
   "encounter": null,
+  "lines": {
+   "bar_trade_flavor_smuggler": {
+    "key": "colony.bar_trade_flavor_smuggler",
+    "unlocked": null
+   },
+   "bar_trade_flavor_information_broker": {
+    "key": "colony.bar_trade_flavor_information_broker",
+    "unlocked": null
+   },
+   "bar_trade_flavor_mechanic": {
+    "key": "colony.bar_trade_flavor_mechanic",
+    "unlocked": null
+   },
+   "bar_trade_flavor_doctor": {
+    "key": "colony.bar_trade_flavor_doctor",
+    "unlocked": null
+   },
+   "bar_trade_flavor_prospector": {
+    "key": "colony.bar_trade_flavor_prospector",
+    "unlocked": null
+   },
+   "bar_trade_flavor_mercenary": {
+    "key": "colony.bar_trade_flavor_mercenary",
+    "unlocked": null
+   },
+   "bar_concern_founder_intro": {
+    "key": "colony.bar_concern_founder_intro",
+    "unlocked": null
+   },
+   "bar_concern_founder_success": {
+    "key": "colony.bar_concern_founder_success",
+    "unlocked": null
+   },
+   "bar_concern_founder_failure": {
+    "key": "colony.bar_concern_founder_failure",
+    "unlocked": null
+   }
+  },
   "storyEncounterSlug": null,
   "concern": {
    "id": 102,
@@ -344,6 +382,8 @@
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
    }
   ],
+  "concernStake": null,
+  "concernChance": 70,
   "concernApCost": 1,
   "devaKnowledgeChoices": [
    {
@@ -782,6 +822,32 @@
   "negotiateApCost": 1,
   "hasConsul": true,
   "encounter": null,
+  "lines": {
+   "bar_trade_flavor_smuggler": {
+    "key": "colony.bar_trade_flavor_smuggler",
+    "unlocked": null
+   },
+   "bar_trade_flavor_information_broker": {
+    "key": "colony.bar_trade_flavor_information_broker",
+    "unlocked": null
+   },
+   "bar_trade_flavor_mechanic": {
+    "key": "colony.bar_trade_flavor_mechanic",
+    "unlocked": null
+   },
+   "bar_trade_flavor_doctor": {
+    "key": "colony.bar_trade_flavor_doctor",
+    "unlocked": null
+   },
+   "bar_trade_flavor_prospector": {
+    "key": "colony.bar_trade_flavor_prospector",
+    "unlocked": null
+   },
+   "bar_trade_flavor_mercenary": {
+    "key": "colony.bar_trade_flavor_mercenary",
+    "unlocked": null
+   }
+  },
   "storyEncounterSlug": null,
   "concern": null,
   "informationEncounter": null,
@@ -843,6 +909,8 @@
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
    }
   ],
+  "concernStake": null,
+  "concernChance": null,
   "concernApCost": null,
   "devaKnowledgeChoices": [
    {

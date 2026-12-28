@@ -2,8 +2,10 @@
 // (and whether hints are on at all) belongs to the player and is passed in.
 import { buildingById, config } from '../data.ts';
 import type { GameState } from '../state.ts';
+import { adviceList } from './advice.ts';
 import { advisorId, apAvailable, capBonus } from './ap.ts';
 import { freeSupply, levelOf, levelupRegolith, placementCost } from './economy.ts';
+import { FIND_MISSION } from './findFlight.ts';
 import { BAR, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, SCIENCELAB } from './ids.ts';
 
 const AGRARDOME = 41;
@@ -113,11 +115,31 @@ function harvesterRunsLow(state: GameState): boolean {
   });
 }
 
-/**
- * Every hint that applies right now, most important first. `encounterSeen`: a danger has struck this player
- * in any run so far.
- */
-export function hintList(state: GameState, t: (key: string) => string, encounterSeen = false): Hint[] {
+const spareDeposit = (state: GameState): boolean => {
+  const limits: Partial<Record<string, number>> = config.game.harvester.resource_max;
+  return state.tiles.some(
+    (x) =>
+      x.isExplored &&
+      !x.isColonyZone &&
+      (limits[x.tileType] ?? 0) > 0 &&
+      (x.resourceAmount ?? 1) > 0 &&
+      !state.buildings.some((b) => b.tileX === x.q && b.tileY === x.r),
+  );
+};
+
+/** A scanned find waits, a ship stands ready, and no flight has fetched one yet. */
+const firstFindFlight = (state: GameState): boolean =>
+  state.tiles.some((x) => x.isDeepScanned && x.eventType?.startsWith('find_')) &&
+  state.ships.some((s) => s.state === 'docked') &&
+  !state.missions.some((m) => m.key === FIND_MISSION);
+
+const DANGERS = ['encounter.storm_warning', 'encounter.instability_triggered', 'encounter.plague_triggered'];
+
+/** Every hint that applies right now, most important first. The last two always leave one standing. */
+export function hintList(
+  state: GameState,
+  t: (key: string, params?: Record<string, string | number>) => string,
+): Hint[] {
   const rules = config.game.onboarding;
   const sol = state.run.status === 'active' ? state.tick : 0;
   const ap = apAvailable(state);
@@ -156,7 +178,7 @@ export function hintList(state: GameState, t: (key: string) => string, encounter
   const fog = cheapestFog(state);
   const scouted = state.tiles.filter((x) => x.isExplored && x.ring > 1).length;
   const spend = spendTarget(state);
-  const dangers = ['encounter.storm_warning', 'encounter.instability_triggered', 'encounter.plague_triggered'];
+  const firstDanger = state.events.find((e) => DANGERS.includes(e.event))?.tick;
 
   hint(noEngineer, 'hint_1', '/advisors');
   hint(urgent, 'hint_repair_urgent', '/colony');
@@ -173,6 +195,12 @@ export function hintList(state: GameState, t: (key: string) => string, encounter
     const name = mostDamaged(state);
     return { building: name === null ? '' : t(`techtree.${name}`) };
   });
+  hint(
+    harvesterRunsLow(state),
+    'hint_harvester_low_regolith',
+    '/colony',
+    `colony.onboarding_hint_harvester_low_regolith${spareDeposit(state) ? '' : '_explore'}`,
+  );
   hint(!noEngineer && !harvesterInZone && !urgent && openSite && ap > 0, 'hint_invest_site', '/colony');
   hint(
     levelOf(state, COMMAND_CENTER) >= 2 &&
@@ -210,6 +238,19 @@ export function hintList(state: GameState, t: (key: string) => string, encounter
   );
   hint(sol >= rules.hint_no_knowledge_after_tick && !state.knowledge.some((k) => k.level > 0), 'hint_4', '/techtree');
   hint(sol >= rules.hint_trust_min_ticks && state.resources.trust < rules.hint_trust_threshold, 'hint_5', '/colony');
+  rank++;
+  for (const { key, advisor } of adviceList(state, t)) {
+    const textParams = { advisor: t(`advisors.${advisor}`) };
+    list.push({
+      rank,
+      key,
+      textKey: 'colony.onboarding_hint_advice',
+      textParams,
+      targetUrl: `/advisors?advisor=${advisor}`,
+    });
+  }
+  hint(firstDanger !== undefined && state.tick - firstDanger < rules.hint_encounter_sols, 'hint_encounter', '/colony');
+  hint(firstFindFlight(state), 'hint_find_flight', '/hangar');
   hint(
     spend !== null,
     'hint_spend_remaining_ap',
@@ -217,18 +258,14 @@ export function hintList(state: GameState, t: (key: string) => string, encounter
     `colony.onboarding_hint_spend_ap_${spend?.suffix ?? 'construction'}`,
   );
   hint(spend === null, 'hint_end_sol', '/colony', 'colony.onboarding_end_sol');
-  hint(encounterSeen || state.events.some((e) => dangers.includes(e.event)), 'hint_encounter', '/colony');
-  hint(harvesterRunsLow(state), 'hint_harvester_low_regolith', '/colony');
-  hint(levelOf(state, HANGAR) >= 1, 'hint_find_flight', '/hangar');
   return list;
 }
 
 /** What the hint bar shows. */
 export function activeHint(
   state: GameState,
-  t: (key: string) => string,
+  t: (key: string, params?: Record<string, string | number>) => string,
   dismissed: readonly string[],
-  encounterSeen = false,
 ): Hint | null {
-  return hintList(state, t, encounterSeen).find((h) => !dismissed.includes(h.key)) ?? null;
+  return hintList(state, t).find((h) => !dismissed.includes(h.key)) ?? null;
 }

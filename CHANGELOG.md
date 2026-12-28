@@ -3,6 +3,23 @@
 ## 2026-12-28
 
 - Stürme beschädigen Gebäude stärker: Ein getroffenes Gebäude verliert die Hälfte seines Zustands statt einem Fünftel. Vorläufig, bis der Owner es im Playtest beurteilt hat (Messung M28).
+- Rat der Berater: Hält ein Fokus-Gebäude den Spieler auf (Stufe zu niedrig für ein offenes Ziel, Fächer fehlen), sagt es der zuständige Berater als Zitat auf seiner Karte. Hinweisleiste und eine Zahl am Menüpunkt „Berater“ kündigen den Rat einmal pro Run an; keine AP, keine Boni.
+- Drei Hinweise standen hinter dem Rückfall-Hinweis und erschienen nie: Regolith-Vorkommen geht zur Neige (jetzt auch mit Text ohne erkundetes Ausweich-Vorkommen), erste Gefahr, Fundflüge. Sie stehen jetzt davor und enden von selbst.
+- Labor-Texte berichtigt: Das Labor schaltet keine Kenntnisse frei, es zeigt genaue Zahlen und macht Kenntnisse ab Stufe 3 billiger.
+- Hinweise und Beratertexte in normalen Sätzen neu geschrieben und dabei falsche Aussagen berichtigt (Wirkung der Berater, Wahl der Fokus-Gebäude, Vertrauen, Wohnraum). Ein fehlender Text bei zu wenigen freien Kolonisten ist ergänzt, ein Test findet solche Lücken künftig.
+- Sarka, Dax und die Fremde haben neue Gesprächs- und Codex-Texte mit eigener Stimme. Dax' Drohne kommt auch im Text nach einem Sol, wie in der Regel.
+- Cantina-Gespräche haben mehrere Fassungen, die sich abwechseln (zuerst Sarka, Dax und die Fremde). Weitere öffnen sich nach dem ersten beendeten und dem ersten gewonnenen Run und sind im Gespräch gekennzeichnet; sie bringen keine Boni.
+- Neue Vorlage für Figurenblätter (Kern, Stimme, Beziehungen, Alltag, Geheimnis). Sarkas Blatt ist als Muster ausgearbeitet, mit allen fünf Codex-Einträgen.
+- Übersicht über Geheimnisse, Beziehungen und Stimmen aller Cantina-Figuren (`docs/characters/_overview.md`). Tomas, Voss, Maret und Dax haben ausgearbeitete Blätter und neue Codex-Einträge, Maret auch wechselnde Handelstexte.
+- Vesper, Juno, Fen und Zara ausgearbeitet: Blätter, Codex-Einträge, Anliegen und Wette neu geschrieben, die ersten drei mit wechselnden und freischaltbaren Handelstexten.
+- Aldra, Sorel, Deva und Lenn ausgearbeitet: Blätter, Codex-Einträge, Anliegen und Begegnungen. Aldra hat eine andere Kolonie geleitet, nicht die des Spielers (Owner).
+- Orin, Corvan und die Fremde ausgearbeitet, damit sind alle 16 Figurenblätter neu. Beziehungen und Texte sind über alle Blätter hinweg abgeglichen.
+- Codex: Bei Aldra, Sorel und der Fremden öffnet sich ein Eintrag nur noch, wenn du ihnen bei ihrem Anliegen hilfst. Bisher genügte es, dass sie in der Cantina saßen.
+- Neuer Skill `nouron-schreibstil`: Regeln und Muster für menschlich klingende Spieltexte an einer Stelle, verbindlich für alle Agenten. Figuren und Lore werden szenisch wie in Film und Spiel geschrieben, nicht wie im Roman.
+- Neue Grundpreise bei Nexus, Corvan und Tauschgästen: Organika ist jetzt dreimal, Werkstoffe neunmal so viel wert wie Regolith. Verkäufe gegen Credits haben überall einen Festpreis, auch Regolith an Gäste. Die Schwierigkeit blieb in der Messung gleich (Spec `2026-12-28-preisverhaeltnisse.md`).
+- Voss, Zara und die namenlose Gestalt zahlen deutlich mehr, Maret verschenkt weniger Werkstoffe. Einsatz, Erfolgschance, AP-Kosten und Laufzeit stehen jetzt vor dem Annehmen im Dialog.
+- Playtest-Bot: In Phase 1 baut er zuerst die Pflichtgebäude, erkundet mit den übrigen AP und verlegt den Harvester auf das nächste Vorkommen. Phase 2 beginnt dadurch im Median in Sol 9 bis 10, näher an den Handläufen des Owners (Sol 7 bis 9).
+- Messregel: 16 Karten zum Ausprobieren, 32 für Entscheidungen (Skill `nouron-balance-pass`).
 
 ## 2026-12-25
 

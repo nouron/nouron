@@ -1247,16 +1247,16 @@
   "nexusImport": {
    "resources": {
     "3": {
-     "base": 35,
-     "price": 35
+     "base": 25,
+     "price": 25
     },
     "4": {
-     "base": 165,
-     "price": 165
+     "base": 200,
+     "price": 200
     },
     "5": {
-     "base": 65,
-     "price": 65
+     "base": 60,
+     "price": 60
     }
    },
    "advantage": {
@@ -1368,6 +1368,32 @@
   "negotiateApCost": 1,
   "hasConsul": false,
   "encounter": null,
+  "lines": {
+   "bar_trade_flavor_smuggler": {
+    "key": "colony.bar_trade_flavor_smuggler",
+    "unlocked": null
+   },
+   "bar_trade_flavor_information_broker": {
+    "key": "colony.bar_trade_flavor_information_broker",
+    "unlocked": null
+   },
+   "bar_trade_flavor_mechanic": {
+    "key": "colony.bar_trade_flavor_mechanic",
+    "unlocked": null
+   },
+   "bar_trade_flavor_doctor": {
+    "key": "colony.bar_trade_flavor_doctor",
+    "unlocked": null
+   },
+   "bar_trade_flavor_prospector": {
+    "key": "colony.bar_trade_flavor_prospector",
+    "unlocked": null
+   },
+   "bar_trade_flavor_mercenary": {
+    "key": "colony.bar_trade_flavor_mercenary",
+    "unlocked": null
+   }
+  },
   "storyEncounterSlug": null,
   "concern": null,
   "informationEncounter": null,
@@ -1429,6 +1455,8 @@
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
    }
   ],
+  "concernStake": null,
+  "concernChance": null,
   "concernApCost": null,
   "devaKnowledgeChoices": [
    {
@@ -2290,6 +2318,7 @@
   "hangar_built": false,
   "sciencelab_built": false,
   "unread_nexus_count": 1,
+  "advice_count": 0,
   "sanction_open": false,
   "trust": {
    "band": "stable",
@@ -4754,33 +4783,33 @@
      {
       "label": "⟦nexusdb.gain_wager_stake⟧",
       "values": [
-       "15",
-       "20",
-       "25"
+       "30",
+       "40",
+       "50"
       ]
      },
      {
       "label": "⟦nexusdb.gain_wager_payout⟧",
       "values": [
-       "80",
-       "110",
-       "140"
+       "330",
+       "440",
+       "550"
       ]
      },
      {
       "label": "⟦nexusdb.gain_auction_give⟧",
       "values": [
-       "20",
-       "30",
-       "40"
+       "10",
+       "15",
+       "20"
       ]
      },
      {
       "label": "⟦nexusdb.gain_auction_payout⟧",
       "values": [
-       "50",
-       "76",
-       "100"
+       "150",
+       "225",
+       "300"
       ]
      },
      {
@@ -4794,9 +4823,9 @@
      {
       "label": "⟦nexusdb.gain_doctor_compounds⟧",
       "values": [
-       "15",
-       "16",
-       "17"
+       "8",
+       "9",
+       "10"
       ]
      }
     ],
@@ -8189,16 +8218,16 @@
   "nexusImport": {
    "resources": {
     "3": {
-     "base": 35,
-     "price": 35
+     "base": 25,
+     "price": 25
     },
     "4": {
-     "base": 165,
-     "price": 165
+     "base": 200,
+     "price": 200
     },
     "5": {
-     "base": 65,
-     "price": 65
+     "base": 60,
+     "price": 60
     }
    },
    "advantage": {
@@ -8310,6 +8339,32 @@
   "negotiateApCost": 1,
   "hasConsul": false,
   "encounter": null,
+  "lines": {
+   "bar_trade_flavor_smuggler": {
+    "key": "colony.bar_trade_flavor_smuggler",
+    "unlocked": null
+   },
+   "bar_trade_flavor_information_broker": {
+    "key": "colony.bar_trade_flavor_information_broker",
+    "unlocked": null
+   },
+   "bar_trade_flavor_mechanic": {
+    "key": "colony.bar_trade_flavor_mechanic",
+    "unlocked": null
+   },
+   "bar_trade_flavor_doctor": {
+    "key": "colony.bar_trade_flavor_doctor",
+    "unlocked": null
+   },
+   "bar_trade_flavor_prospector": {
+    "key": "colony.bar_trade_flavor_prospector",
+    "unlocked": null
+   },
+   "bar_trade_flavor_mercenary": {
+    "key": "colony.bar_trade_flavor_mercenary",
+    "unlocked": null
+   }
+  },
   "storyEncounterSlug": null,
   "concern": null,
   "informationEncounter": null,
@@ -8371,6 +8426,8 @@
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
    }
   ],
+  "concernStake": null,
+  "concernChance": null,
   "concernApCost": null,
   "devaKnowledgeChoices": [
    {
@@ -9232,6 +9289,7 @@
   "hangar_built": false,
   "sciencelab_built": false,
   "unread_nexus_count": 1,
+  "advice_count": 0,
   "sanction_open": false,
   "trust": {
    "band": "stable",
@@ -11861,33 +11919,33 @@
      {
       "label": "⟦nexusdb.gain_wager_stake⟧",
       "values": [
-       "15",
-       "20",
-       "25"
+       "30",
+       "40",
+       "50"
       ]
      },
      {
       "label": "⟦nexusdb.gain_wager_payout⟧",
       "values": [
-       "80",
-       "110",
-       "140"
+       "330",
+       "440",
+       "550"
       ]
      },
      {
       "label": "⟦nexusdb.gain_auction_give⟧",
       "values": [
-       "20",
-       "30",
-       "40"
+       "10",
+       "15",
+       "20"
       ]
      },
      {
       "label": "⟦nexusdb.gain_auction_payout⟧",
       "values": [
-       "50",
-       "76",
-       "100"
+       "150",
+       "225",
+       "300"
       ]
      },
      {
@@ -11901,9 +11959,9 @@
      {
       "label": "⟦nexusdb.gain_doctor_compounds⟧",
       "values": [
-       "15",
-       "16",
-       "17"
+       "8",
+       "9",
+       "10"
       ]
      }
     ],

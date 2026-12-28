@@ -5,6 +5,7 @@ import { buildingById, config } from '../data.ts';
 import type { GameEvent } from '../events.ts';
 import { apAvailable, apTotal, isLocked } from '../rules/ap.ts';
 import { freeSupply, levelOf, reservesFirstLevel, workplaces } from '../rules/economy.ts';
+import { adviceList } from '../rules/advice.ts';
 import { activeHint } from '../rules/hints.ts';
 import { BAR, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, SCIENCELAB, UPLINK_STATION } from '../rules/ids.ts';
 import { curveYield, knowledgeLevel } from '../rules/knowledge.ts';
@@ -161,7 +162,7 @@ function apBreakdown(state: GameState) {
 
 export function hintView(state: GameState, profile: Profile, t: Translate) {
   if (!profile.hintsEnabled) return null;
-  const hint = activeHint(state, t, profile.dismissed, profile.encounterSeen);
+  const hint = activeHint(state, t, profile.dismissed);
   return (
     hint && {
       rank: hint.rank,
@@ -224,6 +225,10 @@ function shell({ session, t }: Ctx) {
     hangar_built: active !== null && built(active, HANGAR),
     sciencelab_built: active !== null && built(active, SCIENCELAB),
     unread_nexus_count: run ? unreadNexus(run) : 0,
+    advice_count:
+      active && profile.hintsEnabled
+        ? adviceList(active, t).filter((a) => !profile.dismissed.includes(a.key)).length
+        : 0,
     sanction_open: active !== null && sanctionOpen(active),
   };
   if (!state) return { body: base };

@@ -240,15 +240,28 @@ Stiller Deckel (nie im UI erklärt, `game.bar.trade_terms.silent_cap`): `bar` 60
 - `ap_cost_negotiate` = 1 (gleich `ap_cost_accept` = 1; Cantina-Begegnung annehmen `bar.encounter.ap_cost_accept` = 1)
 - `negotiate_success_chance` je Konsul-Rang: 0 → 0%, 1 → 60%, 2 → 65%, 3 → 70%; zzgl. `knowledge.trade.negotiate_chance_bonus_per_lv` (Σ8%-Punkte bei Lv5), gedeckelt bei `negotiate_chance_max` = 95%
 - `negotiate_bonus` (additiver Aufschlag auf die Get-Seite bei Erfolg): konstant 20% ab Rang 1
-- Verkaufslose mit Credits-Erlös (Corvans Organika-Lose) sind Festpreis: kein Handelsvorteil, keine Verhandlung (`trade_terms.fixed_price_offers`)
+- Jeder Verkauf gegen Credits (Corvans Organika-Lose, Regolith an Gäste) ist Festpreis: kein Handelsvorteil, keine Verhandlung (`trade_terms.fixed_price_offers`)
 
 **Rangskalierte Schiffsverhandlung im Hangar** (`requestShip()`, `game.hangar.consul_ap_discount`): Credits-Nachlass pro investiertem Verhandlungs-AP je Konsul-Rang — Rang 1 → 150 Cr/AP, Rang 2 → 180 Cr/AP, Rang 3 → 210 Cr/AP (×3 mit der AP-Skala, Credits-Nachlass je Verhandlung gleich). Risikofrei (kein Fehlschlag), 0 ohne verfügbaren Konsul.
 
 **Marktbericht** (`game.merchant`): Vorlauf für Corvans nächsten Besuch je Konsul-Rang (`forecast_sols`) — Rang 0 → keine Ankündigung, Rang 1 → 1 Sol, Rang 2 → 2 Sole, Rang 3 → 3 Sole. Ab `forecast_inventory_min_rank` = 3 zusätzlich die Sonderinventar-Kategorien des kommenden Besuchs (nicht die Alltagsgeschäft-Lose).
 
-**Regolith→Credits-Verkauf (T10, 2026-09-28 Owner-Entscheidung):** die anonyme Gästerotation (nicht Corvan) generiert pro Gast-Slot mit `game.bar.regolith_sell_offer_chance_pct` = 12% statt eines normalen Tausch-Angebots ein seltenes Regolith→Credits-Verkaufsangebot (`cantina.ts`). Preis: `base_prices[Regolith]` (25) ± `price_variance` (±20%). Corvans strukturierte Sell-Lots (`game.merchant.commodity`) bleiben unverändert auf Organika beschränkt — dieser Kanal ist bewusst separat und läuft ausschließlich über die generische Gästerotation.
+**Regolith→Credits-Verkauf (T10, 2026-09-28 Owner-Entscheidung):** die anonyme Gästerotation (nicht Corvan) generiert pro Gast-Slot mit `game.bar.regolith_sell_offer_chance_pct` = 12% statt eines normalen Tausch-Angebots ein seltenes Regolith→Credits-Verkaufsangebot (`cantina.ts`). Preis: `base_prices[Regolith]` (15) ± `price_variance` (±20%). Corvans strukturierte Sell-Lots (`game.merchant.commodity`) bleiben unverändert auf Organika beschränkt — dieser Kanal ist bewusst separat und läuft ausschließlich über die generische Gästerotation.
 
-**Nexus-Import** (Uplink-Station ab Lv1, `game.economy`; Preise vor dem `nexus`-Nachlass): Werkstoffe 165 Cr je Einheit, sofort. Regolith 35 Cr und Organika 65 Cr je Einheit, Lieferzeit 5 / 4 / 3 Sol bei Uplink Lv1 / 2 / 3.
+**Grundpreise** (`game.bar.base_prices`, Owner 2026-12-28; Corvans Einkaufslose und Tauschgäste): Regolith 15 Cr, Organika 45 Cr, Werkstoffe 135 Cr je Einheit, also 9 Regolith = 3 Organika = 1 Werkstoff. Corvan kauft Organika für 30 Cr je Einheit (`merchant.commodity.sell_price_per_unit`).
+
+**Cantina-Begegnungen und Anliegen mit Rohstoffen** (`game.bar.encounter`, `game.bar.concern`):
+
+| Figur | Cantina I | II | III |
+|---|---|---|---|
+| Voss: Organika → Credits | 10 → 150 | 15 → 225 | 20 → 300 |
+| Zara: Regolith → Credits, Chance 45 % | 30 → 330 | 40 → 440 | 50 → 550 |
+| Kurzzeit-Kontrakt: Credits je Sol, 3 Sole | 16 | 24 | 32 |
+| Maret: geschenkte Werkstoffe | 8 | 9 | 10 |
+
+Namenlose Gestalt (2 AP, Chance 35 %, unabhängig von der Stufe): 4 Werkstoffe → 900–1.100 Cr.
+
+**Nexus-Import** (Uplink-Station ab Lv1, `game.economy`; Preise vor dem `nexus`-Nachlass): Werkstoffe 200 Cr je Einheit, sofort. Regolith 25 Cr und Organika 60 Cr je Einheit, Lieferzeit 5 / 4 / 3 Sol bei Uplink Lv1 / 2 / 3.
 
 ---
 
@@ -766,6 +779,20 @@ Score = (Tasks_Done × 1000)
 | Handelsposten | 0 | 12 % Handelsvorteil (`merchant_price_bonus`), je Ausbaustufe ein Kanal mehr: Lv1 Bar-Kanal, Lv2 + Merchant-Kanal, Lv3 + Nexus-Kanal (additiv mit Konsul-Rang/`trade`-Kenntnis im Handelsvorteil, A13) |
 
 ---
+
+## 20a. Rat der Berater (`game.onboarding.advice`)
+
+Sole wie angezeigt; alle Werte sind Vorschläge (2026-12-28).
+
+| Schlüssel | Wert | Bedeutung |
+|---|---|---|
+| `from_sol` | 20 | Cantina oder Hangar noch auf Stufe 1; Fächer oder Missionsarten fehlen für das Ziel |
+| `objective_from_sol` | 26 | Cantina (Stammrunde) oder Labor (Forschungsziele) unter Stufe 3 |
+| `general_until_sol` | 70 | danach kein Rat mehr ohne passendes Ziel |
+| `min_age_sols` | 10 | so lange steht Cantina oder Hangar mindestens, bevor der allgemeine Rat kommt |
+| `lab_min_open_levels` | 8 | so viele Kenntnisstufen müssen dem Ziel für den Labor-Rat mindestens fehlen |
+
+Hinweis nach der ersten Gefahr: `game.onboarding.hint_encounter_sols` = 2 Sole.
 
 ## 21. Verwandte Dokumente
 

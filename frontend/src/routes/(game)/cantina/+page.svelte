@@ -43,7 +43,7 @@
 		chance: { total_percent: number; lose_percent: number; breakdown: string };
 		negotiation_sum: string;
 	};
-	type Encounter = { id: number; type: 'wager' | 'auction' | 'contract'; give_resource_id: number; give_amount: number; credits_amount: number };
+	type Encounter = { id: number; type: 'wager' | 'auction' | 'contract'; give_resource_id: number; give_amount: number; credits_amount: number; duration_ticks: number | null; win_percent: number | null; ap_cost: number };
 	// selectable=false: the knowledge cannot take bonus AP now ("wartet auf <blocked_label>").
 	type Knowledge = { id: number; key: string; name: string; selectable?: boolean; blocked_label?: string | null };
 	// Tomas' advice state (relationship level drives the bonus; level 0 = no advice).
@@ -104,10 +104,14 @@
 		offerApCost: number;
 		negotiateApCost: number;
 		encounter: Encounter | null;
+		// The wording picked for today, by base key; unlocked = opened by the player's earlier runs.
+		lines: Record<string, { key: string; unlocked: 'run' | 'win' | null }>;
 		storyEncounterSlug: string | null;
 		concern: { id: number; character_slug: string } | null;
 		concernHasFailureLine: boolean;
 		concernApCost: number | null;
+		concernStake: { resource_id: number; amount: number } | null;
+		concernChance: number | null;
 		informationEncounter: { id: number; character_slug: string; outcome_key: string } | null;
 		informationOutcomeLines: Record<string, string>;
 		knowledgeOptions: Knowledge[];
@@ -188,7 +192,7 @@
 				name: corvan ? t('colony.merchant_title') : (char?.name ?? '???'),
 				role: corvan ? `${t('colony.merchant_until_sol')} ${offer.expires_tick}` : (char?.role ?? ''),
 				// bar_trade figures get a personal line; the accept call credits them in the codex.
-				flavor: !corvan && char?.game_role === 'bar_trade' ? `colony.bar_trade_flavor_${char.slug}` : null,
+				flavor: !corvan && char?.game_role === 'bar_trade' ? `bar_trade_flavor_${char.slug}` : null,
 				acceptSlug: !corvan && char ? (char.slug ?? null) : null
 			};
 		});
@@ -586,7 +590,7 @@
 	{@const giveShort = !done && ($shell?.resource_bar_possessions?.[o.offer.give_resource_id]?.amount ?? Infinity) < dlg.give_amount}
 	{@const negotiable = dlg.can_negotiate && !negotiated[id] && negotiateFailed[id] === undefined}
 	{@const apShort = !done && ($shell?.colony_ap ?? Infinity) < acceptAp}
-	{#if o.flavor}<p class="flavor"><Typed text={t(o.flavor)} /></p>{/if}
+	{#if o.flavor}{@render told(o.flavor, 'flavor')}{/if}
 
 	<!-- Offer dialog with source breakdown: every number from BarOfferDialogPresenter (shown == booked). -->
 	{#if dlg.fixed_price}
@@ -729,6 +733,17 @@
 
 {#snippet hotspotImg(slug: string, alt: string)}
 	<img class="hotspot-portrait" src="{portrait(slug)}.webp" srcset="{portrait(slug)}.webp 1x, {portrait(slug)}_lg.webp 2x" {alt} />
+{/snippet}
+
+<!-- A spoken line; one that earlier runs opened says so. -->
+{#snippet told(base: string, cls = '')}
+	{@const line = d!.lines[base]}
+	<p class={cls}>
+		{#if line.unlocked}
+			<span class="unlocked-line"><i class="bi bi-unlock" aria-hidden="true"></i> {t(`colony.line_unlocked_${line.unlocked}`)}</span>
+		{/if}
+		<Typed text={t(line.key)} />
+	</p>
 {/snippet}
 
 {#snippet closeButton()}
@@ -1098,7 +1113,7 @@
 					<CantinaDialog slug={scene.encounter.slug ?? 'stranger'} name={scene.encounter.heading} role={scene.encounter.char?.role ?? ''} relation={hasRelation ? relationPanel : undefined}>
 						<p>{scene.encounter.body}</p>
 						{#if e.type === 'contract'}
-							<Res res="Cr" amount="{e.credits_amount}/Sol" />
+							<p><ResText text={t('colony.bar_contract_terms', { credits: e.credits_amount, sols: e.duration_ticks ?? 0 })} /></p>
 						{:else}
 							<div class="swap-box">
 								<div>
@@ -1112,7 +1127,9 @@
 								</div>
 							</div>
 						{/if}
+						{#if e.win_percent !== null}<p>{t('colony.bar_guest_chance', { chance: e.win_percent })}</p>{/if}
 						<div class="row-end">
+							<span class="ap-chip ap-cost-chip ap-chip--economy" aria-hidden="true">{e.ap_cost} AP</span>
 							<button class="tile-action-btn auto" onclick={acceptEncounter} disabled={encounterResolved || loading}>
 								<span class="tile-action-btn__body">{encounterResolved ? '✓' : t('colony.bar_encounter_accept')}</span>
 							</button>
@@ -1123,7 +1140,7 @@
 				<!-- story_hook encounter: pure flavour, only to dismiss -->
 				{#if activeModal === 'story' && scene.story && data.storyEncounterSlug}
 					<CantinaDialog slug={data.storyEncounterSlug} name={scene.story.char.name ?? '???'} role={scene.story.char.role ?? ''} relation={hasRelation ? relationPanel : undefined}>
-						<p><Typed text={t(`colony.story_encounter_${data.storyEncounterSlug}`)} /></p>
+						{@render told(`story_encounter_${data.storyEncounterSlug}`)}
 						{@render closeButton()}
 					</CantinaDialog>
 				{/if}
@@ -1187,11 +1204,19 @@
 					{@const ch = data.characters[slug]}
 					<CantinaDialog {slug} name={ch?.name ?? t('colony.bar_concern_heading')} role={ch?.role ?? ''} relation={hasRelation ? relationPanel : undefined}>
 						{#if !concernResolved}
-							<p><Typed text={t(`colony.bar_concern_${slug}_intro`)} /></p>
+							{@render told(`bar_concern_${slug}_intro`)}
 							{#if slug === 'mechanic'}
 								<div class="gap-below">
 									{@render knowledgeSelect(t('colony.bar_concern_knowledge_label'), data.knowledgeOptions, concernKnowledgeId, (v) => (concernKnowledgeId = v))}
 								</div>
+							{/if}
+							{#if data.concernChance !== null}
+								<p>
+									{#if data.concernStake}
+										{t('colony.bar_guest_stake')}: {@render chip(data.concernStake.resource_id, data.concernStake.amount)} ·
+									{/if}
+									{t('colony.bar_guest_chance', { chance: data.concernChance })}
+								</p>
 							{/if}
 							<div class="row-between">
 								<span class="ap-chip ap-cost-chip ap-chip--economy" aria-hidden="true">{data.concernApCost ?? 1} AP</span>
@@ -1205,9 +1230,9 @@
 							</div>
 						{:else}
 							{#if concernSuccess === false && data.concernHasFailureLine}
-								<p class="error-line">{t(`colony.bar_concern_${slug}_failure`)}</p>
+								<p class="error-line">{t(data.lines[`bar_concern_${slug}_failure`].key)}</p>
 							{:else}
-								<p class="ok-line">{t(`colony.bar_concern_${slug}_success`)}</p>
+								<p class="ok-line">{t(data.lines[`bar_concern_${slug}_success`].key)}</p>
 							{/if}
 							{#if concernKnowledgeResult}<KnowledgeResultLine result={concernKnowledgeResult} source={ch?.name ?? ''} />{/if}
 							{@render closeButton()}
@@ -1307,6 +1332,16 @@
 	/* Corvan's dialog holds two option groups (wares, barter deals): give the list more room. */
 	.merchant-items-bar.scroll-list {
 		max-height: min(56vh, 520px);
+	}
+	.unlocked-line {
+		display: block;
+		margin-bottom: var(--space-xs);
+		font-style: normal;
+		font-size: 0.8rem;
+		color: var(--color-text-secondary);
+	}
+	.unlocked-line .bi {
+		color: var(--color-accent);
 	}
 	.flavor {
 		font-style: italic;

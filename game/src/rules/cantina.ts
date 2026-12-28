@@ -1,6 +1,5 @@
 // What the cantina creates on a Sol, and the running contracts.
 import { config } from '../data.ts';
-import { unlockCodex } from './codex.ts';
 import { reduceSeed, seededInt } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { levelOf } from './economy.ts';
@@ -236,10 +235,8 @@ export function cantinaSol(state: GameState): void {
     if (!encounter(state, level)) concern(state, level);
     information(state);
     const story = storyFigure(state);
-    if (story !== null) {
-      unlockCodex(state, story);
-      meet(state, story);
-    }
+    // Being there makes an acquaintance; the codex opens only for helping (resolveConcern).
+    if (story !== null) meet(state, story);
   }
   for (const e of state.cantina.encounters) {
     if (e.type !== 'contract' || !e.accepted || e.resolved || e.endsTick === null || e.endsTick < state.tick) continue;

@@ -4,7 +4,7 @@
 import { buildingById, config } from '../data.ts';
 import { isLocked } from '../rules/ap.ts';
 import { openEncounter, type Offer, roll, storyFigure } from '../rules/cantina.ts';
-import { getAmount, negotiateChance } from '../rules/cantinaActions.ts';
+import { concernStake, fixedPrice, getAmount, negotiateChance } from '../rules/cantinaActions.ts';
 import { levelOf } from '../rules/economy.ts';
 import { BAR, SCIENCELAB, TRADING_POST } from '../rules/ids.ts';
 import {
@@ -20,7 +20,9 @@ import { OFFER_SPOTS, presentCharacters, seat, spotCharacter } from '../rules/pr
 import { crc32, reduceSeed } from '../rng.ts';
 import { applyToAmount, applyToPrice, consulRank, tradeAdvantage } from '../rules/trade.ts';
 import type { GameState } from '../state.ts';
+import { type Line, pickLine, runsOf } from './cantinaLines.ts';
 import type { Texts, Translate } from './i18n.ts';
+import type { Profile } from './session.ts';
 import type { Ctx, Res, Routes } from './index.ts';
 import { knowledgeEffects } from './gains.ts';
 import { roughProgress } from './techtree.ts';
@@ -141,7 +143,7 @@ function presentAdvantage(state: GameState, data: ReturnType<typeof advantage>, 
 // ---------------------------------------------------------------- offers
 
 export function terms(state: GameState, offer: Offer) {
-  const fixed = config.game.bar.trade_terms.fixed_price_offers && offer.fromMerchant && offer.getResourceId === CREDITS;
+  const fixed = fixedPrice(offer);
   const negotiated = !fixed && offer.negotiated;
   const bar = advantage(state, 'bar', fixed);
   const bp = Math.round(bar.total * 10000);
@@ -446,6 +448,25 @@ function forecast(state: GameState) {
 export const notFound: Res = { status: 404, body: { message: 'Not Found' } };
 export const invalid: Res = { status: 422, body: { message: 'invalid', errors: {} } };
 
+/** The wording of every spoken line the scene can need this Sol, by its base key. */
+function lines(state: GameState, profile: Profile, texts: Texts, concern: string | null, story: string | null) {
+  const runs = runsOf(profile);
+  const today = state.tick + runs.ended;
+  // An open request keeps its wording over the Sols; the next one from the same figure brings another.
+  const helped = state.cantina.concerns.filter((c) => c.resolved && c.slug === concern).length + runs.ended;
+  const all: Record<string, Line> = {};
+  for (const [slug, c] of Object.entries(config.characters)) {
+    if (c.game_role !== 'bar_trade') continue;
+    all[`bar_trade_flavor_${slug}`] = pickLine(texts, `bar_trade_flavor_${slug}`, today, runs);
+  }
+  if (story) all[`story_encounter_${story}`] = pickLine(texts, `story_encounter_${story}`, today, runs);
+  for (const part of concern ? ['intro', 'success', 'failure'] : []) {
+    const base = `bar_concern_${String(concern)}_${part}`;
+    all[base] = pickLine(texts, base, helped, runs);
+  }
+  return all;
+}
+
 function screen({ session, t, deps }: Ctx): Res {
   if (!session.run) return notFound;
   const { state } = session.run;
@@ -483,6 +504,9 @@ function screen({ session, t, deps }: Ctx): Res {
     }
   }
   const { profile } = session;
+  const stake = concern ? concernStake(state, concern) : 0;
+  const successChance: Partial<Record<string, number>> = config.game.bar.concern.success_chance;
+  const concernOdds = concern ? (successChance[concern.slug] ?? 1) : 1;
   const apCosts: Partial<Record<string, number>> = config.game.bar.concern.ap_cost;
   const consul = state.advisors.find((a) => a.personellId === config.advisors.trader.id);
 
@@ -560,6 +584,8 @@ function screen({ session, t, deps }: Ctx): Res {
             give_resource_id: encounter.giveResourceId,
             give_amount: encounter.giveAmount,
             credits_amount: encounter.creditsAmount,
+            win_percent: encounter.winChance === null ? null : Math.round(encounter.winChance * 100),
+            ap_cost: config.game.bar.encounter.ap_cost_accept,
             duration_ticks: encounter.durationTicks,
             expires_tick: encounter.expiresTick,
             is_accepted: encounter.accepted,
@@ -567,6 +593,7 @@ function screen({ session, t, deps }: Ctx): Res {
             ends_tick: encounter.endsTick,
           }
         : null,
+      lines: lines(state, profile, deps.texts, concern?.slug ?? null, story),
       storyEncounterSlug: story !== null && inCast(`story_${story}`) ? story : null,
       concern: concern
         ? {
@@ -588,6 +615,8 @@ function screen({ session, t, deps }: Ctx): Res {
           }
         : null,
       knowledgeOptions: options,
+      concernStake: stake > 0 ? { resource_id: 4, amount: stake } : null,
+      concernChance: concernOdds < 1 ? Math.round(concernOdds * 100) : null,
       concernApCost: concern ? (apCosts[concern.slug] ?? 0) : null,
       devaKnowledgeChoices: options.filter((o) => veteranChoices.includes(o.key)),
       characters: config.characters,
