@@ -15,6 +15,7 @@ Abgeschlossene Arbeit liegt in den Archiv-Dateien:
 | # | Thema | Nächster Schritt | Entscheidet |
 |---|---|---|---|
 | 1 | Schwierigkeit nachstellen (A45, T35, T61) | M21 (2026-12-22, breite Karte, neue Sanktion): Siege `aimless` 6, `default` 18, `focus` 40 von 48 (Ziele ≤2 / ~14 / 34–38), also leicht zu leicht; Bauleistung 32 → 35 umgesetzt, M22: 3/14/37; M24 (2026-12-25, Bot verfolgt die Bauleistung): 3/14/43, 35 ist erreichbar; M27 (Bot bereitet Stürme vor und wägt mehr Aktionen ab): 3/25/45; offen: `default` und `focus` zu leicht, Krankenstation und Medizin lohnen sich kaum (Spec `2026-11-30-druckkonzept-ereignisse-hunger.md`) | Owner |
+| – | Preisverhältnisse Handel und Cantina (Owner 2026-12-28) | Grundpreise 9:3:1 und Gästewerte umgesetzt, Schwierigkeit unverändert (M29/M30); offen, je einzeln messen: Tauschmengen nach Wert, Konsul- und Verhandlungsbonus dämpfen, Schiffsnachlass des Konsuls (Spec `2026-12-28-preisverhaeltnisse.md`) | Owner |
 | – | Audit: Aufräumen, Code, Oberfläche (Owner 2026-12-22) | Befundliste `docs/superpowers/plans/2026-12-22-audit-todo.md`; alle drei Audits durchgeführt (2026-12-22). Alles erledigt (2026-12-23) | Owner |
 | 2 | Durchspielen und Einstieg | R13 Durchspiel-Runs | Owner |
 | 3 | Restliche Spielgrafiken (T62) | Icons für Funde und Ereignisfelder, Sicherheitszentrale, Hangar-Tor (Higgsfield-Credits) | Owner |

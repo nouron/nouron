@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-28
+
+- Neue Grundpreise bei Nexus, Corvan und Tauschgästen: Organika ist jetzt dreimal, Werkstoffe neunmal so viel wert wie Regolith. Verkäufe gegen Credits haben überall einen Festpreis, auch Regolith an Gäste. Die Schwierigkeit blieb in der Messung gleich (Spec `2026-12-28-preisverhaeltnisse.md`).
+- Voss, Zara und die namenlose Gestalt zahlen deutlich mehr, Maret verschenkt weniger Werkstoffe. Einsatz, Erfolgschance, AP-Kosten und Laufzeit stehen jetzt vor dem Annehmen im Dialog.
+
 ## 2026-12-25
 
 - Learnings aus den Sessions seit 2026-12-11 in Agenten und Skills übernommen: neuer Skill `nouron-ui-check` mit Prüfliste, gemeinsamer Browser-Helfer `tools/uicheck/lib.cjs` (Spielstand laden, Wischgesten, auch gegen den Build), Agenten-Dateien und Frontend-Konventionen von Resten der PHP-Zeit befreit.

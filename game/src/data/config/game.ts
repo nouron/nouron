@@ -190,16 +190,17 @@ export default {
     // 90 → 165 (GDD §13.7, 2026-08-03): holds the ~1.5:1 ratio to the new Werkstoffe
     // spot price (110) required by the Knappheitsordnung (§3) after the bar.base_prices
     // correction below — Werkstoffe stay the scarcest good, Regolith < Organika < Werkstoffe.
-    compound_import_price: 165,
+    // 165 → 200 (Owner 2026-12-28, prices 9:3:1): keeps ~1.5x the market value (135).
+    compound_import_price: 200,
 
     // Delayed Uplink-Direktimport for Regolith/Organika (Owner-Entscheidung
     // F5/A28, 2026-09-08/11) — the only two other tradeable resources besides
     // Werkstoffe. Deliberately a smaller markup than compound_import_price's
-    // 1.5x (35/25=1.4x, 65/50=1.3x): the wait itself is already the "cost" of
+    // 1.5x (25/15=1.7x, 60/45=1.3x; 35 → 25 and 65 → 60 with the prices of 2026-12-28): the wait itself is already the "cost" of
     // bypassing production, a full instant-delivery premium on top would be a
     // double penalty for the same bypass. Cantina/Corvan (instant, no wait)
     // stay the cheaper choice whenever available — Uplink is the fallback.
-    delayed_import_price: { 3: 35, 5: 65 },
+    delayed_import_price: { 3: 25, 5: 60 },
 
     // Delivery delay in Sole, keyed by Uplink-Station level — the ONLY lever
     // (no Konsul-rank/knowledge/situational bonus, Owner-Entscheidung F5) so
@@ -482,7 +483,7 @@ export default {
   //   TradeAdvantageService and added there to the other sources — never baked into
   //   offers at generation time (offers store base terms only).
   // trade_terms: Handelsvorteil rules (GDD §12, A13).
-  //   fixed_price_offers: Corvan's sell lots (visit_id set, Credits on the get side)
+  //   fixed_price_offers: every sale for Credits (Corvan's lots; since 2026-12-28 also guests)
   //     get neither Handelsvorteil nor negotiation — Verkaufs-Credits are fixed.
   //   silent_cap: silent guard rail per channel, never a player-facing rule (current
   //     sources max out at 0.54 / 0.24 / 0.24, well below these).
@@ -511,7 +512,9 @@ export default {
     // Rg 30→25 / Or 50 (unverändert) / Wk 60→110 (GDD §3 "Knappheitsordnung",
     // 2026-08-03): respektiert Regolith < Organika < Werkstoffe —
     // der Abstand Organika↔Werkstoffe war zu klein, um "deutlich knapper" zu zeigen.
-    base_prices: { 3: 25, 4: 110, 5: 50 }, // regolith, compounds, organics
+    // Rg 25→15 / Or 50→45 / Wk 110→135 (Owner 2026-12-28): 9 Regolith = 3 Organics = 1 compound. Close to what
+    // the colony has to spare per Sol (M27: ~27 Regolith, 6-8 Organics after meals); before it was 4.4 : 2.2 : 1.
+    base_prices: { 3: 15, 4: 135, 5: 45 }, // regolith, compounds, organics
     price_variance: 0.2,
     trader_discount: [0.0, 0.1, 0.2, 0.3],
     trade_terms: {
@@ -565,19 +568,20 @@ export default {
       // Wette — bound to Zara (Professional Gambler). Stake is lost entirely on failure.
       wager: {
         stake_resource_id: 3, // regolith
-        stake_amount_per_level: { 1: 15, 2: 20, 3: 25, 4: 30, 5: 35 },
+        // Owner 2026-12-28: 30 Regolith bring 150 Cr on average (45 % of 330), as 10 Organics do at Voss.
+        // A third of the market value (game.bar.base_prices); before it was a tenth.
+        stake_amount_per_level: { 1: 30, 2: 40, 3: 50, 4: 60, 5: 70 },
         win_chance: 0.45,
-        // ×2 (Owner 2026-09-30, task_credit_reserve: Credits come from missions/events)
-        payout_credits_per_level: { 1: 80, 2: 110, 3: 140, 4: 170, 5: 200 },
+        payout_credits_per_level: { 1: 330, 2: 440, 3: 550, 4: 660, 5: 770 },
       },
 
       // Auktion / Ausschuss-Ankauf — bound to Voss (Scrap Dealer). Guaranteed,
       // resolves immediately, no chance involved.
       auction: {
         give_resource_id: 5, // organics — the colony's structural surplus
-        give_amount_per_level: { 1: 20, 2: 30, 3: 40, 4: 50, 5: 60 },
-        // ×2 (Owner 2026-09-30, task_credit_reserve: Credits come from missions/events)
-        payout_credits_per_level: { 1: 50, 2: 76, 3: 100, 4: 126, 5: 150 },
+        // 15 Cr per unit (Owner 2026-12-28; was 2.5): half of what Corvan pays, but without waiting for him.
+        give_amount_per_level: { 1: 10, 2: 15, 3: 20, 4: 25, 5: 30 },
+        payout_credits_per_level: { 1: 150, 2: 225, 3: 300, 4: 375, 5: 450 },
       },
 
       // Kurzzeit-Kontrakt — deliberately NOT character-bound (generic "the
@@ -710,7 +714,8 @@ export default {
 
       // Maret — spare parts for medical equipment. Compounds, scaled by
       // bar level (same scaling shape as encounter.auction above).
-      doctor: { compounds_amount_per_level: { 1: 15, 2: 16, 3: 17, 4: 18, 5: 20 } },
+      // 15 → 8 (Owner 2026-12-28): 15 compounds for 1 AP were worth more than any other deal in the game.
+      doctor: { compounds_amount_per_level: { 1: 8, 2: 9, 3: 10, 4: 11, 5: 12 } },
 
       // Fen — a lead on a deposit, unconfirmed.
       prospector: { regolith_min: 20, regolith_max: 30 },
@@ -730,7 +735,8 @@ export default {
       // The Mysterious Figure — a nameless job, no context given. A pure
       // stake wager: Werkstoffe in, Credits out on success, stake fully
       // lost on failure either way (no Trust effect in either direction).
-      stranger: { stake_min: 40, stake_max: 50, payout_min: 150, payout_max: 180 },
+      // 40-50 → 4 compounds for 150-180 → 900-1100 Cr (Owner 2026-12-28): the old stake was worth ~5000 Cr.
+      stranger: { stake_min: 4, stake_max: 4, payout_min: 900, payout_max: 1100 },
     },
   },
 
@@ -1117,9 +1123,9 @@ export default {
       // Sell side: only Organika (resource_id=5) — the deliberately narrow
       // scope from §4b, not a generic sell-everything channel.
       sell_resource_id: 5,
-      // ≈35 Cr/unit vs. the 50 Cr/unit buy base price (game.bar.base_prices[5])
+      // 30 Cr/unit (35 → 30, 2026-12-28) vs. the 45 Cr/unit buy base price (game.bar.base_prices[5])
       // — a 30% spread that makes buy-then-sell arbitrage unattractive.
-      sell_price_per_unit: 35,
+      sell_price_per_unit: 30,
       // 2–3 lots per visit, ~15–25 units each (§12 "Sizing gegen §4b
       // nachgerechnet"): a single lot at this interval falls well short of the
       // ~247 Cr/Sol target; several lots per stop is the chosen lever, not a

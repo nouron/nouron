@@ -125,6 +125,20 @@ describe('accepting a guest offer', () => {
     ).toBe('bar_offer_already_accepted');
   });
 
+  it('a guest buys Regolith at a fixed price too: no advantage, no negotiation', () => {
+    const state = colony();
+    hire(state, advisorId('trader'), 3);
+    const offer = offerOf(state, [3, 20], [1, 300]);
+    expect(getAmount(state, offer)).toBe(300);
+    expect(
+      refusal(() => {
+        negotiate(state, key(state));
+      }),
+    ).toBe('bar_offer_not_negotiable');
+    // Goods still get the advantage.
+    expect(getAmount(state, { ...offer, getResourceId: 5, getAmount: 100 })).toBeGreaterThan(100);
+  });
+
   it("Corvan's lots pay a fixed price and never eat into the food reserve", () => {
     const state = colony();
     hire(state, advisorId('trader'), 3);
