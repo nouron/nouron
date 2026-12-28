@@ -268,3 +268,17 @@ Befunde zum Spiel:
 - `default` liegt mit 25 Siegen deutlich über dem Ziel (~14), `focus` mit 45 über 34–38. Wer Stürme vorbereitet, verliert kaum noch Stufen.
 - Krankenstation und Medizin lohnen sich kaum. Eine Variante, die gezielt darauf hinarbeitete, verlor Siege: Die Werkstoffe sind im Einkauf kaum bezahlbar, und jede Stufe bringt so viele Esser, dass Hunger mehr Vertrauen kostet, als sie einbringt. Verworfen.
 - Weiter ungenutzt: Berater entlassen, Rückbau, Mission abbrechen, Schiff einem Platz zuweisen.
+
+### M28: stärkerer Sturmschaden (2026-12-25)
+
+Nur der Zustandsverlust getroffener Gebäude geändert, je 144 Läufe (Seeds 1–16). Hypothese: bei 35 % `default` 18–21 und `focus` 41–43 Siege, bei 50 % `default` um 14 und `focus` 34–38.
+
+| gemessen | 20 % (M27) | 35 % | 50 % |
+|---|---|---|---|
+| Siege `aimless` / `default` / `focus` (je 48) | 3 / 25 / 45 | 3 / 22 / 43 | 5 / 18 / 43 |
+| verlorene Stufen je Sturm (`default` / `focus`) | 0,01 / 0,02 | 0,02 / 0,03 | 0,11 / 0,13 |
+| Reparatur-AP je Lauf (`default` / `focus`) | 115 / 78 | 128 / 88 | 135 / 96 |
+
+Hypothese für `focus` widerlegt: Er steckt die zusätzlichen Reparaturen weg und braucht einen anderen Hebel. Im Auge behalten: `default` gewinnt bei 50 % mit Labor-Eröffnung 3-mal, mit Cantina 9-mal (je 16 Läufe, kann Zufall sein).
+
+Owner 2026-12-28: 50 % ausprobieren, Urteil nach dem eigenen Playtest. Das Limit von 100 Solen bleibt.

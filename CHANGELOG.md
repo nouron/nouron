@@ -2,6 +2,7 @@
 
 ## 2026-12-28
 
+- Stürme beschädigen Gebäude stärker: Ein getroffenes Gebäude verliert die Hälfte seines Zustands statt einem Fünftel. Vorläufig, bis der Owner es im Playtest beurteilt hat (Messung M28).
 - Rat der Berater: Hält ein Fokus-Gebäude den Spieler auf (Stufe zu niedrig für ein offenes Ziel, Fächer fehlen), sagt es der zuständige Berater als Zitat auf seiner Karte. Hinweisleiste und eine Zahl am Menüpunkt „Berater“ kündigen den Rat einmal pro Run an; keine AP, keine Boni.
 - Drei Hinweise standen hinter dem Rückfall-Hinweis und erschienen nie: Regolith-Vorkommen geht zur Neige (jetzt auch mit Text ohne erkundetes Ausweich-Vorkommen), erste Gefahr, Fundflüge. Sie stehen jetzt davor und enden von selbst.
 - Labor-Texte berichtigt: Das Labor schaltet keine Kenntnisse frei, es zeigt genaue Zahlen und macht Kenntnisse ab Stufe 3 billiger.
