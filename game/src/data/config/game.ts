@@ -19,6 +19,9 @@ export default {
   // CC (ring 0). AP scale 2026-11-13 (spec §11.3, profile kept): rings 1 and 2 cost
   // the same, ring 3 more — the smaller pool sets the reveal pace.
   colony: {
+    // Hazard zones cannot be built on (owner 2026-12-29). They count as zone tiles, so each one costs a building
+    // site; more than this many in the fully grown zone become free ground when the map is made.
+    zone_hazards_max: 2,
     explore_cost_per_ring: { 1: 1, 2: 1, 3: 2, 4: 3 },
     explore_cost_default: 1,
     // Wider map (owner 2026-12-20, stage 6): the left and right wings of ring 3 are filled up and a ring-4 arc
@@ -33,27 +36,25 @@ export default {
     start_pool: { find_large: 1, find_medium: 1, find_small: 3, find_false: 2 },
     // Extra finds hidden on the scenery tiles (stage 6), on top of the start pool.
     scenery_pool: { find_small: 2, find_false: 1 },
+    // Salvage roles (owner 2026-12-29). `rg` = the whole deposit, `load` = what one salvage by hand or one drone
+    // flight takes, `ap` = one salvage by hand (delivered on the next Sol).
+    // History: rg 4/10/18 and ap 1/2/2 for everything at once until 2026-12-29.
     types: {
-      // Self-salvage AP (AP scale 2026-11-13 §11.3: 1 / 2 / 2).
-      find_small: { rg: 4, ap: 1 },
-      find_medium: { rg: 10, ap: 2 },
-      find_large: { rg: 18, ap: 2 },
-      find_false: { rg: 0, ap: 0 },
+      find_small: { rg: 10, load: 5, ap: 2 },
+      find_medium: { rg: 16, load: 8, ap: 3 },
+      find_large: { rg: 27, load: 9, ap: 3 },
+      find_false: { rg: 0, load: 0, ap: 0 },
     },
+    // Provisions of every salvage, by hand or by ship (owner 2026-12-29: by hand must not be the cheaper way).
+    organika: 1,
     scan_ap: 1,
     // From this Uplink-Station level the first deep scan of a Sol costs no AP
     // (AP scale 2026-11-13 §6: frequency instead of a discount on a 1-AP action).
     free_scan_uplink_level: 2,
-    // T30 §13.3: salvage flight (mission_find_salvage). Yield = the find's Rg (no factor);
-    // flat ap_cost per flight, Organika per Sol of distance, ship wear like every flight (Owner 2026-11-27).
-    // min_hangar_level = lowest hall level whose ship class carries the find (drone 1,
-    // freighter 2) — shown as the lock reason on the find card; must match
-    // ships.*.find_carry (tests/Unit/FindFlightConfigTest).
-    flight: {
-      ap_cost: 1,
-      organika_per_sol: 1,
-      min_hangar_level: { find_small: 1, find_medium: 1, find_large: 2 },
-    },
+    // Salvage flight (mission_find_salvage), flat price for every ring and size. What the ship brings and when is
+    // ships.*.find_salvage: the drone one load at once, the freighter the whole deposit on the next Sol.
+    // Every flight wears the ship by one Sol.
+    flight: { ap_cost: 1 },
   },
 
   // Resource production per tick: building_id => [resource_id => [level => yield_at_that_level]]
@@ -1100,14 +1101,13 @@ export default {
     // Order defines the display order of the category list.
     forecast_categories: {
       ap_flex: 'ap_package',
-      ap_targeted: 'ap_package',
       information: 'information',
       repair_kit: 'one_time',
       trust_boost: 'one_time',
     },
     items: {
+      // The cheaper second package (500 Cr, 5 AP) did the same and was dropped (owner 2026-12-29).
       ap_flex: { cost: 800, ap_amount: 7 },
-      ap_targeted: { cost: 500, ap_amount: 5 },
       // Label corrected 2026-08-18 — "Systemkarte" was the pre-2026-06-20
       // galaxy map feature (removed); this item actually sets
       // colony_tiles.is_explored=true for every tile (MerchantService::apply(),

@@ -45,7 +45,7 @@
 	};
 	type Encounter = { id: number; type: 'wager' | 'auction' | 'contract'; give_resource_id: number; give_amount: number; credits_amount: number; duration_ticks: number | null; win_percent: number | null; ap_cost: number };
 	// selectable=false: the knowledge cannot take bonus AP now ("wartet auf <blocked_label>").
-	type Knowledge = { id: number; key: string; name: string; selectable?: boolean; blocked_label?: string | null };
+	type Knowledge = { id: number; key: string; name: string; progress: string; selectable?: boolean; blocked_label?: string | null };
 	// Tomas' advice state (relationship level drives the bonus; level 0 = no advice).
 	type Bartender = {
 		relationship_level: number;
@@ -420,7 +420,7 @@
 	}
 
 	const optionLabel = (opt: Knowledge) =>
-		opt.selectable === false ? t('colony.knowledge_option_waiting', { name: opt.name, reason: opt.blocked_label ?? '?' }) : opt.name;
+		opt.selectable === false ? t('colony.knowledge_option_waiting', { name: opt.name, reason: opt.blocked_label ?? '?' }) : `${opt.name} (${opt.progress})`;
 	const firstSelectable = (opts: Knowledge[]) => opts.find((o) => o.selectable !== false)?.id ?? null;
 	const isSelectable = (opts: Knowledge[], id: number | null) => id !== null && opts.some((o) => o.id === id && o.selectable !== false);
 
@@ -786,6 +786,8 @@
 			{#each options as opt (opt.id)}<option value={opt.id} disabled={opt.selectable === false}>{optionLabel(opt)}</option>{/each}
 		</select>
 	</label>
+	{@const chosen = options.find((o) => o.id === value)}
+	{#if chosen}<p class="knowledge-progress">{chosen.progress}</p>{/if}
 {/snippet}
 
 <!-- Beziehung pflegen for the character behind the open dialog (T41). -->
@@ -1419,5 +1421,10 @@
 	}
 	.gap-below {
 		margin-bottom: 0.75rem;
+	}
+	.knowledge-progress {
+		margin: -0.5rem 0 0.75rem;
+		font-size: 0.85rem;
+		color: var(--color-text-secondary);
 	}
 </style>

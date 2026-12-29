@@ -5,6 +5,7 @@ import { namedProfile } from '../bot/profile.ts';
 import { play } from '../bot/loop.ts';
 import { BotSession } from '../bot/session.ts';
 import { utilityRules } from '../bot/utility.ts';
+import { freeZoneTile } from '../bot/world.ts';
 
 /** Everything but the scenery is explored; `regolith` says whether a free deposit is left. */
 async function atTheEdge(regolith: boolean) {
@@ -39,4 +40,17 @@ describe('the first Sols', () => {
     // Counted from 0. A person who knows the basics gets there on 7 (Sol 8 on screen).
     expect(starts.sort((a, b) => a - b)[2]).toBeLessThanOrEqual(8);
   });
+});
+
+it('the bot never picks a hazard zone or a tile under fog as a building site', async () => {
+  const bot = await BotSession.boot(7, namedProfile('focus', 'cantina', 'utility'));
+  const site = freeZoneTile(bot);
+  if (!site) throw new Error('no site');
+  const isSite = () => freeZoneTile(bot) === site;
+  site.tileType = 'terrain_hazard';
+  expect(isSite()).toBe(false);
+  Object.assign(site, { tileType: 'terrain_empty', isExplored: false });
+  expect(isSite()).toBe(false);
+  site.isExplored = true;
+  expect(isSite()).toBe(true);
 });

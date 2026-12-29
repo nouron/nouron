@@ -24,8 +24,7 @@
 </script>
 
 <script lang="ts">
-	// The card of one placed building with everything to do on it: repair, level up, tear down. The same in the colony and
-	// in the techtree; what needs the map comes in as snippets.
+	// The card of one placed building with everything to do on it: repair, level up, tear down. What needs the map comes in as snippets.
 	import '#lib/styles/colony-shared.css';
 	import '#lib/styles/building-card.css';
 	import type { Snippet } from 'svelte';
@@ -168,7 +167,7 @@
 				<div>
 					<dt>{t('colony.find_label')}</dt>
 					<dd>
-						{#if tile.find.false}{t('colony.find_false_notice')}{:else}<Res plain res="RG" amount={tile.find.rg} />{/if}
+						{#if tile.find.false}{t('colony.find_false_notice')}{:else}<Res plain res="RG" amount={tile.find.rg} />{#if tile.find.rg < tile.find.rg_total}{` / ${tile.find.rg_total}`}{/if}{/if}
 					</dd>
 				</div>
 			{/if}

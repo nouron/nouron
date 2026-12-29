@@ -163,11 +163,11 @@ Gerechnete Sol (Kosten ÷ Tagesmaximum, ohne Übertrag): Training Lv1–5 bei De
 
 ## 7. Schiffe
 
-| Schiff | Preis (`nexus_cost`) | Lieferzeit (`nexus_delivery_ticks`) | Max SP | Verschleiß (`wear_per_sol`) | Hangar | Trägt Funde (`find_carry`) |
+| Schiff | Preis (`nexus_cost`) | Lieferzeit (`nexus_delivery_ticks`) | Max SP | Verschleiß (`wear_per_sol`) | Hangar | Bergungsflug (`find_salvage`) |
 |---|---|---|---|---|---|---|
-| **Drohne** | 300 Cr | 1 Sol | 20 | 1,5 SP/Sol | Lv1 | klein, mittel |
-| **Frachter** | 500 Cr | 2 Sol | 20 | 1,0 SP/Sol | Lv2 | klein, mittel, groß |
-| **Korvette** | 800 Cr | 3 Sol | 20 | 0,75 SP/Sol | Lv3 | keine |
+| **Drohne** | 300 Cr | 1 Sol | 20 | 1,5 SP/Sol | Lv1 | eine Ladung, sofort zurück (`load`) |
+| **Frachter** | 500 Cr | 2 Sol | 20 | 1,0 SP/Sol | Lv2 | ganzer Fund, nächster Sol (`all`) |
+| **Korvette** | 800 Cr | 3 Sol | 20 | 0,75 SP/Sol | Lv3 | nein |
 
 > Schiffe brauchen keine Kolonisten. Nexus-Kredit (Schiff auf Schuld) ab CC Lv2 (`game.hangar.nexus_credit_min_cc_level`); ein geliefertes Schiff ohne Bucht verfällt nach 5 Solen (`pending_decay_ticks`).
 
@@ -187,16 +187,16 @@ Gerechnete Sol (Kosten ÷ Tagesmaximum, ohne Übertrag): Training Lv1–5 bei De
 | Pro Klick (`sp_per_click` / `ap_per_click`) | +6 SP für 1 AP |
 | Kosten | nur AP (kein Rg, keine Credits), je Schiff über `bay` inkl. Vorfeld, keine passive Dock-Reparatur |
 
-**Rückkehr-Garantie** (`dispatch()`): Start nur, wenn `SP − wear_per_sol × 2 × sol_distance > 0`. Fehlercode `ship_too_worn`. Beispiel Drohne Ring 3 (Distanz 2): Verschleiß 6 SP, Start ab 7 SP, Rückkehr mit 1 SP. Gilt für alle Missionen.
+**Rückkehr-Garantie** (`dispatch()`): Start nur, wenn `SP − wear_per_sol × Flugsole > 0` (Flugsole = 2 × `sol_distance`, Bergungsflug 1). Fehlercode `ship_too_worn`. Gilt für alle Missionen.
 
 **Bergungsflug** (`mission_find_salvage`, `findFlight.ts`): nur zu gescannten echten Funden, Schiff Drohne oder Frachter, kein Erfolgswurf (`roll` false), Schwierigkeit `normal` (zählt seit 2026-11-27 nicht mehr für `task_expedition_coverage`).
 
-| Ring | Sol-Distanz (`sol_distance_by_ring`) | AP (pauschal, `finds.flight.ap_cost`) | Organika (1 je Sol, `finds.flight.organika_per_sol`) | Dauer (hin und zurück) |
-|---|---|---|---|---|
-| 2 | 1 | 1 | 1 | 2 Sol |
-| 3 | 2 | 1 | 2 | 4 Sol |
+| Schiff | bringt | Rückkehr | AP (`finds.flight.ap_cost`) | Organika (`finds.organika`) | Verschleiß |
+|---|---|---|---|---|---|
+| Drohne | eine Ladung (`finds.types.*.load`) | sofort | 1 | 1 | ein Sol (1,5 SP) |
+| Frachter | alles, was noch da ist | nächster Sol | 1 | 1 | ein Sol (1,0 SP) |
 
-Der Flug verschleißt das Schiff wie jede Mission (Rückkehr-Garantie gilt). Ertrag = Fundmenge (`finds.types.*.rg`, kein Faktor): klein 4, mittel 10, groß 18 Rg; die Zeilenstruktur (`base`, `total`) bleibt für spätere Zusätze. Tragkraft aus `ships.*.find_carry` (Tabelle oben). Kein Ertrag, wenn der Fund beim Eintreffen fehlt (`find_missing`) oder das Schiff den Fund nicht tragen kann; bei SP ≤ 0 unterwegs, Abbruch oder Rückruf bleibt der Fund bestehen und wieder Flugziel.
+Jede Bergung kostet 1 Organika, auch von Hand; ohne Organika ist der Knopf der Fundkarte gesperrt und nennt den Grund. Preis und Dauer sind für alle Ringe und Fundgrößen gleich. Bei Rückruf bleibt der Fund bestehen und wieder Flugziel.
 
 **Katalog-Änderungen:** `mission_find_salvage` neu. `mission_prospecting_flight` und `mission_deep_survey` (Signalvermessung) gestrichen, Zieltyp `signal_tile` und Belohnung `deep_scan` entfallen. `mission_supply_run` zahlt nur noch Organika (kein Regolith).
 
@@ -207,18 +207,12 @@ Welche Aktion für eine Fundkachel gilt (`game/src/api/colony.ts`; die Fundkarte
 | nicht gescannt | scannen | `unscanned` |
 | Fehlalarm | keine | `false` |
 | Flug unterwegs | keine | `in_flight` |
-| kein Hangar (Stufe 0) | Selbstbergung | `self` |
-| Hangar, tragendes Schiff bereit | Flug | `flight` |
-| Schiff unterwegs/in Lieferung | warten | `ship_busy` |
-| Schiff gedockt, aber Rückkehr-Garantie verfehlt | warten (Reparatur-AP) | `ship_worn` |
-| kein tragendes Schiff, nicht groß | warten | `no_ship` |
-| tragendes Schiff nur in geschlossener Bucht | gesperrt | `ship_inactive` |
-| Hallenstufe < `finds.flight.min_hangar_level` (klein 1, mittel 1, groß 2) | gesperrt | `needs_level` |
-| großer Fund, Halle ≥ 2, kein Frachter | gesperrt | `needs_freighter` |
+| Frachter bereit, mehr als eine Ladung übrig | Flug (ganzer Fund) | `freighter` |
+| Drohne bereit | Flug (eine Ladung) | `drone` |
+| kein Schiff bereit (unterwegs, zu verschlissen, Bucht inaktiv) | Bergung von Hand | `self_no_ship` |
+| kein Hangar | Bergung von Hand | `self` |
 
-**Strenge Variante:** Mit Hangar Stufe ≥ 1 gibt es für Funde nur noch den Flug (die Bedingung wird aus der aktuellen Hallenstufe abgeleitet, nie gespeichert). Große Funde sind mit Stufe 1 gesperrt, bis Stufe 2 und ein Frachter da sind; auf einer Zonen-Kachel kostet das Bauplatz (K17).
-
-**Kennzahlen** (`game/bot/compare.ts`, informativ): K12 = Anteil Pool-Rg über Schiff (`regolith_sources.find_flight` / Pool gesamt); K16 = Wartesole je Grund (`needs_level` inkl. `ship_inactive`, `needs_freighter`, `ship_busy`, `no_ship_ready` = `ship_worn` + `no_ship`; `no_ship_ready` > 3 Sole = Bot-Bug); K17 = Sole, in denen ein gesperrter Fund (`needs_level`/`needs_freighter`) eine Zonen-Kachel belegt. Dazu Reparatur-AP Sol 4–12 und bis Sol 25 (Information neben K4).
+**Kennzahlen** (`game/bot/report.ts`, informativ): K12 = Anteil Pool-Rg über Schiff (`regolith_sources.find_flight` / Pool gesamt). K16 und K17 (Wartesole, gesperrte Funde) entfielen am 2026-12-29 mit den Sperren. Dazu Reparatur-AP Sol 4–12 und bis Sol 25 (Information neben K4).
 
 ---
 
@@ -280,7 +274,7 @@ Credit-Belohnungen am 2026-09-30 verdoppelt (Owner, `task_credit_reserve`: Credi
 ### Drohne / Frachter
 | Mission | Sol-Distanz | Organika-Kosten | **Belohnung** |
 |---|---|---|---|
-| `mission_find_salvage` (gescannter Fund) | 1 (Ring 2) / 2 (Ring 3) | 1 / 2 Or (`finds.flight.organika_per_sol`) + 1 AP pauschal (`finds.flight.ap_cost`) | Fundmenge ohne Faktor (klein 4, mittel 10, groß 18; Frachter für groß), kein Wurf — siehe 7b |
+| `mission_find_salvage` (gescannter Fund) | keine | 1 Or + 1 AP pauschal (`finds.organika`, `finds.flight.ap_cost`) | Drohne eine Ladung, Frachter ganzer Fund, kein Wurf — siehe 7b |
 
 ### Frachter
 | Mission | Sol-Distanz | Organika-Kosten | **Belohnung** |
@@ -376,8 +370,9 @@ Pool = `max(0, base + Σ Berater + Vertrauens-AP − Krankheitswellen-AP)` (`apT
 | Beziehungsstufe 1–5 | 1/3/3/3/3 | `path_depth.levelup_ap.character` |
 | Gespräch kurz / lang | 1 / 2 (lang ab Cantina 3) | `path_depth.conversation_options` |
 | Feld erkunden Ring 1/2/3/4 | 1/1/2/3 (Default 1); ab `cartography` Lv4 erste Erkundung je Sol 0; Lenn-Gutschein 0 | `game.colony.explore_cost_per_ring` |
+| Bauplatz | nur erkundetes freies Feld der Koloniezone; der Ausbau der Kommandozentrale deckt neue Felder auf; Gefahrenzone gesperrt, höchstens 2 in der voll ausgebauten Zone | `game.colony.zone_hazards_max` |
 | Tiefenscan | 1; ab Uplink-Station Lv2 erster Scan je Sol 0 | `game.finds.scan_ap`, `free_scan_uplink_level` |
-| Selbstbergung klein/mittel/groß | 1/2/2 | `game.finds.types.*.ap` |
+| Bergung von Hand klein/mittel/groß | 2/3/3 je Ladung, dazu 1 Organika | `game.finds.types.*.ap` |
 | Bergungsflug | 1 | `game.finds.flight.ap_cost` |
 | Gebäude vor dem Sturm sichern | 1 je Gebäude, höchstens 2 je Sol | `game.encounter.secure` |
 | Mission (Entfernung 1–5) | 1/1/2/3/3 | `missions.ap_by_distance` |
@@ -395,7 +390,7 @@ Pool = `max(0, base + Σ Berater + Vertrauens-AP − Krankheitswellen-AP)` (`apT
 | Sarka (Anliegen Mechanikerin) | 2 | `game.bar.concern.mechanic.ap_bonus` |
 | Deva / Lenn (Kenntnis-Schub) | 5 | `game.bar.information_pool.*.knowledge_boost_ap` |
 | Daten-Sweep | 3 | `missions.catalog.mission_data_sweep.reward.research_ap` |
-| Händler AP-Paket flexibel / Kenntnis | 7 / 5 (800 / 500 Cr) | `game.merchant.items.*.ap_amount` |
+| Händler AP-Paket | 7 (800 Cr) | `game.merchant.items.*.ap_amount` |
 
 ### Rabatte und Gutscheine (absolut)
 | Quelle | Wirkung | Config |
@@ -652,29 +647,21 @@ Ertrag = Frischwert, solange Restvorkommen > 0, sonst 0 (konstante Rate, harter 
 
 Fester Start-Pool versteckter Signale auf den Außenring-Feldern (Ring 2/3, nur `terrain_empty`), pfadneutral: für alle Eröffnungen gleich, kein Nachschub in v1. Dazu kommen auf den Randfeldern der breiteren Karte (`game.finds.scenery_pool`) zwei kleine Funde und ein falsches Signal. Platzierung `assignFinds()` (eigener Seed-Strom, der größte Fund bevorzugt Ring 3).
 
-| Fundtyp | Anzahl im Pool | Regolith | Selbstbergung (AP, sofort) |
-|---|---|---|---|
-| `find_false` (Fehlalarm) | 2 | 0 | 0 |
-| `find_small` | 3 | 4 | 1 |
-| `find_medium` | 1 | 10 | 2 |
-| `find_large` | 1 | 18 | 2 |
+| Fundtyp | Anzahl im Pool | Regolith (`rg`) | Ladung (`load`) | AP je Bergung von Hand (`ap`) |
+|---|---|---|---|---|
+| `find_false` (Fehlalarm) | 2 | 0 | 0 | 0 |
+| `find_small` | 3 | 10 | 5 | 2 |
+| `find_medium` | 1 | 16 | 8 | 3 |
+| `find_large` | 1 | 27 | 9 | 3 |
 
-Pool gesamt: 7 Signale, 40 Rg; der Ertrag ist bei Selbstbergung und Flug gleich (kein Faktor).
+Pool gesamt: 7 Signale, 73 Rg. Von Hand sind das 27 AP und 11 Organika, mit der Drohne 11 AP und 11 Organika, mit dem Frachter 5 AP und 5 Organika. Bis 2026-12-29: 4/10/18 Rg für 1/2/2 AP in einer Sofort-Aktion.
 
 | Parameter | Wert | Config |
 |---|---|---|
 | Tiefenscan eines Signals | 1 AP; ab Uplink-Station Lv2 ist der erste Scan je Sol kostenlos | `finds.scan_ap`, `finds.free_scan_uplink_level` = 2 |
-| Selbstbergung | eine Sofort-Aktion zu `finds.types.*.ap` (1/2/2 AP), kein Sol-Deckel, kein Projektlimit | `finds.types` |
+| Bergung von Hand | je Aktion eine Ladung zu `finds.types.*.ap`, dazu 1 Organika (`finds.organika`), Regolith kommt am nächsten Sol (`salvageDue`), kein Sol-Deckel | `finds.types` |
 
-| Bergungsflug (`finds.flight`, T30 Schritt 3) | Wert |
-|---|---|
-| Ertrag | Fundmenge (`types.*.rg`), kein Faktor |
-| AP je Flug `ap_cost` | 1 (unabhängig von Größe und Ring) |
-| Proviant `organika_per_sol` | 1 Organika je Sol Entfernung (Ring 2: 1, Ring 3: 2) |
-| Verschleiß | wie jede Mission (`ships.*.wear_per_sol` je Sol unterwegs, Rückkehr-Garantie gilt) |
-| Mindest-Hallenstufe `min_hangar_level` | klein 1, mittel 1, groß 2 (muss zu `ships.*.find_carry` passen) |
-
-Ablösungsregel (Details und Grundtabelle in 7b): ohne Hangar Selbstbergung für alle Größen, mit Hangar nur Bergungsflug (strenge Ablösung, keine Koexistenz). Ablauf Selbstbergung: Signal (Fehlalarm nicht erkennbar) → Tiefenscan (enthüllt den Fund, Fehlalarm wird bebaubar) → Bergung über `salvageFind()` (feste AP je Fundgröße, Regolith sofort, Kachel frei). Signal-Kacheln sind bis zum Scan nicht bebaubar (`tile_has_find`); ein echter Fund bleibt unbebaubar, bis er vollständig geborgen ist, ein gescannter Fehlalarm wird bebaubar. Bot: Regeln `deep_scan_signal_tile`, `invest_find` (nur ohne Hangar) und `dispatch_find_flight`. Messung: `regolith_sources.find` und `find_flight` im Bot-Bericht (`game/bot/report.ts`), K11/K12/K16/K17 in `game/bot/compare.ts` (informativ).
+Bergungsflug und die Regel, welcher Weg angeboten wird: 7b. Signal-Kacheln sind bis zum Scan nicht bebaubar (`tile_has_find`); ein echter Fund bleibt unbebaubar, bis er vollständig geborgen ist, ein gescannter Fehlalarm wird bebaubar. Bot: Regeln `deep_scan_signal_tile`, `invest_find` (wenn kein Schiff bereit ist) und `dispatch_find_flight`. Messung: `regolith_sources.find` und `find_flight` im Bot-Bericht (`game/bot/report.ts`).
 
 ---
 
@@ -685,7 +672,7 @@ Ablösungsregel (Details und Grundtabelle in 7b): ohne Hangar Selbstbergung für
 | **Laufzeit** | 100 Sol (`game.run.tick_limit`) |
 | **Phase 1 Deadline** | Sol 20 (hard fail, `game.run.phase1_deadline_sol`, Owner 2026-10-15) |
 | **Phase 1 Warning** | Sol 17 (Nexus escalates, `game.run.phase1_warning_sol`) |
-| **Phase-1-Ende** | Grundaufbau (`phase1Criteria()`, Owner 2026-10-15): CC Lv2; Harvester, Wohnhabitat, Agrardom, Uplink-Station und ein Pfadgebäude je mindestens Lv1; zwei Berater. Zielfenster Sol 12–15. Danach beginnt Phase 2 sofort. |
+| **Phase-1-Ende** | Grundaufbau (`phase1Criteria()`, Owner 2026-10-15): CC Lv2; Harvester, Wohnhabitat, Agrardom, Uplink-Station und ein Pfadgebäude je mindestens Lv1; zwei Berater. Zielfenster Sol 8–12 (Owner 2026-12-29). Danach beginnt Phase 2 sofort. |
 | **CC-Ausbau AP** | je Ziel-Level 8/16/24/32 für Lv2–Lv5 (`buildings.commandCenter.cc_upgrade_ap_by_level`, AP-Skala 2026-11-13), zusätzlich zum Regolith (30 × Ziel-Level). Gerechnet bei Baumeister R1 (Deckel 2) 4/8/12/16 Sol, ab R2 (Deckel 3) 3/6/8/11 Sol. |
 | **Trust Fail Threshold** | Vertrauen < 5 (instant fail, `game.run.trust_fail_threshold`; Nexus-Warnung < 10) |
 | **Nexus Debt Cap** | 12000 Cr (instant fail) |
@@ -742,7 +729,7 @@ Weitere Nexus-Prüfungen außerhalb der Leiter:
 
 | Auslöser | Prüfung | Folge |
 |---|---|---|
-| jeder Sol (`failReason()`; zusätzlich ab Phase-2-Sol 55 in der Nexus-Prüfung) | `nexus_debt` > `nexus_debt_fail_threshold` | Fail (`nexus_debt`) |
+| jeder Sol (`failReason()`); ein Sieg im selben Sol zählt zuerst | `nexus_debt` > `nexus_debt_fail_threshold` | Fail (`nexus_debt`) |
 | Gesamt-Sol ≥ `tick_limit` − `countdown_sols_before_limit` (= 100 − 20 = Sol 80) | unabhängig vom Phase-2-Sol, einmal pro Run | Countdown-Meldung |
 
 Bei einem Phase-1-Ende um Sol 15–20 liegt Phase-2-Sol 65 bei Gesamt-Sol 80–85.

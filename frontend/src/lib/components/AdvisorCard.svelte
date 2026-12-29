@@ -1,6 +1,6 @@
 <script module lang="ts">
 	// One advisor card (front: portrait, type, name, rank; back: the data and the actions). The advisor screen shows them in
-	// a carousel, the techtree opens one as a card and shows only its back (`dataOnly`); the actions are the same.
+	// a carousel, the techtree opens one as a card and shows only its back, with a `link` to the advisor screen instead of the actions.
 	import type { Gains } from '#lib/components/EntityInfo.svelte';
 	export type Advisor = {
 		id: number;
@@ -60,9 +60,11 @@
 		slot,
 		current = true,
 		juniorUpkeep = 10,
-		dataOnly = false,
+		link,
 		onapply
-	}: { slot: Slot; current?: boolean; juniorUpkeep?: number; dataOnly?: boolean; onapply: (res: Result) => void } = $props();
+	}: { slot: Slot; current?: boolean; juniorUpkeep?: number; link?: { href: string; label: string } | null; onapply?: (res: Result) => void } = $props();
+	// null: only the data, and nowhere to go yet.
+	const dataOnly = $derived(link !== undefined);
 
 	const rankLabel = (rank: number) => t(`advisors.ui_rank_${rank}`);
 	const ROLES = ['engineer', 'scientist', 'pilot', 'trader'];
@@ -117,7 +119,6 @@
 			.finally(() => (busy = false));
 	}
 	async function flipThen(change: () => void) {
-		if (dataOnly) return change(); // nothing to turn over
 		flip = 'out';
 		await pause(180);
 		change();
@@ -132,7 +133,7 @@
 		done = { label: t(label) };
 		await pause(1000);
 		done = null;
-		await flipThen(() => onapply(res));
+		await flipThen(() => onapply?.(res));
 		busy = false;
 	}
 
@@ -161,7 +162,7 @@
 		if (!res.ok) return void showToast(res.message ?? res.error ?? t('advisors.ui_error_fire'));
 		closeDialog();
 		busy = true;
-		await flipThen(() => onapply(res));
+		await flipThen(() => onapply?.(res));
 		busy = false;
 	}
 </script>
@@ -295,6 +296,8 @@
 								: t('advisors.ui_cc_required', { level: slot.cc_required })}
 						/>
 					</p>
+				{:else if link}
+					<a href={link.href} class="btn-link tile-action-btn tile-action-btn--secondary">{link.label} &rarr;</a>
 				{:else}
 					{#if done}
 						<button class="btn-hire btn-hire--full btn-hire--done" disabled>

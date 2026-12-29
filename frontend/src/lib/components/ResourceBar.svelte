@@ -93,7 +93,8 @@
 				: [];
 			if (s.nexus_debt !== null)
 				extra.push([
-					{ label: t('resources.popup_nx_title'), value: `${fmt(s.nexus_debt)} / ${fmt(s.nexus_debt_max)} Cr` }
+					{ label: t('resources.popup_nx_title'), value: `${fmt(s.nexus_debt)} Cr` },
+					...(s.nexus_debt > 0 ? [{ label: t('resources.popup_nx_limit'), value: `${fmt(s.nexus_debt_max)} Cr` }] : [])
 				]);
 			out.push({
 				key: 'cr',

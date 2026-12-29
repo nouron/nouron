@@ -12,6 +12,7 @@ import { merchantSol } from './merchant.ts';
 import { hangarDeliveries, hangarMissions } from './hangar.ts';
 import { levelDown, RESOURCE_KEYS } from './levelDown.ts';
 import { nexusImportDeliveries } from './trade.ts';
+import { deliverSalvage } from './findFlight.ts';
 
 const RES_ORGANICS = 5;
 import { curveYield, type KnowledgeKey, knowledgeLevel } from './knowledge.ts';
@@ -231,6 +232,7 @@ export function economyTick(draft: GameState): void {
   draft.tick++;
   hangarDeliveries(draft);
   nexusImportDeliveries(draft);
+  deliverSalvage(draft);
   hangarMissions(draft);
   decay(draft);
   production(draft);

@@ -28,7 +28,7 @@ Innerhalb der Kolonie-Zone erhält dieses Tile einen subtilen hellen Innentint, 
 ---
 
 ### `terrain_hazard`
-**Gelände-Gefahr — vor Neutralisierung**
+**Gelände-Gefahr — nicht bebaubar**
 
 Erkennbar an einer unregelmäßigen Oberflächenstruktur: aufgebrochenes Gestein, instabiler Untergrund, scharfe Kanten. Orangegelber Warnrand (Protokollfarbe). Wirkt wie ein Tile das noch nicht angefasst wurde — und aus gutem Grund.
 
@@ -38,7 +38,7 @@ Erkennbar an einer unregelmäßigen Oberflächenstruktur: aufgebrochenes Gestein
 | Warnrand | `#e09030` |
 | Markantes Merkmal | Warnfarbe am Rand; unruhige innere Textur |
 
-**Nach Neutralisierung:** Tile wird zu `terrain_empty`. Optionaler kurzer Übergangseffekt: der Warnrand verblasst. Das Tile behält für kurze Zeit eine leicht dunklere Tönung als seine Nachbarn ("frisch geräumt").
+Eine Gefahrenzone bleibt den ganzen Run über gesperrt (Owner 2026-12-29).
 
 ---
 

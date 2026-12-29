@@ -11,7 +11,7 @@ export const locale = localStorage.getItem(KEY) ?? 'de';
 
 export async function loadLocale(lang = locale): Promise<void> {
 	dict = await (await import('#lib/local.js')).loadTexts(lang);
-	find = mentionFinder(dict.techtree as Record<string, unknown>, t('colony.nav_techtree'));
+	find = mentionFinder(dict.techtree as Record<string, unknown>, t('colony.nav_lab'));
 }
 
 /** Switch to the player's language: texts are read once per render, so reload the app. */

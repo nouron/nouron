@@ -217,7 +217,7 @@ it('a level shows what it gives and what the next one adds', () => {
   expect(at(BAR, 3)).toMatchObject({ bar_stakes: 'techtree.value_highest' });
   expect(at(HANGAR, 0)).toMatchObject({ training: '(2)' });
   expect(at(HANGAR, 1)).toMatchObject({ bays: '1 (+1)', training: '2 (+2)', training_kinds: '2 (+2)' });
-  expect(at(HANGAR, 1).unlocks_next).toContain('find_large');
+  expect(at(HANGAR, 1).unlocks_next).toContain('find_all');
   expect(at(HANGAR, 3)).toMatchObject({ training: '5', training_kinds: '5' });
 });
 
@@ -254,7 +254,7 @@ it('knowledge, advisors, ships and trainings say what they give in the same form
   });
   expect(read(shipFacts('drone', plain))).toEqual({ ship_price: '300', ship_delivery: '1', ship_wear: '1,5' });
   expect(shipFacts('corvette', plain).unlocks_now).toContain('missions.mission_salvage_sweep_name');
-  expect(shipFacts('drone', plain).unlocks_now.slice(-2)).toEqual(['find_small', 'find_medium']);
+  expect(shipFacts('drone', plain).unlocks_now).toContain('find_load');
   expect(read(trainingEffects(0, plain))).toEqual({ mission_yield: '(+5 %)' });
   expect(read(trainingEffects(5, plain))).toEqual({ mission_yield: '25 %' });
 });

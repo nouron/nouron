@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-29
+
+- Labor und Techtree sind zwei Bildschirme (Owner-Playtest): Das Labor zeigt alle Kenntnisse mit Stufe und Fortschritt, nur dort wird geforscht. Der Techtree zeigt Voraussetzungen und führt von jeder Karte zum passenden Bildschirm (Karte, Labor, Hangar, Berater); bauen, forschen und einstellen kann man dort nicht mehr. Er steht jetzt im Menü „Kolonie“.
+- Cantina: Wer eine Kenntnis für Bonus-AP wählt (Tomas, Sarka, Deva), sieht ihre Stufe und ihren Fortschritt, ohne Labor nur grob in Worten.
+- Kommandozentrale: Startdarlehen und Gewinnbeteiligung des Nexus stehen getrennt, das Ziel heißt „Nexus auszahlen“. Der Run-Fortschritt zeigt bei getilgter Schuld „Keine“ statt eines Zählers bis zum Schuldenlimit; mit Schulden steht das Limit als Satz darunter.
+- Bergung neu geordnet: Funde sind größer (10, 16 und 27 RG) und bestehen aus mehreren Ladungen. Jede Bergung kostet 1 Organika. Von Hand kostet eine Ladung 1 AP mehr als bisher und kommt am nächsten Sol, die Drohne holt sie günstiger und sofort, der Frachter bringt den ganzen Fund am nächsten Sol. Ein Hangar nimmt die Bergung von Hand nicht mehr weg. Der Playtest-Bot rechnet beim Proviant jetzt die Ernte mit.
+- Missionen starten mit einem Klick: Jede Mission zeigt zwei quadratische Knöpfe mit Schwierigkeit, Erfolgschance, tatsächlichem Ertrag und Kosten. Beim Bergungsflug ist der ergiebigste Fund vorgewählt.
+- **Bauplätze:** Gebaut wird nur noch auf erkundeten Feldern. Ein Ausbau der Kommandozentrale deckt die neuen Felder der Koloniezone jetzt gleich mit auf. Gefahrenzonen sind gesperrt und kosten in der Koloniezone einen Bauplatz, höchstens zwei je Karte. Der Playtest-Bot kennt beide Regeln.
+- **Doku:** Die Roadmap ist nach einem unabhängigen Review neu aufgebaut, die alte Fassung steht im Archiv. Der Ideenpool liegt in `docs/ideenpool.md`, Punkte zum Beta-Test sind gestrichen. Phase 1 soll jetzt um Sol 8–12 enden.
+- Regeln: Ein Sieg zählt vor jeder Niederlage im selben Sol. Die Leitstelle gibt nur noch bei echtem Stufenverlust Material zurück. Corvan verkauft nur noch ein AP-Paket statt zwei fast gleicher.
+- Die Nexus-Begrüßung nennt die richtige Frist für Phase 1 (Sol 20 statt 30).
+- Messung M33–M36: Fundgrößen, Feldregeln und Korrekturen ändern die Schwierigkeit nicht über die Streuung hinaus (Spec `2026-12-29-messung-funde-felder.md`).
+- **GDD:** gegen den Code geprüft, Befunde in `docs/superpowers/specs/2026-12-29-gdd-pruefung.md`; die Neufassung steht als nächster Punkt in der Roadmap. Zwei fehlende Changelog-Einträge ergänzt, doppelte Tage sind zusammengelegt.
+
 ## 2026-12-28
 
 - Stürme beschädigen Gebäude stärker: Ein getroffenes Gebäude verliert die Hälfte seines Zustands statt einem Fünftel. Vorläufig, bis der Owner es im Playtest beurteilt hat (Messung M28).
@@ -29,6 +43,7 @@
 - Playtest-Bot: Er verfolgt das Ziel Bauleistung jetzt. Bisher zählte er die Regolith-Kosten einer Ausbaustufe voll, ihren Nutzen für das Ziel aber kaum, und ließ billige Ausbauten liegen.
 - Playtest-Bot: Vor einem angekündigten Sturm repariert er abgenutzte Gebäude, damit sie keine Stufe verlieren. Für die Selbstversorgung wächst er gezielt, für das Vertrauensziel wächst er nur so weit, wie die eigene Ernte reicht.
 - Playtest-Bot: Drei Aktionen kennt er jetzt zusätzlich und wägt sie ab: Verhandeln in der Cantina, Kolonisten-Zulage, verzögerter Import von Organika. Die nächste Darlehensrate bleibt dabei zurückgelegt.
+- CI: Der automatische Prüflauf auf GitHub darf das Repository nur noch lesen (#580).
 
 ## 2026-12-24
 
@@ -49,6 +64,7 @@
 - Schriftzug, Titel und große Überschriften stehen wieder in Libre Baskerville; Knöpfe, Navigation und Kartennamen bleiben in der neuen Schrift.
 - Design-System nachgezogen: Regeltext, Beispielseiten und Referenzkomponenten beschreiben das neue Aussehen; `tools/design-system-build.mjs` erzeugt Vorschau-Bündel, Manifest und Prüfregeln daraus.
 - Ein neuer Run beginnt mit einem Science-Fiction-Zitat (Wells, Verne, Shelley; Liste in den Sprachdateien unter `quotes`), danach erscheint „Sol 1 startet“. Der Knopf auf diesem Bildschirm ist wieder ein schlichter Umriss.
+- Landingpage `nouron.de` neu: Text, Bilder und Datenschutz auf heutigem Stand, Zugriffszählung ohne Cookies (#573).
 
 ## 2026-12-23
 
@@ -455,8 +471,8 @@
 - Fix: Playtest-Quickwins — Toasts erscheinen mittig unten statt rechts oben (verdeckten „Sol beenden“); Sol-Bericht zeigt „N Kolonisten, davon M beschäftigt“. Playtest-Arbeitspakete in ROADMAP.
 
 ## 2026-10-23
-- Pfad-Vertiefung (Vertrautheit/Routine) als Entwurf in GDD §4b und Spec aufgenommen; Berater-Außendienst und -Burnout zurückgestellt und ins Archiv verschoben (nie im Code).
 
+- Pfad-Vertiefung (Vertrautheit/Routine) als Entwurf in GDD §4b und Spec aufgenommen; Berater-Außendienst und -Burnout zurückgestellt und ins Archiv verschoben (nie im Code).
 - Feat: T40 Vertrauens-Nachwirkung — Ereignisse können über mehrere Sole ausklingen (Profil je Ereignis-Typ, optionaler Deckel; `TrustService::eventLines()` als eine Quelle für Berechnung und Anzeige). Standard bleibt der Ein-Sol-Effekt, das 5-Sol-Profil `fade5` ist vorbereitet, aber nicht zugewiesen. Die Kommandozentrale zeigt Verlauf und Summe der wirkenden Ereignisse.
 - Doku/Texte: T39 abgearbeitet — „Kommandozentrale“ statt „Kontrollzentrum“ im Sol-Bericht, Lenns Geschlecht im Kodex vereinheitlicht, veraltete `lang/en`-Texte an `lang/de` angeglichen. ROADMAP: T23/T24 (Bot) ins Archiv, Branch-Entscheidung vermerkt.
 - Doku: Entwurf der Tester-Anleitung für die Closed Beta (`docs/beta/tester-anleitung.md`, R17) mit Platzhaltern für Link, Code und Kanal.
@@ -698,13 +714,10 @@
 - UI: A33 — Playtest-Dashboard Summary-Tabelle um 6 Spalten erweitert (AP Ungenutzt %, Rego Top-Quelle, Supply Max %, Projekte, Harvester-Umzüge, Letztes Projekt) — alle aus den A30/A31-Snapshots abgeleitet. Damit ist die gesamte Playtest-Instrumentierung (A30-A33) abgeschlossen. Echte Browser-Verifikation via Playwright.
 - Feature: A35 — Cantina-Begegnungspool, mechanisches Grundgerüst (Ersatz-Hebel für den gestrichenen Konsul-Handelsvertrag, F3/§12). Neue Tabelle `bar_encounters`; ein gemeinsamer Ereignis-Slot, ein Roll (`BarService::generateEncounterForColony()`, skaliert über Bar-Level statt Konsul-Rang) entscheidet zwischen drei Ausgängen: Wette (Zara, chance-basiert, Totalverlust bei Fehlschlag), Auktion (Voss, garantierte Einmalzahlung), Kurzzeit-Kontrakt (generisch, Credits/Sol über ein festes Fenster, `GameTick::processBarEncounters()`). Neuer Endpoint `POST /bar/accept-encounter/{encounter}`, neue Hotspot+Dialog-UI im Cantina-Screen. TDD (`BarEncounterTest`, `GameTickBarEncounterTest`, `BarEncounterControllerTest`), echte Browser-Verifikation via Playwright. Werte sind ein erster Entwurf (keine kalibrierte Balance, analog A34). A36 (volle Charakter-Zuordnung übriger Cantina-Figuren) bleibt eigener Folge-Task.
 
-## 2026-09-11 (2)
-
-- Feature: A28 — Uplink-Direktimport für Regolith/Organika (F5), Ersatz für das gestrichene "Nexus-Handelsschiffe"-Konzept. Neue Tabelle `nexus_imports`; Anfrage+Bezahlung sofort (`ColonyController::nexusImportResource()`), Lieferung nach 3-5 Solen abhängig vom Uplink-Station-Level (`GameTick::processNexusImportDeliveries()`). Preise (35/65 Cr) und Lieferzeit-Staffel (Lv1=5/Lv2=4/Lv3=3) mit game-designer abgestimmt. Neues Widget im Command-Center-Screen. TDD: neue Tests für Endpoint + GameTick-Delivery, echte Browser-Verifikation. A29 (GDD-INNN-Reste) war bereits erledigt.
-
 ## 2026-09-11
 
 - UI: A26 — "≈N Sole bis Erschöpfung"-Countdown im Tile-Panel des aktiven Harvester-Tiles (`hexview.blade.php`, direkt unter dem Regolith-Vorkommen), Warnfarbe bei ≤3 Sole verbleibend. Nutzt die in A25 berechneten `sols_remaining`-Daten. Neuer Lang-Key `colony.harvester_sols_remaining_label`. Damit ist die Harvester-Konstant-Yield-Spec (F4/A24-A26) vollständig umgesetzt — nur die §13.7-Sockelrechnung (A27) bleibt offen, erst nach Playtest.
+- Feature: A28 — Uplink-Direktimport für Regolith/Organika (F5), Ersatz für das gestrichene "Nexus-Handelsschiffe"-Konzept. Neue Tabelle `nexus_imports`; Anfrage+Bezahlung sofort (`ColonyController::nexusImportResource()`), Lieferung nach 3-5 Solen abhängig vom Uplink-Station-Level (`GameTick::processNexusImportDeliveries()`). Preise (35/65 Cr) und Lieferzeit-Staffel (Lv1=5/Lv2=4/Lv3=3) mit game-designer abgestimmt. Neues Widget im Command-Center-Screen. TDD: neue Tests für Endpoint + GameTick-Delivery, echte Browser-Verifikation. A29 (GDD-INNN-Reste) war bereits erledigt.
 
 ## 2026-09-09
 
@@ -759,6 +772,8 @@
 - Fix: Kolonie-Sidebar (Hexview) — Gebäude-Detailansicht bekam `required_list` (Voraussetzungen) und Hex-Tiles mit aktivem Harvester bekommen `regolith_remaining`/`regolith_max`, damit die sinkende Ertragskurve (GameTick-Depletion) nicht wie ein Bug wirkt. "Voraussetzungen"/Bild-Fallback für Gebäude ohne Artwork über ein gemeinsames Partial (`partials/required-list-chips.blade.php`) mit dem Techtree-Panel geteilt.
 - Fix: Sol-Report-Modal (Owner-Playtest-Fund) — lange Ereignistexte (z.B. Sturm-Aggregat "5 abgewehrt, 3 beschädigt, 0 kritisch") wurden mitten im Satz abgeschnitten statt umzubrechen, dazu horizontaler Scrollbalken; `.sol-report__value` bricht jetzt um, `.sol-report__groups` hat `overflow-x: hidden`. Die "automatisch überspringen"-Checkbox war durch `width: auto` auf fast 0px kollabiert (sah wie ein durchgestrichener Rest aus) — feste Checkbox-Größe (1.25em) wiederhergestellt.
 - Redesign: Nexus-Import-Widget aus dem Bau-Sidebar-Panel der Kolonieansicht (nur sichtbar ab Uplink-Station Lv1) ins Kommandozentrale-Dashboard verschoben — dort immer sichtbar, aber ausgegraut mit Hinweistext solange die Uplink-Station fehlt. Serverseitiges Level-Gate (`ColonyController::nexusImportCompounds()`) unverändert.
+- Feat: Hangar-Missions-Erfolgschance fertiggestellt (Tasks 11-12 + Whole-Branch-Review-Fixes) — Alpine-Dispatch-Dialog zeigt jetzt Schwierigkeits-Chips inkl. Reward-Multiplikator, GDD §8b + `docs/game-reference.md` aktualisiert. Review-Funde behoben: PlaytestBot-Dispatch fehlte `difficulty` (Suite `playtest` war rot, aber von `laravel-feature` ausgeschlossen und dadurch übersehen), Difficulty-Picker wurde bei Missionen ohne Ziel übersprungen (Sofort-Dispatch beim ersten Klick), Comm-Log-Label für `hangar.mission_failed` fehlte, Reward-Multiplikator wurde im Dispatch-Dialog nie angezeigt.
+- Refactor: Schwierigkeitsgrad-Identifier von Deutsch auf Englisch umbenannt (`leicht`→`easy`, `schwer`→`hard`; `normal` unverändert) — Config-Keys, DB-Werte, Validierung, Lang-Keys (Werte bleiben deutsch) und `docs/game-reference.md` betroffen. GDD-Prosatext unverändert (nennt die Stufen nur als gewöhnliche deutsche Adjektive, keine Code-Identifier).
 
 ## 2026-09-03
 
@@ -766,11 +781,6 @@
 - Balance: Sturm-Trigger-Chance rekalibriert (`chance_per_building` entfernt, `base_chance` 0.02→0.012, `chance_cap` 0.10→0.02) — Doppelskalierung mit Gebäudeanzahl behoben (Frequenz UND Schaden wuchsen sonst beide mit Koloniegröße). Platzhalter, Nachjustierung nach Playtest; Regolith-Reserve-Herleitung (GDD §18) muss noch gegen koloniweite Stürme neu geprüft werden.
 - Content/Fix: Sturm-Meldungen (Warnung, Sol-Report, Protokoll) erklären jetzt den Kausalzusammenhang (Wartungszustand entscheidet über abgewehrt/beschädigt/kritisch) statt reiner Zahlen. Dabei zwei kaputte Stellen gefixt, die noch das alte `building_id`-Feld erwartet hatten (`EncounterNoticeService`, `CommLogController::descStormWarning()`) — zeigten sonst ein `?` statt Gebäudename bzw. feuerten die Resolution-Meldung gar nicht.
 - Feat (Branch `feat/hangar-mission-success-chance`, siehe 2026-09-04 für Abschluss): Hangar-Missionen bekommen Erfolgschance + wählbaren Schwierigkeitsgrad statt Garantie-Reward — Plan mit 12 Tasks per Subagent-Driven Development, Tasks 1-10 fertig+reviewed (Migration, Config, `successChanceFor()`, Dispatch-Validierung, Tick-Resolution mit Erfolgs-Roll/Reward-Skalierung/Hard-Fail-Wear, Sol-Report, Lang-Strings, Katalog-Preview), Task 11 (Alpine-Dispatch-Dialog UI) angefangen.
-
-## 2026-09-04
-
-- Feat: Hangar-Missions-Erfolgschance fertiggestellt (Tasks 11-12 + Whole-Branch-Review-Fixes) — Alpine-Dispatch-Dialog zeigt jetzt Schwierigkeits-Chips inkl. Reward-Multiplikator, GDD §8b + `docs/game-reference.md` aktualisiert. Review-Funde behoben: PlaytestBot-Dispatch fehlte `difficulty` (Suite `playtest` war rot, aber von `laravel-feature` ausgeschlossen und dadurch übersehen), Difficulty-Picker wurde bei Missionen ohne Ziel übersprungen (Sofort-Dispatch beim ersten Klick), Comm-Log-Label für `hangar.mission_failed` fehlte, Reward-Multiplikator wurde im Dispatch-Dialog nie angezeigt.
-- Refactor: Schwierigkeitsgrad-Identifier von Deutsch auf Englisch umbenannt (`leicht`→`easy`, `schwer`→`hard`; `normal` unverändert) — Config-Keys, DB-Werte, Validierung, Lang-Keys (Werte bleiben deutsch) und `docs/game-reference.md` betroffen. GDD-Prosatext unverändert (nennt die Stufen nur als gewöhnliche deutsche Adjektive, keine Code-Identifier).
 
 ## 2026-09-02
 
@@ -790,21 +800,15 @@
 ## 2026-08-31
 
 - Feat: Techtree-Sidebar zeigt jetzt auch für Kenntnisse, was das nächste Level bringt (z.B. "-4% Bau-AP-Kosten" bei Baukunde) — analog zur Gebäude-Freischaltungsanzeige (PR #297), aber für kontinuierliche Effekt-Kurven statt diskreter Freischaltungen. Neue `KnowledgeEffectDescriptionService` übersetzt die bestehenden `*_per_lv`/`*_per_level`-Kurven (Kenntnis-Effekte-Redesign-Serie) in lesbaren Text, kein neuer Zahlen-Content — nur eine kleine, stabile Label/Einheit-Zuordnung pro Kenntnis (Owner-Playtest-Fund).
-
 - Feat: Gebäude-/Techtree-Sidebar zeigten "Voraussetzung", aber nie die Kehrseite — was das NÄCHSTE Level freischaltet (z.B. Hangar Lv1→2 schaltet den Frachter frei). Neue `BuildingUnlockService::unlocksAtLevel()` — reine Rückwärts-Abfrage der bestehenden `required_building_id`/`required_building_level`-Gate-Daten (Gebäude/Schiffe/Berater/Kenntnisse), kein neuer Content nötig. Nur Gebäude-Level (Kenntnis-Level haben aktuell keine diskreten Freischaltungen, nur kontinuierliche Effekt-Kurven) (Owner-Playtest-Fund).
-
 - Feat: Gebäude-/Kenntnis-Detail-Panels (Kolonie-Sidebar, Techtree-Sidebar) zeigten Kosten und Fortschritt, aber nie was gebaut/erforscht eigentlich bewirkt — Spieler konnte nicht vorausplanen. Bereits vorhandene Beschreibungstexte (`buildings.*_desc`, `techtree.desc_techs_*`) jetzt in beiden Panels verdrahtet (generischer Effekt-Text, noch keine Pro-Level-Freischaltungen — das wäre eine separate Content-Aufgabe) (Owner-Playtest-Fund).
-
 - Fix: Berater zählten fälschlich als Supply-Verbraucher (`ResourcesService::getSupplyBreakdown()` — `config('game.supply.cost_advisor', 2)`, ein nirgends definierter Config-Key), obwohl das GDD an 5 Stellen explizit sagt "Berater kosten ausschließlich Credits, kein Supply". Trieb sogar den Over-Cap-Decay-Straf-Mechanismus fälschlich an — eine Kolonie konnte allein durchs Anheuern eines Beraters unbeabsichtigt ins Supply-Minus rutschen (Owner-Playtest-Fund).
-
 - Fix: AP-Chip in der Resourcebar aktualisierte sich nach Berater-Anstellung/-Entlassung nicht live — `AdvisorController::hire()`/`fire()` liefern jetzt `apAvailable` im JSON-Response, `advisors.js` patcht den `#resbar-ap`-Chip analog zum bestehenden Credits-Chip-Sync (Owner-Playtest-Fund: Hint zeigte "Forschungs-AP übrig", Header noch "AP 0").
 - Feat: Gefahren-Ereignisse (Sturmwarnung, Geologische Instabilität, Seuchenausbruch) waren bisher nur im Protokoll sichtbar und leicht zu übersehen — neue `EncounterNoticeService` + eigene, dringlichere Banner-Zeile über dem Hint-Vorschlag in jedem Colony-Screen. Rein serverseitig gerendert, kein Dismiss nötig: verschwindet automatisch, sobald der Sol endet (Owner-Playtest-Fund + Owner-Entscheidung 2026-08-31).
-
 - Fix: `hint_build_priority`-Onboarding-Hint behauptete fälschlich, mehrere Gebäude seien "gerade baubar", obwohl Cantina/Analytik-Labor/Hangar ohne Kommandozentrale Lv2 gar nicht platzierbar sind — Wortlaut korrigiert (Owner-Playtest-Fund).
 - Fix: Die 4 "AP übrig"-Onboarding-Hints ("Forschungs-AP", "Bau-AP", "Navigations-AP", "Wirtschafts-AP") sprachen weiterhin von separaten AP-Pools, obwohl seit der AP-Pool-Konsolidierung nur noch ein gemeinsamer Pool existiert — auf "Es sind noch AP übrig" vereinheitlicht (Owner-Playtest-Fund).
 - Fix: Protokoll zeigte für `colony.passive_credits` und `colony.stipend_purchased` den rohen Event-Key statt eines übersetzten Textes (fehlende Fälle in `CommLogController::buildDescription()`) — ergänzt. Zusätzlich: AP-/Credits-Beträge im Protokoll (Bau-Investitionen, Berater-Anstellung) waren reiner Text statt der Chip-Optik aus der Resourcebar — neue `<x-amount-chip>`-Komponente, wiederverwendet für alle betroffenen Beschreibungen (Owner-Playtest-Fund).
 - Fix: Amount-Chips im Protokoll — additive Beträge (Nexus-Subvention) zeigten unnötig ein "+" als separaten Text davor, Abzüge (Kolonisten-Zulage, Berater-Kosten) gar kein Vorzeichen. Konvention vereinheitlicht: Additiv = kein Vorzeichen, Abzug = Minuszeichen INNERHALB des Chips (Owner-Playtest-Fund).
-
 - Feat: trade-Kenntnis bekommt einen eigenen Preis-Bonus auf allen 3 Handelskanälen (Cantina, Reisender Händler, Nexus/Corporate Contact), additiv zum bestehenden Handelsposten-Kanal-Rabatt (Plan 7 der Kenntnis-Effekte-Redesign-Serie, Owner-Entscheidung 2026-08-27). Neuer `ProjectBonusService::tradePriceBonusPercent()`, Config `knowledge.trade.trade_price_bonus_per_lv`.
 - Docs: Post-Merge-Abgleich der Kenntnis-Effekte-Serie gegen GDD/game-reference.md — sciencelab-Effekt in game-reference.md nachgetragen (fehlte komplett), ungenauer Präzedenzfall im health-Paragraph (GDD §9) korrigiert.
 
@@ -826,7 +830,6 @@
 ## 2026-08-26
 
 - Docs: Design-Spec für Gebäude-Ausbaustufen-System fertiggestellt (`docs/superpowers/specs/2026-08-23-building-tier-system-design.md`) — CC behält Level, alle 9 anderen Gebäude auf max. 3 benannte Ausbaustufen umgestellt (Struktur, keine Zahlen, ADR 0004). Zwei echte Implementierungslücken mitgeschlossen: Handelsposten (bisher leere Hülle) bekommt kanalweise Rabattfreischaltung, Analytik-Labor Lv4/5 (bisher wirkungslos) bekommt Domänen-Effizienzbonus "Wissen". Wohnhabitat-Level-Deckel korrigiert (6→3, Doppelachse mit Instanzen war historische Drift). Finale Beinamen nach 4 content-writer-Namensrunden freigegeben. Exklusive Ausbau-Varianten und Bauten außerhalb der Koloniezone geprüft und zurückgestellt/verworfen.
-
 - Chore: tote Frontend-Dependencies entfernt — `package.json` hatte noch `bootstrap` (^3.4.1) und `jquery` als Dependencies, obwohl beide seit der Alpine.js/PicoCSS-Migration nirgends mehr eingebunden werden (auch `pace-js` war unreferenziert). `scripts/copy-vendor.js` (kopierte diese + ein nicht mehr installiertes `ngm`-Paket nach `public/vendor/`) entfernt, npm-Scripts `build`/`postinstall` damit obsolet und ebenfalls entfernt. `package-lock.json` aktualisiert.
 - Chore: weiterer Dead-Code-Fund aufgeräumt (projektweiter Audit) — `public/js/user.js` (kein `<script src>` bindet es ein, altes Diplomaten-Feature aus der Multiplayer-Ära), `config/researches.php` Legacy-Researches-Block (biology/physics/etc. — DB hat diese Forschungs-IDs seit dem Kenntnisse-Redesign nicht mehr), und 11 ungenutzte Eloquent-Models (`BuildingCost`, `ColonyPersonell`, `ColonyRecord`, `ColonyShip`, `LockedActionpoint`, `PersonellCost`, `ResearchCost`, `Ship`, `ShipCost`, `TradeResource`, `TradeResourceView` — kompletter Datenzugriff läuft überall via `DB::table()`, keine dieser Klassen wurde je instanziiert) entfernt.
 - Feat: Gebäude-Ausbaustufen-Grundgerüst implementiert (siehe Spec oben) — `max_level`-Korrekturen für 5 Gebäude (housingComplex 6→3, bioFacility/infirmary/bar null→3, sciencelab null→5) in `config/buildings.php`, `tiers`-Config-Arrays + `tier_*`-Sprachdatei-Keys für die benannten Beinamen, neuer `ColonyController::resolveTierLabel()`-Helper zeigt den Beinamen im Kolonie-Hex-View an (Alpine, römische Stufenzahl gem. Spec-Namensmuster). Whole-branch-Review-Fix mitgeliefert: `data/sql/testdata.sqlite.sql` hatte die alten `max_level`-Werte noch stehen (Config→DB-Sync läuft nur über `game:sync-config`, das nichts automatisch aufruft) — Seed korrigiert + Parity-Regressionstest (`BuildingMaxLevelParityTest`) ergänzt, damit dieser Config/DB-Drift künftig auffällt.
@@ -845,16 +848,13 @@
 - Docs: CLAUDE.md aktualisiert — neue Sektion "GDD Dokumentation (ADR 0004)" mit Zwei-Schichten-Modell dokumentiert.
 - Docs: frischer GDD↔Code-Drift-Audit (`docs/gdd-config-audit.md` neu geschrieben, ersetzt Stand 2026-08-02) — 6 Abweichungen behoben: §13 Rang-System auf den echten AP-Pool umgeschrieben (alte per-Berater-Tabelle war Vor-Konsolidierung-Stand), §10 Kenntnis-Effekte an die tatsächliche Implementierung angepasst (totes Primär-/Sekundäreffekt-Modell + toter Config-Key entfernt), §14 "Moralsystem" → "Vertrauenssystem" umbenannt (Implementierungs-TODOs waren längst erledigt), §15 Aufgabenpool-Tabelle auf die echten 8 `RunProgressService`-Tasks korrigiert, Decay-Dezimalwert-Range korrigiert, `game-reference.md` Schiffs-Supply-Kosten (waren 6/14, tatsächlich 0) + Promotion-Zeilenbeschriftung gefixt.
 
-## 2026-08-18 (Nachtrag)
-
-- Docs: GDD-Pflegestil-Umstellung, erste Runde (§4b Pfad-C-Hebel, §4c Harvester-Zweitinstanz, §18.4 Konsul/Cantina) — gestapelte Nachtrag-/Korrektur-Blöcke zu einer aktuellen Fassung konsolidiert (Git managed die Historie, nicht der Text mehr), Zahlenwerte aus Fließtext-Prosa entfernt zugunsten von Config-Verweisen. Rest des Dokuments folgt in weiteren Sessions.
-
 ## 2026-08-18
 
 - Balance: `advisor.upkeep[3]` 50→35, `credits.relay_bonus_per_uplink_level` 35→45 — die zwei am 2026-08-17 durchgerechneten, kleinen Fixes gegen die Credits-Pfad-Lücke (4×Rang3-Unterhalt 200→140 Cr/Tick, pfadneutraler zweiter Hebel für Nicht-Cantina-Läufe).
 - Fix: `merchant.items.information.label` hieß noch "Systemkarte vollständig" (Rest der 2026-06-20 gestrichenen Galaxiekarte) — beschreibt jetzt den echten Effekt (alle Kolonie-Kacheln erkundet).
 - Docs: `GameTick.php`-Klassen-Docblock (Tick-Schritt-Liste) neu durchnummeriert (war lückenhaft 0→4→6, fehlende Schritte ergänzt), Credits-Mechanik-Beschreibung korrigiert.
 - Docs: GDD/ROADMAP-Drift-Audit — 6 Unstimmigkeiten gefunden und behoben (veraltete Missions-/Regolith-Werte in §8b/§4c, überholte §18.4-Break-even-Rechnung, undokumentierte Objective-Ziel-Änderungen, stale ROADMAP-Zeile, §15-Aufgabenpool-Prosa vs. tatsächliche 8-Task-Implementierung ins Anhang-B-Drift-Register aufgenommen).
+- Docs: GDD-Pflegestil-Umstellung, erste Runde (§4b Pfad-C-Hebel, §4c Harvester-Zweitinstanz, §18.4 Konsul/Cantina) — gestapelte Nachtrag-/Korrektur-Blöcke zu einer aktuellen Fassung konsolidiert (Git managed die Historie, nicht der Text mehr), Zahlenwerte aus Fließtext-Prosa entfernt zugunsten von Config-Verweisen. Rest des Dokuments folgt in weiteren Sessions.
 
 ## 2026-08-17
 
@@ -938,21 +938,6 @@
 
 **Owner-Entscheidung (Sol-1-Harvester 0 Regolith):** bestätigt gewollt. `hint_2` soll in einer Folgearbeit von der Onboarding-Spezialformulierung zu einem generellen "Regolith-Tile erschöpft, Harvester verlegen"-Alert werden — noch nicht umgesetzt, siehe ROADMAP-Einstiegshinweis Phase 3o.
 
-## 2026-08-03 (Fortsetzung 7)
-
-**§4c-Harvester-Mechanik implementiert** (Erschöpfung, Verlegekosten, Zweitinstanz-Gate, Geologie-Bonus). Bisher war die Erschöpfungsmechanik komplett unverdrahtet — `colony_tiles.resource_max`/`resource_amount` wurden nur bei Tile-Erstellung gesetzt, nie gelesen oder abgebaut; Harvester-Produktion lief ausschließlich über die jetzt inerte `production_curve[27]`-Glockenkurve.
-
-- **Erschöpfung:** `GameTick::harvesterYield()` (pure Funktion) + `generateHarvesterYield()` ersetzen die Level-Kurve für den Harvester durch `Ertrag = Frischwert × (0,5 + 0,5 × Restvorkommen / resource_max)`, gespeist aus der Tile-Instanz, auf der der Harvester steht. `resource_max` sinkt in `ColonyTileService` auf 500/300/160 (Frischwerte 24/18/12 in `config/game.php → harvester.*`). Alte Tiles mit höherem `resource_max` werden beim nächsten Produktionslauf geclampt, keine rückwirkende Migration.
-- **Verlegekosten:** 1 → 2 AP je Hex (`config('game.harvester.relocate_ap_per_hex')`), verdrahtet in `ColonyController::placeBuilding`.
-- **Zweitinstanz-Gate:** Instanz 1 bleibt Regolith-frei (Bootstrap-Ausnahme); Instanz 2 braucht CC Lv3 und kostet pauschal 100 Regolith. `placeBuilding` akzeptiert jetzt optional `instance_id` (1 oder 2), analog zu Reparieren/Ausbauen.
-- **Geologie-Kenntnis:** erster hartverdrahtete Kenntniseffekt (ROADMAP-Vorgabe: max. zwei vor dem generischen Framework) — +3/+3/+2/+2/+2 je Level, kumuliert max 12, einmal pro Kolonie (nicht je Instanz) additiv auf den Harvester-Ertrag.
-- Aufgedeckter, vorbestehender maskierter Bug: `GameTickDecayTest::test_security_hub_recycles_resources_on_building_level_down` testete Recycling am Harvester, dessen einzige `building_costs`-Zeile (Supply) nicht handelbar ist — das Recycling griff dort nie, nur die zufällige Harvester-Produktion im selben Tick maskierte das. Test auf Agrardom (echter Regolith-Baukosten-Eintrag) umgestellt.
-- `randomizeOuterRingRows()` (Ring-2/3-Seeding) setzt jetzt `resource_amount`/`resource_max` konsistent — vorher liefen echte neue Runs mit NULL-Werten auf den zufälligen Regolith-Tiles.
-- **Sol-1-Pacing-Änderung, Owner/Game-Designer-Bestätigung ausstehend:** Der Start-Harvester steht auf (1,0), einem Koloniezonen-Tile — Koloniezone ist laut `computeColonyZoneCoords()` grundsätzlich regolithfrei. Unter §4c produziert der Harvester dort **0 Regolith bis zur ersten Verlegung**, die Onboarding mit `hint_2` ohnehin schon lehrt. Vorher (Level-Kurve) produzierte er unabhängig vom Tile-Typ sofort. Das macht `hint_2` von einem weichen Hinweis zu einem harten Wirtschafts-Gate — passt zur Mechanik, war aber niemandes explizite Entscheidung. Siehe `HarvesterSol1BootstrapTest`.
-- `public/js/colony-hexgrid.js` / `hexview.blade.php`: Verlege-AP-Vorschau folgt jetzt `config('game.harvester.relocate_ap_per_hex')` statt fest 1 AP/Hex (analog zu `repairDisplayThreshold`).
-
-**§13.7-Zahlensatz umgesetzt** (Stufe 1, ein PR wie im Handoff gefordert). `config/buildings.php`: `decay_rate` in vier Klassen sortiert (0,40/0,60/0,80/1,20), Errichtungskosten der Sol-1-4-Rampe (Agrardom 70, Sciencelab/Cantina 95, Hangar 120), `cc_upgrade_regolith_per_level` 20→30, Hangar `max_level=3` (Schiffsklasse) + Temple/Monument `max_level=1` (§4c "1 Instanz, Lv1"). `config/game.php`: `repair.regolith_per_click` 2→1, `bar.base_prices`/`compound_import_price` nach Knappheitsordnung (Rg 25/Wk 110/165). `config/knowledge.php`: `levelup_costs` 20/28/36/44/52, `credits` 100→0. `ColonyController::levelupRegolithFor()`: Level-Up-Kosten jetzt flach 25 statt 25 % von `build_cost` (CC/Harvester-Sonderfälle unverändert). Elf Tests mit hardcodierten Alt-Werten auf den neuen Zahlensatz nachgezogen (kein Regressionsbruch, erwartete Fallout laut Handoff §2 Platzhalter-Regel). Agrardom Level→Instanz-Umstellung bewusst zurückgestellt auf Stufe 1d (Deckel + Produktionskurve dort noch offen).
-
 ## 2026-08-03
 
 **Beide ausstehenden Freigaben erteilt** — die AP-Struktur (§13.6) und der Regolith-Zahlensatz (§13.7) sind beschlossen, jeweils mit Korrekturen aus einer Konsistenzprüfung gegen §4c.
@@ -969,77 +954,18 @@ Handoff-Dokument `docs/handoff-ap-ratenmodell.md` für die Übergabe der AP-Rate
 
 **Stufe 1c umgesetzt** (PR #234): `max_instances` als eigenes Feld getrennt von `max_level` (Harvester: `max_level=1`, `max_instances=2`), `SyncConfig` synct das Feld inkl. korrektem NULL-Handling, Instanz-Zähl-Check in `ColonyController` liest jetzt `max_instances`. Bestätigter Bug in `GameTick::processBuildingDecay()` gefixt — `instance_id` fehlte im Update-Filter, Decay traf alle Instanzen eines Gebäudes statt nur der iterierten Zeile. Playtest-`BotStrategy` repariert (Pilot fehlte in `HIRE_ORDER`, Schiffskauf war auf eine Drohne gedeckelt) — Bot-Lauf zeigt jetzt einen echten Balance-Befund (Credits verhungern vor dem Hangar-Fenster) statt Messartefakt. Offen: Harvester-Zweitinstanz ist in `placeBuilding` noch hardcoded auf Einzel-Instanz, gehört zu Stufe 1/§4c.
 
-## 2026-08-02 (Fortsetzung 6)
+**§4c-Harvester-Mechanik implementiert** (Erschöpfung, Verlegekosten, Zweitinstanz-Gate, Geologie-Bonus). Bisher war die Erschöpfungsmechanik komplett unverdrahtet — `colony_tiles.resource_max`/`resource_amount` wurden nur bei Tile-Erstellung gesetzt, nie gelesen oder abgebaut; Harvester-Produktion lief ausschließlich über die jetzt inerte `production_curve[27]`-Glockenkurve.
 
-Offene Punkte der Session in GDD-Anhang A und ROADMAP verankert, Phase 3o auf den Stand nach §13.7 und §4c gebracht.
+- **Erschöpfung:** `GameTick::harvesterYield()` (pure Funktion) + `generateHarvesterYield()` ersetzen die Level-Kurve für den Harvester durch `Ertrag = Frischwert × (0,5 + 0,5 × Restvorkommen / resource_max)`, gespeist aus der Tile-Instanz, auf der der Harvester steht. `resource_max` sinkt in `ColonyTileService` auf 500/300/160 (Frischwerte 24/18/12 in `config/game.php → harvester.*`). Alte Tiles mit höherem `resource_max` werden beim nächsten Produktionslauf geclampt, keine rückwirkende Migration.
+- **Verlegekosten:** 1 → 2 AP je Hex (`config('game.harvester.relocate_ap_per_hex')`), verdrahtet in `ColonyController::placeBuilding`.
+- **Zweitinstanz-Gate:** Instanz 1 bleibt Regolith-frei (Bootstrap-Ausnahme); Instanz 2 braucht CC Lv3 und kostet pauschal 100 Regolith. `placeBuilding` akzeptiert jetzt optional `instance_id` (1 oder 2), analog zu Reparieren/Ausbauen.
+- **Geologie-Kenntnis:** erster hartverdrahtete Kenntniseffekt (ROADMAP-Vorgabe: max. zwei vor dem generischen Framework) — +3/+3/+2/+2/+2 je Level, kumuliert max 12, einmal pro Kolonie (nicht je Instanz) additiv auf den Harvester-Ertrag.
+- Aufgedeckter, vorbestehender maskierter Bug: `GameTickDecayTest::test_security_hub_recycles_resources_on_building_level_down` testete Recycling am Harvester, dessen einzige `building_costs`-Zeile (Supply) nicht handelbar ist — das Recycling griff dort nie, nur die zufällige Harvester-Produktion im selben Tick maskierte das. Test auf Agrardom (echter Regolith-Baukosten-Eintrag) umgestellt.
+- `randomizeOuterRingRows()` (Ring-2/3-Seeding) setzt jetzt `resource_amount`/`resource_max` konsistent — vorher liefen echte neue Runs mit NULL-Werten auf den zufälligen Regolith-Tiles.
+- **Sol-1-Pacing-Änderung, Owner/Game-Designer-Bestätigung ausstehend:** Der Start-Harvester steht auf (1,0), einem Koloniezonen-Tile — Koloniezone ist laut `computeColonyZoneCoords()` grundsätzlich regolithfrei. Unter §4c produziert der Harvester dort **0 Regolith bis zur ersten Verlegung**, die Onboarding mit `hint_2` ohnehin schon lehrt. Vorher (Level-Kurve) produzierte er unabhängig vom Tile-Typ sofort. Das macht `hint_2` von einem weichen Hinweis zu einem harten Wirtschafts-Gate — passt zur Mechanik, war aber niemandes explizite Entscheidung. Siehe `HarvesterSol1BootstrapTest`.
+- `public/js/colony-hexgrid.js` / `hexview.blade.php`: Verlege-AP-Vorschau folgt jetzt `config('game.harvester.relocate_ap_per_hex')` statt fest 1 AP/Hex (analog zu `repairDisplayThreshold`).
 
-**Anhang A.1** neu sortiert: blockierend sind jetzt die Aufteilung von `max_level` in `max_instances` + `max_level` (ohne sie kann der Hangar seine beiden Achsen nicht haben), die Verifikation des Instanz-Decay-Verdachts (vor jeder Umstellung auf Instanzen, sonst bestraft sie sich selbst), die Freigabe des Regolith-Zahlensatzes und die Harvester-Erschöpfungsrate — letztere, weil die Grundproduktion in §13.7 einen frischen Standort unterstellt und mit Erschöpfung ein Start-, kein Dauerwert ist. Die Regolith-Parität ist von „blockierend" auf „entschärft" heruntergestuft.
-
-**Anhang A.4** um die nächste zusammenhängende Design-Runde ergänzt: die **Supply-Achse**, zusammen mit den drei Deckel-Fragen, die mit ihr entschieden werden müssen (Level-Deckel für Cantina und Krankenstation, Instanz-Deckel für den Agrardom, die übrigen `max_level = NULL`-Gebäude). Sie bestimmen gemeinsam, wie tief eine Kolonie wachsen kann. **Anhang A.5** um zwei Metriken erweitert (Harvester-Umzüge pro Run, Organika-Bilanz je Sol).
-
-**ROADMAP Phase 3o** aufgeräumt: Der Abschnitt „Der kritische Pfad ist nicht der AP-Umbau" war nach §13.7 überholt und ist ersetzt — der kritische Pfad ist jetzt die Auslieferungsreihenfolge, nicht die Pfad-Parität. Stufe 4 („Regolith-Ökonomie umstellen") ist in Stufe 1 aufgegangen und entfernt, die Folgestufen sind neu nummeriert, 1c und 1d in die richtige Reihenfolge gebracht. Neue Stufe 1d ist die Supply-Herleitung. Einstiegspunkt für den nächsten Arbeitstag steht oben im Abschnitt.
-
-## 2026-08-02 (Fortsetzung 5)
-
-Neuer **§4c „Instanzen oder Level — die Wachstumsachse je Gebäude"**. Die Unterscheidung war nirgends als Designentscheidung begründet, weshalb die Zuordnung im Katalog uneinheitlich ist. Grundsatz (Owner): **im Zweifel Instanz** — Instanzen sind auf dem Hex-Grid sichtbar, erzeugen eine Platzierungsentscheidung und binden Wachstum an die 15 Koloniefelder; Level sind unsichtbar. Ein Level-Up muss sich rechtfertigen, eine Instanz nicht. Test dafür: „Ergibt zwei davon in Fiktion und Mechanik einen Sinn?"
-
-Zuordnung geändert: **Agrardom** von Level auf Instanz, **Harvester** auf höchstens zwei Instanzen (die ersten ~20–30 Sole muss einer reichen), **Religiöse Stätte** und **Kolonialdenkmal** auf je eine Instanz ohne Level. Unverändert bei Level bleiben Kommandozentrale (Progressionsgates), Uplink-Station, Sicherheits-Hub, Handelsposten, Cantina, Krankenstation sowie das **Analytik-Labor** — dessen Level sind die Kenntnis-Stufen (`cartography` Lv1, `geology`/`trade` Lv2, `defense` Lv3), ohne sie bricht die Staffelung weg.
-
-**Harvester-Erschöpfung als neue Mechanik.** Der Harvester ist das einzige bewegliche Gebäude und soll pro Run mehrfach umgesetzt werden — dafür sinkt der Ertrag eines Regolith-Tiles über die Zeit. Die Grundlagen sind bereits angelegt: `colony_tiles.resource_max` ist im Schema als „Basis für Erschöpfungs-Counter" beschrieben, die drei Ergiebigkeitsstufen existieren, ebenso die Verlege-Vorschau mit Ertragsvergleich. Nebeneffekt: Erkundung bekommt einen konkreten wirtschaftlichen Zweck.
-
-**Hangar-Widerspruch aufgelöst.** Der Techtree gatet Schiffe über Hangar-Level (Drohne Lv1, Frachter Lv2, Korvette Lv3), die Config macht ihn instanziert — wo `max_level` die Instanzzahl bedeutet, hieße „Hangar Lv2" schlicht „zwei Hangars". Der Hangar bekommt beide Achsen mit getrennter Bedeutung: Instanzen = Schiffsplätze, Level 1–3 = Schiffsklasse. Voraussetzung ist, `max_level` in `max_instances` und `max_level` aufzuteilen — das Feld bedeutet heute zweierlei, weshalb kein Gebäude beides haben kann.
-
-## 2026-08-02 (Fortsetzung 4)
-
-**Knappheitsordnung als Owner-Entscheidung in §3 festgeschrieben:** Regolith (Standard-Baustoff, soll verfügbar sein) < Organika (seltener, kann bei Missmanagement knapp werden) < Werkstoffe (anfangs sehr begrenzt, bleibt am knappsten). Daraus folgt zwingend die Preisreihenfolge und, für die Produktionsseite, dass Regolith reichlicher zufließt als Organika verbraucht wird.
-
-Neuer **§13.7 — Regolith-Zahlensatz, hergeleitet.** Erste Fassung, die nicht aus den Bestandswerten fortgeschrieben, sondern aus sieben Spielgefühl-Aussagen abgeleitet ist. Kernpunkte: Sockel 20 Rg/Sol (Begründung ist die **Auflösung** — bei 8 gibt es nur zwei unterscheidbare Baupreisklassen, bei 20 vier bis fünf), Reparatur 1 statt 2 Rg/SP (damit gilt `Instandhaltung in Rg = in AP = Σ decay_rate`, eine Zahl für beide Währungen), `decay_rate` in vier aus „Sole bis Level-Down" abgeleiteten Klassen, Errichtung 70/95/120 gegen Level-Up flach 25 — **Breite kostet Regolith, Tiefe kostet AP**, womit die beiden Währungen aufhören redundant zu sein. Zweite und weitere Instanzen zahlen den Level-Up-Preis, was den Hangar-Bootstrap-Zirkel auflöst. Hebel-Zielgröße auf 12 Rg/Sol bei voller Reife korrigiert (die alte „~6" war der Run-Mittelwert, angewandt als Reife-Wert).
-
-§13.6 als überholt markiert statt gelöscht — der Vergleich zeigt, was der Methodenwechsel bewirkt: Die AP-Struktur hat sich bestätigt, die Regolith-Zahlen nicht.
-
-Zwei Vorschläge des Zahlensatzes durch die Knappheitsordnung zurückgewiesen: Die vorgeschlagene Preisvertauschung (Regolith teurer als Organika) hätte die Ordnung verletzt — die heutigen Preise haben die richtige Reihenfolge, nur der Abstand zu den Werkstoffen ist zu klein. Und der Organika→Regolith-Tausch als Pfad-C-Hebel fällt weg, weil er voraussetzte, dass Organika der Überschuss ist.
-
-Agrardom-Kurve differenzierter bewertet: Die Mechanik stimmt (Verbrauch skaliert über `intdiv(usedSupply, 4)` mit der Ausbautiefe, es ist ein Rennen zwischen Agrardom-Level und Koloniewachstum). Zu prüfen ist nur das obere Ende — ab Lv4 ist das Rennen entschieden.
-
-ROADMAP Phase 3o umgestellt: Stufe 1 heißt jetzt „Zahlensatz in einem Zug ausliefern". Mit einem Sockel, der 75 % der Zielkolonie trägt, entscheidet der Pfad-Hebel über die Größe der Kolonie statt über ihr Überleben — Pfad B löst sich weitgehend auf, Pfad C wandert aus dem Regolith-Ticket, die Post-Phase-1-Ökonomie ist entkoppelt. Blockierend ist stattdessen die Auslieferungsreihenfolge.
-
-## 2026-08-02 (Fortsetzung 3)
-
-Neuer GDD-Abschnitt **„Zum Umgang mit den Zahlen in diesem Dokument"** (Owner-Vorgabe): Die meisten Werte in Config, DB und GDD sind Platzhalter und dürfen bei Balance-Arbeit nicht als Randbedingung behandelt werden. Ein bestehender Wert ist kein Argument — geht eine Rechnung nicht auf, ist zuerst zu prüfen, ob die zugrundeliegenden Werte stimmen, statt einen Ausgleich zu konstruieren. Geschützt sind nur ausdrücklich als Owner-Entscheidung markierte Werte (aktuell sechs, mit Fundstelle gelistet). Gilt explizit auch für Subagenten.
-
-`ap_for_levelup` gegen die laufende DB verifiziert: **überall 10**, nur Monument 20 — die Migration `2026_04_17_000003` (10/20/30) ist nicht aktiv. Damit ist der Anhang-B-Blocker geschlossen und die Onboarding-Budgetrechnung bestätigt, der Wert bleibt aber ein Default ohne Herleitung.
-
-Dabei zwei Funde: **`harvester.max_level` ist in DB und Testfixture bereits 1, in `config/buildings.php` aber 8** — `game:sync-config` schreibt die Config in die DB und würde den Harvester still zurücksetzen. Nebenfolge: Die Glockenkurve aus PR #220 ist für den Harvester wirkungslos, weil bei `max_level = 1` nur der erste Kurveneintrag greift (8 Rg/Sol, dauerhaft). Sieben Gebäude haben `max_level = NULL` (unbegrenzt), für die läuft die `f(L)`-Kostenkurve ohne Endpunkt weiter.
-
-Zwei ROADMAP-Punkte neu diagnostiziert, beide waren falsch beschrieben: **Hangar** — „Spieler kommt nie zum Frachter" ist ein Messartefakt, `BotStrategy` kauft hartkodiert eine Drohne und heuert den Raumfahrer nie an; die echten Ursachen sind der volle `build_cost` für die zweite Hangar-Instanz (Bootstrap-Zirkel: mit Regolith bezahlt, das der Frachter beschaffen soll), das Missionsverhältnis 3:1 zugunsten der Drohne und ein Verdacht auf superlinearen Instanz-Decay. **Cantina** — die Kaufrichtung existiert und ist der Regelfall, die Verkaufsrichtung existiert gar nicht; das „Not enough resources." kommt von Losgrößen mit ~1.400 Cr Erwartungswert gegen +5 Cr/Sol Einkommen.
-
-Frachter-Ertrag korrigiert: 6,25 Rg/Sol sind brutto, nach Verschleiß-Reparatur bleiben **4,25 netto**. Der Regolith-Sockel von 8 Rg/Sol ist als zu niedrig belegt (Bedarf der Zielkolonie ≈ 1.454 Rg über 80 Sole gegen 840 verfügbar, Spitze 15–18 Rg/Sol in den Solen 21–60) — der Zahlensatz wird komplett neu hergeleitet statt nachjustiert.
-
-## 2026-08-02 (Fortsetzung 2)
-
-Umsetzungsplan für das AP-Ratenmodell als **Phase 3o** in die ROADMAP aufgenommen (acht Stufen von Owner-Klärung über den AP-Pool-Umbau bis Playtest-Kalibrierung und Nachzieharbeiten).
-
-Zentraler Befund beim Planen: **Der kritische Pfad ist nicht der AP-Umbau, sondern die Pfad-Parität.** Alle drei Regolith-Hebel aus GDD §4b hängen an Punkten, die seit dem 2026-07-20 unter „Brainstorming: Kenntnisse/Hangar/Cantina-Pfad-Parität" offen stehen — fehlende Kenntnis-Sekundäreffekte (Pfad A), unerreichbarer Frachter (Pfad B), fehlender Credits-Einkommenstyp in der Cantina (Pfad C). Diese vier Punkte sind damit von „offen" zu „blockierend" geworden, weil der Harvester-Umbau (`max_level = 1`) die einzige heute funktionierende Regolith-Skalierung wegnimmt. Die betreffende ROADMAP-Sektion ist entsprechend markiert und mit §4b verknüpft.
-
-Ebenfalls beim Planen aufgefallen: Die Projekt-Investition über mehrere Sole **existiert bereits** — `ap_spend` liegt auf `colony_buildings`, `colony_research` und `colony_ships`. Das Ratenmodell braucht sie nicht neu zu bauen, sondern nur vom AP-Typ zu entkoppeln und um die Kostenkurve plus das Bonus-System zu ergänzen.
-
-Zwei veraltete ROADMAP-Angaben korrigiert: Stand-Datum und der Status von PR #220 (als „In Review — noch nicht gemergt" geführt, tatsächlich am 2026-07-20 mit `adc2c13` gemergt).
-
-## 2026-08-02 (Fortsetzung)
-
-Design-Runde zum Ratenmodell, erarbeitet gegen Code und Configs statt gegen die GDD-Richtwerte. Alles als **Arbeitsstand** markiert — nichts ist implementiert, nichts festgeschrieben.
-
-Drei Stellen im GDD waren schlicht falsch und sind korrigiert: (1) Die Supply-Formel lautete `Σ(Gebäude-Kosten)`, der Code multipliziert aber mit dem Level (`SUM(cb.level * b.supply_cost)`) — **Supply begrenzt Ausbautiefe, nicht Gebäudeanzahl.** Damit ist auch die Frage beantwortet, ob Supply neben Bauplatz und Verfall noch eine Rolle trägt: ja, die einzige, die die Tiefe limitiert, plus Verpflegungs-Skalar, Wohnhabitat-Zweck und Primäreffekt aller Kenntnisse. (2) §13.5 beschrieb ein AP-Gleichgewicht, ab dem die Instandhaltung den ganzen Zufluss bindet — das kann bei level-unabhängigem Decay und 13 Gebäudetypen (Σ 10,3 AP/Sol) nicht eintreten; umgeschrieben auf wachsende Instandhaltungslast plus Regolith als eigentliche Wachstumsgrenze. (3) „Supply-Cap begrenzt Anzahl Schiffe + Gebäude" — Schiffe kosten seit Juni kein Supply.
-
-Neuer §6-Abschnitt „Die drei Begrenzungsachsen" (Breite ← Bauplatz + Instandhaltung, Tiefe ← Supply-Cap, Tempo ← AP-Rate) mit der Breite/Tiefe-Abwägung. Kolonisten-Framing von „Phase 4+" vorgezogen, weil die Level-Multiplikation ohne es nicht intuitiv ist.
-
-Neuer §13.6 mit konkretem Zahlenvorschlag: AP-Grundwert 10, Berater-Beitrag 2/3/4 (statt 4/7/12 — sonst wäre ein Pool von 58 AP/Sol möglich), Projektkosten `base_ap × f(L)` mit `f(1) = 0.5`, Bonus-Kurve additiv max. 42 %, Budgetprobe (67 % Auslastung bis Sol 80) und Validierung an der playgetesteten Sol-1–4-Rampe. Keine Bodengarantie je Domäne (AP sind ein Fluss, kein Bestand — vier Deadlock-Kandidaten geprüft und entschärft); der Instandhaltungsanteil im Dashboard ersetzt sie.
-
-Owner-Entscheidung: **Harvester ohne Level-Up** (`max_level = 1`). Er liefert ein Grundeinkommen von 8 Rg/Sol, Wachstum kommt aus Kenntnissen, Missionen und Handel. Daraus folgt eine verbindliche Anforderung: alle drei Pfade brauchen einen eigenen Regolith-Hebel mit vergleichbarem Ertrag (~6 Rg/Sol) bei gegensätzlichem Kostenprofil — Analytik über einen `geology`-Produktionsbonus (**fehlt komplett**), Hangar über Frachter-Versorgungsfahrten (existiert), Cantina über einen garantierten Ankaufskanal (halb vorhanden).
-
-Neuer **§4b „Die drei Pfade"** — die Pfade waren bisher nur mechanisch beschrieben (Gates, Slots, Kostenbalancing, Tie-Breaks, verstreut über §4, §6, §8b, §13), aber nirgends als Designentitäten. Der Abschnitt beschreibt die drei Identitäten mit Kernversprechen, Wirkungsweise und Kostenprofil, und formuliert die **Paritäts-Anforderung**: Die Pfade dürfen sich im *Wie* unterscheiden, nicht im *Ob* — hat ein Pfad auf ein Grundbedürfnis (Regolith, Organika, Credits, Vertrauen) keine Antwort, wird der Pfad, der sie hat, zur Pflicht. Die Paritäts-Matrix legt zwei Lücken offen: Pfad A (Analytik) hat weder einen Regolith-Hebel noch eine eigene Credits-Quelle.
-
-Neuer Anhang A.5 (Playtest-Instrumentierung, neun Metriken mit Zielkorridoren) und Anhang B (acht Drifts zwischen GDD, Config und Code). Wichtigster Drift: die tatsächlichen `ap_for_levelup`-Werte sind nicht eindeutig — Migration sagt 10/20/30, die Onboarding-Budgetrechnung rechnet mit 10. Da `data/db/` nicht im Repository liegt, nur lokal zu klären; die Kalibrierung in §13.6 unterstellt 10.
+**§13.7-Zahlensatz umgesetzt** (Stufe 1, ein PR wie im Handoff gefordert). `config/buildings.php`: `decay_rate` in vier Klassen sortiert (0,40/0,60/0,80/1,20), Errichtungskosten der Sol-1-4-Rampe (Agrardom 70, Sciencelab/Cantina 95, Hangar 120), `cc_upgrade_regolith_per_level` 20→30, Hangar `max_level=3` (Schiffsklasse) + Temple/Monument `max_level=1` (§4c "1 Instanz, Lv1"). `config/game.php`: `repair.regolith_per_click` 2→1, `bar.base_prices`/`compound_import_price` nach Knappheitsordnung (Rg 25/Wk 110/165). `config/knowledge.php`: `levelup_costs` 20/28/36/44/52, `credits` 100→0. `ColonyController::levelupRegolithFor()`: Level-Up-Kosten jetzt flach 25 statt 25 % von `build_cost` (CC/Harvester-Sonderfälle unverändert). Elf Tests mit hardcodierten Alt-Werten auf den neuen Zahlensatz nachgezogen (kein Regressionsbruch, erwartete Fallout laut Handoff §2 Platzhalter-Regel). Agrardom Level→Instanz-Umstellung bewusst zurückgestellt auf Stufe 1d (Deckel + Produktionskurve dort noch offen).
 
 ## 2026-08-02
 
@@ -1055,35 +981,85 @@ Inhaltsverzeichnis: zwei tote Anker korrigiert (§6 „Supply-Generierung" → �
 
 Neuer **Anhang A — Balance- und TODO-Index**: alle 31 verstreuten `BALANCE CONCERN`- und `TODO`-Marker in vier Gruppen indexiert (blockierend vor Ratenmodell-Implementierung, Folgearbeiten aus der AP-Zusammenlegung, nach erstem Playtest zu kalibrieren, offene Designfragen). Verzeichnis, keine zweite Quelle — die maßgebliche Formulierung bleibt am Originalort.
 
+Offene Punkte der Session in GDD-Anhang A und ROADMAP verankert, Phase 3o auf den Stand nach §13.7 und §4c gebracht.
+
+**Anhang A.1** neu sortiert: blockierend sind jetzt die Aufteilung von `max_level` in `max_instances` + `max_level` (ohne sie kann der Hangar seine beiden Achsen nicht haben), die Verifikation des Instanz-Decay-Verdachts (vor jeder Umstellung auf Instanzen, sonst bestraft sie sich selbst), die Freigabe des Regolith-Zahlensatzes und die Harvester-Erschöpfungsrate — letztere, weil die Grundproduktion in §13.7 einen frischen Standort unterstellt und mit Erschöpfung ein Start-, kein Dauerwert ist. Die Regolith-Parität ist von „blockierend" auf „entschärft" heruntergestuft.
+
+**Anhang A.4** um die nächste zusammenhängende Design-Runde ergänzt: die **Supply-Achse**, zusammen mit den drei Deckel-Fragen, die mit ihr entschieden werden müssen (Level-Deckel für Cantina und Krankenstation, Instanz-Deckel für den Agrardom, die übrigen `max_level = NULL`-Gebäude). Sie bestimmen gemeinsam, wie tief eine Kolonie wachsen kann. **Anhang A.5** um zwei Metriken erweitert (Harvester-Umzüge pro Run, Organika-Bilanz je Sol).
+
+**ROADMAP Phase 3o** aufgeräumt: Der Abschnitt „Der kritische Pfad ist nicht der AP-Umbau" war nach §13.7 überholt und ist ersetzt — der kritische Pfad ist jetzt die Auslieferungsreihenfolge, nicht die Pfad-Parität. Stufe 4 („Regolith-Ökonomie umstellen") ist in Stufe 1 aufgegangen und entfernt, die Folgestufen sind neu nummeriert, 1c und 1d in die richtige Reihenfolge gebracht. Neue Stufe 1d ist die Supply-Herleitung. Einstiegspunkt für den nächsten Arbeitstag steht oben im Abschnitt.
+
+Neuer **§4c „Instanzen oder Level — die Wachstumsachse je Gebäude"**. Die Unterscheidung war nirgends als Designentscheidung begründet, weshalb die Zuordnung im Katalog uneinheitlich ist. Grundsatz (Owner): **im Zweifel Instanz** — Instanzen sind auf dem Hex-Grid sichtbar, erzeugen eine Platzierungsentscheidung und binden Wachstum an die 15 Koloniefelder; Level sind unsichtbar. Ein Level-Up muss sich rechtfertigen, eine Instanz nicht. Test dafür: „Ergibt zwei davon in Fiktion und Mechanik einen Sinn?"
+
+Zuordnung geändert: **Agrardom** von Level auf Instanz, **Harvester** auf höchstens zwei Instanzen (die ersten ~20–30 Sole muss einer reichen), **Religiöse Stätte** und **Kolonialdenkmal** auf je eine Instanz ohne Level. Unverändert bei Level bleiben Kommandozentrale (Progressionsgates), Uplink-Station, Sicherheits-Hub, Handelsposten, Cantina, Krankenstation sowie das **Analytik-Labor** — dessen Level sind die Kenntnis-Stufen (`cartography` Lv1, `geology`/`trade` Lv2, `defense` Lv3), ohne sie bricht die Staffelung weg.
+
+**Harvester-Erschöpfung als neue Mechanik.** Der Harvester ist das einzige bewegliche Gebäude und soll pro Run mehrfach umgesetzt werden — dafür sinkt der Ertrag eines Regolith-Tiles über die Zeit. Die Grundlagen sind bereits angelegt: `colony_tiles.resource_max` ist im Schema als „Basis für Erschöpfungs-Counter" beschrieben, die drei Ergiebigkeitsstufen existieren, ebenso die Verlege-Vorschau mit Ertragsvergleich. Nebeneffekt: Erkundung bekommt einen konkreten wirtschaftlichen Zweck.
+
+**Hangar-Widerspruch aufgelöst.** Der Techtree gatet Schiffe über Hangar-Level (Drohne Lv1, Frachter Lv2, Korvette Lv3), die Config macht ihn instanziert — wo `max_level` die Instanzzahl bedeutet, hieße „Hangar Lv2" schlicht „zwei Hangars". Der Hangar bekommt beide Achsen mit getrennter Bedeutung: Instanzen = Schiffsplätze, Level 1–3 = Schiffsklasse. Voraussetzung ist, `max_level` in `max_instances` und `max_level` aufzuteilen — das Feld bedeutet heute zweierlei, weshalb kein Gebäude beides haben kann.
+
+**Knappheitsordnung als Owner-Entscheidung in §3 festgeschrieben:** Regolith (Standard-Baustoff, soll verfügbar sein) < Organika (seltener, kann bei Missmanagement knapp werden) < Werkstoffe (anfangs sehr begrenzt, bleibt am knappsten). Daraus folgt zwingend die Preisreihenfolge und, für die Produktionsseite, dass Regolith reichlicher zufließt als Organika verbraucht wird.
+
+Neuer **§13.7 — Regolith-Zahlensatz, hergeleitet.** Erste Fassung, die nicht aus den Bestandswerten fortgeschrieben, sondern aus sieben Spielgefühl-Aussagen abgeleitet ist. Kernpunkte: Sockel 20 Rg/Sol (Begründung ist die **Auflösung** — bei 8 gibt es nur zwei unterscheidbare Baupreisklassen, bei 20 vier bis fünf), Reparatur 1 statt 2 Rg/SP (damit gilt `Instandhaltung in Rg = in AP = Σ decay_rate`, eine Zahl für beide Währungen), `decay_rate` in vier aus „Sole bis Level-Down" abgeleiteten Klassen, Errichtung 70/95/120 gegen Level-Up flach 25 — **Breite kostet Regolith, Tiefe kostet AP**, womit die beiden Währungen aufhören redundant zu sein. Zweite und weitere Instanzen zahlen den Level-Up-Preis, was den Hangar-Bootstrap-Zirkel auflöst. Hebel-Zielgröße auf 12 Rg/Sol bei voller Reife korrigiert (die alte „~6" war der Run-Mittelwert, angewandt als Reife-Wert).
+
+§13.6 als überholt markiert statt gelöscht — der Vergleich zeigt, was der Methodenwechsel bewirkt: Die AP-Struktur hat sich bestätigt, die Regolith-Zahlen nicht.
+
+Zwei Vorschläge des Zahlensatzes durch die Knappheitsordnung zurückgewiesen: Die vorgeschlagene Preisvertauschung (Regolith teurer als Organika) hätte die Ordnung verletzt — die heutigen Preise haben die richtige Reihenfolge, nur der Abstand zu den Werkstoffen ist zu klein. Und der Organika→Regolith-Tausch als Pfad-C-Hebel fällt weg, weil er voraussetzte, dass Organika der Überschuss ist.
+
+Agrardom-Kurve differenzierter bewertet: Die Mechanik stimmt (Verbrauch skaliert über `intdiv(usedSupply, 4)` mit der Ausbautiefe, es ist ein Rennen zwischen Agrardom-Level und Koloniewachstum). Zu prüfen ist nur das obere Ende — ab Lv4 ist das Rennen entschieden.
+
+ROADMAP Phase 3o umgestellt: Stufe 1 heißt jetzt „Zahlensatz in einem Zug ausliefern". Mit einem Sockel, der 75 % der Zielkolonie trägt, entscheidet der Pfad-Hebel über die Größe der Kolonie statt über ihr Überleben — Pfad B löst sich weitgehend auf, Pfad C wandert aus dem Regolith-Ticket, die Post-Phase-1-Ökonomie ist entkoppelt. Blockierend ist stattdessen die Auslieferungsreihenfolge.
+
+Neuer GDD-Abschnitt **„Zum Umgang mit den Zahlen in diesem Dokument"** (Owner-Vorgabe): Die meisten Werte in Config, DB und GDD sind Platzhalter und dürfen bei Balance-Arbeit nicht als Randbedingung behandelt werden. Ein bestehender Wert ist kein Argument — geht eine Rechnung nicht auf, ist zuerst zu prüfen, ob die zugrundeliegenden Werte stimmen, statt einen Ausgleich zu konstruieren. Geschützt sind nur ausdrücklich als Owner-Entscheidung markierte Werte (aktuell sechs, mit Fundstelle gelistet). Gilt explizit auch für Subagenten.
+
+`ap_for_levelup` gegen die laufende DB verifiziert: **überall 10**, nur Monument 20 — die Migration `2026_04_17_000003` (10/20/30) ist nicht aktiv. Damit ist der Anhang-B-Blocker geschlossen und die Onboarding-Budgetrechnung bestätigt, der Wert bleibt aber ein Default ohne Herleitung.
+
+Dabei zwei Funde: **`harvester.max_level` ist in DB und Testfixture bereits 1, in `config/buildings.php` aber 8** — `game:sync-config` schreibt die Config in die DB und würde den Harvester still zurücksetzen. Nebenfolge: Die Glockenkurve aus PR #220 ist für den Harvester wirkungslos, weil bei `max_level = 1` nur der erste Kurveneintrag greift (8 Rg/Sol, dauerhaft). Sieben Gebäude haben `max_level = NULL` (unbegrenzt), für die läuft die `f(L)`-Kostenkurve ohne Endpunkt weiter.
+
+Zwei ROADMAP-Punkte neu diagnostiziert, beide waren falsch beschrieben: **Hangar** — „Spieler kommt nie zum Frachter" ist ein Messartefakt, `BotStrategy` kauft hartkodiert eine Drohne und heuert den Raumfahrer nie an; die echten Ursachen sind der volle `build_cost` für die zweite Hangar-Instanz (Bootstrap-Zirkel: mit Regolith bezahlt, das der Frachter beschaffen soll), das Missionsverhältnis 3:1 zugunsten der Drohne und ein Verdacht auf superlinearen Instanz-Decay. **Cantina** — die Kaufrichtung existiert und ist der Regelfall, die Verkaufsrichtung existiert gar nicht; das „Not enough resources." kommt von Losgrößen mit ~1.400 Cr Erwartungswert gegen +5 Cr/Sol Einkommen.
+
+Frachter-Ertrag korrigiert: 6,25 Rg/Sol sind brutto, nach Verschleiß-Reparatur bleiben **4,25 netto**. Der Regolith-Sockel von 8 Rg/Sol ist als zu niedrig belegt (Bedarf der Zielkolonie ≈ 1.454 Rg über 80 Sole gegen 840 verfügbar, Spitze 15–18 Rg/Sol in den Solen 21–60) — der Zahlensatz wird komplett neu hergeleitet statt nachjustiert.
+
+Umsetzungsplan für das AP-Ratenmodell als **Phase 3o** in die ROADMAP aufgenommen (acht Stufen von Owner-Klärung über den AP-Pool-Umbau bis Playtest-Kalibrierung und Nachzieharbeiten).
+
+Zentraler Befund beim Planen: **Der kritische Pfad ist nicht der AP-Umbau, sondern die Pfad-Parität.** Alle drei Regolith-Hebel aus GDD §4b hängen an Punkten, die seit dem 2026-07-20 unter „Brainstorming: Kenntnisse/Hangar/Cantina-Pfad-Parität" offen stehen — fehlende Kenntnis-Sekundäreffekte (Pfad A), unerreichbarer Frachter (Pfad B), fehlender Credits-Einkommenstyp in der Cantina (Pfad C). Diese vier Punkte sind damit von „offen" zu „blockierend" geworden, weil der Harvester-Umbau (`max_level = 1`) die einzige heute funktionierende Regolith-Skalierung wegnimmt. Die betreffende ROADMAP-Sektion ist entsprechend markiert und mit §4b verknüpft.
+
+Ebenfalls beim Planen aufgefallen: Die Projekt-Investition über mehrere Sole **existiert bereits** — `ap_spend` liegt auf `colony_buildings`, `colony_research` und `colony_ships`. Das Ratenmodell braucht sie nicht neu zu bauen, sondern nur vom AP-Typ zu entkoppeln und um die Kostenkurve plus das Bonus-System zu ergänzen.
+
+Zwei veraltete ROADMAP-Angaben korrigiert: Stand-Datum und der Status von PR #220 (als „In Review — noch nicht gemergt" geführt, tatsächlich am 2026-07-20 mit `adc2c13` gemergt).
+
+Design-Runde zum Ratenmodell, erarbeitet gegen Code und Configs statt gegen die GDD-Richtwerte. Alles als **Arbeitsstand** markiert — nichts ist implementiert, nichts festgeschrieben.
+
+Drei Stellen im GDD waren schlicht falsch und sind korrigiert: (1) Die Supply-Formel lautete `Σ(Gebäude-Kosten)`, der Code multipliziert aber mit dem Level (`SUM(cb.level * b.supply_cost)`) — **Supply begrenzt Ausbautiefe, nicht Gebäudeanzahl.** Damit ist auch die Frage beantwortet, ob Supply neben Bauplatz und Verfall noch eine Rolle trägt: ja, die einzige, die die Tiefe limitiert, plus Verpflegungs-Skalar, Wohnhabitat-Zweck und Primäreffekt aller Kenntnisse. (2) §13.5 beschrieb ein AP-Gleichgewicht, ab dem die Instandhaltung den ganzen Zufluss bindet — das kann bei level-unabhängigem Decay und 13 Gebäudetypen (Σ 10,3 AP/Sol) nicht eintreten; umgeschrieben auf wachsende Instandhaltungslast plus Regolith als eigentliche Wachstumsgrenze. (3) „Supply-Cap begrenzt Anzahl Schiffe + Gebäude" — Schiffe kosten seit Juni kein Supply.
+
+Neuer §6-Abschnitt „Die drei Begrenzungsachsen" (Breite ← Bauplatz + Instandhaltung, Tiefe ← Supply-Cap, Tempo ← AP-Rate) mit der Breite/Tiefe-Abwägung. Kolonisten-Framing von „Phase 4+" vorgezogen, weil die Level-Multiplikation ohne es nicht intuitiv ist.
+
+Neuer §13.6 mit konkretem Zahlenvorschlag: AP-Grundwert 10, Berater-Beitrag 2/3/4 (statt 4/7/12 — sonst wäre ein Pool von 58 AP/Sol möglich), Projektkosten `base_ap × f(L)` mit `f(1) = 0.5`, Bonus-Kurve additiv max. 42 %, Budgetprobe (67 % Auslastung bis Sol 80) und Validierung an der playgetesteten Sol-1–4-Rampe. Keine Bodengarantie je Domäne (AP sind ein Fluss, kein Bestand — vier Deadlock-Kandidaten geprüft und entschärft); der Instandhaltungsanteil im Dashboard ersetzt sie.
+
+Owner-Entscheidung: **Harvester ohne Level-Up** (`max_level = 1`). Er liefert ein Grundeinkommen von 8 Rg/Sol, Wachstum kommt aus Kenntnissen, Missionen und Handel. Daraus folgt eine verbindliche Anforderung: alle drei Pfade brauchen einen eigenen Regolith-Hebel mit vergleichbarem Ertrag (~6 Rg/Sol) bei gegensätzlichem Kostenprofil — Analytik über einen `geology`-Produktionsbonus (**fehlt komplett**), Hangar über Frachter-Versorgungsfahrten (existiert), Cantina über einen garantierten Ankaufskanal (halb vorhanden).
+
+Neuer **§4b „Die drei Pfade"** — die Pfade waren bisher nur mechanisch beschrieben (Gates, Slots, Kostenbalancing, Tie-Breaks, verstreut über §4, §6, §8b, §13), aber nirgends als Designentitäten. Der Abschnitt beschreibt die drei Identitäten mit Kernversprechen, Wirkungsweise und Kostenprofil, und formuliert die **Paritäts-Anforderung**: Die Pfade dürfen sich im *Wie* unterscheiden, nicht im *Ob* — hat ein Pfad auf ein Grundbedürfnis (Regolith, Organika, Credits, Vertrauen) keine Antwort, wird der Pfad, der sie hat, zur Pflicht. Die Paritäts-Matrix legt zwei Lücken offen: Pfad A (Analytik) hat weder einen Regolith-Hebel noch eine eigene Credits-Quelle.
+
+Neuer Anhang A.5 (Playtest-Instrumentierung, neun Metriken mit Zielkorridoren) und Anhang B (acht Drifts zwischen GDD, Config und Code). Wichtigster Drift: die tatsächlichen `ap_for_levelup`-Werte sind nicht eindeutig — Migration sagt 10/20/30, die Onboarding-Budgetrechnung rechnet mit 10. Da `data/db/` nicht im Repository liegt, nur lokal zu klären; die Kalibrierung in §13.6 unterstellt 10.
+
 ## 2026-08-01
 
 Design System (mit Claude Design erstellt) unter `docs/design-system/` eingebunden und als verbindliche Design-Quelle verdrahtet: `.claude/skills/nouron-design` (Symlink) macht es als Skill discoverable, `ui-specialist`-Agent liest es jetzt vor jeder UI-Aufgabe. `docs/design-guide.md` entfernt — reine Optik-Inhalte sind im Design System abgedeckt, die vier verbliebenen Backend/Frontend-Engineering-Verträge (Live-Sync-Pflicht, Fehlerantwort-Format, Screen-Kompositionsregeln, Breakpoint-Details) nach neuem `docs/frontend-conventions.md` migriert statt gelöscht.
 
 Testlauf der Design-System-Verdrahtung: Lobby-Screen (`resources/views/lobby/index.blade.php`) komplett auf Design-System-Tokens umgestellt (Farben, Typografie, Spacing, Card-Stil mit Akzent-Rahmen statt Schatten) statt Bootstrap-Pico-Grau. Bestätigt, dass der `ui-specialist`-Agent das Design System tatsächlich konsultiert und nicht nur Farben frei erfindet.
 
-## 2026-07-31 (Fortsetzung 5)
-
-Cantina-Händler-Item-Zeile umgestellt: Angebotsname bricht nicht mehr um (Ellipsis bei Überlänge + Tooltip), Preis-Chip und Kaufen-Button stehen jetzt in eigener Zeile darunter statt in derselben Zeile gequetscht zu werden.
-
-## 2026-07-31 (Fortsetzung 4)
-
-`game:reset-player` fragt jetzt interaktiv nach `--path` (Sol-2-Pfadgebäude), wenn er weggelassen wird und `--scenario=phase2` gewählt ist — bisher fiel das still auf `hangar` zurück, ohne Hinweis (Owner-Feedback: Cantina blieb dadurch ungebaut, obwohl man sie eigentlich brauchte). Andere Szenarien fragen weiterhin nie danach. Zusammenfassungstabelle zeigt bei phase2 zusätzlich die gewählte Pfad-Spalte.
-
-## 2026-07-31 (Fortsetzung 3)
-
-Cantina-Verhandlung auf zweistufigen Ablauf umgestellt (Owner-Entscheidung, revidiert die ursprüngliche GDD-Fassung): "Verhandeln" führt den Handel bei Erfolg nicht mehr sofort aus, sondern verbessert nur die Angebotskonditionen (`give_amount`/`get_amount` dauerhaft aktualisiert, `is_negotiated`-Flag, neue Migration) — der Spieler bestätigt danach bewusst mit "Annehmen" (jetzt 0 AP, da bereits bezahlt). Fehlschlag bleibt unverändert: Angebot sofort verloren. Zusätzlich: Resourcebar- und Dialog-Chip-Updates nutzen jetzt dieselbe Flash-Animation wie überall im Spiel (`.res-chip--flash`/`.ap-chip--flash`, wiederverwendet aus `colony-hexgrid.js`), damit Ressourcenänderungen sofort auffallen. Per Playwright verifiziert, volle Suite (881 Tests) grün.
-
-## 2026-07-31 (Fortsetzung 2)
-
-Fix: Resourcebar syncte nach "Annehmen"/"Verhandeln" in der Cantina nicht live (verbindliche Konvention, bislang nur bei Bau-Aktionen umgesetzt). `BarController` reichert die JSON-Antwort um neue Ressourcen-Salden + verbleibende Economy-AP an, Frontend aktualisiert Resourcebar-Chips per DOM (gleiches Muster wie `colony-hexgrid.js`). Zusätzlich: der "Du gibst"-Chip im Dialog selbst zeigte nach erfolgreicher Verhandlung weiterhin den alten, nicht-rabattierten Preis — zeigt jetzt den tatsächlich verhandelten Betrag. Per Playwright verifiziert (Credits, Eco-AP und Dialog-Chip korrekt synchron).
-
-## 2026-07-31 (Fortsetzung)
-
-Neue Mechanik "Cantina-Verhandlung" (game-designer-Design, GDD §12 Kanal 1): "Verhandeln"-Button neben "Annehmen" bei Bar-Angeboten, sichtbar sobald ein verfügbarer Konsul zugewiesen ist. Kostet mehr AP (3 statt 1 Eco-AP) und hat eine Rang-abhängige Erfolgschance (55/70/85%) — bei Erfolg verbesserte Konditionen (Rang-Bonus 10/15/20%), bei Fehlschlag ist das Angebot sofort und vollständig verloren (kein Fallback auf Annehmen), AP wird trotzdem verbraucht, kein Trust-Malus. `BarService::negotiateOffer()` nutzt dasselbe deterministische `pseudoRand()`-Muster wie die Angebots-Generierung. TDD (15 neue Tests), volle Suite grün, per Playwright live verifiziert.
-
 ## 2026-07-31
 
 Cantina-Dialog (Angebot + Reisender Händler) Layout überarbeitet: Portrait füllt jetzt die komplette linke Dialogseite statt kleiner Thumbnail oben; rechts Name, Rolle, Angebot/Handelsartikel, Ablaufzeit, Annehmen-Button. Mobile stapelt (Portrait oben, Name/Rolle darunter, dann Angebot, dann Buttons). Neue Komponente `<x-cantina-dialog>` (ersetzt `<x-cantina-dialog-header>`) mit Slot für Body-Inhalt, von beiden Dialogen genutzt. Per Playwright-Screenshot-Test (Desktop+Mobile) verifiziert; dabei Layout-Bug gefunden und gefixt (Portrait-Anteil zu breit ließ Kaufen-Button in der Händler-Liste abgeschnitten wirken).
+
+Cantina-Händler-Item-Zeile umgestellt: Angebotsname bricht nicht mehr um (Ellipsis bei Überlänge + Tooltip), Preis-Chip und Kaufen-Button stehen jetzt in eigener Zeile darunter statt in derselben Zeile gequetscht zu werden.
+
+`game:reset-player` fragt jetzt interaktiv nach `--path` (Sol-2-Pfadgebäude), wenn er weggelassen wird und `--scenario=phase2` gewählt ist — bisher fiel das still auf `hangar` zurück, ohne Hinweis (Owner-Feedback: Cantina blieb dadurch ungebaut, obwohl man sie eigentlich brauchte). Andere Szenarien fragen weiterhin nie danach. Zusammenfassungstabelle zeigt bei phase2 zusätzlich die gewählte Pfad-Spalte.
+
+Cantina-Verhandlung auf zweistufigen Ablauf umgestellt (Owner-Entscheidung, revidiert die ursprüngliche GDD-Fassung): "Verhandeln" führt den Handel bei Erfolg nicht mehr sofort aus, sondern verbessert nur die Angebotskonditionen (`give_amount`/`get_amount` dauerhaft aktualisiert, `is_negotiated`-Flag, neue Migration) — der Spieler bestätigt danach bewusst mit "Annehmen" (jetzt 0 AP, da bereits bezahlt). Fehlschlag bleibt unverändert: Angebot sofort verloren. Zusätzlich: Resourcebar- und Dialog-Chip-Updates nutzen jetzt dieselbe Flash-Animation wie überall im Spiel (`.res-chip--flash`/`.ap-chip--flash`, wiederverwendet aus `colony-hexgrid.js`), damit Ressourcenänderungen sofort auffallen. Per Playwright verifiziert, volle Suite (881 Tests) grün.
+
+Fix: Resourcebar syncte nach "Annehmen"/"Verhandeln" in der Cantina nicht live (verbindliche Konvention, bislang nur bei Bau-Aktionen umgesetzt). `BarController` reichert die JSON-Antwort um neue Ressourcen-Salden + verbleibende Economy-AP an, Frontend aktualisiert Resourcebar-Chips per DOM (gleiches Muster wie `colony-hexgrid.js`). Zusätzlich: der "Du gibst"-Chip im Dialog selbst zeigte nach erfolgreicher Verhandlung weiterhin den alten, nicht-rabattierten Preis — zeigt jetzt den tatsächlich verhandelten Betrag. Per Playwright verifiziert (Credits, Eco-AP und Dialog-Chip korrekt synchron).
+
+Neue Mechanik "Cantina-Verhandlung" (game-designer-Design, GDD §12 Kanal 1): "Verhandeln"-Button neben "Annehmen" bei Bar-Angeboten, sichtbar sobald ein verfügbarer Konsul zugewiesen ist. Kostet mehr AP (3 statt 1 Eco-AP) und hat eine Rang-abhängige Erfolgschance (55/70/85%) — bei Erfolg verbesserte Konditionen (Rang-Bonus 10/15/20%), bei Fehlschlag ist das Angebot sofort und vollständig verloren (kein Fallback auf Annehmen), AP wird trotzdem verbraucht, kein Trust-Malus. `BarService::negotiateOffer()` nutzt dasselbe deterministische `pseudoRand()`-Muster wie die Angebots-Generierung. TDD (15 neue Tests), volle Suite grün, per Playwright live verifiziert.
 
 ## 2026-07-30
 
@@ -1199,7 +1175,23 @@ PR #217 (Vorarbeiten Playtest-Bot) gemerged. Zweiter Ultrareview-Durchgang auf P
 
 Komplette Suite jetzt grün: 720 Tests, 0 Failures, nur noch 2 bewusst Skipped (Playtest-Bot-Balance-Lücke, siehe PR #218).
 
-## 2026-07-17 (2)
+## 2026-07-17
+
+Vorarbeiten für den automatisierten Playtest-Bot (PR folgt separat). Der Bot spielt ausschließlich über die HTTP-Routen und soll damit Balance messen *und* die Routen mittesten — diese Fixes beheben, was ihn daran hindert oder unabhängig davon falsch ist:
+
+- **Aktive Kolonie kam an fünf Stellen mit Hard-Default `1` aus der Session.** `session('activeIds.colonyId', 1)` in SolController, Resources\JsonController und dem Navbar-View-Composer (plus zwei private Kopien der korrekten Logik in Techtree-/AdvisorController): wer den Session-Key nicht gesetzt hatte, bekam AP-Anzeige, Resourcebar und Nav-Gating von **Kolonie 1** — fremden Daten. Neu: Trait `ResolvesActiveColony` (Session → `getPrimeColony` → Session heilen); der Navbar-Composer nimmt die Kolonie aus dem eigenen aktiven Run.
+- **Ziel-Ziehung ignorierte `runs.rng_seed`.** `drawObjectives` nutzte ein ungeseedetes `shuffle()` — zwei Runs mit identischem Seed zogen verschiedene Ziele, womit ein Balance-Vergleich zwischen zwei Configs wertlos ist. Reihenfolge jetzt aus `crc32(seed|task_key)`, bewusst ohne globales `mt_srand` (die Missions-Loot-Rolle leitet ihren Seed aus `rng_seed + mission_id` ab, ADR 0003). Nebenbefund: `Collection::shuffle()` nimmt seit Laravel 10 **keinen Seed** mehr an — ein übergebenes Argument wird still ignoriert.
+- **Score wurde nie persistiert → Highscores drifteten.** `calculateScore()` wurde beim Run-Ende berechnet und weggeworfen; die Lobby rechnete die Formel inline nach, dabei mit dem *aktuellen* Credit-Stand. Der Score eines längst beendeten Runs änderte sich also, sobald der Spieler danach Geld ausgab. Neu: Spalte `runs.score`, gesetzt in `endRun()` (Status zuerst, dann Score — sonst bekämen gescheiterte Runs einen positiven Wert), Migration backfillt bestehende Runs.
+- **Colony-Fehler antworteten HTTP 200.** Regelverstöße kamen als `200 {ok:false}`, während Hangar/Bar/Advisor bereits 422 nutzen. Jetzt einheitlich **422**. Zudem war `error` mal ein übersetzter Satz, mal ein Maschinencode — als Schlüssel ist Prosa unbrauchbar (jede Übersetzungsänderung bricht still, was darauf verzweigt). Jetzt durchgängig `{ok:false, error:'<code>', message:'<Text>'}`, festgehalten als design-guide §5.6b. Kein Frontend-Change nötig: die JS-Helper ignorieren den Status und lesen `res.message ?? res.error` — dieses load-bearing Verhalten ist jetzt kommentiert.
+- **`nexus_debt > 12000` war fünffach hartcodiert** (beide Fail-Pfade, Navbar-Gauge, Kommandozentrale, zwei Blade-Fallbacks), einer davon mit `// no config key yet`. Neu: `game.run.nexus_debt_fail_threshold` — die Anzeige kann nicht mehr vom echten Fail-Punkt abweichen, und der Wert ist im Playtest tunebar.
+- **CommandCenter-ID vereinheitlicht:** Literal `25` (7×) und `config('buildings.commandCenter.id')` (4×) → durchgängig `BuildingId::CommandCenter->value`.
+- **`game:tick` ohne `--run` riet.** Es nahm `Run::where('status','active')->first()` — nicht user-bezogen — und tickte bei mehreren aktiven Runs einen willkürlichen. Bricht jetzt mit Meldung ab. Dabei aufgefallen: die Testfixture hatte zwei aktive Runs (Bart + Homer/Shelbyville) — ein Rest aus der Mehrspieler-Ära, die out-of-scope ist. Homers **Run** entfernt; Homer und Shelbyville selbst bleiben, weil die Cross-Colony-Tests eine fremde Kolonie brauchen. **Hinweis:** die Dev-DB (`data/db/nouron.db`) hat denselben Altbestand — dort schlägt ein blankes `php artisan game:tick` fehl, bis Run 2 entfernt ist.
+- **Fixture-Missionen nutzten Freitext-Ziele** ('Asteroid Belt Proxima') statt Katalog-Keys; `GameTick` fand keinen Katalogeintrag, übersprang die Belohnung, dockte das Schiff aber ab und markierte die Mission als completed. Jetzt `mission_recon_flight` / `mission_supply_run`.
+- **Techtree-Ablehnungen nannten keinen Grund.** `POST /techtree/{type}/{id}/order` antwortete immer `200 {success:false}` — weder Spieler noch Client konnten "zu wenig AP" von "Kommandozentrale zu niedrig" unterscheiden. Neu: **422** mit `{error:'<code>', message:'<Text>'}` wie bei Colony/Hangar. Die Services benennen den Grund über `levelupBlocker()` / `investBlocker()`; `levelup()` und `_invest()` delegieren dorthin, statt die Prüfungen ein zweites Mal zu führen (`ResearchService::levelup` entfällt dadurch ganz, sein Kenntnis-Gate lebt jetzt im Blocker).
+- **Zwei erreichbare 500er im Techtree gefunden und behoben.** `PersonellService` erbt nicht von `AbstractTechnologyService` und hat kein `invest()`/`levelup()`, wurde vom Controller aber auf `{type}=personell` gemappt: `POST /techtree/personell/35/order` starb mit "call to undefined method". `{type}` ist in der Route unbeschränkt, also von außen erreichbar. Berater werden über den Berater-Screen eingestellt, nicht über den Techtree — `personell` ist jetzt kein gültiger Techtree-Typ mehr (422). Ebenso warf `action()` bei unbekanntem Typ `InvalidArgumentException` → 500, jetzt 404.
+- **Techtree ignorierte `game.bypass.*` beim AP-Gate.** Mit Dev-Mode war das ganze Spiel frei klickbar — außer dem Techtree, der weiter AP verlangte. `_invest` respektiert jetzt `ap_checks` (Prüfung *und* Locking, wie `ColonyTileService`). Bewusst **nicht** bypassbar bleibt die `ap_spend`-Schwelle: sonst ließen sich Stufen ganz ohne Investition abschließen. Ressourcen- und Supply-Prüfung respektierten die Flags bereits.
+
+Tests: 715 (12 neu), unverändert 1 vorbestehender Fehler (`TrustServiceTest::test_get_band_unknown_locale`). Bekannt offen: der Techtree-Screen hat keine Fehleranzeige — ein abgelehntes Investment zeigt dem Spieler weiterhin nichts (`techtree-view.js` bricht bei `!res.ok` still ab). Der Text steht jetzt in der Antwort bereit; ihn anzuzeigen ist UI-Arbeit für einen eigenen Durchgang.
 
 Playtest-Bot (`feat/playtest-bot`, aufbauend auf den Vorarbeiten unten): PHPUnit-basierter Bot unter `tests/Feature/Playtest/`, spielt einen kompletten Run ausschließlich über die echten HTTP-Routen (nie `game:tick` direkt — nur `POST /sol/next`, das den Command wrappt und `current_tick` erhöht).
 
@@ -1214,37 +1206,6 @@ Nebenbefund (eigenes Ticket, nicht in diesem PR gefixt): `AbstractTechnologyServ
 
 Playtest-Suite: 3 von 5 Tests grün (2 bewusst rot, s.o.). `laravel-feature`: 669 Tests, unverändert 1 vorbestehender Fehler (`TrustServiceTest`) — keine Regression.
 
-## 2026-07-17
-
-Vorarbeiten für den automatisierten Playtest-Bot (PR folgt separat). Der Bot spielt ausschließlich über die HTTP-Routen und soll damit Balance messen *und* die Routen mittesten — diese Fixes beheben, was ihn daran hindert oder unabhängig davon falsch ist:
-
-- **Aktive Kolonie kam an fünf Stellen mit Hard-Default `1` aus der Session.** `session('activeIds.colonyId', 1)` in SolController, Resources\JsonController und dem Navbar-View-Composer (plus zwei private Kopien der korrekten Logik in Techtree-/AdvisorController): wer den Session-Key nicht gesetzt hatte, bekam AP-Anzeige, Resourcebar und Nav-Gating von **Kolonie 1** — fremden Daten. Neu: Trait `ResolvesActiveColony` (Session → `getPrimeColony` → Session heilen); der Navbar-Composer nimmt die Kolonie aus dem eigenen aktiven Run.
-- **Ziel-Ziehung ignorierte `runs.rng_seed`.** `drawObjectives` nutzte ein ungeseedetes `shuffle()` — zwei Runs mit identischem Seed zogen verschiedene Ziele, womit ein Balance-Vergleich zwischen zwei Configs wertlos ist. Reihenfolge jetzt aus `crc32(seed|task_key)`, bewusst ohne globales `mt_srand` (die Missions-Loot-Rolle leitet ihren Seed aus `rng_seed + mission_id` ab, ADR 0003). Nebenbefund: `Collection::shuffle()` nimmt seit Laravel 10 **keinen Seed** mehr an — ein übergebenes Argument wird still ignoriert.
-- **Score wurde nie persistiert → Highscores drifteten.** `calculateScore()` wurde beim Run-Ende berechnet und weggeworfen; die Lobby rechnete die Formel inline nach, dabei mit dem *aktuellen* Credit-Stand. Der Score eines längst beendeten Runs änderte sich also, sobald der Spieler danach Geld ausgab. Neu: Spalte `runs.score`, gesetzt in `endRun()` (Status zuerst, dann Score — sonst bekämen gescheiterte Runs einen positiven Wert), Migration backfillt bestehende Runs.
-- **Colony-Fehler antworteten HTTP 200.** Regelverstöße kamen als `200 {ok:false}`, während Hangar/Bar/Advisor bereits 422 nutzen. Jetzt einheitlich **422**. Zudem war `error` mal ein übersetzter Satz, mal ein Maschinencode — als Schlüssel ist Prosa unbrauchbar (jede Übersetzungsänderung bricht still, was darauf verzweigt). Jetzt durchgängig `{ok:false, error:'<code>', message:'<Text>'}`, festgehalten als design-guide §5.6b. Kein Frontend-Change nötig: die JS-Helper ignorieren den Status und lesen `res.message ?? res.error` — dieses load-bearing Verhalten ist jetzt kommentiert.
-- **`nexus_debt > 12000` war fünffach hartcodiert** (beide Fail-Pfade, Navbar-Gauge, Kommandozentrale, zwei Blade-Fallbacks), einer davon mit `// no config key yet`. Neu: `game.run.nexus_debt_fail_threshold` — die Anzeige kann nicht mehr vom echten Fail-Punkt abweichen, und der Wert ist im Playtest tunebar.
-- **CommandCenter-ID vereinheitlicht:** Literal `25` (7×) und `config('buildings.commandCenter.id')` (4×) → durchgängig `BuildingId::CommandCenter->value`.
-- **`game:tick` ohne `--run` riet.** Es nahm `Run::where('status','active')->first()` — nicht user-bezogen — und tickte bei mehreren aktiven Runs einen willkürlichen. Bricht jetzt mit Meldung ab. Dabei aufgefallen: die Testfixture hatte zwei aktive Runs (Bart + Homer/Shelbyville) — ein Rest aus der Mehrspieler-Ära, die out-of-scope ist. Homers **Run** entfernt; Homer und Shelbyville selbst bleiben, weil die Cross-Colony-Tests eine fremde Kolonie brauchen. **Hinweis:** die Dev-DB (`data/db/nouron.db`) hat denselben Altbestand — dort schlägt ein blankes `php artisan game:tick` fehl, bis Run 2 entfernt ist.
-- **Fixture-Missionen nutzten Freitext-Ziele** ('Asteroid Belt Proxima') statt Katalog-Keys; `GameTick` fand keinen Katalogeintrag, übersprang die Belohnung, dockte das Schiff aber ab und markierte die Mission als completed. Jetzt `mission_recon_flight` / `mission_supply_run`.
-
-- **Techtree-Ablehnungen nannten keinen Grund.** `POST /techtree/{type}/{id}/order` antwortete immer `200 {success:false}` — weder Spieler noch Client konnten "zu wenig AP" von "Kommandozentrale zu niedrig" unterscheiden. Neu: **422** mit `{error:'<code>', message:'<Text>'}` wie bei Colony/Hangar. Die Services benennen den Grund über `levelupBlocker()` / `investBlocker()`; `levelup()` und `_invest()` delegieren dorthin, statt die Prüfungen ein zweites Mal zu führen (`ResearchService::levelup` entfällt dadurch ganz, sein Kenntnis-Gate lebt jetzt im Blocker).
-- **Zwei erreichbare 500er im Techtree gefunden und behoben.** `PersonellService` erbt nicht von `AbstractTechnologyService` und hat kein `invest()`/`levelup()`, wurde vom Controller aber auf `{type}=personell` gemappt: `POST /techtree/personell/35/order` starb mit "call to undefined method". `{type}` ist in der Route unbeschränkt, also von außen erreichbar. Berater werden über den Berater-Screen eingestellt, nicht über den Techtree — `personell` ist jetzt kein gültiger Techtree-Typ mehr (422). Ebenso warf `action()` bei unbekanntem Typ `InvalidArgumentException` → 500, jetzt 404.
-- **Techtree ignorierte `game.bypass.*` beim AP-Gate.** Mit Dev-Mode war das ganze Spiel frei klickbar — außer dem Techtree, der weiter AP verlangte. `_invest` respektiert jetzt `ap_checks` (Prüfung *und* Locking, wie `ColonyTileService`). Bewusst **nicht** bypassbar bleibt die `ap_spend`-Schwelle: sonst ließen sich Stufen ganz ohne Investition abschließen. Ressourcen- und Supply-Prüfung respektierten die Flags bereits.
-
-Tests: 715 (12 neu), unverändert 1 vorbestehender Fehler (`TrustServiceTest::test_get_band_unknown_locale`). Bekannt offen: der Techtree-Screen hat keine Fehleranzeige — ein abgelehntes Investment zeigt dem Spieler weiterhin nichts (`techtree-view.js` bricht bei `!res.ok` still ab). Der Text steht jetzt in der Antwort bereit; ihn anzuzeigen ist UI-Arbeit für einen eigenen Durchgang.
-
-## 2026-07-14 (2)
-
-Vierter Playtest-Durchgang (5 Befunde, davon 1 echter Bug + 1 Balance-Korrektur mit game-designer):
-
-- **Sol-Report: Berater-Kosten fehlten.** `techtree.advisor_hired`-Event wurde geloggt, aber `SolReportService` rendert es nirgends (und mit falschem Off-by-one-Tick, wie beim Zulage-Fix vom Vortag) — Baumeister-Hire in Sol 1 blieb im Report unsichtbar. Beides gefixt: Log-Tick korrigiert, neue Zeile "Berater eingestellt: Name — -X Cr" in der Ereignisse-Gruppe.
-- **Onboarding-Wortwahl "Pfad" für neue Spieler unverständlich.** `hint_build_priority`, `hint_advisor_slot2` und `hint_hangar_path` nannten intern das Konzept "Pfad(gebäude)" gegenüber dem Spieler — jetzt umschrieben ("mehrere Gebäude sind gerade baubar…", "das dafür nötige Gebäude…"). Der Begriff bleibt intern (Code/GDD/Config) bestehen, nur die player-facing Texte wurden geändert.
-- **Hinweis zu "AP bleiben über Sol-Grenzen erhalten" saß am falschen Hint.** Stand erst im CC-Lv2-Hint (Sol 3), obwohl der Spieler das schon beim allerersten Bauprojekt (Agrardom, Sol 1) wissen muss — Satz dorthin verschoben.
-- **Echter Bug: Techtree zeigte für jede Kenntnis konstant 3 Analytik-AP.** `researches.ap_for_levelup` ist ein statischer DB-Wert aus dem initialen Migrations-Seed, der nie mit den tatsächlichen, gestaffelten Kosten aus `config/knowledge.php` synchronisiert wurde. Die Fortschrittsleiste deckelte jede Investition bei 3 AP, während der Server (der schon immer korrekt aus der Config las) einen höheren Wert verlangte — Klicks über 3 AP hinaus taten optisch nichts, ohne Fehlermeldung. `TechtreeController` liest die Kenntnis-Kosten jetzt dynamisch aus derselben Quelle wie das Backend.
-- **Balance: Kenntnis-Kosten angehoben (game-designer-Review).** `levelup_costs` von `[5,10,18,28,40]` auf `[12,20,30,40,50]` — Owner-Befund, dass die erste Kenntnisstufe (vermeintlich 3, tatsächlich 5 AP) innerhalb eines Sols erledigt war. Neue Kurve macht auch Lv1 zu einer Mehr-Sol-Investition (Junior-Analytiker ~2 Sole für Lv1, ~11-13 Sole für Lv5).
-
-Tests: 4 neue/angepasste Suiten (TechtreeControllerTest, KnowledgeServiceTest, CrossColonyAccessTest, HangarMissionResolutionTest, SolReportTest) — 701 passed, unverändert 1 vorbestehender Fehler.
-
 ## 2026-07-14
 
 Onboarding-Rampe Sol 1–4 neu geordnet (Owner-Playtest + game-designer-Spezifikation mit Budget-Rechnung):
@@ -1256,7 +1217,19 @@ Onboarding-Rampe Sol 1–4 neu geordnet (Owner-Playtest + game-designer-Spezifik
 - **Nachschliff nach zweitem Playtest (4 Befunde):** (1) `hint_end_sol` feuerte trotz nutzbarer Nav-AP — `hint_spend_remaining_ap` prüft jetzt Pool-*Nutzbarkeit* (Forschung nur mit Sciencelab, Wirtschaft nur mit Cantina, Navigation nur mit bezahlbarem Fog-Tile) und ist nicht mehr auf "alle 3 Pfadgebäude platziert" gegated; end_sol nur noch bei echt leerem Zustand. (2) Pfad-Hints nagten nach dem ersten Pfadgebäude sofort fürs zweite — neues Gate "Pfadwahl offen" (erst wieder ab CC Lv2). (3) `hint_3` erschien nach manuell gestartetem CC-Ausbau — schweigt jetzt bei `ap_spend>0` (invest_site führt). (4) Nach CC Lv2 + Konsul-Hire zeigte die Bar "Sol beenden" statt auf die fertige Cantina — `hint_advisor_slot2` vor die Pfad-Hints gerückt (Rang 7), Wirtschafts-Pool verweist auf die Cantina.
 - GDD §16.2/16.3/16.5 komplett nachgezogen (neue Hint-Tabelle, Aktionsfolge, Budget-Tabelle, Designentscheidungen). Tests: 67 Onboarding-Hint-Tests (12 neue), E2E-Flow + Kosten- + Dismiss-Tests angepasst, 698 passed.
 
-## 2026-07-11 (3)
+Vierter Playtest-Durchgang (5 Befunde, davon 1 echter Bug + 1 Balance-Korrektur mit game-designer):
+
+- **Sol-Report: Berater-Kosten fehlten.** `techtree.advisor_hired`-Event wurde geloggt, aber `SolReportService` rendert es nirgends (und mit falschem Off-by-one-Tick, wie beim Zulage-Fix vom Vortag) — Baumeister-Hire in Sol 1 blieb im Report unsichtbar. Beides gefixt: Log-Tick korrigiert, neue Zeile "Berater eingestellt: Name — -X Cr" in der Ereignisse-Gruppe.
+- **Onboarding-Wortwahl "Pfad" für neue Spieler unverständlich.** `hint_build_priority`, `hint_advisor_slot2` und `hint_hangar_path` nannten intern das Konzept "Pfad(gebäude)" gegenüber dem Spieler — jetzt umschrieben ("mehrere Gebäude sind gerade baubar…", "das dafür nötige Gebäude…"). Der Begriff bleibt intern (Code/GDD/Config) bestehen, nur die player-facing Texte wurden geändert.
+- **Hinweis zu "AP bleiben über Sol-Grenzen erhalten" saß am falschen Hint.** Stand erst im CC-Lv2-Hint (Sol 3), obwohl der Spieler das schon beim allerersten Bauprojekt (Agrardom, Sol 1) wissen muss — Satz dorthin verschoben.
+- **Echter Bug: Techtree zeigte für jede Kenntnis konstant 3 Analytik-AP.** `researches.ap_for_levelup` ist ein statischer DB-Wert aus dem initialen Migrations-Seed, der nie mit den tatsächlichen, gestaffelten Kosten aus `config/knowledge.php` synchronisiert wurde. Die Fortschrittsleiste deckelte jede Investition bei 3 AP, während der Server (der schon immer korrekt aus der Config las) einen höheren Wert verlangte — Klicks über 3 AP hinaus taten optisch nichts, ohne Fehlermeldung. `TechtreeController` liest die Kenntnis-Kosten jetzt dynamisch aus derselben Quelle wie das Backend.
+- **Balance: Kenntnis-Kosten angehoben (game-designer-Review).** `levelup_costs` von `[5,10,18,28,40]` auf `[12,20,30,40,50]` — Owner-Befund, dass die erste Kenntnisstufe (vermeintlich 3, tatsächlich 5 AP) innerhalb eines Sols erledigt war. Neue Kurve macht auch Lv1 zu einer Mehr-Sol-Investition (Junior-Analytiker ~2 Sole für Lv1, ~11-13 Sole für Lv5).
+
+Tests: 4 neue/angepasste Suiten (TechtreeControllerTest, KnowledgeServiceTest, CrossColonyAccessTest, HangarMissionResolutionTest, SolReportTest) — 701 passed, unverändert 1 vorbestehender Fehler.
+
+## 2026-07-11
+
+- **Neu: Kommandozentrale-Screen (Kolonie-Dashboard).** Owner-Feedback: Phasenziele- und Kolonisten-Zulage-Popups "klebten" auf dem Hex-Grid-Screen. Neuer, immer erreichbarer Screen (Analogie zu Hangar/Cantina — Screen als Gebäude-Interface, hier CC), der beide ohne Popup direkt zeigt plus 5 neue Widgets: Run-Fortschritt/Sol-Countdown (inkl. Nexus-Schuld-Warnbalken), Wartungsstau, Netto-Sol-Bilanz (letzter Sol, neu gecacht), Berater-Kurzübersicht, Vertrauens-Ereignisse (letzte 5). `ColonyController::computePhaseProgress()` nach `ColonyService::getPhaseProgress()` gehoben (war zuvor dupliziert in `SolReportService`) — jetzt eine gemeinsame Quelle für beide Screens. 11 neue Feature-Tests, live per Playwright verifiziert (inkl. Zulage-Kauf-Flow auf dem neuen Screen).
 
 Owner-Playtest fand 7 Punkte (5 Bugs/Hint-Lücken + 2 Design-Fragen), alle behoben:
 
@@ -1271,15 +1244,11 @@ Owner-Playtest fand 7 Punkte (5 Bugs/Hint-Lücken + 2 Design-Fragen), alle behob
 
 Live per Playwright verifiziert (Hint-Sync nach Entlassen ohne Reload, Ertragsdelta-Badge am Vorschaupfeil); Barts Playtest-Stand per Snapshot gesichert/wiederhergestellt. 3 neue/angepasste Feature-Tests, 690 passed.
 
-## 2026-07-11 (2)
-
 - **Kommandozentrale: Ressourcen-Chips statt Plaintext.** Owner-Feedback nach erstem Blick aufs Dashboard: Credits-/AP-/Vertrauens-Beträge sollten wie in der Resourcebar als Chips aussehen. Kolonisten-Zulage-Kosten (`.res-chip.res-Cr`), Vertrauens-Bonus (`.ap-chip--trust-pos`), Nexus-Schuld, Berater-AP-Beitrag (`.ap-chip--build/nav/research/economy/strategy`) und Vertrauens-Ereignis-Delta nutzen jetzt dieselben global geladenen Chip-Klassen wie die Resourcebar — keine neue CSS nötig, nur Wiederverwendung.
 
-## 2026-07-11
+## 2026-07-10
 
-- **Neu: Kommandozentrale-Screen (Kolonie-Dashboard).** Owner-Feedback: Phasenziele- und Kolonisten-Zulage-Popups "klebten" auf dem Hex-Grid-Screen. Neuer, immer erreichbarer Screen (Analogie zu Hangar/Cantina — Screen als Gebäude-Interface, hier CC), der beide ohne Popup direkt zeigt plus 5 neue Widgets: Run-Fortschritt/Sol-Countdown (inkl. Nexus-Schuld-Warnbalken), Wartungsstau, Netto-Sol-Bilanz (letzter Sol, neu gecacht), Berater-Kurzübersicht, Vertrauens-Ereignisse (letzte 5). `ColonyController::computePhaseProgress()` nach `ColonyService::getPhaseProgress()` gehoben (war zuvor dupliziert in `SolReportService`) — jetzt eine gemeinsame Quelle für beide Screens. 11 neue Feature-Tests, live per Playwright verifiziert (inkl. Zulage-Kauf-Flow auf dem neuen Screen).
-
-## 2026-07-10 (2)
+- **Neu: Kolonisten-Zulage.** Neue Spieleraktion (GDD §14): Credits direkt an die Kolonisten ausschütten, 3 Stufen (100/300/600 Cr → +2/+3/+4 Vertrauen, degressive Cr/Punkt-Effizienz), wirkt als Trust-Event ab dem nächsten Sol. Max. 1 Zulage pro Sol (Guard in `TrustService::hasEventThisTick()`). Ersetzt das nie implementierte "Steuern"-Konzept — Nexus zahlt der Kolonie eh Geld (Relaisvergütung), der Spieler entscheidet jetzt aktiv, wie viel davon an die Kolonisten weitergeht. Button in der Canvas-Info-Bar der Kolonieansicht, neuer Dialog + `POST /colony/stipend`. 6 neue Feature-Tests, live per Playwright verifiziert.
 
 Owner-Playtest der Kolonisten-Zulage (Sol 3–5) fand 5 Lücken, alle gefixt:
 
@@ -1291,30 +1260,16 @@ Owner-Playtest der Kolonisten-Zulage (Sol 3–5) fand 5 Lücken, alle gefixt:
 
 Alle 5 Fixes end-to-end über den echten `/sol/next`-Endpoint verifiziert (nicht nur Unit-Tests) — Barts laufender Playtest-Stand dabei per `game:snapshot` gesichert/wiederhergestellt, unangetastet.
 
-## 2026-07-10
-
-- **Neu: Kolonisten-Zulage.** Neue Spieleraktion (GDD §14): Credits direkt an die Kolonisten ausschütten, 3 Stufen (100/300/600 Cr → +2/+3/+4 Vertrauen, degressive Cr/Punkt-Effizienz), wirkt als Trust-Event ab dem nächsten Sol. Max. 1 Zulage pro Sol (Guard in `TrustService::hasEventThisTick()`). Ersetzt das nie implementierte "Steuern"-Konzept — Nexus zahlt der Kolonie eh Geld (Relaisvergütung), der Spieler entscheidet jetzt aktiv, wie viel davon an die Kolonisten weitergeht. Button in der Canvas-Info-Bar der Kolonieansicht, neuer Dialog + `POST /colony/stipend`. 6 neue Feature-Tests, live per Playwright verifiziert.
-
 ## 2026-07-09
 
 - **Cleanup:** Magic Number `25` (Kommandozentrale-Building-ID, Sonderfall "immer an Tile 0,0 verankert" statt tile_x/y-platziert) in `colony-hexgrid.js::initHexGrid()` als benannte Konstante `CC_BUILDING_ID` extrahiert.
-
-## 2026-07-08 (3)
-
-- **Fix: Entity-Chip-Tooltip clippte in Modals.** Owner-Playtest-Fund (Berater-Einstellen-Dialog): der Raumfahrer-Glossar-Chip öffnet sein Tooltip fix nach oben (`bottom: calc(100% + 0.4rem)`), ohne Boundary-Check — im `sol-modal` (`overflow: hidden` Article) wurde der obere Teil abgeschnitten und überlappte sichtbar die Modal-Kopfzeile. Fix (`components/entity-chip.blade.php`): gleiches Boundary-Clamp-Pattern wie `res-popup` (horizontales Clamping + jetzt zusätzlich vertikales Flip auf "unten öffnen", wenn der nächste `<dialog>`-Vorfahre das Tooltip oben clippen würde). Bewusst kein Merge der beiden Popup-Systeme (unterschiedliche UX-Rollen: Toolbar-Chips vs. Glossar-Begriffe im Fließtext) — nur das Positionierungs-Pattern geteilt. Per Playwright verifiziert (schmaler Viewport, Tooltip öffnet sauber nach unten, keine Überlappung mehr).
-
-## 2026-07-08 (2)
-
-- **Fix: Berater-Screen zeigte Raumfahrer doppelt.** Owner-Playtest-Fund (Sol 4, direkt nach Hangar-Fertigstellung): Slot 2 zeigte den echten (hireable) Raumfahrer, Slot 3 zeigte fälschlich ebenfalls "Raumfahrer" als Preview statt des noch offenen Pfads. Root Cause: `AdvisorController::buildSlots()` mappte offene Pfad-Slots per fixer Position (`2=>scientist, 3=>pilot, 4=>trader`), obwohl Positionen dynamisch nach Bau-Reihenfolge vergeben werden — nach Hangar-Bau rutschte Pilot auf Position 2, Position 3 zeigte aber weiter ihren alten Fix-Preview statt des tatsächlich noch offenen Pfads. Fix: Preview-Keys jetzt als "alle Pfade minus bereits aufgelöste" berechnet, in kanonischer Reihenfolge. Live gegen Barts echten Sol-4-Stand verifiziert (Position 3/4 zeigen jetzt korrekt Analytiker/Konsul).
 
 ## 2026-07-08
 
 - **Fix: Resourcebar-Chip-Popups grau + von Hint-Bar verdeckt.** Owner-Playtest-Fund (Sol 1): Popups von `.res-chip`-Chips (Credits, Supply, Rg/Co/Or) erschienen grau statt weiß und ihr Titel wurde von der Hint-Bar überdeckt — Vertrauen/AP-Chips (`.ap-chip`) waren korrekt. Root Cause: `.res-chip:hover { filter: brightness(0.94) }` — der Filter wirkt auf den ganzen Subtree inkl. Popup (#fff × 0.94 = #f0f0f0) und erzeugt einen Stacking Context, der das Popup trotz `z-index: 300` unter der später gerenderten Hint-Bar gefangen hielt. Fix: Hover-Verdunkelung via `inset box-shadow` statt `filter` (`public/css/resources.css`) — wirkt nur auf den Chip-Hintergrund, kein Stacking Context. Per Playwright-Screenshot verifiziert (Supply + Credits: Titel sichtbar, weiß, über Hint-Bar).
 - **Refactor nebenbei:** Resourcebar-Popups von 11 isolierten `x-data="{ open: false }"` auf gemeinsamen `openChip`-State auf `.res-bar-wrap` umgestellt (`resourcebar.blade.php`, `partials/res-popup.blade.php` erwartet jetzt `popup_key`) — garantiert dass nie zwei Popups gleichzeitig offen sind.
-
-## 2026-07-05 (2)
-
-- **`game:snapshot` — Playtest-Fortsetzung ohne Sol-1-Neustart.** Owner-Pain-Point: jeder Blocker während des täglichen Playtests zwang zum Reset auf Sol 1 (`game:reset-player` bietet nur 5 feste Szenarien, keine Fortsetzung des echten Runs). Neuer Dev-Command dumpt/restored den kompletten Live-Zustand eines Spielers (Colony/Run/Resources/Buildings/Tiles/Advisors/Ships/Missions/Researches/Log) als JSON unter `storage/app/private/snapshots/{user_id}/{label}.json` — `save`/`restore`/`list`. Workflow: vor riskanter Aktion snapshotten, bei Blocker fixen + zurückspulen statt neu hochzuspielen. Live gegen Bart (echter Sol-97-Run) verifiziert: save → Mutation → restore → Zustand + alle Kernscreens (Colony/Hangar/Comm-Log/Advisors) korrekt.
+- **Fix: Entity-Chip-Tooltip clippte in Modals.** Owner-Playtest-Fund (Berater-Einstellen-Dialog): der Raumfahrer-Glossar-Chip öffnet sein Tooltip fix nach oben (`bottom: calc(100% + 0.4rem)`), ohne Boundary-Check — im `sol-modal` (`overflow: hidden` Article) wurde der obere Teil abgeschnitten und überlappte sichtbar die Modal-Kopfzeile. Fix (`components/entity-chip.blade.php`): gleiches Boundary-Clamp-Pattern wie `res-popup` (horizontales Clamping + jetzt zusätzlich vertikales Flip auf "unten öffnen", wenn der nächste `<dialog>`-Vorfahre das Tooltip oben clippen würde). Bewusst kein Merge der beiden Popup-Systeme (unterschiedliche UX-Rollen: Toolbar-Chips vs. Glossar-Begriffe im Fließtext) — nur das Positionierungs-Pattern geteilt. Per Playwright verifiziert (schmaler Viewport, Tooltip öffnet sauber nach unten, keine Überlappung mehr).
+- **Fix: Berater-Screen zeigte Raumfahrer doppelt.** Owner-Playtest-Fund (Sol 4, direkt nach Hangar-Fertigstellung): Slot 2 zeigte den echten (hireable) Raumfahrer, Slot 3 zeigte fälschlich ebenfalls "Raumfahrer" als Preview statt des noch offenen Pfads. Root Cause: `AdvisorController::buildSlots()` mappte offene Pfad-Slots per fixer Position (`2=>scientist, 3=>pilot, 4=>trader`), obwohl Positionen dynamisch nach Bau-Reihenfolge vergeben werden — nach Hangar-Bau rutschte Pilot auf Position 2, Position 3 zeigte aber weiter ihren alten Fix-Preview statt des tatsächlich noch offenen Pfads. Fix: Preview-Keys jetzt als "alle Pfade minus bereits aufgelöste" berechnet, in kanonischer Reihenfolge. Live gegen Barts echten Sol-4-Stand verifiziert (Position 3/4 zeigen jetzt korrekt Analytiker/Konsul).
 
 ## 2026-07-05
 
@@ -1326,26 +1281,21 @@ Alle 5 Fixes end-to-end über den echten `/sol/next`-Endpoint verifiziert (nicht
 - Live gegen Dev-Server verifiziert: Dispatch → Verschleiß → Completion → Reward → Kolonieprotokoll, End-to-End über echten HTTP-Endpoint.
 - **Fix (Owner-Test):** Missionskatalog prüft jetzt vorab Navigations-AP und Organika gegen den verfügbaren Bestand — Zustände `missing_ap`/`missing_organika` ergänzen `missing_knowledge`/`missing_target`; Karte ausgegraut, Button gesperrt, Hinweistext mit Ist/Soll ("Nicht genug Navigations-AP (0/2 verfügbar)"). Vorher konnte man erst beim Klick auf "Mission starten" scheitern.
 - **Fix (Owner-Review):** Ressourcenleiste aktualisierte sich nach Hangar-Dispatch/-Reparatur erst bei Reload. `HangarController::dispatch()`/`repair()` liefern jetzt `apNav`/`apConstruction`/`organika` in der JSON-Antwort (Feldnamen wie `ColonyController::currentAp()`), `hangar.js` synct die Resourcebar-Chips live (Muster `colony-hexgrid.js::updateAp()`). Chip-Wortlaut vereinheitlicht: Organika-Chip zeigt jetzt die Abkürzung "Or" statt "Organika" (wie in der Resourcebar), Dauer-Chip "Dauer: X Sole" statt bloßem "X Sole" (Verwechslungsgefahr mit dem Sol-Tageszähler-Chip). Neue verbindliche Konvention dokumentiert: `docs/design-guide.md` §5.6a (Live-Sync nach AJAX-Aktionen) + Verweis in `.claude/agents/ui-specialist.md`.
+- **`game:snapshot` — Playtest-Fortsetzung ohne Sol-1-Neustart.** Owner-Pain-Point: jeder Blocker während des täglichen Playtests zwang zum Reset auf Sol 1 (`game:reset-player` bietet nur 5 feste Szenarien, keine Fortsetzung des echten Runs). Neuer Dev-Command dumpt/restored den kompletten Live-Zustand eines Spielers (Colony/Run/Resources/Buildings/Tiles/Advisors/Ships/Missions/Researches/Log) als JSON unter `storage/app/private/snapshots/{user_id}/{label}.json` — `save`/`restore`/`list`. Workflow: vor riskanter Aktion snapshotten, bei Blocker fixen + zurückspulen statt neu hochzuspielen. Live gegen Bart (echter Sol-97-Run) verifiziert: save → Mutation → restore → Zustand + alle Kernscreens (Colony/Hangar/Comm-Log/Advisors) korrekt.
 
 ## 2026-07-04
 
 - **Missionskatalog nach Owner-Review überarbeitet (PR #210).** Gate-Schema vereinheitlicht auf zwei Typen: Kenntnis mit Mindestlevel ODER Ziel-Tile — CC-Level- und Gebäude-Gates gestrichen (Datensammelflug→Kartografie Lv1, Handelsfahrt→Handel Lv1, Hilfsgütertransport→Gesundheit Lv1, Trümmerbergung→Bautechnik Lv1, Fernexpedition→nur Kartografie Lv3, Signalvermessung→nur Signal-Tile). Neue Kenntnis-Skalierungsregel: jedes Level über dem Gate = −1 Organika pro Distanz-Sol (Min. 1/Sol), Nav-AP skalieren nie. Risiko-/Fehlschlag-Layer geprüft und verworfen (Verschleiß ist deterministisch — SP-basierter Ausgang wäre Doppelbestrafung, Würfel-Fail verletzt "Opportunitätskosten statt Strafe"). Pfadwahl-Interaktion Hangar-first dokumentiert (ausgegraute Missionen als Zugkraft Richtung Labor). Owner-Idee festgehalten: Bar-Begegnungen als Missions-Varianten-Trigger (Cantina-second-Alternative, später konzipieren).
-
-## 2026-07-02 (3)
-
-- **Hangar-Missionskatalog designt (Design fertig, Implementierung ausstehend).** GDD §8b: 13 Missionstypen (Botenflug bis Fernexpedition), Distanz 1–5 Sole einfache Strecke, Kosten 2 Nav-AP + 3 Organika pro Distanz-Sol, Belohnungen über Ressourcen/Credits/Trust-Events/Tile-Aufdeckung/Research-AP/Almanach-Unlock/Gefahren-Milderung. Schiffsrollen: Drohne=Information, Frachter=Güter, Korvette=Schutz. Kenntnis-Gates erzeugen Run-Varianz. Resolution deterministisch (`return_tick = dispatch_tick + 2×sol_distance`, kein Ausgangs-Roll — Risiko läuft über Schiffs-Verschleiß §7); Recall ohne anteilige Belohnung. `destination`-Freitext wird zum `mission_key`. Config-Skizze `config/missions.php` im GDD.
-- **`mission_nav_ap_per_sol` 1 → 2** (`config/game.php`): Dispatch kostet jetzt 2 Navigation-AP pro Distanz-Sol — Staffelung gegen den Nav-Pool (Dist 1–2 ohne Raumfahrer, Dist 3 = kompletter Grundpool, Dist 4–5 nur mit Raumfahrer). GDD-Referenzen (§1.1/§3/§6/§13) angeglichen.
-
-## 2026-07-02 (2)
-
-- **GDD: letzte Flottenorder-Reste aus aktuell-gültigen Abschnitten entfernt.** §2 (Tick-Mechaniken, `fleet_orders`-Bullet), §6 (Limiter-Tabelle), §8b (Entsenden-Button), §13 (Raumfahrer-Rolle: Navigation-AP = Tile-Erkundung + Außenmissions-Dispatch statt "Flottenorders"; Flottenanzahl→Schiffsanzahl; toter Flottenkommandanten-Kasten raus), §17 (Cantina-Dialoge, Almanach-`encounter_prep` auf §9-Kolonistengefahren umgestellt), Fog-of-Information-Tabelle. Die gebannerten §8/§8a bleiben als historische Referenz unverändert.
-- **Schiffs-Verschleiß neu designt (Design fertig, Implementierung ausstehend).** §7 hing an toten Flottenorders; jetzt an Außenmissionen: `wear_per_sol` pro Sol im Zustand `dispatched` (Drohne 1,5 / Frachter 1,0 / Korvette 0,75), Dispatch-Sperre unter 25% SP, Missionsabbruch bei 0 SP (Schiff kehrt flugunfähig zurück, kein Ertrag, nie zerstört), Recall als Schonungs-Entscheidung. Reparatur (1 Construction-AP → +2 SP) bereits implementiert.
 
 ## 2026-07-02
 
 - **GDD-Cleanup: tote Flotten-Referenzen ersetzt.** §1.1 "Designprinzipien" neu geschrieben — Prinzip von "Verteidigung kostet mehr AP" (illustriert an gestrichenen Flottenorders) abgeschwächt zu "Vorsorge kostet AP, das sonst in Wachstum fließt", illustriert an lebenden Mechaniken (Ring-Erkundung vs. Außenmission, Ausbau vs. Reparatur). §9 "Begegnungen & Gefahren" komplett neu: schiffslose Kolonistengefahren (Sturm, Geologische Instabilität, Seuchenausbruch) wirken auf Gebäude-SP + bestehende Trust-Events — Design fertig, Implementierung ausstehend. §2/§6-Tick-Schritt-Referenzen cross-referenziert, tote Burnout-Config-Referenz entfernt.
 - **"Steuern"/"Koloniebeiträge" → "Relaisvergütung".** Narratives Reframing der Housing-Credits-Einnahme (§3/§14/§15): Nexus vergütet die Kolonie für Relais-/Sensor-Infrastruktur der Wohnhabitate — keine Abgabe der Kolonisten. Formel unverändert (`housing_level × 20 Cr/Sol`); nie implementierter `steuerfaktor`-Platzhalter aus der Vertrauensformel entfernt.
 - **Entity-Chips auf Berater- und Kolonie-Screen.** 7 Chip-Stellen ergänzt (Berater-Karten + Hire/Fire-Dialoge, Tile-Panel, Build-Mode-Listen); `entity-chips.css` auf beiden Screens geladen. Dabei Bug gefunden + gefixt: verschachtelte doppelte Anführungszeichen in `<x-entity-chip>`-Attributen (`:label="$seg["label"]"`) brechen Blades Component-Tag-Compiler — Tags landeten als rohes HTML im Output, auch im bereits gemergten Kolonieprotokoll (still kaputt seit Merge). Fix: Skalare vorab in `@php`-Block (Prettier-stabil), alle drei Views live verifiziert.
+- **Hangar-Missionskatalog designt (Design fertig, Implementierung ausstehend).** GDD §8b: 13 Missionstypen (Botenflug bis Fernexpedition), Distanz 1–5 Sole einfache Strecke, Kosten 2 Nav-AP + 3 Organika pro Distanz-Sol, Belohnungen über Ressourcen/Credits/Trust-Events/Tile-Aufdeckung/Research-AP/Almanach-Unlock/Gefahren-Milderung. Schiffsrollen: Drohne=Information, Frachter=Güter, Korvette=Schutz. Kenntnis-Gates erzeugen Run-Varianz. Resolution deterministisch (`return_tick = dispatch_tick + 2×sol_distance`, kein Ausgangs-Roll — Risiko läuft über Schiffs-Verschleiß §7); Recall ohne anteilige Belohnung. `destination`-Freitext wird zum `mission_key`. Config-Skizze `config/missions.php` im GDD.
+- **`mission_nav_ap_per_sol` 1 → 2** (`config/game.php`): Dispatch kostet jetzt 2 Navigation-AP pro Distanz-Sol — Staffelung gegen den Nav-Pool (Dist 1–2 ohne Raumfahrer, Dist 3 = kompletter Grundpool, Dist 4–5 nur mit Raumfahrer). GDD-Referenzen (§1.1/§3/§6/§13) angeglichen.
+- **GDD: letzte Flottenorder-Reste aus aktuell-gültigen Abschnitten entfernt.** §2 (Tick-Mechaniken, `fleet_orders`-Bullet), §6 (Limiter-Tabelle), §8b (Entsenden-Button), §13 (Raumfahrer-Rolle: Navigation-AP = Tile-Erkundung + Außenmissions-Dispatch statt "Flottenorders"; Flottenanzahl→Schiffsanzahl; toter Flottenkommandanten-Kasten raus), §17 (Cantina-Dialoge, Almanach-`encounter_prep` auf §9-Kolonistengefahren umgestellt), Fog-of-Information-Tabelle. Die gebannerten §8/§8a bleiben als historische Referenz unverändert.
+- **Schiffs-Verschleiß neu designt (Design fertig, Implementierung ausstehend).** §7 hing an toten Flottenorders; jetzt an Außenmissionen: `wear_per_sol` pro Sol im Zustand `dispatched` (Drohne 1,5 / Frachter 1,0 / Korvette 0,75), Dispatch-Sperre unter 25% SP, Missionsabbruch bei 0 SP (Schiff kehrt flugunfähig zurück, kein Ertrag, nie zerstört), Recall als Schonungs-Entscheidung. Reparatur (1 Construction-AP → +2 SP) bereits implementiert.
 
 ## 2026-07-01
 
@@ -1357,23 +1307,8 @@ Alle 5 Fixes end-to-end über den echten `/sol/next`-Endpoint verifiziert (nicht
 ## 2026-06-30
 
 - **Einheitliches Sci-Fi-Dialog-System (`dialogs.css`).** Neue globale CSS-Datei für alle `<dialog>`-Elemente im Spiel. Klasse `sol-modal` auf `<dialog>` gesetzt — erzeugt abgeschrägten Top-Right-Corner (clip-path Polygon), roten 3px Left-Accent-Stripe, dunklen Backdrop mit Blur und Drop-Shadow der dem Polygon folgt. PicoCSS-Konflikte (`overflow:auto`, `float:right` auf Close-Button, `border-radius`, `margin`) mit `!important` überschrieben. Beide Layouts (colony + infra) binden `dialogs.css` ein. Angewendet auf: Nexus-Direktiven-Dialog (hexview), Event-Discovery-Dialog (hexview), Schiff-Anfordern-Dialog (hangar).
-
 - **In-Game-Texte: atmosphärische Prosa.** Alle spielerseitigen Beschreibungstexte in `lang/de/` neu geschrieben — weg vom sachlich-funktionalen Stil, hin zu warmem, kolonie-nahem Tonfall (Gebäude aus Sicht der Menschen die darin arbeiten, Ressourcen als Teil des Alltags). `lang/de/resources.php`: Popup-Beschreibungen. `lang/de/techtree.php`: 27 neue `desc_techs_*`-Keys. `lang/de/advisors.php`: Berater als echte Charaktere. `lang/de/colony.php`: Onboarding-Hints und First-Visit-Texte. `lang/de/run.php`: Result-Screen + Nexus-Direktiven im bürokratischen Tonfall. `lang/de/nexusdb.php`: akademisch-präzise Nexus-Behördensprache. Agent-Definition `content-writer.md` um drei klar getrennte Stimmen erweitert: Kolonie (warm), Nexus-Direktiven (kalt-bürokratisch), NexusDB-Almanach (akademisch-präzise).
 - **`lang/en/` vollständig synchronisiert.** 6 bestehende EN-Dateien auf Stand der DE-Version gebracht (fehlende Keys ergänzt, Beschreibungstexte angepasst). 12 neue EN-Dateien angelegt: `advisors`, `nexusdb`, `run`, `lobby`, `events`, `trade`, `trust`, `comm_log`, `entity_chip`, `fleet`, `galaxy`, `validation`.
-
-## 2026-06-29 (4)
-
-- **`game:reset-player` Szenario-Fixes (Runde 2).** Supply-Cap-Werte aller 5 Szenarien korrigiert — Formel: `CC_flat(10) + Housing_Lv×8 + knowledge_bonus_per_level`. Alte Werte waren Schätzungen und schlugen negativ aus (z. B. `SUP -14/58`). Korrekte Caps: pre-phase2=34, phase2=39, near-fail-trust=42, near-deadline=95, objectives-done=78. `exploreTilesAndMoveHarvester()` jetzt mit `includeRing3`-Flag: Ring-3-Tiles werden erkundet und der Harvester auf das erste `regolith_*`-Tile außerhalb der Koloniezone verschoben (Ring-2 enthält oft nur terrain_empty/impassable). SecurityHub-Kürzel `HUB` in `BUILDING_ABBR` ergänzt (Tile zeigte „? 1"). Platzhalterbild `public/img/buildings/security-hub.webp` (Kopie depot.webp) bis echtes Asset geliefert wird.
-
-## 2026-06-29 (3)
-
-- **Finale-Overlay-Redesign.** `sol-report--finale` erhält jetzt einen dunklen Card-Hintergrund (`#111116`) mit farbigem Top-Stripe (Gold bei Win, Rot bei Lose). Glyph vergrößert (4rem) mit Glüheffekt per `text-shadow`. Titel- und Body-Farbe invertiert für den dunklen Hintergrund. Position-Stripe via `::before`-Pseudo-Element — keine Markup-Änderung nötig.
-- **Run-Result-Screen redesigned.** `resources/views/run/result.blade.php` vollständig auf Design-System-Klassen (`.run-result__*`) umgestellt — kein Bootstrap-Inline-Styling mehr. `public/css/infra.css` um `run-result__*`-Klassen erweitert: Status-Banner mit Gold/Rot-Akzent, Score-Block, Objectives-Liste mit nativen `<progress>`-Elementen in Accent-Farbe, Erfüllt-Badge in warmem Gold-Ton.
-- **Debug-Bar: Aktionen-Panel.** Neues Sektion „Aktionen" in der Debug-Bar. Admin kann von der Kolonie-Seite per JS das Finale-Overlay für Win- und Lose-Zustand vorschauen (`debugShowFinale('win'|'lose')`) — injiziert Mock-Daten direkt in den Alpine-State des `solButton`-Components. Außerdem Links „Result (Win-Preview)" / „Result (Lose-Preview)" → `RunResultController` mit `?preview=1`-Bypass (nur Admin + non-Production): zeigt Result-Screen für jeden aktiven Run, ohne diesen tatsächlich abzuschließen.
-
-## 2026-06-29 (2)
-
-- **`game:reset-player` Szenarien vollständig überarbeitet.** Alle Szenarien entsprechen jetzt ihrem deklarierten Spielstand. `phase2` + `near-fail-trust`: Hangar (Lv1) wird gesetzt (Path-Gate für Pilot-Slot). `near-deadline` (Tick 95): Hangar Lv2, Cantina Lv1, SecurityHub Lv1 ergänzt; Trader-Berater (rank 1) hinzugefügt; Ring-1+2-Tiles erkundet; Harvester auf Ring-2-Regolith-Tile verschoben (falls vorhanden). `objectives-done` (Tick 60): Housing Lv3, Hangar Lv2, Cantina Lv2, SecurityHub Lv1; alle 5 Berater (engineer + scientist auf Senior Rang 2, trader Rang 2, strategist Rang 1); Colony-Zone + Ring-2-Tiles komplett erkundet; 3 neue private Hilfsmethoden (`placeHangar`, `placeCantina`, `placeSecurityHub`, `exploreTilesAndMoveHarvester`). `generateDefaultTiles()` wird vor allen Tile-Operationen garantiert aufgerufen.
 
 ## 2026-06-29
 
@@ -1381,11 +1316,11 @@ Alle 5 Fixes end-to-end über den echten `/sol/next`-Endpoint verifiziert (nicht
 - **Sol-Report V2: 3-Screen-Flow.** Sol-Report erweitert auf drei aufeinanderfolgende Screens. Screen 1 (Gruppen-Report) unverändert; „Weiter"-Button führt jetzt zu Screen 2. Screen 2 zeigt Phase-Fortschritt: in Phase 1 die drei Abschluss-Kriterien (CC Lv3, 2 Gebäude Lv2, 3 Berater) mit aktuellem Stand; in Phase 2 die drei Nexus-Direktiven mit Revelations-Mechanik (Direktive erst sichtbar wenn Fortschritt > 0). Screen 3 zeigt „SOL N / startet" als elegante Fade-in-Animation auf dunklem Hintergrund, danach „Mission fortsetzen"-Button.
 - **Fix: `hint_build_priority` erscheint nicht mehr nach Pfadentscheidung.** Hint stumm sobald irgendein Pfadgebäude (31/44/52) platziert ist.
 - **Fix: Bebaubare Tiles visuell klar von unbebaubaren unterscheidbar.** Koloniezone-Tiles (`is_colony_zone=true, terrain_empty`) neu `#eaedf5` (deutlich heller), Explorations-Zone bleibt `#c8cdd6`. Neue Konstanten `BUILDABLE_COLOR`/`BUILDABLE_STROKE` in `colony-hexgrid.js`.
-
-## 2026-06-28 (2)
-
-- **Phase-Fortschritt im Kolonie-View.** `ColonyController::computePhaseProgress()` berechnet Phase-1-Kriterien (CC Lv3 / 2 Gebäude Lv2 / 3 Berater) oder Phase-2-Direktiven (Objectives mit Revelations-Mechanik). Ergebnis in `window.__colonyViewData` eingebettet und nach jedem Level-Up reaktiv aktualisiert. Anzeige als Pill-Button (`P1 — 2/3` / `P2 — 0/3`) in der neuen `canvas-info-bar` unterhalb des Hex-Grids. Klick öffnet `<dialog>` mit vollständiger Liste. Legende ebenfalls in die info-bar integriert (einheitliches Pill-Styling, kein `position:fixed` mehr auf Desktop).
-- **`game:reset-player` Szenario-Fixes.** `pre-phase2`: Regolith 30 → 150, damit Spieler sofort Hangar bauen und Pilot anstellen kann (kein Sol-Warten). game-designer-Agent: Szenario-Pflege-Hinweis bei Wertänderungen ergänzt.
+- **`game:reset-player` Szenario-Fixes (Runde 2).** Supply-Cap-Werte aller 5 Szenarien korrigiert — Formel: `CC_flat(10) + Housing_Lv×8 + knowledge_bonus_per_level`. Alte Werte waren Schätzungen und schlugen negativ aus (z. B. `SUP -14/58`). Korrekte Caps: pre-phase2=34, phase2=39, near-fail-trust=42, near-deadline=95, objectives-done=78. `exploreTilesAndMoveHarvester()` jetzt mit `includeRing3`-Flag: Ring-3-Tiles werden erkundet und der Harvester auf das erste `regolith_*`-Tile außerhalb der Koloniezone verschoben (Ring-2 enthält oft nur terrain_empty/impassable). SecurityHub-Kürzel `HUB` in `BUILDING_ABBR` ergänzt (Tile zeigte „? 1"). Platzhalterbild `public/img/buildings/security-hub.webp` (Kopie depot.webp) bis echtes Asset geliefert wird.
+- **Finale-Overlay-Redesign.** `sol-report--finale` erhält jetzt einen dunklen Card-Hintergrund (`#111116`) mit farbigem Top-Stripe (Gold bei Win, Rot bei Lose). Glyph vergrößert (4rem) mit Glüheffekt per `text-shadow`. Titel- und Body-Farbe invertiert für den dunklen Hintergrund. Position-Stripe via `::before`-Pseudo-Element — keine Markup-Änderung nötig.
+- **Run-Result-Screen redesigned.** `resources/views/run/result.blade.php` vollständig auf Design-System-Klassen (`.run-result__*`) umgestellt — kein Bootstrap-Inline-Styling mehr. `public/css/infra.css` um `run-result__*`-Klassen erweitert: Status-Banner mit Gold/Rot-Akzent, Score-Block, Objectives-Liste mit nativen `<progress>`-Elementen in Accent-Farbe, Erfüllt-Badge in warmem Gold-Ton.
+- **Debug-Bar: Aktionen-Panel.** Neues Sektion „Aktionen" in der Debug-Bar. Admin kann von der Kolonie-Seite per JS das Finale-Overlay für Win- und Lose-Zustand vorschauen (`debugShowFinale('win'|'lose')`) — injiziert Mock-Daten direkt in den Alpine-State des `solButton`-Components. Außerdem Links „Result (Win-Preview)" / „Result (Lose-Preview)" → `RunResultController` mit `?preview=1`-Bypass (nur Admin + non-Production): zeigt Result-Screen für jeden aktiven Run, ohne diesen tatsächlich abzuschließen.
+- **`game:reset-player` Szenarien vollständig überarbeitet.** Alle Szenarien entsprechen jetzt ihrem deklarierten Spielstand. `phase2` + `near-fail-trust`: Hangar (Lv1) wird gesetzt (Path-Gate für Pilot-Slot). `near-deadline` (Tick 95): Hangar Lv2, Cantina Lv1, SecurityHub Lv1 ergänzt; Trader-Berater (rank 1) hinzugefügt; Ring-1+2-Tiles erkundet; Harvester auf Ring-2-Regolith-Tile verschoben (falls vorhanden). `objectives-done` (Tick 60): Housing Lv3, Hangar Lv2, Cantina Lv2, SecurityHub Lv1; alle 5 Berater (engineer + scientist auf Senior Rang 2, trader Rang 2, strategist Rang 1); Colony-Zone + Ring-2-Tiles komplett erkundet; 3 neue private Hilfsmethoden (`placeHangar`, `placeCantina`, `placeSecurityHub`, `exploreTilesAndMoveHarvester`). `generateDefaultTiles()` wird vor allen Tile-Operationen garantiert aufgerufen.
 
 ## 2026-06-28
 
@@ -1395,6 +1330,8 @@ Alle 5 Fixes end-to-end über den echten `/sol/next`-Endpoint verifiziert (nicht
 - **Cantina-Mechanik: Economy-AP-Sink + Bar-Level-Progression + Konsul-Rang-Effekte.** Bar-Angebote annehmen kostet jetzt 1 Wirtschafts-AP (sichtbar als ÖAP-Chip im Angebots-Modal). Bar-Level 1–5 steuert `level_max_concurrent` (2–6 gleichzeitige Angebote) und `level_offer_duration` (2–4 Sole Laufzeit). Konsul-Rang 1–3 beeinflusst Rabatt (10–30%), Gastanzahl und Werkstoffe-Bias bei Rang 3 (50% Chance auf Werkstoffe statt zufälliger Ressource). Dead code `trade.ap_cost_threshold` (Player-Marketplace-Relikt) entfernt. `BarService` verwendet `PersonellService` für AP-Check + AP-Lock in Transaction. GDD §12 Kanal 1 aktualisiert.
 - **Playtest-Fixes 2026-06-28** (vier Bugfixes + Balancing aus Playtest Sol 4/5). (1) Harvester-Transit-Bug behoben: `pending_until_tick` auf `getTick()` statt `+1` gesetzt — Harvester kam bisher erst in Sol 3 an statt Sol 2. (2) Agrardom-Gate für Pfad-Gebäude: Analytiklabor/Hangar/Cantina können nicht gebaut werden bevor Agrardom platziert ist (`placeBuilding()` + `availableBuildings()` + Fehlermeldung `error_agrardom_required`). (3) Hint `cc_invest` Sol-1 unterdrückt wenn Agrardom fehlt — Spieler wurde fälschlicherweise zu CC-Invest statt Agrardom-Bau geleitet. (4) Pfadgebäude-Balancing (game-designer): Hangar 6→4 Supply, 80+25Wk→90Rg; Cantina 4→6 Supply, 50→70Rg; Analytiklabor unverändert (8 Supply, 80Rg). Werkstoffe-Anforderung für alle CC-Lv2-Pfadgebäude entfernt. GDD §4/§6/§13 + config/buildings.php aktualisiert. (5) Harvester Multi-Sol-Transit: game-designer entschied 1-Sol-flat bleibt (AP/Hex skaliert bereits mit Distanz; Multi-Sol wäre Doppelmalus).
 - **Onboarding-Hint-Texte überarbeitet** — alle 25 Hint- und First-Visit-Texte mit mehr Stimme und Lore-Bezug versehen.
+- **Phase-Fortschritt im Kolonie-View.** `ColonyController::computePhaseProgress()` berechnet Phase-1-Kriterien (CC Lv3 / 2 Gebäude Lv2 / 3 Berater) oder Phase-2-Direktiven (Objectives mit Revelations-Mechanik). Ergebnis in `window.__colonyViewData` eingebettet und nach jedem Level-Up reaktiv aktualisiert. Anzeige als Pill-Button (`P1 — 2/3` / `P2 — 0/3`) in der neuen `canvas-info-bar` unterhalb des Hex-Grids. Klick öffnet `<dialog>` mit vollständiger Liste. Legende ebenfalls in die info-bar integriert (einheitliches Pill-Styling, kein `position:fixed` mehr auf Desktop).
+- **`game:reset-player` Szenario-Fixes.** `pre-phase2`: Regolith 30 → 150, damit Spieler sofort Hangar bauen und Pilot anstellen kann (kein Sol-Warten). game-designer-Agent: Szenario-Pflege-Hinweis bei Wertänderungen ergänzt.
 
 ## 2026-06-27
 
@@ -1482,7 +1419,6 @@ Alle 5 Fixes end-to-end über den echten `/sol/next`-Endpoint verifiziert (nicht
 
 - **Sol-Uhr-Bugfix: `runs.current_tick` ist jetzt die einzige Spielzeit-Uhr** — „Sol beenden" erhöhte zwar `run.current_tick` und verarbeitete den Tick, aber die Web-Schicht (Sol-Anzeige, Harvester-`in_transit`, AP-Regeneration) rechnete weiter mit einem zeitbasierten Legacy-Tick (~20000, Tage seit Epoch). Folge: Sol-Zähler blieb auf 1 statt auf 2 zu springen, Harvester produzierte nach dem Verlegen nie wieder (pending_until_tick im falschen Maßstab), und Bau-AP regenerierten nicht pro Sol. Fix: `TickService` wird im HTTP-Request request-scoped auf `run.current_tick` des aktiven Runs gebunden (Console/`game:tick` unverändert, setzt den Tick eh explizit). Sol-Anzeige = `current_tick + 1` (Run-Start = Sol 1) über neue `BaseController::currentSol()`; `since_tick` ist fürs Display entkoppelt. Damit laufen Anzeige, Decay, Produktion, Merchant, Fleet, AP-Lock und Run-Ende auf derselben Uhr.
 - **Onboarding: Brücken-Hint „Sol beenden" (Rang 9) gegen den Sol-1-Leerlauf** — nach erledigten Sol-1-Aktionen (Baumeister da, Harvester verlegt, kein dringender Repair) gab es bei `current_tick=0` keinen Hint mehr → neue Spieler wussten nicht, dass „Sol beenden" der nächste Schritt ist. Neuer `hint_end_sol` füllt diese Lücke, ist selbst-clearend (nur Sol 1, verschwindet nach dem ersten Sol-Wechsel), nie dismissbar, niedrigste Priorität (alle echten To-dos gehen vor). game-designer-Spec. Zusätzlich: Da die Tick-Gates durch den Uhr-Fix erstmals real wirksam sind, `hint_cc_upgrade_after_tick` von 2 auf 1 gesenkt (CC-Ausbau-Hint ab Sol 2 statt Sol 3), damit Sol 2 nicht in dieselbe Lücke fällt.
-
 - **Reparieren/Ausbauen-Buttons mit eingebetteter Segment-Fortschrittsleiste** — die Colony-Aktionsbuttons tragen jetzt eine segmentierte Fortschrittsleiste in der Button-Unterkante: Reparieren zeigt den Gebäude-Zustand (1 Segment = 1 Statuspunkt, weiß auf rot), Ausbauen den Level-up-Fortschritt (1 Segment = 1 Bau-AP, grün). Lücken zwischen den Segmenten wirken als Notches. Auf Desktop leuchtet beim Hovern das nächste Segment als +1-Vorschau-Ghost (via `@media (hover: hover)` gegated, kann auf Touch nicht hängenbleiben). Voll instand → kein Reparieren-Button, keine Leiste.
 - **Button-Labels entschlackt** — numerische Status-Texte raus, da aus den Leisten ablesbar (game-designer-Spec): `Reparieren (85 %)` + Sublabel `+5 % Zustand` → einzeilig `Reparieren +5 %` (Klick-*Wirkung* bleibt, plattformsicher auch auf Touch ohne Hover-Ghost); `Ausbauen (5/10 AP)` → `Ausbauen 5/10` (Fortschritt-bis-Level-up bleibt, da variable Segmentzahl schlecht abzählbar). AP-Kosten-Chip `1 AP` unverändert.
 - **Colony-Sidebar umstrukturiert** (game-designer + ui-specialist) — Gebäudename + Level-Badge wandern als Kontext-Header (`.tile-panel-title`) ganz nach oben über die Buttons (Identität vor Aktion, auch auf Mobile sichtbar). Max-Stufe nur noch inline am Badge (`Lv. 1 / 5`) und nur bei tatsächlich begrenzten Gebäuden. Gebäude/Terrain-Tabs entfallen: bebautes Tile ist gebäude-zentriert (Terrain in zugeklapptem `<details>`-Disclosure „Terrain & Standort"), leeres Tile terrain-zentriert/flach. Redundanter „Erkundet"-Chip bei bebauten Tiles ausgeblendet, Koordinaten ins Disclosure verschoben. Swipe-Tab-Flip + `tileTab`/`onTilePanel`/`panelTouch*` aus `colony-hexgrid.js` entfernt; verwaiste Lang-Keys (`tab_building`/`tab_terrain`/`max_level`/`condition`/`ap_invested`) aufgeräumt.
@@ -1501,11 +1437,8 @@ Alle 5 Fixes end-to-end über den echten `/sol/next`-Endpoint verifiziert (nicht
 
 - **Schiffsreparatur auf Fixkosten vereinheitlicht** — Hangar-Reparatur kostet jetzt fix 1 Bau-AP pro Klick (→ +2 Statuspunkte), statt einer spielergewählten AP-Menge (Range 1–10). Gleiche Interaktion wie Gebäude-Reparatur, damit sich „Reparieren" spielweit konsistent anfühlt (game-designer-Empfehlung: diskrete Wirkung → fix, kontinuierlicher Output → dosierbar). Repair-Button bekommt den AP-Kosten-Chip; AP-Eingabe-Modal entfernt. Controller zieht echtes 1 Bau-AP ab (vorher kein AP-Lock — GDD-Lücke geschlossen). GDD §8 + design-guide §5.5 aktualisiert. Tests angepasst (Service/Controller, obsolete AP-Mengen-Tests entfernt). Dispatch/Nexus-Anfrage bleiben dosierbar (kontinuierlicher Bonus).
 - **In-Run-Screens gegen Pending-Runs abgesichert** — neue Middleware `run.started` (`EnsureRunStarted`) leitet auf die Lobby um, wenn kein aktiver Run mit `started_at` existiert (frisch erstellter Run ist `active` aber pending bis „Mission starten"). Behebt die Sackgasse, dass man die Kolonieansicht eines noch nicht gestarteten Runs öffnen konnte — ohne Sol-Button (Run-UI ist auf `started_at` gated). Gilt für colony/techtree/advisors/comm-log/nexus-db (Screens); `sol.next` behält seine eigene 404-Logik. AJAX-Aufrufe erhalten 409 + `redirect`. Info-Alert in der Lobby + `layouts.infra`.
-
 - **AP-Kosten-Chips an Aktionsbuttons** — jeder AP-verbrauchende Button zeigt die Kosten vorab als Chip (optisch wie die AP-Chips der Resource Bar: Bau=grün, Nav=blau). Wiederverwendbares Partial `partials/ap-cost-chip.blade.php` (`amount`+`type` oder `label`). Colony-Buttons umgesetzt: Erkunden (1 Nav), Sondieren (2 Nav), Reparieren/Ausbauen/Bauen (1 Bau), Verlegen (1 AP/Feld, distanzabhängig). Button-Layout auf Flex-Row (Label links, Chip rechts) umgestellt; redundante „1 AP"-Sub-Labels entfernt. Konvention in `docs/design-guide.md` §5.5 verankert (gilt screen-übergreifend). Render-Test ergänzt.
-
 - **Regressionstests Colony-Sidebar** — `BuildingInvestTest` (Levelup: AP-Fortschritt, Level-Schwelle setzt `ap_spend`→0 + Zustand→max, max_level-Block, Protokoll-Event) und `ColonyViewTest` (Render-Smoke: `colony.view` liefert 200 mit Tab-Markup + Repair/Invest-Wiring). Schließt die Coverage-Lücke für den Levelup-Endpoint; verifiziert die Logik hinter den manuellen Repair-/Levelup-Checks. 6 Tests, gesamt 647 grün.
-
 - **Pre-commit Lint-Hooks** — `.githooks/pre-commit` lintet vor jedem Commit: PHP via Laravel Pint (Auto-Fix), JS/CSS via Prettier (Auto-Fix), Blade via Prettier `--check` (blockt, kein Auto-Write — Plugin zu aggressiv für Alpine-Templates). Aktivierung pro Clone: `npm install && git config core.hooksPath .githooks`. Einmalige Baselines: Prettier über `public/js`+`public/css`, Pint über `app/tests/config/lang/routes/tools` (`database/migrations` dauerhaft ausgeschlossen). Configs: `.prettierrc.json`, `.prettierignore`, `pint.json`. Lint-Konventionen in `docs/code-style.md` dokumentiert; alle Code-Subagenten (`backend-coder`, `game-developer`, `ui-specialist`, `db-migration-agent`, `content-writer`, `qa-tester`) um einen „Code-Style (Linter)"-Block ergänzt (Kernregel: nie vertikal ausrichten — Pint/Prettier kollabieren ausgerichtete `=>`/Keys).
 - **Tile-Sidebar Refactoring (Clean Code)** — Markup/CSS-Gerüst der Sidebar bereinigt: `selectedBuilding`-Getter ersetzt ~20× wiederholtes `buildingForTile(selectedTile)`; Prozent-Logik in Helfer `conditionPct`/`apProgressPct`/`resourcePct` statt dupliziertem Inline-`Math.round`; `buildingCanLevelUp`-Helfer statt wiederholter Level-Bedingung; redundanter Wrapper `tile-info-container` aufgelöst (x-effect/Swipe direkt auf `tile-tab-body`); Inline-`style` entfernt; Klassennamen vereinheitlicht (`sidebar-* → tile-*`, nur sidebar-lokale Klassen; geteiltes `building-detail`/`sidebar-level-badge` unberührt). CSS: tote Regeln (`.sidebar-section-title`, `.sidebar-building-name`, `.build-btn*`) und überschattete Duplikate (`.tile-panel dl/dt/dd`, `.tile-panel-body h3`) entfernt, verwaiste schließende Klammer im sol-overlay-Block korrigiert.
 - **Tile-Sidebar in Tabs aufgeteilt** — bei bebauten Tiles trennen jetzt zwei Tabs „Gebäude" (Default) und „Terrain" den Inhalt, statt alles untereinander zu stapeln (Gebäude-Info rutschte vorher unter die Terrain-Info, Scrollen nötig). Tabs nur sichtbar wenn ein Gebäude auf dem Tile steht; leeres Terrain zeigt seine Info direkt. Mobile: horizontales Swipen wechselt die Tabs. Doppelte `TYP`-Zeile entfernt (Überschrift deckt sie ab). Redundante „TILE-INFO"-Kopfzeile in der normalen Tile-Ansicht ausgeblendet (nur noch im Bau-/Harvester-Modus). Action-Buttons stapeln jetzt vertikal in voller Breite → Repair-Sub-Label („1 AP → +5 % Zustand") bricht nicht mehr um.
@@ -1522,7 +1455,6 @@ Alle 5 Fixes end-to-end über den echten `/sol/next`-Endpoint verifiziert (nicht
 - **Mobile-First-Audit** — komplettes Frontend auditiert; Findings als Task-Liste: 100dvh-Umstellung, Touch-Targets, Popup-Touch-Verhalten, Breakpoint-Konsolidierung, Infra-Screens-Migration auf PicoCSS (danach Bootstrap-Entfernung).
 - **Mobile-First-Fixes (Audit-Tasks)** — `100vh` → `100dvh` mit Fallback (Hex-Layout, Cantina-Viewport, Hangar-/Berater-Karten, Bar-Backdrop via `inset:0`); Swipe-/Carousel-Dots auf 24px-Hitbox vergrößert (sichtbarer Punkt via `::before`); Chip-Popups schließen per `@click.outside` (7 Stellen); gesperrte Nav-Items (Cantina/Hangar) zeigen Schloss-Icon, im Mobile-Flyout zusätzlich den Sperr-Grund als Subzeile.
 - **Breakpoints konsolidiert** — verbindliches Set 599/767/899 (max-width) bzw. 768/900 (min-width); Techtree 640/480 → 599 (CSS + `isMobile`-JS), `max-width:900` → 899 (Doppel-Match bei exakt 900px behoben); neue Sektion „Responsive Breakpoints" im Design Guide inkl. Mobile-First-Konvention.
-
 - **Harvester-Transit (1-Sol Verzögerung)** — Verlegen setzt `pending_until_tick` (Migration); in-transit Harvester produziert nicht (`GameTick`), ist nicht erneut verlegbar; Transit-Badge "HV →" im Grid; Controller blockiert Doppelmove; 6 Feature-Tests (`HarvesterTransitTest`).
 - **Baumeister-Dialog neu gestaltet** — Hire-Dialog zeigt Portrait, Name, JUNIOR-Badge, Beschreibung, AP-Typ, Einmalkosten, Unterhalt/Sol; PicoCSS-`<dialog>`-Override behebt Fullscreen-Bug; `AdvisorController::buildSlots()` liefert `desc`, `junior_ap`, `junior_upkeep`.
 - **Mobile: Colony-Zone-Viewport & SVG-Pan** — Hex-Grid clippt ViewBox auf Colony-Zone + Ring-3-Randstreifen (größere, tappbare Tiles); Touch-Drag verschiebt ViewBox um Ring-3-Tiles (Regolith-Ziele) zu erreichen; Pan-State überlebt Redraws.
@@ -1537,12 +1469,9 @@ Alle 5 Fixes end-to-end über den echten `/sol/next`-Endpoint verifiziert (nicht
 - **Koloniezone via CC-Level freigeschaltet** — Ring 2 ist ab Start erkundet, aber erst ab CC Level 2 bebaubar (`assignColonyZone` beim Setup verdrahtet). Regolith existiert nur außerhalb der Koloniezone; vorerkundetes Ring-3-Tile (3,0) als garantiertes erstes Harvester-Ziel. Tile (1,0) in der Koloniezone von Regolith auf Terrain korrigiert.
 - **`game:reset-player` zuverlässig gemacht** — Auto-Seed wenn Dev-DB leer ist (kein "User not found: Bart" mehr nach `migrate:fresh`). Zwei stille Phantom-Deletes gefixt: `locked_actionpoints` (Spalte heißt `scope_id`, nicht `colony_id`) und `run_objectives` (keyed by `run_id`) — SQLite interpretiert unbekannte Spalten in WHERE still als String-Literal und löschte nichts; alte AP-Locks blieben dadurch nach Reset aktiv ("keine Bau-AP übrig").
 - **UI-Detail**: AP-Investitionsbalken wird bei Gebäuden auf Max-Level ausgeblendet (Harvester Lv 1/1 zeigte verwirrend "AP investiert 0/10").
-
 - **Sol-1 Startszenario: alle drei Gebäude Level 1 beschädigt** — CC, Harvester und Wohnhabitat starten auf Level 1 mit `status_points=16/20` (80% Zustand). Gebäude funktionieren voll, zeigen aber sichtbare Beschädigung; natürlicher Verfall macht Reparatur nach ~5–10 Sols nötig. Repair-Mechanik (AP → `status_points`) folgt in Phase 4. Hint 2 neu: "Kommandozentrale auf Level 2 ausbauen" (schaltet zweiten Berater-Slot frei) statt "Wohnhabitat fertigbauen". `game:reset-player`-Artisan-Command (Dev-Tool): setzt kompletten Spielstand zurück auf Sol 1 ohne erneute Registrierung. Weitere Sol-1-Fixes: Root-Redirect `/` → Lobby (war `/galaxy` → 404), Hint-1-Link → `/advisors` (war `/techtree/personell` → 404), Hint 4–6 nutzen Run-lokalen Sol-Zähler statt globalem Tick.
 - **Kolonien ohne Planeten** (Migration): `glx_colonies.system_object_id` nullable — Koloniengründung benötigt keinen zugewiesenen Planeten mehr in `glx_system_objects`. Beide Views (`v_glx_colonies`, `v_trade_resources`) via SQLite-Recreate-Pattern migriert.
-
 - **Playtest-Blocker Sol 1 behoben** (4 Fixes): Run startet jetzt bei `current_tick=0` statt globalem Tick; Nexus-Briefing zeigt Sol 0. `OnboardingService` seeded 19 Starttiles (Ring 0/1 colony_zone + Ring-2-Fog) inkl. Regolith-Tile für Harvester-Platzierung. Onboarding-Hint 1 = Baumeister einstellen (kein Tick-Threshold), Hint 2 = Wohnhabitat platzieren — Reihenfolge korrigiert. `lang/de/validation.php` ergänzt (war komplett fehlend → Validierungsfehler zeigten Rohkeys). Globaler CSRF-Fix in `tests/TestCase.php` behebt 138 pre-existing HTTP-Test-Failures.
-
 - **AP-Grundwert implementiert** (GDD §13): `PersonellService::getTotalActionPoints()` addiert jetzt 6 Basis-AP für alle Bereiche (Bau/Forschung/Wirtschaft/Strategie), unabhängig von Beratern. Neuer Config-Key `game.ap.base = 6`. Verhindert Deadlocks zu Spielbeginn. Alle betroffenen Tests (`PersonellServiceTest`, `TradeApTest`) auf neue Baseline angepasst.
 - **Onboarding-Startszenario überarbeitet**: Harvester (ID 27) und Wohndepot (ID 28) werden beim Setup nicht mehr auf Level 1 gesetzt, sondern als `level=0, ap_spend=7` (7/10 AP bereits investiert) und `tile_x=null` vorseeded. Spieler muss Sol 1 beide Gebäude fertigstellen und platzieren. Narrativ: Spieler übernimmt Kolonie im Aufbau. `OnboardingTest` + `OnboardingE2ETest` entsprechend aktualisiert.
 - **Harvester versetzen: distanzbasierte AP-Kosten** — Kolonie-Controller berechnet Hex-Distanz (axiale Koordinaten) zwischen altem und neuem Tile; Kosten = 1 Bau-AP pro Tile-Distanz. Neuer Hilfs-Methode `hexDistance()`. I18n-String (`onboarding_trigger_harvester_move`) aktualisiert.
@@ -1550,7 +1479,6 @@ Alle 5 Fixes end-to-end über den echten `/sol/next`-Endpoint verifiziert (nicht
 ## 2026-06-08
 
 - **Cantina: NPC-Portraits** — 15 Charakter-Portraits (`public/img/characters/`) eingebunden. Hotspot-Buttons zeigen Portrait-Karten (160×220px) statt Icon-Kreisen; Modal-Avatar zeigt Portrait statt Person-Icon. `colony.css`: `.has-portrait`-Modifier, `.hotspot-portrait`, `.guest-avatar__portrait`. Dev-Tool (Cantina-Tab): Charakter-Matrix zeigt Thumbnail-Portraits. `informationsagent.webp` → `information_broker.webp` (Slug-Konsistenz).
-
 - **Supply-Redesign: Schiffe kosten kein Supply mehr** (GDD §6): `ResourcesService::getFreeSupply()` berücksichtigt Schiffs-Supply-Kosten nicht länger. `config/ships.php`: `supply_cost` aller Schifftypen auf 0 gesetzt + Docstring aktualisiert. DB via `game:sync-config` synchronisiert. Flottenausbau weiterhin begrenzt durch Hangars/Tiles, Credits, Lieferzeit und Navigator-AP. GDD §6 + §13 entsprechend aktualisiert.
 - **Korvette Trust-Malus gestrichen**: `corvette.trust_per_unit` -1 → 0 — Kolonisten begrüßen Schutz, keine Strafwirkung. GDD §13 Trust-Klammer auf `[0, +30]` angepasst. `TrustServiceTest` entsprechend umgestellt.
 
@@ -1560,7 +1488,6 @@ Alle 5 Fixes end-to-end über den echten `/sol/next`-Endpoint verifiziert (nicht
 - **Cantina, Berater, Handelsroute, Tiefen-Scan**: Log-Beschreibungen zeigen jetzt Kontext — Bar-Tausch ("80 Regolith gegen 200 Credits getauscht."), Berater ohne "Berater"-Präfix mit Kosten ("Analytiker eingestellt. Kosten: 400 CR."), Handelsroute mit Erlös ("+75 CR"), Tiefen-Scan mit Koordinaten ("Sektor (2/0)"). `BarService::acceptOffer` gibt Offer-Details zurück; `AdvisorController` speichert `credits_cost` im Event.
 - **i18n**: `techs_*` Forschungs-Keys (altes Konzept) aus `lang/de/techtree.php` entfernt. `knowledge_*` Kenntnisse bleiben.
 - **techs_* DB-Cleanup**: 10 veraltete `techs_*`-Einträge aus `researches` + abhängige Zeilen aus `colony_researches`, `fleet_researches`, `research_costs` entfernt (Migration `2026_06_07_000001_remove_techs_researches`). `testdata.sqlite.sql` bereinigt. 6 Test-Dateien auf `knowledge_*`-IDs umgestellt. GDD §1/§7 Widersprüche bzgl. Kenntnis-Decay korrigiert: Kenntnisse verfallen nicht, Schiffe haben Decay.
-
 - **Testdaten**: 17 neue `colony_log`-Einträge in `testdata.sqlite.sql` + Dev-DB, decken alle Event-Typen ab.
 - **Phase 3k Entity-Chips** (PR #165): Neue wiederverwendbare Blade-Komponente `<x-entity-chip>` — Inline-Pills mit Hover/Tap-Tooltip (Alpine.js). `CommLogController::buildDescription()` gibt Segment-Array zurück (ADR 0002) statt String. Protokoll-Tab zeigt Gebäude, Kenntnis, Schiff, Ressource, Berater als farbige Chips mit Level + "Aufrufen"-Link → `/nexus-db`. CSS: 6 Typ-Varianten, Tooltip-Positionierung, Mobile-Responsive. Fix: verschachtelter `<a>`-Bug behoben (outer-Element immer `<span>`).
 
@@ -1595,7 +1522,6 @@ Alle 5 Fixes end-to-end über den echten `/sol/next`-Endpoint verifiziert (nicht
 - [ ] lore/tiles.md: `terrain_fog` + `terrain_locked` fehlen im GDD §4a Tile-Typ-Katalog; klären ob DB-gespeicherte Typen oder nur UI-Render-States (→ dann in GDD als UI-only kennzeichnen)
 - [ ] characters/informationsagent.md: Slug auf Deutsch (`informationsagent`) während alle anderen englisch sind — auf `information_broker` umbenennen (inkl. Dateiname)
 - [ ] CLAUDE.md/GDD §14: Erklärung der Moral/Vertrauen-Zweigleisigkeit ergänzen (technisch `moral` in config/DB, UI-Label `Vertrauen` in lang/de)
-
 - **Carousel-Refactor**: Gemeinsame Carousel-Primitives aus Advisors extrahiert in `carousel.css` + `carousel.js`; Berater- und Hangar-Screen nutzen dieselbe Basis
 - **Hangar Mobile-Fix**: Viewport-Calc korrigiert (84px → 100px — nav 60px + resbar ~40px); Pagination-Dots auf Mobile ohne Scrollen sichtbar
 - **GDD-Audit**: Flottenkommandanten-Pfad (Option A, verworfen) aus §13 entfernt; Raumfahrer als colony-scoped AP-Produzent dokumentiert; §8b Hangar-Screen neu; Design-Guide um Carousel-Screen-Typ + jQuery-Entfernung (Mai 2026) ergänzt; `trade_researches` als inaktiv markiert
@@ -1684,62 +1610,36 @@ Technischer Audit durchgeführt (39 Findings). Alle kritischen und hohen Punkte 
 - **Ressourcen-DB-Cleanup**: ENrg (6), LNrg (8), ANrg (10) vollständig entfernt — Migration, `data.sqlite.sql`, `testdata.sqlite.sql`, `fleet_resources`, `trade_resources`, `research_costs` bereinigt.
 - **Testdata-Stabilisierung**: Colony 1 auf realistischen Spielstand aktualisiert (CC lv3, Housing lv2, Depot lv3, ScienceLab lv1, Bar lv0). Werkstoffe/Organika-Startwerte von 0 auf 50 gesetzt. 12 Tests korrigiert.
 
-## 2026-05-29 (Session 2)
-
-- **Design Guide**: `docs/design-guide.md` erstellt — verbindliche Referenz für Farben (`#8c2030` Nouron-Rot), Typografie (Libre Baskerville für H1/H2/Logo, system-ui für alles andere), Spacing-System (8px-Basis), Komponenten (Navbar, Cards, Buttons, Chips), Screen-Typen (Lobby, In-Run, Cantina).
-
-- **Navbar-Migration hell**: Bootstrap-Navbar von `navbar-dark bg-dark` auf helle Variante (`navbar-nouron`) umgestellt. Libre-Baskerville-Logo. Beide Layouts (`app.blade.php` + `colony.blade.php`) migriert. Colony-Layout: Techtree-Navlink ergänzt. Navbar kontextbewusst: Run-Navigation (Galaxis, Flotte etc.), Nexus-Kredit, Sol-Button nur sichtbar wenn aktiver Run + nicht auf Lobby-Route.
-
-- **CSS-Refactor**: Alle Ressourcen-Chip-Styles in eigene `public/css/resources.css` ausgelagert (importiert von `style.css` + `colony.css`). Design-Tokens als CSS Custom Properties in `:root` (`--color-accent`, `--color-bg`, etc.). Sol/AP-Overlay-Styles ergänzt.
-
-- **Ressourcenleiste vereinfacht**: Trust (resource_id=12) aus Bar entfernt (Duplikat mit Colony-Header). Nexus-Kredit aus Navbar in CR-Chip-Popup verschoben (hover/tap). Sol-Chip ohne Max-Wert und ohne Border. Alle Chips einheitliche Größe (`0.82rem`, kein `res-chip--primary` size-jump).
-
-- **Chip-Popups (reusable)**: `resources/views/partials/res-popup.blade.php` — Alpine-Hover/Tap-Popup für alle Chips (SOL, CR, SUP, sekundäre, Nav-AP, Bau-AP, Vertrauen). Beschreibungstexte in `lang/de/resources.php`.
-
-- **Sol-Button Flow**: AP-Check vor Sol-Ende via `GET /sol/remaining-ap`. Confirm-Dialog wenn ungenutzte AP vorhanden (zeigt AP-Aufschlüsselung). Ladescree (Blur-Overlay, Spinner, min. 5 Sekunden). `partials/sol-button.blade.php` als wiederverwendbarer Alpine-Komponent für beide Layouts.
-
-- **Lobby-Fixes**: Dunkle PicoCSS-Karte → hell (`data-theme="light"`). Sol 1938/100 → gecappt auf tick_limit. Run-Nav + Ressourcenleiste auf Lobby-Route ausgeblendet.
-
-- **Techtree-Verbesserungen**: Onboarding-Hint 4 Route `/techtree/research` → `/techtree` (404 gefixt). Hint-Text klarer formuliert. AP-Hinweis unter Progress-Bar wenn `apAvailable = 0` ("Analytiker einstellen" bzw. "Baumeister einstellen").
-
-- **Supply-Kosten im Bau-Dialog**: `supply_cost` wird jetzt im Gebäude-Bau-Panel angezeigt (`X SUP` Badge, nur bei supply_cost > 0).
-
-- **Testdata Springfield bereinigt**: Von korruptem Viel-Gebäude-Stand (Usage 70 >> Cap 26) auf validen Sol-5-Startstand zurückgesetzt — CC Lv1, Harvester Lv1, 1× WH Lv1, Baumeister-Berater, Credits 2700, Supply 18.
-
-- **`game:validate-colony` Artisan Command**: Prüft aktiven Run, Supply-Cap vs. Usage, CC-Level, Trust-Ressource, Tick-Sanity. Exit-Code 1 bei Fehlern (CI-fähig). Aufruf: `php artisan game:validate-colony [colony_id]`.
-
-- **image-gen crop-Feature**: `tools/image-gen/generate.py` — center-crop nach Resize über `crop`-Key in Kategorie-Config.
-
-- **Messages-Screen auf neues Design migriert**: Von `layouts.app` (Bootstrap) auf `layouts.colony` (PicoCSS/Alpine). Bootstrap-Accordion durch Alpine `x-data`/`x-show` ersetzt. Tabs-Partial mit neuem `msg-tabs`-Stil. `messages.css` als eigene CSS-Datei extrahiert (geladen via `@push('styles')` im Tabs-Partial). `msg-*`-CSS aus `resources.css` entfernt (gehört dort nicht hin).
-
-- **Navbar Icon-only auf Mobile**: Nav-Label-Text in `<span class="nav-label">` gewrappt — auf Mobilgeräten (< 768px) via `swipe.css` ausgeblendet, nur Icons bleiben sichtbar. Gilt für beide Layouts.
-
-- **Swipe-Infrastruktur**: `public/js/swipe.js` — zwei Alpine-Komponenten: `swipeNav({prev, next})` (URL-Navigation via Swipe) + `swipeCarousel(count, initial)` (In-Page-Panels, für Berater/Cantina/Hangar geplant). `public/css/swipe.css` — Container, Track, Panel, Dot-Indikatoren. Geladen in `layouts.colony` + `layouts.app`.
-
-- **Messages Swipe-Navigation**: Alle Messages-Views (`inbox`, `outbox`, `archive`, `events`, `news`) haben `swipeNav`-Wrapper — auf Mobile zwischen Tabs hin- und herwischen (Eingang → Ausgang → Archiv → Ereignisse → INNN).
-
-- **Hamburger-Menü (Mobile)**: Unter 600px kollabiert die Colony-Navbar zu Logo + Hamburger-Icon. Flyout-Menü mit allen 5 Nav-Links + Profil/Einstellungen/Abmelden. Hamburger via Alpine `@click.outside` schließbar.
-
-- **Sol-Button Mobile**: Auf Mobile nur auf der Kolonie-View sichtbar (`body.page-colony`). Auf Messages, Techtree, Berater, Cantina ausgeblendet — Sol beenden ist die zentrale Hub-Aktion der Kolonie-View.
-
-- **Messages Mobile**: Tabs-Bar unter 600px ausgeblendet. Stattdessen: aktueller Tab-Name + 5 Dot-Indikatoren. Swipe-Logik via window-level vanilla JS (zuverlässiger als Alpine für touch-Events).
-
 ## 2026-05-29
 
 - **PR #142 Review-Fixes**: ROADMAP Phase-4-TODO Objective Discovery: Sol +5 auf Sol +15 korrigiert (war nach §17.1-Timing-Korrektur nicht mitgezogen). Hook-Kommentar in `pre-merge-check.sh` präzisiert (kein PR-Description-Check vorhanden). `advisor_dialogs.status`-Semantik geschärft: `declined` = explizite Spieler-Ablehnung, `expired` = automatischer Verfall durch Postpone-Maximum oder Timeout — in GDD §17.2 und `game-reference.md` konsistent dokumentiert. CHANGELOG doppelte Leerzeile entfernt. CLAUDE.md abschließendes Newline ergänzt.
+- **Design Guide**: `docs/design-guide.md` erstellt — verbindliche Referenz für Farben (`#8c2030` Nouron-Rot), Typografie (Libre Baskerville für H1/H2/Logo, system-ui für alles andere), Spacing-System (8px-Basis), Komponenten (Navbar, Cards, Buttons, Chips), Screen-Typen (Lobby, In-Run, Cantina).
+- **Navbar-Migration hell**: Bootstrap-Navbar von `navbar-dark bg-dark` auf helle Variante (`navbar-nouron`) umgestellt. Libre-Baskerville-Logo. Beide Layouts (`app.blade.php` + `colony.blade.php`) migriert. Colony-Layout: Techtree-Navlink ergänzt. Navbar kontextbewusst: Run-Navigation (Galaxis, Flotte etc.), Nexus-Kredit, Sol-Button nur sichtbar wenn aktiver Run + nicht auf Lobby-Route.
+- **CSS-Refactor**: Alle Ressourcen-Chip-Styles in eigene `public/css/resources.css` ausgelagert (importiert von `style.css` + `colony.css`). Design-Tokens als CSS Custom Properties in `:root` (`--color-accent`, `--color-bg`, etc.). Sol/AP-Overlay-Styles ergänzt.
+- **Ressourcenleiste vereinfacht**: Trust (resource_id=12) aus Bar entfernt (Duplikat mit Colony-Header). Nexus-Kredit aus Navbar in CR-Chip-Popup verschoben (hover/tap). Sol-Chip ohne Max-Wert und ohne Border. Alle Chips einheitliche Größe (`0.82rem`, kein `res-chip--primary` size-jump).
+- **Chip-Popups (reusable)**: `resources/views/partials/res-popup.blade.php` — Alpine-Hover/Tap-Popup für alle Chips (SOL, CR, SUP, sekundäre, Nav-AP, Bau-AP, Vertrauen). Beschreibungstexte in `lang/de/resources.php`.
+- **Sol-Button Flow**: AP-Check vor Sol-Ende via `GET /sol/remaining-ap`. Confirm-Dialog wenn ungenutzte AP vorhanden (zeigt AP-Aufschlüsselung). Ladescree (Blur-Overlay, Spinner, min. 5 Sekunden). `partials/sol-button.blade.php` als wiederverwendbarer Alpine-Komponent für beide Layouts.
+- **Lobby-Fixes**: Dunkle PicoCSS-Karte → hell (`data-theme="light"`). Sol 1938/100 → gecappt auf tick_limit. Run-Nav + Ressourcenleiste auf Lobby-Route ausgeblendet.
+- **Techtree-Verbesserungen**: Onboarding-Hint 4 Route `/techtree/research` → `/techtree` (404 gefixt). Hint-Text klarer formuliert. AP-Hinweis unter Progress-Bar wenn `apAvailable = 0` ("Analytiker einstellen" bzw. "Baumeister einstellen").
+- **Supply-Kosten im Bau-Dialog**: `supply_cost` wird jetzt im Gebäude-Bau-Panel angezeigt (`X SUP` Badge, nur bei supply_cost > 0).
+- **Testdata Springfield bereinigt**: Von korruptem Viel-Gebäude-Stand (Usage 70 >> Cap 26) auf validen Sol-5-Startstand zurückgesetzt — CC Lv1, Harvester Lv1, 1× WH Lv1, Baumeister-Berater, Credits 2700, Supply 18.
+- **`game:validate-colony` Artisan Command**: Prüft aktiven Run, Supply-Cap vs. Usage, CC-Level, Trust-Ressource, Tick-Sanity. Exit-Code 1 bei Fehlern (CI-fähig). Aufruf: `php artisan game:validate-colony [colony_id]`.
+- **image-gen crop-Feature**: `tools/image-gen/generate.py` — center-crop nach Resize über `crop`-Key in Kategorie-Config.
+- **Messages-Screen auf neues Design migriert**: Von `layouts.app` (Bootstrap) auf `layouts.colony` (PicoCSS/Alpine). Bootstrap-Accordion durch Alpine `x-data`/`x-show` ersetzt. Tabs-Partial mit neuem `msg-tabs`-Stil. `messages.css` als eigene CSS-Datei extrahiert (geladen via `@push('styles')` im Tabs-Partial). `msg-*`-CSS aus `resources.css` entfernt (gehört dort nicht hin).
+- **Navbar Icon-only auf Mobile**: Nav-Label-Text in `<span class="nav-label">` gewrappt — auf Mobilgeräten (< 768px) via `swipe.css` ausgeblendet, nur Icons bleiben sichtbar. Gilt für beide Layouts.
+- **Swipe-Infrastruktur**: `public/js/swipe.js` — zwei Alpine-Komponenten: `swipeNav({prev, next})` (URL-Navigation via Swipe) + `swipeCarousel(count, initial)` (In-Page-Panels, für Berater/Cantina/Hangar geplant). `public/css/swipe.css` — Container, Track, Panel, Dot-Indikatoren. Geladen in `layouts.colony` + `layouts.app`.
+- **Messages Swipe-Navigation**: Alle Messages-Views (`inbox`, `outbox`, `archive`, `events`, `news`) haben `swipeNav`-Wrapper — auf Mobile zwischen Tabs hin- und herwischen (Eingang → Ausgang → Archiv → Ereignisse → INNN).
+- **Hamburger-Menü (Mobile)**: Unter 600px kollabiert die Colony-Navbar zu Logo + Hamburger-Icon. Flyout-Menü mit allen 5 Nav-Links + Profil/Einstellungen/Abmelden. Hamburger via Alpine `@click.outside` schließbar.
+- **Sol-Button Mobile**: Auf Mobile nur auf der Kolonie-View sichtbar (`body.page-colony`). Auf Messages, Techtree, Berater, Cantina ausgeblendet — Sol beenden ist die zentrale Hub-Aktion der Kolonie-View.
+- **Messages Mobile**: Tabs-Bar unter 600px ausgeblendet. Stattdessen: aktueller Tab-Name + 5 Dot-Indikatoren. Swipe-Logik via window-level vanilla JS (zuverlässiger als Alpine für touch-Events).
 
 ## 2026-05-28
 
 - **GDD §17 — Progressive Discovery System**: Drei neue Designmechaniken als roter Faden durch das Spiel festgehalten. §17.1 Objective Discovery: Phase-2-Objectives nicht sofort sichtbar, gestaffelte Enthüllung über Sol +1/+4–5/+8–12, Fallback bei Sol +15 nach Phase-2-Start. §17.2 Advisor Dialogs: Berater als aktive Akteure mit Multi-Sol-Dialogen und AP-Kosten. §17.3 Almanach Unlock: Artikel per Run-Fortschritt freischalten, Lesen gibt einmaligen Wissensbonus (ap_bonus, resource_bonus, knowledge_hint, encounter_prep). §17.4 Implementierungshinweise: 3 neue Tabellen (advisor_dialogs, almanac_articles, run_almanac_unlocks), empfohlene Implementierungsreihenfolge. Phase-4-Eintrag in ROADMAP ergänzt. Nur Dokumentation, kein Code.
-
 - **ROADMAP Phase 4 bereinigt**: Drei veraltete Einträge korrigiert: Rassen-System als abgekündigt markiert (GDD §3, DB-Cleanup-Eintrag ersetzt TODO); klassisches Diplomatie-System (Krieg/Allianz) auf NPC-Vereinbarungen reduziert (inkompatibel mit Singleplayer-Roguelike, GDD §1.1); Nexus-Außenposten-Slot aus Phase 4 entfernt (steht bereits als Phase-5-Hypothese).
-
 - **Sprint B — Run-System Phase 2 (Playtest-Voraussetzung)**: 5 weitere Aufgaben-Typen: `task_self_sufficiency` (Streak: Regolith + Organika + Supply), `task_expedition_coverage` (Counter: erkannte Colony-Zone-Tiles), `task_engineering_output` (Counter: SP-Summe Gebäude), `task_trade_volume` (Counter: gekaufte Händler-Items im Run), `task_combat_record` (Counter: Kampfsiege im Run). Combo-Blacklist: max. 1 Economy-Aufgabe pro Ziehung. Nexus-Interventionen: Warnungen bei Sol-30/50, Berater-Sperre bei Sol-65 (bei 0 Aufgaben), Countdown bei Sol-80. Nexus-Schulden-Fail-State (> 12.000 Cr). UI: Highscore-Tabelle in Lobby (letzte 10 Runs), vollständiger `newRun()`-Flow (Kolonie-Reset inkl. `colony_researches`), Nexus-Kredit-Badge in Navbar (grau/gelb/rot). DB: `innn_events.created_at` ergänzt. QA-Review: Credits/Supply wurden aus falscher Tabelle gelesen (`colony_resources` statt `user_resources`) — gefixt; Score-Clamp auf 0. Task-Keys von Deutsch auf Englisch umbenannt (CLAUDE.md-Konvention). 57 neue Tests, 613 gesamt grün.
-
 - **Sprint A — Run-Struktur (Playtest-Voraussetzung)**: Phase-1-Erkennung (CC Lv3 + 2 Produktionsgebäude Lv2+ + 3 Berater), Phase-2-Start mit Aufgaben-Zuweisung (4 trackbare Typen: Expertenstab, Kreditimperium, Kolonieblüte, Forschungsvorsprung), Aufgaben-Fortschrittstracking pro Sol im GameTick, Sieg-Bedingung (2/3 Aufgaben), Fail-States (Vertrauen < -20, Zeitablauf). Ergebnis-Screen (`/run/{id}/result`) mit Score, Fortschrittsbalken, Sieg/Niederlage-Feedback. DB: `run_objectives`-Tabelle, `phase`/`fail_reason` auf `runs`. 20 neue Tests, 576 gesamt grün.
-
 - **Kommandanten-Zuweisung (Fleet)**: Raumfahrer-Berater kann einer Flotte als Kommandant zugewiesen und abberufen werden. DB-Migration re-added `fleet_id`/`is_commander` auf `advisors`-Tabelle. `PersonellService::assignCommander/removeCommander`, zwei neue Routes (`fleet.commander.assign/remove`). `fleet/config` zeigt Commander-Sektion (Zuweisung, Abberufung, Verfügbarkeitscheck). Berater-Screen zeigt "Auf Flotte"-Chip wenn Raumfahrer als Kommandant aktiv. GDD-TODO §14 erfüllt. 16 neue Tests.
-
 - **CLAUDE.md bereinigt**: Veraltete Statusangaben korrigiert — Berater-Screen, jQuery-Migration und Onboarding-System als abgeschlossen markiert. Abgeschlossen-Liste um Run-System, Lobby, Debug-Bar, Fleet Command Overlay ergänzt. Ausstehend präzisiert: Onboarding-Wizard (kein dedizierter Flow), Kommandanten-Zuweisung UI, Ressourcen-DB-Cleanup (ENrg/LNrg/ANrg).
 
 ## 2026-05-23
@@ -1823,7 +1723,6 @@ Technischer Audit durchgeführt (39 Findings). Alle kritischen und hohen Punkte 
 - **GDD § 15 Onboarding ausgearbeitet**: Fünf konkrete Maßnahmen definiert — Nexus-Briefing (INNN-Event beim Run-Start, Absender "Nexus Command"), Hint-System (zustandsbasierte Hinweis-Leiste, 5 Prioritätsregeln, deaktivierbar), Pulse-Indikator (CSS-Animation `ring-pulse`, bläulich-weiß, an Hint-System gekoppelt), Techtree-Kaltstart (Kacheln nach "verfügbar / gesperrt / vorhanden" gruppiert), Inline-Erklärungen (5 einmalige INNN-Trigger pro Run: Decay, Supply-Cap, Vertrauen, AP-Limit, Harvester-Verlagerung). Technische Anforderungen, Konfigurationsblock (`config/game.php → onboarding`) und offene Design-TODOs ebenfalls dokumentiert.
 - **ROADMAP Phase 3e konkretisiert**: Platzhalter durch 7-Schritt-Task-Breakdown ersetzt (Schritt 1: Infrastruktur/Config → Schritt 7: Integration/Settings). Alle Aufgaben mit Agenten-Zuordnungen und Abhängigkeitsreihenfolge versehen.
 - Kein Code implementiert — reine Design- und Planungsarbeit.
-
 - **Hint-Leiste reaktiv gemacht**: Hint-Bar aus isoliertem `@if($activeHint)`/`x-data`-Block in den `colonyHexView`-Alpine-Scope integriert. Controller-Methoden `exploreTile`, `deepScanTile`, `placeBuilding`, `investBuilding` geben jetzt `activeHint` in jeder Erfolgs-Response zurück. Neuer `resolveHint()`-Helper im Controller übersetzt den Text serverseitig (`text`-Feld). JS: `updateHint(res)` + `dismissHint()`-Methode im Component. Blade: `x-show="activeHint"` + `x-cloak` statt bedingtem Rendering. `ui-specialist.md` mit Muster-Dokumentation ergänzt.
 
 **Phase 3e Implementierung (Schritte 1–4):**
@@ -1851,7 +1750,9 @@ Technischer Audit durchgeführt (39 Findings). Alle kritischen und hohen Punkte 
 - **GDD §4 Bauregeln** (`docs/GDD.md`): Harvester/Regolith-Trennungsregel formal dokumentiert. Neue Tabelle und Bullet-Regeln: Harvester darf ausschließlich auf `regolith_*`-Tiles stehen, reguläre Gebäude nur auf Terrain-Tiles. Querverweis in §4a (Kolonieoberfläche) ergänzt.
 - **Phase 3c — Kolonieaktionen** (PR #93): Drei Kernaktionen implementiert: (1) **Erkunden** — Tile-Typ aufdecken für 1 Nav-AP, kontextsensitiver Button in Sidebar; (2) **Sondieren (Deep Scan)** — Event auf Signal-Tiles aufdecken für 2 Nav-AP; nur ~15–20 % der Exploration-Zone-Tiles senden ein Signal (pulsierender SVG-Indikator, Chip `chip--signal`); (3) **Bauen** — globaler Button im Canvas-Header, Gebäude-Auswahlliste in Sidebar, Platzierung auf Terrain-Tile kostet 1 Construction-AP, danach AP investieren bis Level-Up. `has_signal`-Feld in Tile-Daten: `event_type` bleibt verborgen bis Sondieren. Lokalisierung: `lang/de/colony.php` + `lang/en/colony.php` für alle UI-Strings und Fehlermeldungen. 391 Tests grün.
 
-## 2026-04-26 (Phase 3b: Buildings-Cleanup + Colony-Sidebar Redesign + Hex-Grid Visuals)
+## 2026-04-26
+
+### Phase 3b: Buildings-Cleanup + Colony-Sidebar Redesign + Hex-Grid Visuals
 
 - **Buildings-Cleanup-Migration**: 13 veraltete Gebäude (IDs 42, 45, 48, 51, 53, 54, 55, 56, 64, 65, 66, 68, 70) aus der DB entfernt. Verbleibende 11 Gebäude von `techs_*`-Keys auf `building_*`-Keys umbenannt (GDD §4). CC max_level 10→5 korrigiert. FK-Referenzen in `researches`, `ships`, `personell` bereinigt.
 - **Neue deutsche Namen** (`lang/de/techtree.php`): Alle `building_*`-Keys mit GDD-konformen Bezeichnungen: Kommandozentrale, Harvester, Wohnhabitat, Lagerhalle, Analytik-Labor, Religiöse Stätte, Agrardom, Hangar, Krankenstation, Kolonialdenkmal, Cantina.
@@ -1859,13 +1760,15 @@ Technischer Audit durchgeführt (39 Findings). Alle kritischen und hohen Punkte 
 - **Gebäude-Badges auf Tiles**: SVG-Renderer zeigt 2-Buchstaben-Kürzel (CC, WH, LH, AL, HG …) als dunkles Badge auf belegten Tiles. Event-Tiles erhalten orangenen Dot (top-left, nur nach Tiefenscan). Impassable Tiles werden ohne Rand gerendert.
 - **Demo-Command** `php artisan colony:seed-demo [colony_id]`: Generiert 61 Tiles (Ringe 0–4); Kolonie-Zone (Ringe 1–2) nur Terrain, Exploration-Zone (Ringe 3–4) mit Regolith + Events. Harvester steht auf Regolith-Tile in Ring 3. Design-Entscheidung (Game Designer): Regolith-Tiles sind nicht bebaubar — ausschließlich für den Harvester reserviert (GDD §4).
 
-## 2026-04-25 (Phase 3b: Colony Tile Detail Modal)
+## 2026-04-25
+
+### Phase 3b: Colony Tile Detail Modal
 
 - **Tile Detail Modal** (`<dialog>` + Alpine.js, kein Bootstrap): Klick auf "Details & Aktionen" in der Tile-Sidebar öffnet ein modales Overlay mit Tile-Typ, Status-Chips, Regolith-Leiste sowie — für Tiles mit Gebäude — Name, Level-Badge, Zustandsbalken (rot) und AP-Fortschrittsbalken (grün). Gebäudenamen werden serverseitig via `lang/de/techtree.php` übersetzt.
 - **Controller erweitert**: `ColonyController::hexview()` lädt jetzt `colony_buildings` gejoint mit `buildings`-Stammdaten und übergibt `$buildings` an die View. Zuweisung Gebäude→Tile: CC (building_id=25) immer bei q=0/r=0; weitere Gebäude via `tile_x`/`tile_y` (Phase 3c).
 - Aktionsbuttons (Ausbauen, Erkunden) als Platzhalter vorhanden, deaktiviert bis Phase 3c.
 
-## 2026-04-25 (Phase 3b: Colony Hex-Grid View + UI-Polish)
+### Phase 3b: Colony Hex-Grid View + UI-Polish
 
 - **Colony Hex-Grid View** (`GET /colony/view`): neuer Game-Screen mit interaktivem SVG-Hex-Grid (Axial-Koordinaten, Pointy-top), Alpine.js State-Management, Tile-Sidebar mit Koordinaten/Typ/Ressourcen-Info. Auto-Generierung von Demo-Tiles (Ring 0–3) beim ersten Aufruf. `ColonyTile`-Model + `ColonyTileService` eingeführt.
 - **Neues Layout `layouts/colony.blade.php`**: Alpine.js 3 + PicoCSS 2 via CDN, kein Bootstrap/jQuery. Helles UI (Weiß/Anthrazit/Rot), kompakte Navbar (44px), zentrierte Ressourcenleiste. Veraltete Ressourcentypen (ENRG/LNRG/ANRG) aus der Anzeige gefiltert; alle 6 neuen Ressourcen immer sichtbar, ausgegraut wenn Menge = 0.
@@ -1873,7 +1776,9 @@ Technischer Audit durchgeführt (39 Findings). Alle kritischen und hohen Punkte 
 - **Frontend-Stack final**: Alpine.js + PicoCSS + SVG. Kein Mix mit jQuery/Bootstrap in neuen Screens. Bekanntes Problem beim Einbetten von `@json()` in HTML-Attributen gelöst (via `<script>`-Tag).
 - **Fix**: `remember_token`-Spalte zur `user`-Tabelle hinzugefügt (Laravel Auth-Anforderung, fehlte nach Schema-Import). Migration + schema.sqlite.sql + testdata.sqlite.sql angepasst.
 
-## 2026-04-23 (Design-Sprint: DS-4 Pre-Phase-3b abgeschlossen)
+## 2026-04-23
+
+### Design-Sprint: DS-4 Pre-Phase-3b abgeschlossen
 
 - **Tech-Stack entschieden:** SVG + plain JS für Spielfelder (Hex-Grid, System-Grid), Alpine.js via CDN für UI-Shell, jQuery AJAX für Server-Calls, Blade+AJAX Hybrid Backend mit 8 neuen JSON-Endpunkten.
 - **Hex-Grid:** Axial-Koordinaten (q,r) + Pointy-top. Tile-Typ-Katalog (15 Typen: terrain, regolith, 10 event_*). 5 Planetentypen (rocky, desert, ice, ocean, volcanic) mit unterschiedlichen Event-Pools — alle im ersten Release.
@@ -1885,7 +1790,9 @@ Technischer Audit durchgeführt (39 Findings). Alle kritischen und hohen Punkte 
 - **Kenntnisse:** Level-Modell (Lv1–5) beibehalten, Decay abgeschafft — GDD-Widersprüche §6/§10/§13 damit aufgelöst. Supply-Cap 200 mit CC(50)+Wohnhabitat(48)+Kenntnisse(140) erreichbar.
 - GDD §4a, §4, §6, §8a, §10, §14 entsprechend aktualisiert.
 
-## 2026-04-21 (Design-Sprint: DS-1, DS-2, DS-3 abgeschlossen)
+## 2026-04-21
+
+### Design-Sprint: DS-1, DS-2, DS-3 abgeschlossen
 
 - **DS-1 Kolonieansicht:** Hex-Grid, zwei Zonen (Kolonie + Exploration), CC-Level schaltet Ringe frei (max Lv5, Klein/Mittel/Groß = 2/3/4 Ringe), Harvester als Sondergebäude mit Tile-Position, Organika aus Agrardom, Quellen versiegen graduell. Run-Ende: Vertrauen kritisch → abgesetzt, Nexus-Schulden zu hoch → zurückgerufen.
 - **DS-2 Systemansicht:** 2D top-down Grid 12×12 (unsichtbar, erscheint nur im Flottenbefehlsmodus), Scan/Tiefenscan-Erkundung, fixe Objekte (Stern, Heimatplanet, Sprungtor, Nexus-Außenposten), prozedurale Objekte pro Run.
@@ -1899,13 +1806,15 @@ Technischer Audit durchgeführt (39 Findings). Alle kritischen und hohen Punkte 
 - Test-Suite-Infrastruktur repariert: `testdata.sqlite.sql` in korrekter FK-Dependency-Reihenfolge neu sortiert (Seeder lief bisher mit `PRAGMA foreign_keys = OFF` als Workaround); SQLite-Migrationsbug gefixt (`PRAGMA legacy_alter_table = ON` vor `personell` RENAME verhindert dangling FKs in `personell_costs`)
 - 393 Tests grün (vorher: 403 Errors, 0 Assertions)
 
-## 2026-04-17 (Balancing: Schiffssystem + Berater-Einstellungskosten)
+## 2026-04-17
+
+### Balancing: Schiffssystem + Berater-Einstellungskosten
 
 - Migration 000005: Sonde (ID 85) in `ships` eingeführt; Korvette (37) + Frachter (47) umbenannt (`ship_*`-Präfix); Schiffskosten auf 3 Ressourcen umgestellt (Credits + Werkstoffe + Organika); alte Ship-Kosten für deprecated Schiffe entfernt
 - Berater-Einstellungskosten: 50 Cr → differenziert (300/400/500/350/600 Cr je Typ), alle 5 gleichzeitig kostet 2.150 Cr — echter Day-1-Tradeoff
 - `config/buildings.php` + `config/ships.php`: ungenutztes `credits`-Feld entfernt (Build-Kosten kommen ausschließlich aus `building_costs`/`ship_costs` DB-Tabellen)
 
-## 2026-04-17 (Balancing: AP-Kosten, Regolith-Baukosten, passive Credits, Berater-Upkeep)
+### Balancing: AP-Kosten, Regolith-Baukosten, passive Credits, Berater-Upkeep
 
 - Migration 000003: ap_for_levelup für alle Gebäude kalibriert (CC=10, Standard=20, High-Tech=30)
 - Migration 000004: Regolith als Baukosten für alle Gebäude außer CC+Harvester (40–300 Rg je Gebäude)
@@ -1913,14 +1822,14 @@ Technischer Audit durchgeführt (39 Findings). Alle kritischen und hohen Punkte 
 - GameTick: Berater-Upkeep-Abzug pro Tick (10/50/160 Cr je Rang)
 - config/game.php: `credits`-Block + `advisor.upkeep` ergänzt
 
-## 2026-04-17 (Balancing: Ressourcen, Harvester, Startzustand)
+### Balancing: Ressourcen, Harvester, Startzustand
 
 - Ferum (ID 4) → Werkstoffe (Co), Silikate (ID 5) → Organika (Or): Migration + Lang + Testdata
 - industrieMine → Harvester umbenannt (config, lang)
 - Bar decay_rate: 2.86 → 1.0 (von 7 auf ~20 Ticks bis Verfall)
 - Startzustand: Spieler beginnt mit CC Lv1 + Harvester Lv1 vorgebaut; Startressourcen: Credits + Regolith (Werkstoffe/Organika Startwert 0)
 
-## 2026-04-17 (Implementierung: Kenntnisse-System + GDD §14 Nexus-Mechanik)
+### Implementierung: Kenntnisse-System + GDD §14 Nexus-Mechanik
 
 - **7 Kenntnisse in DB eingeführt** (IDs 90–96, GDD §10): construction, cartography, geology, agronomy, health, trade, defense. Migration `2026_04_17_000001` fügt die Rows in `researches` ein. Kein Decay (decay_rate=0) — Wissen ist dauerhaft.
 - **Decay-Loop überspringt Kenntnisse aktiv** (`whereNotIn` auf `knowledge`-IDs) statt still durch Rate=0 zu laufen.
@@ -1929,26 +1838,30 @@ Technischer Audit durchgeführt (39 Findings). Alle kritischen und hohen Punkte 
 - **GDD §14 erweitert**: Nexus als aktiver Hintergrund-Akteur (Boni/Sanktionen an Schwellwerten, Gnadenfrist-Mechanik Tick 85→95), Tick-Konfiguration (PbM-Modus, tick_duration_hours), Milestone-Warnungen Nexus-gebranded.
 - **Tests**: 8 neue Tests in `KnowledgeServiceTest`. 401 Tests grün.
 
-## 2026-04-17 (Refactoring: Fleet-Commander-Mechanik entfernt, Test-Suite grüngestellt)
+### Refactoring: Fleet-Commander-Mechanik entfernt, Test-Suite grüngestellt
 
 - **Fleet-scoped Berater entfernt**: `assignToFleet`/`unassignFromFleet`/`getFleetCommander` aus `PersonellService` gelöscht. Alle Berater sind jetzt colony-scoped. Flottenerstellung benötigt keinen Kommandant mehr. Migration `2026_04_16_000002` entfernt `fleet_id`/`is_commander` aus `advisors` und `can_command_fleet` aus `personell`.
 - **TestSeeder**: `INSERT OR REPLACE INTO`-Fix verhindert UNIQUE-Constraint-Fehler bei Migrations-Seedern.
 - **Test-Suite**: 395 Tests grün. Alle Testfälle auf neue Konfiguration (Regolith, neue Knowledge-/Ship-IDs, CC-Supply-Cap=10, unique Berater-Constraint) aktualisiert.
 
-## 2026-04-16 (Implementierung: Regolith eingeführt, Tradecenter entfernt)
+## 2026-04-16
+
+### Implementierung: Regolith eingeführt, Tradecenter entfernt
 
 - **Regolith (Rg)** als primäre lokale Bergbau-Ressource eingeführt: Ressource ID 3 von `res_water` auf `res_regolith` umbenannt, Startwert 200, handelbar. DB-Migration + OnboardingService angepasst.
 - **Industriemine** produziert jetzt Regolith (resource_id 3) statt Ferum/Werkstoffe — Config, Seeder und Testdata angepasst.
 - **Tradecenter (building ID 43) entfernt**: aus config/buildings.php, MasterDataSeeder, Migration, Lang-Dateien und testdata.sqlite.sql gelöscht. Trader-Berater und Wirtschafts-Forschung erfordern jetzt Bar (ID 52) als Voraussetzung.
 
-## 2026-04-15 (Design: Flottenbewegung — interstellare Bewegung bewusst nicht implementiert)
+## 2026-04-15
+
+### Design: Flottenbewegung — interstellare Bewegung bewusst nicht implementiert
 
 - **Interstellare Bewegung gestrichen** (GDD §8, ROADMAP): Flotten operieren ausschließlich im eigenen System — bewusste Designentscheidung, kein vergessenes Feature.
 - **Sprungtor als narratives Element** definiert: im System sichtbar, nicht nutzbar, bewachbar (`defend`-Order). Verbindung zur Nexus-Lore (warum siedelt Nexus hier?).
 - **"Gäste von außerhalb"** kommen via Events und Bar — keine Bewegungsmechanik nötig.
 - ROADMAP: Flottenbewegung als erledigt markiert, interstellare Bewegung in "Bewusste Designentscheidungen"-Tabelle aufgenommen.
 
-## 2026-04-15 (Design: Handelsmechanik — Bar als einziger Handelsort, Nexus-Fallback, Lore)
+### Design: Handelsmechanik — Bar als einziger Handelsort, Nexus-Fallback, Lore
 
 - **Handelssystem komplett redesignt** (GDD §11): Bar/Cantina ist der einzige Handelsort — NPC-Gäste, Spieler-zu-Spieler, Kauf und Verkauf alles über dieselbe Mechanik.
 - **Bar-Mechanik:** 0–2 Gäste pro Tick (RNG), Angebote 1–2 Ticks gültig, Credits-gegen-Ressource und Ressource-gegen-Ressource möglich. Spieler-Angebote erscheinen anonym als Gäste.
@@ -1958,7 +1871,7 @@ Technischer Audit durchgeführt (39 Findings). Alle kritischen und hohen Punkte 
 - **Lore-Fundament** erstellt: Nouron = untergegangenes System, Nouronen = Hochkultur, Nexus = menschliche Expansionsinstanz. Narrativ-Referenz unter `docs/narrative/`.
 - **Mission-Einleitungstext** (DE+EN) mit Nexus als Instanz ausgearbeitet.
 
-## 2026-04-15 (Design: Ressourcen-Redesign — Regolith eingeführt, Werkstoffe nur Handel/Events)
+### Design: Ressourcen-Redesign — Regolith eingeführt, Werkstoffe nur Handel/Events
 
 - **Regolith (Rg)** als dritte handelbare Ressource eingeführt (GDD §3): lokal abbaubar durch Industriemine, primäres Baumaterial für Gebäude. Spieler startet mit 200 Rg (Frontier-Depot-Narrativ).
 - **Werkstoffe (Co)** neu positioniert: nicht mehr lokal produzierbar, nur via KI-Händler, Spielerhandel und Events. Verwendungsdomäne: Schiffbau, High-Tech, Reparatur.
@@ -1966,7 +1879,9 @@ Technischer Audit durchgeführt (39 Findings). Alle kritischen und hohen Punkte 
 - **Klare Ressourcen-Domänen** definiert: Regolith = Rohbau, Werkstoffe = High-Tech/Schiffe, Credits = Grundkosten überall.
 - **Singleplayer-Sicherheitsnetz** dokumentiert: KI-Händler garantieren Werkstoffe-Verfügbarkeit; Events sind Bonus, kein Progression-Lock.
 
-## 2026-04-14 (Design: Kenntnisse-Redesign — Freischalt-Techtree + Berater-Zuweisung)
+## 2026-04-14
+
+### Design: Kenntnisse-Redesign — Freischalt-Techtree + Berater-Zuweisung
 
 - **Kenntnisse-System grundlegend neu designt** (GDD §10): Level+Decay-Modell wird durch Freischalt-Techtree ersetzt — Kenntnisse werden einmalig erarbeitet und bleiben permanent. Kein Decay auf Wissen.
 - **Zwei Effekt-Ebenen** definiert: Primäreffekt (immer aktiv nach Freischaltung), Sekundäreffekt (aktiv wenn Kenntnis einem Berater zugewiesen).
@@ -1975,7 +1890,9 @@ Technischer Audit durchgeführt (39 Findings). Alle kritischen und hohen Punkte 
 - **Roadmap Phase 3a** um drei Design-Punkte erweitert: Kenntnisse-Redesign, Handel-Redesign, Flottenbewegung-Redesign — je mit eigenem Branch.
 - Vollständige Berater×Kenntnisse-Matrix (35 Kombinationen) und konkrete Sekundäreffekt-Werte sind TODOs nach erstem Playtest.
 
-## 2026-04-12 (GDD-Review: Inkonsistenzen behoben, techs → knowledge umbenannt)
+## 2026-04-12
+
+### GDD-Review: Inkonsistenzen behoben, techs → knowledge umbenannt
 
 - **CC max_level 10 → 5** in GDD §4 korrigiert (war nur noch dort veraltet).
 - **GDD §2 Tick-Schritt 7** vereinfacht: Formel durch Verweis auf §6 ersetzt (single source of truth).
@@ -1992,7 +1909,9 @@ Technischer Audit durchgeführt (39 Findings). Alle kritischen und hohen Punkte 
 - **GDD §13**: Moralreferenz "Schritt 8" → "Schritt 8b" korrigiert; Querverweis auf Kenntnisse-Moraleffekte in §10 ergänzt.
 - **Sonderfall "Schiffe ohne Hangar"** als TODO in §6 notiert (Events/Handelsdeals als Roguelike-Element, Phase 4+).
 
-## 2026-04-11 (AP-1: Balancing-Review — Supply-System, Kenntnisse, Credits)
+## 2026-04-11
+
+### AP-1: Balancing-Review — Supply-System, Kenntnisse, Credits
 
 - **CC max_level 10 → 5:** Kommandozentrale hat Hard-Cap Level 5 (max. 50 Supply-Cap). GDD und config/buildings.php korrigiert.
 - **CC Supply-Formel: 10 pro Level** (statt pauschal 15): Startsituation CC Lv1 + 1 Wohnhabitat = 18 Supply-Cap (vorher 23). Engerer Einstieg, stärkerer Anreiz für CC-Ausbau.
@@ -2000,7 +1919,9 @@ Technischer Audit durchgeführt (39 Findings). Alle kritischen und hohen Punkte 
 - **Credits-Einnahmen dokumentiert (GDD §3):** Vier Quellen: Kolonistensteuern, Galaktischer Rat (staatliche Subventionen, Name TBD), Handel, Events.
 - **Hangar-Decay-Konsequenz definiert (GDD §7):** Verfallener Hangar macht zugewiesenes Schiff unbrauchbar (nicht zerstört). Reparatur des Hangars reaktiviert das Schiff. Schiff bleibt in der DB erhalten.
 
-## 2026-04-10 (Berater-System: Slot-Implementierung, Stratege, Kommandanten-UI)
+## 2026-04-10
+
+### Berater-System: Slot-Implementierung, Stratege, Kommandanten-UI
 
 - **Berater-System: Slot-System implementiert.** GDD §12 und Implementierung auf einen Stand gebracht: max. 1 Berater pro Typ pro Kolonie (UNIQUE INDEX), CC-Level schaltet Slots frei (CC Lv1 = 1 Slot, max. 5). Berater kosten jetzt korrekt Credits statt Supply — Bug in `PersonellService::hire()` behoben.
 - **Stratege als 5. Beratertyp eingeführt.** DB-Migration, Config-Eintrag (`strategy`-AP-Pool), `PersonellService::resolveType()` und View-Karte ergänzt.
@@ -2008,7 +1929,7 @@ Technischer Audit durchgeführt (39 Findings). Alle kritischen und hohen Punkte 
 - **Testdaten bereinigt:** Von bis zu 19 Beratern pro Typ auf je 1 pro Typ reduziert (entspricht dem Slot-System). Stratege in beide Kolonien aufgenommen.
 - **GDD §12 aktualisiert** (game-designer): Individuen-Prinzip explizit formuliert, Typenbezeichnungen vereinheitlicht, Rang-Tabelle (Junior/Senior/Experte), Credits-Kosten, TODO Kommandanten-UI dokumentiert.
 
-## 2026-04-10 (Design-Sprint Phase 3: Gebäude, Schiffe, Kenntnisse, GDD-Review)
+### Design-Sprint Phase 3: Gebäude, Schiffe, Kenntnisse, GDD-Review
 
 - **Gebäude 25 → 12:** Stark reduziert auf Mini-4X-Kernsortiment. Neue Namen (Cantina, Agrardom, Industriemine, Kolonialdenkmal etc.). Raumwerft + Kampfwerft → **Hangar** (1 Gebäude = 1 Schiffsslot, Supply-begrenzt). Wasser als Ressource gestrichen (durch Versorgung abstrahiert), Wasserextraktor entfernt. Englische Sprachdateien (`lang/en/`) neu erstellt.
 - **Schiffe 6 → 3:** Sonde (unbemannt, kein Supply), Korvette (ex Fighter, 14 Supply), Frachter (ex Transporter, 6 Supply). Ship-Decay abgeschafft — Schiffe werden durch Kampf/Gefahren zerstört, nicht durch Verfall. Hangar-Decay ersetzt den Wartungsdruck.
@@ -2018,24 +1939,32 @@ Technischer Audit durchgeführt (39 Findings). Alle kritischen und hohen Punkte 
 - **Berater-Cap durch CC-Level:** CC Lv1–5 erlaubt 1–5 Berater. Berater kosten Credits, kein Supply — Widerspruch zwischen §6 und §12 aufgelöst.
 - **Phase-1-Bedingung "Supply > 0" entfernt** (trivial, da Supply nie spontan auf 0 fällt).
 
-## 2026-04-09 (Design-Sprint Phase 3: Berater- und AP-System)
+## 2026-04-09
+
+### Design-Sprint Phase 3: Berater- und AP-System
 
 - **Berater-Redesign (GDD §12):** 4 Typen → 5 Typen. Neue Namen: Baumeister, Analytiker, Raumfahrer, Stratege (neu, MilitärAP), Konsul. Navigation und Militär wurden als separate AP-Typen aufgespalten; Handel und Diplomatie unter Konsul/Handel zusammengeführt.
 - **AP-System:** 5 Typen mit Kurznamen (Konstruktion, Analyse, Navigation, Strategie, Handel). Grundwert 6 AP/Tick auch ohne Berater. Max. 5 Berater (einer pro Typ). Level 1–5 mit Sweet Spot bei Level 4.
 - **Upkeep-Mechanik:** Berater kosten Credits/Tick statt Supply. Supply bleibt Kapazitätsdeckel für Gebäude und Schiffe — sauberere konzeptionelle Trennung.
 
-## 2026-04-08 (Design-Sprint Phase 3: Spielkonzept und Ressourcen)
+## 2026-04-08
+
+### Design-Sprint Phase 3: Spielkonzept und Ressourcen
 
 - **Spielkonzept neu ausgerichtet:** Nouron wird von einem 4X-Multiplayer-Online-Spiel zu einem Singleplayer-Roguelike-Mini-4X (FTL/Catan-Stil) umgebaut. Keine Rassen mehr — nur Fraktionen. Kein Battlecruiser/Kreuzer. Async Spielerinteraktion (Forge-of-Empires-Stil).
 - **Run-Struktur definiert (GDD §14):** Jeder Run = Expeditionsmission mit 2 Phasen. Phase 1: Kolonie stabilisieren (CC Lv3, Supply stabil, 3 Berater). Phase 2: 2 von 3 zufälligen Aufgaben aus einem 10er-Pool erfüllen (Tick-Limit 100). Fail States: Versorgungskollaps oder Zeitablauf.
 - **Ressourcenliste überarbeitet (GDD §3):** ENrg/LNrg/ANrg (rassenspezifisch) abgekündigt. Neue Liste: Credits (Cr), Versorgung (Sup), Wasser (W), Werkstoffe (Co), Organika (Or), Moral (M). Kürzel basieren auf englischen Namen für Sprachunabhängigkeit. Exotics als 4. handelbarer Rohstoff für Phase 4+ reserviert.
 
-## 2026-04-07 (AP-0: DB-Reset und Test-Isolation)
+## 2026-04-07
+
+### AP-0: DB-Reset und Test-Isolation
 
 - **`php artisan db:reset`:** Neuer Artisan-Command (AP-0a) — löscht alle Tabellen, führt Migrations aus, befüllt mit Simpsons-Testdaten (via `TestSeeder`). Bestätigungsprompt schützt vor versehentlichem Aufruf; `--force` überspringt ihn.
 - **Test-Isolation fix (AP-0b):** `phpunit.xml` nutzte `DB_DATABASE=:memory:` ohne `force="true"` — `.env.testing` überschrieb den Wert mit `test.db` (Datei). Durch Ergänzung von `force="true"` laufen Tests jetzt korrekt gegen In-Memory-SQLite. `test.db` wird nach einem Testdurchlauf nicht mehr verändert.
 
-## 2026-04-06 (QA-Tests: Ownership, Trade-Clamp, Colony-Rename, Auth-Throttle)
+## 2026-04-06
+
+### QA-Tests: Ownership, Trade-Clamp, Colony-Rename, Auth-Throttle
 
 - **4 neue Feature-Testklassen** mit insgesamt 40 Tests für zuvor unabgedeckte Phase-2-QA-Befunde (CRIT-1, HIGH-2, HIGH-4, MED-3, LOW-1).
 - **CRIT-1 / HIGH-4 (`FleetTransferOwnershipTest`):** `addToFleet`-Endpoint liefert 403 für fremde Flotten; `convoy`/`join`-Orders auf fremde Zielflotten werden mit Validierungsfehler abgelehnt. Happy-Path (eigene Flotte) jeweils abgedeckt.
@@ -2043,20 +1972,20 @@ Technischer Audit durchgeführt (39 Findings). Alle kritischen und hohen Punkte 
 - **MED-3 + Flash-Messenger (`ColonyRenameTest`):** HTML-Injection (Script-Tags, Angle-Brackets, Curly Braces) wird per Regex-Validierung abgelehnt; Grenzwerte (min 2, max 50) und Success-Flash-Message getestet.
 - **LOW-1 + Auth-Flow (`LoginFlowTest`):** Login-Throttle (`throttle:5,1`) blockiert ab dem 6. Versuch mit 429; korrektes Passwort nach Lockout ebenfalls geblockt. Erfolgreicher Login mit Username und Email je separat abgedeckt.
 
-## 2026-04-06 (Flotten auf Galaxiekarte)
+### Flotten auf Galaxiekarte
 
 - **Flotten auf Galaxiekarte:** `GalaxyController::getMapData()` liefert jetzt Layer-3-Einträge für alle Flotten im System-Sichtbereich (Radius 50). Eigene Flotten werden grün dargestellt, fremde gelb — galaxy.js war bereits vorbereitet, Farb-Logik per `obj.attribs.class` ergänzt. `Fleet`-Model um `user()`-Relation erweitert.
 - **Skalierungsprüfung:** System-Radius 50 Einheiten; Speed 4 ≈ 12 Ticks, Speed 1 ≈ 50 Ticks — kein Anpassungsbedarf.
 
-## 2026-04-06 (Colony-UI)
+### Colony-UI
 
 - **Colony-UI:** Neue Route `/colony` mit `ColonyController` und Blade-View. Zeigt Kolonienname, Position und Gründungs-Tick. Umbenennung über PATCH `/colony/name` mit Validierung (min 2, max 50 Zeichen). Schreibt direkt in `glx_colonies` (Colony-Model liest aus View `v_glx_colonies`).
 
-## 2026-04-06 (README überarbeitet)
+### README überarbeitet
 
 - **README:** Testaccounts-Tabelle (Bart/Homer/Marge), DB-Dateien-Übersicht (nouron.db vs. test.db), Artisan-Commands (`game:sync-techs`, `game:tick`), Scheduler-Cron-Snippet, WSL2-Hinweis für Windows-Entwickler, korrekter Test-Aufruf (`--testsuite=Feature`). Twitter-Link auf X aktualisiert, Facebook-Link auf HTTPS.
 
-## 2026-04-06 (Granulare Bypass-Flags)
+### Granulare Bypass-Flags
 
 - **`config/game.php`:** Neuer `bypass`-Block mit drei unabhängigen Flags: `ap_checks`, `resource_costs`, `supply_checks` (je per `.env` steuerbar). Ermöglicht gezieltes Testen einzelner Systeme — z.B. AP-Verhalten testen während Ressourcenkosten deaktiviert bleiben.
 - **`dev_mode` deprecated:** Bleibt als Legacy-Shortcut erhalten, wirft aber `E_USER_DEPRECATED` + Laravel-Log-Warning und expandiert sich in alle drei Bypass-Flags. Wird in einer späteren Version entfernt.
@@ -2064,7 +1993,7 @@ Technischer Audit durchgeführt (39 Findings). Alle kritischen und hohen Punkte 
 - **Alle Verwendungsstellen** auf `game.bypass.*` umgestellt (`FleetService`, `AbstractTechnologyService`, `PersonellService`, `TradeGateway`).
 - **`.env`** nutzt jetzt `GAME_BYPASS_AP/RESOURCES/SUPPLY=true` statt `GAME_DEV_MODE=true`. **`.env.example`** dokumentiert alle Flags mit Test-Szenarien.
 
-## 2026-04-06 (QA-Fixes Phase 2)
+### QA-Fixes Phase 2
 
 - **CRIT-1** `addToFleet`: Ownership-Check ergänzt — fremde Fleet-IDs werden mit 403 abgewiesen.
 - **CRIT-2** AP-Check + AP-Lock in `FleetService::addOrder` in eine DB-Transaktion zusammengefasst (TOCTOU-Schutz).
@@ -2081,7 +2010,7 @@ Technischer Audit durchgeführt (39 Findings). Alle kritischen und hohen Punkte 
 - **LOW-3** Tippfehler `devide` → `divide` in `FleetService::$validOrders`.
 - **LOW-4** `getOrders()`: `orderByRaw()` durch Whitelist-geprüftes `orderBy()` ersetzt.
 
-## 2026-04-06 (Roadmap, GDD und config/game.php abgeglichen)
+### Roadmap, GDD und config/game.php abgeglichen
 
 - **ROADMAP.md aktualisiert:** Phase 1b als abgeschlossen markiert (April 2026). Prio-1-Bug (PersonellService), alle Prio-2-Items (Advisor-UI, Forschungshandel, Einstellungen) und Prio-3-Items (game:sync-techs, Scheduler, Fleet-Orders) als erledigt markiert. Interstellare Flottenbewegung aus Phase 2 entfernt (nur in Phase 3a).
 - **GDD §7 (Decay):** Abschnitt "Schema-Konsequenzen (noch nicht implementiert)" entfernt und durch korrekte Beschreibung des implementierten Schemas ersetzt (max_status_points, decay_rate in Stammdaten; status_points in colony_buildings, fleet_ships, colony_researches).
@@ -2090,33 +2019,37 @@ Technischer Audit durchgeführt (39 Findings). Alle kritischen und hohen Punkte 
 - **GDD §12 (Supply-Kosten):** "noch zu definieren"-Platzhalter durch tatsächliche Werte aus `config/buildings.php`, `config/ships.php` und `config/techs.php` ersetzt.
 - **`config/game.php`:** `fleet.order_costs` um hold, join, convoy (1 AP), defend (2 AP) ergänzt (gemäß Designprinzip "Militarismus ist teuer").
 
-## 2026-04-06 (Scheduler, game:sync-techs, Fleet-Orders vervollständigt)
+### Scheduler, game:sync-techs, Fleet-Orders vervollständigt
 
 - **`game:sync-techs`:** Neuer Artisan-Command synchronisiert `config/ships.php` → `ships`-Tabelle (moving_speed, decay_rate, supply_cost, max_status_points) und `config/buildings.php` → `buildings`-Tabelle (decay_rate, supply_cost, max_status_points, max_level). Zeigt je geänderter Row "alt → neu". `--dry-run`-Option zum Vorschauen. Erster Lauf hat 6 Ships mit `moving_speed=500` (Altlast) auf korrekte Werte gesetzt.
 - **Laravel Scheduler aktiviert:** `routes/console.php` — `game:tick` läuft jetzt täglich um 03:00 Uhr automatisch (cron muss einmalig auf dem Server eingerichtet werden: `* * * * * php artisan schedule:run`).
 - **Fleet-Orders vervollständigt:** `storeOrder`-Validator akzeptiert jetzt `hold`, `convoy`, `defend`, `join` zusätzlich zu `move`, `trade`, `attack`. Jeder neue Order-Typ hat eigene Controller-Logik und UI-Felder im Flotten-Konfigurationsformular. Befehlstyp-Dropdown mit `<optgroup>`-Struktur. Order-Beschreibungszeile unter Formular (zeigt was der Befehl tut).
 - **Lokalisierung `lang/de/fleet.php`:** Neue Sprachdatei für alle Flotten-UI-Texte (Order-Namen, Feldbezeichnungen, Beschreibungen).
 
-## 2026-04-06 (UI-Polishing: Berater, Handel)
+### UI-Polishing: Berater, Handel
 
 - **Berater-Seite umgebaut:** Berater werden jetzt in 4 separaten Cards gruppiert (Ingenieure, Wissenschaftler, Händler, Kommandanten). Jede Card zeigt die eigene AP-Summe und Supply-Kosten im Footer. Auf Desktop 2 Cards nebeneinander. Flottenkommandanten werden mit Flottenname angezeigt; `AdvisorController` lädt jetzt zusätzlich alle `is_commander`-Advisors des Users über alle Flotten. AP-Gesamtübersicht durch kompakte Statuszeile ersetzt. Dicke Farbrahmen entfernt, neutrale Cards.
 - **Trade-Seiten:** Rohstoff-Spalte zeigt jetzt `res-chip` mit Kürzel + Tooltip statt plain Text. Preis-Spalte zeigt Credits-Chip. Restriktions-Spalte zeigt lesbare Badges (Alle/Gruppe/Fraktion/Rasse) statt roher Integers. Tabellenzeilen farblich nach Richtung (Kauf/Verkauf). `table-striped` entfernt.
 - **Shared Partial:** `resources/views/partials/res_chip.blade.php` — wiederverwendbarer Ressourcen-Chip, der dieselbe `.res-chip`-Klasse wie die Ressourcenleiste nutzt.
 
-## 2026-04-06 (Forschungshandel-View, User-Einstellungen, Roadmap Phase 3–5)
+### Forschungshandel-View, User-Einstellungen, Roadmap Phase 3–5
 
 - **Forschungshandel-View:** Neue Route `/trade/researches`, Controller-Methoden `researches()` und `addResearchOffer()` in `TradeController` ergänzt. View analog zu Rohstoff-Handel (Tabelle, Filter, Modal zum Erstellen). `TradeGateway::addResearchOffer/removeResearchOffer` war bereits vorhanden. Hinweis-Banner im Formular: Acceptance-Flow folgt in Phase 3 nach Entscheidung über Mechanik (Level-Transfer vs. Lizenz). Beide Trade-Seiten haben jetzt einen Tab-Header (Rohstoffe / Forschungen).
 - **User-Einstellungen:** `/user/settings` ist nun funktional — Anzeigename und Passwort können geändert werden. Zwei PATCH-Routen (`/user/settings/name`, `/user/settings/password`) mit Validierung und aktuellem-Passwort-Check.
 - **Roadmap Phase 3–5:** Phase 3 in 3a (Balancing/Kernmechaniken), 3b (UI/Almanach) und 3c (Onboarding) unterteilt. Phase 4 ("Das Spiel vertiefen": Diplomatie, Rassen, Gilden, Steuern, Berater) und Phase 5 ("Das Spiel erweitern": Außenposten, neue Schiffstypen, galaktische Politik) neu eingeführt. Alle bisher im GDD als "Phase 3" vermerkten Themen in die neue Struktur überführt.
 
-## 2026-04-05 (Spielsystemanalyse, Advisor-UI, Schiffsgeschwindigkeit)
+## 2026-04-05
+
+### Spielsystemanalyse, Advisor-UI, Schiffsgeschwindigkeit
 
 - **Systemanalyse:** Vollständige Bestandsaufnahme aller Module und Spielmechaniken. Roadmap Phase 2 mit konkreten Befunden, Prioritäten und Design-Klarstellungen (1 Kolonie/Spieler, nur PvP-Schiffskämpfe, keine Kolonisierung) aktualisiert. Phase 3 mit vorgemerkten Themen (UI-Umbau, Almanach, Onboarding, Gebäude-Rework) strukturiert. Design-Entscheidung gegen modulare Schiffe dokumentiert.
 - **Bugfix `PersonellService::hire`:** `ResourcesService` war nicht im Konstruktor deklariert — hätte bei `dev_mode=false` einen Fatal Error ausgelöst. Zudem Supply-Check jetzt in `DB::transaction()` eingebettet, um Race-Condition bei parallelen Requests zu verhindern.
 - **Advisor-UI:** Neue Seite `/advisors` mit AP-Übersicht (Konstruktion/Forschung/Wirtschaft), Beratertabelle (Typ, Rang, AP/Tick, Rang-Fortschritt, Status) und Hire/Fire-Funktion. Ownership-Check beim Entlassen (verhindert, dass fremde Berater entlassen werden können). Nav-Eintrag "Berater" ergänzt.
 - **Schiffsgeschwindigkeit:** `moving_speed` für alle 6 Schiffstypen in `config/ships.php` gesetzt (Fighter 4, Fregatte/Small Transporter 3, Battlecruiser/Medium Transporter 2, Large Transporter 1). `FleetService::calcFleetSpeed()` war bereits korrekt implementiert.
 
-## 2026-04-04 (INNN Ereignisse — Polishing)
+## 2026-04-04
+
+### INNN Ereignisse — Polishing
 
 - **Platzhalter-Fix:** `tech_id` in Event-Parametern wird jetzt gegen Building → Research → Ship aufgelöst (vorher nur Building → "Tech #34" bei Forschungs-/Schiff-Events).
 - **Fleet-Name:** Fleet-Events zeigen jetzt den Fleet-Namen statt "Flotte #X".
@@ -2124,14 +2057,14 @@ Technischer Audit durchgeführt (39 Findings). Alle kritischen und hohen Punkte 
 - **Texte:** `techtree_level_down` sagt "Struktur" statt "Gebäude" (gilt auch für Schiff- und Forschungs-Verfall). `galaxy_combat` leicht umformuliert.
 - **Layout:** Desktop-Ansicht nutzt max. ~80% Seitenbreite (`col-md-10 col-xl-8`). Area-Badge durch kontextuelles Icon ersetzt.
 
-## 2026-04-04 (Tech-Config-Refactoring)
+### Tech-Config-Refactoring
 
 - **Zentrale Config-Dateien:** `config/buildings.php`, `config/ships.php`, `config/techs.php`, `config/advisors.php` eingeführt als einzige Quelle für alle per-Entity-Mechanik-Werte (Supply-Cost, Moral, Decay-Rate, Credits). Ersetzt die zersplitterten `game.moral.*`- und `game.supply.*`-Sektionen.
 - **Decay-Kalibrierung:** Alle Decay-Raten neu kalibiert für 1 Tick = 24 Stunden. Bisherige Werte (1-Tick/Stunde-Auslegung) ergaben 100–400 Tage Verfallszyklen; neue Werte: 7 Tage (Bar/Kasino) bis 60 Tage (Kommandozentrale/Denkmal). Migration `2026_04_04_000001_recalibrate_decay_rates` aktualisiert DB-Tabellen.
 - **Lokalisierung:** `lang/de/buildings.php`, `ships.php`, `techs.php`, `advisors.php` mit deutschen Namen und Tooltip-Beschreibungen für alle Spielentitäten.
 - **MoralService-Refactoring:** Liest `moral_per_lv`/`moral_per_unit` jetzt aus den neuen Config-Dateien statt aus `game.moral.*`. `GameTick` referenziert Supply-Cap-Werte über `config('buildings.*.supply_cap')`.
 
-## 2026-04-04 (Moralsystem Phase 2)
+### Moralsystem Phase 2
 
 - **MoralService:** Neuer Service berechnet Kolonial-Moral (-100..+100) aus statischen Faktoren (Gebäude, Forschungen, Schiffe) und One-Shot-Events (`moral_events`-Tabelle). Events desselben Typs im selben Tick stacken nicht — nur der stärkste Wert zählt.
 - **Produktionsmultiplikator:** `GameTick::generateResources()` wendet den Moral-Multiplikator an (0.70× Aufruhr .. 1.20× Euphorisch). Schritt 8b berechnet und speichert Moral nach der Ressourcengenerierung.
@@ -2139,7 +2072,9 @@ Technischer Audit durchgeführt (39 Findings). Alle kritischen und hohen Punkte 
 - **Trade-Events:** `TradeGateway::acceptResourceOffer()` feuert `trade_success`-Event für Käufer und Verkäufer. Combat-Events (`combat_won`, `combat_lost`, `colony_attacked`) werden in `GameTick::processCombatOrders()` gefeuert.
 - **GDD §13** dokumentiert das vollständige Design inkl. Bänder, Einflussfaktoren, Balance-Entscheidungen (Schiffs-Cap ±30, Event-No-Stacking). `lang/de/moral.php` mit Band- und Event-Bezeichnungen. 53 neue Tests.
 
-## 2026-04-03 (Flottenoperationen Phase 2)
+## 2026-04-03
+
+### Flottenoperationen Phase 2
 
 - **Fleet CRUD:** Flotten können jetzt erstellt (POST `/fleet`) und gelöscht (DELETE `/fleet/{id}`) werden. Erstellung erfordert einen verfügbaren Pilot-Advisor (Kommandant) — dieser wird automatisch zugewiesen. Beim Löschen kehrt der Kommandant zur Kolonie zurück.
 - **Order-Erstellung:** Spieler können Move-, Trade- und Attack-Orders über das Fleet-Config-UI erteilen (POST `/fleet/{id}/orders`). Move-Orders sind auf intra-System-Bewegung beschränkt (Phase-3-Vorbehalt für interstellare Reisen mit Wurmloch/Sternentor-Mechanik).
@@ -2147,34 +2082,36 @@ Technischer Audit durchgeführt (39 Findings). Alle kritischen und hohen Punkte 
 - **Bug-Fixes:** serialize/json-Mismatch in `_storePathInDb()` behoben (Orders konnten nie verarbeitet werden); `startTick=0`-Fehler in `getPath()`-Aufruf korrigiert; Route-Inkonsistenz zwischen `fleets.js` und `web.php` behoben.
 - **Pending Orders** werden in der Fleet-Übersicht angezeigt. GDD §8 und §12 um Bewegungs-Mechanik und Kommandant-Modell (Option A) ergänzt. 17 neue Tests.
 
-## 2026-04-02 (Supply-Cap-Enforcement)
+## 2026-04-02
+
+### Supply-Cap-Enforcement
 
 - **Over-Cap-Decay:** Wenn eine Kolonie ihren Supply-Cap überschreitet, verfallen Gebäude und Forschungen mit 2× Decay-Rate. Spieler werden so zum Abbau gedrängt ohne erzwungene Zerstörung.
 - **Blockierung:** Neue Level-Ups und Hire-Aktionen bleiben geblockt solange die Kolonie Over-Cap ist (bestehende Logik via `checkRequiredSupplyByEntityId`).
 - **`getFreeSupply()`** gibt jetzt negative Werte zurück bei Over-Cap; neue Hilfsmethode `getOverCapColonyIds()` in `ResourcesService`.
 - `overcap_factor = 2.0` konfigurierbar in `config/game.php`. 7 neue Tests in `OverCapDecayTest`.
 
-## 2026-04-02 (Economy-AP für Händler)
+### Economy-AP für Händler
 
 - **Händler-AP implementiert:** Trade-Aktionen verbrauchen jetzt Economy-AP. Angebot erstellen kostet `max(1, floor(amount × price / 1000))` AP — skaliert mit dem Handelswert. Angebot annehmen kostet 1 AP (Käufer). Angebot entfernen ist kostenlos.
 - **Konfigurierbar:** AP-Schwellenwert in `config/game.php` unter `trade.ap_cost_threshold = 1000`.
 - **DI:** `PersonellService` per Constructor-Injection in `TradeGateway` eingebunden, explizite Bindung in `AppServiceProvider`.
 - 6 neue Tests in `TradeApTest` (Skalierung, Locks, Exceptions, dev_mode-Bypass).
 
-## 2026-04-02 (Trade Acceptance-Flow)
+### Trade Acceptance-Flow
 
 - **Angebote annehmen:** Spieler können Ressourcen-Angebote anderer Spieler annehmen. Instant Transfer — Ressourcen und Credits wechseln sofort den Besitzer, kein physischer Transport. Komplettkauf only, Angebot wird nach Abschluss gelöscht.
 - **Restriction durchgesetzt:** `restriction`-Feld wird server-seitig geprüft (0=alle, 2=gleiche Fraktion, 3=gleiche Rasse). Wert 1 (Gruppe) wird bis zur Implementierung des Gruppenmoduls wie 0 behandelt. Annehmen-Button im UI je nach Restriction ein-/ausgeblendet.
 - **Sicherheit:** Selbstkauf blockiert, Buyer-IDs aus Session (kein POST-Injection), alle Transfers atomar in `DB::transaction()`. 28 neue Tests inkl. Edge Cases und Rollback-Konsistenz.
 - **GDD §11** mit Acceptance-Flow und restriction-Semantik aktualisiert.
 
-## 2026-04-02 (Laminas/Zend-Reste entfernt)
+### Laminas/Zend-Reste entfernt
 
 - **Komplettbereinigung:** `module/` (11 Module, ~200 PHP-Dateien), `config/autoload/` (LmcUser, ZfcRbac, global, local), `init_autoloader.php` und `test/Bootstrap.php` gelöscht — der gesamte alte Laminas-Modulbaum ist damit aus dem Repo entfernt.
 - **Kommentarbereinigung:** Laminas-Migrations-Annotationen aus 19 aktiven Laravel-Dateien entfernt.
 - **README aktualisiert:** Laminas → Laravel 12, PHP 8.0 → 8.2+, `phpunit` → `php artisan test`, Dev-Server auf `artisan serve`.
 
-## 2026-04-02 (Onboarding-Risiken behoben)
+### Onboarding-Risiken behoben
 
 - **Race Condition:** `OnboardingService::setupNewPlayer()` läuft jetzt in `DB::transaction()` — SQLite serialisiert Writes, sodass zwei simultane Registrierungen nicht denselben Planeten belegen können.
 - **spot=1 hardcoded:** `ColonyService::createColony()` berechnet den Spot jetzt dynamisch (`MAX(spot) + 1`), sodass mehrere Kolonien auf demselben Planeten korrekt auf verschiedene Spots verteilt werden.
@@ -2182,7 +2119,9 @@ Technischer Audit durchgeführt (39 Findings). Alle kritischen und hohen Punkte 
 - **UNIQUE-Constraint** auf `(system_object_id, spot)` in `glx_colonies` als Datenbank-Safety-Net hinzugefügt.
 - **LoginTest:** `TestSeeder` in `setUp()` ergänzt. Neuer Test `test_registration_fails_when_no_free_planets`.
 
-## 2026-04-01 (Onboarding nach Registrierung)
+## 2026-04-01
+
+### Onboarding nach Registrierung
 
 - **OnboardingService:** Neuer Service `setupNewPlayer()` — sucht freien Planeten, erstellt Kolonie, setzt Startressourcen (3000 Cr, 15 Supply, 500/500/500/100/100/100 Kolonieressourcen) und platziert CommandCenter auf Level 1.
 - **RegisterController:** Ruft nach Login den Onboarding-Service auf und setzt `activeIds.colonyId` in der Session.
@@ -2190,55 +2129,63 @@ Technischer Audit durchgeführt (39 Findings). Alle kritischen und hohen Punkte 
 - **ColonyService:** Neue Methode `createColony()` für programmatische Kolonie-Erstellung.
 - 3 neue Tests in `OnboardingTest`.
 
-## 2026-04-01 (Tests E1/E2/I4)
+### Tests E1/E2/I4
 
 - **Tests E1/E2 (AP-Delta-Locking):** `invest('add')` lockt korrekt die investierten AP (E1); AP-Locks sind tick-scoped und verfallen nach Tick-Advance (E2). In `PersonellServiceTest`.
 - **Test I4 (Cross-Colony-Exploit):** Neuer `TechtreeControllerTest` — verifiziert dass Controller-Aktionen immer nur die eigene Kolonie (session-basiert) betreffen und keine `colony_id` per URL injiziert werden kann.
 
-## 2026-03-31 (GDD Tick-Tabelle, Supply Enforcement, Rang-Schwellen in Config)
+## 2026-03-31
+
+### GDD Tick-Tabelle, Supply Enforcement, Rang-Schwellen in Config
 
 - **Rang-Schwellen in config ausgelagert:** `RANK_UP_THRESHOLDS` (PersonellService) und `AP_BY_RANK` (Advisor) durch `config('game.advisor.rank_thresholds')` und `config('game.advisor.ap_per_rank')` ersetzt. Widerspruch zwischen GDD (Rang 3 bei 20 Ticks) und Code (30 Ticks) aufgelöst — config jetzt auf 20. Test entsprechend angepasst.
 
-## 2026-03-31 (GDD Tick-Tabelle, Supply Enforcement)
+### GDD Tick-Tabelle, Supply Enforcement
 
 - **GDD §2 Tick-Tabelle:** Von 6 auf 9 Schritte aktualisiert — Ship Decay (5), Research Decay (6), Supply Cap (7, statt "Supply Generation"), Advisor Ticks (9) ergänzt. Beschreibungen präzisiert. Widersprüchlichen "Konsequenz für den Tick"-Abschnitt durch korrekten Text zum Cap-Modell ersetzt.
 
-## 2026-03-31 (Supply Enforcement)
+### Supply Enforcement
 
 - **Supply Enforcement:** Beim Level-Up von Gebäuden, Schiffen und Forschungen wird jetzt geprüft, ob genügend freies Supply (Cap − aktuell genutztes Supply) vorhanden ist. Neue Methode `ResourcesService::getFreeSupply()` berechnet freies Supply aus Cap und Summe aller Entity-Supply-Kosten. `AbstractTechnologyService::checkRequiredSupplyByEntityId()` blockiert Level-Ups wenn Kapazität fehlt. `PersonellService::hire()` prüft supply_cost pro Berater (aus `config/game.php`). Alle Checks werden im dev_mode bypassed. 2 neue Tests in `BuildingServiceTest`.
 
-## 2026-03-30 (Agenten aktualisiert, Ressourcenleiste)
+## 2026-03-30
+
+### Agenten aktualisiert, Ressourcenleiste
 
 - **Agenten-Updates:** `backend-coder` und `ui-specialist` auf Laravel/Blade aktualisiert; `project-manager` auf Phase 2/3-Stand gebracht; neuer `content-writer`-Agent für Lore, Beschreibungen und INNN-Texte; README.md aktualisiert.
 - **Ressourcenleiste:** Credits (ID 1) und Supply (ID 2) immer an erster Stelle und visuell hervorgehoben (größer, dickerer Rand, Box-Shadow). Optischer Trenner zwischen primären und sekundären Ressourcen.
 
-## 2026-03-30 (colonyShip entfernt)
+### colonyShip entfernt
 
 - **colonyShip (id=88) vollständig entfernt:** Migration löscht ship aus DB; testdata.sqlite.sql bereinigt; MasterDataSeeder, GDD, CLAUDE.md, lang-Dateien aktualisiert. `colonize`-Order-Typ aus `config/game.php` entfernt.
 - Testreferenz angepasst: FleetServiceTest erwartet jetzt 4 statt 5 Schiffe in Fleet 10.
 
-## 2026-03-30 (Supply Cap und Decay im GameTick implementiert)
+### Supply Cap und Decay im GameTick implementiert
 
 - **Supply: Cap-Modell implementiert** — `calculateSupply()` setzt `user_resources.supply` jetzt als Kapazitäts-Cap (SET statt INCREMENT): `cap = CC_flat (15) + housing_level × 8`, max 200. Ohne CommandCenter → Supply = 0.
 - **Decay: per-Entity-Werte** — `processDecay()` aufgeteilt in `processBuildingDecay()`, `processShipDecay()` und `processResearchDecay()`. Alle drei nutzen die individuellen `decay_rate`-Werte aus den Stammdaten-Tabellen statt dem globalen Fallback-Wert. Decay ist fraktional (REAL).
 - **Schiff-Decay** — Schiffe in Kampf-Ticks erhalten Faktor 2 (`combat_factor`). Bei SP ≤ 0 wird der `fleet_ships`-Eintrag gelöscht (kein Level-Down, Schiff vernichtet). Fix: `DB::table()` statt Eloquent-Update bei Composite-Key-Tabellen.
 - **10 neue Tests** — Supply-Cap (CC-Pflicht, Housing-Skalierung, Max-Cap), Building-Decay (fraktional, Level-Down, Level-0-Skip), Ship-Decay (fraktional, Vernichtung), Research-Decay (fraktional, Level-Down).
 
-## 2026-03-29 (Decay- und Supply-Migrationen)
+## 2026-03-29
+
+### Decay- und Supply-Migrationen
 
 - **Zwei neue Migrations:** `decay_rate REAL` und `supply_cost INTEGER` zu `buildings`, `ships`, `researches` hinzugefügt; `status_points REAL DEFAULT 20` zu `fleet_ships` (neu — Schiffe hatten bislang kein Status-Tracking).
 - **Original-Migrationen angepasst:** `colony_buildings` und `colony_researches` verwenden jetzt `double` für `status_points` (Voraussetzung für fraktionale Decay-Werte).
 - **MasterDataSeeder:** Befüllt alle neuen Felder mit den im GDD §6/§7 beschlossenen Werten (decay_rate 0.05–0.20, supply_cost 0–30). Wird automatisch vom TestSeeder aufgerufen.
 - **testdata.sqlite.sql aktualisiert:** Positionale INSERT-Statements um neue Spalten ergänzt (NULL-Platzhalter für Stammdaten, 20.0 für fleet_ships).
 
-## 2026-03-28 (Trade-Modul repariert)
+## 2026-03-28
+
+### Trade-Modul repariert
 
 - **Vier kritische Bugs behoben:** `withoutLayout()` existiert nicht in Laravel → durch Redirect+Flash ersetzt; Filter funktioniert jetzt per GET; Remove-Formular sendete falsche Felder (`offer_id`/`offer_type` statt Composite-Key); Create-Modal hatte kein `colony_id`-Feld.
 - **Validierung verbessert:** `amount`/`price` auf `min:1` angehoben (konsistent mit UI), `removeOffer`-Endpunkt validiert jetzt `colony_id` und `direction`, strict equality beim `user_id`-Vergleich in den Views.
 - **25 neue Tests:** HTTP-Controller-Tests für alle Trade-Endpunkte (GET-Filter, POST-Erstellen, POST-Löschen, Authentifizierung, Ownership-Checks, Upsert-Pfad).
 - **Offene Design-Fragen identifiziert:** Forschungshandel-Semantik (sinkt Level beim Verkauf?) und `restriction`-Feld (Bedeutung ungeklärt) — werden in der nächsten Session geklärt bevor der Acceptance-Flow implementiert wird.
 
-## 2026-03-28 (Berater-System: advisors-Tabelle, Rang-System, Kommandant)
+### Berater-System: advisors-Tabelle, Rang-System, Kommandant
 
 - **Neue `advisors`-Tabelle:** Berater sind jetzt individuelle Einträge (id, user_id, rank, active_ticks) statt level-aggregierte Zeilen in colony_personell. Bestehende Daten aus colony_personell und fleet_personell wurden migriert.
 - **Rang-System implementiert:** Junior(1)=4 AP, Senior(2)=7 AP, Experte(3)=12 AP/Tick. Automatischer Rang-Aufstieg nach 10 bzw. 30 aktiven Ticks via GameTick.
@@ -2248,7 +2195,9 @@ Technischer Audit durchgeführt (39 Findings). Alle kritischen und hohen Punkte 
 - **PersonellService** komplett neu geschrieben auf advisors-Tabelle. `hire()` gibt Advisor-Instanz zurück.
 - **GDD Abschnitt 12** mit vollständigem Datenmodell und Zustandstabelle aktualisiert.
 
-## 2026-03-27 (AP-System: Berater und Flottenkommandant)
+## 2026-03-27
+
+### AP-System: Berater und Flottenkommandant
 
 - **AP-System vervollständigt:** Alle vier Berater-Typen (Ingenieur, Wissenschaftler, Pilot/Kommandant, Händler) vollständig implementiert. Navigation-AP sind jetzt fleet-scoped statt colony-scoped — der Kommandant fliegt mit der Flotte.
 - **DB-Migration `locked_actionpoints`:** Schema von `(tick, colony_id, personell_id)` auf `(tick, scope_type, scope_id, personell_id)` umgestellt. `scope_type='colony'` für Bau/Forschung/Wirtschaft, `scope_type='fleet'` für Navigation.
@@ -2257,31 +2206,35 @@ Technischer Audit durchgeführt (39 Findings). Alle kritischen und hohen Punkte 
 - **GDD Abschnitt 1.1:** Neues Kapitel "Designprinzipien" — militärische Aktionen kosten immer mehr AP als zivile (Kernprinzip für das gesamte Spiel inkl. Verträge, Diplomatie).
 - **Offenes Designthema:** Das Berater-System (Berater als Gebäude mit Leveln) muss grundsätzlich überarbeitet werden — wird in einer eigenen Session angegangen.
 
-## 2026-03-26 (GDD erstellt)
+## 2026-03-26
+
+### GDD erstellt
 
 - **Game Design Document:** `docs/GDD.md` neu angelegt. Dokumentiert alle bisher implementierten Spielmechaniken: Tick-System (Zeitberechnung, Berechnungsfenster, Schrittreihenfolge), Ressourcenproduktion, Supply-Generierung, Gebäude-Verfall, Flottenorders (Move/Trade), Kampfsystem. Alle Balancewerte mit Verweis auf `config/game.php`.
 
-## 2026-03-26 (Phase 2: Tick-System, Teil 2)
+### Phase 2: Tick-System, Teil 2
 
 - **Gebäude-Verfall:** Jeder Tick dekrementiert `status_points` um 1 pro Kolonie-Gebäude. Erreicht `status_points` 0, verliert das Gebäude ein Level und `status_points` wird auf `max_status_points` zurückgesetzt. INNN-Event `techtree.level_down` wird erzeugt. Rate konfigurierbar in `config/game.php → decay.rate`.
 - **Supply-Generierung:** Jeder Tick addiert Supply zu jedem User: `Σ(CommandCenter.Level × 5) + Σ(HousingComplex.Level × 10)` über alle Kolonien des Users. Rates konfigurierbar in `config/game.php → supply`.
 - **Kampfsystem (einfach):** Attack-Orders werden verarbeitet: Angreifer bewegt sich zu den Zielkoordinaten, gegnerische Flotten werden gesucht. Kampfstärke = `Σ(Schiffanzahl × Kampfwert)`. Verluste werden proportional zur gegnerischen Stärke berechnet (nicht-Kampfschiffe bleiben verschont). INNN-Events für beide Seiten. Kampfwerte konfigurierbar in `config/game.php → combat.ship_power`.
 - **lang/de/events.php:** Key `events.techtree_level_down` ergänzt für INNN-Anzeige.
 
-## 2026-03-26 (Phase 2: Tick-System)
+### Phase 2: Tick-System
 
 - **Tick-Processor:** `php artisan game:tick [--tick=N]` implementiert. Der Command verarbeitet für den angegebenen Tick: (1) Fleet-Move-Orders — Flotte wird auf die befohlenen Koordinaten gesetzt, `was_processed=1`; (2) Fleet-Trade-Orders — Ressourcentransfer zwischen Kolonie und Flotte (Kauf/Verkauf), `colony_id` als Schlüssel; (3) Ressourcengenerierung — alle Kolonien erhalten pro Industrie-Gebäude `level × rate` Ressourcen pro Tick (konfigurierbar in `config/game.php` unter `production`). Für jede verarbeitete Move- und Trade-Order wird ein INNN-Event erzeugt.
 - **config/game.php:** Produktionsraten ergänzt (`oremine→ferum: 10/Level`, `silicatemine→silicates: 10/Level`, `waterextractor→water: 10/Level`). Scheduling-Stub für `dailyAt('03:00')` als Kommentar hinterlegt.
 - **Diagnose:** Die in der DB vorhandene Trade-Order hatte einen JSON-Datenfehler (duplizierter `"colony"`-Key statt `"colony_id"`). Kein Designfehler — `trade.js` nutzt korrekt `colony_id`. Bestehende Test-Daten sind als `was_processed=1` markiert.
 
-## 2026-03-24 (UI-Aufwertung & Bugfixes)
+## 2026-03-24
+
+### UI-Aufwertung & Bugfixes
 
 - **Techtree:** Grid-Dimensionen korrigiert (war fälschlicherweise 6×16 statt 16×6). Leader Line ersetzt das manuelle SVG-Drawing — Abhängigkeitspfeile werden jetzt sauber mittig auf den Buttons gesetzt. Toggle-Buttons (Gebäude/Forschungen/Schiffe/Berater) wieder eingebaut, Toggles steuern auch Leader-Line-Instanzen.
 - **Techtree-Buttons:** Modernes Flat-Design mit farbigem linken Akzentrand (lila/grün/gelb/grau je Typ) statt alter Farbverläufe. `notexists`-Buttons in ausgewaschener Variante.
 - **Galaxy:** `galaxy.js` komplett auf Leaflet umgestellt — liest Systemkoordinaten aus `data-x`/`data-y`-Attributen statt inline PHP. Neue Routen `/galaxy/{sid}` und `/galaxy/json/getmapdata/{x}/{y}` ergänzt. `TechtreeController` nutzt `resolveColonyId()` als Session-Fallback über `ColonyService`.
 - **Resource Bar:** Heller Hintergrund (`#f8f9fa`), fixiert unterhalb der Navbar. Ressourcen als farbige Chips mit Akzentfarbe je Ressourcentyp.
 
-## 2026-03-24 (Blade-Templates)
+### Blade-Templates
 
 - **Layout:** `fixed-top` zur Navbar-Klasse ergänzt, damit der Content nicht hinter der Leiste verschwindet.
 - **Techtree-Index:** Vollständig auf das originale Grid-Layout portiert — 16×6 Zellen-Raster, `.techdata`-Spans mit `id="techsource-{row}-{col}"`, die techtree.js per `init()` in die Grid-Zellen verschiebt. Requirement-Linien-Daten als `.requirementsdata`-Spans eingebettet. Pro Tech ein leeres `.techModal`-Shell, das per AJAX befüllt wird.
@@ -2293,28 +2246,47 @@ Technischer Audit durchgeführt (39 Findings). Alle kritischen und hohen Punkte 
 - **Trade-Resources/Researches:** Rohstoff-Anzeige mit Icon und Tooltip statt roher ID. "Angebot erstellen"-Button mit Modal-Formular. Eigene Angebote bekommen Lösch-Button. Filter-Formular auf GET umgestellt.
 - **Messages-Outbox:** Deaktivierte Aktionsbuttons (Thumbs-Up/Down, Antworten) im Accordion-Body ergänzt.
 
-## 2026-03-24 (Schritt 11+12)
+### Schritt 11+12
 
 - **Layout & Navigation (Schritt 11):** `resources/views/layouts/app.blade.php` vollständig überarbeitet — Bootstrap-Navbar mit allen migrierten Modulen (Galaxis, Flotte, Techtree, Handel, Nachrichten), Ressourcenleiste via View Composer (AppServiceProvider::boot registriert den Composer, injiziert `$resourceBarPossessions` aus `ResourcesService::getPossessionsByColonyId()` in den Layout-View), Spiel-JS-Dateien (nouron.js, techtree.js, fleets.js, trade.js, innn.js), Tooltip-Init, Sub-Nav-Slot via `@hasSection('subnav')`. Fehler-Seiten `errors/404.blade.php` und `errors/500.blade.php` erstellt.
 - **Cleanup (Schritt 12):** Alle 24 Laminas-Pakete sowie `lm-commons/lmc-user` und `firephp/firephp-core` aus `composer.json` entfernt. Laminas-Module-Autoload-Einträge (`Application`, `Core`, `Colony`, `Fleet`, `Galaxy`, `INNN`, `Map`, `Resources`, `Techtree`, `Trade`, `User`) aus `autoload` und `autoload-dev` bereinigt. `laminas/laminas-test` aus `require-dev` entfernt. Laminas-Testsuiten aus `phpunit.xml` entfernt, Bootstrap auf `vendor/autoload.php` umgestellt. `composer update` ausgeführt — 81 Pakete (statt 118 vorher). 187/187 Laravel Feature-Tests weiterhin grün.
 
-
-
-## 2026-03-24 (Techtree)
+### Techtree
 
 - **Techtree-Modul migriert (Schritt 10):** 10 Eloquent-Modelle erstellt (`Building`, `BuildingCost`, `ColonyBuilding`, `LockedActionpoint`, `Personell`, `PersonellCost`, `Research`, `ResearchCost`, `Ship`, `ShipCost`). `AbstractTechnologyService` als gemeinsame Basis für alle Techtree-Services implementiert (Prerequisite-Checks, AP-Investment, levelup/leveldown, Kostenzahlung). Konkrete Services `BuildingService`, `ResearchService`, `ShipService`, `PersonellService` (inkl. AP-Verwaltung, lockActionPoints, hire/fire) und `TechtreeColonyService` (Gesamtübersicht mit Merge aus Master- und Kolonie-Tabellen). `TechtreeController` mit 3 Routen unter `/techtree` (index, technology-Detail-Popup, order). Blade-Views `techtree/index.blade.php` und `techtree/technology.blade.php`. Services in AppServiceProvider registriert. 22 neue Feature-Tests, Gesamtstand: 185 Tests grün.
-
-## 2026-03-23 (Fleet)
-
-- **Fleet-Modul migriert (Schritt 9):** Eloquent-Modelle `Fleet`, `FleetShip`, `FleetResearch`, `FleetPersonell`, `FleetOrder`, `FleetResource` sowie `ColonyShip`, `ColonyResearch`, `ColonyPersonell` (für transferTechnology). `App\Services\FleetService` portiert alle Methoden: getFleet, saveFleet, saveFleetOrder, getFleetOrdersByFleetIds, transferShip/Research/Personell/Technology/Resource, getFleetShip/Research/Personell/Resource (Singular + plural), getOrders, getFleetsByUserId/EntityId/Coords, getFleetTechnologies. `App\Http\Controllers\Fleet\FleetController` mit 5 Routen unter `/fleet` (index, config, addtofleet, technologies, resources). Blade-Views `fleet/index.blade.php` und `fleet/config.blade.php`. `Colony::getCoords()` ergänzt (wurde für transferTechnology benötigt). 23 Feature-Tests grün (2 skipped: addOrder/transferResource wie im Original), Gesamtstand: 163 Tests grün.
-
-## 2026-03-23 (Trade)
-
-- **Trade-Modul migriert (Schritt 8):** Eloquent-Modelle `TradeResource`, `TradeResearch` (Basistabellen, composite PK, kein incrementing) sowie `TradeResourceView`, `TradeResearchView` (lesen aus `v_trade_resources` und `v_trade_researches`). `App\Services\TradeGateway` portiert alle Operationen: getResources, getResearches, addResourceOffer, addResearchOffer, removeResourceOffer, removeResearchOffer — mit Ownership-Check via ColonyService. `App\Http\Controllers\Trade\TradeController` mit 5 Routen unter `/trade`. Blade-Views unter `resources/views/trade/`. Service in AppServiceProvider registriert. 18 neue Feature-Tests, Gesamtstand: 140 Tests grün.
 
 ## 2026-03-23
 
 - **INNN-Modul migriert (Schritt 7):** `InnnMessage`, `InnnMessageView`, `InnnEvent`, `InnnNews` (Eloquent). `MessageService` (getMessage, getInboxMessages, getOutboxMessages, getArchivedMessages, sendMessage, setMessageStatus) und `EventService` (getEvent, getEvents, createEvent). `MessageController` mit 8 Routen unter `/messages`. 4 Blade-Templates (inbox, outbox, archive, compose). 39 neue Feature-Tests, 122/122 grün.
+- **Resources-Modul migriert (Schritt 5):** `App\Models\Resource`, `ColonyResource`, `UserResource` (Eloquent). `App\Services\ResourcesService` mit allen Methoden (getResources, getColonyResources, getUserResources, getPossessionsByColonyId, check, payCosts, increaseAmount, decreaseAmount). `JsonController` mit 3 Endpunkten (GET /resources, /resources/colony/{id}, /resources/resourcebar). Blade-Partial für Ressourceleiste. 15 Feature-Tests grün. Bugfix: Composite-PK-Problem bei ColonyResource-Updates gelöst via `DB::table('colony_resources')->updateOrInsert(...)` statt Eloquent-`save()`.
+- **Colony-Modul migriert (Schritt 4):** `App\Models\Colony` (Eloquent, liest aus `v_glx_colonies`-View), `App\Services\ColonyService` (alle 8 Methoden aus Laminas-Port: getColonies, getColony, getColoniesByUserId, checkColonyOwner, getPrimeColony, setActiveColony, setSelectedColony, getColoniesByCoords, getColonyByCoords, getColoniesBySystemObjectId). 24 Feature-Tests grün.
+- **Test-Infrastruktur verbessert:** `DB_FOREIGN_KEYS=false` in `.env.testing` — SQLite lässt `PRAGMA foreign_keys = OFF` innerhalb von Transaktionen nicht zu, daher wird FK-Enforcement global für Tests deaktiviert. Die Testdaten aus `testdata.sqlite.sql` sind bereits konsistent. Colony-Tests seeden via `$this->app->make(TestSeeder::class)->run()` in `setUp()` innerhalb der offenen Test-Transaktion.
+- **User/Auth-Modul migriert (Schritt 3):** `App\Models\User` (Eloquent, `user_id` PK, bcrypt-kompatibel), `LoginController`/`RegisterController`/`UserController`, Blade-Views für Login/Register/User-Profil, `routes/web.php` mit Guest- und Auth-Routen, angepasste `UserFactory`.
+- **Test-Infrastruktur komplett:** `TestSeeder` spielt die Simpsons-Testdaten aus `data/sql/testdata.sqlite.sql` in die `:memory:`-DB ein — Laravel Feature Tests nutzen dieselbe kanonische Testbasis wie die Laminas Unit Tests. `DatabaseSeeder` ruft `TestSeeder` auf. 8/8 Laravel Feature Tests grün.
+
+### Fleet
+
+- **Fleet-Modul migriert (Schritt 9):** Eloquent-Modelle `Fleet`, `FleetShip`, `FleetResearch`, `FleetPersonell`, `FleetOrder`, `FleetResource` sowie `ColonyShip`, `ColonyResearch`, `ColonyPersonell` (für transferTechnology). `App\Services\FleetService` portiert alle Methoden: getFleet, saveFleet, saveFleetOrder, getFleetOrdersByFleetIds, transferShip/Research/Personell/Technology/Resource, getFleetShip/Research/Personell/Resource (Singular + plural), getOrders, getFleetsByUserId/EntityId/Coords, getFleetTechnologies. `App\Http\Controllers\Fleet\FleetController` mit 5 Routen unter `/fleet` (index, config, addtofleet, technologies, resources). Blade-Views `fleet/index.blade.php` und `fleet/config.blade.php`. `Colony::getCoords()` ergänzt (wurde für transferTechnology benötigt). 23 Feature-Tests grün (2 skipped: addOrder/transferResource wie im Original), Gesamtstand: 163 Tests grün.
+
+### Trade
+
+- **Trade-Modul migriert (Schritt 8):** Eloquent-Modelle `TradeResource`, `TradeResearch` (Basistabellen, composite PK, kein incrementing) sowie `TradeResourceView`, `TradeResearchView` (lesen aus `v_trade_resources` und `v_trade_researches`). `App\Services\TradeGateway` portiert alle Operationen: getResources, getResearches, addResourceOffer, addResearchOffer, removeResourceOffer, removeResearchOffer — mit Ownership-Check via ColonyService. `App\Http\Controllers\Trade\TradeController` mit 5 Routen unter `/trade`. Blade-Views unter `resources/views/trade/`. Service in AppServiceProvider registriert. 18 neue Feature-Tests, Gesamtstand: 140 Tests grün.
+
+### INNN
+
+- **INNN-Modul migriert (Schritt 7):** Eloquent-Modelle `InnnMessage`, `InnnMessageView` (liest aus `v_innn_messages`-View mit Sender/Empfanger-Namen), `InnnEvent`, `InnnNews`. `App\Services\MessageService` portiert alle Methoden: getMessage, getInboxMessages, getOutboxMessages, getArchivedMessages, sendMessage, setMessageStatus. `App\Services\EventService` mit getEvent, getEvents, createEvent. `App\Http\Controllers\INNN\MessageController` vereint Inbox, Outbox, Archiv, Compose, Send, React, Remove. Blade-Views unter `resources/views/messages/`. Routen unter `/messages` (auth-geschützt). Services in AppServiceProvider registriert. 39 neue Feature-Tests, Gesamtstand: 122 Tests grün.
+
+### Galaxy
+
+- **Galaxy-Modul migriert (Schritt 6):** `App\Models\GlxSystem` (liest aus `v_glx_systems`-View), `App\Models\GlxSystemObject` (liest aus `v_glx_system_objects`-View). `App\Services\GalaxyService` portiert alle Methoden aus `Galaxy\Service\Gateway`: getSystems, getSystem, getSystemObjects, getSystemObject, getSystemObjectByColonyId, getSystemObjectByCoords, getObjectsByCoords, getColoniesByCoords, getSystemBySystemObject, getSystemByObjectCoords, getDistance, getDistanceTicks, getPath (Bresenham mit Speed). `GalaxyController` vereint IndexController, SystemController und JsonController (index, showSystem, getMapData). Blade-Views `galaxy/index.blade.php` und `galaxy/system.blade.php`. Galaxy-Routen unter `/galaxy` (auth-geschützt). Config-Werte `galaxy_view` und `system_view` in `config/game.php`. 36 neue Feature-Tests grün, Gesamtstand: 83 Tests grün.
+
+## 2026-03-22
+
+- **Agenten-Definitionen angereichert:** Alle 7 `.claude/agents/`-Definitionen mit projektspezifischem Wissen ergänzt (Testpfade, PHPUnit-Binary, Factory-Pattern, Base-Classes, SQLite-Limitierungen, JS-Module, Nouron-2026-Vision).
+- **Phase 1b definiert:** Laminas → Laravel als neue Phase 1b in CLAUDE.md und ROADMAP.md aufgenommen. ROADMAP.md mit 12-stufigem Migrationsplan erstellt (Bestandsaufnahme: 373 PHP-Dateien, 94 Factories, 31 Tables, 108 Tests).
+- **Laravel 12 aufgesetzt (Schritt 0):** `laravel/framework ^12.0` neben Laminas installiert, PHPUnit 9.5 → 11.5 angehoben, `laminas/laminas-log` wegen psr/log-Konflikt entfernt, `AbstractService` auf Noop-Logger umgestellt. Verzeichnisstruktur (app/, bootstrap/, routes/, database/, storage/) und Entry Point eingerichtet.
+- **DB-Migrations erstellt (Schritt 1):** 35 Laravel-Migration-Dateien + 6 Views aus `schema.sqlite.sql` übersetzt, korrekte FK-Reihenfolge, `colony_buildings` FK-Fehler korrigiert, `MIGRATION_LOG.md` erstellt.
+- **Core-Schicht implementiert (Schritt 2):** `TickService`, `ValidatesId`-Trait, `BaseController` als Laravel-Äquivalente für `Core\Service\Tick`, `AbstractService._validateId()` und `IngameController`. `config/game.php` für Spielkonfiguration angelegt.
 
 ## 2026-03-21
 
@@ -2326,27 +2298,3 @@ Technischer Audit durchgeführt (39 Findings). Alle kritischen und hohen Punkte 
 - **INNN Bugfix:** Schema-Inkonsistenz behoben — `nouron.db` verwendete camelCase-Spalten (`isRead`, `isArchived`, `isDeleted`) statt snake_case wie in `schema.sqlite.sql` und `test.db`. Tabelle und View in `nouron.db` neu erstellt, `MessageService.php` bleibt bei snake_case. Alle 19 INNN-Tests grün.
 - **Testdaten:** Reiche Testdaten in `nouron.db` eingefügt: 3 neue Kolonien (Homer, Marge, Bart 2nd), 3 neue Flotten, 19 neue Nachrichten, 14 Events, 4 News-Einträge, 15 Handelsrouten für Ressourcen und Forschungen.
 - **PR gemergt:** `laminas-migration` → `master` gemergt (Merge-Commit `7f3cac3`). Tag `laminas-migration-finished` auf den Merge-Commit aktualisiert.
-
-## 2026-03-23 (INNN)
-
-- **INNN-Modul migriert (Schritt 7):** Eloquent-Modelle `InnnMessage`, `InnnMessageView` (liest aus `v_innn_messages`-View mit Sender/Empfanger-Namen), `InnnEvent`, `InnnNews`. `App\Services\MessageService` portiert alle Methoden: getMessage, getInboxMessages, getOutboxMessages, getArchivedMessages, sendMessage, setMessageStatus. `App\Services\EventService` mit getEvent, getEvents, createEvent. `App\Http\Controllers\INNN\MessageController` vereint Inbox, Outbox, Archiv, Compose, Send, React, Remove. Blade-Views unter `resources/views/messages/`. Routen unter `/messages` (auth-geschützt). Services in AppServiceProvider registriert. 39 neue Feature-Tests, Gesamtstand: 122 Tests grün.
-
-## 2026-03-23 (Galaxy)
-
-- **Galaxy-Modul migriert (Schritt 6):** `App\Models\GlxSystem` (liest aus `v_glx_systems`-View), `App\Models\GlxSystemObject` (liest aus `v_glx_system_objects`-View). `App\Services\GalaxyService` portiert alle Methoden aus `Galaxy\Service\Gateway`: getSystems, getSystem, getSystemObjects, getSystemObject, getSystemObjectByColonyId, getSystemObjectByCoords, getObjectsByCoords, getColoniesByCoords, getSystemBySystemObject, getSystemByObjectCoords, getDistance, getDistanceTicks, getPath (Bresenham mit Speed). `GalaxyController` vereint IndexController, SystemController und JsonController (index, showSystem, getMapData). Blade-Views `galaxy/index.blade.php` und `galaxy/system.blade.php`. Galaxy-Routen unter `/galaxy` (auth-geschützt). Config-Werte `galaxy_view` und `system_view` in `config/game.php`. 36 neue Feature-Tests grün, Gesamtstand: 83 Tests grün.
-
-## 2026-03-23
-
-- **Resources-Modul migriert (Schritt 5):** `App\Models\Resource`, `ColonyResource`, `UserResource` (Eloquent). `App\Services\ResourcesService` mit allen Methoden (getResources, getColonyResources, getUserResources, getPossessionsByColonyId, check, payCosts, increaseAmount, decreaseAmount). `JsonController` mit 3 Endpunkten (GET /resources, /resources/colony/{id}, /resources/resourcebar). Blade-Partial für Ressourceleiste. 15 Feature-Tests grün. Bugfix: Composite-PK-Problem bei ColonyResource-Updates gelöst via `DB::table('colony_resources')->updateOrInsert(...)` statt Eloquent-`save()`.
-- **Colony-Modul migriert (Schritt 4):** `App\Models\Colony` (Eloquent, liest aus `v_glx_colonies`-View), `App\Services\ColonyService` (alle 8 Methoden aus Laminas-Port: getColonies, getColony, getColoniesByUserId, checkColonyOwner, getPrimeColony, setActiveColony, setSelectedColony, getColoniesByCoords, getColonyByCoords, getColoniesBySystemObjectId). 24 Feature-Tests grün.
-- **Test-Infrastruktur verbessert:** `DB_FOREIGN_KEYS=false` in `.env.testing` — SQLite lässt `PRAGMA foreign_keys = OFF` innerhalb von Transaktionen nicht zu, daher wird FK-Enforcement global für Tests deaktiviert. Die Testdaten aus `testdata.sqlite.sql` sind bereits konsistent. Colony-Tests seeden via `$this->app->make(TestSeeder::class)->run()` in `setUp()` innerhalb der offenen Test-Transaktion.
-- **User/Auth-Modul migriert (Schritt 3):** `App\Models\User` (Eloquent, `user_id` PK, bcrypt-kompatibel), `LoginController`/`RegisterController`/`UserController`, Blade-Views für Login/Register/User-Profil, `routes/web.php` mit Guest- und Auth-Routen, angepasste `UserFactory`.
-- **Test-Infrastruktur komplett:** `TestSeeder` spielt die Simpsons-Testdaten aus `data/sql/testdata.sqlite.sql` in die `:memory:`-DB ein — Laravel Feature Tests nutzen dieselbe kanonische Testbasis wie die Laminas Unit Tests. `DatabaseSeeder` ruft `TestSeeder` auf. 8/8 Laravel Feature Tests grün.
-
-## 2026-03-22
-
-- **Agenten-Definitionen angereichert:** Alle 7 `.claude/agents/`-Definitionen mit projektspezifischem Wissen ergänzt (Testpfade, PHPUnit-Binary, Factory-Pattern, Base-Classes, SQLite-Limitierungen, JS-Module, Nouron-2026-Vision).
-- **Phase 1b definiert:** Laminas → Laravel als neue Phase 1b in CLAUDE.md und ROADMAP.md aufgenommen. ROADMAP.md mit 12-stufigem Migrationsplan erstellt (Bestandsaufnahme: 373 PHP-Dateien, 94 Factories, 31 Tables, 108 Tests).
-- **Laravel 12 aufgesetzt (Schritt 0):** `laravel/framework ^12.0` neben Laminas installiert, PHPUnit 9.5 → 11.5 angehoben, `laminas/laminas-log` wegen psr/log-Konflikt entfernt, `AbstractService` auf Noop-Logger umgestellt. Verzeichnisstruktur (app/, bootstrap/, routes/, database/, storage/) und Entry Point eingerichtet.
-- **DB-Migrations erstellt (Schritt 1):** 35 Laravel-Migration-Dateien + 6 Views aus `schema.sqlite.sql` übersetzt, korrekte FK-Reihenfolge, `colony_buildings` FK-Fehler korrigiert, `MIGRATION_LOG.md` erstellt.
-- **Core-Schicht implementiert (Schritt 2):** `TickService`, `ValidatesId`-Trait, `BaseController` als Laravel-Äquivalente für `Core\Service\Tick`, `AbstractService._validateId()` und `IngameController`. `config/game.php` für Spielkonfiguration angelegt.

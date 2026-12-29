@@ -4,7 +4,7 @@ Stand: 2026-10-16. Gehört zu ROADMAP T35 (Pacing) und T31 (Regolith-Wirtschaft)
 
 ## Zielbild
 
-- Phase 1 (Grundaufbau) endet beim **Minimum-Spieler** im Median bei **Sol 12–13**; Menschen mit Extras bei 14–16. Frist Sol 20 bleibt Notgrenze.
+- Phase 1 (Grundaufbau) endet beim **Minimum-Spieler** im Median bei **Sol 8–12** (Owner 2026-12-29, vorher Sol 12–13 bzw. 14–16). Frist Sol 20 bleibt Notgrenze.
 - Es bleibt **Regolith-Puffer für 1–2 Extra-Gebäude/-Stufen** in Phase 1 (Annahme: ca. 100–250 Rg), damit es nicht nur eine richtige Build-Order gibt.
 - Labor-, Hangar- und Cantina-First sind **gleichwertig** (hartes Kriterium).
 - Erfolgsmaß sind Sol-Zeitpunkte und Ressourcenfluss, **nicht** die Bot-Siegquote.
@@ -15,7 +15,7 @@ Stand: 2026-10-16. Gehört zu ROADMAP T35 (Pacing) und T31 (Regolith-Wirtschaft)
 |---|---|---|
 | Regolith-Baukosten fallen voll beim Platzieren | fest | – |
 | Supply-Kosten bleiben fest, bis Variante B (Supply-Cap nur CC + Wohnhabitat) umgesetzt ist | vorläufig | Variante B ist umgesetzt |
-| Zielfenster Sol 12–13 (Minimum), 14–16 (Mensch mit Extras) | vorläufig | Erkundungs-Messung zeigt, dass das Fenster nur über Bot-Verhalten erreichbar ist |
+| Zielfenster Sol 8–12 | fest (Owner 2026-12-29) | – |
 | Puffer 100–250 Rg | vorläufig (Annahme des Owners bestätigt) | Spieltest zeigt anderes Bedürfnis |
 | Zeit kommt aus einer Nicht-Rg-Bremse (AP), nicht aus höheren Rg-Kosten | vorläufig | Messung zeigt, dass AP nicht der Engpass ist |
 | Grund-AP global senken (statt Phase-1-Sonderregel), Boni heben sie später wieder | vorläufig | Phase 2+ wird zäh |
@@ -81,6 +81,7 @@ Regeln: eine Änderung pro Messung; vorher Hypothese und erwartete Zahlen notier
 - Bot-Befund (nicht behoben): Der Bot kauft in Sol 0 ein **zweites Wohnhabitat** (65 Rg), das bis Phase-1-Ende auf Stufe 0 bleibt. Für den Menschen-Puffer irrelevant, für den Bot sind es 65 tote Rg.
 
 ## Änderungen
+- 2026-12-29: Zielfenster von Sol 12–13 / 14–16 auf Sol 8–12 geändert (Owner). Der Owner erreicht Phase 2 in Sol 7–9, der Bot in Sol 9–10.
 - 2026-10-16: Rg-Minimum von 445 auf 380 korrigiert, Puffer-Maß dynamisch (Config statt fester Zahl).
 
 - 2026-10-20: Baseline-Messung für Handtest 2 (B1/B6) in die Messhistorie aufgenommen; keine Entscheidung geändert.

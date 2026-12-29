@@ -8,7 +8,7 @@ import { advisorId, apAvailable, spendAp, isLocked } from './ap.ts';
 import { levelOf, statusValue } from './economy.ts';
 import { COMMAND_CENTER, HANGAR } from './ids.ts';
 import { investBonus, type KnowledgeKey, knowledgeLevel } from './knowledge.ts';
-import { completeFindFlight, FIND_MISSION, planFindFlight } from './findFlight.ts';
+import { bringsAll, completeFindFlight, FIND_MISSION, planFindFlight } from './findFlight.ts';
 import { yieldFactor } from './training.ts';
 import { booked } from './ledger.ts';
 
@@ -162,6 +162,12 @@ export function provisions(
   return distance * perSol + (mission.extra_cost?.organics ?? 0);
 }
 
+/** Sols a ship is away. Salvage flights have no distance and take one. */
+export const flightSols = (distance: number): number => Math.max(1, 2 * distance);
+
+export const returnTick = (m: { dispatchTick: number; solDistance: number }): number =>
+  m.dispatchTick + flightSols(m.solDistance);
+
 export function dispatch(
   state: GameState,
   a: { bay: number; missionKey: string; difficulty: Difficulty; researchId?: number; q?: number; r?: number },
@@ -179,20 +185,23 @@ export function dispatch(
   const knowledgeIds = Object.values(config.knowledge).map((k): number => k.id);
   if (wantsKnowledge && !knowledgeIds.includes(a.researchId ?? 0)) fail('invalid_target');
 
-  const find = mission.target_type === 'find_tile' ? planFindFlight(state, ship.shipId, a.q, a.r) : null;
+  const find = mission.target_type === 'find_tile' ? planFindFlight(state, a.q, a.r) : null;
 
-  const distance = find?.distance ?? mission.sol_distance ?? 0;
+  const distance = mission.sol_distance ?? 0;
   // A ship only starts if it comes home with status points left.
-  const wear = Math.round(shipRules.wear_per_sol * 2 * distance * 100) / 100;
+  const wear = Math.round(shipRules.wear_per_sol * flightSols(distance) * 100) / 100;
   if (ship.statusPoints - wear <= 0) fail('ship_too_worn');
   const ap = find?.ap ?? missionAp(state, distance);
   if (apAvailable(state) < ap) fail('no_nav_ap');
   const organics = find?.organics ?? provisions(state, mission, distance);
   if (state.resources.organics < organics) fail('no_organika');
 
-  ship.state = 'dispatched';
   if (ap > 0) spendAp(state, ap);
   state.resources.organics -= organics;
+  // The drone fetches its load and is back at once.
+  const atOnce = find !== null && !bringsAll(ship.shipId);
+  if (atOnce) ship.statusPoints = statusValue(ship.statusPoints - wear);
+  else ship.state = 'dispatched';
   state.missions.push({
     key: a.missionKey,
     bay: a.bay,
@@ -200,11 +209,14 @@ export function dispatch(
     difficulty: a.difficulty,
     dispatchTick: state.tick,
     recallTick: null,
-    state: 'active',
-    succeeded: null,
+    state: atOnce ? 'completed' : 'active',
+    succeeded: atOnce ? true : null,
     ...(wantsKnowledge ? { researchId: a.researchId } : {}),
     ...(find ? { target: find.target } : {}),
   });
+  if (!atOnce) return;
+  const regolith = completeFindFlight(state, find.target, ship.shipId) ?? 0;
+  record(state, 'hangar.mission_completed', { mission_key: a.missionKey, rewards: { regolith } });
 }
 
 export function recall(state: GameState, bay: number): void {
@@ -314,7 +326,7 @@ export function hangarMissions(state: GameState): void {
       continue;
     }
     ship.statusPoints = status;
-    if (state.tick < mission.dispatchTick + 2 * mission.solDistance) continue;
+    if (state.tick < returnTick(mission)) continue;
 
     // The mission's position within the run seeds success and rewards (RunSeed::rowOrdinal).
     const seed = reduceSeed(BigInt(state.seed)) + BigInt(index + 1);

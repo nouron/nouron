@@ -56,7 +56,7 @@ function constructionAvailable(state: GameState): boolean {
 function spendTarget(state: GameState): { suffix: string; url: string } | null {
   const ap = apAvailable(state);
   if (ap < 1) return null;
-  if (built(state, SCIENCELAB)) return { suffix: 'research', url: '/techtree' };
+  if (built(state, SCIENCELAB)) return { suffix: 'research', url: '/lab' };
   const fog = cheapestFog(state);
   if (fog !== null && ap >= fog) return { suffix: 'navigation', url: '/colony' };
   if (built(state, BAR)) return { suffix: 'economy', url: '/cantina' };
@@ -236,7 +236,7 @@ export function hintList(
     undefined,
     () => ({ ring2: exploreCost(2), ring3: exploreCost(3) }),
   );
-  hint(sol >= rules.hint_no_knowledge_after_tick && !state.knowledge.some((k) => k.level > 0), 'hint_4', '/techtree');
+  hint(sol >= rules.hint_no_knowledge_after_tick && !state.knowledge.some((k) => k.level > 0), 'hint_4', '/lab');
   hint(sol >= rules.hint_trust_min_ticks && state.resources.trust < rules.hint_trust_threshold, 'hint_5', '/colony');
   rank++;
   for (const { key, advisor } of adviceList(state, t)) {

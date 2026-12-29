@@ -38,13 +38,8 @@
 		research_id?: number;
 		label?: string;
 		level?: number;
-		carry?: Record<string, boolean>;
-		yield?: { total: number };
-		ap_cost?: number;
-		organika?: number;
-		duration?: number;
-		return_sol?: number;
-		sol_distance?: number;
+		/** Regolith each ship brings home from this find. */
+		carry?: Record<string, number>;
 	};
 	type Mission = {
 		key: string;
@@ -55,15 +50,15 @@
 		family_name?: string;
 		family_level?: number;
 		family_scales?: boolean;
-		reward_label: string;
 		ap_cost: number;
 		organika: number;
 		duration: number;
+		at_once?: string[];
 		sol_distance?: number;
 		target_type?: 'knowledge' | 'find_tile' | 'tile' | null;
 		targets?: Target[];
 		roll?: boolean;
-		difficulty_options?: { key: string; label: string; chance_pct: number; reward_multiplier: number }[];
+		difficulty_options?: { key: string; label: string; chance_pct: number; reward_label: string }[];
 		availability: 'ok' | 'missing_knowledge' | 'missing_target' | 'missing_ap' | 'missing_organika';
 		gate?: { knowledge_label: string; required_level: number } | null;
 		ap_available: number;
@@ -122,9 +117,8 @@
 	let mm = $state({
 		bay: 0,
 		shipKey: null as string | null,
-		selectedKey: null as string | null,
-		difficulty: null as string | null,
-		targetIndex: '',
+		/** Picked target per mission, as index into its list. */
+		targets: {} as Record<string, string>,
 		loading: false
 	});
 	let rm = $state({ bay: 0, useNexusCredit: false, consulAp: 0, loading: false });
@@ -257,42 +251,33 @@
 	const missions = $derived(mm.shipKey ? (d?.missionCatalog.filter((m) => m.ships.includes(mm.shipKey!)) ?? []) : []);
 	const dialogShip = $derived(d?.slots.find((s) => s.bay === mm.bay)?.ship ?? null);
 	const needsTarget = (m: Mission) => m.target_type != null;
-	const picked = (m: Mission) => m.targets?.[parseInt(mm.targetIndex, 10)];
+	const picked = (m: Mission) => m.targets?.[parseInt(mm.targets[m.key] ?? '', 10)];
 	const readiness = (distance?: number) => (distance === undefined ? null : (dialogShip?.readiness?.[distance] ?? null));
 
 	function openMissions(bay: number) {
 		const ship = d?.slots.find((s) => s.bay === bay)?.ship;
-		mm = {
-			bay,
-			shipKey: ship ? (SHIP_KEY[ship.ship_id] ?? null) : null,
-			selectedKey: null,
-			difficulty: null,
-			targetIndex: '',
-			loading: false
-		};
+		mm = { bay, shipKey: ship ? (SHIP_KEY[ship.ship_id] ?? null) : null, targets: {}, loading: false };
+		// The richest find is preselected, so a salvage flight takes one click too.
+		for (const m of missions) {
+			if (m.target_type !== 'find_tile' || !m.targets?.length) continue;
+			const loads = m.targets.map((tg) => tg.carry?.[mm.shipKey ?? ''] ?? 0);
+			mm.targets[m.key] = String(loads.indexOf(Math.max(...loads)));
+		}
 		missionDialog?.showModal();
 	}
 
-	function selectMission(m: Mission) {
-		if (m.availability !== 'ok' || mm.selectedKey === m.key) return;
-		mm.selectedKey = m.key;
-		mm.difficulty = m.difficulty_options?.[0]?.key ?? null;
-		mm.targetIndex = '';
-	}
+	const yieldOf = (m: Mission, reward: string) => {
+		const carried = m.target_type === 'find_tile' ? picked(m)?.carry?.[mm.shipKey ?? ''] : undefined;
+		return carried === undefined ? reward : `${carried} RG`;
+	};
 
 	function targetLabel(m: Mission, tg: Target) {
 		if (m.target_type === 'knowledge') return `${tg.label} (Lv ${tg.level})`;
-		if (m.target_type === 'find_tile') {
-			// Each find has its own distance, so its own AP/Organika/duration.
-			const carry = tg.carry?.[mm.shipKey ?? ''] ? '' : ' — ' + t('missions.target_too_large');
-			return (
-				`(${tg.q}|${tg.r}) Ring ${tg.ring} · ${t('missions.target_find_yield', { total: tg.yield?.total ?? 0 })}` +
-				` · ${tg.ap_cost} AP · ${tg.organika} OR · ${t('missions.return_label', { sol: tg.return_sol ?? '' })}${carry}`
-			);
-		}
-		return `(${tg.q}|${tg.r}) — Ring ${tg.ring}`;
+		const field = `(${tg.q}|${tg.r}) Ring ${tg.ring}`;
+		return m.target_type === 'find_tile'
+			? `${field} · ${t('missions.target_find_yield', { total: tg.carry?.[mm.shipKey ?? ''] ?? 0 })}`
+			: field;
 	}
-	const targetDisabled = (m: Mission, tg: Target) => m.target_type === 'find_tile' && !tg.carry?.[mm.shipKey ?? ''];
 
 	// "Wear -6 · condition 14 -> 8" or the blocking line with the repair AP; never greyed out silently.
 	function readinessLine(distance?: number) {
@@ -304,56 +289,46 @@
 			: t('missions.too_worn_line', { current: sp, wear: r.wear, ap: r.repair_ap });
 	}
 
-	// A find flight shows the picked target's own costs, otherwise the catalog entry's.
 	const durationChip = (sols: number) =>
 		sols === 1 ? t('missions.chip_duration_one') : t('missions.chip_duration', { sols });
 
-	function costs(m: Mission) {
-		const tg = m.target_type === 'find_tile' && mm.selectedKey === m.key ? picked(m) : undefined;
-		return tg
-			? { ap_cost: tg.ap_cost ?? 0, organika: tg.organika ?? 0, duration: tg.duration ?? 0 }
-			: { ap_cost: m.ap_cost, organika: m.organika, duration: m.duration };
+	const blockedByWear = (m: Mission) => readiness(m.sol_distance)?.ready === false;
+	const missingTarget = (m: Mission) => needsTarget(m) && !picked(m);
+
+	/** Why this mission cannot start right now; null when it can. */
+	function hindrance(m: Mission): string | null {
+		switch (m.availability) {
+			case 'missing_knowledge':
+				return t('missions.gate_knowledge_hint', { name: m.gate?.knowledge_label ?? '', level: m.gate?.required_level ?? '' });
+			case 'missing_target':
+				return t('missions.gate_target_hint');
+			case 'missing_ap':
+				return t('missions.gate_nav_ap_hint', { available: m.ap_available, required: m.ap_cost });
+			case 'missing_organika':
+				return t('missions.gate_organika_hint', { available: m.organika_available, required: m.organika });
+		}
+		if (blockedByWear(m)) return readinessLine(m.sol_distance);
+		return missingTarget(m) ? t('missions.pick_target_hint') : null;
 	}
 
-	// A find flight is judged by the picked target's distance, the header only names the nearest find.
-	const flightDistance = (m: Mission) =>
-		(m.target_type === 'find_tile' && mm.selectedKey === m.key ? picked(m)?.sol_distance : undefined) ?? m.sol_distance;
-	const blockedByWear = (m: Mission) => readiness(flightDistance(m))?.ready === false;
-	const pickedDisabled = (m: Mission) => (m.target_type === 'find_tile' && picked(m) ? targetDisabled(m, picked(m)!) : false);
-	function shortfall(m: Mission): string | null {
-		const tg = m.target_type === 'find_tile' ? picked(m) : undefined;
-		if (!tg) return null;
-		if ((tg.ap_cost ?? 0) > m.ap_available)
-			return t('missions.gate_nav_ap_hint', { available: m.ap_available, required: tg.ap_cost ?? 0 });
-		if ((tg.organika ?? 0) > m.organika_available)
-			return t('missions.gate_organika_hint', { available: m.organika_available, required: tg.organika ?? 0 });
-		return null;
-	}
-	const startDisabled = (m: Mission) =>
-		m.availability !== 'ok' ||
-		mm.loading ||
-		blockedByWear(m) ||
-		pickedDisabled(m) ||
-		shortfall(m) !== null ||
-		(needsTarget(m) && mm.selectedKey === m.key && mm.targetIndex === '');
-
-	// First click selects (reveals difficulty/target pickers), the second one dispatches.
-	async function startMission(m: Mission) {
-		if (m.availability !== 'ok' || mm.loading) return;
-		if (mm.selectedKey !== m.key) return selectMission(m);
-		if ((needsTarget(m) && mm.targetIndex === '') || !mm.difficulty || startDisabled(m)) return;
+	// One click on a difficulty starts the mission.
+	async function startMission(m: Mission, difficulty: string) {
+		if (mm.loading || hindrance(m)) return;
 		const tg = picked(m);
 		mm.loading = true;
 		const res = await post(`/colony/hangar/${mm.bay}/dispatch`, {
 			mission_key: m.key,
-			difficulty: mm.difficulty,
-			target: needsTarget(m) && tg ? (m.target_type === 'knowledge' ? { research_id: tg.research_id } : { q: tg.q, r: tg.r }) : null
+			difficulty,
+			target: tg ? (m.target_type === 'knowledge' ? { research_id: tg.research_id } : { q: tg.q, r: tg.r }) : null
 		});
 		mm.loading = false;
 		if (!res.ok) return void showToast(fail(res));
+		if (m.at_once?.includes(mm.shipKey ?? '')) showToast(t('colony.find_salvaged', { rg: tg?.carry?.[mm.shipKey ?? ''] ?? 0 }), 'info');
 		updateSlot(mm.bay, res.slot);
 		sync(res);
 		missionDialog?.close();
+		// The finds have changed with the flight.
+		if (m.target_type === 'find_tile') await load();
 	}
 
 	// ── Training (path depth of mission families, T41) ──────────────────────
@@ -759,16 +734,8 @@
 				<div class="hangar-mission-list">
 					{#if missions.length === 0}<p class="hangar-mission-empty">{t('missions.dialog_no_missions')}</p>{/if}
 					{#each missions as m (m.key)}
-						{@const c = costs(m)}
-						{@const sel = mm.selectedKey === m.key}
-						{@const short = shortfall(m)}
-						<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-						<article
-							class="hangar-mission-card"
-							class:hangar-mission-card--locked={m.availability !== 'ok'}
-							class:hangar-mission-card--selected={sel}
-							onclick={() => selectMission(m)}
-						>
+						{@const why = hindrance(m)}
+						<article class="hangar-mission-card" class:hangar-mission-card--locked={m.availability !== 'ok'}>
 							<div class="hangar-mission-card-head">
 								<span class="hangar-mission-name">{m.name}</span>
 								{#if m.family}
@@ -776,87 +743,51 @@
 								{/if}
 							</div>
 							<p class="hangar-mission-desc"><ResText text={m.desc} /></p>
-							<div class="hangar-mission-yield">
-								<span class="hangar-mission-yield-label">{t('missions.reward_label')}</span>
-								<strong class="hangar-mission-reward"><ResText text={m.reward_label} /></strong>
-								{#if m.family_scales && (m.family_level ?? 0) > 0}
-									<small class="hangar-mission-yield-note"
-										>{t('missions.family_yield_included', { pct: Math.round((m.family_level ?? 0) * data.yieldPerLevelPct) })}</small
-									>
-								{/if}
-							</div>
 							<div class="hangar-mission-chips">
-								<span class="hangar-mission-chip">{durationChip(c.duration)}</span>
+								<span class="hangar-mission-chip"
+									>{m.at_once?.includes(mm.shipKey ?? '') ? t('missions.chip_at_once') : durationChip(m.duration)}</span
+								>
+								{#if !blockedByWear(m)}<span class="hangar-mission-ready-line">{readinessLine(m.sol_distance)}</span>{/if}
 							</div>
-							<p class="hangar-mission-ready-line" class:hangar-mission-gate-hint={blockedByWear(m)}>
-								{readinessLine(flightDistance(m))}
-							</p>
-
-							{#if needsTarget(m) && sel}
-								<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-								<label class="hangar-mission-target" onclick={(e) => e.stopPropagation()}>
-									<span>{t('missions.select_target')}</span>
-									<select bind:value={mm.targetIndex}>
+							{#if m.family_scales && (m.family_level ?? 0) > 0}
+								<small class="hangar-mission-yield-note"
+									>{t('missions.family_yield_included', { pct: Math.round((m.family_level ?? 0) * data.yieldPerLevelPct) })}</small
+								>
+							{/if}
+							{#if needsTarget(m) && m.availability === 'ok'}
+								<label class="hangar-mission-target">
+									<span>{t('missions.target_label')}</span>
+									<select bind:value={() => mm.targets[m.key] ?? '', (v) => (mm.targets[m.key] = v)}>
 										<option value="">{t('missions.select_target')}</option>
 										{#each m.targets ?? [] as tg, ti (ti)}
-											<option value={String(ti)} disabled={targetDisabled(m, tg)}>{targetLabel(m, tg)}</option>
+											<option value={String(ti)}>{targetLabel(m, tg)}</option>
 										{/each}
 									</select>
 								</label>
 							{/if}
-
-							{#if sel && m.roll}
-								<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-								<div class="hangar-mission-difficulty" onclick={(e) => e.stopPropagation()}>
-									{#each m.difficulty_options ?? [] as opt (opt.key)}
-										<button
-											type="button"
-											class="hangar-difficulty-chip"
-											class:hangar-difficulty-chip--selected={mm.difficulty === opt.key}
-											aria-label={t('missions.difficulty_chance_label', { chance: opt.chance_pct })}
-											onclick={() => (mm.difficulty = opt.key)}
-										>
-											<span>{opt.label}</span>
-											<span>{opt.chance_pct}%</span>
-											<span class="hangar-difficulty-chip-reward">{t('missions.difficulty_reward_label', { multiplier: opt.reward_multiplier })}</span>
-										</button>
-									{/each}
-								</div>
-							{/if}
-
-							<div class="hangar-mission-card-footer">
-								{#if m.availability === 'missing_knowledge' && m.gate}
-									<span class="hangar-mission-gate-hint"
-										>{t('missions.gate_knowledge_hint', { name: m.gate.knowledge_label, level: m.gate.required_level })}</span
+							{#if why}<p class="hangar-mission-gate-hint">{why}</p>{/if}
+							<div class="hangar-mission-starts">
+								{#each m.difficulty_options ?? [] as opt (opt.key)}
+									<button
+										type="button"
+										class="hangar-mission-start"
+										class:hangar-mission-start--single={!m.roll}
+										onclick={() => startMission(m, opt.key)}
+										disabled={why !== null || mm.loading}
 									>
-								{:else if m.availability === 'missing_target'}
-									<span class="hangar-mission-gate-hint">{t('missions.gate_target_hint')}</span>
-								{:else if m.availability === 'missing_ap'}
-									<span class="hangar-mission-gate-hint"
-										>{t('missions.gate_nav_ap_hint', { available: m.ap_available, required: m.ap_cost })}</span
-									>
-								{:else if m.availability === 'missing_organika'}
-									<span class="hangar-mission-gate-hint"
-										>{t('missions.gate_organika_hint', { available: m.organika_available, required: m.organika })}</span
-									>
-								{/if}
-								{#if short}<span class="hangar-mission-gate-hint">{short}</span>{/if}
-								<button
-									class="btn-hangar-action hangar-mission-start"
-									onclick={(e) => {
-										e.stopPropagation();
-										startMission(m);
-									}}
-									disabled={startDisabled(m)}
-								>
-									<span>{mm.loading && sel ? '…' : t('missions.start_button')}</span>
-									<span class="hangar-mission-costs">
-										{#if c.organika > 0}
-											<Res res="Or" amount={c.organika} class={c.organika > m.organika_available ? 'cost-chip--short' : ''} />
+										<strong class="hangar-mission-start__title">{m.roll ? opt.label : t('colony.find_flight')}</strong>
+										{#if m.roll}
+											<span class="hangar-mission-start__chance"><b>{opt.chance_pct} %</b> {t('missions.difficulty_success')}</span>
 										{/if}
-										<span class="ap-chip ap-cost-chip ap-chip--nav" class:cost-chip--short={c.ap_cost > m.ap_available}>{c.ap_cost} AP</span>
-									</span>
-								</button>
+										<span class="hangar-mission-start__reward"><ResText text={yieldOf(m, opt.reward_label)} /></span>
+										<span class="hangar-mission-costs">
+											{#if m.organika > 0}
+												<Res res="Or" amount={m.organika} class={m.organika > m.organika_available ? 'cost-chip--short' : ''} />
+											{/if}
+											<span class="ap-chip ap-cost-chip ap-chip--nav" class:cost-chip--short={m.ap_cost > m.ap_available}>{m.ap_cost} AP</span>
+										</span>
+									</button>
+								{/each}
 							</div>
 						</article>
 					{/each}

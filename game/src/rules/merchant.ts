@@ -111,7 +111,7 @@ function applyItem(state: GameState, type: string): void {
   if (type === 'repair_kit') repairKit(state, item.sp_amount ?? 30);
   if (type === 'trust_boost') state.trustEvents.push({ tick: state.tick + 1, type: 'merchant_trust_boost' });
   if (type === 'information') for (const tile of state.tiles) tile.isExplored = true;
-  if (type === 'ap_flex' || type === 'ap_targeted') {
+  if (type === 'ap_flex') {
     const used = state.apUsed.tick === state.tick ? state.apUsed.amount : 0;
     state.apUsed = { tick: state.tick, amount: used - (item.ap_amount ?? 0) };
   }

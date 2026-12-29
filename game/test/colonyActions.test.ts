@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { RuleError } from '../src/action.ts';
 import { config } from '../src/data.ts';
 import { deepScan, salvageFind, stipend, teardown } from '../src/rules/colonyActions.ts';
-import { completeFindFlight, FIND_MISSION, planFindFlight } from '../src/rules/findFlight.ts';
+import { deliverSalvage, FIND_MISSION, planFindFlight } from '../src/rules/findFlight.ts';
+import { dispatch, hangarMissions } from '../src/rules/hangar.ts';
+import { economyTick } from '../src/rules/tick.ts';
+import { findAction } from '../src/api/colony.ts';
 import { supplyCap } from '../src/rules/economy.ts';
 import { COMMAND_CENTER, HANGAR, HOUSING, UPLINK_STATION } from '../src/rules/ids.ts';
 import { newRun } from '../src/rules/newRun.ts';
@@ -21,7 +24,6 @@ function refusal(fn: () => void): string {
 
 const finds = config.game.finds;
 const drone = config.ships.drone.id;
-const corvette = config.ships.corvette.id;
 
 /** A colony with one tile of the given find kind, explored; the first one the map has. */
 function withFind(kind: string, scanned = false) {
@@ -98,61 +100,68 @@ describe('deep scan', () => {
   });
 });
 
-describe('salvage without a hangar', () => {
-  it('refuses unscanned, empty, false, and flown-to finds, and with a hangar', () => {
+const KINDS = ['find_small', 'find_medium', 'find_large'] as const;
+
+describe('salvage by hand', () => {
+  it('refuses unscanned, empty, false and flown-to finds', () => {
     const { state, tile } = withFind('find_small');
-    expect(
+    const dig = (s: GameState, q: number, r: number) =>
       refusal(() => {
-        salvage(state, tile.q, tile.r);
-      }),
-    ).toBe('not_scanned');
+        salvage(s, q, r);
+      });
+    expect(dig(state, tile.q, tile.r)).toBe('not_scanned');
     tile.isDeepScanned = true;
-    build(state, HANGAR, 1);
-    expect(
-      refusal(() => {
-        salvage(state, tile.q, tile.r);
-      }),
-    ).toBe('salvage_by_flight');
-    state.buildings = state.buildings.filter((b) => b.buildingId !== HANGAR);
     state.missions.push({
       key: FIND_MISSION,
       state: 'active',
       target: { q: tile.q, r: tile.r },
     } as GameState['missions'][number]);
-    expect(
-      refusal(() => {
-        salvage(state, tile.q, tile.r);
-      }),
-    ).toBe('find_in_flight');
-    expect(
-      refusal(() => {
-        salvage(state, 99, 99);
-      }),
-    ).toBe('tile_not_found');
+    expect(dig(state, tile.q, tile.r)).toBe('find_in_flight');
+    expect(dig(state, 99, 99)).toBe('tile_not_found');
     const fake = withFind('find_false', true);
-    expect(
-      refusal(() => {
-        salvage(fake.state, fake.tile.q, fake.tile.r);
-      }),
-    ).toBe('find_false');
+    expect(dig(fake.state, fake.tile.q, fake.tile.r)).toBe('find_false');
     const empty = state.tiles.find((t) => t.eventType === null);
     if (!empty) throw new Error('no empty tile');
     empty.isDeepScanned = true;
-    expect(
-      refusal(() => {
-        salvage(state, empty.q, empty.r);
-      }),
-    ).toBe('no_find');
+    expect(dig(state, empty.q, empty.r)).toBe('no_find');
   });
 
-  it.each(['find_small', 'find_medium', 'find_large'] as const)('%s pays its Regolith and costs its AP', (kind) => {
+  it.each(KINDS)('%s takes several loads, and each one arrives on the next Sol', (kind) => {
     const { state, tile } = withFind(kind, true);
-    const regolith = state.resources.regolith;
+    const { rg, load, ap } = finds.types[kind];
+    expect(rg).toBeGreaterThan(load);
+    const { regolith, organics } = state.resources;
     salvage(state, tile.q, tile.r);
-    expect(state.resources.regolith).toBe(regolith + finds.types[kind].rg);
-    expect(state.apUsed.amount).toBe(finds.types[kind].ap);
-    expect(tile).toMatchObject({ eventType: null, isDeepScanned: false });
-    expect(state.events.at(-1)).toMatchObject({ event: 'colony.tile_salvaged', params: { rg: finds.types[kind].rg } });
+    expect(state.apUsed.amount).toBe(ap);
+    expect(state.resources.regolith).toBe(regolith);
+    expect(state.salvageDue).toBe(load);
+    expect(state.resources.organics).toBe(organics - finds.organika);
+    expect(tile).toMatchObject({ eventType: kind, isDeepScanned: true, findAmount: rg - load });
+
+    deliverSalvage(state);
+    expect(state.resources.regolith).toBe(regolith + load);
+    expect(state.salvageDue).toBe(0);
+    expect(state.events.at(-1)).toMatchObject({ event: 'colony.tile_salvaged', params: { rg: load } });
+    const events = state.events.length;
+    deliverSalvage(state);
+    expect(state.events).toHaveLength(events);
+  });
+
+  it('clears the tile with the last load and never brings more than is there', () => {
+    const { state, tile } = withFind('find_small', true);
+    tile.findAmount = 1;
+    salvage(state, tile.q, tile.r);
+    expect(state.salvageDue).toBe(1);
+    expect(tile).toMatchObject({ eventType: null, isDeepScanned: false, findAmount: null });
+  });
+
+  it('is delivered by the Sol change and still works with a hangar', () => {
+    const { state, tile } = withFind('find_large', true);
+    build(state, HANGAR, 1);
+    salvage(state, tile.q, tile.r);
+    economyTick(state);
+    expect(state.salvageDue).toBe(0);
+    expect(state.events).toContainEqual(expect.objectContaining({ event: 'colony.tile_salvaged' }));
   });
 
   it('needs the AP', () => {
@@ -164,52 +173,121 @@ describe('salvage without a hangar', () => {
       }),
     ).toBe('no_nav_ap');
   });
+
+  it('needs the provisions', () => {
+    const { state, tile } = withFind('find_small', true);
+    state.resources.organics = finds.organika - 1;
+    expect(
+      refusal(() => {
+        salvage(state, tile.q, tile.r);
+      }),
+    ).toBe('no_organika');
+    expect(state.apUsed.amount).toBe(0);
+    expect(tile.findAmount).toBeNull();
+  });
 });
 
 describe('find flights', () => {
-  it('plans a flight to a scanned find a ship can carry', () => {
-    const { state, tile } = withFind('find_small', true);
-    const plan = planFindFlight(state, drone, tile.q, tile.r);
-    expect(plan.target).toEqual({ q: tile.q, r: tile.r });
-    expect(plan.distance).toBeGreaterThanOrEqual(1);
-    expect(plan.ap).toBe(finds.flight.ap_cost);
-    expect(plan.organics).toBe(plan.distance * finds.flight.organika_per_sol);
-  });
+  /** A find and a hangar with this ship on the apron. */
+  function withShip(kind: string, shipId: number) {
+    const { state, tile } = withFind(kind, true);
+    build(state, HANGAR, 2);
+    state.resources.organics = 10;
+    state.ships.push({
+      id: state.nextShipId++,
+      shipId,
+      bay: 0,
+      state: 'docked',
+      statusPoints: 20,
+      apSpent: 0,
+      deliverAtTick: null,
+      pendingUntilTick: null,
+    });
+    const fly = () => {
+      dispatch(state, { bay: 0, missionKey: FIND_MISSION, difficulty: 'normal', q: tile.q, r: tile.r });
+    };
+    return { state, tile, fly, ship: () => state.ships.find((s) => s.bay === 0) };
+  }
 
-  it('refuses unknown, unscanned, false, flown-to and too large finds', () => {
+  it('refuses unknown, unscanned, false and flown-to finds', () => {
     const { state, tile } = withFind('find_small');
-    const plan =
-      (q: number | undefined, r: number | undefined, ship = drone) =>
-      () => {
-        planFindFlight(state, ship, q, r);
-      };
-    expect(refusal(plan(undefined, undefined))).toBe('invalid_target');
-    expect(refusal(plan(tile.q, tile.r))).toBe('find_not_scanned');
+    const plan = (s: GameState, q?: number, r?: number) =>
+      refusal(() => {
+        planFindFlight(s, q, r);
+      });
+    expect(plan(state)).toBe('invalid_target');
+    expect(plan(state, tile.q, tile.r)).toBe('find_not_scanned');
     tile.isDeepScanned = true;
-    expect(refusal(plan(tile.q, tile.r, corvette))).toBe('find_too_large');
+    expect(plan(state, tile.q, tile.r)).toBe('no error');
     state.missions.push({
       key: FIND_MISSION,
       state: 'active',
       target: { q: tile.q, r: tile.r },
     } as GameState['missions'][number]);
-    expect(refusal(plan(tile.q, tile.r))).toBe('find_in_flight');
+    expect(plan(state, tile.q, tile.r)).toBe('find_in_flight');
     const fake = withFind('find_false', true);
-    expect(
-      refusal(() => {
-        planFindFlight(fake.state, drone, fake.tile.q, fake.tile.r);
-      }),
-    ).toBe('invalid_target');
+    expect(plan(fake.state, fake.tile.q, fake.tile.r)).toBe('invalid_target');
   });
 
-  it('completing a flight brings the Regolith home and clears the tile; a lost or too large find stays', () => {
-    const { state, tile } = withFind('find_medium', true);
+  it.each(KINDS)('the drone brings one load of a %s at once, cheaper than by hand', (kind) => {
+    const { state, tile, fly, ship } = withShip(kind, drone);
+    const { rg, load, ap } = finds.types[kind];
+    expect(finds.flight.ap_cost).toBeLessThan(ap);
     const regolith = state.resources.regolith;
-    expect(completeFindFlight(state, { q: tile.q, r: tile.r }, corvette)).toBeNull();
-    expect(completeFindFlight(state, { q: 99, r: 99 }, drone)).toBeNull();
-    expect(completeFindFlight(state, { q: tile.q, r: tile.r }, drone)).toBe(finds.types.find_medium.rg);
-    expect(state.resources.regolith).toBe(regolith + finds.types.find_medium.rg);
-    expect(tile).toMatchObject({ eventType: null, isDeepScanned: false });
-    expect(completeFindFlight(state, { q: tile.q, r: tile.r }, drone)).toBeNull();
+    fly();
+    expect(state.resources.regolith).toBe(regolith + load);
+    expect(state.apUsed.amount).toBe(finds.flight.ap_cost);
+    expect(state.resources.organics).toBe(10 - finds.organika);
+    expect(tile.findAmount).toBe(rg - load);
+    expect(ship()).toMatchObject({ state: 'docked', statusPoints: 20 - config.ships.drone.wear_per_sol });
+    expect(state.missions.at(-1)).toMatchObject({ key: FIND_MISSION, state: 'completed', succeeded: true });
+    expect(state.events.at(-1)).toMatchObject({
+      event: 'hangar.mission_completed',
+      params: { rewards: { regolith: load } },
+    });
+    fly();
+    expect(state.resources.regolith).toBe(regolith + 2 * load);
+  });
+
+  it.each(KINDS)('the freighter is back on the next Sol with all of a %s', (kind) => {
+    const { state, tile, fly, ship } = withShip(kind, config.ships.freighter.id);
+    const regolith = state.resources.regolith;
+    fly();
+    expect(state.resources.regolith).toBe(regolith);
+    expect(ship()?.state).toBe('dispatched');
+    state.tick++;
+    hangarMissions(state);
+    expect(state.resources.regolith).toBe(regolith + finds.types[kind].rg);
+    expect(tile).toMatchObject({ eventType: null, isDeepScanned: false, findAmount: null });
+    expect(ship()).toMatchObject({ state: 'docked', statusPoints: 20 - config.ships.freighter.wear_per_sol });
+  });
+
+  it('a ship that would not come home stays', () => {
+    const { fly, ship } = withShip('find_small', config.ships.freighter.id);
+    const s = ship();
+    if (s) s.statusPoints = config.ships.freighter.wear_per_sol;
+    expect(refusal(fly)).toBe('ship_too_worn');
+  });
+
+  it('offers exactly one way per find: the freighter for all of it, then the drone, then by hand', () => {
+    const { state, tile, ship } = withShip('find_medium', drone);
+    const { rg, load, ap } = finds.types.find_medium;
+    const offer = () => findAction(state, tile, 'find_medium');
+    expect(offer()).toMatchObject({ action: 'flight', ship_key: 'drone', yield: { total: load } });
+    state.ships.push({ ...(ship() as GameState['ships'][number]), id: 99, bay: 1, shipId: config.ships.freighter.id });
+    expect(offer()).toMatchObject({ action: 'flight', ship_key: 'freighter', yield: { total: rg } });
+    // The last load is home sooner with the drone.
+    tile.findAmount = load;
+    expect(offer()).toMatchObject({ ship_key: 'drone' });
+    // Without provisions every way is shut, so the offer stays and the button names what is missing.
+    state.resources.organics = 0;
+    expect(offer()).toMatchObject({ ship_key: 'drone', costs: { organika: finds.organika } });
+    const costs = { ap_cost: ap, organika: finds.organika };
+    const byHand = { action: 'self_salvage', reason: 'self_no_ship', costs, yield: { total: load } };
+    for (const s of state.ships) s.statusPoints = 0.5;
+    expect(offer()).toMatchObject(byHand);
+    state.buildings = state.buildings.filter((b) => b.buildingId !== HANGAR);
+    expect(offer()).toMatchObject({ action: 'self_salvage', reason: 'self' });
   });
 });
 

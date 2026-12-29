@@ -64,9 +64,7 @@ const CC_STROKE = '#2e7d32';
 const BUILDABLE_COLOR = '#eaedf5'; // explored colony-zone terrain_empty
 const BUILDABLE_STROKE = '#b8c0d0';
 // Fog (state 3+4): clearly readable slate/blue-grey, distinct from the warm-grey
-// buildable terrain. Fog must stand out so the player sees what is still hidden.
-const FOG_COLOR = '#a9b2c4'; // unexplored colony zone (state 3) — buildable but hidden
-const FOG_STROKE = '#7f8aa0';
+// free ground. Fog must stand out so the player sees what is still hidden.
 const LOCKED_COLOR = '#9aa4b8'; // unexplored exploration zone (state 4) — scout target
 const LOCKED_STROKE = '#6f7a90';
 const EVENT_COLOR = '#e8d89a';
@@ -99,14 +97,7 @@ const BUILDING_ABBR = {
 // ── Tile helpers ──────────────────────────────────────────────────────────────
 
 function isBuildableTile(tile) {
-    // Colony-zone grants build permission regardless of fog: building on a still-
-    // fogged zone tile is allowed and reveals it server-side (settle → see).
-    return (
-        tile.is_colony_zone &&
-        tile.tile_type.startsWith('terrain_') &&
-        tile.tile_type !== 'terrain_impassable' &&
-        !tileBlockedByFind(tile)
-    );
+    return tile.is_colony_zone && tile.is_explored && tile.tile_type === 'terrain_empty' && !tileBlockedByFind(tile);
 }
 
 // Unscanned signal or scanned real find: the server rejects building there (tile_has_find).
@@ -565,11 +556,8 @@ function createHexTile(cx, cy, size, tile, building, opts, buildingsByTile) {
     const [stroke, strokeW] = getTileStroke(tile, isCC);
     polygon.setAttribute('stroke', stroke);
     polygon.setAttribute('stroke-width', isImpassable ? '0' : strokeW);
-    // Dashed stroke signals a buildable-but-not-yet edge:
-    //  - next_zone tiles ("soon buildable" via the next CC upgrade), or
-    //  - colony-zone fog (state 3: buildable but still undiscovered).
-    const isZoneFog = !tile.is_explored && tile.is_colony_zone;
-    if (tile.next_zone || isZoneFog) {
+    // Dashed stroke: "soon buildable" via the next CC upgrade.
+    if (tile.next_zone) {
         polygon.setAttribute('stroke-dasharray', '4 3');
     }
     polygon._defaultStroke = stroke;
@@ -648,7 +636,7 @@ function createHexTile(cx, cy, size, tile, building, opts, buildingsByTile) {
 
     // Fog overlay + glyph (states 3 + 4). Skipped while this tile is an active
     // build/move target, so the highlight stays clean. The concrete tile_type is
-    // never revealed under fog — only the fog kind (scout vs. buildable) shows.
+    // never revealed under fog — only the fog kind (outside vs. colony zone) shows.
     // next_zone tiles get the padlock badge instead of a fog glyph (see below),
     // so the hatch is still drawn but the "+"/"?" glyph is suppressed for them.
     const isFog = !tile.is_explored && !isImpassable;
@@ -665,20 +653,6 @@ function createHexTile(cx, cy, size, tile, building, opts, buildingsByTile) {
 
         if (tile.next_zone) {
             // Handled by the padlock badge below ("next CC upgrade unlocks this").
-        } else if (tile.is_colony_zone) {
-            // State 3 — buildable but undiscovered: padlock-free build affordance.
-            // A faint trowel/plus mark signals "you may build here (reveals on build)".
-            g.appendChild(svgText(cx, cy + 0.5, '+', 13, 'rgba(255,255,255,0.82)', 700));
-            const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-            ring.setAttribute('cx', cx);
-            ring.setAttribute('cy', cy);
-            ring.setAttribute('r', '7.5');
-            ring.setAttribute('fill', 'none');
-            ring.setAttribute('stroke', 'rgba(255,255,255,0.55)');
-            ring.setAttribute('stroke-width', '1.2');
-            ring.setAttribute('stroke-dasharray', '2 2');
-            ring.setAttribute('pointer-events', 'none');
-            g.appendChild(ring);
         } else {
             // State 4 — exploration target: inviting "?" glyph, the Nav-AP scout goal.
             g.appendChild(svgText(cx, cy + 0.5, '?', 13, 'rgba(255,255,255,0.85)', 700));
@@ -948,8 +922,7 @@ function hasActiveEvent(tile) {
 }
 
 function getTileColor(tile) {
-    if (!tile.is_explored && !tile.is_colony_zone) return LOCKED_COLOR; // state 4: exploration-zone fog
-    if (!tile.is_explored) return FOG_COLOR; // state 3: colony-zone fog (buildable but undiscovered)
+    if (!tile.is_explored) return LOCKED_COLOR;
     if (tile.q === 0 && tile.r === 0) return CC_COLOR;
     if (hasActiveEvent(tile)) return EVENT_COLOR;
 
@@ -964,14 +937,12 @@ function getTileColor(tile) {
 function getTileStroke(tile, isCC) {
     if (isCC) return [CC_STROKE, '2.5'];
     // State 4 (exploration fog): solid scout-target border, slightly heavier.
-    if (!tile.is_explored && !tile.is_colony_zone) return [LOCKED_STROKE, '1.5'];
-    // State 3 (colony-zone fog): dashed border echoes the "buildable" affordance.
-    if (!tile.is_explored) return [FOG_STROKE, '1.5'];
+    if (!tile.is_explored) return [LOCKED_STROKE, '1.5'];
     if (hasActiveEvent(tile)) return [EVENT_STROKE, '1.5'];
     if (tile.tile_type === 'terrain_impassable') return ['#555', '0'];
 
     // Colony-zone terrain: lighter stroke matching the buildable fill.
-    if (tile.is_colony_zone && tile.tile_type.startsWith('terrain_')) {
+    if (tile.is_colony_zone && tile.tile_type === 'terrain_empty') {
         return [BUILDABLE_STROKE, '1.5'];
     }
 

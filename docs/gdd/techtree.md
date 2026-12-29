@@ -10,12 +10,11 @@
 
 Der Techtree ist die **Freischalt- und Abhängigkeitsübersicht** aller Entitäten einer Kolonie: Gebäude, Kenntnisse, Schiffe und Berater. Er ist kein linearer Forschungsbaum, sondern ein **überschaubares Abhängigkeitsgitter** — die Kommandozentrale (CC) ist das einzige globale Gate, das den Fortschritt reguliert.
 
-Der Techtree hat genau zwei Aufgaben:
+Der Techtree hat genau eine Aufgabe: **Übersicht.** Was gibt es, was ist freigeschaltet, was fehlt noch, und wie hängt alles zusammen?
 
-1. **Übersicht:** Was gibt es, was ist freigeschaltet, was fehlt noch, und wie hängt alles zusammen?
-2. **Forschung:** Er ist der einzige Ort, an dem Kenntnisse aktiv erforscht werden (AP investieren, Stufe abschließen). Einzige Ausnahme ist die stille Forschung durch zweckgebundene Bonus-AP aus der Cantina (GDD §10), die ohne Zutun des Spielers aufsteigt.
+**Forschung findet im Labor-Bildschirm statt** (Owner 2026-12-29), nicht im Techtree. Das Labor listet alle Kenntnisse mit Stufe und Fortschritt; dort fließen AP hinein. Einzige Ausnahme ist die stille Forschung durch zweckgebundene Bonus-AP aus der Cantina (GDD §10), die ohne Zutun des Spielers aufsteigt.
 
-Der Techtree ist von Anfang an lesbar und erforschbar: Jede Kenntnis, deren Gebäude steht, nimmt AP an (GDD §10). Solange das Analytik-Labor nicht steht (erste Stufe fehlt), zeigt er eine **Vorschau** (§11.4): dasselbe Gitter und dieselbe Forschungsaktion, aber ohne die Zahlen der Kenntnisse; Fortschritt steht grob in Worten, erreichte Stufen und ihr Effekt genau. Das Labor bringt die Zahlen und das Tempo, nicht die Forschung. Der Menüpunkt „Labor“ ist immer erreichbar, damit der Spieler vor der Wahl des ersten Fokus-Gebäudes sieht, was das Labor bringt.
+Beide Bildschirme sind von Anfang an erreichbar: Jede Kenntnis, deren Gebäude steht, nimmt AP an (GDD §10). Solange das Gebäude Analytik-Labor nicht steht, zeigen sie den Fortschritt der Kenntnisse nur grob in Worten (**Vorschau**, §11.4), erreichte Stufen und ihren Effekt genau. Das Gebäude bringt die Zahlen und das Tempo, nicht die Forschung.
 
 Er ist **keine Verwaltungsansicht für Gebäude**. Jede Gebäude-Aktion — Errichten, Ausbauen, Reparieren, Rückbau — findet ausschließlich im Tile-Panel der Kolonieansicht statt (§11.4). Für Schiffe und Berater gilt dasselbe Prinzip: Der Techtree zeigt Voraussetzungen und Stand, gehandelt wird im Hangar-Screen (§8b) bzw. im Berater-Screen (§13).
 
@@ -199,7 +198,7 @@ Alle vier Kategorien liegen in einem einzigen gemeinsamen `<div class="tech-grid
 
 Ein Klick auf eine Kachel öffnet das Detailpanel. Sein Inhalt hängt vom Entitätstyp ab.
 
-**Kenntnisse** — voll bedienbar. Beschreibung, Effekt je Stufe, Voraussetzungen (Gebäude, CC-Stufen-Cap nach Regel 3), Fortschritt der laufenden Stufe und die Forschungsaktion selbst (AP investieren, Stufe abschließen). Das ist die einzige Stelle im Spiel, an der aktiv geforscht wird; zweckgebundene Bonus-AP aus der Cantina tragen ein eigenes Zeichen am Fortschritt.
+**Kenntnisse** — nur lesend, mit Sprung ins Labor: Beschreibung, Effekt je Stufe, Voraussetzungen (Gebäude, CC-Stufen-Cap nach Regel 3). Das Labor zeigt dieselbe Karte und dazu den Fortschritt der laufenden Stufe und die Forschungsaktion.
 
 **Vorschau ohne Analytik-Labor.** Steht das Labor nicht, ist die Ansicht eine Vorschau, aber erforschbar (Owner 2026-11-26). Ein dauerhaftes Hinweisband sagt, dass Zahlen erst mit dem Labor kommen; der Ton ist neutral und empfiehlt das Labor nicht, weil Labor, Hangar und Cantina gleichwertige Eröffnungen sind (§13). Alle Knoten und Kanten aller Phasen bleiben sichtbar (§16.4), auch spätere Phasen; Gebäude, Schiffe und Berater zeigen ihren echten Zustand. Eine Kenntnis, deren Gebäude steht, nimmt AP an (Grund-Deckel, kein Analytiker); ihr Fortschritt steht nur grob in Worten, ohne AP-Zahlen, ohne Effekte künftiger Stufen und ohne Höchststufe. Erreichte Stufen und ihr Effekt stehen genau da, gleich ob durch eigene Forschung oder stille Forschung (GDD §10) erreicht; zweckgebundener Bonus-Fortschritt trägt das Zeichen der Quelle (z. B. Tomas). Fehlt das Gebäude, ist die Kenntnis gesperrt, und das Detailpanel nennt den Grund „Gebäude fehlt“ mit dem Gebäude der Kenntnis. Kein Fehlerbild beim Öffnen, kein gesperrter Menüpunkt. Mit der ersten Labor-Stufe wechselt die geöffnete Ansicht ohne Neuladen auf die Vollansicht mit Zahlen; wird das Labor auf Stufe 0 zurückgebaut, fällt sie zurück, und erreichte Kenntnis-Stufen bleiben (Bestandsschutz, §11.5). Details und Akzeptanzkriterien: `docs/superpowers/specs/2026-11-06-labor-vorschau.md`, für stille Forschung und Bonus-Fortschritt `docs/superpowers/specs/2026-11-11-tomas-rat-rueckmeldung.md`.
 
@@ -208,7 +207,7 @@ Ein Klick auf eine Kachel öffnet das Detailpanel. Sein Inhalt hängt vom Entit�
 - **Info:** Beschreibung, Effekt, Kosten der nächsten Stufe als Orientierung.
 - **Voraussetzungen:** was erfüllt ist und was fehlt (CC-Stufe, funktionale Abhängigkeit nach Regel 2, Pfadwahl-Gate, freie Kolonisten).
 - **Instanzen:** eine Zeile „Anzahl / maximale Instanzen" (z. B. Wohnhabitat), bei Gebäuden ohne Instanz-Deckel nur die Anzahl (Hangar). Der Deckel ist `max_instances`, nicht `max_level` — die beiden Achsen (§4c) dürfen in der Anzeige nicht verwechselt werden.
-- **Instanzliste:** eine Zeile je platzierter Instanz mit Stufe (bezogen auf `max_level`) und Zustand (Status-Punkte bzw. Zustandsklasse wie im Tile-Panel). Jede Zeile hat den Link **„Zum Tile"**. Er öffnet die Kolonieansicht mit genau dieser Instanz ausgewählt (Deep-Link mit Gebäude und Instanz als Parameter).
+- **„Zur Karte":** bei gebauten Gebäuden, öffnet das Gebäude in der Kolonieansicht. Steht es mehrfach, wählt man die Instanz dort.
 - **„In der Kolonie errichten":** sichtbar, solange eine weitere Instanz möglich ist, d. h. der Instanz-Deckel nicht erreicht ist bzw. bei einem Gebäude ohne Instanzen noch keine steht. Der Link führt in die Kolonieansicht mit vorgewähltem Gebäude, denselben Einstieg, den auch die Bau-Hints nutzen (§16.2). Ob die Platzierung dort gelingt (Regolith, Supply, freies Tile), prüft die Kolonieansicht. Der Techtree zeigt fehlende Voraussetzungen vorab an, sperrt den Link aber nicht, damit der Spieler auch zum Planen in die Karte springen kann.
 
 Der Techtree zeigt bei Gebäuden **keine** Buttons für Ausbauen, Reparieren oder Rückbau.

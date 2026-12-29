@@ -297,11 +297,11 @@
     "tile_type": "terrain_empty",
     "event_type": null,
     "is_colony_zone": 1,
-    "is_explored": false,
+    "is_explored": true,
     "is_deep_scanned": false,
     "resource_amount": null,
     "resource_max": null,
-    "has_signal": false,
+    "has_signal": true,
     "find": null,
     "next_zone": false
    },
@@ -327,7 +327,7 @@
     "tile_type": "terrain_empty",
     "event_type": null,
     "is_colony_zone": 1,
-    "is_explored": false,
+    "is_explored": true,
     "is_deep_scanned": false,
     "resource_amount": null,
     "resource_max": null,
@@ -372,11 +372,11 @@
     "tile_type": "terrain_empty",
     "event_type": null,
     "is_colony_zone": 1,
-    "is_explored": false,
+    "is_explored": true,
     "is_deep_scanned": false,
     "resource_amount": null,
     "resource_max": null,
-    "has_signal": false,
+    "has_signal": true,
     "find": null,
     "next_zone": false
    },
@@ -2034,8 +2034,7 @@
        "⟦missions.mission_find_salvage_name⟧",
        "⟦missions.mission_data_sweep_name⟧",
        "⟦missions.mission_long_range_expedition_name⟧",
-       "⟦techtree.gain_find_small⟧",
-       "⟦techtree.gain_find_medium⟧"
+       "⟦techtree.gain_find_load⟧"
       ],
       "unlocks_next": [],
       "max_level": null,
@@ -2163,9 +2162,7 @@
        "⟦missions.mission_trade_convoy_name⟧",
        "⟦missions.mission_aid_transport_name⟧",
        "⟦missions.mission_salvage_sweep_name⟧",
-       "⟦techtree.gain_find_small⟧",
-       "⟦techtree.gain_find_medium⟧",
-       "⟦techtree.gain_find_large⟧"
+       "⟦techtree.gain_find_all⟧"
       ],
       "unlocks_next": [],
       "max_level": null,

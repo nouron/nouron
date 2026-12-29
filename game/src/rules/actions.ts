@@ -161,19 +161,19 @@ function pathGateBlocks(state: GameState, buildingId: number): boolean {
 function place(state: GameState, { buildingId, q, r }: { buildingId: number; q: number; r: number }): ActionInfo {
   const tile = findTile(state, q, r);
   if (q === 0 && r === 0) fail('tile_occupied');
+  const isHarvester = buildingId === HARVESTER;
+  if (!isHarvester) {
+    if (tile.isScenery) fail('tile_not_buildable');
+    if (!tile.isColonyZone) fail('tile_outside_colony');
+  }
+  // Before everything that would tell what lies under the fog.
+  if (!tile.isExplored) fail('not_explored');
   if (tile.eventType?.startsWith('find_') && !(tile.isDeepScanned && tile.eventType === 'find_false')) {
     fail('tile_has_find');
   }
-
-  const isHarvester = buildingId === HARVESTER;
   if (isHarvester) {
-    if (!tile.isExplored) fail('not_explored');
     if (!tile.tileType.startsWith('regolith_')) fail('harvester_needs_regolith');
-  } else {
-    if (tile.isScenery) fail('tile_not_buildable');
-    if (!tile.isColonyZone) fail('tile_outside_colony');
-    if (!tile.tileType.startsWith('terrain_') || tile.tileType === 'terrain_impassable') fail('tile_not_buildable');
-  }
+  } else if (tile.tileType !== 'terrain_empty') fail('tile_not_buildable');
   if (state.buildings.some((b) => b.tileX === q && b.tileY === r)) fail('tile_occupied');
 
   const building = buildings.find((b) => b.id === buildingId) ?? fail('building_not_found');
@@ -206,7 +206,6 @@ function place(state: GameState, { buildingId, q, r }: { buildingId: number; q: 
     if (building.supplyCost > 0 && freeSupply(state) < building.supplyCost) fail('supply_limit');
   }
 
-  tile.isExplored = true;
   if (existing) {
     if (existing.tileX === null) {
       existing.apSpent = Math.max(existing.apSpent, 1);
@@ -312,7 +311,10 @@ function investOnce(state: GameState, buildingId: number, instanceId: number): b
   });
   if (leveledUp && isCc) {
     const zone = colonyZone(state.tiles, row.level);
-    for (const t of state.tiles) t.isColonyZone = zone.has(`${t.q},${t.r}`);
+    for (const t of state.tiles) {
+      t.isColonyZone = zone.has(`${t.q},${t.r}`);
+      t.isExplored ||= t.isColonyZone;
+    }
   }
   return leveledUp;
 }

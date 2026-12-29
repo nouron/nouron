@@ -99,7 +99,7 @@ describe('phase 2', () => {
     expect(state.run.score).toBeGreaterThan(2000);
   });
 
-  it('Nexus calls in a debt that is too high 55 Sols into phase 2, even over a victory', () => {
+  it('a victory counts before a debt that is too high, also late in phase 2', () => {
     const state = at((s) => {
       inPhase2(s, 65);
       s.run.nexusDebt = 12001;
@@ -107,7 +107,7 @@ describe('phase 2', () => {
       openTask(s, 'task_research_lead', 0);
     });
     advanceRun(state);
-    expect(state.run).toMatchObject({ status: 'failed', failReason: 'nexus_debt' });
+    expect(state.run).toMatchObject({ status: 'completed', failReason: null });
   });
 
   it('announces the countdown at Sol 80', () => {

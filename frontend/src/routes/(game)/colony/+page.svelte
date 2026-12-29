@@ -298,11 +298,11 @@
 	}
 
 	async function salvage(tile: Tile) {
-		const rg = tile.find?.rg ?? 0;
+		const rg = tile.find?.action?.yield?.total ?? 0;
 		const res = await act('/colony/tile/salvage', { q: tile.q, r: tile.r });
 		if (!res.ok) return fail(res);
 		await apply(res);
-		if (res.completed) showToast(t('colony.find_salvaged', { rg }), 'info');
+		showToast(t('colony.find_salvage_ordered', { rg }), 'info');
 	}
 
 	// T30 §13.4: the find card's flight button dispatches the ship findAction() chose.
@@ -314,8 +314,9 @@
 			difficulty: 'normal',
 			target: { q: tile.q, r: tile.r }
 		});
-		if (res.ok) await apply(res);
-		else fail(res);
+		if (!res.ok) return fail(res);
+		await apply(res);
+		if (action.reason === 'drone') showToast(t('colony.find_salvaged', { rg: action.yield?.total ?? 0 }), 'info');
 	}
 
 	// ── Build mode ──────────────────────────────────────────────────────────
@@ -503,7 +504,6 @@
 
 	const legend: [string, string][] = [
 		['buildable', 'legend_buildable'],
-		['zonefog', 'legend_zone_fog'],
 		['explorefog', 'legend_explore_fog'],
 		['regolith', 'legend_regolith'],
 		['cc', 'legend_cc'],
@@ -513,12 +513,11 @@
 		['colonists', 'legend_colonists'],
 		['soon', 'legend_soon_buildable'] // longest text: last, over the full width
 	];
-	const swatchText: Record<string, string> = { zonefog: '+', explorefog: '?', colonists: '2' };
+	const swatchText: Record<string, string> = { explorefog: '?', colonists: '2' };
 	// Legend swatches show the same scene as the map tile, over the same fill colour.
 	const swatchScene: Record<string, string> = {
 		buildable: 'terrain_empty_2',
 		soon: 'terrain_empty_3',
-		zonefog: 'fog',
 		explorefog: 'fog_2',
 		regolith: 'regolith_normal',
 		hazard: 'terrain_hazard',
@@ -566,8 +565,6 @@
 						redrawSoon();
 					} else showToast(t('colony.build_link_unavailable'), 'info');
 				}
-				// Deep link ?move=1 (techtree card of the harvester): pick its new field straight away.
-				if (params.has('move') && movableHarvester()) startHarvesterMove();
 				const linked = parseInt(params.get('building') ?? '', 10);
 				if (!buildId && linked) selectBuildingInstance(linked, parseInt(params.get('instance') ?? '', 10) || null);
 			})
@@ -716,7 +713,6 @@
 										<Res plain res="Co" amount={wk} class={wk > d.werkstoffe ? 'building-list-chip--missing' : ''} />
 									{/if}
 								</div>
-								{#if b.notice}<p class="building-list-notice">{b.notice}</p>{/if}
 								{/if}
 								{#if shownReasons.length}
 									<ul class="building-list-reasons">

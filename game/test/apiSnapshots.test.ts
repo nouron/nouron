@@ -25,6 +25,7 @@ const SCREENS = [
   '/comm-log',
   '/codex',
   '/techtree',
+  '/lab',
   '/advisors',
   '/lobby',
   '/settings',
@@ -115,7 +116,6 @@ describe('API answers', () => {
     const tile = state.tiles.find((t) => t.eventType?.startsWith('find_') && t.eventType !== 'find_false');
     await s.call(['POST', '/colony/tile/explore', { q: tile?.q, r: tile?.r }]);
     await s.call(['POST', '/colony/tile/deep-scan', { q: tile?.q, r: tile?.r }]);
-    await s.call(['POST', '/colony/tile/salvage', { q: tile?.q, r: tile?.r }]);
     await s.call(['POST', '/colony/stipend', { tier: 'medium' }]);
     await s.call(['POST', '/colony/nexus/import-compounds', { amount: 5 }]);
     await s.call(['POST', '/colony/nexus/import-delayed', { resource_id: 3, amount: 20 }]);
@@ -161,6 +161,7 @@ describe('API answers', () => {
       '/colony/hangar/1/dispatch',
       { mission_key: 'mission_find_salvage', difficulty: 'normal', target: { q: find?.q, r: find?.r } },
     ]);
+    await s.call(['POST', '/colony/hangar/1/dispatch', { mission_key: 'mission_courier_run', difficulty: 'normal' }]);
     await s.call(['POST', '/colony/hangar/1/recall']);
     await s.call(['POST', '/colony/hangar/1/repair']);
     for (let i = 0; i < 6; i++) await s.call(['POST', '/sol/next']);

@@ -129,6 +129,24 @@ describe('place', () => {
     expect(error(state, { type: 'place', buildingId: 41, q: tile.q, r: tile.r })).toBe('ap_limit');
   });
 
+  it('refuses a hazard zone and a tile nobody has explored, for free', () => {
+    const state = fresh();
+    build(state, 25, 2);
+    state.resources.regolith = 500;
+    state.resources.compounds = 200;
+    const tile = emptyZoneTile(state);
+    const action = { type: 'place', buildingId: 41, q: tile.q, r: tile.r } as const;
+    tile.tileType = 'terrain_hazard';
+    expect(error(state, action)).toBe('tile_not_buildable');
+    // Under fog the refusal must not tell what lies there.
+    tile.isExplored = false;
+    expect(error(state, action)).toBe('not_explored');
+    Object.assign(tile, { tileType: 'terrain_empty', eventType: 'find_small' });
+    expect(error(state, action)).toBe('not_explored');
+    Object.assign(tile, { eventType: null, isExplored: true });
+    ok(state, action);
+  });
+
   it('a path building needs the agrardome first', () => {
     const state = fresh();
     build(state, 25, 3);
@@ -188,6 +206,32 @@ describe('invest and repair', () => {
     expect(cc(state)?.level).toBe(1);
     expect(error(state, { type: 'invest', buildingId: COMMAND_CENTER, instanceId: 1, ap: 1 })).toBe(
       'agrardom_required',
+    );
+  });
+
+  it('a command center level opens its new tiles of the colony zone', () => {
+    const state = fresh();
+    const dome = emptyZoneTile(state);
+    build(state, 41, 1);
+    Object.assign(state.buildings.find((b) => b.buildingId === 41) ?? {}, { tileX: dome.q, tileY: dome.r });
+    state.resources.regolith = 1000;
+    state.resources.compounds = 1000;
+    const row = cc(state);
+    const before = state.tiles.filter((t) => t.isColonyZone).length;
+    let after = state;
+    for (let sol = 0; sol < 40 && cc(after)?.level === row?.level; sol++) {
+      after = structuredClone(after);
+      after.tick += 1;
+      after.apUsed = { tick: after.tick, amount: 0 };
+      after = ok(after, { type: 'invest', buildingId: COMMAND_CENTER, instanceId: 1, ap: 1 }).state;
+    }
+    expect(cc(after)?.level).toBe((row?.level ?? 0) + 1);
+    const zone = after.tiles.filter((t) => t.isColonyZone);
+    expect(zone).toHaveLength(before + 3);
+    expect(zone.every((t) => t.isExplored)).toBe(true);
+    // Outside the zone nothing opens by itself.
+    expect(after.tiles.filter((t) => t.isExplored && !t.isColonyZone)).toHaveLength(
+      state.tiles.filter((t) => t.isExplored && !zone.some((z) => z.q === t.q && z.r === t.r)).length,
     );
   });
 

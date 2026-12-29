@@ -27,9 +27,6 @@
 
 <div class="tile-terrain">
 	<div class="tile-status-chips">
-		{#if !tile.is_explored && tile.is_colony_zone}
-			<span class="chip chip--fog">{t('colony.chip_unexplored')}</span>
-		{/if}
 		{#if tile.is_explored && !tile.is_deep_scanned && !tile.has_signal}
 			<span class="chip chip--explored">{t('colony.chip_explored')}</span>
 		{/if}
@@ -39,7 +36,11 @@
 
 	<div class="tile-zone-status">
 		{#if tile.is_colony_zone}
-			<p class="tile-zone-line tile-zone-line--buildable">{t('colony.zone_buildable')}</p>
+			{#if tile.tile_type === 'terrain_hazard'}
+				<p class="tile-zone-line">{t('colony.zone_blocked')}</p>
+			{:else}
+				<p class="tile-zone-line tile-zone-line--buildable">{t('colony.zone_buildable')}</p>
+			{/if}
 		{:else if tile.next_zone}
 			<p class="tile-zone-line tile-zone-line--soon">{t('colony.zone_soon')}</p>
 		{:else if tile.is_explored}
@@ -48,7 +49,7 @@
 	</div>
 
 	{#if tile.is_explored}
-		{#if tile.tile_type !== 'terrain_empty'}
+		{#if tile.tile_type !== 'terrain_empty' && tile.tile_type !== 'terrain_hazard'}
 			<dl class="tile-dl">
 				<div>
 					<dt>{t('colony.terrain_label')}</dt>
@@ -96,7 +97,7 @@
 				<dl class="tile-dl find-card__dl">
 					<div>
 						<dt>{t('colony.find_label')}</dt>
-						<dd><Res plain res="RG" amount={tile.find.rg} /></dd>
+						<dd><Res plain res="RG" amount={tile.find.rg} />{#if tile.find.rg < tile.find.rg_total}{` / ${tile.find.rg_total}`}{/if}</dd>
 					</div>
 				</dl>
 				<FindAction {tile} {flightShortfall} {onsalvage} {onflight} />

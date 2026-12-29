@@ -4,11 +4,13 @@ import type { Gains } from '#lib/components/EntityInfo.svelte';
 
 export type Find = {
 	rg: number;
+	rg_total: number;
 	false?: boolean;
-	ap_total?: number;
 	action?: {
 		action: 'self_salvage' | 'flight' | string;
+		reason?: string;
 		text?: string;
+		yield?: { total: number };
 		bay?: number;
 		costs?: { ap_cost: number; organika: number };
 	} | null;
@@ -127,7 +129,6 @@ export type AvailableBuilding = {
 	build_cost?: Record<string, number> | null;
 	placement_cost?: Record<string, number> | null;
 	first_level_regolith?: number;
-	notice?: string | null;
 	locked?: boolean;
 	locked_reason?: string | null;
 	[k: string]: unknown;

@@ -30,12 +30,13 @@
 			children: [
 				{ key: 'cc', icon: 'bi-diagram-2', label: t('command_center.nav_label').replace('zentrale', '\u00ADzentrale'), href: '/command-center' },
 				{ key: 'map', icon: 'bi-map', label: t('colony.nav_map'), href: '/colony' },
+				{ key: 'techtree', icon: 'bi-diagram-3', label: t('colony.nav_techtree'), href: '/techtree' },
 				{ key: 'advisors', icon: 'bi-people', label: t('colony.nav_advisors'), href: '/advisors', badge: s.advice_count },
 				{ key: 'log', icon: 'bi-journal-text', label: t('colony.nav_log'), href: '/comm-log', badge: s.unread_nexus_count },
 				{ key: 'nexusdb', icon: 'bi-database', label: t('colony.nav_nexusdb'), href: '/nexus-db' }
 			]
 		},
-		{ key: 'techtree', icon: 'bi-diagram-3', label: t('colony.nav_techtree'), href: '/techtree' },
+		{ key: 'lab', icon: 'bi-mortarboard', label: t('colony.nav_lab'), href: '/lab' },
 		{
 			key: 'cantina',
 			icon: 'bi-cup-hot',

@@ -9,7 +9,8 @@
 	const PICTURES: Record<string, string> = {
 		cantina: 'cantina',
 		hangar: 'hangar',
-		techtree: 'sciencelab',
+		lab: 'sciencelab',
+		techtree: 'command-center',
 		advisors: 'command-center',
 		nexusdb: 'uplink-station',
 		supply_full: 'housing-complex'

@@ -12,20 +12,37 @@
    "r": 0,
    "ring": 2,
    "tile_type": "terrain_empty",
-   "event_type": null,
+   "event_type": "find_small",
    "is_colony_zone": 0,
    "is_explored": true,
-   "is_deep_scanned": false,
+   "is_deep_scanned": true,
    "resource_amount": null,
    "resource_max": null,
    "has_signal": false,
-   "find": null
+   "find": {
+    "type": "find_small",
+    "rg": 5,
+    "rg_total": 10,
+    "false": false,
+    "action": {
+     "action": "self_salvage",
+     "reason": "self",
+     "costs": {
+      "ap_cost": 2,
+      "organika": 1
+     },
+     "yield": {
+      "total": 5
+     },
+     "text": "⟦colony.find_reason_self|{\"sol\":\"\",\"load\":5}⟧"
+    }
+   }
   },
-  "completed": true,
-  "apAvailable": 7,
-  "regolith": 904,
+  "apAvailable": 6,
+  "regolith": 900,
   "werkstoffe": 200,
   "freeSupply": -8,
+  "organika": 199,
   "activeHint": {
    "rank": 3,
    "key": "hint_2",
@@ -242,7 +259,7 @@
    "free": 0
   },
   "credits": 19850,
-  "apAvailable": 7,
+  "apAvailable": 6,
   "activeHint": {
    "rank": 3,
    "key": "hint_2",
@@ -262,9 +279,9 @@
   "won": true,
   "credits_amount": 80,
   "give_resource_id": 3,
-  "ap_available": 6,
+  "ap_available": 5,
   "credits_balance": 19930,
-  "give_resource_amount": 889
+  "give_resource_amount": 885
  }
 }
 {
@@ -275,7 +292,7 @@
   "type": "auction",
   "credits_amount": 90,
   "give_resource_id": 4,
-  "ap_available": 5,
+  "ap_available": 4,
   "credits_balance": 20020,
   "give_resource_amount": 190
  }
@@ -287,7 +304,7 @@
   "ok": true,
   "type": "contract",
   "ends_tick": 3,
-  "ap_available": 4,
+  "ap_available": 3,
   "credits_balance": 20020
  }
 }

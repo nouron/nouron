@@ -12,7 +12,8 @@ import {
   reservesFirstLevel,
 } from '../rules/economy.ts';
 import type { Building } from '../rules/economy.ts';
-import { FIND_MISSION } from '../rules/findFlight.ts';
+import { FIND_MISSION, findLeft, isFind, nextLoad } from '../rules/findFlight.ts';
+import { returnTick } from '../rules/hangar.ts';
 import { BAR, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, SCIENCELAB, UPLINK_STATION } from '../rules/ids.ts';
 import { curveYield, dailySpent, discountedBuildingAp, knowledgeLevel } from '../rules/knowledge.ts';
 import { colonyZone } from '../rules/map.ts';
@@ -103,104 +104,77 @@ const shipEntry = (shipId: number) => {
   return { key: entry[0], rules: entry[1] };
 };
 
-export function findAction(state: GameState, tile: Tile, type: string) {
-  if (type !== 'find_small' && type !== 'find_medium' && type !== 'find_large') {
-    return { action: 'none', reason: 'false' };
-  }
+interface FindOffer {
+  reason: string;
+  costs: { ap_cost: number; organika: number };
+  yield: { total: number };
+}
+type FindAction =
+  | { action: 'none'; reason: string; return_sol?: number }
+  | ({ action: 'flight'; bay: number; ship_key: string } & FindOffer)
+  | ({ action: 'self_salvage' } & FindOffer);
+
+/** The one way to this find the colony offers right now: the freighter for all of it, else the drone, else by hand. */
+export function findAction(state: GameState, tile: Tile, type: string): FindAction {
+  if (!isFind(type)) return { action: 'none', reason: 'false' };
   const flight = state.missions.find(
     (m) => m.state === 'active' && m.key === FIND_MISSION && m.target?.q === tile.q && m.target.r === tile.r,
   );
-  if (flight) return { action: 'none', reason: 'in_flight', return_sol: flight.dispatchTick + 2 * flight.solDistance };
+  if (flight) return { action: 'none', reason: 'in_flight', return_sol: returnTick(flight) };
 
-  const level = Math.max(0, ...state.buildings.filter((b) => b.buildingId === HANGAR).map((b) => b.level));
-  if (level < 1) return { action: 'self_salvage', reason: 'self' };
-
-  const carriers = state.ships
-    .filter((s) => s.bay !== null)
-    .map((s) => ({ ...s, bay: s.bay ?? 0, ...shipEntry(s.shipId) }))
-    .filter((s) => (s.rules.find_carry as readonly string[]).includes(type))
+  const { flight: price, types, organika } = config.game.finds;
+  const load = nextLoad(tile, type);
+  const level = levelOf(state, HANGAR);
+  const ready = state.ships
+    .map((s) => ({ ...s, bay: s.bay ?? 0, inBay: s.bay !== null, ...shipEntry(s.shipId) }))
+    .filter(
+      (s) =>
+        s.inBay &&
+        s.state === 'docked' &&
+        s.rules.find_salvage !== null &&
+        level >= Math.max(requiredLevel(s.shipId), s.bay, 1) &&
+        s.statusPoints > s.rules.wear_per_sol,
+    )
     .sort((a, b) => a.bay - b.bay);
-  const active = carriers.filter((s) => level >= Math.max(requiredLevel(s.shipId), s.bay, 1));
-  const minLevels: Partial<Record<string, number>> = config.game.finds.flight.min_hangar_level;
-  const minLevel = minLevels[type] ?? 1;
-  if (level < minLevel || active.length === 0) {
-    const [idle] = carriers;
-    if (idle) {
-      return {
-        action: 'locked',
-        reason: 'ship_inactive',
-        ship_key: idle.key,
-        needs_level: Math.max(requiredLevel(idle.shipId), idle.bay),
-      };
-    }
-    if (level < minLevel) return { action: 'locked', reason: 'needs_level', needs_level: minLevel };
-    return type === 'find_large'
-      ? { action: 'locked', reason: 'needs_freighter' }
-      : { action: 'wait', reason: 'no_ship' };
-  }
-
-  const byRing: Partial<Record<string, number>> = config.missions.catalog.mission_find_salvage.sol_distance_by_ring;
-  const distance = byRing[String(tile.ring)] ?? Math.max(1, tile.ring - 1);
-  const smallestFirst = [...active].sort((a, b) => requiredLevel(a.shipId) - requiredLevel(b.shipId) || a.bay - b.bay);
-  const after = (s: (typeof active)[number]) =>
-    Math.round((s.statusPoints - Math.round(s.rules.wear_per_sol * 2 * distance * 100) / 100) * 100) / 100;
-  const ready = smallestFirst.find((s) => s.state === 'docked' && after(s) > 0);
-  if (ready) {
-    const rules = config.game.finds.flight;
-    const rg = config.game.finds.types[type].rg;
+  const left = findLeft(tile, type);
+  const freighter = ready.find((s) => s.rules.find_salvage === 'all');
+  const drone = ready.find((s) => s.rules.find_salvage === 'load');
+  // The last load is home sooner with the drone.
+  const ship = left > load ? (freighter ?? drone) : (drone ?? freighter);
+  if (ship) {
     return {
       action: 'flight',
-      reason: 'flight',
-      bay: ready.bay,
-      ship_key: ready.key,
-      costs: {
-        sol_distance: distance,
-        ap_cost: rules.ap_cost,
-        organika: distance * rules.organika_per_sol,
-        duration: 2 * distance,
-        return_sol: state.tick + 2 * distance,
-      },
-      yield: { base: rg, total: rg },
+      reason: ship === freighter ? 'freighter' : 'drone',
+      bay: ship.bay,
+      ship_key: ship.key,
+      costs: { ap_cost: price.ap_cost, organika },
+      yield: { total: ship === freighter ? left : load },
     };
   }
-
-  const busy = active.find((s) => s.state !== 'docked');
-  if (busy) {
-    const mission = state.missions.find((m) => m.bay === busy.bay && m.state === 'active');
-    const back =
-      busy.state === 'building' ? busy.deliverAtTick : mission ? mission.dispatchTick + 2 * mission.solDistance : null;
-    return { action: 'wait', reason: 'ship_busy', ship_key: busy.key, return_sol: back };
-  }
-  const [worn] = smallestFirst;
-  if (!worn) throw new Error('no carrier');
-  const { sp_per_click: perClick, ap_per_click: apPerClick } = config.game.ship_repair;
-  const clicks = Math.floor(-after(worn) / Math.max(1, perClick)) + 1;
-  return { action: 'wait', reason: 'ship_worn', ship_key: worn.key, bay: worn.bay, repair_ap: clicks * apPerClick };
+  return {
+    action: 'self_salvage',
+    reason: level < 1 ? 'self' : 'self_no_ship',
+    costs: { ap_cost: types[type].ap, organika },
+    yield: { total: load },
+  };
 }
 
 function findView(state: GameState, tile: Tile, t: Translate) {
   const type = tile.eventType;
   if (!tile.isDeepScanned || !type?.startsWith('find_')) return null;
-  const types: Partial<Record<string, { rg: number; ap: number }>> = config.game.finds.types;
-  const def = types[type] ?? { rg: 0, ap: 0 };
-  const action: {
-    reason: string;
-    ship_key?: string;
-    needs_level?: number;
-    return_sol?: number | null;
-    repair_ap?: number;
-    costs?: { return_sol: number; ap_cost: number; organika: number };
-    yield?: { total: number };
-  } = findAction(state, tile, type);
+  const rg = isFind(type) ? config.game.finds.types[type].rg : 0;
+  const action = findAction(state, tile, type);
   const text = t(`colony.find_reason_${action.reason}`, {
-    sol: action.return_sol ?? action.costs?.return_sol ?? '',
-    ship: action.ship_key ? t(`colony.hangar_ship_${action.ship_key}`) : '',
-    level: action.needs_level ?? '',
-    total: action.yield?.total ?? '',
-    ap: action.costs?.ap_cost ?? action.repair_ap ?? '',
-    organika: action.costs?.organika ?? '',
+    sol: ('return_sol' in action && action.return_sol) || '',
+    load: 'yield' in action ? action.yield.total : '',
   });
-  return { type, rg: def.rg, ap_total: def.ap, false: type === 'find_false', action: { ...action, text } };
+  return {
+    type,
+    rg: isFind(type) ? findLeft(tile, type) : 0,
+    rg_total: rg,
+    false: type === 'find_false',
+    action: { ...action, text },
+  };
 }
 
 /** One tile as the action endpoints answer it. */
@@ -233,7 +207,10 @@ export function tileViews(state: GameState, t: Translate, withDeposits = true) {
     .sort((a, b) => a.ring - b.ring || a.q - b.q || a.r - b.r)
     .map((tile) => {
       const key = `${String(tile.q)},${String(tile.r)}`;
-      const view = { ...tileView(state, tile, t), next_zone: next.has(key) && !now.has(key) };
+      const view = {
+        ...tileView(state, tile, t),
+        next_zone: next.has(key) && !now.has(key) && !(tile.isExplored && tile.tileType === 'terrain_hazard'),
+      };
       const max = limits[tile.tileType] ?? 0;
       const worked = state.buildings.some(
         (b) =>
@@ -355,7 +332,6 @@ function available({ session, t }: Ctx) {
             is_path: PATHS.has(b.id),
             supply_cost: b.supplyCost,
             colonists_gain: b.id === HOUSING ? config.buildings.housingComplex.supply_cap : 0,
-            notice: b.id === HANGAR ? t('colony.hangar_build_notice') : null,
             build_cost: buildingConfig(b.id)?.build_cost ?? {},
             first_level_regolith: levelupRegolith(b.id, 1),
             placement_cost: Object.fromEntries(

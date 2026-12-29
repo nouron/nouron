@@ -1195,7 +1195,6 @@
     "is_path": false,
     "supply_cost": 0,
     "colonists_gain": 8,
-    "notice": null,
     "build_cost": {
      "3": 40
     },
@@ -1218,7 +1217,6 @@
     "is_path": false,
     "supply_cost": 4,
     "colonists_gain": 0,
-    "notice": null,
     "build_cost": {
      "3": 50,
      "4": 15
@@ -1243,7 +1241,6 @@
     "is_path": false,
     "supply_cost": 10,
     "colonists_gain": 0,
-    "notice": null,
     "build_cost": {
      "3": 60,
      "4": 25
@@ -1268,7 +1265,6 @@
     "is_path": false,
     "supply_cost": 2,
     "colonists_gain": 0,
-    "notice": null,
     "build_cost": {
      "3": 60,
      "4": 25
@@ -1293,7 +1289,6 @@
     "is_path": false,
     "supply_cost": 8,
     "colonists_gain": 0,
-    "notice": null,
     "build_cost": {
      "3": 80,
      "4": 25
@@ -1318,7 +1313,6 @@
     "is_path": false,
     "supply_cost": 6,
     "colonists_gain": 0,
-    "notice": null,
     "build_cost": {
      "3": 100,
      "4": 25
@@ -1992,6 +1986,7 @@
     "id": 90,
     "key": "construction",
     "name": "⟦techtree.knowledge_construction⟧",
+    "progress": "⟦knowledge.progress_exact|{\"level\":0,\"max\":5,\"spent\":0,\"needed\":7}⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -2000,6 +1995,7 @@
     "id": 91,
     "key": "cartography",
     "name": "⟦techtree.knowledge_cartography⟧",
+    "progress": "⟦knowledge.progress_exact|{\"level\":0,\"max\":5,\"spent\":0,\"needed\":7}⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -2008,6 +2004,7 @@
     "id": 92,
     "key": "geology",
     "name": "⟦techtree.knowledge_geology⟧",
+    "progress": "⟦knowledge.progress_exact|{\"level\":0,\"max\":5,\"spent\":0,\"needed\":7}⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -2016,6 +2013,7 @@
     "id": 93,
     "key": "agronomy",
     "name": "⟦techtree.knowledge_agronomy⟧",
+    "progress": "⟦knowledge.progress_exact|{\"level\":0,\"max\":5,\"spent\":0,\"needed\":7}⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -2024,6 +2022,7 @@
     "id": 94,
     "key": "health",
     "name": "⟦techtree.knowledge_health⟧",
+    "progress": "⟦knowledge.progress_exact|{\"level\":0,\"max\":5,\"spent\":0,\"needed\":7}⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -2032,6 +2031,7 @@
     "id": 95,
     "key": "trade",
     "name": "⟦techtree.knowledge_trade⟧",
+    "progress": "⟦knowledge.progress_exact|{\"level\":0,\"max\":5,\"spent\":0,\"needed\":7}⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -2040,6 +2040,7 @@
     "id": 96,
     "key": "defense",
     "name": "⟦techtree.knowledge_defense⟧",
+    "progress": "⟦knowledge.progress_exact|{\"level\":0,\"max\":5,\"spent\":0,\"needed\":7}⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -2053,6 +2054,7 @@
     "id": 92,
     "key": "geology",
     "name": "⟦techtree.knowledge_geology⟧",
+    "progress": "⟦knowledge.progress_exact|{\"level\":0,\"max\":5,\"spent\":0,\"needed\":7}⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -2061,6 +2063,7 @@
     "id": 94,
     "key": "health",
     "name": "⟦techtree.knowledge_health⟧",
+    "progress": "⟦knowledge.progress_exact|{\"level\":0,\"max\":5,\"spent\":0,\"needed\":7}⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -2407,12 +2410,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_courier_run_name⟧",
     "desc": "⟦missions.mission_courier_run_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"180\"}⟧",
     "ships": [
      "drone"
     ],
     "sol_distance": 1,
     "duration": 2,
+    "at_once": [],
     "ap_cost": 1,
     "ap_available": 8,
     "organika": 3,
@@ -2426,13 +2429,13 @@
       "key": "easy",
       "label": "⟦missions.difficulty_easy⟧",
       "chance_pct": 95,
-      "reward_multiplier": 0.7
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"126\"}⟧"
      },
      {
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"180\"}⟧"
      }
     ],
     "roll": true
@@ -2445,12 +2448,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_recon_flight_name⟧",
     "desc": "⟦missions.mission_recon_flight_desc⟧",
-    "reward_label": "⟦missions.reward_reveal_tiles|{\"amount\":\"2\"}⟧",
     "ships": [
      "drone"
     ],
     "sol_distance": 1,
     "duration": 2,
+    "at_once": [],
     "ap_cost": 1,
     "ap_available": 8,
     "organika": 3,
@@ -2464,13 +2467,13 @@
       "key": "easy",
       "label": "⟦missions.difficulty_easy⟧",
       "chance_pct": 95,
-      "reward_multiplier": 0.7
+      "reward_label": "⟦missions.reward_reveal_tiles_one|{\"amount\":\"1\"}⟧"
      },
      {
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_reveal_tiles|{\"amount\":\"2\"}⟧"
      }
     ],
     "roll": true
@@ -2483,16 +2486,18 @@
     "family_scales": false,
     "name": "⟦missions.mission_find_salvage_name⟧",
     "desc": "⟦missions.mission_find_salvage_desc⟧",
-    "reward_label": "⟦missions.reward_find_salvage⟧",
     "ships": [
      "drone",
      "freighter"
     ],
-    "sol_distance": 1,
-    "duration": 2,
+    "sol_distance": 0,
+    "duration": 1,
+    "at_once": [
+     "drone"
+    ],
     "ap_cost": 1,
     "ap_available": 8,
-    "organika": 3,
+    "organika": 1,
     "organika_available": 200,
     "availability": "missing_target",
     "gate": null,
@@ -2503,7 +2508,7 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 100,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_find_salvage⟧"
      }
     ],
     "roll": false
@@ -2516,12 +2521,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_data_sweep_name⟧",
     "desc": "⟦missions.mission_data_sweep_desc⟧",
-    "reward_label": "⟦missions.reward_research_ap|{\"amount\":\"3\"}⟧",
     "ships": [
      "drone"
     ],
     "sol_distance": 3,
     "duration": 6,
+    "at_once": [],
     "ap_cost": 2,
     "ap_available": 8,
     "organika": 9,
@@ -2576,13 +2581,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_research_ap|{\"amount\":\"3\"}⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_research_ap|{\"amount\":\"4\"}⟧"
      }
     ],
     "roll": true
@@ -2595,12 +2600,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_long_range_expedition_name⟧",
     "desc": "⟦missions.mission_long_range_expedition_desc⟧",
-    "reward_label": "⟦missions.reward_loot_table|{\"options\":\"⟦missions.reward_credits|{\\\"amount\\\":\\\"700–1100\\\"}⟧ / ⟦missions.reward_compounds|{\\\"amount\\\":\\\"8–12\\\"}⟧ / ⟦missions.reward_regolith|{\\\"amount\\\":\\\"30–45\\\"}⟧\"}⟧",
     "ships": [
      "drone"
     ],
     "sol_distance": 5,
     "duration": 10,
+    "at_once": [],
     "ap_cost": 3,
     "ap_available": 8,
     "organika": 15,
@@ -2619,13 +2624,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_loot_table|{\"options\":\"⟦missions.reward_credits|{\\\"amount\\\":\\\"700–1100\\\"}⟧ / ⟦missions.reward_compounds|{\\\"amount\\\":\\\"8–12\\\"}⟧ / ⟦missions.reward_regolith|{\\\"amount\\\":\\\"30–45\\\"}⟧\"}⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_loot_table|{\"options\":\"⟦missions.reward_credits|{\\\"amount\\\":\\\"980–1540\\\"}⟧ / ⟦missions.reward_compounds|{\\\"amount\\\":\\\"11–17\\\"}⟧ / ⟦missions.reward_regolith|{\\\"amount\\\":\\\"42–63\\\"}⟧\"}⟧"
      }
     ],
     "roll": true
@@ -2638,12 +2643,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_supply_run_name⟧",
     "desc": "⟦missions.mission_supply_run_desc⟧",
-    "reward_label": "⟦missions.reward_organics|{\"amount\":\"10\"}⟧",
     "ships": [
      "freighter"
     ],
     "sol_distance": 1,
     "duration": 2,
+    "at_once": [],
     "ap_cost": 1,
     "ap_available": 8,
     "organika": 3,
@@ -2657,13 +2662,13 @@
       "key": "easy",
       "label": "⟦missions.difficulty_easy⟧",
       "chance_pct": 95,
-      "reward_multiplier": 0.7
+      "reward_label": "⟦missions.reward_organics|{\"amount\":\"7\"}⟧"
      },
      {
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_organics|{\"amount\":\"10\"}⟧"
      }
     ],
     "roll": true
@@ -2676,12 +2681,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_trade_convoy_name⟧",
     "desc": "⟦missions.mission_trade_convoy_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"520\"}⟧ + ⟦missions.reward_trust⟧",
     "ships": [
      "freighter"
     ],
     "sol_distance": 3,
     "duration": 6,
+    "at_once": [],
     "ap_cost": 2,
     "ap_available": 8,
     "organika": 9,
@@ -2700,13 +2705,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"520\"}⟧ + ⟦missions.reward_trust⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"728\"}⟧ + ⟦missions.reward_trust⟧"
      }
     ],
     "roll": true
@@ -2719,12 +2724,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_aid_transport_name⟧",
     "desc": "⟦missions.mission_aid_transport_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"180\"}⟧ + ⟦missions.reward_trust⟧",
     "ships": [
      "freighter"
     ],
     "sol_distance": 2,
     "duration": 4,
+    "at_once": [],
     "ap_cost": 1,
     "ap_available": 8,
     "organika": 16,
@@ -2738,13 +2743,13 @@
       "key": "easy",
       "label": "⟦missions.difficulty_easy⟧",
       "chance_pct": 95,
-      "reward_multiplier": 0.7
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"126\"}⟧ + ⟦missions.reward_trust⟧"
      },
      {
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"180\"}⟧ + ⟦missions.reward_trust⟧"
      }
     ],
     "roll": true
@@ -2757,13 +2762,13 @@
     "family_scales": true,
     "name": "⟦missions.mission_salvage_sweep_name⟧",
     "desc": "⟦missions.mission_salvage_sweep_desc⟧",
-    "reward_label": "⟦missions.reward_compounds|{\"amount\":\"6–10\"}⟧",
     "ships": [
      "freighter",
      "corvette"
     ],
     "sol_distance": 4,
     "duration": 8,
+    "at_once": [],
     "ap_cost": 3,
     "ap_available": 8,
     "organika": 12,
@@ -2782,13 +2787,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_compounds|{\"amount\":\"6–10\"}⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_compounds|{\"amount\":\"8–14\"}⟧"
      }
     ],
     "roll": true
@@ -2801,12 +2806,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_escort_convoy_name⟧",
     "desc": "⟦missions.mission_escort_convoy_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"560\"}⟧",
     "ships": [
      "corvette"
     ],
     "sol_distance": 3,
     "duration": 6,
+    "at_once": [],
     "ap_cost": 2,
     "ap_available": 8,
     "organika": 9,
@@ -2820,13 +2825,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"560\"}⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"784\"}⟧"
      }
     ],
     "roll": true
@@ -2839,12 +2844,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_perimeter_patrol_name⟧",
     "desc": "⟦missions.mission_perimeter_patrol_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"440\"}⟧ + ⟦missions.reward_trust⟧",
     "ships": [
      "corvette"
     ],
     "sol_distance": 3,
     "duration": 6,
+    "at_once": [],
     "ap_cost": 2,
     "ap_available": 8,
     "organika": 9,
@@ -2863,13 +2868,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"440\"}⟧ + ⟦missions.reward_trust⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"616\"}⟧ + ⟦missions.reward_trust⟧"
      }
     ],
     "roll": true
@@ -4143,8 +4148,7 @@
        "⟦missions.mission_find_salvage_name⟧",
        "⟦missions.mission_data_sweep_name⟧",
        "⟦missions.mission_long_range_expedition_name⟧",
-       "⟦techtree.gain_find_small⟧",
-       "⟦techtree.gain_find_medium⟧"
+       "⟦techtree.gain_find_load⟧"
       ],
       "unlocks_next": [],
       "max_level": null,
@@ -4272,9 +4276,7 @@
        "⟦missions.mission_trade_convoy_name⟧",
        "⟦missions.mission_aid_transport_name⟧",
        "⟦missions.mission_salvage_sweep_name⟧",
-       "⟦techtree.gain_find_small⟧",
-       "⟦techtree.gain_find_medium⟧",
-       "⟦techtree.gain_find_large⟧"
+       "⟦techtree.gain_find_all⟧"
       ],
       "unlocks_next": [],
       "max_level": null,
@@ -4721,6 +4723,404 @@
     "dashed": false,
     "level": 1,
     "met": true
+   }
+  ],
+  "preview": false,
+  "first_visit": true
+ }
+}
+{
+ "call": "GET /lab",
+ "status": 200,
+ "answer": {
+  "knowledge": [
+   {
+    "id": 90,
+    "type": "research",
+    "name": "⟦techtree.knowledge_construction⟧",
+    "level": 0,
+    "row": 1,
+    "col": 4,
+    "grid_row": 1,
+    "grid_col": 3,
+    "req_cc": 1,
+    "status": "available",
+    "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_commandCenter⟧\\\",\\\"level\\\":1}⟧\"}⟧",
+    "required_list": [
+     "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":1}⟧"
+    ],
+    "description": "⟦knowledge.construction_desc⟧",
+    "effects": [],
+    "unlocks_now": [],
+    "unlocks_next": [
+     "⟦missions.mission_salvage_sweep_name⟧"
+    ],
+    "max_level": 5,
+    "key": "knowledge_construction",
+    "image_slug": null,
+    "hire_cost": null,
+    "is_instanced": false,
+    "is_path": false,
+    "instance_count": 0,
+    "max_instances": null,
+    "tier_label": null,
+    "workplaces": 0,
+    "menu_buildable": false,
+    "acquire_hint": null,
+    "hangar_cap": null,
+    "ap_spend": 0,
+    "ap_for_levelup": 7,
+    "ap_available": 8,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "rough_progress": null,
+    "rough_progress_label": null,
+    "bonus_progress": false,
+    "investable": true
+   },
+   {
+    "id": 93,
+    "type": "research",
+    "name": "⟦techtree.knowledge_agronomy⟧",
+    "level": 0,
+    "row": 2,
+    "col": 1,
+    "grid_row": 2,
+    "grid_col": 0,
+    "req_cc": null,
+    "status": "available",
+    "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_bioFacility⟧\\\",\\\"level\\\":1}⟧\"}⟧",
+    "required_list": [
+     "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_bioFacility⟧\",\"level\":1}⟧"
+    ],
+    "description": "⟦knowledge.agronomy_desc⟧",
+    "effects": [
+     {
+      "label": "⟦techtree.gain_trust⟧",
+      "cls": null,
+      "now": "",
+      "gain": "+1"
+     },
+     {
+      "label": "⟦techtree.gain_agrardom_organics⟧",
+      "cls": "Or",
+      "now": "",
+      "gain": "+1"
+     }
+    ],
+    "unlocks_now": [],
+    "unlocks_next": [],
+    "max_level": 5,
+    "key": "knowledge_agronomy",
+    "image_slug": null,
+    "hire_cost": null,
+    "is_instanced": false,
+    "is_path": false,
+    "instance_count": 0,
+    "max_instances": null,
+    "tier_label": null,
+    "workplaces": 0,
+    "menu_buildable": false,
+    "acquire_hint": null,
+    "hangar_cap": null,
+    "ap_spend": 0,
+    "ap_for_levelup": 7,
+    "ap_available": 8,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "rough_progress": null,
+    "rough_progress_label": null,
+    "bonus_progress": false,
+    "investable": true
+   },
+   {
+    "id": 92,
+    "type": "research",
+    "name": "⟦techtree.knowledge_geology⟧",
+    "level": 0,
+    "row": 2,
+    "col": 2,
+    "grid_row": 2,
+    "grid_col": 1,
+    "req_cc": null,
+    "status": "available",
+    "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_harvester⟧\\\",\\\"level\\\":1}⟧\"}⟧",
+    "required_list": [
+     "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_harvester⟧\",\"level\":1}⟧"
+    ],
+    "description": "⟦knowledge.geology_desc⟧",
+    "effects": [
+     {
+      "label": "⟦techtree.gain_harvester_regolith⟧",
+      "cls": "Rg",
+      "now": "",
+      "gain": "+3"
+     },
+     {
+      "label": "⟦techtree.gain_instability_risk⟧",
+      "cls": null,
+      "now": "",
+      "gain": "−3 %"
+     }
+    ],
+    "unlocks_now": [],
+    "unlocks_next": [],
+    "max_level": 5,
+    "key": "knowledge_geology",
+    "image_slug": null,
+    "hire_cost": null,
+    "is_instanced": false,
+    "is_path": false,
+    "instance_count": 0,
+    "max_instances": null,
+    "tier_label": null,
+    "workplaces": 0,
+    "menu_buildable": false,
+    "acquire_hint": null,
+    "hangar_cap": null,
+    "ap_spend": 0,
+    "ap_for_levelup": 7,
+    "ap_available": 8,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "rough_progress": null,
+    "rough_progress_label": null,
+    "bonus_progress": false,
+    "investable": true
+   },
+   {
+    "id": 96,
+    "type": "research",
+    "name": "⟦techtree.knowledge_defense⟧",
+    "level": 0,
+    "row": 3,
+    "col": 1,
+    "grid_row": 5,
+    "grid_col": 0,
+    "req_cc": 2,
+    "status": "locked",
+    "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_securityHub⟧\\\",\\\"level\\\":1}⟧\"}⟧",
+    "required_list": [
+     "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_securityHub⟧\",\"level\":1}⟧"
+    ],
+    "description": "⟦knowledge.defense_desc⟧",
+    "effects": [
+     {
+      "label": "⟦techtree.gain_trust⟧",
+      "cls": null,
+      "now": "",
+      "gain": "+1"
+     },
+     {
+      "label": "⟦techtree.gain_storm_risk⟧",
+      "cls": null,
+      "now": "",
+      "gain": "−3 %"
+     }
+    ],
+    "unlocks_now": [],
+    "unlocks_next": [
+     "⟦missions.mission_perimeter_patrol_name⟧"
+    ],
+    "max_level": 5,
+    "key": "knowledge_defense",
+    "image_slug": null,
+    "hire_cost": null,
+    "is_instanced": false,
+    "is_path": false,
+    "instance_count": 0,
+    "max_instances": null,
+    "tier_label": null,
+    "workplaces": 0,
+    "menu_buildable": false,
+    "acquire_hint": null,
+    "hangar_cap": null,
+    "ap_spend": 0,
+    "ap_for_levelup": 7,
+    "ap_available": 8,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "rough_progress": null,
+    "rough_progress_label": null,
+    "bonus_progress": false,
+    "investable": false
+   },
+   {
+    "id": 91,
+    "type": "research",
+    "name": "⟦techtree.knowledge_cartography⟧",
+    "level": 0,
+    "row": 3,
+    "col": 2,
+    "grid_row": 5,
+    "grid_col": 1,
+    "req_cc": 2,
+    "status": "available",
+    "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_hangar⟧\\\",\\\"level\\\":1}⟧\"}⟧",
+    "required_list": [
+     "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
+    ],
+    "description": "⟦knowledge.cartography_desc⟧",
+    "effects": [],
+    "unlocks_now": [],
+    "unlocks_next": [
+     "⟦missions.mission_data_sweep_name⟧"
+    ],
+    "max_level": 5,
+    "key": "knowledge_cartography",
+    "image_slug": null,
+    "hire_cost": null,
+    "is_instanced": false,
+    "is_path": false,
+    "instance_count": 0,
+    "max_instances": null,
+    "tier_label": null,
+    "workplaces": 0,
+    "menu_buildable": false,
+    "acquire_hint": null,
+    "hangar_cap": null,
+    "ap_spend": 0,
+    "ap_for_levelup": 7,
+    "ap_available": 8,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "rough_progress": null,
+    "rough_progress_label": null,
+    "bonus_progress": false,
+    "investable": true
+   },
+   {
+    "id": 95,
+    "type": "research",
+    "name": "⟦techtree.knowledge_trade⟧",
+    "level": 0,
+    "row": 3,
+    "col": 4,
+    "grid_row": 5,
+    "grid_col": 3,
+    "req_cc": 2,
+    "status": "available",
+    "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_bar⟧\\\",\\\"level\\\":1}⟧\"}⟧",
+    "required_list": [
+     "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_bar⟧\",\"level\":1}⟧"
+    ],
+    "description": "⟦knowledge.trade_desc⟧",
+    "effects": [
+     {
+      "label": "⟦techtree.gain_trade_advantage⟧",
+      "cls": null,
+      "now": "",
+      "gain": "+2 %"
+     },
+     {
+      "label": "⟦techtree.gain_negotiate⟧",
+      "cls": null,
+      "now": "",
+      "gain": "+1 %"
+     }
+    ],
+    "unlocks_now": [],
+    "unlocks_next": [
+     "⟦missions.mission_trade_convoy_name⟧"
+    ],
+    "max_level": 5,
+    "key": "knowledge_trade",
+    "image_slug": null,
+    "hire_cost": null,
+    "is_instanced": false,
+    "is_path": false,
+    "instance_count": 0,
+    "max_instances": null,
+    "tier_label": null,
+    "workplaces": 0,
+    "menu_buildable": false,
+    "acquire_hint": null,
+    "hangar_cap": null,
+    "ap_spend": 0,
+    "ap_for_levelup": 7,
+    "ap_available": 8,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "rough_progress": null,
+    "rough_progress_label": null,
+    "bonus_progress": false,
+    "investable": true
+   },
+   {
+    "id": 94,
+    "type": "research",
+    "name": "⟦techtree.knowledge_health⟧",
+    "level": 0,
+    "row": 2,
+    "col": 4,
+    "grid_row": 7,
+    "grid_col": 3,
+    "req_cc": 3,
+    "status": "locked",
+    "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_infirmary⟧\\\",\\\"level\\\":1}⟧\"}⟧",
+    "required_list": [
+     "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_infirmary⟧\",\"level\":1}⟧"
+    ],
+    "description": "⟦knowledge.health_desc⟧",
+    "effects": [
+     {
+      "label": "⟦techtree.gain_trust⟧",
+      "cls": null,
+      "now": "",
+      "gain": "+2"
+     },
+     {
+      "label": "⟦techtree.gain_illness_risk⟧",
+      "cls": null,
+      "now": "",
+      "gain": "−3 %"
+     }
+    ],
+    "unlocks_now": [],
+    "unlocks_next": [],
+    "max_level": 5,
+    "key": "knowledge_health",
+    "image_slug": null,
+    "hire_cost": null,
+    "is_instanced": false,
+    "is_path": false,
+    "instance_count": 0,
+    "max_instances": null,
+    "tier_label": null,
+    "workplaces": 0,
+    "menu_buildable": false,
+    "acquire_hint": null,
+    "hangar_cap": null,
+    "ap_spend": 0,
+    "ap_for_levelup": 7,
+    "ap_available": 8,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "rough_progress": null,
+    "rough_progress_label": null,
+    "bonus_progress": false,
+    "investable": false
    }
   ],
   "preview": false,
@@ -5355,7 +5755,7 @@
       "regolith": 25,
       "unlocks": [
        "⟦techtree.ship_freighter⟧",
-       "⟦nexusdb.gain_find_large⟧"
+       "⟦nexusdb.gain_find_all⟧"
       ]
      },
      {
@@ -6400,8 +6800,7 @@
        "⟦missions.mission_find_salvage_name⟧",
        "⟦missions.mission_data_sweep_name⟧",
        "⟦missions.mission_long_range_expedition_name⟧",
-       "⟦nexusdb.gain_find_small⟧",
-       "⟦nexusdb.gain_find_medium⟧"
+       "⟦nexusdb.gain_find_load⟧"
       ]
      }
     ]
@@ -6445,9 +6844,7 @@
        "⟦missions.mission_trade_convoy_name⟧",
        "⟦missions.mission_aid_transport_name⟧",
        "⟦missions.mission_salvage_sweep_name⟧",
-       "⟦nexusdb.gain_find_small⟧",
-       "⟦nexusdb.gain_find_medium⟧",
-       "⟦nexusdb.gain_find_large⟧"
+       "⟦nexusdb.gain_find_all⟧"
       ]
      }
     ]
@@ -6816,6 +7213,7 @@
   "regolith": 900,
   "werkstoffe": 200,
   "freeSupply": -62,
+  "organika": 200,
   "activeHint": {
    "rank": 3,
    "key": "hint_2",
@@ -6849,13 +7247,20 @@
    "has_signal": false,
    "find": {
     "type": "find_small",
-    "rg": 4,
-    "ap_total": 1,
+    "rg": 10,
+    "rg_total": 10,
     "false": false,
     "action": {
-     "action": "wait",
-     "reason": "no_ship",
-     "text": "⟦colony.find_reason_no_ship|{\"sol\":\"\",\"ship\":\"\",\"level\":\"\",\"total\":\"\",\"ap\":\"\",\"organika\":\"\"}⟧"
+     "action": "self_salvage",
+     "reason": "self_no_ship",
+     "costs": {
+      "ap_cost": 2,
+      "organika": 1
+     },
+     "yield": {
+      "total": 5
+     },
+     "text": "⟦colony.find_reason_self_no_ship|{\"sol\":\"\",\"load\":5}⟧"
     }
    }
   },
@@ -6863,6 +7268,7 @@
   "regolith": 900,
   "werkstoffe": 200,
   "freeSupply": -62,
+  "organika": 200,
   "activeHint": {
    "rank": 3,
    "key": "hint_2",
@@ -6871,19 +7277,6 @@
    "target_url": "/colony",
    "text": "⟦colony.onboarding_hint_2⟧"
   }
- }
-}
-{
- "call": "POST /colony/tile/salvage",
- "body": {
-  "q": 2,
-  "r": 0
- },
- "status": 422,
- "answer": {
-  "ok": false,
-  "error": "salvage_by_flight",
-  "message": "⟦colony.error_salvage_by_flight⟧"
  }
 }
 {
@@ -7452,8 +7845,7 @@
       "⟦missions.mission_find_salvage_name⟧",
       "⟦missions.mission_data_sweep_name⟧",
       "⟦missions.mission_long_range_expedition_name⟧",
-      "⟦techtree.gain_find_small⟧",
-      "⟦techtree.gain_find_medium⟧"
+      "⟦techtree.gain_find_load⟧"
      ],
      "unlocks_next": [],
      "description": "⟦ships.drone_desc⟧",
@@ -7468,6 +7860,13 @@
      "active_mission": null,
      "required_hangar_level": 1,
      "readiness": {
+      "0": {
+       "ready": true,
+       "wear": 1.5,
+       "sp_after": 18.5,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      },
       "1": {
        "ready": true,
        "wear": 3,
@@ -8218,15 +8617,20 @@
     "has_signal": false,
     "find": {
      "type": "find_small",
-     "rg": 4,
-     "ap_total": 1,
+     "rg": 10,
+     "rg_total": 10,
      "false": false,
      "action": {
-      "action": "wait",
-      "reason": "ship_busy",
-      "ship_key": "drone",
-      "return_sol": 7,
-      "text": "⟦colony.find_reason_ship_busy|{\"sol\":7,\"ship\":\"⟦colony.hangar_ship_drone⟧\",\"level\":\"\",\"total\":\"\",\"ap\":\"\",\"organika\":\"\"}⟧"
+      "action": "self_salvage",
+      "reason": "self_no_ship",
+      "costs": {
+       "ap_cost": 2,
+       "organika": 1
+      },
+      "yield": {
+       "total": 5
+      },
+      "text": "⟦colony.find_reason_self_no_ship|{\"sol\":\"\",\"load\":5}⟧"
      }
     },
     "next_zone": false
@@ -9138,7 +9542,6 @@
     "is_path": false,
     "supply_cost": 0,
     "colonists_gain": 8,
-    "notice": null,
     "build_cost": {
      "3": 40
     },
@@ -9161,7 +9564,6 @@
     "is_path": false,
     "supply_cost": 4,
     "colonists_gain": 0,
-    "notice": null,
     "build_cost": {
      "3": 50,
      "4": 15
@@ -9186,7 +9588,6 @@
     "is_path": false,
     "supply_cost": 10,
     "colonists_gain": 0,
-    "notice": null,
     "build_cost": {
      "3": 60,
      "4": 25
@@ -9211,7 +9612,6 @@
     "is_path": false,
     "supply_cost": 2,
     "colonists_gain": 0,
-    "notice": null,
     "build_cost": {
      "3": 60,
      "4": 25
@@ -9236,7 +9636,6 @@
     "is_path": false,
     "supply_cost": 8,
     "colonists_gain": 0,
-    "notice": null,
     "build_cost": {
      "3": 80,
      "4": 25
@@ -9261,7 +9660,6 @@
     "is_path": false,
     "supply_cost": 6,
     "colonists_gain": 0,
-    "notice": null,
     "build_cost": {
      "3": 100,
      "4": 25
@@ -9751,6 +10149,7 @@
     "id": 90,
     "key": "construction",
     "name": "⟦techtree.knowledge_construction⟧",
+    "progress": "⟦knowledge.progress_exact|{\"level\":0,\"max\":5,\"spent\":1,\"needed\":7}⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -9759,6 +10158,7 @@
     "id": 91,
     "key": "cartography",
     "name": "⟦techtree.knowledge_cartography⟧",
+    "progress": "⟦knowledge.progress_exact|{\"level\":0,\"max\":5,\"spent\":0,\"needed\":7}⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -9767,6 +10167,7 @@
     "id": 92,
     "key": "geology",
     "name": "⟦techtree.knowledge_geology⟧",
+    "progress": "⟦knowledge.progress_exact|{\"level\":0,\"max\":5,\"spent\":0,\"needed\":7}⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -9775,6 +10176,7 @@
     "id": 93,
     "key": "agronomy",
     "name": "⟦techtree.knowledge_agronomy⟧",
+    "progress": "⟦knowledge.progress_exact|{\"level\":0,\"max\":5,\"spent\":0,\"needed\":7}⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -9783,6 +10185,7 @@
     "id": 94,
     "key": "health",
     "name": "⟦techtree.knowledge_health⟧",
+    "progress": "⟦knowledge.progress_exact|{\"level\":0,\"max\":5,\"spent\":0,\"needed\":7}⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -9791,6 +10194,7 @@
     "id": 95,
     "key": "trade",
     "name": "⟦techtree.knowledge_trade⟧",
+    "progress": "⟦knowledge.progress_exact|{\"level\":0,\"max\":5,\"spent\":0,\"needed\":7}⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -9799,6 +10203,7 @@
     "id": 96,
     "key": "defense",
     "name": "⟦techtree.knowledge_defense⟧",
+    "progress": "⟦knowledge.progress_exact|{\"level\":0,\"max\":5,\"spent\":0,\"needed\":7}⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -9812,6 +10217,7 @@
     "id": 92,
     "key": "geology",
     "name": "⟦techtree.knowledge_geology⟧",
+    "progress": "⟦knowledge.progress_exact|{\"level\":0,\"max\":5,\"spent\":0,\"needed\":7}⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -9820,6 +10226,7 @@
     "id": 94,
     "key": "health",
     "name": "⟦techtree.knowledge_health⟧",
+    "progress": "⟦knowledge.progress_exact|{\"level\":0,\"max\":5,\"spent\":0,\"needed\":7}⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -10128,8 +10535,7 @@
       "⟦missions.mission_find_salvage_name⟧",
       "⟦missions.mission_data_sweep_name⟧",
       "⟦missions.mission_long_range_expedition_name⟧",
-      "⟦techtree.gain_find_small⟧",
-      "⟦techtree.gain_find_medium⟧"
+      "⟦techtree.gain_find_load⟧"
      ],
      "unlocks_next": [],
      "description": "⟦ships.drone_desc⟧",
@@ -10144,6 +10550,13 @@
      "active_mission": null,
      "required_hangar_level": 1,
      "readiness": {
+      "0": {
+       "ready": true,
+       "wear": 1.5,
+       "sp_after": 18.5,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      },
       "1": {
        "ready": true,
        "wear": 3,
@@ -10252,12 +10665,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_courier_run_name⟧",
     "desc": "⟦missions.mission_courier_run_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"180\"}⟧",
     "ships": [
      "drone"
     ],
     "sol_distance": 1,
     "duration": 2,
+    "at_once": [],
     "ap_cost": 1,
     "ap_available": 0,
     "organika": 3,
@@ -10271,13 +10684,13 @@
       "key": "easy",
       "label": "⟦missions.difficulty_easy⟧",
       "chance_pct": 95,
-      "reward_multiplier": 0.7
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"126\"}⟧"
      },
      {
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"180\"}⟧"
      }
     ],
     "roll": true
@@ -10290,12 +10703,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_recon_flight_name⟧",
     "desc": "⟦missions.mission_recon_flight_desc⟧",
-    "reward_label": "⟦missions.reward_reveal_tiles|{\"amount\":\"2\"}⟧",
     "ships": [
      "drone"
     ],
     "sol_distance": 1,
     "duration": 2,
+    "at_once": [],
     "ap_cost": 1,
     "ap_available": 0,
     "organika": 3,
@@ -10309,13 +10722,13 @@
       "key": "easy",
       "label": "⟦missions.difficulty_easy⟧",
       "chance_pct": 95,
-      "reward_multiplier": 0.7
+      "reward_label": "⟦missions.reward_reveal_tiles_one|{\"amount\":\"1\"}⟧"
      },
      {
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_reveal_tiles|{\"amount\":\"2\"}⟧"
      }
     ],
     "roll": true
@@ -10328,16 +10741,18 @@
     "family_scales": false,
     "name": "⟦missions.mission_find_salvage_name⟧",
     "desc": "⟦missions.mission_find_salvage_desc⟧",
-    "reward_label": "⟦missions.reward_find_salvage⟧",
     "ships": [
      "drone",
      "freighter"
     ],
-    "sol_distance": 1,
-    "duration": 2,
+    "sol_distance": 0,
+    "duration": 1,
+    "at_once": [
+     "drone"
+    ],
     "ap_cost": 1,
     "ap_available": 0,
-    "organika": 3,
+    "organika": 1,
     "organika_available": 200,
     "availability": "missing_ap",
     "gate": null,
@@ -10348,18 +10763,9 @@
       "r": 0,
       "ring": 2,
       "find_type": "find_small",
-      "sol_distance": 1,
-      "ap_cost": 1,
-      "organika": 1,
-      "duration": 2,
-      "return_sol": 8,
       "carry": {
-       "drone": true,
-       "freighter": true
-      },
-      "yield": {
-       "base": 4,
-       "total": 4
+       "drone": 5,
+       "freighter": 10
       }
      }
     ],
@@ -10368,7 +10774,7 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 100,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_find_salvage⟧"
      }
     ],
     "roll": false
@@ -10381,12 +10787,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_data_sweep_name⟧",
     "desc": "⟦missions.mission_data_sweep_desc⟧",
-    "reward_label": "⟦missions.reward_research_ap|{\"amount\":\"3\"}⟧",
     "ships": [
      "drone"
     ],
     "sol_distance": 3,
     "duration": 6,
+    "at_once": [],
     "ap_cost": 2,
     "ap_available": 0,
     "organika": 9,
@@ -10441,13 +10847,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_research_ap|{\"amount\":\"3\"}⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_research_ap|{\"amount\":\"4\"}⟧"
      }
     ],
     "roll": true
@@ -10460,12 +10866,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_long_range_expedition_name⟧",
     "desc": "⟦missions.mission_long_range_expedition_desc⟧",
-    "reward_label": "⟦missions.reward_loot_table|{\"options\":\"⟦missions.reward_credits|{\\\"amount\\\":\\\"700–1100\\\"}⟧ / ⟦missions.reward_compounds|{\\\"amount\\\":\\\"8–12\\\"}⟧ / ⟦missions.reward_regolith|{\\\"amount\\\":\\\"30–45\\\"}⟧\"}⟧",
     "ships": [
      "drone"
     ],
     "sol_distance": 5,
     "duration": 10,
+    "at_once": [],
     "ap_cost": 3,
     "ap_available": 0,
     "organika": 15,
@@ -10484,13 +10890,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_loot_table|{\"options\":\"⟦missions.reward_credits|{\\\"amount\\\":\\\"700–1100\\\"}⟧ / ⟦missions.reward_compounds|{\\\"amount\\\":\\\"8–12\\\"}⟧ / ⟦missions.reward_regolith|{\\\"amount\\\":\\\"30–45\\\"}⟧\"}⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_loot_table|{\"options\":\"⟦missions.reward_credits|{\\\"amount\\\":\\\"980–1540\\\"}⟧ / ⟦missions.reward_compounds|{\\\"amount\\\":\\\"11–17\\\"}⟧ / ⟦missions.reward_regolith|{\\\"amount\\\":\\\"42–63\\\"}⟧\"}⟧"
      }
     ],
     "roll": true
@@ -10503,12 +10909,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_supply_run_name⟧",
     "desc": "⟦missions.mission_supply_run_desc⟧",
-    "reward_label": "⟦missions.reward_organics|{\"amount\":\"10\"}⟧",
     "ships": [
      "freighter"
     ],
     "sol_distance": 1,
     "duration": 2,
+    "at_once": [],
     "ap_cost": 1,
     "ap_available": 0,
     "organika": 3,
@@ -10522,13 +10928,13 @@
       "key": "easy",
       "label": "⟦missions.difficulty_easy⟧",
       "chance_pct": 95,
-      "reward_multiplier": 0.7
+      "reward_label": "⟦missions.reward_organics|{\"amount\":\"7\"}⟧"
      },
      {
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_organics|{\"amount\":\"10\"}⟧"
      }
     ],
     "roll": true
@@ -10541,12 +10947,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_trade_convoy_name⟧",
     "desc": "⟦missions.mission_trade_convoy_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"520\"}⟧ + ⟦missions.reward_trust⟧",
     "ships": [
      "freighter"
     ],
     "sol_distance": 3,
     "duration": 6,
+    "at_once": [],
     "ap_cost": 2,
     "ap_available": 0,
     "organika": 9,
@@ -10565,13 +10971,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"520\"}⟧ + ⟦missions.reward_trust⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"728\"}⟧ + ⟦missions.reward_trust⟧"
      }
     ],
     "roll": true
@@ -10584,12 +10990,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_aid_transport_name⟧",
     "desc": "⟦missions.mission_aid_transport_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"180\"}⟧ + ⟦missions.reward_trust⟧",
     "ships": [
      "freighter"
     ],
     "sol_distance": 2,
     "duration": 4,
+    "at_once": [],
     "ap_cost": 1,
     "ap_available": 0,
     "organika": 16,
@@ -10603,13 +11009,13 @@
       "key": "easy",
       "label": "⟦missions.difficulty_easy⟧",
       "chance_pct": 95,
-      "reward_multiplier": 0.7
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"126\"}⟧ + ⟦missions.reward_trust⟧"
      },
      {
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"180\"}⟧ + ⟦missions.reward_trust⟧"
      }
     ],
     "roll": true
@@ -10622,13 +11028,13 @@
     "family_scales": true,
     "name": "⟦missions.mission_salvage_sweep_name⟧",
     "desc": "⟦missions.mission_salvage_sweep_desc⟧",
-    "reward_label": "⟦missions.reward_compounds|{\"amount\":\"6–10\"}⟧",
     "ships": [
      "freighter",
      "corvette"
     ],
     "sol_distance": 4,
     "duration": 8,
+    "at_once": [],
     "ap_cost": 3,
     "ap_available": 0,
     "organika": 12,
@@ -10647,13 +11053,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_compounds|{\"amount\":\"6–10\"}⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_compounds|{\"amount\":\"8–14\"}⟧"
      }
     ],
     "roll": true
@@ -10666,12 +11072,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_escort_convoy_name⟧",
     "desc": "⟦missions.mission_escort_convoy_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"560\"}⟧",
     "ships": [
      "corvette"
     ],
     "sol_distance": 3,
     "duration": 6,
+    "at_once": [],
     "ap_cost": 2,
     "ap_available": 0,
     "organika": 9,
@@ -10685,13 +11091,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"560\"}⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"784\"}⟧"
      }
     ],
     "roll": true
@@ -10704,12 +11110,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_perimeter_patrol_name⟧",
     "desc": "⟦missions.mission_perimeter_patrol_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"440\"}⟧ + ⟦missions.reward_trust⟧",
     "ships": [
      "corvette"
     ],
     "sol_distance": 3,
     "duration": 6,
+    "at_once": [],
     "ap_cost": 2,
     "ap_available": 0,
     "organika": 9,
@@ -10728,13 +11134,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"440\"}⟧ + ⟦missions.reward_trust⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"616\"}⟧ + ⟦missions.reward_trust⟧"
      }
     ],
     "roll": true
@@ -12230,8 +12636,7 @@
        "⟦missions.mission_find_salvage_name⟧",
        "⟦missions.mission_data_sweep_name⟧",
        "⟦missions.mission_long_range_expedition_name⟧",
-       "⟦techtree.gain_find_small⟧",
-       "⟦techtree.gain_find_medium⟧"
+       "⟦techtree.gain_find_load⟧"
       ],
       "unlocks_next": [],
       "max_level": null,
@@ -12359,9 +12764,7 @@
        "⟦missions.mission_trade_convoy_name⟧",
        "⟦missions.mission_aid_transport_name⟧",
        "⟦missions.mission_salvage_sweep_name⟧",
-       "⟦techtree.gain_find_small⟧",
-       "⟦techtree.gain_find_medium⟧",
-       "⟦techtree.gain_find_large⟧"
+       "⟦techtree.gain_find_all⟧"
       ],
       "unlocks_next": [],
       "max_level": null,
@@ -12808,6 +13211,404 @@
     "dashed": false,
     "level": 1,
     "met": true
+   }
+  ],
+  "preview": false,
+  "first_visit": true
+ }
+}
+{
+ "call": "GET /lab",
+ "status": 200,
+ "answer": {
+  "knowledge": [
+   {
+    "id": 90,
+    "type": "research",
+    "name": "⟦techtree.knowledge_construction⟧",
+    "level": 0,
+    "row": 1,
+    "col": 4,
+    "grid_row": 1,
+    "grid_col": 3,
+    "req_cc": 1,
+    "status": "available",
+    "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_commandCenter⟧\\\",\\\"level\\\":1}⟧\"}⟧",
+    "required_list": [
+     "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_commandCenter⟧\",\"level\":1}⟧"
+    ],
+    "description": "⟦knowledge.construction_desc⟧",
+    "effects": [],
+    "unlocks_now": [],
+    "unlocks_next": [
+     "⟦missions.mission_salvage_sweep_name⟧"
+    ],
+    "max_level": 5,
+    "key": "knowledge_construction",
+    "image_slug": null,
+    "hire_cost": null,
+    "is_instanced": false,
+    "is_path": false,
+    "instance_count": 0,
+    "max_instances": null,
+    "tier_label": null,
+    "workplaces": 0,
+    "menu_buildable": false,
+    "acquire_hint": null,
+    "hangar_cap": null,
+    "ap_spend": 1,
+    "ap_for_levelup": 7,
+    "ap_available": 0,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 1,
+     "remaining": 2
+    },
+    "rough_progress": 1,
+    "rough_progress_label": "⟦knowledge.rough_progress_1⟧",
+    "bonus_progress": false,
+    "investable": true
+   },
+   {
+    "id": 93,
+    "type": "research",
+    "name": "⟦techtree.knowledge_agronomy⟧",
+    "level": 0,
+    "row": 2,
+    "col": 1,
+    "grid_row": 2,
+    "grid_col": 0,
+    "req_cc": null,
+    "status": "available",
+    "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_bioFacility⟧\\\",\\\"level\\\":1}⟧\"}⟧",
+    "required_list": [
+     "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_bioFacility⟧\",\"level\":1}⟧"
+    ],
+    "description": "⟦knowledge.agronomy_desc⟧",
+    "effects": [
+     {
+      "label": "⟦techtree.gain_trust⟧",
+      "cls": null,
+      "now": "",
+      "gain": "+1"
+     },
+     {
+      "label": "⟦techtree.gain_agrardom_organics⟧",
+      "cls": "Or",
+      "now": "",
+      "gain": "+1"
+     }
+    ],
+    "unlocks_now": [],
+    "unlocks_next": [],
+    "max_level": 5,
+    "key": "knowledge_agronomy",
+    "image_slug": null,
+    "hire_cost": null,
+    "is_instanced": false,
+    "is_path": false,
+    "instance_count": 0,
+    "max_instances": null,
+    "tier_label": null,
+    "workplaces": 0,
+    "menu_buildable": false,
+    "acquire_hint": null,
+    "hangar_cap": null,
+    "ap_spend": 0,
+    "ap_for_levelup": 7,
+    "ap_available": 0,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "rough_progress": null,
+    "rough_progress_label": null,
+    "bonus_progress": false,
+    "investable": true
+   },
+   {
+    "id": 92,
+    "type": "research",
+    "name": "⟦techtree.knowledge_geology⟧",
+    "level": 0,
+    "row": 2,
+    "col": 2,
+    "grid_row": 2,
+    "grid_col": 1,
+    "req_cc": null,
+    "status": "available",
+    "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_harvester⟧\\\",\\\"level\\\":1}⟧\"}⟧",
+    "required_list": [
+     "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_harvester⟧\",\"level\":1}⟧"
+    ],
+    "description": "⟦knowledge.geology_desc⟧",
+    "effects": [
+     {
+      "label": "⟦techtree.gain_harvester_regolith⟧",
+      "cls": "Rg",
+      "now": "",
+      "gain": "+3"
+     },
+     {
+      "label": "⟦techtree.gain_instability_risk⟧",
+      "cls": null,
+      "now": "",
+      "gain": "−3 %"
+     }
+    ],
+    "unlocks_now": [],
+    "unlocks_next": [],
+    "max_level": 5,
+    "key": "knowledge_geology",
+    "image_slug": null,
+    "hire_cost": null,
+    "is_instanced": false,
+    "is_path": false,
+    "instance_count": 0,
+    "max_instances": null,
+    "tier_label": null,
+    "workplaces": 0,
+    "menu_buildable": false,
+    "acquire_hint": null,
+    "hangar_cap": null,
+    "ap_spend": 0,
+    "ap_for_levelup": 7,
+    "ap_available": 0,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "rough_progress": null,
+    "rough_progress_label": null,
+    "bonus_progress": false,
+    "investable": true
+   },
+   {
+    "id": 96,
+    "type": "research",
+    "name": "⟦techtree.knowledge_defense⟧",
+    "level": 0,
+    "row": 3,
+    "col": 1,
+    "grid_row": 5,
+    "grid_col": 0,
+    "req_cc": 2,
+    "status": "locked",
+    "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_securityHub⟧\\\",\\\"level\\\":1}⟧\"}⟧",
+    "required_list": [
+     "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_securityHub⟧\",\"level\":1}⟧"
+    ],
+    "description": "⟦knowledge.defense_desc⟧",
+    "effects": [
+     {
+      "label": "⟦techtree.gain_trust⟧",
+      "cls": null,
+      "now": "",
+      "gain": "+1"
+     },
+     {
+      "label": "⟦techtree.gain_storm_risk⟧",
+      "cls": null,
+      "now": "",
+      "gain": "−3 %"
+     }
+    ],
+    "unlocks_now": [],
+    "unlocks_next": [
+     "⟦missions.mission_perimeter_patrol_name⟧"
+    ],
+    "max_level": 5,
+    "key": "knowledge_defense",
+    "image_slug": null,
+    "hire_cost": null,
+    "is_instanced": false,
+    "is_path": false,
+    "instance_count": 0,
+    "max_instances": null,
+    "tier_label": null,
+    "workplaces": 0,
+    "menu_buildable": false,
+    "acquire_hint": null,
+    "hangar_cap": null,
+    "ap_spend": 0,
+    "ap_for_levelup": 7,
+    "ap_available": 0,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "rough_progress": null,
+    "rough_progress_label": null,
+    "bonus_progress": false,
+    "investable": false
+   },
+   {
+    "id": 91,
+    "type": "research",
+    "name": "⟦techtree.knowledge_cartography⟧",
+    "level": 0,
+    "row": 3,
+    "col": 2,
+    "grid_row": 5,
+    "grid_col": 1,
+    "req_cc": 2,
+    "status": "available",
+    "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_hangar⟧\\\",\\\"level\\\":1}⟧\"}⟧",
+    "required_list": [
+     "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
+    ],
+    "description": "⟦knowledge.cartography_desc⟧",
+    "effects": [],
+    "unlocks_now": [],
+    "unlocks_next": [
+     "⟦missions.mission_data_sweep_name⟧"
+    ],
+    "max_level": 5,
+    "key": "knowledge_cartography",
+    "image_slug": null,
+    "hire_cost": null,
+    "is_instanced": false,
+    "is_path": false,
+    "instance_count": 0,
+    "max_instances": null,
+    "tier_label": null,
+    "workplaces": 0,
+    "menu_buildable": false,
+    "acquire_hint": null,
+    "hangar_cap": null,
+    "ap_spend": 0,
+    "ap_for_levelup": 7,
+    "ap_available": 0,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "rough_progress": null,
+    "rough_progress_label": null,
+    "bonus_progress": false,
+    "investable": true
+   },
+   {
+    "id": 95,
+    "type": "research",
+    "name": "⟦techtree.knowledge_trade⟧",
+    "level": 0,
+    "row": 3,
+    "col": 4,
+    "grid_row": 5,
+    "grid_col": 3,
+    "req_cc": 2,
+    "status": "available",
+    "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_bar⟧\\\",\\\"level\\\":1}⟧\"}⟧",
+    "required_list": [
+     "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_bar⟧\",\"level\":1}⟧"
+    ],
+    "description": "⟦knowledge.trade_desc⟧",
+    "effects": [
+     {
+      "label": "⟦techtree.gain_trade_advantage⟧",
+      "cls": null,
+      "now": "",
+      "gain": "+2 %"
+     },
+     {
+      "label": "⟦techtree.gain_negotiate⟧",
+      "cls": null,
+      "now": "",
+      "gain": "+1 %"
+     }
+    ],
+    "unlocks_now": [],
+    "unlocks_next": [
+     "⟦missions.mission_trade_convoy_name⟧"
+    ],
+    "max_level": 5,
+    "key": "knowledge_trade",
+    "image_slug": null,
+    "hire_cost": null,
+    "is_instanced": false,
+    "is_path": false,
+    "instance_count": 0,
+    "max_instances": null,
+    "tier_label": null,
+    "workplaces": 0,
+    "menu_buildable": false,
+    "acquire_hint": null,
+    "hangar_cap": null,
+    "ap_spend": 0,
+    "ap_for_levelup": 7,
+    "ap_available": 0,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "rough_progress": null,
+    "rough_progress_label": null,
+    "bonus_progress": false,
+    "investable": true
+   },
+   {
+    "id": 94,
+    "type": "research",
+    "name": "⟦techtree.knowledge_health⟧",
+    "level": 0,
+    "row": 2,
+    "col": 4,
+    "grid_row": 7,
+    "grid_col": 3,
+    "req_cc": 3,
+    "status": "locked",
+    "required_desc": "⟦techtree.requires_list|{\"list\":\"⟦colony.level_requirement|{\\\"name\\\":\\\"⟦techtree.building_infirmary⟧\\\",\\\"level\\\":1}⟧\"}⟧",
+    "required_list": [
+     "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_infirmary⟧\",\"level\":1}⟧"
+    ],
+    "description": "⟦knowledge.health_desc⟧",
+    "effects": [
+     {
+      "label": "⟦techtree.gain_trust⟧",
+      "cls": null,
+      "now": "",
+      "gain": "+2"
+     },
+     {
+      "label": "⟦techtree.gain_illness_risk⟧",
+      "cls": null,
+      "now": "",
+      "gain": "−3 %"
+     }
+    ],
+    "unlocks_now": [],
+    "unlocks_next": [],
+    "max_level": 5,
+    "key": "knowledge_health",
+    "image_slug": null,
+    "hire_cost": null,
+    "is_instanced": false,
+    "is_path": false,
+    "instance_count": 0,
+    "max_instances": null,
+    "tier_label": null,
+    "workplaces": 0,
+    "menu_buildable": false,
+    "acquire_hint": null,
+    "hangar_cap": null,
+    "ap_spend": 0,
+    "ap_for_levelup": 7,
+    "ap_available": 0,
+    "ap_cap": {
+     "cap": 3,
+     "spent": 0,
+     "remaining": 3
+    },
+    "rough_progress": null,
+    "rough_progress_label": null,
+    "bonus_progress": false,
+    "investable": false
    }
   ],
   "preview": false,
@@ -13430,7 +14231,7 @@
       "regolith": 25,
       "unlocks": [
        "⟦techtree.ship_freighter⟧",
-       "⟦nexusdb.gain_find_large⟧"
+       "⟦nexusdb.gain_find_all⟧"
       ]
      },
      {
@@ -14475,8 +15276,7 @@
        "⟦missions.mission_find_salvage_name⟧",
        "⟦missions.mission_data_sweep_name⟧",
        "⟦missions.mission_long_range_expedition_name⟧",
-       "⟦nexusdb.gain_find_small⟧",
-       "⟦nexusdb.gain_find_medium⟧"
+       "⟦nexusdb.gain_find_load⟧"
       ]
      }
     ]
@@ -14520,9 +15320,7 @@
        "⟦missions.mission_trade_convoy_name⟧",
        "⟦missions.mission_aid_transport_name⟧",
        "⟦missions.mission_salvage_sweep_name⟧",
-       "⟦nexusdb.gain_find_small⟧",
-       "⟦nexusdb.gain_find_medium⟧",
-       "⟦nexusdb.gain_find_large⟧"
+       "⟦nexusdb.gain_find_all⟧"
       ]
      }
     ]

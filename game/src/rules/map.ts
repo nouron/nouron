@@ -102,6 +102,7 @@ function tile(q: number, r: number, ring: number, tileType: string, isExplored =
     isDeepScanned: false,
     resourceAmount: resourceMax,
     resourceMax,
+    findAmount: null,
   };
 }
 
@@ -187,7 +188,7 @@ export function mapTiles(seed: bigint): Tile[] {
   return [...assignFinds(outer, seed), ...assignSceneryFinds(sceneryTiles(seed, outer), seed)];
 }
 
-/** Keys "q,r" of the buildable zone for a command center level. Ring 0 always belongs to it. */
+/** Keys "q,r" of the colony zone for a command center level. Ring 0 always belongs to it, hazard zones cost a site. */
 export function colonyZone(tiles: readonly Tile[], ccLevel: number): Set<string> {
   const target = config.game.colony_zone_expansion.slice(0, Math.max(0, ccLevel)).reduce((a, b) => a + b, 0);
   const ground = tiles.filter((t) => !t.isScenery);
@@ -204,4 +205,15 @@ export function colonyZone(tiles: readonly Tile[], ccLevel: number): Set<string>
     }
   }
   return zone;
+}
+
+/** Turns the hazard zones above the limit into free ground, counted over the fully grown colony zone. */
+export function limitZoneHazards(tiles: readonly Tile[]): Tile[] {
+  const zone = colonyZone(tiles, config.game.colony_zone_expansion.length);
+  let left: number = config.game.colony.zone_hazards_max;
+  return tiles.map((t) =>
+    t.tileType === 'terrain_hazard' && zone.has(`${t.q},${t.r}`) && left-- <= 0
+      ? { ...t, tileType: 'terrain_empty' }
+      : t,
+  );
 }

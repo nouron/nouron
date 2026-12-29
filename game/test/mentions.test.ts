@@ -4,7 +4,7 @@ import { mentionFinder } from '../../frontend/src/lib/mentions.ts';
 import de from '../src/data/lang/de.json' with { type: 'json' };
 import en from '../src/data/lang/en.json' with { type: 'json' };
 
-const find = mentionFinder(de.techtree, de.colony.nav_techtree);
+const find = mentionFinder(de.techtree, de.colony.nav_lab);
 const names = (text: string, except?: string) =>
   find(text, except).flatMap((p) => (p.kind ? [`${p.kind}:${p.text}`] : []));
 
@@ -42,6 +42,6 @@ it('uses one full name per knowledge in both languages', () => {
   expect(en.techtree.knowledge_construction).toBe('Construction & Materials Processing');
   expect(JSON.stringify(de)).not.toMatch(/Baukunde|Kartographie|Stratege|Geologie(?! &)|Agronomie(?! &)/);
   expect(JSON.stringify(en)).not.toMatch(/Strategist|Geology(?! &)|Agronomy(?! &)|Medicine & Wellbeing/);
-  const inEnglish = mentionFinder(en.techtree, en.colony.nav_techtree);
+  const inEnglish = mentionFinder(en.techtree, en.colony.nav_lab);
   expect(inEnglish('The Engineer builds the Hangar').filter((p) => p.kind)).toHaveLength(2);
 });

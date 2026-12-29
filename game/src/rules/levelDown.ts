@@ -15,6 +15,7 @@ export const RESOURCE_KEYS = new Map([
  * `hubLevel` is the one the phase started with, as in PHP: it may be this very building that drops.
  */
 export function levelDown(state: GameState, b: GameState['buildings'][number], hubLevel: number): void {
+  const lostLevel = b.level > 1;
   b.level = Math.max(1, b.level - 1);
   b.statusPoints = buildingById(b.buildingId).maxStatusPoints;
   record(state, 'techtree.level_down', {
@@ -26,7 +27,7 @@ export function levelDown(state: GameState, b: GameState['buildings'][number], h
   });
 
   const { recycle_min_level: minLevel, recycle_pct: pct } = config.buildings.securityHub;
-  if (hubLevel < minLevel) return;
+  if (!lostLevel || hubLevel < minLevel) return;
   const cost = buildingConfig(b.buildingId)?.build_cost ?? {};
   for (const [id, key] of RESOURCE_KEYS) {
     const base = cost[String(id)];

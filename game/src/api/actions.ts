@@ -82,8 +82,8 @@ function tileAction(type: 'explore' | 'deepScan' | 'salvage') {
       body: {
         ok: true,
         tile: tileView(state, tile, t),
-        ...(type === 'salvage' ? { completed: true } : {}),
         ...currentAp(state),
+        organika: state.resources.organics,
         activeHint: hintView(state, session.profile, t),
       },
     };
