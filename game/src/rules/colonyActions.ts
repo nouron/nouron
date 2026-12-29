@@ -5,7 +5,7 @@ import { record } from '../events.ts';
 import type { GameState } from '../state.ts';
 import { apAvailable, spendAp } from './ap.ts';
 import { levelOf, supplyCap } from './economy.ts';
-import { COMMAND_CENTER, UPLINK_STATION } from './ids.ts';
+import { COMMAND_CENTER, HARVESTER, UPLINK_STATION } from './ids.ts';
 import { findInFlight, isFind, nextLoad, takeFind } from './findFlight.ts';
 import { dailySpent, recordDaily } from './knowledge.ts';
 
@@ -69,6 +69,8 @@ export function teardown(state: GameState, buildingId: number, instanceId: numbe
   const b =
     state.buildings.find((x) => x.buildingId === buildingId && x.instanceId === instanceId) ??
     fail('instance_not_found');
+  // The only source of Regolith; it can only be moved (owner 2026-12-29).
+  if (buildingId === HARVESTER) fail('harvester_no_teardown');
   const isCc = buildingId === COMMAND_CENTER;
   if (!isCc && b.level === 0 && b.tileX === null) fail('not_placed');
   if (isCc ? b.level <= 1 : b.level <= 0 && b.tileX === null) fail('min_level');

@@ -1084,18 +1084,8 @@
       "level": 0
      },
      {
-      "research_id": 94,
-      "label": "⟦techtree.knowledge_health⟧",
-      "level": 0
-     },
-     {
       "research_id": 95,
       "label": "⟦techtree.knowledge_trade⟧",
-      "level": 0
-     },
-     {
-      "research_id": 96,
-      "label": "⟦techtree.knowledge_defense⟧",
       "level": 0
      }
     ],
@@ -1403,6 +1393,7 @@
     "roll": true
    }
   ],
+  "broken": false,
   "hangarMaxLevel": 3,
   "maxShipStatus": 20,
   "yieldPerLevelPct": 5,
@@ -1938,18 +1929,8 @@
       "level": 0
      },
      {
-      "research_id": 94,
-      "label": "⟦techtree.knowledge_health⟧",
-      "level": 0
-     },
-     {
       "research_id": 95,
       "label": "⟦techtree.knowledge_trade⟧",
-      "level": 0
-     },
-     {
-      "research_id": 96,
-      "label": "⟦techtree.knowledge_defense⟧",
       "level": 0
      }
     ],
@@ -2257,6 +2238,7 @@
     "roll": true
    }
   ],
+  "broken": false,
   "hangarMaxLevel": 3,
   "maxShipStatus": 20,
   "yieldPerLevelPct": 5,
@@ -4083,18 +4065,8 @@
       "level": 0
      },
      {
-      "research_id": 94,
-      "label": "⟦techtree.knowledge_health⟧",
-      "level": 0
-     },
-     {
       "research_id": 95,
       "label": "⟦techtree.knowledge_trade⟧",
-      "level": 0
-     },
-     {
-      "research_id": 96,
-      "label": "⟦techtree.knowledge_defense⟧",
       "level": 0
      }
     ],
@@ -4402,6 +4374,7 @@
     "roll": true
    }
   ],
+  "broken": false,
   "hangarMaxLevel": 3,
   "maxShipStatus": 20,
   "yieldPerLevelPct": 5,

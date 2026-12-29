@@ -4,7 +4,7 @@ import { buildingById, config } from '../data.ts';
 import { record } from '../events.ts';
 import type { GameState } from '../state.ts';
 import { addOffer, offerKey, roll, SLOT_MERCHANT_BUY, SLOT_MERCHANT_LOT } from './cantina.ts';
-import { levelOf, statusValue } from './economy.ts';
+import { statusValue, workingLevel } from './economy.ts';
 import { BAR } from './ids.ts';
 import { foodNeed } from './tick.ts';
 import { applyToPrice, consulRank, tradeAdvantage } from './trade.ts';
@@ -73,11 +73,11 @@ function commodityOffers(state: GameState, tickEnd: number): void {
   if (buy) addOffer(state, offerKey(tick, SLOT_MERCHANT_BUY), true, expires, buy);
 }
 
-/** Sol tick: Corvan arrives when a cantina stands and his time has come. */
+/** Sol tick: Corvan arrives when a working cantina stands and his time has come. */
 export function merchantSol(state: GameState): void {
   const { tick } = state;
   const rules = config.game.merchant;
-  if (levelOf(state, BAR) < 1 || tick < rules.first_appearance_min) return;
+  if (workingLevel(state, BAR) < 1 || tick < rules.first_appearance_min) return;
   if (state.merchant.visits.some((v) => v.tickEnd >= tick) || tick < scheduledStart(state)) return;
 
   const tickEnd = tick + rules.duration_ticks - 1;

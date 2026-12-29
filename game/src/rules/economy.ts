@@ -11,6 +11,17 @@ export const statusValue = (value: number): number => Number(value.toPrecision(1
 export const levelOf = (state: GameState, buildingId: number): number =>
   state.buildings.filter((b) => b.buildingId === buildingId).reduce((sum, b) => sum + b.level, 0);
 
+/** Condition used up on level 1: the building stays, but yields nothing and takes no upgrade until it is repaired (owner 2026-12-29). */
+export const isBroken = (b: Building): boolean => b.level === 1 && b.statusPoints <= 0;
+
+/** Levels that work: a broken building counts as missing for what it does. */
+export const workingLevel = (state: GameState, buildingId: number): number =>
+  state.buildings.reduce((sum, b) => sum + (b.buildingId === buildingId && !isBroken(b) ? b.level : 0), 0);
+
+/** Whether the building stands and is broken; one that was never built is not. */
+export const standsBroken = (state: GameState, buildingId: number): boolean =>
+  state.buildings.some((b) => b.buildingId === buildingId && isBroken(b));
+
 export function supplyCap(state: GameState): number {
   if (levelOf(state, COMMAND_CENTER) <= 0) return 0;
   const { commandCenter, housingComplex } = config.buildings;

@@ -5,7 +5,7 @@ import { record } from '../events.ts';
 import { reduceSeed, seededInt } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { apAvailable, spendAp } from './ap.ts';
-import { levelOf } from './economy.ts';
+import { isBroken, levelOf } from './economy.ts';
 import { HARVESTER, INFIRMARY, SECURITY_HUB } from './ids.ts';
 import { curveYield, knowledgeLevel } from './knowledge.ts';
 import { levelDown } from './levelDown.ts';
@@ -64,9 +64,10 @@ function strike(state: GameState, b: Building, penalty: number, hubLevel: number
   const worn = ratio >= rules.damaged_threshold_pct ? 0 : ratio >= rules.critical_threshold_pct ? 1 : 2;
   const tier = Math.min(2, worn + penalty);
 
+  const wasBroken = isBroken(b);
   const loss = Math.round(maxStatus * rules.damaged_sp_loss_pct * (1 - mitigation));
   b.statusPoints = tier === 0 ? status : tier === 1 ? Math.max(0, status - loss) : 0;
-  if (tier > 0 && b.statusPoints <= 0) levelDown(state, b, hubLevel);
+  if (tier > 0 && b.statusPoints <= 0 && !wasBroken) levelDown(state, b, hubLevel);
   return tier;
 }
 
@@ -130,7 +131,7 @@ function rollInstability(state: GameState, ramp: number): boolean {
   const cut = config.game.bar.information_pool.veteran.drill_buffer_reduction_pct;
   const sols = useDrillBuffer(state) ? Math.max(1, Math.ceil(rules.outage_sols * (1 - cut))) : rules.outage_sols;
   harvester.outageUntilTick = state.tick + sols;
-  record(state, 'encounter.instability_triggered', { sols_since_relocation: age });
+  record(state, 'encounter.instability_triggered', { sols_since_relocation: age, outage_sols: sols });
   return true;
 }
 

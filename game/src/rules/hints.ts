@@ -4,9 +4,19 @@ import { buildingById, config } from '../data.ts';
 import type { GameState } from '../state.ts';
 import { adviceList } from './advice.ts';
 import { advisorId, apAvailable, capBonus } from './ap.ts';
-import { freeSupply, levelOf, levelupRegolith, placementCost } from './economy.ts';
+import {
+  freeSupply,
+  isBroken,
+  levelOf,
+  levelupRegolith,
+  placementCost,
+  standsBroken,
+  workingLevel,
+} from './economy.ts';
 import { FIND_MISSION } from './findFlight.ts';
-import { BAR, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, SCIENCELAB } from './ids.ts';
+import { BAR, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, SCIENCELAB, UPLINK_STATION } from './ids.ts';
+import { dailySpent, takesAp } from './knowledge.ts';
+import { presentCharacters } from './presence.ts';
 
 const AGRARDOME = 41;
 const PATHS = [
@@ -43,7 +53,7 @@ function cheapestFog(state: GameState): number | null {
 function constructionAvailable(state: GameState): boolean {
   return state.buildings.some((b) => {
     const isCc = b.buildingId === COMMAND_CENTER;
-    if (b.tileX === null && !isCc) return false;
+    if ((b.tileX === null && !isCc) || isBroken(b)) return false;
     const { maxLevel } = buildingById(b.buildingId);
     if (maxLevel !== null && b.level >= maxLevel) return false;
     if (capLeft(state, b) < 1) return false;
@@ -53,15 +63,28 @@ function constructionAvailable(state: GameState): boolean {
   });
 }
 
+/** Whether somebody in the cantina still takes a conversation today. */
+function somebodyToTalkTo(state: GameState): boolean {
+  // seat() stores the cast of the Sol; a hint must not change the run.
+  const present = presentCharacters({ ...state, cantina: { ...state.cantina } });
+  return present.some((character) => {
+    const level = state.cantina.relationships.find((r) => r.character === character)?.level ?? 0;
+    return level < config.path_depth.max_level && dailySpent(state, `conversation:${character}`) === 0;
+  });
+}
+
 function spendTarget(state: GameState): { suffix: string; url: string } | null {
   const ap = apAvailable(state);
   if (ap < 1) return null;
-  if (built(state, SCIENCELAB)) return { suffix: 'research', url: '/lab' };
+  if (built(state, SCIENCELAB) && Object.values(config.knowledge).some((k) => takesAp(state, k.id)))
+    return { suffix: 'research', url: '/lab' };
   const fog = cheapestFog(state);
   if (fog !== null && ap >= fog) return { suffix: 'navigation', url: '/colony' };
-  if (built(state, BAR)) return { suffix: 'economy', url: '/cantina' };
+  if (built(state, BAR) && somebodyToTalkTo(state)) return { suffix: 'economy', url: '/cantina' };
   if (constructionAvailable(state)) return { suffix: 'construction', url: '/colony' };
-  return built(state, HANGAR) ? { suffix: 'hangar', url: '/hangar' } : { suffix: 'blocked', url: '/colony' };
+  return workingLevel(state, HANGAR) > 0 && state.ships.some((s) => s.state === 'docked')
+    ? { suffix: 'hangar', url: '/hangar' }
+    : { suffix: 'blocked', url: '/colony' };
 }
 
 function canPlace(state: GameState, id: number): boolean {
@@ -131,6 +154,7 @@ const spareDeposit = (state: GameState): boolean => {
 const firstFindFlight = (state: GameState): boolean =>
   state.tiles.some((x) => x.isDeepScanned && x.eventType?.startsWith('find_')) &&
   state.ships.some((s) => s.state === 'docked') &&
+  !standsBroken(state, HANGAR) &&
   !state.missions.some((m) => m.key === FIND_MISSION);
 
 const DANGERS = ['encounter.storm_warning', 'encounter.instability_triggered', 'encounter.plague_triggered'];
@@ -167,7 +191,7 @@ export function hintList(
       b.statusPoints < buildingById(b.buildingId).maxStatusPoints * config.game.repair.display_threshold,
   );
   const openSite = state.buildings.some(
-    (b) => ((b.tileX !== null && b.level === 0) || b.apSpent > 0) && capLeft(state, b) > 0,
+    (b) => ((b.tileX !== null && b.level === 0) || b.apSpent > 0) && !isBroken(b) && capLeft(state, b) > 0,
   );
   const slot2 = slot2Path(state);
   const cc = state.buildings.find((b) => b.buildingId === COMMAND_CENTER);
@@ -225,6 +249,13 @@ export function hintList(
       levelOf(state, AGRARDOME) >= 1,
     'hint_3',
     '/colony',
+  );
+  hint(
+    levelOf(state, COMMAND_CENTER) >= (buildingById(UPLINK_STATION).requiredBuildingLevel ?? 0) &&
+      !placed(state, UPLINK_STATION) &&
+      canPlace(state, UPLINK_STATION),
+    'hint_uplink',
+    `/colony?build=${String(UPLINK_STATION)}`,
   );
   hint(
     sol <= rules.hint_explore_until_tick &&

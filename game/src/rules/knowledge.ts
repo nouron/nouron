@@ -182,6 +182,19 @@ export type BonusResult = {
   block_reason: string | null;
 };
 
+/** Raises every knowledge whose bar was full and waited for a building. */
+export function raiseWaitingKnowledge(state: GameState): void {
+  for (const { researchId } of state.knowledge) {
+    if (levelupBlocker(state, researchId) === null) levelup(state, researchId);
+  }
+}
+
+/** Whether the knowledge still takes an AP of the player today. */
+export function takesAp(state: GameState, id: number): boolean {
+  const { apSpent, apForLevelup: needed } = knowledgeProgress(state, id);
+  return investBlocker(state, id, 1) === null && apSpent < needed;
+}
+
 function investBlocker(state: GameState, id: number, ap: number): string | null {
   const { maxLevel, research } = definition(id);
   const level = state.knowledge.find((k) => k.researchId === id)?.level ?? 0;

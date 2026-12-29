@@ -130,6 +130,19 @@ describe('storm impact', () => {
     expect(house.level).toBe(1);
     expect(state.trustEvents.at(-1)?.type).toBe('colony_threatened');
   });
+
+  it('a storm breaks a building on level 1, and only once', () => {
+    const state = warned();
+    const house = building(state, HOUSING);
+    Object.assign(house, { level: 1, statusPoints: 1 });
+    impact(state);
+    expect(house).toMatchObject({ level: 1, statusPoints: 0 });
+    const broken = () =>
+      state.events.filter((e) => e.event === 'colony.building_broken' && e.params.building_id === HOUSING).length;
+    expect(broken()).toBe(1);
+    impact(state);
+    expect(broken()).toBe(1);
+  });
 });
 
 describe('rolled dangers', () => {
@@ -248,6 +261,7 @@ describe('rolled dangers', () => {
       encounters(state);
       // outage of 3 Sols, halved and rounded up
       expect(harvester.outageUntilTick).toBe(40 + 2);
+      expect(state.events.at(-1)?.params).toMatchObject({ outage_sols: 2 });
       expect(state.cantina.drillBufferActive).toBe(false);
     });
   });

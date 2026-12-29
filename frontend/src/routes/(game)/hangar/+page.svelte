@@ -88,6 +88,8 @@
 		firstVisit: boolean;
 		missionCatalog: Mission[];
 		hangarMaxLevel: number;
+		/** Broken: nothing starts until it is repaired in the colony. */
+		broken: boolean;
 		maxShipStatus: number;
 		trainingFamilies: Family[];
 		yieldPerLevelPct: number;
@@ -373,13 +375,14 @@
 		{#if data.slots.length === 0}
 			<p class="hangar-none"><ResText text={t('colony.hangar_none_built')} /></p>
 		{:else}
+			{#if data.broken}<p class="hangar-none"><ResText text={t('colony.hangar_broken')} /></p>{/if}
 			<div class="tab-bar" role="tablist">
 				<button type="button" role="tab" class="plain-tab" class:plain-tab--active={tab === 'bays'} aria-selected={tab === 'bays'} onclick={() => (tab = 'bays')}
 					>{t('colony.hangar_tab_bays')}</button
 				>
 				<button type="button" role="tab" class="plain-tab" class:plain-tab--active={tab === 'training'} aria-selected={tab === 'training'} onclick={() => (tab = 'training')}
 					>{t('pathdepth.ui_training_title')}
-					{#if trainingOpen}<span class="hangar-tab-count">{t('colony.hangar_tab_open', { n: trainingOpen })}</span>{/if}</button
+					{#if trainingOpen && !data.broken}<span class="hangar-tab-count">{t('colony.hangar_tab_open', { n: trainingOpen })}</span>{/if}</button
 				>
 			</div>
 
@@ -417,7 +420,7 @@
 												<ApUpgradeButton
 													row={fam}
 													label={t('pathdepth.ui_train')}
-													blocked={!!trainingLoading[fam.key]}
+													blocked={data.broken || !!trainingLoading[fam.key]}
 													gateReason={fam.lock_reason}
 													tipId="training-tip-{fam.key}"
 													capTip={t('pathdepth.ui_training_ap_cap_tooltip')}
@@ -467,7 +470,7 @@
 								<option value={String(free.bay)}>{t('colony.hangar_bay', { n: free.bay })}</option>
 							{/each}
 						</select>
-						<button class="btn-hangar-action btn-hangar-action--inline" onclick={() => assignShip(ship.id)} disabled={!pendingAssign[ship.id] || pendingLoading[ship.id]}>
+						<button class="btn-hangar-action btn-hangar-action--inline" onclick={() => assignShip(ship.id)} disabled={data.broken || !pendingAssign[ship.id] || pendingLoading[ship.id]}>
 							{pendingLoading[ship.id] ? '…' : t('colony.hangar_assign_hangar')}
 						</button>
 						{/if}
@@ -554,13 +557,13 @@
 											<!-- Inactive (GDD §7): hangar below the ship class — no mission start -->
 											{#if ship.inactive}<p class="hangar-training-lock"><i class="bi bi-lock-fill" aria-hidden="true"></i> {ship.inactive_reason}</p>{/if}
 											<div class="hangar-card-footer">
-												<button class="btn-hangar-action" onclick={() => openMissions(slot.bay)} disabled={loading[slot.bay] || ship.inactive}>
+												<button class="btn-hangar-action" onclick={() => openMissions(slot.bay)} disabled={loading[slot.bay] || ship.inactive || data.broken}>
 													{t('colony.hangar_dispatch')}
 												</button>
 												<button
 													class="btn-hangar-action btn-hangar-action--secondary"
 													onclick={() => bayAction(slot.bay, 'repair')}
-													disabled={loading[slot.bay] || ship.status_points >= data.maxShipStatus}
+													disabled={loading[slot.bay] || data.broken || ship.status_points >= data.maxShipStatus}
 												>
 													{t('colony.hangar_repair')}
 													<span class="ap-chip ap-cost-chip ap-chip--build" aria-hidden="true">1 AP</span>
@@ -622,7 +625,7 @@
 											{:else if slot.bay !== 0}
 											<div style="display:contents">
 												<div class="hangar-nexus-request-wrap">
-													<button class="btn-hangar-nexus-request" onclick={() => openRequest(slot.bay)} disabled={loading[slot.bay]}>
+													<button class="btn-hangar-nexus-request" onclick={() => openRequest(slot.bay)} disabled={loading[slot.bay] || data.broken}>
 														<svg
 															viewBox="0 0 20 20"
 															fill="none"

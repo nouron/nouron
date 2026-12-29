@@ -155,7 +155,7 @@ Alle vier Aktionen führt der Spieler auf der Karte der Kolonie aus.
 - **Ausbauen.** Eine Stufe braucht mehrere AP, die sich über Sole verteilen lassen. Das Regolith der Stufe ist mit dem ersten AP fällig, und auch jede weitere Stufe braucht freie Kolonisten (§6). Eine fertige Stufe stellt den vollen Zustand her. Jede Stufe eines Gebäudes kostet gleich viele AP; nur die Kommandozentrale wird mit jeder Stufe teurer, weil sie das Tempo der Kolonie bestimmt. Je Gebäude und Sol gibt es einen AP-Deckel (§13.2).
 - **Stufengrenze.** Kein Gebäude lässt sich höher ausbauen als die Kommandozentrale.
 - **Reparieren.** Ein Klick kostet einen AP und stellt etwas Zustand her, bezahlt wird das Regolith je Zustandspunkt. Kommandozentrale und Harvester brauchen nur AP. Ohne Regolith ist die Reparatur gesperrt.
-- **Zurückbauen** ist kostenlos und gibt nichts zurück. Investierte AP eines laufenden Ausbaus verfallen. Von der ersten Stufe aus räumt der Rückbau das Feld; so bricht man auch eine Baustelle ab. Die Kommandozentrale bleibt mindestens auf Stufe 1. Vor dem Rückbau fragt das Spiel nach.
+- **Zurückbauen** ist kostenlos und gibt nichts zurück. Investierte AP eines laufenden Ausbaus verfallen. Von der ersten Stufe aus räumt der Rückbau das Feld; so bricht man auch eine Baustelle ab. Die Kommandozentrale bleibt mindestens auf Stufe 1. Der Harvester lässt sich nie zurückbauen, nur verlegen. Vor dem Rückbau fragt das Spiel nach.
 
 Das Baumenü zeigt auch gesperrte Gebäude und nennt den Grund.
 
@@ -339,7 +339,7 @@ Verfall hängt am Gebäude, nicht an seiner Stufe. Viele kleine Gebäude kosten 
 
 Jeder Kolonist isst je Sol eine Einheit Organika. Verpflegt werden **alle** Kolonisten, auch die freien. **Noch nicht umgesetzt:** Heute essen nur die beschäftigten (ROADMAP T36).
 
-Reicht der Vorrat, steigt das Vertrauen etwas. Reicht er nicht, wird der Rest verbraucht und das Vertrauen sinkt, umso stärker, je größer der Anteil der Unversorgten ist. Sind alle wieder satt, endet der Abzug sofort.
+Reicht der Vorrat, steigt das Vertrauen etwas. Reicht er nicht, wird der Rest verbraucht und das Vertrauen sinkt, umso stärker, je länger der Hunger dauert. Wie weit es sinken kann, hängt vom Anteil der Unversorgten ab. Sind alle wieder satt, endet der Abzug sofort.
 
 ### Wenn Wohnraum verloren geht
 
@@ -355,9 +355,16 @@ Es gibt keine Frist und keinen eigenen Vertrauensabzug. Unbesetzte Arbeitsplätz
 
 ## 7. Verfall
 
-**Gebäude** verlieren ab ihrer ersten Stufe jeden Sol etwas Zustand, je nach Bauart schneller oder langsamer. Fällt der Zustand auf null, verliert das Gebäude eine Stufe und steht mit vollem Zustand auf der niedrigeren. Unter Stufe 1 fällt es nie, und es verschwindet nie. Die verlorene Stufe zurückzuholen kostet einen normalen Ausbau.
+**Gebäude** verlieren ab ihrer ersten Stufe jeden Sol etwas Zustand, je nach Bauart schneller oder langsamer. Fällt der Zustand auf null, verliert das Gebäude eine Stufe und steht mit vollem Zustand auf der niedrigeren. Die verlorene Stufe zurückzuholen kostet einen normalen Ausbau.
 
-Ob Vernachlässigung auf Stufe 1 Folgen haben soll, ist offen: Heute ist das Gebäude danach ohne Kosten wieder ganz.
+Auf Stufe 1 geht das Gebäude stattdessen **kaputt**. Es bleibt stehen, verschwindet nie und verliert keinen weiteren Zustand, muss aber repariert werden. Bis dahin trägt es nichts zum Vertrauen bei, lässt sich nicht ausbauen und steht in diesen Fällen still:
+
+- **Harvester und Agrardom** fördern nichts.
+- **Analytik-Labor:** Genaue Zahlen fehlen wie vor seinem Bau. Forschen geht weiter, weil es auch ohne Labor geht.
+- **Hangar:** Keine Mission startet, kein Schiff wird bestellt, zugewiesen oder repariert, kein Training. Schiffe unterwegs lassen sich zurückrufen und kommen normal heim.
+- **Cantina:** Niemand sitzt am Tisch, es kommen keine neuen Gäste und auch Corvan nicht. Fristen laufen weiter, laufende Verträge zahlen weiter.
+
+Schon der erste Reparaturschritt bringt das Gebäude wieder in Betrieb. Bei den übrigen Gebäuden bleiben die Wirkungen: Ein kaputtes Wohnhabitat behält seine Kolonisten, damit keine Abwärtsspirale entsteht.
 
 **Schiffe** verschleißen nur im Einsatz, je Sol unterwegs. Leichte Schiffe leiden stärker als schwere. Im Hangar altern sie nicht. Eine Reparatur kostet nur AP.
 
@@ -383,7 +390,7 @@ Jede Stufe des Hangars öffnet eine Bucht mit Platz für ein Schiff. Dazu kommt 
 
 - **Geschenk:** Mit dem ersten Hangar steht einmalig eine Drohne auf dem Vorfeld.
 - **Bestellung beim Nexus** gegen Credits, mit Lieferzeit je Typ. Der Konsul kann den Preis mit AP drücken, sicher und umso stärker, je höher sein Rang ist.
-- **Auf Nexus-Kredit** ab Stufe 2 der Kommandozentrale: Das Schiff kommt zum nächsten Sol, der Preis wird Nexus-Schuld, und das Vertrauen sinkt etwas (wirkt wegen eines Fehlers noch nicht, siehe ROADMAP).
+- **Auf Nexus-Kredit** ab Stufe 2 der Kommandozentrale: Das Schiff kommt zum nächsten Sol, der Preis wird Nexus-Schuld, und das Vertrauen sinkt etwas.
 - **Dax** beschafft in seltenen Fällen eine Drohne ohne Credits (§12).
 
 Ein Schiff ohne freie Bucht wartet einige Sole auf Zuweisung und ist danach verloren.
@@ -434,7 +441,7 @@ Für jedes Gebäude entscheiden Zustand und Sicherung gemeinsam:
 |---|---|---|
 | abgewehrt | gut gepflegt und gesichert | kein Schaden |
 | beschädigt | mittlerer Zustand und gesichert, oder gut gepflegt und ungesichert | verliert einen großen Teil seines Zustands; bleibt nichts übrig, auch eine Stufe |
-| kritisch | schlechter Zustand, oder mittlerer Zustand und ungesichert | verliert eine Stufe und steht mit vollem Zustand auf der niedrigeren; auf Stufe 1 bleibt die Stufe (§7) |
+| kritisch | schlechter Zustand, oder mittlerer Zustand und ungesichert | verliert eine Stufe und steht mit vollem Zustand auf der niedrigeren; auf Stufe 1 geht es kaputt (§7) |
 
 Das Vertrauen reagiert einmal auf den ganzen Sturm, nach dem schlechtesten Ausgang. Sonst würde eine große Kolonie für dasselbe Ereignis mehrfach bestraft. Verteidigung senkt die Wahrscheinlichkeit von Stürmen, die Leitstelle den Schaden an beschädigten Gebäuden. Die Höhe des Schadens läuft auf Probe (ROADMAP).
 
@@ -479,7 +486,7 @@ Tempo und Genauigkeit für alle sieben Kenntnisse: den Platz für den Analytiker
 
 ### Stille Forschung
 
-Tomas, einige Gäste (§12) und der Datensammelflug bringen AP für eine Kenntnis. Sie zählen nicht zum Vorrat und nicht zum Deckel. Reichen sie für eine Stufe, steigt die Kenntnis von selbst. In der Cantina lassen sich gesperrte Kenntnisse nicht wählen, beim Datensammelflug fehlt diese Sperre noch (ROADMAP). Was über eine Stufe hinausgeht, verfällt, wenn die nächste gesperrt ist.
+Tomas, einige Gäste (§12) und der Datensammelflug bringen AP für eine Kenntnis. Sie zählen nicht zum Vorrat und nicht zum Deckel. Reichen sie für eine Stufe, steigt die Kenntnis von selbst. Gesperrte Kenntnisse lassen sich nicht wählen. Was über eine Stufe hinausgeht, verfällt, wenn die nächste gesperrt ist.
 
 ---
 
@@ -542,7 +549,7 @@ Neben dem Handel gibt es vier Arten von Begegnungen. Von Credits-Begegnungen, An
 - **Ankauf** durch Voss: Überschuss gegen eine einmalige Zahlung.
 - **Kurzzeit-Kontrakt:** einige Sole lang Credits, ohne feste Figur.
 
-**Anliegen:** Eine Figur bittet um Hilfe. Helfen kostet AP und kann bei einigen misslingen. Die Fremde verlangt dazu Werkstoffe als Einsatz. Sorels Anliegen hebt oder senkt das Vertrauen (wirkt wegen eines Fehlers noch nicht, siehe ROADMAP). Die Belohnungen sind breit gestreut: Rohstoffe, Credits, Vertrauen, AP für eine Kenntnis, ein Baugutschein oder ein Schiff.
+**Anliegen:** Eine Figur bittet um Hilfe. Helfen kostet AP und kann bei einigen misslingen. Die Fremde verlangt dazu Werkstoffe als Einsatz. Sorels Anliegen hebt oder senkt das Vertrauen. Die Belohnungen sind breit gestreut: Rohstoffe, Credits, Vertrauen, AP für eine Kenntnis, ein Baugutschein oder ein Schiff.
 
 **Informationen** von Deva und Lenn können zusätzlich kommen. Deva mildert die nächste Instabilität oder Krankheitswelle (nicht den Sturm) oder hilft bei Geologie oder Gesundheit, Lenn schenkt eine Erkundung oder hilft bei Kartografie. Jeder dieser Vorteile kommt höchstens einmal je Run; danach bleiben Gespräche.
 
@@ -607,7 +614,7 @@ AP-Werte sind kleine ganze Zahlen, damit jeder einzelne zählt. Wäre ein Effekt
 
 Mehrsolige Projekte machen nur Spaß, wenn sie planbar sind. Der Bildschirm der Kommandozentrale zeigt deshalb Aufgaben, verbleibende Sole, Schulden, Kolonisten, Nexus-Import, Zulage, dringende Wartung, die letzte Sol-Bilanz, Berater und Vertrauensereignisse. Lieferung, Rate, Sturmfront und Versorgung erscheinen, wenn sie ein Thema sind.
 
-Hinweise auf übrige AP sollen nur Verwendungen nennen, die gerade möglich sind. Bei Labor, Cantina und Hangar prüfen sie das noch nicht (ROADMAP).
+Hinweise auf übrige AP nennen nur Verwendungen, die gerade möglich sind.
 
 ### 13.5 Wirtschaftliches Gerüst
 
@@ -670,9 +677,9 @@ Vertrauen wird jeden Sol neu addiert und sammelt sich nicht an:
 - **Gebäude**, je Stufe: Krankenstation, Religiöse Stätte, Kolonialdenkmal, Cantina, Leitstelle.
 - **Kenntnisse**, je Stufe: Gesundheit, Agronomie, Verteidigung.
 - **Ereignisse** wirken einen Sol, nur Corvans Vertrauensware klingt über mehrere Sole aus. Dazu gehören fertige Stufen, Ausgänge von Gefahren, einzelne Missionen, Schiffe auf Kredit, Sorels Anliegen, satte Kolonisten und Zulagen. Zulagen und fertige Stufen zählen ab dem nächsten Sol. Mehrere gleiche am selben Sol zählen einmal. Die Leitstelle schwächt schlechte Ereignisse ab.
-- **Hunger** zieht nach dem Anteil der Unversorgten ab, solange er anhält (§6).
+- **Hunger** zieht ab, solange er anhält, und mit jedem hungrigen Sol in Folge mehr. Der Anteil der Unversorgten setzt die Obergrenze (§6).
 
-Es zählt der Anteil am selben Sol, nicht die Dauer: Schon ein Sol, an dem fast niemand versorgt ist, kann den Run beenden. Fehlt nur wenigen etwas, bleibt es bei einem kleinen Abzug.
+Hunger allein beendet einen Run deshalb nie über Nacht: Der Spieler sieht das Vertrauen über mehrere Sole fallen, und der Nexus warnt vorher. Hungern fast alle über mehrere Sole, endet der Run trotzdem. Fehlt nur wenigen etwas, bleibt es bei einem kleinen Abzug.
 
 ### Kolonisten-Zulage
 
@@ -792,7 +799,7 @@ Der Run ist gewonnen, sobald zwei Aufgaben erfüllt sind, und endet am selben So
 
 | Grund | tritt ein | Vorwarnung |
 |---|---|---|
-| **Vertrauenskollaps** | Vertrauen fällt tief in den Aufruhr | Vorschau auf die nächste Stufe; eine Nexus-Warnung nur, wenn das Vertrauen nicht in einem Schritt durchfällt (ROADMAP) |
+| **Vertrauenskollaps** | Vertrauen fällt tief in den Aufruhr | Vorschau auf die nächste Stufe und eine Nexus-Warnung beim Eintritt in den Aufruhr |
 | **Schuldengrenze** | die Nexus-Schuld übersteigt das Limit | Schuldenbalken |
 | **Frist der Phase 1** | der Grundaufbau fehlt an Sol 20 | Nexus-Warnung einige Sole vorher |
 | **Missionsende** | an Sol 100 sind keine zwei Aufgaben erfüllt | Countdown ab Sol 80 |

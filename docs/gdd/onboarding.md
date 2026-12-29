@@ -51,7 +51,7 @@ In der Kopfzeile, über den Rohstoffen, steht genau **ein** Hinweis mit einem Li
 
 - **Reihenfolge der ersten Sole:** Baumeister, Harvester, Agrardom, Kommandozentrale, Pfadgebäude, zweiter Berater.
 - **Die drei Pfadgebäude sind gleichrangig.** Beim ersten nennt der Hinweis die Wahl und empfiehlt keines. Später nennt er das erste baubare in der Reihenfolge Cantina, Labor, Hangar.
-- **Übrige AP:** Der Hinweis nennt eine Verwendung: Forschung, Erkunden, Cantina, Bauen oder Hangar, in dieser Reihenfolge, und sonst den Grund. Ob Forschung, Cantina und Hangar heute noch etwas aufnehmen, prüft er noch nicht (ROADMAP).
+- **Übrige AP:** Der Hinweis nennt eine Verwendung: Forschung, Erkunden, Cantina, Bauen oder Hangar, in dieser Reihenfolge, und sonst den Grund. Genannt wird nur, was heute noch AP aufnimmt.
 - **Ein Hinweis verschwindet,** sobald seine Bedingung nicht mehr zutrifft. Einen Knopf zum Schließen gibt es nicht.
 - **Startschaden** wird nicht hervorgehoben. Die Gebäude beginnen leicht abgenutzt und fallen nach und nach unter die Schwelle, meist wenn die ersten Bauten stehen und AP für Reparaturen frei werden.
 
@@ -82,7 +82,7 @@ Der Techtree verbirgt nichts und sperrt sich nicht. Gesperrte Einträge sind erk
 
 ### 16.5 Die ersten Schritte
 
-Wer den Hinweisen folgt, geht im Wesentlichen diesen Weg. Vorgeschrieben ist er nicht. Auf die Uplink-Station weist die Leiste noch nicht hin (ROADMAP).
+Wer den Hinweisen folgt, geht im Wesentlichen diesen Weg. Vorgeschrieben ist er nicht. Auf die Uplink-Station weist die Leiste hin, sobald sie baubar ist.
 
 1. **Baumeister einstellen.** Es gibt mehr AP, und Gebäude nehmen je Sol mehr davon auf.
 2. **Harvester umsetzen.** Er steht auf freiem Bauland und fördert dort nichts. Zwei Vorkommen sind bekannt: eines mit höherem Ertrag, eines mit größerem Vorrat. Ab dem nächsten Sol fördert er.
@@ -96,7 +96,7 @@ Wer den Hinweisen folgt, geht im Wesentlichen diesen Weg. Vorgeschrieben ist er 
 ### 16.6 Erklärungen im passenden Moment
 
 - Fehlen AP oder freie Kolonisten, nennt die Meldung den Grund.
-- Vor dem Harvester-Umzug zeigt die Karte die Kosten. Ein zusätzlicher Hinweis beim ersten Umzug ist vorgesehen, erscheint aber noch nicht (ROADMAP).
+- Vor dem Harvester-Umzug zeigt die Karte die Kosten. Beim ersten Umzug erklärt ein Hinweis, wann er sich lohnt.
 - Beim ersten Besuch im Run erklären Techtree, Labor, Cantina, Hangar, Berater und Nexus-DB kurz, wofür sie da sind.
 - Begriffe stehen in der Nexus-DB (§19).
 

@@ -5,6 +5,7 @@ import {
   buildingConfig,
   freeSupply,
   levelOf,
+  workingLevel,
   levelupAp,
   levelupRegolith,
   placementCost,
@@ -124,7 +125,7 @@ export function findAction(state: GameState, tile: Tile, type: string): FindActi
 
   const { flight: price, types, organika } = config.game.finds;
   const load = nextLoad(tile, type);
-  const level = levelOf(state, HANGAR);
+  const level = workingLevel(state, HANGAR);
   const ready = state.ships
     .map((s) => ({ ...s, bay: s.bay ?? 0, inBay: s.bay !== null, ...shipEntry(s.shipId) }))
     .filter(

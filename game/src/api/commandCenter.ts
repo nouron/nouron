@@ -7,7 +7,7 @@ import { COMMAND_CENTER, SCIENCELAB, TRADING_POST, UPLINK_STATION } from '../rul
 import { curveYield, knowledgeLevel } from '../rules/knowledge.ts';
 import { phaseProgress } from '../rules/solReport.ts';
 import { applyToPrice, tradeAdvantage } from '../rules/trade.ts';
-import { organicsBalance } from '../rules/tick.ts';
+import { hungerTrust, organicsBalance } from '../rules/tick.ts';
 import type { GameState } from '../state.ts';
 import { stormOutlook } from './actions.ts';
 import { apPerRank, rankName } from './advisors.ts';
@@ -156,8 +156,13 @@ function foodOutlook(state: GameState) {
   const unfed = Math.max(0, need - stock - harvest);
   if (unfed === 0)
     return { status: 'draining', sols_left: Math.trunc(stock / (need - harvest)), unfed: 0, need, penalty: 0 };
-  const { hunger_base_malus: base, hunger_share_malus: share } = config.game.food;
-  return { status: 'short', sols_left: 0, unfed, need, penalty: Math.max(base, Math.round((unfed / need) * share)) };
+  return {
+    status: 'short',
+    sols_left: 0,
+    unfed,
+    need,
+    penalty: -hungerTrust({ hunger: { streak: state.hunger.streak + 1, unfed, need } }),
+  };
 }
 
 /** Trust events that still act on the coming Sol, with what they will do on the Sols after. */

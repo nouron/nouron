@@ -453,7 +453,7 @@
 			animateHarvesterMove(oldPos, newPos);
 			await new Promise((r) => setTimeout(r, 400));
 		}
-		await apply(res);
+		await applyCard(res);
 		await tick();
 		pulseRing(newPos, '#f59e0b');
 	}

@@ -4,7 +4,7 @@ import { isLocked } from './ap.ts';
 import { buildingById, config } from '../data.ts';
 import { record } from '../events.ts';
 import type { GameState } from '../state.ts';
-import { freeSupply, levelOf, statusValue, supplyCap, workplaces } from './economy.ts';
+import { freeSupply, isBroken, levelOf, statusValue, supplyCap, workplaces } from './economy.ts';
 import { BIO_FACILITY, COMMAND_CENTER, HARVESTER, SECURITY_HUB, UPLINK_STATION } from './ids.ts';
 import { encounters } from './encounters.ts';
 import { cantinaSol } from './cantina.ts';
@@ -26,7 +26,7 @@ function decay(state: GameState): void {
   // By id, like Laravel walks its rows: the log lists the drops in this order.
   const rows = [...state.buildings].sort((a, b) => a.buildingId - b.buildingId || a.instanceId - b.instanceId);
   for (const b of rows) {
-    if (b.level <= 0) continue;
+    if (b.level <= 0 || isBroken(b)) continue;
     const status = statusValue(b.statusPoints - buildingById(b.buildingId).decayRate);
     if (status > 0) b.statusPoints = status;
     else levelDown(state, b, hubLevel);
@@ -51,7 +51,7 @@ function harvest(state: GameState, share: number): void {
   // Geology counts for one Harvester only: the first that produces.
   let geology = curveYield(bonusCurve, knowledgeLevel(state, 'geology'));
   for (const b of state.buildings) {
-    if (b.buildingId !== HARVESTER || b.level <= 0) continue;
+    if (b.buildingId !== HARVESTER || b.level <= 0 || isBroken(b)) continue;
     if (!running(state, b.pendingUntilTick) || !running(state, b.outageUntilTick)) continue;
     const tile = state.tiles.find((t) => t.q === b.tileX && t.r === b.tileY);
     const deposit = tile && max[tile.tileType];
@@ -87,7 +87,7 @@ function production(state: GameState): void {
   for (const [buildingId, outputs] of Object.entries(curves)) {
     if (Number(buildingId) === HARVESTER) continue;
     const building = state.buildings.find((b) => b.buildingId === Number(buildingId));
-    if (!building || building.level <= 0 || !running(state, building.pendingUntilTick)) continue;
+    if (!building || building.level <= 0 || isBroken(building) || !running(state, building.pendingUntilTick)) continue;
     for (const [id, key] of RESOURCE_KEYS) {
       const curve = outputs?.[String(id)];
       if (!curve) continue;
@@ -108,7 +108,7 @@ export function foodNeed(state: GameState): number {
 export function organicsBalance(state: GameState): { harvest: number; need: number } {
   const share = staffingShare(state);
   const farm = state.buildings.find((b) => b.buildingId === BIO_FACILITY);
-  if (!farm || farm.level <= 0) return { harvest: 0, need: foodNeed(state) };
+  if (!farm || farm.level <= 0 || isBroken(farm)) return { harvest: 0, need: foodNeed(state) };
   const curves: Record<string, Record<string, number>> = config.game.production_curve['41'];
   const bonus: Record<string, number> = config.game.agronomy_agrardom_bonus_per_level;
   const yields = running(state, farm.pendingUntilTick)
@@ -150,11 +150,13 @@ export function eventTrust(state: GameState): number {
   return sum;
 }
 
-export function hungerTrust(state: GameState): number {
+/** Grows with every hungry Sol in a row up to the unfed share, so that no colony collapses overnight (owner 2026-12-29). */
+export function hungerTrust({ hunger }: Pick<GameState, 'hunger'>): number {
   const rules = config.game.food;
-  if (state.hunger.streak < 1) return 0;
-  const share = state.hunger.need > 0 ? state.hunger.unfed / state.hunger.need : 0;
-  return -Math.max(rules.hunger_base_malus, round(share * rules.hunger_share_malus));
+  if (hunger.streak < 1) return 0;
+  const share = hunger.need > 0 ? hunger.unfed / hunger.need : 0;
+  const malus = Math.min(round(share * rules.hunger_share_malus), hunger.streak * rules.hunger_malus_per_sol);
+  return -Math.max(rules.hunger_base_malus, malus);
 }
 
 /** Trust split by source; `total` is the clamped sum. */

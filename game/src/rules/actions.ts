@@ -17,6 +17,8 @@ import {
   reservesFirstLevel,
   statusValue,
   supplyCap,
+  isBroken,
+  standsBroken,
 } from './economy.ts';
 import { BAR, BIO_FACILITY, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, SCIENCELAB } from './ids.ts';
 import {
@@ -28,6 +30,7 @@ import {
   levelUpKnowledge,
   type ResearchResult,
   recordDaily,
+  raiseWaitingKnowledge,
 } from './knowledge.ts';
 import { colonyZone } from './map.ts';
 import { advanceRun } from './run.ts';
@@ -252,6 +255,7 @@ function place(state: GameState, { buildingId, q, r }: { buildingId: number; q: 
 /** One AP into a level-up. All checks come before the first change. */
 function investOnce(state: GameState, buildingId: number, instanceId: number): boolean {
   const row = findBuilding(state, buildingId, instanceId) ?? fail('building_not_found');
+  if (isBroken(row)) fail('building_broken');
   const isCc = buildingId === COMMAND_CENTER;
   if (isCc && row.level === 1 && !agrardomPlaced(state)) fail('agrardom_required');
   if (apAvailable(state) < 1) fail('ap_limit');
@@ -296,6 +300,7 @@ function investOnce(state: GameState, buildingId: number, instanceId: number): b
     row.statusPoints = building.maxStatusPoints;
     state.resources.supply = supplyCap(state);
     state.trustEvents.push({ tick: state.tick + 1, type: 'building_level_up' });
+    raiseWaitingKnowledge(state);
     if (buildingId === HANGAR) ensureGiftDrone(state);
     if (buildingId === BAR) {
       unlockCodex(state, 'bartender');
@@ -424,9 +429,29 @@ function promote(state: GameState, { personellId }: { personellId: number }): Ac
   return {};
 }
 
+/** What needs a working hangar or cantina. Ships already out may still be called back. */
+const WORKPLACE: Partial<Record<Action['type'], number>> = {
+  requestShip: HANGAR,
+  assignShip: HANGAR,
+  dispatch: HANGAR,
+  repairShip: HANGAR,
+  train: HANGAR,
+  acceptOffer: BAR,
+  negotiate: BAR,
+  acceptEncounter: BAR,
+  resolveConcern: BAR,
+  resolveInformation: BAR,
+  converse: BAR,
+  talkToBartender: BAR,
+  buyItem: BAR,
+  openMerchant: BAR,
+};
+
 export function act(state: GameState, action: Action): ActionResult<ActionInfo> {
   return transact(state, action, (draft, a): ActionInfo => {
     if (draft.run.status !== 'active') fail('run_not_started');
+    const workplace = WORKPLACE[a.type];
+    if (workplace !== undefined && standsBroken(draft, workplace)) fail('building_broken');
     switch (a.type) {
       case 'explore':
         return explore(draft, a);

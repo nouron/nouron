@@ -52,6 +52,7 @@
 	let knowledge = $state<Knowledge[]>([]);
 	// No Analytics Lab yet: progress in words instead of numbers.
 	let preview = $state(false);
+	let labBroken = $state(false);
 	let firstVisit = $state(false);
 	let loadError = $state('');
 	let selectedId = $state<number | null>(null);
@@ -62,9 +63,10 @@
 	const isOpen = (k: Knowledge) => k.status !== 'locked' && (preview ? k.investable : k.ap_for_levelup > 0);
 
 	async function load() {
-		const d = await api<{ knowledge: Knowledge[]; preview: boolean; first_visit: boolean }>('/lab');
+		const d = await api<{ knowledge: Knowledge[]; preview: boolean; lab_broken: boolean; first_visit: boolean }>('/lab');
 		knowledge = d.knowledge;
 		preview = d.preview;
+		labBroken = d.lab_broken;
 		return d;
 	}
 
@@ -169,7 +171,7 @@
 					<div class="detail-body">
 						<KnowledgeSteps level={k.level} progress={k.rough_progress}>
 							{#if preview}
-								<p><ResText text={t('techtree.preview_lab_adds')} /></p>
+								<p><ResText text={t(labBroken ? 'techtree.preview_lab_broken' : 'techtree.preview_lab_adds')} /></p>
 							{:else}
 								<p class="knowledge-exact"><strong>{k.ap_spend} / {k.ap_for_levelup}</strong> AP</p>
 								{#if k.ap_cap}

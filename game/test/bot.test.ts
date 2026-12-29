@@ -7,6 +7,8 @@ import { play } from '../bot/loop.ts';
 import { namedProfile, type Engine, type Opening } from '../bot/profile.ts';
 import { BotSession } from '../bot/session.ts';
 import { utilityRules } from '../bot/utility.ts';
+import { record } from '../src/events.ts';
+import { HARVESTER } from '../src/rules/ids.ts';
 
 // Recorded action sequences of the bot. After an intended change of rules or config, record anew with
 // UPDATE_BOT_LOGS=1 npx vitest run test/bot.test.ts
@@ -57,3 +59,15 @@ for (const run of recorded) {
     expect(differences(expected, got)).toEqual([]);
   });
 }
+
+test('the report counts how often buildings break and how many Sols they stay broken', async () => {
+  const bot = await BotSession.boot(1, namedProfile('default', 'labor', 'utility'));
+  const report = new RunReport();
+  const harvester = bot.state.buildings.find((b) => b.buildingId === HARVESTER);
+  if (!harvester) throw new Error('no harvester');
+  harvester.statusPoints = 0;
+  record(bot.state, 'colony.building_broken', { building_id: HARVESTER, instance_id: 1 });
+  report.snapshot(bot);
+  report.snapshot(bot);
+  expect(report.build(bot).broken).toEqual({ times: { [HARVESTER]: 1 }, sols: { [HARVESTER]: 2 } });
+});

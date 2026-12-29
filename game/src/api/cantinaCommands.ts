@@ -22,6 +22,7 @@ const stock = (state: GameState, resourceId: number): number =>
   })[resourceId] ?? 0;
 
 function refusal(state: GameState, action: Action, code: string, t: Translate): Fields {
+  if (code === 'building_broken') return { ok: false, error: code, message: t('colony.error_building_broken') };
   if (code === 'knowledge_not_selectable') {
     let target: number | null = null;
     if (action.type === 'talkToBartender') target = action.knowledgeId;

@@ -209,7 +209,10 @@ function outcome(state: GameState, concern: Concern, knowledgeId: number | null,
       break;
     }
     case 'preacher':
-      state.trustEvents.push({ tick: state.tick, type: success ? 'story_concern_resolved' : 'story_concern_failed' });
+      state.trustEvents.push({
+        tick: state.tick + 1,
+        type: success ? 'story_concern_resolved' : 'story_concern_failed',
+      });
       break;
     case 'stranger': {
       state.resources.compounds -= stake;

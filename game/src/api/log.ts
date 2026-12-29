@@ -178,6 +178,8 @@ function describe(e: Event, t: Translate, texts: Texts, lab: boolean): Segment[]
       return [seg(desc('tile_deep_scanned'))];
     case 'colony.tile_salvaged':
       return withYield(desc('tile_salvaged_done'), { regolith: p.rg });
+    case 'colony.building_broken':
+      return [building(p.building_id), seg(t('comm_log.seg_broken'))];
     case 'techtree.level_down': {
       const level = num(p.new_level);
       return [building(p.tech_id), seg(t('comm_log.seg_level_down', { level }))];
@@ -249,7 +251,11 @@ function describe(e: Event, t: Translate, texts: Texts, lab: boolean): Segment[]
       ];
     }
     case 'encounter.instability_triggered':
-      return [seg(desc('instability_triggered', { sols: config.game.encounter.instability.outage_sols }))];
+      return [
+        seg(
+          desc('instability_triggered', { sols: num(p.outage_sols) || config.game.encounter.instability.outage_sols }),
+        ),
+      ];
     case 'encounter.plague_triggered':
       return [seg(desc('plague_triggered'))];
     case 'colony.passive_credits':

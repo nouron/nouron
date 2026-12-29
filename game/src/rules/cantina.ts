@@ -2,7 +2,7 @@
 import { config } from '../data.ts';
 import { reduceSeed, seededInt } from '../rng.ts';
 import type { GameState } from '../state.ts';
-import { levelOf } from './economy.ts';
+import { workingLevel } from './economy.ts';
 import { BAR } from './ids.ts';
 import { curveYield, knowledgeBlocker, knowledgeLevel, type KnowledgeKey } from './knowledge.ts';
 import { consulRank } from './trade.ts';
@@ -229,7 +229,7 @@ export function storyFigure(state: GameState): string | null {
 
 /** Sol tick: new guests and events, then the running contracts pay. */
 export function cantinaSol(state: GameState): void {
-  const level = levelOf(state, BAR);
+  const level = workingLevel(state, BAR);
   if (level >= 1) {
     guestOffers(state, level);
     if (!encounter(state, level)) concern(state, level);

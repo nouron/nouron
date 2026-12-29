@@ -397,6 +397,7 @@
   },
   "merchantAdvantage": null,
   "barLevel": 3,
+  "broken": false,
   "currentSol": 7,
   "merchantVisit": null,
   "merchantItems": [],
@@ -1047,6 +1048,7 @@
   },
   "merchantAdvantage": null,
   "barLevel": 3,
+  "broken": false,
   "currentSol": 8,
   "merchantVisit": null,
   "merchantItems": [],
@@ -1833,6 +1835,7 @@
   },
   "merchantAdvantage": null,
   "barLevel": 3,
+  "broken": false,
   "currentSol": 9,
   "merchantVisit": null,
   "merchantItems": [],
@@ -2470,6 +2473,7 @@
   },
   "merchantAdvantage": null,
   "barLevel": 3,
+  "broken": false,
   "currentSol": 10,
   "merchantVisit": null,
   "merchantItems": [],
@@ -3156,6 +3160,7 @@
   },
   "merchantAdvantage": null,
   "barLevel": 3,
+  "broken": false,
   "currentSol": 11,
   "merchantVisit": null,
   "merchantItems": [],
@@ -4082,6 +4087,7 @@
   },
   "merchantAdvantage": null,
   "barLevel": 3,
+  "broken": false,
   "currentSol": 12,
   "merchantVisit": null,
   "merchantItems": [],
@@ -4965,6 +4971,7 @@
   },
   "merchantAdvantage": null,
   "barLevel": 3,
+  "broken": false,
   "currentSol": 13,
   "merchantVisit": null,
   "merchantItems": [],
@@ -5733,6 +5740,7 @@
   },
   "merchantAdvantage": null,
   "barLevel": 3,
+  "broken": false,
   "currentSol": 14,
   "merchantVisit": null,
   "merchantItems": [],
@@ -6505,6 +6513,7 @@
   },
   "merchantAdvantage": null,
   "barLevel": 3,
+  "broken": false,
   "currentSol": 15,
   "merchantVisit": null,
   "merchantItems": [],
@@ -7383,6 +7392,7 @@
   },
   "merchantAdvantage": null,
   "barLevel": 3,
+  "broken": false,
   "currentSol": 16,
   "merchantVisit": null,
   "merchantItems": [],
@@ -8159,6 +8169,7 @@
   },
   "merchantAdvantage": null,
   "barLevel": 3,
+  "broken": false,
   "currentSol": 17,
   "merchantVisit": null,
   "merchantItems": [],
@@ -9170,6 +9181,7 @@
    ]
   },
   "barLevel": 3,
+  "broken": false,
   "currentSol": 18,
   "merchantVisit": {
    "id": 17,
@@ -10157,6 +10169,7 @@
    ]
   },
   "barLevel": 2,
+  "broken": false,
   "currentSol": 19,
   "merchantVisit": {
    "id": 17,
@@ -10466,7 +10479,7 @@
      },
      {
       "label": "⟦techtree.building_housingComplex⟧",
-      "detail": "⟦colony.sol_report_level_to|{\"level\":1}⟧",
+      "detail": "⟦colony.sol_report_broken⟧",
       "tone": "danger",
       "beat": true
      }
@@ -11016,6 +11029,7 @@
   },
   "merchantAdvantage": null,
   "barLevel": 2,
+  "broken": false,
   "currentSol": 20,
   "merchantVisit": null,
   "merchantItems": [],
@@ -11329,7 +11343,7 @@
     "lines": [
      {
       "label": "⟦colony.sol_report_event_storm⟧",
-      "detail": "⟦colony.sol_report_storm_detail|{\"abgewehrt\":0,\"beschaedigt\":4,\"kritisch\":3}⟧",
+      "detail": "⟦colony.sol_report_storm_detail|{\"abgewehrt\":0,\"beschaedigt\":3,\"kritisch\":4}⟧",
       "tone": "danger",
       "beat": true
      }
@@ -11977,6 +11991,7 @@
   },
   "merchantAdvantage": null,
   "barLevel": 2,
+  "broken": false,
   "currentSol": 21,
   "merchantVisit": null,
   "merchantItems": [],
@@ -12610,6 +12625,7 @@
   },
   "merchantAdvantage": null,
   "barLevel": 2,
+  "broken": false,
   "currentSol": 22,
   "merchantVisit": null,
   "merchantItems": [],

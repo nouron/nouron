@@ -32,7 +32,10 @@ function slots(state: GameState, t: Translate, dismissed: readonly string[]) {
   const built = state.buildings
     .filter((b) => b.level > 0 && b.placedAtTick !== null && PATHS.some((p) => p.building === b.buildingId))
     .sort((a, b) => (a.placedAtTick ?? 0) - (b.placedAtTick ?? 0) || a.buildingId - b.buildingId);
-  const placed = [...new Set(built.map((b) => b.buildingId))].flatMap((id) => PATHS.filter((p) => p.building === id));
+  const standing = [...new Set(built.map((b) => b.buildingId))].flatMap((id) => PATHS.filter((p) => p.building === id));
+  // An advisor whose building is gone still costs upkeep, so the player can still dismiss them.
+  const hired = PATHS.filter((p) => state.advisors.some((a) => a.personellId === config.advisors[p.key].id));
+  const placed = [...new Set([...standing, ...hired])];
   const open = PATHS.filter((p) => !placed.includes(p));
 
   return [1, 2, 3, 4].map((position) => {
@@ -80,7 +83,7 @@ function slots(state: GameState, t: Translate, dismissed: readonly string[]) {
       junior_ap: apPerRank(1),
       junior_upkeep: upkeep['1'] ?? 10,
       cc_required: position,
-      state: cc < position ? 'locked' : !advisor ? 'empty' : unavailable ? 'unavailable' : 'active',
+      state: !advisor ? (cc < position ? 'locked' : 'empty') : unavailable ? 'unavailable' : 'active',
       advisor: advisor
         ? {
             id,

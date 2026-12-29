@@ -2047,6 +2047,7 @@
   },
   "merchantAdvantage": null,
   "barLevel": 1,
+  "broken": false,
   "currentSol": 2,
   "merchantVisit": null,
   "merchantItems": [],
@@ -2707,11 +2708,6 @@
       "level": 0
      },
      {
-      "research_id": 91,
-      "label": "⟦techtree.knowledge_cartography⟧",
-      "level": 0
-     },
-     {
       "research_id": 92,
       "label": "⟦techtree.knowledge_geology⟧",
       "level": 0
@@ -2722,18 +2718,8 @@
       "level": 0
      },
      {
-      "research_id": 94,
-      "label": "⟦techtree.knowledge_health⟧",
-      "level": 0
-     },
-     {
       "research_id": 95,
       "label": "⟦techtree.knowledge_trade⟧",
-      "level": 0
-     },
-     {
-      "research_id": 96,
-      "label": "⟦techtree.knowledge_defense⟧",
       "level": 0
      }
     ],
@@ -3041,6 +3027,7 @@
     "roll": true
    }
   ],
+  "broken": false,
   "hangarMaxLevel": 0,
   "maxShipStatus": 20,
   "yieldPerLevelPct": 5,
@@ -5197,6 +5184,7 @@
    }
   ],
   "preview": true,
+  "lab_broken": false,
   "first_visit": true
  }
 }

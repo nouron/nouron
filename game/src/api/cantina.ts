@@ -5,7 +5,7 @@ import { buildingById, config } from '../data.ts';
 import { isLocked } from '../rules/ap.ts';
 import { openEncounter, type Offer, roll, storyFigure } from '../rules/cantina.ts';
 import { concernStake, fixedPrice, getAmount, negotiateChance } from '../rules/cantinaActions.ts';
-import { levelOf } from '../rules/economy.ts';
+import { levelOf, standsBroken, workingLevel } from '../rules/economy.ts';
 import { BAR, SCIENCELAB, TRADING_POST } from '../rules/ids.ts';
 import {
   type BonusResult,
@@ -483,7 +483,7 @@ function lines(state: GameState, profile: Profile, texts: Texts, concern: string
 function screen({ session, t, deps }: Ctx): Res {
   if (!session.run) return notFound;
   const { state } = session.run;
-  const built = levelOf(state, BAR) > 0;
+  const built = workingLevel(state, BAR) > 0;
   const cast = seat(state);
   const inCast = (key: string) => cast.includes(key);
   const live = state.cantina.offers.filter((o) => !o.accepted && o.expiresTick > state.tick);
@@ -559,6 +559,7 @@ function screen({ session, t, deps }: Ctx): Res {
       tradeAdvantage: built ? presentAdvantage(state, advantage(state, 'bar'), t) : null,
       merchantAdvantage: visit ? presentAdvantage(state, advantage(state, 'merchant'), t) : null,
       barLevel: levelOf(state, BAR),
+      broken: standsBroken(state, BAR),
       currentSol: Math.min(config.game.run.tick_limit, Math.max(1, state.tick + 1)),
       merchantVisit: visit
         ? {

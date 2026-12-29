@@ -97,7 +97,8 @@ Eine Sache, ein Name. Die Spalte **Spielbegriff** ist der Name im UI und in alle
 | Techtree | `/techtree` | Übersicht über Voraussetzungen und Freischaltungen, nur lesend, mit Sprung zum passenden Bildschirm. |
 | Labor-Vorschau | `preview` | Der Labor-Bildschirm ohne Analytik-Labor: erforschbar, sobald das Gebäude der Kenntnis steht, aber Fortschritt nur grob in Worten und ohne Zahlen; erreichte Stufen und ihr Effekt genau. |
 | **Stille Forschung** | `investBonus` | Zweckgebundene Bonus-AP aus der Cantina (Tomas, Sarka, Deva, Lenn) lassen eine Kenntnis von selbst aufsteigen; es gelten dieselben Sperren wie für eigene Forschung. |
-| Hunger | `hunger_streak` | Organika reicht nicht; Vertrauens-Malus nach dem Anteil der unversorgten Kolonisten. |
+| Hunger | `hunger_streak` | Organika reicht nicht; der Vertrauens-Malus wächst mit jedem hungrigen Sol in Folge, höchstens bis zum Anteil der unversorgten Kolonisten. |
+| Kaputtes Gebäude | `colony.building_broken` | Gebäude auf Stufe 1 ohne Zustand: bleibt stehen, bringt keinen Ertrag und kein Vertrauen (auch Labor, Hangar und Cantina stehen still) und lässt sich erst nach einer Reparatur ausbauen. |
 | Signal / Tiefenscan / Bergung | – | Verstecktes Signal auf einem Feld, Scan zeigt den Inhalt, Bergung holt ihn in Ladungen. |
 | Ladung | `load` | Teil eines Fundes, den eine Bergung von Hand oder ein Drohnenflug holt; der Frachter nimmt alle auf einmal. |
 | Nexus | `nexus_debt` | Die Fraktion hinter Subvention, Kredit und Schulden; „Nexus-DB“ im UI ist dagegen die Enzyklopädie. |

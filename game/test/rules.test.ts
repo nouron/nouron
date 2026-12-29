@@ -177,6 +177,17 @@ describe('where the hint bar sends spare AP', () => {
     for (const b of state.buildings) b.level = 99;
     expect(suffix(state)).toBe('blocked');
     building(state, HANGAR, 99);
+    expect(suffix(state)).toBe('blocked');
+    state.ships.push({
+      id: 1,
+      shipId: config.ships.drone.id,
+      bay: 1,
+      state: 'docked',
+      statusPoints: 20,
+      apSpent: 0,
+      deliverAtTick: null,
+      pendingUntilTick: null,
+    });
     expect(suffix(state)).toBe('hangar');
   });
 });

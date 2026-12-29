@@ -548,13 +548,13 @@ Kein angesparter Bestand: jeden Sol neu berechnet (`trustBreakdown()`). Start = 
 Übrige Gebäude und Kenntnisse: 0. Schiffe und Berater sind keine Quelle.
 
 ### Hunger (`game.food`)
-Strafe = −max(`hunger_base_malus`, gerundet Unversorgte / Bedarf × `hunger_share_malus`): ein Viertel unversorgt −15, die Hälfte −30, alle −60. Die Dauer zählt nicht. Endet mit dem ersten satten Sol.
+Strafe = −max(`hunger_base_malus`, min(gerundet Unversorgte / Bedarf × `hunger_share_malus`, hungrige Sole in Folge × `hunger_malus_per_sol`)). Obergrenze: ein Viertel unversorgt −15, die Hälfte −30, alle −60. Steigerung: höchstens −10 im 1. Sol, −20 im 2., −30 im 3. Endet mit dem ersten satten Sol.
 
 ### Schwellen
 | Schwelle | Wert | Config |
 |---|---|---|
 | Niederlage | Vertrauen < 5 | `game.run.trust_fail_threshold` |
-| Nexus-Warnung (einmalig) | < 10 | `game.run.trust_warning.nexus_warning` |
+| Nexus-Warnung (einmalig) | < 15 | `game.run.trust_warning.nexus_warning` |
 | Onboarding-Hinweis | < 40 (Eintritt Unruhig), frühestens ab Tick 5 | `game.onboarding.hint_trust_threshold`, `hint_trust_min_ticks` |
 | Krankheitswelle über Vertrauen | < 15 (Aufruhr) | `game.encounter.plague.trust_below` |
 | Kolonieblüte | Stufe ≥ Zufrieden, 12 Sole in Folge | `game.run.tasks.task_colony_prosperity` (`min_band` `content`) |
@@ -578,6 +578,7 @@ Chip und Popup zeigen immer Stufenwort + AP-Wirkung und die Stufenleiste. Zahlen
 | **Agrardom-Kurve** | 16 / 20 / 30 Organika je Sol (Marginalwerte Lv1/2/3; kumulativ 16/36/66; `game.production_curve[41][5]`, T43-G7 2026-10-31) |
 | **"Gut versorgt" Bonus** | +1 Vertrauen (Ereignis `well_fed`, wenn Bestand ≥ Bedarf) |
 | **Hunger-Strafe nach Anteil** | bis −60 Vertrauen, anteilig zu den Unversorgten (`hunger_share_malus`) |
+| **Hunger-Steigerung** | höchstens −10 je hungrigem Sol in Folge (`hunger_malus_per_sol`) |
 | **Hunger-Grundmalus** | mindestens −1 je hungrigem Sol (`hunger_base_malus`) |
 
 ---
@@ -674,7 +675,7 @@ Bergungsflug und die Regel, welcher Weg angeboten wird: 7b. Signal-Kacheln sind 
 | **Phase 1 Warning** | Sol 17 (Nexus escalates, `game.run.phase1_warning_sol`) |
 | **Phase-1-Ende** | Grundaufbau (`phase1Criteria()`, Owner 2026-10-15): CC Lv2; Harvester, Wohnhabitat, Agrardom, Uplink-Station und ein Pfadgebäude je mindestens Lv1; zwei Berater. Zielfenster Sol 8–12 (Owner 2026-12-29). Danach beginnt Phase 2 sofort. |
 | **CC-Ausbau AP** | je Ziel-Level 8/16/24/32 für Lv2–Lv5 (`buildings.commandCenter.cc_upgrade_ap_by_level`, AP-Skala 2026-11-13), zusätzlich zum Regolith (30 × Ziel-Level). Gerechnet bei Baumeister R1 (Deckel 2) 4/8/12/16 Sol, ab R2 (Deckel 3) 3/6/8/11 Sol. |
-| **Trust Fail Threshold** | Vertrauen < 5 (instant fail, `game.run.trust_fail_threshold`; Nexus-Warnung < 10) |
+| **Trust Fail Threshold** | Vertrauen < 5 (instant fail, `game.run.trust_fail_threshold`; Nexus-Warnung < 15) |
 | **Nexus Debt Cap** | 12000 Cr (instant fail) |
 | **Countdown** | `countdown_sols_before_limit` 20 → Gesamt-Sol 80 |
 | **Sieg-Korridor** (Owner) | Sol 70–85 nur sehr guter Run + Glück; realistisch Sol 85–95 |

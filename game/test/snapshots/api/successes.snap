@@ -179,77 +179,103 @@
    },
    {
     "position": 3,
-    "key": "path_open_3",
+    "key": "scientist",
     "name": "⟦advisors.scientist⟧",
-    "desc": "⟦advisors.desc_path_open⟧",
-    "personell_id": null,
-    "hire_cost": 0,
-    "junior_ap": 0,
-    "junior_upkeep": 0,
-    "cc_required": 2,
-    "state": "empty",
-    "advisor": null,
-    "is_path_open": true,
-    "preview_advisor_key": "scientist",
-    "path_choices": [
-     {
-      "key": "scientist",
-      "label": "⟦advisors.path_label_scientist⟧",
-      "building": "⟦techtree.building_sciencelab⟧",
-      "image_slug": "sciencelab",
-      "advisor": "⟦advisors.scientist⟧",
-      "unlock": "⟦advisors.path_unlock_scientist⟧",
-      "url": "/colony?build=31",
-      "desc": "⟦advisors.path_choice_scientist⟧"
-     },
-     {
-      "key": "pilot",
-      "label": "⟦advisors.path_label_pilot⟧",
-      "building": "⟦techtree.building_hangar⟧",
-      "image_slug": "hangar",
-      "advisor": "⟦advisors.pilot⟧",
-      "unlock": "⟦advisors.path_unlock_pilot⟧",
-      "url": "/colony?build=44",
-      "desc": "⟦advisors.path_choice_pilot⟧"
-     }
-    ]
+    "desc": "⟦advisors.scientist_desc⟧",
+    "personell_id": 36,
+    "hire_cost": 400,
+    "junior_ap": 1,
+    "junior_upkeep": 10,
+    "cc_required": 3,
+    "state": "active",
+    "advisor": {
+     "id": 36,
+     "rank": 1,
+     "rank_name": "Junior",
+     "ap_per_tick": 1,
+     "active_ticks": 500,
+     "progress_pct": 100,
+     "next_rank_ticks": 15,
+     "is_max_rank": false,
+     "is_unavailable": false,
+     "unavailable_until_tick": null,
+     "upkeep": 10
+    },
+    "gains": {
+     "effects": [
+      {
+       "label": "⟦techtree.gain_ap⟧",
+       "cls": null,
+       "now": "1",
+       "gain": ""
+      },
+      {
+       "label": "⟦techtree.gain_cap_knowledge⟧",
+       "cls": null,
+       "now": "2",
+       "gain": "+1"
+      }
+     ],
+     "unlocks_now": [],
+     "unlocks_next": []
+    },
+    "is_path_open": false,
+    "preview_advisor_key": null,
+    "path_choices": [],
+    "dismissed_this_tick": false
    },
    {
     "position": 4,
-    "key": "path_open_4",
+    "key": "pilot",
     "name": "⟦advisors.pilot⟧",
-    "desc": "⟦advisors.desc_path_open⟧",
-    "personell_id": null,
-    "hire_cost": 0,
-    "junior_ap": 0,
-    "junior_upkeep": 0,
-    "cc_required": 2,
-    "state": "empty",
-    "advisor": null,
-    "is_path_open": true,
-    "preview_advisor_key": "pilot",
-    "path_choices": [
-     {
-      "key": "scientist",
-      "label": "⟦advisors.path_label_scientist⟧",
-      "building": "⟦techtree.building_sciencelab⟧",
-      "image_slug": "sciencelab",
-      "advisor": "⟦advisors.scientist⟧",
-      "unlock": "⟦advisors.path_unlock_scientist⟧",
-      "url": "/colony?build=31",
-      "desc": "⟦advisors.path_choice_scientist⟧"
-     },
-     {
-      "key": "pilot",
-      "label": "⟦advisors.path_label_pilot⟧",
-      "building": "⟦techtree.building_hangar⟧",
-      "image_slug": "hangar",
-      "advisor": "⟦advisors.pilot⟧",
-      "unlock": "⟦advisors.path_unlock_pilot⟧",
-      "url": "/colony?build=44",
-      "desc": "⟦advisors.path_choice_pilot⟧"
-     }
-    ]
+    "desc": "⟦advisors.pilot_desc⟧",
+    "personell_id": 89,
+    "hire_cost": 500,
+    "junior_ap": 1,
+    "junior_upkeep": 10,
+    "cc_required": 4,
+    "state": "active",
+    "advisor": {
+     "id": 89,
+     "rank": 1,
+     "rank_name": "Junior",
+     "ap_per_tick": 1,
+     "active_ticks": 500,
+     "progress_pct": 100,
+     "next_rank_ticks": 15,
+     "is_max_rank": false,
+     "is_unavailable": false,
+     "unavailable_until_tick": null,
+     "upkeep": 10
+    },
+    "gains": {
+     "effects": [
+      {
+       "label": "⟦techtree.gain_ap⟧",
+       "cls": null,
+       "now": "1",
+       "gain": ""
+      },
+      {
+       "label": "⟦techtree.gain_cap_training⟧",
+       "cls": null,
+       "now": "2",
+       "gain": "+1"
+      },
+      {
+       "label": "⟦techtree.gain_mission_chance⟧",
+       "cls": null,
+       "now": "5 %",
+       "gain": "+5"
+      }
+     ],
+     "unlocks_now": [],
+     "unlocks_next": []
+    },
+    "is_path_open": false,
+    "preview_advisor_key": null,
+    "path_choices": [],
+    "dismissed_this_tick": false
    }
   ],
   "slotInfo": {

@@ -14,6 +14,10 @@
 - Messung M33–M36: Fundgrößen, Feldregeln und Korrekturen ändern die Schwierigkeit nicht über die Streuung hinaus (Spec `2026-12-29-messung-funde-felder.md`).
 - **GDD:** gegen den Code geprüft, Befunde in `docs/superpowers/specs/2026-12-29-gdd-pruefung.md`; die Neufassung steht als nächster Punkt in der Roadmap. Zwei fehlende Changelog-Einträge ergänzt, doppelte Tage sind zusammengelegt.
 - **GDD neu gefasst:** Es enthält nur noch geltende Regeln, ohne Technik, Verlauf und Zahlen, und ist nur noch etwa ein Siebtel so lang. Techtree und Onboarding sind nachgezogen, die alte Fassung liegt in `docs/gdd/archiv-gdd-bis-2026-12-29.md`. Offene Ideen stehen im Ideenpool. Alle Kapitel sind mit dem Code abgeglichen; dabei gefundene Spielfehler stehen in der Roadmap.
+- **Verfall:** Gebäude auf Stufe 1 gehen ohne Zustand kaputt, statt gratis wieder ganz zu sein (Owner). Sie bleiben stehen, bringen keinen Ertrag und kein Vertrauen und müssen repariert werden. Auch Labor, Hangar und Cantina stehen dann still (Owner; Messung M38: gleich viele Siege, der Bot-Bericht zählt jetzt kaputte Gebäude). Der Harvester lässt sich nicht mehr zurückbauen.
+- **Hunger:** Der Vertrauensabzug wächst mit jedem hungrigen Sol, statt sofort voll zu treffen (Owner). Der Nexus warnt jetzt schon beim Eintritt in den Aufruhr. Messung M37: keine Verschiebung über die Streuung hinaus.
+- Fehler aus dem GDD-Abgleich behoben: Volle Kenntnisse steigen auf, sobald Kommandozentrale oder Labor es erlauben. Schiffe auf Nexus-Kredit und Sorels Anliegen wirken auf das Vertrauen. Berater ohne Gebäude lassen sich entlassen, und Datenflüge bieten nur offene Kenntnisse an.
+- Hinweise nennen nur mögliche Verwendungen für übrige AP und führen zur Uplink-Station, der Tipp zum Harvester-Umzug erscheint. Nexus-DB-Texte zu Kolonisten und Verfall berichtigt, das Protokoll nennt die wirkliche Ausfalldauer.
 
 ## 2026-12-28
 

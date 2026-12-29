@@ -3,7 +3,7 @@ import { config } from '../data.ts';
 import { crc32, reduceSeed } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { openEncounter, storyFigure } from './cantina.ts';
-import { levelOf } from './economy.ts';
+import { levelOf, workingLevel } from './economy.ts';
 import { BAR } from './ids.ts';
 
 /** Places guest offers are laid out on, in order. */
@@ -76,10 +76,10 @@ function characterOf(state: GameState, key: string): string | null {
 
 /**
  * The figures of this Sol: a few of them, the merchant first, the rest by chance. Stored per Sol, so
- * nobody moves up when a figure is done. Without a cantina there is no cast.
+ * nobody moves up when a figure is done. Without a working cantina there is no cast.
  */
 export function seat(state: GameState): string[] {
-  if (levelOf(state, BAR) < 1) return [];
+  if (workingLevel(state, BAR) < 1) return [];
   const { tick, cantina } = state;
   const stored = cantina.cast?.tick === tick ? cantina.cast : null;
   const { min, max } = config.game.bar.guests_per_sol;
@@ -101,6 +101,6 @@ export const present = (state: GameState, key: string): boolean => levelOf(state
 
 /** Tomas and the characters of today's cast; they stay until the Sol ends. */
 export function presentCharacters(state: GameState): string[] {
-  if (levelOf(state, BAR) < 1) return [];
+  if (workingLevel(state, BAR) < 1) return [];
   return ['bartender', ...seat(state).flatMap((key) => characterOf(state, key) ?? [])];
 }

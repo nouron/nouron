@@ -92,6 +92,7 @@ Verfall nimmt Stufen durch Vernachlässigung, der Rückbau durch Entscheidung. E
 - Er wirkt auf ein Gebäude und eine Stufe, ohne Voraussetzungen.
 - **Von der ersten Stufe aus räumt er das Feld,** ebenso bei einer Baustelle. Wer das Gebäude wieder will, zahlt voll.
 - Die Kommandozentrale fällt nie unter Stufe 1.
+- Der Harvester lässt sich nicht zurückbauen. Er ist die einzige eigene Quelle für Regolith.
 - AP, die schon in der nächsten Stufe stecken, verfallen.
 - Die verbleibende Stufe hat vollen Zustand, wie nach einem Verlust durch Verfall.
 - Beim Wohnhabitat sinkt die Zahl der Kolonisten sofort, mit den Folgen aus §6.
@@ -100,5 +101,3 @@ Verfall nimmt Stufen durch Vernachlässigung, der Rückbau durch Entscheidung. E
 - **Rückfrage:** Vor jedem Rückbau zeigt das Spiel die neue Stufe, verfallende AP, frei werdende und wegfallende Kolonisten, unbesetzte Arbeitsplätze und ob das Feld geräumt wird.
 
 **Beobachten:** Kurz vor einem Stufenverlust selbst zurückzubauen ersetzt die Reparatur, kostet aber die Stufe. Das soll sich nicht lohnen.
-
-**Offen:** Auch der Harvester lässt sich zurückbauen, danach aber nicht neu errichten. Das ist ein Fehler (ROADMAP).
