@@ -17,23 +17,23 @@ Gehandelt wird woanders, jede Aktion hat genau einen Ort:
 | Schiffe und Missionen | Hangar |
 | Berater einstellen und befördern | Berater-Bildschirm |
 
-Der Techtree beantwortet die Frage „Was kommt als Nächstes, und was brauche ich dafür?“ und führt von jeder Karte an den passenden Ort. Alle Einträge sind von Anfang an sichtbar, auch die gesperrten.
+Der Techtree beantwortet die Frage „Was kommt als Nächstes, und was brauche ich dafür?“ und führt von jeder offenen Karte an den passenden Ort. Alle Einträge sind von Anfang an sichtbar, auch die gesperrten.
 
 ---
 
 ### 11.1 Voraussetzungen
 
-Maßgeblich ist `game/src/data/reference.json`.
+Die Voraussetzungen stehen in `game/src/data/reference.json`, die Staffelung der Pfadgebäude und die Agrardom-Pflicht in den Spielregeln (`game/src/rules/actions.ts`).
 
 **Gebäude**
 
 | Gebäude | braucht Kommandozentrale | Besonderheit |
 |---|---|---|
-| Kommandozentrale | – | Stufe 2 braucht einen Agrardom |
+| Kommandozentrale | – | Stufe 2 braucht einen platzierten Agrardom |
 | Harvester | – | steht ab Start, nur einer |
 | Wohnhabitat | Stufe 1 | eines steht ab Start, mehrfach baubar |
 | Agrardom | – | braucht den Harvester |
-| Analytik-Labor, Hangar, Cantina | Stufe 2 | gestaffelt: je Stufe der Kommandozentrale eines mehr (§4b); braucht einen Agrardom |
+| Analytik-Labor, Hangar, Cantina | Stufe 2 | gestaffelt: je Stufe der Kommandozentrale eines mehr (§4b); braucht einen platzierten Agrardom |
 | Uplink-Station, Leitstelle | Stufe 2 | |
 | Krankenstation | Stufe 3 | |
 | Religiöse Stätte, Handelsposten | Stufe 4 | |
@@ -49,16 +49,16 @@ Maßgeblich ist `game/src/data/reference.json`.
 
 ### 11.2 Regeln
 
-1. **Kommandozentrale gibt den Takt vor.** Sie öffnet Gebäude, und kein anderes Gebäude steht höher als sie.
+1. **Kommandozentrale gibt den Takt vor.** Sie öffnet Gebäude, und kein anderes Gebäude lässt sich höher ausbauen als sie.
 2. **Kenntnisse:** Die beiden höchsten Stufen brauchen eine Kommandozentrale gleicher Stufe.
-3. **Kolonisten:** Auch ein freigeschaltetes Gebäude braucht genug freie Kolonisten (§6).
+3. **Kolonisten:** Auch ein freigeschaltetes Gebäude braucht genug freie Kolonisten, ausgenommen Kommandozentrale und Wohnhabitat (§6).
 4. **Keine Kreise:** Jede Kette endet bei der Kommandozentrale oder beim Harvester. Beide stehen ab Start.
 
 ---
 
 ### 11.3 Aufbau der Ansicht
 
-Der Techtree ist in Abschnitte gegliedert, die ungefähr der Reihenfolge im Run folgen. Linien verbinden Einträge desselben Abschnitts. Jeder Eintrag hat seinen Platz innerhalb seines Abschnitts; die Koordinaten stehen in `game/src/data/reference.json`.
+Der Techtree ist in Abschnitte gegliedert, die ungefähr der Reihenfolge im Run folgen. Linien führen von einer Voraussetzung zu dem, was sie öffnet, auch über Abschnitte hinweg. Von der Kommandozentrale gibt es sie nur zum ersten Abschnitt. Jeder Eintrag hat seinen Platz innerhalb seines Abschnitts; die Koordinaten stehen in `game/src/data/reference.json`.
 
 ---
 
@@ -66,11 +66,11 @@ Der Techtree ist in Abschnitte gegliedert, die ungefähr der Reihenfolge im Run 
 
 Ein Klick auf einen Eintrag öffnet seine Karte. Sie ist nur zum Lesen da:
 
-- **Gebäude:** Beschreibung, Wirkung, Kosten der nächsten Stufe, fehlende Voraussetzungen und bei mehrfach baubaren die Anzahl. Weiter geht es zur Karte der Kolonie.
+- **Gebäude:** Beschreibung, Stufe, Wirkung jetzt und auf der nächsten Stufe, Voraussetzungen und bei mehrfach baubaren die Anzahl. Kosten, die Staffelung der Pfadgebäude und die Agrardom-Pflicht nennt erst die Karte der Kolonie; dorthin geht es weiter.
 - **Kenntnisse:** Beschreibung, Wirkung, Voraussetzungen. Weiter geht es ins Labor.
 - **Schiffe und Berater:** Voraussetzung und Aufgabe. Weiter geht es in den Hangar oder zu den Beratern.
 
-**Ohne Analytik-Labor** zeigen Techtree und Labor-Bildschirm den Forschungsfortschritt nur in Worten. Erreichte Stufen und ihre Wirkung stehen genau da. Geschenkter Fortschritt trägt das Zeichen seiner Quelle, zum Beispiel von Tomas. Ein Hinweis erklärt, dass die Zahlen mit dem Labor kommen. Er empfiehlt es nicht, denn alle drei Eröffnungen sind gleichwertig.
+**Ohne Analytik-Labor** zeigen Techtree und Labor-Bildschirm den Forschungsfortschritt nur in Worten. Erreichte Stufen und ihre Wirkung stehen genau da. Angefangener Fortschritt trägt im Techtree ein Zeichen. Im Labor-Bildschirm erklärt ein Hinweis, dass die Zahlen mit dem Labor kommen. Er empfiehlt es nicht, denn alle drei Eröffnungen sind gleichwertig.
 
 ---
 
@@ -83,11 +83,11 @@ Ein Klick auf einen Eintrag öffnet seine Karte. Sie ist nur zum Lesen da:
 | **Reparieren** | stellt Zustand her | AP und Regolith, bei Kommandozentrale und Harvester nur AP |
 | **Rückbau** | senkt die Stufe um eins | nichts |
 
-Die Kosten stehen im Knopf, Rabatte sind schon eingerechnet.
+Freie Kolonisten brauchen Kommandozentrale und Wohnhabitat nicht. Die Kosten stehen vor dem Klick da, Rabatte sind schon eingerechnet.
 
 #### Rückbau
 
-Verfall nimmt Stufen durch Vernachlässigung, der Rückbau durch Entscheidung. Er ist ein Werkzeug zum Umplanen: Er macht Bauplatz frei, senkt den Pflegeaufwand und setzt Kolonisten frei. Weil er nichts zurückgibt, ist er nie ein Gewinngeschäft.
+Verfall nimmt Stufen durch Vernachlässigung, der Rückbau durch Entscheidung. Er ist ein Werkzeug zum Umplanen: Er setzt Kolonisten frei. Wird das Feld geräumt, macht er auch Bauplatz frei und spart Pflege. Weil er nichts zurückgibt, ist er nie ein Gewinngeschäft.
 
 - Er wirkt auf ein Gebäude und eine Stufe, ohne Voraussetzungen.
 - **Von der ersten Stufe aus räumt er das Feld,** ebenso bei einer Baustelle. Wer das Gebäude wieder will, zahlt voll.
@@ -95,8 +95,10 @@ Verfall nimmt Stufen durch Vernachlässigung, der Rückbau durch Entscheidung. E
 - AP, die schon in der nächsten Stufe stecken, verfallen.
 - Die verbleibende Stufe hat vollen Zustand, wie nach einem Verlust durch Verfall.
 - Beim Wohnhabitat sinkt die Zahl der Kolonisten sofort, mit den Folgen aus §6.
-- Ein eigenes Vertrauens-Ereignis gibt es nicht. Vertrauensgebäude verlieren den Beitrag der Stufe.
-- **Bestandsschutz:** Was schon steht oder erreicht ist, bleibt, auch wenn eine Voraussetzung wegfällt. Geprüft werden nur neue Aktionen. Ausnahme sind Schiffe, deren Hangar zu niedrig ist (§7).
+- Ein eigenes Vertrauens-Ereignis gibt es nicht. Vertrauensgebäude verlieren den Beitrag der Stufe beim nächsten Sol-Wechsel.
+- **Bestandsschutz:** Was schon steht oder erreicht ist, bleibt, auch wenn eine Voraussetzung wegfällt. Die Koloniezone schrumpft nicht. Geprüft werden nur neue Aktionen. Ausnahme sind Schiffe, deren Hangar zu niedrig ist (§7).
 - **Rückfrage:** Vor jedem Rückbau zeigt das Spiel die neue Stufe, verfallende AP, frei werdende und wegfallende Kolonisten, unbesetzte Arbeitsplätze und ob das Feld geräumt wird.
 
-**Beobachten:** Kurz vor einem Stufenverlust selbst zurückzubauen ersetzt die Reparatur, kostet aber die Stufe. Und ein Harvester ließe sich zurückbauen und neu errichten, statt ihn umzusetzen. Beides soll sich nicht lohnen.
+**Beobachten:** Kurz vor einem Stufenverlust selbst zurückzubauen ersetzt die Reparatur, kostet aber die Stufe. Das soll sich nicht lohnen.
+
+**Offen:** Auch der Harvester lässt sich zurückbauen, danach aber nicht neu errichten. Das ist ein Fehler (ROADMAP).

@@ -62,6 +62,19 @@ Ideen ohne Termin: [`docs/ideenpool.md`](docs/ideenpool.md) · Erledigtes: [`doc
 - [x] **Staging unter `staging.nouron.de`** — Firebase Hosting, wird bei jedem Merge aktualisiert.
 - [ ] **Spiel unter `play.nouron.de`, Landingpage `nouron.de` ebenfalls zu Firebase** (Owner 2026-12-24) — Kostenloser Tarif mit 10 GB Datenverkehr im Monat; danach ist die Seite bis zum Monatswechsel aus.
 
+### Fehler im Spiel, gefunden beim GDD-Abgleich am 2026-12-29
+
+Am Code gelesen, noch nicht im Browser nachgestellt.
+
+- [ ] **Harvester-Rückbau ist eine Sackgasse** — Ein zurückgebauter Harvester lässt sich nicht neu errichten. Damit fehlt die Förderung, und Phase 1 ist nicht mehr zu schaffen.
+- [ ] **Volle Kenntnis bleibt im Labor stecken** — Ist der Balken voll, während die Kommandozentrale zu niedrig ist, bleibt der Knopf auch nach deren Ausbau gesperrt.
+- [ ] **Zwei Vertrauensereignisse wirken nie** — Schiff auf Nexus-Kredit und Sorels Anliegen werden auf den falschen Sol gebucht.
+- [ ] **Berater ohne Gebäude** — Nach dem Rückbau seines Pfadgebäudes kostet ein Berater weiter Unterhalt, fehlt aber auf dem Berater-Bildschirm und lässt sich nicht entlassen.
+- [ ] **Datensammelflug auf gesperrte Kenntnis** — Die Wahl ist möglich, der Ertrag verfällt.
+- [ ] **Hinweise** — Übrige AP: nennt Labor, Cantina und Hangar auch, wenn dort nichts mehr geht. Der Tipp zum ersten Harvester-Umzug erscheint nie. Die Uplink-Station, Pflicht für Phase 1, nennt kein Hinweis.
+- [ ] **Vertrauenskollaps ohne Nexus-Warnung** — Bei großem Hunger fällt das Vertrauen in einem Sol durch. Zu entscheiden: vorher warnen oder den Abzug begrenzen?
+- [ ] **Falsche Texte** — Nexus-DB „Kolonisten-Kapazität“ (schnellerer Verfall, mehr Kapazität durch Kenntnisse); Protokoll nennt bei Devas Hilfe die ungekürzte Ausfalldauer.
+
 ### Doku
 
 - [ ] **Alte ADRs kennzeichnen** — 0003, 0005 und 0007 stehen auf „Akzeptiert“, obwohl Mehrspieler, Datenbank und Laravel weg sind.

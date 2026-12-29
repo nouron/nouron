@@ -30,7 +30,7 @@ Ideen ohne Termin und ohne Zusage. Aktive Arbeit und Prioritäten stehen in [`RO
 - [ ] **Ausführliche Ergebnisseite** (aus dem GDD, §18.3) — Nexus-Kommentar und Aufschlüsselung der Punkte; zusammen mit T57.
 - [ ] **Wunschangebot des Konsuls** (aus dem GDD, §12) — Der Spieler nennt einen Rohstoff, am nächsten Sol bringt ein Gast ihn mit; gegen AP und mit Wartezeit.
 - [ ] **Billige, abgenutzte Schiffe beim Nexus** (aus dem GDD, §8b) — Wahl zwischen teuer und gut oder günstig und reparaturbedürftig.
-- [ ] **Besondere Schiffe aus Ereignissen** (aus dem GDD, §6) — einmalig je Run und ohne Kauf.
+- [ ] **Besondere Schiffe aus Ereignissen** (aus dem GDD, §6) — einmalig je Run und ohne Kauf. Heute beschafft Dax nur eine gewöhnliche Drohne.
 - [ ] **Missions-Varianten durch Cantina-Gäste** (aus dem GDD, §8b) — Eine Begegnung verbessert oder verändert eine Mission.
 - [ ] **Wechselnde dritte Bedingung für Phase 1** (aus dem GDD, §15) — zum Beispiel erster Handel oder erste Mission.
 - [ ] **Achievements** (Owner-Idee 2026-10-21, früher T38) — Erfolge feuern sofort bei Auslösung. Anknüpfungspunkt ist die Ereignisliste in `game/src/events.ts`.
