@@ -1,6 +1,6 @@
-# Progressive Discovery System
+# Archiv: Progressive Discovery System
 
-> Ausgelagert aus [`docs/GDD.md`](../GDD.md). Objective Discovery, Berater-Dialoge und Almanach.
+> Früheres Kapitel 17 des GDD, seit 2026-12-29 archiviert. Gebaut ist nur das gestaffelte Aufdecken der Aufgaben ([GDD §15 und §17](../GDD.md)). Almanach und Berater-Dialoge stehen als Ideen in [`docs/ideenpool.md`](../ideenpool.md).
 >
 > Kapitelnummerierung und `§`-Verweise beziehen sich weiterhin auf das GDD.
 

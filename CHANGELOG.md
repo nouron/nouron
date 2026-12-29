@@ -13,6 +13,7 @@
 - Die Nexus-Begrüßung nennt die richtige Frist für Phase 1 (Sol 20 statt 30).
 - Messung M33–M36: Fundgrößen, Feldregeln und Korrekturen ändern die Schwierigkeit nicht über die Streuung hinaus (Spec `2026-12-29-messung-funde-felder.md`).
 - **GDD:** gegen den Code geprüft, Befunde in `docs/superpowers/specs/2026-12-29-gdd-pruefung.md`; die Neufassung steht als nächster Punkt in der Roadmap. Zwei fehlende Changelog-Einträge ergänzt, doppelte Tage sind zusammengelegt.
+- **GDD neu gefasst:** Es enthält nur noch geltende Regeln, ohne Technik, Verlauf und Zahlen, und ist nur noch etwa ein Siebtel so lang. Techtree und Onboarding sind nachgezogen, die alte Fassung liegt in `docs/gdd/archiv-gdd-bis-2026-12-29.md`. Offene Ideen stehen im Ideenpool.
 
 ## 2026-12-28
 

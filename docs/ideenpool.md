@@ -9,8 +9,8 @@ Ideen ohne Termin und ohne Zusage. Aktive Arbeit und Prioritäten stehen in [`RO
 
 **Voraussetzung:** Die Schwierigkeit sitzt (ROADMAP, A45). Vorher sind Entscheidungen über neue Mechaniken zu unsicher.
 
-- [ ] **Almanach** (GDD §17) — Nachschlage-Artikel, die sich im Lauf des Runs öffnen, einige von Anfang an, andere durch Fortschritt oder Entdeckungen. Berührt das Datenarchiv (ROADMAP), zusammen entwerfen. Das schrittweise Aufdecken der Ziele ist schon umgesetzt.
-- [ ] **Berater-Dialoge** (GDD §17) — Berater machen Angebote, die der Spieler gegen AP annimmt, ablehnt oder verstreichen lässt. Berührt den „Rat der Berater“ (T69), erst dessen Playtest abwarten.
+- [ ] **Almanach** ([früheres GDD §17](gdd/archiv-progressive-discovery.md)) — Nachschlage-Artikel, die sich im Lauf des Runs öffnen, einige von Anfang an, andere durch Fortschritt oder Entdeckungen. Berührt das Datenarchiv (ROADMAP), zusammen entwerfen. Das schrittweise Aufdecken der Ziele ist schon umgesetzt.
+- [ ] **Berater-Dialoge** ([früheres GDD §17](gdd/archiv-progressive-discovery.md)) — Berater machen Angebote, die der Spieler gegen AP annimmt, ablehnt oder verstreichen lässt. Berührt den „Rat der Berater“ (T69), erst dessen Playtest abwarten.
 - [ ] **Berater als Informationsebene** (GDD §13) — Jeder Berater liefert QoL-Informationen in seinem zugehörigen Screen: Baumeister → Decay-Prognosen in Colony-View; Analytiker → AP-Fluss-Prognose im Techtree; Konsul → kontextuelle Händler-Einschätzung in Cantina; Raumfahrer → Missionszeit-/Verschleiß-Prognose im Hangar (Systemkarte entfällt). Reine UI-Logik, keine neuen Datenpunkte nötig. Überschneidet sich mit „Detailgrad nach Beratern“ und dem Rest des Dashboards (A1), zusammen entwerfen.
 - [ ] **Kommandozentrale: Detailgrad nach Beratern** (Owner-Idee 2026-10-23) — Das Dashboard der Kommandozentrale schaltet einzelne Kacheln schon über gebaute Gebäude frei. Zusätzlich könnte der **Detailgrad** der Informationen an aktive Berater und deren Rang gebunden werden (ohne Berater nur Grobwerte, mit Berater Prognosen und Aufschlüsselung). Verwandt mit „Berater als Informationsebene“ (oben) und GDD §13.4/§13.9; bei der Konzeption zusammen betrachten. Owner-Prinzip beachten: angezeigte Zahl = wirkende Zahl, nichts Wirksames verstecken. Nicht begonnen.
 - [ ] **Berater-Spezialfähigkeit (CC Lv4-Gate)** — Berater können ab CC Lv4 eine einmalige Spezialfähigkeit pro Tag aktivieren — sofort spürbare taktische Option (z.B. Baumeister: Notfall-Reparatur ohne AP-Kosten); Design-Sprint nötig für konkrete Fähigkeiten je Beratertyp
@@ -28,6 +28,11 @@ Ideen ohne Termin und ohne Zusage. Aktive Arbeit und Prioritäten stehen in [`RO
 - [ ] **Gebrauchte Schiffe bei Corvan** (aus dem GDD) — mit eigenem Namen und Zustand.
 - [ ] **Kolonisten-Ausbildung** (aus dem GDD, §10) — Kolonisten lernen ein Fach.
 - [ ] **Ausführliche Ergebnisseite** (aus dem GDD, §18.3) — Nexus-Kommentar und Aufschlüsselung der Punkte; zusammen mit T57.
+- [ ] **Wunschangebot des Konsuls** (aus dem GDD, §12) — Der Spieler nennt einen Rohstoff, am nächsten Sol bringt ein Gast ihn mit; gegen AP und mit Wartezeit.
+- [ ] **Billige, abgenutzte Schiffe beim Nexus** (aus dem GDD, §8b) — Wahl zwischen teuer und gut oder günstig und reparaturbedürftig.
+- [ ] **Besondere Schiffe aus Ereignissen** (aus dem GDD, §6) — einmalig je Run und ohne Kauf.
+- [ ] **Missions-Varianten durch Cantina-Gäste** (aus dem GDD, §8b) — Eine Begegnung verbessert oder verändert eine Mission.
+- [ ] **Wechselnde dritte Bedingung für Phase 1** (aus dem GDD, §15) — zum Beispiel erster Handel oder erste Mission.
 - [ ] **Achievements** (Owner-Idee 2026-10-21, früher T38) — Erfolge feuern sofort bei Auslösung. Anknüpfungspunkt ist die Ereignisliste in `game/src/events.ts`.
 - [ ] **Planetentypen** (früher A44) — Gestein, Wüste, Eis, Ozean und Vulkan mit eigener Feldqualität und eigenen Ereignissen (GDD §4a).
 - [ ] **Mehr aus der Handelsseite von T30** — Cantina-Gerüchte, Querverbindungen zwischen den Eröffnungen und Nachschub für Funde.

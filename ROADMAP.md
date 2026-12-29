@@ -16,18 +16,17 @@ Ideen ohne Termin: [`docs/ideenpool.md`](docs/ideenpool.md) · Erledigtes: [`doc
 
 ## Als Nächstes
 
-1. **GDD neu fassen** (Owner 2026-12-29, hohe Priorität) — Rund 60 Einzelregeln sind falsch oder überholt, dazu PHP-Reste und nie gebaute Teile. Nur geltende Regeln behalten, die alte Fassung ins Archiv; Befunde und Entscheidungen: `docs/superpowers/specs/2026-12-29-gdd-pruefung.md`.
-2. **T30 Vorsprung der Cantina-Eröffnung untersuchen** (Owner 2026-12-29: vor weiteren Preisfragen) — Im 3./4. Run gewinnt der Bot mit Cantina 19 von 32 Läufen, mit Hangar 10, mit Labor 6; bei gezieltem Spiel sind alle drei gleich (M36, `2026-12-29-messung-funde-felder.md`). Ziel sind drei gleichwertige Eröffnungen; mitprüfen, ob Labor und Hangar eine eigene Credits-Quelle brauchen (Owner 2026-08-17).
-3. **T35 Phase 1 auf Sol 8–12 ausrichten** (Owner 2026-12-29, ersetzt Sol 12–16) — Der Owner liegt bei Sol 7–9, der Bot bei Sol 9–10. Zu prüfen: Passen Frist (Sol 20) und Nexus-Kontrollpunkte noch dazu?
-4. **A45 Schwierigkeit nachstellen** — siehe unten, nach T30.
-5. **Spiel unter `play.nouron.de`** — siehe „Veröffentlichung“.
+1. **T30 Vorsprung der Cantina-Eröffnung untersuchen** (Owner 2026-12-29: vor weiteren Preisfragen) — Im 3./4. Run gewinnt der Bot mit Cantina 19 von 32 Läufen, mit Hangar 10, mit Labor 6; bei gezieltem Spiel sind alle drei gleich (M36, `2026-12-29-messung-funde-felder.md`). Ziel sind drei gleichwertige Eröffnungen; mitprüfen, ob Labor und Hangar eine eigene Credits-Quelle brauchen (Owner 2026-08-17).
+2. **T35 Phase 1 auf Sol 8–12 ausrichten** (Owner 2026-12-29, ersetzt Sol 12–16) — Der Owner liegt bei Sol 7–9, der Bot bei Sol 9–10. Zu prüfen: Passen Frist (Sol 20) und Nexus-Kontrollpunkte noch dazu?
+3. **A45 Schwierigkeit nachstellen** — siehe unten, nach T30.
+4. **Spiel unter `play.nouron.de`** — siehe „Veröffentlichung“.
 
 ## Offen nach Bereich
 
 ### Schwierigkeit und Eröffnungen
 
 - [ ] **A45 Siegquoten** — Ziel (Owner): Anfänger unter 5 %, 3./4. Run rund 30 %, gezielt 70–80 %. Gemessen (M36): 9 / 36 / 90 %, gezieltes Spiel ist also zu leicht; das Limit von 100 Solen bleibt. Kein Bot-Lauf scheitert an Vertrauen, Schuld oder Frist, nur am Sol-Limit.
-- [ ] **Krankenstation und Medizin lohnen sich kaum** (`2026-11-30-druckkonzept-ereignisse-hunger.md`).
+- [ ] **Krankenstation und Gesundheit (Kenntnis) lohnen sich kaum** (`2026-11-30-druckkonzept-ereignisse-hunger.md`).
 - [ ] **T36 Alle Kolonisten essen** — entschieden im Oktober, heute essen nur die beschäftigten. Erst nach T30, weil es das Spiel schwerer macht (Owner 2026-12-29).
 - [ ] **T61 Ereignisse mit AP-Bedarf im Mittel- und Spätspiel** — Sturmfront ist gebaut. Offen: Grenze beim Sichern, mehrtägige Stürme, Häufigkeit je Schwierigkeit, Beben, Krankheitswelle.
 - [ ] **T40 Vertrauens-Nachwirkung** — Mechanik gebaut, das Profil ist keinem Ereignis zugewiesen. Offen: Messung, dann Zuweisung (`2026-10-23-vertrauens-nachwirkung.md`).
@@ -39,7 +38,7 @@ Ideen ohne Termin: [`docs/ideenpool.md`](docs/ideenpool.md) · Erledigtes: [`doc
 - [ ] **Preisverhältnisse** — Grundpreise 9:3:1 stehen. Einzeln zu messen: Tauschmengen nach Wert, Konsul- und Verhandlungsbonus dämpfen, Schiffsnachlass des Konsuls (`2026-12-28-preisverhaeltnisse.md`).
 - [ ] **Handelsboni als feste Beträge statt Prozente** — beschlossen 2026-11-13, nicht umgesetzt.
 - [ ] **Tauschgüter der Gäste nach Bestand statt gewürfelt** — geben, was im Überfluss da ist, nehmen, was fehlt.
-- [ ] **A11 Uplink-Station Stufe 3** — hat keine eigene Wirkung, sie erhöht nur die Vergütung.
+- [ ] **A11 Uplink-Station Stufe 3** — bringt nur schnellere Importe und mehr Vergütung, nichts Neues.
 
 ### Cantina und Figuren
 
@@ -66,7 +65,6 @@ Ideen ohne Termin: [`docs/ideenpool.md`](docs/ideenpool.md) · Erledigtes: [`doc
 ### Doku
 
 - [ ] **Alte ADRs kennzeichnen** — 0003, 0005 und 0007 stehen auf „Akzeptiert“, obwohl Mehrspieler, Datenbank und Laravel weg sind.
-- [ ] **Alte Namen in Doku-Unterdateien** — `docs/gdd/techtree.md` nennt Orin noch als Quelle eines zweiten Harvesters, das GDD nennt Schiffe in Corvans Angebot.
 
 ## Später
 

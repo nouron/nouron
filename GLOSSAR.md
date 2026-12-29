@@ -90,7 +90,7 @@ Eine Sache, ein Name. Die Spalte **Spielbegriff** ist der Name im UI und in alle
 | **Fach-Deckel** | `cap_bonus_per_rank` | Rang-Beitrag eines Fach-Beraters zum AP-Deckel seines Fachs (Baumeister → Bau, Analytiker → Forschung, Raumfahrer → Training), getrennt von seinem Beitrag zum Pool. |
 | Supply-Kappe | `supply_cap` | Obergrenze der Kolonisten: CC fest plus Wohnhabitat-Stufen. |
 | Kenntnis | `knowledge`/`research` | Erforschbarer Effekt, freigeschaltet von genau einem eigenen Gebäude, das sie verstärkt (z. B. Geologie am Harvester); „Forschung“ ist die Tätigkeit, „Kenntnis“ das Ergebnis. |
-| Grundkenntnis | – | Kenntnis an der Kommandozentrale oder einem Fokus-Gebäude (Konstruktion, Kartografie, Handel). |
+| Grundkenntnis | – | Kenntnis an der Kommandozentrale oder einem Fokus-Gebäude (Bautechnik, Kartografie, Handel). |
 | Sockel-Kenntnis | – | Kenntnis an einem Produktionsgebäude aus Phase 1, offen für jede Eröffnung (Geologie, Agronomie). |
 | Fortgeschrittene Kenntnis | – | Kenntnis an einem späteren Gebäude (Gesundheit an der Krankenstation, Verteidigung an der Leitstelle). |
 | Labor (Bildschirm) | `/lab` | Liste aller Kenntnisse und einziger Ort zum Forschen; auch ohne Analytik-Labor erreichbar. |
