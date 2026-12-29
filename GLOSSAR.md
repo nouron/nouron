@@ -103,6 +103,7 @@ Eine Sache, ein Name. Die Spalte **Spielbegriff** ist der Name im UI und in alle
 | Nexus | `nexus_debt` | Die Fraktion hinter Subvention, Kredit und Schulden; „Nexus-DB“ im UI ist dagegen die Enzyklopädie. |
 | Sturmfront / Sichern | `storm_warning`, `colony.building_secured` | Der Sturm kündigt sich einige Sole vorher an; gesicherte Gebäude (AP) werden nach ihrem Zustand bewertet, ungesicherte eine Stufe härter. |
 | Krankheitswelle | `plague` | Gefahr, die nur bei langem Hunger oder Aufruhr ausbrechen kann; kostet einige Sole lang AP. |
+| Gefahrenzone | `terrain_hazard` | Feld, das den ganzen Run über gesperrt bleibt; in der Koloniezone kostet es einen Bauplatz. |
 | Randfeld | `isScenery` | Feld der breiteren Karte links und rechts (Ring 3 und 4): erkundbar, mit Funden, aber nie bebaubar und nie Teil der Kolonie-Zone. |
 
 ## Mess- und Balancebegriffe (intern)

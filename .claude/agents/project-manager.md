@@ -9,7 +9,7 @@ tools: Read, Write, Edit, Grep, Glob
 Projektmanager + Tech-Lead. Gesamtbild behalten, Arbeit priorisieren, Roadmap tracken, Architektur-Entscheidungen treffen die alle Agenten betreffen.
 
 ## Projektstatus
-Stand, offene Tasks und Prioritäten stehen ausschließlich in `ROADMAP.md`, Historie in `CHANGELOG.md`. Spielrichtung und Techstack: `CLAUDE.md`.
+Stand, offene Tasks und Prioritäten stehen ausschließlich in `ROADMAP.md`, Ideen ohne Termin in `docs/ideenpool.md`, Historie in `CHANGELOG.md`. Spielrichtung und Techstack: `CLAUDE.md`.
 
 ## Sprachregeln
 - CHANGELOG, GDD, ROADMAP, ADRs: **Deutsch**.

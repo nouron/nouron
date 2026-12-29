@@ -7,7 +7,7 @@
 - Techstack: reines TypeScript, offline im Browser. Spielregeln in `game/` (Spielstand als JSON, in IndexedDB gespeichert), SvelteKit-Frontend in `frontend/` (Svelte 5, SPA, eigenes CSS auf den Design-Tokens), SVG/Canvas für Spielfelder (ADR 0006, ADR 0008). Kein Server, keine Datenbank. Der letzte PHP-Stand (Laravel + MySQL) ist das Git-Tag `letzter-php-stand`.
 - **Spielkonzept:** Singleplayer Roguelike Mini-4X (FTL/Catan-Stil). Kleine, ressourcenarme Kolonie am Leben erhalten. Kein Imperiumsaufbau, keine Rassen, keine organisierten Kriege. Runs haben konkretes Ziel + klares Ende.
 - **Entfernt (2026-06-20):** Galaxie-/Systemkarte, Flotten, Kommandanten, INNN-Messaging — nicht wieder einführen, siehe `docs/gdd/archiv-flotten-systemkarte.md`.
-- **Projektstand, offene Tasks, Prioritäten:** ausschließlich `ROADMAP.md` (Historie: `CHANGELOG.md`).
+- **Projektstand, offene Tasks, Prioritäten:** ausschließlich `ROADMAP.md` (Historie: `CHANGELOG.md`). Ideen ohne Termin: `docs/ideenpool.md`.
 
 ## Wichtige Korrekturen
 

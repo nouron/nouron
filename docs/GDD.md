@@ -76,7 +76,7 @@ Gefahren sind klein, lokal und richten sich gegen die Kolonie selbst statt gegen
 
 ### Geltungsbereich: spielweites Prinzip
 
-Jede neue AP-Mechanik wird geprüft: Konkurriert Vorsorge (Reparatur, Wartung, Absicherung) sichtbar mit Wachstum um denselben AP-Pool? Bleibt eine echte Entscheidung ohne Optimalpfad? Es gibt keine strukturelle "Verteidigung kostet mehr als Zivil"-Regel; ein solcher Aufpreis bräuchte eine eigenständige Mechanik — etwa eine künftige Korvetten-Neutralisierung von `terrain_hazard`-Tiles (§4a, Konzept vorhanden, nicht implementiert).
+Jede neue AP-Mechanik wird geprüft: Konkurriert Vorsorge (Reparatur, Wartung, Absicherung) sichtbar mit Wachstum um denselben AP-Pool? Bleibt eine echte Entscheidung ohne Optimalpfad? Es gibt keine strukturelle "Verteidigung kostet mehr als Zivil"-Regel; ein solcher Aufpreis bräuchte eine eigenständige Mechanik.
 
 ---
 
@@ -312,9 +312,9 @@ Das Baumenü zeigt auch Gebäude, die der Spieler noch nicht platzieren darf, un
 
 | Tile-Typ | Harvester | Andere Gebäude |
 |----------|-----------|----------------|
-| `terrain_empty`, `terrain_hazard` | ✗ nicht erlaubt | ✓ erlaubt |
+| `terrain_empty` | ✗ nicht erlaubt | ✓ erlaubt, sobald erkundet |
 | `regolith_*` (alle Ertrags-/Mächtigkeits-Kombinationen) | ✓ erlaubt | ✗ nicht erlaubt |
-| `terrain_impassable` | ✗ | ✗ |
+| `terrain_hazard`, `terrain_impassable` | ✗ | ✗ |
 
 - Der Harvester darf **ausschließlich** auf Ressource-Tiles (`regolith_*`) platziert werden. Terrain-Tiles sind für ihn keine gültige Platzierung.
 - Alle anderen Koloniegebäude dürfen **nicht** auf Ressource-Tiles gebaut werden. Nur Terrain-Tiles sind für reguläre Gebäude gültig.
@@ -429,7 +429,7 @@ Die Kolonieoberfläche wird als 2D top-down Hex-Grid dargestellt. Die Karte hat 
 
 ### Zwei Zonen
 
-**Kolonie-Zone** — ein Set von Terrain-Tiles rund um das CC. Hier werden Gebäude gebaut (ausschließlich auf `terrain_empty`/`terrain_hazard`-Tiles). CC-Level-Upgrades fügen der Kolonie-Zone weitere Terrain-Tiles hinzu.
+**Kolonie-Zone** — ein Set von Terrain-Tiles rund um das CC. Hier werden Gebäude gebaut (ausschließlich auf erkundeten `terrain_empty`-Tiles). CC-Level-Upgrades fügen der Kolonie-Zone weitere Terrain-Tiles hinzu.
 
 **Exploration Zone** — alle Tiles, die nicht zur Kolonie-Zone gehören. Hier liegen Ressourcenquellen (Regolith-Tiles), Gefahren und Event-Spots. Der Harvester steht hier auf einem Regolith-Tile. Jedes Tile muss einzeln per Navigation-AP erkundet werden (Erkundungsaktion des Raumfahrer-Beitrags am Pool; auch der Erkundungsflug der Drohne deckt Tiles auf).
 
@@ -457,17 +457,18 @@ Die CC-Startposition ist pro Run zufällig. Das erzeugt unterschiedliche Ausgang
 
 **Bebaubarkeit** (`is_colony_zone`) und **Sicht** (`is_explored`) sind entkoppelt — zwei unabhängige Achsen, die der Spieler über zwei verschiedene Verben erlebt:
 
-- **Erschließen** (CC-Level): Die Kommandozentrale macht angrenzendes Gelände *bebaubar* (erweitert die Kolonie-Zone). Sie deckt das Tile **nicht** automatisch auf — ein neu erschlossenes Zone-Tile bleibt im Fog, bis es erkundet oder bebaut wird.
-- **Erkunden** (Navigation-AP): Erkundungsaktion oder Erkundungsflug lüften den Nebel und finden Ressourcen/Signale. Erkunden ist die einzige Quelle von Tile-Wissen.
+- **Erschließen** (CC-Level): Die Kommandozentrale erweitert die Kolonie-Zone um angrenzendes Gelände. Ein Ausbau deckt die neuen Felder der Zone gleich mit auf (Owner 2026-12-29).
+- **Erkunden** (Navigation-AP): Erkundungsaktion oder Erkundungsflug lüften den Nebel und finden Ressourcen/Signale. Außerhalb der Kolonie-Zone ist Erkunden die einzige Quelle von Tile-Wissen.
 
-Die AP-Kosten pro erkundetem Tile steigen mit dem Ring (`game/src/data/config/game.ts → colony.explore_cost_per_ring`): Die inneren Ringe kosten gleich wenig, der äußerste Ring mehr. Den Großteil der Bremse trägt der kleine Tagespool selbst; die teurere Außenkante erhält das Profil „nah billig, fern teuer" und verlangsamt das vollständige Aufdecken der Karte bewusst — eine Pauschalrate würde die Karte zu schnell enthüllen und den Spannungswert des Fog of War zunichtemachen. Ab einer `cartography`-Stufe ist die erste Erkundung je Sol kostenlos (§13.3), Lenns Gutschein macht eine einzelne Erkundung kostenlos (§12). Ring 1 ist beim Run-Start bereits automatisch erkundet; der Kostensatz greift praktisch nur für nachträglich erschlossene Tiles.
+Die AP-Kosten pro erkundetem Tile steigen mit dem Ring (`game/src/data/config/game.ts → colony.explore_cost_per_ring`): Die inneren Ringe kosten gleich wenig, der äußerste Ring mehr. Den Großteil der Bremse trägt der kleine Tagespool selbst; die teurere Außenkante erhält das Profil „nah billig, fern teuer" und verlangsamt das vollständige Aufdecken der Karte bewusst — eine Pauschalrate würde die Karte zu schnell enthüllen und den Spannungswert des Fog of War zunichtemachen. Ab einer `cartography`-Stufe ist die erste Erkundung je Sol kostenlos (§13.3), Lenns Gutschein macht eine einzelne Erkundung kostenlos (§12). Ring 1 ist beim Run-Start bereits automatisch erkundet; sein Kostensatz greift praktisch nie.
 
 Daraus folgt:
-- **Kolonie-Zone-Tiles** sind baubar, aber ggf. noch im Fog (`is_colony_zone=1, is_explored=0`). **Bauen auf einem solchen Tile deckt es auf** ("siedeln → sehen"). Der Spieler kann optional vorher per Navigation-AP erkunden, um vor dem Bauen zu sehen, was dort liegt (z.B. Gefahrenzone).
+- **Kolonie-Zone-Tiles** sind immer aufgedeckt. **Auf verdeckten Feldern wird nie gebaut** (Owner 2026-12-29).
+- **Gefahrenzonen** lassen sich nicht bebauen (Owner 2026-12-29). Die Kolonie-Zone weicht ihnen nicht aus, jede Gefahrenzone darin kostet also einen Bauplatz. In der voll ausgebauten Zone liegen höchstens einige wenige (`game.colony.zone_hazards_max`), im inneren Ring keine.
 - **Breitere Karte (Owner 2026-12-20):** Links und rechts ist Ring 3 vollständig gefüllt, dazu liegt je Seite ein Bogen aus Ring-4-Feldern (selten mit einer Lücke). Diese Randfelder haben die Mischung von Ring 3 samt Regolith-Vorkommen, sind erkundbar und tragen ein paar zusätzliche Funde. Gebäude lassen sich dort nie bauen und die Felder gehören nie zur Kolonie-Zone; nur der Harvester darf auf ein Regolith-Vorkommen ziehen und dort abbauen. Erkunden kostet mit der Entfernung zur Kommandozentrale mehr (Ring 4 am meisten), das Verlegen des Harvesters kostet wie bisher je Hex Entfernung von seiner aktuellen Position (`game.colony.scenery`). Gespeicherte Läufe behalten die alte Karte.
 - **Exploration-Zone-Tiles** bleiben Fog of War — einzeln per Navigation-AP aufgedeckt (Ring-gestaffelte Kosten s.o.). Hier liegt der Erkundungs-Lohn (Regolith fürs Harvester-Verlegen, Signale/Funde in Ring 2 und 3).
 
-**Signale, Tiefenscan, Bergung:** Zu Run-Beginn liegt auf einigen Außenring-Feldern ein verstecktes Signal. Ein Tiefenscan kostet wenig AP und zeigt, was dahintersteckt — ein Fehlalarm, ein kleiner, mittlerer oder großer Fund. Solange ein echter Fund nicht geborgen ist, bleibt sein Feld unbebaubar; ein Fehlalarm gibt das Feld nach dem Scan frei. Ein Fund besteht aus mehreren Ladungen und bleibt liegen, bis die letzte geholt ist. Es gibt drei Wege mit klarer Rolle (Owner 2026-12-29). **Von Hand** geht immer: Eine Bergung kostet am meisten AP, bringt eine Ladung, und das Regolith kommt erst am nächsten Sol an. Die **Drohne** holt ebenfalls eine Ladung, kostet aber weniger AP und etwas Organika und ist sofort zurück. Der **Frachter** holt mit einem einzigen günstigen Flug den ganzen Fund und ist garantiert am nächsten Sol zurück. Flüge nutzen das Schiff ab, einen Würfelwurf gibt es nicht. Ein Hangar macht die Bergung damit nur besser, nie schlechter: Ist kein Schiff bereit, bleibt die Bergung von Hand. Der Spieler wählt den Weg nicht selbst, die Fundkarte bietet immer genau einen an: Frachter, sonst Drohne, sonst von Hand; die letzte Ladung holt die Drohne, wenn sie bereit ist. Der Vorrat ist ein fester, für alle Eröffnungen identischer Pool — er begünstigt weder Labor, Hangar noch Cantina und bleibt in dieser Fassung ohne Nachschub. Zahlen: `docs/game-reference.md#17a-fundpool-t30-pool-v1-gamefinds`.
+**Signale, Tiefenscan, Bergung:** Zu Run-Beginn liegt auf einigen Außenring-Feldern ein verstecktes Signal. Ein Tiefenscan kostet wenig AP und zeigt, was dahintersteckt — ein Fehlalarm, ein kleiner, mittlerer oder großer Fund. Solange ein echter Fund nicht geborgen ist, bleibt sein Feld unbebaubar; ein Fehlalarm gibt das Feld nach dem Scan frei. Ein Fund besteht aus mehreren Ladungen und bleibt liegen, bis die letzte geholt ist. Es gibt drei Wege mit klarer Rolle (Owner 2026-12-29). Jede Bergung braucht etwas Organika als Proviant; ohne Organika ist sie gesperrt, der Fund verfällt aber nicht. **Von Hand** braucht kein Schiff: Eine Bergung kostet am meisten AP, bringt eine Ladung, und das Regolith kommt erst am nächsten Sol an. Die **Drohne** holt ebenfalls eine Ladung, kostet aber weniger AP und ist sofort zurück. Der **Frachter** holt mit einem einzigen günstigen Flug den ganzen Fund und ist garantiert am nächsten Sol zurück. Flüge nutzen das Schiff ab, einen Würfelwurf gibt es nicht. Ein Hangar macht die Bergung damit nur besser, nie schlechter: Ist kein Schiff bereit, bleibt die Bergung von Hand. Der Spieler wählt den Weg nicht selbst, die Fundkarte bietet immer genau einen an: Frachter, sonst Drohne, sonst von Hand; die letzte Ladung holt die Drohne, wenn sie bereit ist. Der Vorrat ist ein fester, für alle Eröffnungen identischer Pool — er begünstigt weder Labor, Hangar noch Cantina und bleibt in dieser Fassung ohne Nachschub. Zahlen: `docs/game-reference.md#17a-fundpool-t30-pool-v1-gamefinds`.
 
 > Kernregel: **Die CC erschließt nur Gelände — sie siedelt nicht ins Unbekannte.** Erschließen ≠ Erkunden. Der CC-Ausbau erkundet keine Tiles automatisch — sonst wären die beiden Achsen für den Spieler ununterscheidbar.
 
@@ -516,10 +517,10 @@ Tile-Typen definieren die **Mechanik** eines Tiles — nicht sein Aussehen. Die 
 | Typ-Key | Beschreibung |
 |---------|-------------|
 | `terrain_empty` | Begehbar, leer, bebaubar |
-| `terrain_hazard` | Gefahrenzone — bebaubar, derzeit ohne eigene Mechanik (Konzept „Neutralisierung durch die Korvette" ist nicht umgesetzt; im inneren Ring gibt es keine) |
+| `terrain_hazard` | Gefahrenzone — nicht begehbar, nicht bebaubar; kostet in der Kolonie-Zone einen Bauplatz (im inneren Ring gibt es keine) |
 | `terrain_impassable` | Nicht begehbar, nicht bebaubar (Klippen, Abgründe, Lavaströme — je nach Planetentyp) |
 
-> **UI-Render-States (kein DB-Typ):** `terrain_fog` und `terrain_locked` sind keine `tile_type`-Werte in der DB — sie sind visuelle Zustände die das Hex-Grid aus `is_explored` + `is_colony_zone` ableitet. `terrain_fog` = unerkundetes Kolonie-Zone-Tile; `terrain_locked` = unerkundetes Exploration-Zone-Tile. Beschreibung in `docs/lore/tiles.md`.
+> **UI-Render-States (kein DB-Typ):** `terrain_fog` und `terrain_locked` sind keine `tile_type`-Werte in der DB — sie sind visuelle Zustände die das Hex-Grid aus `is_explored` + `is_colony_zone` ableitet. Beide liegen immer außerhalb der Kolonie-Zone. Beschreibung in `docs/lore/tiles.md`.
 
 **Ressource-Tiles (für Harvester):**
 
@@ -1180,7 +1181,7 @@ Beim Dispatch fallen einmalig an (beide Kosten gaten den Start, AP-Chip-Konventi
 - **Organika:** `sol_distance` × Faktor als Proviant & Betriebsstoffe (`organika_per_sol`; gilt einheitlich auch für die unbemannte Drohne — eine Ausnahme würde Drohnen-Missionen zum kostenlosen Optimalpfad machen)
 - Einzelne Missionen haben Zusatzkosten (z.B. Hilfsgüter-Fracht), im Katalog vermerkt.
 
-`sol_distance` ist die **einfache Strecke**; die Gesamtdauer beträgt `2 × sol_distance` Sole (Hin- und Rückweg — deckungsgleich mit der Verschleiß-Prognose aus §7).
+`sol_distance` ist die **einfache Strecke**; die Gesamtdauer beträgt `2 × sol_distance` Sole (Hin- und Rückweg — deckungsgleich mit der Verschleiß-Prognose aus §7). Ausnahme ist der Bergungsflug: Er hat keine Entfernung, einen festen Preis, und das Schiff ist sofort (Drohne) oder am nächsten Sol (Frachter) zurück (§4).
 
 > **⚠️ Zu kalibrieren:** Die Navigation-AP-Staffel ist gegen den gemeinsamen Pool (§13.1) zu setzen. Absicht: lange Expeditionen sind über Opportunitätskosten an die Raumfahrer-Progression gekoppelt, ohne hartes Gate — Distanz 1–2 ohne Raumfahrer machbar, Distanz 4–5 nur mit spürbarem Verzicht auf Bau- und Kenntnisprojekte.
 
@@ -1626,8 +1627,7 @@ Ein reisender Händler erscheint gelegentlich bei der Kolonie für eine begrenzt
 
 | Kategorie | Beschreibung | Seltenheit |
 |-----------|-------------|-----------|
-| **AP-Paket (flexibel)** | Sofortiger AP-Schub eines Typs (z.B. +20 Construction-AP) — Spieler wählt beim Kauf wofür er sie ausgibt. Teurer als gezieltes Paket | gelegentlich |
-| **AP-Paket (gezielt)** | AP-Schub für ein konkretes Gebäude oder eine Kenntnis — günstiger, aber Ziel ist fixiert | gelegentlich |
+| **AP-Paket** | Zusätzliche AP für den laufenden Sol | gelegentlich |
 | **Schiff** | Gebrauchtes Schiff mit Eigenname — ersetzt ein bestehendes Schiff (Hangar bleibt konstant). Phase 4+: besondere Eigenschaften denkbar | selten |
 | **Information** | Alle noch unerkundeten Tiles der Exploration Zone sofort aufgedeckt (`colony_tiles.is_explored`) | selten |
 | **Einmal-Item** | Reparatur-Kit, Vertrauens-Schub, Credits-Notfallkredit | häufig |
@@ -2086,7 +2086,7 @@ Jede Zahl unten ist auf eine dieser Aussagen zurückführbar. Wo das nicht gelin
 | Level-Up | flach 25, jedes Level, jedes Nicht-CC-Gebäude (auch der Sprung 0→1 nach der Errichtung) | G4 (1–2 Sole) |
 | CC-Ausbau | Ziel-Level × Faktor in Regolith, zusätzlich steigende AP je Ziel-Level | zentraler Progressionshebel, Taktgeber über das Stufen-Gate |
 | Weitere Instanzen (Wohnhabitat) | voller `build_cost`, linear | §4c: Instanzen sind eine Designachse, keine Level |
-| Startbestand | `game.onboarding.start_regolith` (Herleitung „Phase-1-Pacing" unten) | Phase-1-Ziel Sol 12–13 (Minimum), 14–16 (mit Extras) |
+| Startbestand | `game.onboarding.start_regolith` (Herleitung „Phase-1-Pacing" unten) | Phase-1-Ziel Sol 8–12 |
 | `mission_supply_run.sol_distance` | 1 | Hebel-Zielgröße, kurzer Entscheidungstakt |
 | `geology`-Effekt | +3/3/2/2/2 je Level, kumuliert max 12 Rg/Sol | ~60 % eines Harvesters (Merkregel für einen reifen Hebel) |
 | `knowledge.levelup_costs` | steigend je Level, Amortisation ~7 Sole | Kopplung an `ap.base` |
@@ -2176,7 +2176,7 @@ Gemeinsam übersteigen A und B die benötigte Hebelhöhe um ~29 % — wenn beide
 
 #### Phase-1-Pacing: Startbestand
 
-**Ziel:** Phase 1 ist der **Grundaufbau** (`checkPhase1Completion()`: CC Lv2, Agrardom, Harvester, Wohnhabitat, Uplink-Station und das erste Pfadgebäude stehen, jeweils mindestens Lv1, dazu zwei Berater) und endet für den Minimum-Spieler (nur die Pflichtgebäude) im Median um Sol 12–13, für Menschen mit Extras um Sol 14–16; als harte Grenze gilt Fail State 4 (Sol 20, §18.2). Am Phase-1-Ende bleibt ein Regolith-Puffer für ein bis zwei Extra-Gebäude oder -Stufen, damit es nicht nur eine richtige Bauabfolge gibt. Die Zeit kommt aus dem AP-Deckel (13.2), nicht aus höheren Regolith-Kosten. Wer schon in Phase 1 CC Lv3 oder Pfadgebäude-Tiefe erreicht, hatte zu viele Ressourcen übrig — Lv3 in Phase 1 ist ausdrücklich nicht gewollt. CC Lv3 ist der Auftakt von Phase 2; Pfadgebäude Lv2/Lv3, das zweite Pfadgebäude und der dritte Berater gehören ebenfalls dorthin. Credits sind für die zwei Ersteinstellungen nicht bindend (Startkapital reicht).
+**Ziel:** Phase 1 ist der **Grundaufbau** (`checkPhase1Completion()`: CC Lv2, Agrardom, Harvester, Wohnhabitat, Uplink-Station und das erste Pfadgebäude stehen, jeweils mindestens Lv1, dazu zwei Berater) und endet um Sol 8–12, für geübte Spieler mit nur den Pflichtgebäuden am Anfang, mit Extras am Ende des Fensters (Owner 2026-12-29); als harte Grenze gilt Fail State 4 (Sol 20, §18.2). Am Phase-1-Ende bleibt ein Regolith-Puffer für ein bis zwei Extra-Gebäude oder -Stufen, damit es nicht nur eine richtige Bauabfolge gibt. Die Zeit kommt aus dem AP-Deckel (13.2), nicht aus höheren Regolith-Kosten. Wer schon in Phase 1 CC Lv3 oder Pfadgebäude-Tiefe erreicht, hatte zu viele Ressourcen übrig — Lv3 in Phase 1 ist ausdrücklich nicht gewollt. CC Lv3 ist der Auftakt von Phase 2; Pfadgebäude Lv2/Lv3, das zweite Pfadgebäude und der dritte Berater gehören ebenfalls dorthin. Credits sind für die zwei Ersteinstellungen nicht bindend (Startkapital reicht).
 
 **Taktgeber CC (Regolith plus steigende AP):** Die Kommandozentrale kostet weiterhin Regolith (Ziel-Level × Faktor) und **zusätzlich steigende AP je Ausbaustufe** (`game/src/data/config/buildings.ts`, Werte in `docs/game-reference.md`). Zusammen mit dem Stufen-Gate (§13 „Slot-System": Gebäude-Stufe N braucht CC-Stufe ≥ N) ist die CC damit der eine sichtbare Engpass der Kolonie-Entwicklung: Wer Tiefe will, muss zuerst Regolith und AP für die CC aufbringen.
 
@@ -2232,7 +2232,7 @@ Der Organika-Verbrauch skaliert über `food_need = intdiv(anwesende Kolonisten, 
 | Ein Pfad hängt sichtbar zurück | den betreffenden **Hebel** anheben | Sockel oder Baukosten — die sind pfadneutral |
 | Mehr als 4 Sole pro Run an Regolith blockiert (G5) | Startbestand, dann Errichtungspreise | die Hebel — sie greifen zu spät für die frühe Klemme |
 | Phase 1 dauert typisch > Sol 17 | Startbestand (nur wenn die Bedarfskette gegen den Sol-1-Bootstrap-Zustand nachgerechnet ist), sonst Ausführungsfriktion suchen | `resource_max` — bindet im Zielfenster nicht |
-| Phase 1 endet typisch vor Sol 12 (Minimum-Spieler) | AP-Deckel (Grundwert, 13.2), danach Startbestand; Regolith-Kosten nur als letzter Hebel | Phase-1-Bedingung wieder auf Lv3 anheben — Lv3 gehört bewusst in Phase 2 |
+| Phase 1 endet typisch vor Sol 8 | AP-Deckel (Grundwert, 13.2), danach Startbestand; Regolith-Kosten nur als letzter Hebel | Phase-1-Bedingung wieder auf Lv3 anheben — Lv3 gehört bewusst in Phase 2 |
 
 #### Wo dieser Satz unsicher ist
 
@@ -2397,7 +2397,7 @@ Die konkreten Vertrauenseffekte pro Event-Typ (Malus für Fehlschläge und Zwisc
 > **TODO:** Exakte Vertrauenswerte für Begegnungs-Events nach §9-Ausarbeitung kalibrieren. Event-Keys sind in `TrustService` als `game.trust.events.*` angelegt (CLAUDE.md Korrekturen-Sektion); Werte nach erstem Playtest festsetzen. Die **Leitstelle** rückt `encounter_lost`, `colony_threatened` und alle anderen negativen Ereignisse um einen festen Betrag näher an null, wenn aktiv — das macht ihre genauen Werte doppelt relevant. Exakter Betrag: `game/src/data/config/buildings.ts` (securityHub, `trust_event_mitigation`).
 
 **Rationale für neue Events:**
-- Handelsbeschränkungen gibt es nicht, ein Ereignis `trade_blocked` existiert nicht. Verträge als Vertrauens-Ereignis gibt es nicht (frühestens mit den Cantina-Vereinbarungen, ROADMAP Ideenpool).
+- Handelsbeschränkungen gibt es nicht, ein Ereignis `trade_blocked` existiert nicht. Verträge als Vertrauens-Ereignis gibt es nicht (frühestens mit den Cantina-Vereinbarungen, `docs/ideenpool.md`).
 - `building_level_up` und `research_level_up` werden ausgelöst, sobald eine Gebäude- bzw. Kenntnis-Stufe fertig wird (Wirkung ab dem nächsten Sol, wie jedes Ereignis).
 
 > ⚠️ BALANCE CONCERN: Event-Vertrauenseffekte für Bauwesen sind einmalig (pro Level-Up). Ein Spieler der täglich Gebäude baut, erhält täglich einen kleinen, aber stetigen Bonus, der aktives Spielen belohnt. Ob das ausreicht als Motivation oder ob der Effekt erhöht werden sollte, ist nach erstem Playtest zu evaluieren.
@@ -2479,7 +2479,7 @@ Jede Partie von Nouron ist eine abgeschlossene **Expeditionsmission**. Es gibt k
 
 #### Phase 1 — "Kolonie stabilisieren" (Pflicht)
 
-Dauer: Ziel Sol 12–13 für den Minimum-Spieler, Sol 14–16 für Menschen mit Extras; Fail State 4 bei Sol 20. Ein Regolith-Puffer für ein bis zwei Extra-Gebäude oder -Stufen bleibt am Ende erhalten. Die Zeit entsteht durch den AP-Deckel pro Ziel und Sol (§13.2), der den Ausbau ohne Eingriff ins Regolith-Einkommen streckt. Kann nicht übersprungen werden. Phase 1 ist der **Grundaufbau**: eine lebensfähige, selbsttragende Kolonie mit Versorgung, Regolith-Einkommen, Wohnraum und dem ersten Pfad — nicht mehr. Tiefe (CC Lv3, Pfadgebäude-Stufen, zweiter Pfad, dritter Berater) ist Stoff von Phase 2.
+Dauer: Ziel Sol 8–12; Fail State 4 bei Sol 20. Ein Regolith-Puffer für ein bis zwei Extra-Gebäude oder -Stufen bleibt am Ende erhalten. Die Zeit entsteht durch den AP-Deckel pro Ziel und Sol (§13.2), der den Ausbau ohne Eingriff ins Regolith-Einkommen streckt. Kann nicht übersprungen werden. Phase 1 ist der **Grundaufbau**: eine lebensfähige, selbsttragende Kolonie mit Versorgung, Regolith-Einkommen, Wohnraum und dem ersten Pfad — nicht mehr. Tiefe (CC Lv3, Pfadgebäude-Stufen, zweiter Pfad, dritter Berater) ist Stoff von Phase 2.
 
 **Startzustand (jeder Run):**
 - CommandCenter Level 1 — bereits gebaut, betriebsbereit
@@ -2593,7 +2593,7 @@ Die Warnungen sind weich (kein Fail, nur Feedback) und erzeugen Dringlichkeit oh
 
 > **Implementierungsstand (A45, umgesetzt):** Die Leiter wird aus `run.nexus_checkpoints` gelesen und prüft Fortschritt statt Erfüllung. Der beste Serienstand je Aufgabe wird gespeichert (`run_objectives.best_streak_value`) und zählt als Fortschritt.
 
-> ⚠️ BALANCE CONCERN: Die Leiter ist an einem Phase-1-Ende um Sol 12–16 ausgerichtet; die folgende Rechnung ist daran neu zu prüfen. Phase-2-Sol 65 entspricht dann Gesamt-Sol 80–85, also dem oberen Ende des Einzel-Korridors „gezielt Sol 70–85". Ein solider Run, der realistisch erst um Sol 85–95 siegt (§18.4), liegt am Sanktionspunkt eventuell noch knapp unter „eine Aufgabe erfüllt". Der laufende Kalibrier-Batch muss zeigen, wie oft ein gezielt spielender Bot die Sanktion trotzdem auslöst. Trifft sie solide Runs regelmäßig, bestraft sie das beabsichtigte Tempo. Stellschraube ist dann die Anforderung an Phase-2-Sol 65, nicht die Aufgaben-Zielwerte.
+> ⚠️ BALANCE CONCERN: Die Leiter wurde für ein Phase-1-Ende um Sol 12–16 gerechnet, das Ziel ist heute Sol 8–12; die folgende Rechnung ist daran neu zu prüfen. Phase-2-Sol 65 entspricht dann Gesamt-Sol 80–85, also dem oberen Ende des Einzel-Korridors „gezielt Sol 70–85". Ein solider Run, der realistisch erst um Sol 85–95 siegt (§18.4), liegt am Sanktionspunkt eventuell noch knapp unter „eine Aufgabe erfüllt". Der laufende Kalibrier-Batch muss zeigen, wie oft ein gezielt spielender Bot die Sanktion trotzdem auslöst. Trifft sie solide Runs regelmäßig, bestraft sie das beabsichtigte Tempo. Stellschraube ist dann die Anforderung an Phase-2-Sol 65, nicht die Aufgaben-Zielwerte.
 
 ---
 
@@ -2851,7 +2851,7 @@ Exakte Schwellwerte für die UI-Warnstufen: Implementierung in `RunProgressServi
 **Bedingung:** `run.phase === 1 && current_tick >= config('game.run.phase1_deadline_sol')` → Standardwert **Sol 20**
 **Auslösung:** Instant in dem Tick, in dem die Deadline erreicht wird, sofern Phase 1 noch nicht abgeschlossen ist (`RunProgressService::checkPhase1Completion()`).
 
-Owner-Vorgabe: Phase 1 (Grundaufbau: CC Lv2, Agrardom, Harvester, Wohnhabitat, Uplink-Station und erstes Pfadgebäude jeweils mindestens Lv1, zwei Berater) im Normalfall Sol 12–13 (Minimum-Spieler) bzw. Sol 14–16 (mit Extras), spätestens Sol 20 (Frist). Die Frist liegt damit einige Sole hinter dem Zielfenster, der Puffer für Rückschläge bleibt klein. Bindende Engpässe sind der Regolith-Startbestand und der AP-Deckel pro Ziel und Sol (§13.2); Herleitung in §13.7 „Phase-1-Pacing".
+Owner-Vorgabe: Phase 1 (Grundaufbau: CC Lv2, Agrardom, Harvester, Wohnhabitat, Uplink-Station und erstes Pfadgebäude jeweils mindestens Lv1, zwei Berater) im Normalfall Sol 8–12, spätestens Sol 20 (Frist). Die Frist liegt damit deutlich hinter dem Zielfenster und lässt Raum für Rückschläge. Bindende Engpässe sind der Regolith-Startbestand und der AP-Deckel pro Ziel und Sol (§13.2); Herleitung in §13.7 „Phase-1-Pacing".
 **Warnstufen (Nexus-Funk):**
 
 | Sol | Maßnahme |
@@ -2914,7 +2914,7 @@ Der Run-Ende-Screen ersetzt die Kolonie-Ansicht unmittelbar nach `endRun()`. Er 
 
 | Phase | Sols | Anmerkung |
 |-------|------|-----------|
-| Phase 1 — Grundaufbau | 12–20 | Grundaufbau: CC Lv2, Agrardom, Harvester, Wohnhabitat, Uplink-Station und erstes Pfadgebäude jeweils ≥ Lv1, zwei Berater — Ziel Sol 12–13 (Minimum) bzw. 14–16 (mit Extras), hart Sol 20 (CC Lv3 ist Auftakt von Phase 2) |
+| Phase 1 — Grundaufbau | 8–12 | Grundaufbau: CC Lv2, Agrardom, Harvester, Wohnhabitat, Uplink-Station und erstes Pfadgebäude jeweils ≥ Lv1, zwei Berater — Ziel Sol 8–12, hart Sol 20 (CC Lv3 ist Auftakt von Phase 2) |
 | Phase 2 früh — Einrichten | ~15–20 | Pfad-Gebäude ausbauen, Berater einstellen, die zwei Ziel-Aufgaben wählen |
 | Phase 2 mitte — Aufgaben | ~30–40 | Kernarbeit an den zwei Ziel-Aufgaben |
 | Phase 2 spät — Abschluss | ~10–15 | Zweite Aufgabe abschließen, dritte optional |
@@ -2948,7 +2948,7 @@ Die Countdown-Meldung gehört nicht in diese Leiter. Sie hängt allein an der Ge
 
 | Beobachtung | Maßnahme |
 |-------------|---------|
-| Phase 1 endet typisch vor Sol 12 | Pacing-Hebel aus §13.7 „Phase-1-Pacing" (AP-Deckel, dann Startbestand); die Bedingung nicht wieder um Lv3 verschärfen |
+| Phase 1 endet typisch vor Sol 8 | Pacing-Hebel aus §13.7 „Phase-1-Pacing" (AP-Deckel, dann Startbestand); die Bedingung nicht wieder um Lv3 verschärfen |
 | Phase 1 dauert typisch länger als Sol 20 | Phase-1-Abschlussbedingungen lockern |
 | Gezielt gespielte Aufgabe typisch erst nach Sol 85 | Zielwert dieser Aufgabe in `run.tasks` senken |
 | Aufgabe wird ohne gezieltes Spiel vor Sol ~90 erreicht | Zielwert dieser Aufgabe in `run.tasks` erhöhen |

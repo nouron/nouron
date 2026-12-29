@@ -43,6 +43,7 @@ SvelteKit-SPA in `frontend/` (Svelte 5, eigenes CSS auf den Design-Tokens, SVG/C
 ```
 docs/
 ├── GDD.md              ← Game Design Document (game-designer)
+├── ideenpool.md        ← Ideen ohne Termin (project-manager)
 ├── adr/                ← Architecture Decision Records (project-manager)
 ROADMAP.md              ← Projekt-Roadmap (project-manager)
 CHANGELOG.md            ← Release-Log pro Session (project-manager)
