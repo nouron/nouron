@@ -33,27 +33,23 @@ export default {
     start_pool: { find_large: 1, find_medium: 1, find_small: 3, find_false: 2 },
     // Extra finds hidden on the scenery tiles (stage 6), on top of the start pool.
     scenery_pool: { find_small: 2, find_false: 1 },
+    // Salvage roles (owner 2026-12-29). `rg` = the whole deposit, `load` = what one salvage by hand or one drone
+    // flight takes, `ap` = one salvage by hand (delivered on the next Sol).
+    // History: rg 4/10/18 and ap 1/2/2 for everything at once until 2026-12-29.
     types: {
-      // Self-salvage AP (AP scale 2026-11-13 §11.3: 1 / 2 / 2).
-      find_small: { rg: 4, ap: 1 },
-      find_medium: { rg: 10, ap: 2 },
-      find_large: { rg: 18, ap: 2 },
-      find_false: { rg: 0, ap: 0 },
+      find_small: { rg: 6, load: 3, ap: 2 },
+      find_medium: { rg: 12, load: 6, ap: 3 },
+      find_large: { rg: 21, load: 7, ap: 3 },
+      find_false: { rg: 0, load: 0, ap: 0 },
     },
     scan_ap: 1,
     // From this Uplink-Station level the first deep scan of a Sol costs no AP
     // (AP scale 2026-11-13 §6: frequency instead of a discount on a 1-AP action).
     free_scan_uplink_level: 2,
-    // T30 §13.3: salvage flight (mission_find_salvage). Yield = the find's Rg (no factor);
-    // flat ap_cost per flight, Organika per Sol of distance, ship wear like every flight (Owner 2026-11-27).
-    // min_hangar_level = lowest hall level whose ship class carries the find (drone 1,
-    // freighter 2) — shown as the lock reason on the find card; must match
-    // ships.*.find_carry (tests/Unit/FindFlightConfigTest).
-    flight: {
-      ap_cost: 1,
-      organika_per_sol: 1,
-      min_hangar_level: { find_small: 1, find_medium: 1, find_large: 2 },
-    },
+    // Salvage flight (mission_find_salvage), flat price for every ring and size. What the ship brings and when is
+    // ships.*.find_salvage: the drone one load at once, the freighter the whole deposit on the next Sol.
+    // Every flight wears the ship by one Sol.
+    flight: { ap_cost: 1, organika: 1 },
   },
 
   // Resource production per tick: building_id => [resource_id => [level => yield_at_that_level]]

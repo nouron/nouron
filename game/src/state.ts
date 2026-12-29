@@ -26,6 +26,8 @@ const tileSchema = z.object({
   isDeepScanned: z.boolean(),
   resourceAmount: int.nullable(),
   resourceMax: int.nullable(),
+  /** What is left of a find; null = nothing taken yet. */
+  findAmount: count.nullable().default(null),
 });
 
 const cantinaSchema = z.object({
@@ -243,6 +245,8 @@ export const stateSchema = z.object({
   ),
   /** Path depth of the mission families. */
   training: z.array(z.object({ family: z.string(), level: count, apSpent: count })),
+  /** Regolith salvaged by hand, delivered with the next Sol. */
+  salvageDue: count.default(0),
   /** Paid Nexus imports that are still under way. */
   nexusImports: z.array(z.object({ resourceId: int, amount: count, deliverAtTick: int })),
   cantina: cantinaSchema,

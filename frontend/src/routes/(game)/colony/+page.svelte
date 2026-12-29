@@ -298,11 +298,11 @@
 	}
 
 	async function salvage(tile: Tile) {
-		const rg = tile.find?.rg ?? 0;
+		const rg = tile.find?.action?.yield?.total ?? 0;
 		const res = await act('/colony/tile/salvage', { q: tile.q, r: tile.r });
 		if (!res.ok) return fail(res);
 		await apply(res);
-		if (res.completed) showToast(t('colony.find_salvaged', { rg }), 'info');
+		showToast(t('colony.find_salvage_ordered', { rg }), 'info');
 	}
 
 	// T30 §13.4: the find card's flight button dispatches the ship findAction() chose.
@@ -314,8 +314,9 @@
 			difficulty: 'normal',
 			target: { q: tile.q, r: tile.r }
 		});
-		if (res.ok) await apply(res);
-		else fail(res);
+		if (!res.ok) return fail(res);
+		await apply(res);
+		if (action.reason === 'drone') showToast(t('colony.find_salvaged', { rg: action.yield?.total ?? 0 }), 'info');
 	}
 
 	// ── Build mode ──────────────────────────────────────────────────────────
@@ -714,7 +715,6 @@
 										<Res plain res="Co" amount={wk} class={wk > d.werkstoffe ? 'building-list-chip--missing' : ''} />
 									{/if}
 								</div>
-								{#if b.notice}<p class="building-list-notice">{b.notice}</p>{/if}
 								{/if}
 								{#if shownReasons.length}
 									<ul class="building-list-reasons">

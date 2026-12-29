@@ -5,9 +5,9 @@ import { routes } from '../src/api/routes.ts';
 import { emptyProfile, memorySessionStore } from '../src/api/session.ts';
 import { config } from '../src/data.ts';
 import { record } from '../src/events.ts';
-import { BAR, SCIENCELAB } from '../src/rules/ids.ts';
+import { BAR, HANGAR, SCIENCELAB } from '../src/rules/ids.ts';
 import { newRun } from '../src/rules/newRun.ts';
-import type { GameState } from '../src/state.ts';
+import { type GameState, parseSave } from '../src/state.ts';
 import { build, openTask } from './stateHelpers.ts';
 
 const GEOLOGY = config.knowledge.geology.id;
@@ -99,4 +99,50 @@ describe('the repayment card', () => {
     expect(await card(3)).toMatchObject({ loan: { done: 3, target: 3 }, share: { done: 0, target: 5 }, debt: 0 });
     expect(await card(6)).toMatchObject({ loan: { done: 3, target: 3 }, share: { done: 3, target: 5 }, debt: 0 });
   });
+});
+
+it('the mission list names the yield per difficulty and what each ship brings from a find', async () => {
+  const state = newRun(7n);
+  build(state, HANGAR, 2);
+  const tile = state.tiles.find((x) => x.eventType === 'find_medium');
+  Object.assign(tile ?? {}, { isExplored: true, isDeepScanned: true, findAmount: 8 });
+  const catalog = (await get(state, '/hangar'))['missionCatalog'] as {
+    key: string;
+    at_once: string[];
+    ap_cost: number;
+    duration: number;
+    targets: { carry: Record<string, number> }[] | null;
+    difficulty_options: { key: string; reward_label: string }[];
+  }[];
+  const mission = (key: string) => catalog.find((m) => m.key === key);
+  const { credits } = config.missions.catalog.mission_courier_run.reward;
+  const { reward_multiplier: factor } = config.game.missions.difficulty;
+  expect(mission('mission_courier_run')?.difficulty_options.map((o) => o.reward_label)).toEqual([
+    expect.stringContaining(String(Math.round(credits * factor.easy))),
+    expect.stringContaining(String(credits)),
+  ]);
+  // One of the two sectors is left on the easy flight.
+  expect(mission('mission_recon_flight')?.difficulty_options.map((o) => o.reward_label)).toEqual([
+    'missions.reward_reveal_tiles_one 1',
+    'missions.reward_reveal_tiles 2',
+  ]);
+  const { load } = config.game.finds.types.find_medium;
+  expect(mission('mission_find_salvage')).toMatchObject({
+    ap_cost: config.game.finds.flight.ap_cost,
+    duration: 1,
+    at_once: ['drone'],
+    targets: [{ carry: { drone: load, freighter: 8 } }],
+  });
+});
+
+it('a save from before the several loads still opens, with full finds and nothing under way', () => {
+  const old = JSON.parse(JSON.stringify(newRun(7n))) as {
+    salvageDue?: number;
+    tiles: { findAmount?: number | null }[];
+  };
+  delete old.salvageDue;
+  for (const tile of old.tiles) delete tile.findAmount;
+  const state = parseSave(old);
+  expect(state.salvageDue).toBe(0);
+  expect(state.tiles.every((t) => t.findAmount === null)).toBe(true);
 });

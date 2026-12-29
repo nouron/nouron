@@ -53,8 +53,7 @@
       "⟦missions.mission_find_salvage_name⟧",
       "⟦missions.mission_data_sweep_name⟧",
       "⟦missions.mission_long_range_expedition_name⟧",
-      "⟦techtree.gain_find_small⟧",
-      "⟦techtree.gain_find_medium⟧"
+      "⟦techtree.gain_find_load⟧"
      ],
      "unlocks_next": [],
      "description": "⟦ships.drone_desc⟧",
@@ -69,6 +68,13 @@
      "active_mission": null,
      "required_hangar_level": 1,
      "readiness": {
+      "0": {
+       "ready": true,
+       "wear": 1.5,
+       "sp_after": 18.5,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      },
       "1": {
        "ready": true,
        "wear": 3,
@@ -786,8 +792,7 @@
       "⟦missions.mission_find_salvage_name⟧",
       "⟦missions.mission_data_sweep_name⟧",
       "⟦missions.mission_long_range_expedition_name⟧",
-      "⟦techtree.gain_find_small⟧",
-      "⟦techtree.gain_find_medium⟧"
+      "⟦techtree.gain_find_load⟧"
      ],
      "unlocks_next": [],
      "description": "⟦ships.drone_desc⟧",
@@ -802,6 +807,13 @@
      "active_mission": null,
      "required_hangar_level": 1,
      "readiness": {
+      "0": {
+       "ready": true,
+       "wear": 1.5,
+       "sp_after": 18.5,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      },
       "1": {
        "ready": true,
        "wear": 3,
@@ -910,12 +922,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_courier_run_name⟧",
     "desc": "⟦missions.mission_courier_run_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"180\"}⟧",
     "ships": [
      "drone"
     ],
     "sol_distance": 1,
     "duration": 2,
+    "at_once": [],
     "ap_cost": 1,
     "ap_available": 8,
     "organika": 3,
@@ -929,13 +941,13 @@
       "key": "easy",
       "label": "⟦missions.difficulty_easy⟧",
       "chance_pct": 95,
-      "reward_multiplier": 0.7
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"126\"}⟧"
      },
      {
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"180\"}⟧"
      }
     ],
     "roll": true
@@ -948,12 +960,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_recon_flight_name⟧",
     "desc": "⟦missions.mission_recon_flight_desc⟧",
-    "reward_label": "⟦missions.reward_reveal_tiles|{\"amount\":\"2\"}⟧",
     "ships": [
      "drone"
     ],
     "sol_distance": 1,
     "duration": 2,
+    "at_once": [],
     "ap_cost": 1,
     "ap_available": 8,
     "organika": 3,
@@ -967,13 +979,13 @@
       "key": "easy",
       "label": "⟦missions.difficulty_easy⟧",
       "chance_pct": 95,
-      "reward_multiplier": 0.7
+      "reward_label": "⟦missions.reward_reveal_tiles_one|{\"amount\":\"1\"}⟧"
      },
      {
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_reveal_tiles|{\"amount\":\"2\"}⟧"
      }
     ],
     "roll": true
@@ -986,16 +998,18 @@
     "family_scales": false,
     "name": "⟦missions.mission_find_salvage_name⟧",
     "desc": "⟦missions.mission_find_salvage_desc⟧",
-    "reward_label": "⟦missions.reward_find_salvage⟧",
     "ships": [
      "drone",
      "freighter"
     ],
-    "sol_distance": 1,
-    "duration": 2,
+    "sol_distance": 0,
+    "duration": 1,
+    "at_once": [
+     "drone"
+    ],
     "ap_cost": 1,
     "ap_available": 8,
-    "organika": 3,
+    "organika": 1,
     "organika_available": 191,
     "availability": "ok",
     "gate": null,
@@ -1006,18 +1020,9 @@
       "r": 0,
       "ring": 2,
       "find_type": "find_small",
-      "sol_distance": 1,
-      "ap_cost": 1,
-      "organika": 1,
-      "duration": 2,
-      "return_sol": 11,
       "carry": {
-       "drone": true,
-       "freighter": true
-      },
-      "yield": {
-       "base": 4,
-       "total": 4
+       "drone": 3,
+       "freighter": 6
       }
      }
     ],
@@ -1026,7 +1031,7 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 100,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_find_salvage⟧"
      }
     ],
     "roll": false
@@ -1039,12 +1044,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_data_sweep_name⟧",
     "desc": "⟦missions.mission_data_sweep_desc⟧",
-    "reward_label": "⟦missions.reward_research_ap|{\"amount\":\"3\"}⟧",
     "ships": [
      "drone"
     ],
     "sol_distance": 3,
     "duration": 6,
+    "at_once": [],
     "ap_cost": 2,
     "ap_available": 8,
     "organika": 9,
@@ -1099,13 +1104,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_research_ap|{\"amount\":\"3\"}⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_research_ap|{\"amount\":\"4\"}⟧"
      }
     ],
     "roll": true
@@ -1118,12 +1123,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_long_range_expedition_name⟧",
     "desc": "⟦missions.mission_long_range_expedition_desc⟧",
-    "reward_label": "⟦missions.reward_loot_table|{\"options\":\"⟦missions.reward_credits|{\\\"amount\\\":\\\"700–1100\\\"}⟧ / ⟦missions.reward_compounds|{\\\"amount\\\":\\\"8–12\\\"}⟧ / ⟦missions.reward_regolith|{\\\"amount\\\":\\\"30–45\\\"}⟧\"}⟧",
     "ships": [
      "drone"
     ],
     "sol_distance": 5,
     "duration": 10,
+    "at_once": [],
     "ap_cost": 3,
     "ap_available": 8,
     "organika": 15,
@@ -1142,13 +1147,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_loot_table|{\"options\":\"⟦missions.reward_credits|{\\\"amount\\\":\\\"700–1100\\\"}⟧ / ⟦missions.reward_compounds|{\\\"amount\\\":\\\"8–12\\\"}⟧ / ⟦missions.reward_regolith|{\\\"amount\\\":\\\"30–45\\\"}⟧\"}⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_loot_table|{\"options\":\"⟦missions.reward_credits|{\\\"amount\\\":\\\"980–1540\\\"}⟧ / ⟦missions.reward_compounds|{\\\"amount\\\":\\\"11–17\\\"}⟧ / ⟦missions.reward_regolith|{\\\"amount\\\":\\\"42–63\\\"}⟧\"}⟧"
      }
     ],
     "roll": true
@@ -1161,12 +1166,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_supply_run_name⟧",
     "desc": "⟦missions.mission_supply_run_desc⟧",
-    "reward_label": "⟦missions.reward_organics|{\"amount\":\"10\"}⟧",
     "ships": [
      "freighter"
     ],
     "sol_distance": 1,
     "duration": 2,
+    "at_once": [],
     "ap_cost": 1,
     "ap_available": 8,
     "organika": 3,
@@ -1180,13 +1185,13 @@
       "key": "easy",
       "label": "⟦missions.difficulty_easy⟧",
       "chance_pct": 95,
-      "reward_multiplier": 0.7
+      "reward_label": "⟦missions.reward_organics|{\"amount\":\"7\"}⟧"
      },
      {
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_organics|{\"amount\":\"10\"}⟧"
      }
     ],
     "roll": true
@@ -1199,12 +1204,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_trade_convoy_name⟧",
     "desc": "⟦missions.mission_trade_convoy_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"520\"}⟧ + ⟦missions.reward_trust⟧",
     "ships": [
      "freighter"
     ],
     "sol_distance": 3,
     "duration": 6,
+    "at_once": [],
     "ap_cost": 2,
     "ap_available": 8,
     "organika": 9,
@@ -1223,13 +1228,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"520\"}⟧ + ⟦missions.reward_trust⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"728\"}⟧ + ⟦missions.reward_trust⟧"
      }
     ],
     "roll": true
@@ -1242,12 +1247,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_aid_transport_name⟧",
     "desc": "⟦missions.mission_aid_transport_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"180\"}⟧ + ⟦missions.reward_trust⟧",
     "ships": [
      "freighter"
     ],
     "sol_distance": 2,
     "duration": 4,
+    "at_once": [],
     "ap_cost": 1,
     "ap_available": 8,
     "organika": 16,
@@ -1261,13 +1266,13 @@
       "key": "easy",
       "label": "⟦missions.difficulty_easy⟧",
       "chance_pct": 95,
-      "reward_multiplier": 0.7
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"126\"}⟧ + ⟦missions.reward_trust⟧"
      },
      {
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"180\"}⟧ + ⟦missions.reward_trust⟧"
      }
     ],
     "roll": true
@@ -1280,13 +1285,13 @@
     "family_scales": true,
     "name": "⟦missions.mission_salvage_sweep_name⟧",
     "desc": "⟦missions.mission_salvage_sweep_desc⟧",
-    "reward_label": "⟦missions.reward_compounds|{\"amount\":\"6–10\"}⟧",
     "ships": [
      "freighter",
      "corvette"
     ],
     "sol_distance": 4,
     "duration": 8,
+    "at_once": [],
     "ap_cost": 3,
     "ap_available": 8,
     "organika": 12,
@@ -1305,13 +1310,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_compounds|{\"amount\":\"6–10\"}⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_compounds|{\"amount\":\"8–14\"}⟧"
      }
     ],
     "roll": true
@@ -1324,12 +1329,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_escort_convoy_name⟧",
     "desc": "⟦missions.mission_escort_convoy_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"560\"}⟧",
     "ships": [
      "corvette"
     ],
     "sol_distance": 3,
     "duration": 6,
+    "at_once": [],
     "ap_cost": 2,
     "ap_available": 8,
     "organika": 9,
@@ -1343,13 +1348,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"560\"}⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"784\"}⟧"
      }
     ],
     "roll": true
@@ -1362,12 +1367,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_perimeter_patrol_name⟧",
     "desc": "⟦missions.mission_perimeter_patrol_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"440\"}⟧ + ⟦missions.reward_trust⟧",
     "ships": [
      "corvette"
     ],
     "sol_distance": 3,
     "duration": 6,
+    "at_once": [],
     "ap_cost": 2,
     "ap_available": 8,
     "organika": 9,
@@ -1386,13 +1391,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"440\"}⟧ + ⟦missions.reward_trust⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"616\"}⟧ + ⟦missions.reward_trust⟧"
      }
     ],
     "roll": true
@@ -1641,8 +1646,7 @@
       "⟦missions.mission_find_salvage_name⟧",
       "⟦missions.mission_data_sweep_name⟧",
       "⟦missions.mission_long_range_expedition_name⟧",
-      "⟦techtree.gain_find_small⟧",
-      "⟦techtree.gain_find_medium⟧"
+      "⟦techtree.gain_find_load⟧"
      ],
      "unlocks_next": [],
      "description": "⟦ships.drone_desc⟧",
@@ -1657,6 +1661,13 @@
      "active_mission": null,
      "required_hangar_level": 1,
      "readiness": {
+      "0": {
+       "ready": true,
+       "wear": 1.5,
+       "sp_after": 18.5,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      },
       "1": {
        "ready": true,
        "wear": 3,
@@ -1765,12 +1776,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_courier_run_name⟧",
     "desc": "⟦missions.mission_courier_run_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"180\"}⟧",
     "ships": [
      "drone"
     ],
     "sol_distance": 1,
     "duration": 2,
+    "at_once": [],
     "ap_cost": 1,
     "ap_available": 8,
     "organika": 3,
@@ -1784,13 +1795,13 @@
       "key": "easy",
       "label": "⟦missions.difficulty_easy⟧",
       "chance_pct": 95,
-      "reward_multiplier": 0.7
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"126\"}⟧"
      },
      {
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"180\"}⟧"
      }
     ],
     "roll": true
@@ -1803,12 +1814,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_recon_flight_name⟧",
     "desc": "⟦missions.mission_recon_flight_desc⟧",
-    "reward_label": "⟦missions.reward_reveal_tiles|{\"amount\":\"2\"}⟧",
     "ships": [
      "drone"
     ],
     "sol_distance": 1,
     "duration": 2,
+    "at_once": [],
     "ap_cost": 1,
     "ap_available": 8,
     "organika": 3,
@@ -1822,13 +1833,13 @@
       "key": "easy",
       "label": "⟦missions.difficulty_easy⟧",
       "chance_pct": 95,
-      "reward_multiplier": 0.7
+      "reward_label": "⟦missions.reward_reveal_tiles_one|{\"amount\":\"1\"}⟧"
      },
      {
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_reveal_tiles|{\"amount\":\"2\"}⟧"
      }
     ],
     "roll": true
@@ -1841,16 +1852,18 @@
     "family_scales": false,
     "name": "⟦missions.mission_find_salvage_name⟧",
     "desc": "⟦missions.mission_find_salvage_desc⟧",
-    "reward_label": "⟦missions.reward_find_salvage⟧",
     "ships": [
      "drone",
      "freighter"
     ],
-    "sol_distance": 1,
-    "duration": 2,
+    "sol_distance": 0,
+    "duration": 1,
+    "at_once": [
+     "drone"
+    ],
     "ap_cost": 1,
     "ap_available": 8,
-    "organika": 3,
+    "organika": 1,
     "organika_available": 191,
     "availability": "ok",
     "gate": null,
@@ -1861,18 +1874,9 @@
       "r": 0,
       "ring": 2,
       "find_type": "find_small",
-      "sol_distance": 1,
-      "ap_cost": 1,
-      "organika": 1,
-      "duration": 2,
-      "return_sol": 11,
       "carry": {
-       "drone": true,
-       "freighter": true
-      },
-      "yield": {
-       "base": 4,
-       "total": 4
+       "drone": 3,
+       "freighter": 6
       }
      }
     ],
@@ -1881,7 +1885,7 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 100,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_find_salvage⟧"
      }
     ],
     "roll": false
@@ -1894,12 +1898,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_data_sweep_name⟧",
     "desc": "⟦missions.mission_data_sweep_desc⟧",
-    "reward_label": "⟦missions.reward_research_ap|{\"amount\":\"3\"}⟧",
     "ships": [
      "drone"
     ],
     "sol_distance": 3,
     "duration": 6,
+    "at_once": [],
     "ap_cost": 2,
     "ap_available": 8,
     "organika": 9,
@@ -1954,13 +1958,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_research_ap|{\"amount\":\"3\"}⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_research_ap|{\"amount\":\"4\"}⟧"
      }
     ],
     "roll": true
@@ -1973,12 +1977,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_long_range_expedition_name⟧",
     "desc": "⟦missions.mission_long_range_expedition_desc⟧",
-    "reward_label": "⟦missions.reward_loot_table|{\"options\":\"⟦missions.reward_credits|{\\\"amount\\\":\\\"700–1100\\\"}⟧ / ⟦missions.reward_compounds|{\\\"amount\\\":\\\"8–12\\\"}⟧ / ⟦missions.reward_regolith|{\\\"amount\\\":\\\"30–45\\\"}⟧\"}⟧",
     "ships": [
      "drone"
     ],
     "sol_distance": 5,
     "duration": 10,
+    "at_once": [],
     "ap_cost": 3,
     "ap_available": 8,
     "organika": 15,
@@ -1997,13 +2001,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_loot_table|{\"options\":\"⟦missions.reward_credits|{\\\"amount\\\":\\\"700–1100\\\"}⟧ / ⟦missions.reward_compounds|{\\\"amount\\\":\\\"8–12\\\"}⟧ / ⟦missions.reward_regolith|{\\\"amount\\\":\\\"30–45\\\"}⟧\"}⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_loot_table|{\"options\":\"⟦missions.reward_credits|{\\\"amount\\\":\\\"980–1540\\\"}⟧ / ⟦missions.reward_compounds|{\\\"amount\\\":\\\"11–17\\\"}⟧ / ⟦missions.reward_regolith|{\\\"amount\\\":\\\"42–63\\\"}⟧\"}⟧"
      }
     ],
     "roll": true
@@ -2016,12 +2020,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_supply_run_name⟧",
     "desc": "⟦missions.mission_supply_run_desc⟧",
-    "reward_label": "⟦missions.reward_organics|{\"amount\":\"10\"}⟧",
     "ships": [
      "freighter"
     ],
     "sol_distance": 1,
     "duration": 2,
+    "at_once": [],
     "ap_cost": 1,
     "ap_available": 8,
     "organika": 3,
@@ -2035,13 +2039,13 @@
       "key": "easy",
       "label": "⟦missions.difficulty_easy⟧",
       "chance_pct": 95,
-      "reward_multiplier": 0.7
+      "reward_label": "⟦missions.reward_organics|{\"amount\":\"7\"}⟧"
      },
      {
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_organics|{\"amount\":\"10\"}⟧"
      }
     ],
     "roll": true
@@ -2054,12 +2058,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_trade_convoy_name⟧",
     "desc": "⟦missions.mission_trade_convoy_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"520\"}⟧ + ⟦missions.reward_trust⟧",
     "ships": [
      "freighter"
     ],
     "sol_distance": 3,
     "duration": 6,
+    "at_once": [],
     "ap_cost": 2,
     "ap_available": 8,
     "organika": 9,
@@ -2078,13 +2082,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"520\"}⟧ + ⟦missions.reward_trust⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"728\"}⟧ + ⟦missions.reward_trust⟧"
      }
     ],
     "roll": true
@@ -2097,12 +2101,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_aid_transport_name⟧",
     "desc": "⟦missions.mission_aid_transport_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"180\"}⟧ + ⟦missions.reward_trust⟧",
     "ships": [
      "freighter"
     ],
     "sol_distance": 2,
     "duration": 4,
+    "at_once": [],
     "ap_cost": 1,
     "ap_available": 8,
     "organika": 16,
@@ -2116,13 +2120,13 @@
       "key": "easy",
       "label": "⟦missions.difficulty_easy⟧",
       "chance_pct": 95,
-      "reward_multiplier": 0.7
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"126\"}⟧ + ⟦missions.reward_trust⟧"
      },
      {
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"180\"}⟧ + ⟦missions.reward_trust⟧"
      }
     ],
     "roll": true
@@ -2135,13 +2139,13 @@
     "family_scales": true,
     "name": "⟦missions.mission_salvage_sweep_name⟧",
     "desc": "⟦missions.mission_salvage_sweep_desc⟧",
-    "reward_label": "⟦missions.reward_compounds|{\"amount\":\"6–10\"}⟧",
     "ships": [
      "freighter",
      "corvette"
     ],
     "sol_distance": 4,
     "duration": 8,
+    "at_once": [],
     "ap_cost": 3,
     "ap_available": 8,
     "organika": 12,
@@ -2160,13 +2164,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_compounds|{\"amount\":\"6–10\"}⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_compounds|{\"amount\":\"8–14\"}⟧"
      }
     ],
     "roll": true
@@ -2179,12 +2183,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_escort_convoy_name⟧",
     "desc": "⟦missions.mission_escort_convoy_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"560\"}⟧",
     "ships": [
      "corvette"
     ],
     "sol_distance": 3,
     "duration": 6,
+    "at_once": [],
     "ap_cost": 2,
     "ap_available": 8,
     "organika": 9,
@@ -2198,13 +2202,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"560\"}⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"784\"}⟧"
      }
     ],
     "roll": true
@@ -2217,12 +2221,12 @@
     "family_scales": true,
     "name": "⟦missions.mission_perimeter_patrol_name⟧",
     "desc": "⟦missions.mission_perimeter_patrol_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"440\"}⟧ + ⟦missions.reward_trust⟧",
     "ships": [
      "corvette"
     ],
     "sol_distance": 3,
     "duration": 6,
+    "at_once": [],
     "ap_cost": 2,
     "ap_available": 8,
     "organika": 9,
@@ -2241,13 +2245,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"440\"}⟧ + ⟦missions.reward_trust⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"616\"}⟧ + ⟦missions.reward_trust⟧"
      }
     ],
     "roll": true
@@ -2315,64 +2319,60 @@
      "⟦missions.mission_find_salvage_name⟧",
      "⟦missions.mission_data_sweep_name⟧",
      "⟦missions.mission_long_range_expedition_name⟧",
-     "⟦techtree.gain_find_small⟧",
-     "⟦techtree.gain_find_medium⟧"
+     "⟦techtree.gain_find_load⟧"
     ],
     "unlocks_next": [],
     "description": "⟦ships.drone_desc⟧",
     "required_list": [
      "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
     ],
-    "ship_state": "dispatched",
+    "ship_state": "docked",
     "level": 0,
-    "status_points": 20,
+    "status_points": 18.5,
     "ap_spend": 0,
     "deliver_at_tick": null,
-    "active_mission": {
-     "mission_key": "mission_find_salvage",
-     "mission_name": "⟦missions.mission_find_salvage_name⟧",
-     "return_tick": 11,
-     "bay": 1,
-     "ship_id": 85,
-     "sol_distance": 1,
-     "difficulty": "normal",
-     "dispatch_tick": 9,
-     "state": "active"
-    },
+    "active_mission": null,
     "required_hangar_level": 1,
     "readiness": {
+     "0": {
+      "ready": true,
+      "wear": 1.5,
+      "sp_after": 17,
+      "repair_clicks": 0,
+      "repair_ap": 0
+     },
      "1": {
       "ready": true,
       "wear": 3,
-      "sp_after": 17,
+      "sp_after": 15.5,
       "repair_clicks": 0,
       "repair_ap": 0
      },
      "2": {
       "ready": true,
       "wear": 6,
-      "sp_after": 14,
+      "sp_after": 12.5,
       "repair_clicks": 0,
       "repair_ap": 0
      },
      "3": {
       "ready": true,
       "wear": 9,
-      "sp_after": 11,
+      "sp_after": 9.5,
       "repair_clicks": 0,
       "repair_ap": 0
      },
      "4": {
       "ready": true,
       "wear": 12,
-      "sp_after": 8,
+      "sp_after": 6.5,
       "repair_clicks": 0,
       "repair_ap": 0
      },
      "5": {
       "ready": true,
       "wear": 15,
-      "sp_after": 5,
+      "sp_after": 3.5,
       "repair_clicks": 0,
       "repair_ap": 0
      }
@@ -2395,19 +2395,149 @@
    "has_signal": false,
    "find": {
     "type": "find_small",
-    "rg": 4,
-    "ap_total": 1,
+    "rg": 3,
+    "rg_total": 6,
     "false": false,
     "action": {
-     "action": "none",
-     "reason": "in_flight",
-     "return_sol": 11,
-     "text": "⟦colony.find_reason_in_flight|{\"sol\":11,\"ship\":\"\",\"level\":\"\",\"total\":\"\",\"ap\":\"\",\"organika\":\"\"}⟧"
+     "action": "flight",
+     "reason": "drone",
+     "bay": 1,
+     "ship_key": "drone",
+     "costs": {
+      "ap_cost": 1,
+      "organika": 1
+     },
+     "yield": {
+      "total": 3
+     },
+     "text": "⟦colony.find_reason_drone|{\"sol\":\"\",\"load\":3}⟧"
     }
    }
   },
   "apAvailable": 7,
   "organika": 190
+ }
+}
+{
+ "call": "POST /colony/hangar/1/dispatch",
+ "body": {
+  "mission_key": "mission_courier_run",
+  "difficulty": "normal"
+ },
+ "status": 200,
+ "answer": {
+  "ok": true,
+  "slot": {
+   "bay": 1,
+   "open": true,
+   "required_level": 1,
+   "hangar_level": 3,
+   "hangar_status": 8,
+   "ship": {
+    "id": 1,
+    "ship_id": 85,
+    "name": "ship_drone",
+    "effects": [
+     {
+      "label": "⟦techtree.gain_ship_price⟧",
+      "cls": "Cr",
+      "now": "300",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_ship_delivery⟧",
+      "cls": null,
+      "now": "1",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_ship_wear⟧",
+      "cls": null,
+      "now": "1⟦techtree.decimal_mark⟧5",
+      "gain": ""
+     }
+    ],
+    "unlocks_now": [
+     "⟦missions.mission_courier_run_name⟧",
+     "⟦missions.mission_recon_flight_name⟧",
+     "⟦missions.mission_find_salvage_name⟧",
+     "⟦missions.mission_data_sweep_name⟧",
+     "⟦missions.mission_long_range_expedition_name⟧",
+     "⟦techtree.gain_find_load⟧"
+    ],
+    "unlocks_next": [],
+    "description": "⟦ships.drone_desc⟧",
+    "required_list": [
+     "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
+    ],
+    "ship_state": "dispatched",
+    "level": 0,
+    "status_points": 18.5,
+    "ap_spend": 0,
+    "deliver_at_tick": null,
+    "active_mission": {
+     "mission_key": "mission_courier_run",
+     "mission_name": "⟦missions.mission_courier_run_name⟧",
+     "return_tick": 11,
+     "bay": 1,
+     "ship_id": 85,
+     "sol_distance": 1,
+     "difficulty": "normal",
+     "dispatch_tick": 9,
+     "state": "active"
+    },
+    "required_hangar_level": 1,
+    "readiness": {
+     "0": {
+      "ready": true,
+      "wear": 1.5,
+      "sp_after": 17,
+      "repair_clicks": 0,
+      "repair_ap": 0
+     },
+     "1": {
+      "ready": true,
+      "wear": 3,
+      "sp_after": 15.5,
+      "repair_clicks": 0,
+      "repair_ap": 0
+     },
+     "2": {
+      "ready": true,
+      "wear": 6,
+      "sp_after": 12.5,
+      "repair_clicks": 0,
+      "repair_ap": 0
+     },
+     "3": {
+      "ready": true,
+      "wear": 9,
+      "sp_after": 9.5,
+      "repair_clicks": 0,
+      "repair_ap": 0
+     },
+     "4": {
+      "ready": true,
+      "wear": 12,
+      "sp_after": 6.5,
+      "repair_clicks": 0,
+      "repair_ap": 0
+     },
+     "5": {
+      "ready": true,
+      "wear": 15,
+      "sp_after": 3.5,
+      "repair_clicks": 0,
+      "repair_ap": 0
+     }
+    },
+    "inactive": false,
+    "inactive_reason": null
+   }
+  },
+  "tile": null,
+  "apAvailable": 6,
+  "organika": 187
  }
 }
 {
@@ -2451,8 +2581,112 @@
      "⟦missions.mission_find_salvage_name⟧",
      "⟦missions.mission_data_sweep_name⟧",
      "⟦missions.mission_long_range_expedition_name⟧",
-     "⟦techtree.gain_find_small⟧",
-     "⟦techtree.gain_find_medium⟧"
+     "⟦techtree.gain_find_load⟧"
+    ],
+    "unlocks_next": [],
+    "description": "⟦ships.drone_desc⟧",
+    "required_list": [
+     "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
+    ],
+    "ship_state": "docked",
+    "level": 0,
+    "status_points": 18.5,
+    "ap_spend": 0,
+    "deliver_at_tick": null,
+    "active_mission": null,
+    "required_hangar_level": 1,
+    "readiness": {
+     "0": {
+      "ready": true,
+      "wear": 1.5,
+      "sp_after": 17,
+      "repair_clicks": 0,
+      "repair_ap": 0
+     },
+     "1": {
+      "ready": true,
+      "wear": 3,
+      "sp_after": 15.5,
+      "repair_clicks": 0,
+      "repair_ap": 0
+     },
+     "2": {
+      "ready": true,
+      "wear": 6,
+      "sp_after": 12.5,
+      "repair_clicks": 0,
+      "repair_ap": 0
+     },
+     "3": {
+      "ready": true,
+      "wear": 9,
+      "sp_after": 9.5,
+      "repair_clicks": 0,
+      "repair_ap": 0
+     },
+     "4": {
+      "ready": true,
+      "wear": 12,
+      "sp_after": 6.5,
+      "repair_clicks": 0,
+      "repair_ap": 0
+     },
+     "5": {
+      "ready": true,
+      "wear": 15,
+      "sp_after": 3.5,
+      "repair_clicks": 0,
+      "repair_ap": 0
+     }
+    },
+    "inactive": false,
+    "inactive_reason": null
+   }
+  }
+ }
+}
+{
+ "call": "POST /colony/hangar/1/repair",
+ "status": 200,
+ "answer": {
+  "ok": true,
+  "slot": {
+   "bay": 1,
+   "open": true,
+   "required_level": 1,
+   "hangar_level": 3,
+   "hangar_status": 8,
+   "ship": {
+    "id": 1,
+    "ship_id": 85,
+    "name": "ship_drone",
+    "effects": [
+     {
+      "label": "⟦techtree.gain_ship_price⟧",
+      "cls": "Cr",
+      "now": "300",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_ship_delivery⟧",
+      "cls": null,
+      "now": "1",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_ship_wear⟧",
+      "cls": null,
+      "now": "1⟦techtree.decimal_mark⟧5",
+      "gain": ""
+     }
+    ],
+    "unlocks_now": [
+     "⟦missions.mission_courier_run_name⟧",
+     "⟦missions.mission_recon_flight_name⟧",
+     "⟦missions.mission_find_salvage_name⟧",
+     "⟦missions.mission_data_sweep_name⟧",
+     "⟦missions.mission_long_range_expedition_name⟧",
+     "⟦techtree.gain_find_load⟧"
     ],
     "unlocks_next": [],
     "description": "⟦ships.drone_desc⟧",
@@ -2462,11 +2696,18 @@
     "ship_state": "docked",
     "level": 0,
     "status_points": 20,
-    "ap_spend": 0,
+    "ap_spend": 1,
     "deliver_at_tick": null,
     "active_mission": null,
     "required_hangar_level": 1,
     "readiness": {
+     "0": {
+      "ready": true,
+      "wear": 1.5,
+      "sp_after": 18.5,
+      "repair_clicks": 0,
+      "repair_ap": 0
+     },
      "1": {
       "ready": true,
       "wear": 3,
@@ -2506,16 +2747,9 @@
     "inactive": false,
     "inactive_reason": null
    }
-  }
- }
-}
-{
- "call": "POST /colony/hangar/1/repair",
- "status": 422,
- "answer": {
-  "ok": false,
-  "error": "ship_full_status",
-  "message": "⟦colony.hangar_error_ship_full_status⟧"
+  },
+  "apAvailable": 5,
+  "organika": 187
  }
 }
 {
@@ -3557,8 +3791,7 @@
       "⟦missions.mission_find_salvage_name⟧",
       "⟦missions.mission_data_sweep_name⟧",
       "⟦missions.mission_long_range_expedition_name⟧",
-      "⟦techtree.gain_find_small⟧",
-      "⟦techtree.gain_find_medium⟧"
+      "⟦techtree.gain_find_load⟧"
      ],
      "unlocks_next": [],
      "description": "⟦ships.drone_desc⟧",
@@ -3568,11 +3801,18 @@
      "ship_state": "docked",
      "level": 0,
      "status_points": 20,
-     "ap_spend": 0,
+     "ap_spend": 1,
      "deliver_at_tick": null,
      "active_mission": null,
      "required_hangar_level": 1,
      "readiness": {
+      "0": {
+       "ready": true,
+       "wear": 1.5,
+       "sp_after": 18.5,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      },
       "1": {
        "ready": true,
        "wear": 3,
@@ -3681,16 +3921,16 @@
     "family_scales": true,
     "name": "⟦missions.mission_courier_run_name⟧",
     "desc": "⟦missions.mission_courier_run_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"180\"}⟧",
     "ships": [
      "drone"
     ],
     "sol_distance": 1,
     "duration": 2,
+    "at_once": [],
     "ap_cost": 1,
     "ap_available": 8,
     "organika": 3,
-    "organika_available": 172,
+    "organika_available": 169,
     "availability": "ok",
     "gate": null,
     "target_type": null,
@@ -3700,13 +3940,13 @@
       "key": "easy",
       "label": "⟦missions.difficulty_easy⟧",
       "chance_pct": 95,
-      "reward_multiplier": 0.7
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"126\"}⟧"
      },
      {
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"180\"}⟧"
      }
     ],
     "roll": true
@@ -3719,16 +3959,16 @@
     "family_scales": true,
     "name": "⟦missions.mission_recon_flight_name⟧",
     "desc": "⟦missions.mission_recon_flight_desc⟧",
-    "reward_label": "⟦missions.reward_reveal_tiles|{\"amount\":\"2\"}⟧",
     "ships": [
      "drone"
     ],
     "sol_distance": 1,
     "duration": 2,
+    "at_once": [],
     "ap_cost": 1,
     "ap_available": 8,
     "organika": 3,
-    "organika_available": 172,
+    "organika_available": 169,
     "availability": "ok",
     "gate": null,
     "target_type": null,
@@ -3738,13 +3978,13 @@
       "key": "easy",
       "label": "⟦missions.difficulty_easy⟧",
       "chance_pct": 95,
-      "reward_multiplier": 0.7
+      "reward_label": "⟦missions.reward_reveal_tiles_one|{\"amount\":\"1\"}⟧"
      },
      {
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_reveal_tiles|{\"amount\":\"2\"}⟧"
      }
     ],
     "roll": true
@@ -3757,17 +3997,19 @@
     "family_scales": false,
     "name": "⟦missions.mission_find_salvage_name⟧",
     "desc": "⟦missions.mission_find_salvage_desc⟧",
-    "reward_label": "⟦missions.reward_find_salvage⟧",
     "ships": [
      "drone",
      "freighter"
     ],
-    "sol_distance": 1,
-    "duration": 2,
+    "sol_distance": 0,
+    "duration": 1,
+    "at_once": [
+     "drone"
+    ],
     "ap_cost": 1,
     "ap_available": 8,
-    "organika": 3,
-    "organika_available": 172,
+    "organika": 1,
+    "organika_available": 169,
     "availability": "ok",
     "gate": null,
     "target_type": "find_tile",
@@ -3777,18 +4019,9 @@
       "r": 0,
       "ring": 2,
       "find_type": "find_small",
-      "sol_distance": 1,
-      "ap_cost": 1,
-      "organika": 1,
-      "duration": 2,
-      "return_sol": 17,
       "carry": {
-       "drone": true,
-       "freighter": true
-      },
-      "yield": {
-       "base": 4,
-       "total": 4
+       "drone": 3,
+       "freighter": 3
       }
      }
     ],
@@ -3797,7 +4030,7 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 100,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_find_salvage⟧"
      }
     ],
     "roll": false
@@ -3810,16 +4043,16 @@
     "family_scales": true,
     "name": "⟦missions.mission_data_sweep_name⟧",
     "desc": "⟦missions.mission_data_sweep_desc⟧",
-    "reward_label": "⟦missions.reward_research_ap|{\"amount\":\"3\"}⟧",
     "ships": [
      "drone"
     ],
     "sol_distance": 3,
     "duration": 6,
+    "at_once": [],
     "ap_cost": 2,
     "ap_available": 8,
     "organika": 9,
-    "organika_available": 172,
+    "organika_available": 169,
     "availability": "missing_knowledge",
     "gate": {
      "knowledge": "cartography",
@@ -3870,13 +4103,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_research_ap|{\"amount\":\"3\"}⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_research_ap|{\"amount\":\"4\"}⟧"
      }
     ],
     "roll": true
@@ -3889,16 +4122,16 @@
     "family_scales": true,
     "name": "⟦missions.mission_long_range_expedition_name⟧",
     "desc": "⟦missions.mission_long_range_expedition_desc⟧",
-    "reward_label": "⟦missions.reward_loot_table|{\"options\":\"⟦missions.reward_credits|{\\\"amount\\\":\\\"700–1100\\\"}⟧ / ⟦missions.reward_compounds|{\\\"amount\\\":\\\"8–12\\\"}⟧ / ⟦missions.reward_regolith|{\\\"amount\\\":\\\"30–45\\\"}⟧\"}⟧",
     "ships": [
      "drone"
     ],
     "sol_distance": 5,
     "duration": 10,
+    "at_once": [],
     "ap_cost": 3,
     "ap_available": 8,
     "organika": 15,
-    "organika_available": 172,
+    "organika_available": 169,
     "availability": "missing_knowledge",
     "gate": {
      "knowledge": "cartography",
@@ -3913,13 +4146,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_loot_table|{\"options\":\"⟦missions.reward_credits|{\\\"amount\\\":\\\"700–1100\\\"}⟧ / ⟦missions.reward_compounds|{\\\"amount\\\":\\\"8–12\\\"}⟧ / ⟦missions.reward_regolith|{\\\"amount\\\":\\\"30–45\\\"}⟧\"}⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_loot_table|{\"options\":\"⟦missions.reward_credits|{\\\"amount\\\":\\\"980–1540\\\"}⟧ / ⟦missions.reward_compounds|{\\\"amount\\\":\\\"11–17\\\"}⟧ / ⟦missions.reward_regolith|{\\\"amount\\\":\\\"42–63\\\"}⟧\"}⟧"
      }
     ],
     "roll": true
@@ -3932,16 +4165,16 @@
     "family_scales": true,
     "name": "⟦missions.mission_supply_run_name⟧",
     "desc": "⟦missions.mission_supply_run_desc⟧",
-    "reward_label": "⟦missions.reward_organics|{\"amount\":\"10\"}⟧",
     "ships": [
      "freighter"
     ],
     "sol_distance": 1,
     "duration": 2,
+    "at_once": [],
     "ap_cost": 1,
     "ap_available": 8,
     "organika": 3,
-    "organika_available": 172,
+    "organika_available": 169,
     "availability": "ok",
     "gate": null,
     "target_type": null,
@@ -3951,13 +4184,13 @@
       "key": "easy",
       "label": "⟦missions.difficulty_easy⟧",
       "chance_pct": 95,
-      "reward_multiplier": 0.7
+      "reward_label": "⟦missions.reward_organics|{\"amount\":\"7\"}⟧"
      },
      {
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_organics|{\"amount\":\"10\"}⟧"
      }
     ],
     "roll": true
@@ -3970,16 +4203,16 @@
     "family_scales": true,
     "name": "⟦missions.mission_trade_convoy_name⟧",
     "desc": "⟦missions.mission_trade_convoy_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"520\"}⟧ + ⟦missions.reward_trust⟧",
     "ships": [
      "freighter"
     ],
     "sol_distance": 3,
     "duration": 6,
+    "at_once": [],
     "ap_cost": 2,
     "ap_available": 8,
     "organika": 9,
-    "organika_available": 172,
+    "organika_available": 169,
     "availability": "missing_knowledge",
     "gate": {
      "knowledge": "trade",
@@ -3994,13 +4227,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"520\"}⟧ + ⟦missions.reward_trust⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"728\"}⟧ + ⟦missions.reward_trust⟧"
      }
     ],
     "roll": true
@@ -4013,16 +4246,16 @@
     "family_scales": true,
     "name": "⟦missions.mission_aid_transport_name⟧",
     "desc": "⟦missions.mission_aid_transport_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"180\"}⟧ + ⟦missions.reward_trust⟧",
     "ships": [
      "freighter"
     ],
     "sol_distance": 2,
     "duration": 4,
+    "at_once": [],
     "ap_cost": 1,
     "ap_available": 8,
     "organika": 16,
-    "organika_available": 172,
+    "organika_available": 169,
     "availability": "ok",
     "gate": null,
     "target_type": null,
@@ -4032,13 +4265,13 @@
       "key": "easy",
       "label": "⟦missions.difficulty_easy⟧",
       "chance_pct": 95,
-      "reward_multiplier": 0.7
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"126\"}⟧ + ⟦missions.reward_trust⟧"
      },
      {
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"180\"}⟧ + ⟦missions.reward_trust⟧"
      }
     ],
     "roll": true
@@ -4051,17 +4284,17 @@
     "family_scales": true,
     "name": "⟦missions.mission_salvage_sweep_name⟧",
     "desc": "⟦missions.mission_salvage_sweep_desc⟧",
-    "reward_label": "⟦missions.reward_compounds|{\"amount\":\"6–10\"}⟧",
     "ships": [
      "freighter",
      "corvette"
     ],
     "sol_distance": 4,
     "duration": 8,
+    "at_once": [],
     "ap_cost": 3,
     "ap_available": 8,
     "organika": 12,
-    "organika_available": 172,
+    "organika_available": 169,
     "availability": "missing_knowledge",
     "gate": {
      "knowledge": "construction",
@@ -4076,13 +4309,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_compounds|{\"amount\":\"6–10\"}⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_compounds|{\"amount\":\"8–14\"}⟧"
      }
     ],
     "roll": true
@@ -4095,16 +4328,16 @@
     "family_scales": true,
     "name": "⟦missions.mission_escort_convoy_name⟧",
     "desc": "⟦missions.mission_escort_convoy_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"560\"}⟧",
     "ships": [
      "corvette"
     ],
     "sol_distance": 3,
     "duration": 6,
+    "at_once": [],
     "ap_cost": 2,
     "ap_available": 8,
     "organika": 9,
-    "organika_available": 172,
+    "organika_available": 169,
     "availability": "ok",
     "gate": null,
     "target_type": null,
@@ -4114,13 +4347,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"560\"}⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"784\"}⟧"
      }
     ],
     "roll": true
@@ -4133,16 +4366,16 @@
     "family_scales": true,
     "name": "⟦missions.mission_perimeter_patrol_name⟧",
     "desc": "⟦missions.mission_perimeter_patrol_desc⟧",
-    "reward_label": "⟦missions.reward_credits|{\"amount\":\"440\"}⟧ + ⟦missions.reward_trust⟧",
     "ships": [
      "corvette"
     ],
     "sol_distance": 3,
     "duration": 6,
+    "at_once": [],
     "ap_cost": 2,
     "ap_available": 8,
     "organika": 9,
-    "organika_available": 172,
+    "organika_available": 169,
     "availability": "missing_knowledge",
     "gate": {
      "knowledge": "defense",
@@ -4157,13 +4390,13 @@
       "key": "normal",
       "label": "⟦missions.difficulty_normal⟧",
       "chance_pct": 80,
-      "reward_multiplier": 1
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"440\"}⟧ + ⟦missions.reward_trust⟧"
      },
      {
       "key": "hard",
       "label": "⟦missions.difficulty_hard⟧",
       "chance_pct": 70,
-      "reward_multiplier": 1.4
+      "reward_label": "⟦missions.reward_credits|{\"amount\":\"616\"}⟧ + ⟦missions.reward_trust⟧"
      }
     ],
     "roll": true
@@ -4189,7 +4422,7 @@
   "tab": "log",
   "entries": [
    {
-    "id": 21,
+    "id": 22,
     "sol": 15,
     "event": "colony.passive_credits",
     "area": "colony",
@@ -4212,7 +4445,7 @@
     "text": "colony.passive_credits"
    },
    {
-    "id": 19,
+    "id": 20,
     "sol": 14,
     "event": "colony.passive_credits",
     "area": "colony",
@@ -4235,7 +4468,7 @@
     "text": "colony.passive_credits"
    },
    {
-    "id": 17,
+    "id": 18,
     "sol": 13,
     "event": "colony.passive_credits",
     "area": "colony",
@@ -4258,7 +4491,7 @@
     "text": "colony.passive_credits"
    },
    {
-    "id": 15,
+    "id": 16,
     "sol": 12,
     "event": "colony.passive_credits",
     "area": "colony",
@@ -4281,7 +4514,7 @@
     "text": "colony.passive_credits"
    },
    {
-    "id": 13,
+    "id": 14,
     "sol": 11,
     "event": "colony.passive_credits",
     "area": "colony",
@@ -4304,7 +4537,7 @@
     "text": "colony.passive_credits"
    },
    {
-    "id": 11,
+    "id": 12,
     "sol": 10,
     "event": "colony.passive_credits",
     "area": "colony",
@@ -4325,6 +4558,14 @@
      }
     ],
     "text": "colony.passive_credits"
+   },
+   {
+    "id": 11,
+    "sol": 9,
+    "event": "hangar.mission_completed",
+    "area": "colony",
+    "segments": [],
+    "text": "hangar.mission_completed"
    },
    {
     "id": 9,

@@ -431,7 +431,7 @@ html:root :is(.cantina-modal-close, .mobile-sheet__close):hover::before {
 }
 
 /* Selectable rows and cards: an accent marker slides in from the left, like a cursor on a list. */
-:is(.building-list-item, .hangar-mission-card, .cc-card-link, .nexusdb-item-title) {
+:is(.building-list-item, .cc-card-link, .nexusdb-item-title) {
     transition:
         box-shadow 0.18s var(--ease-out),
         translate 0.18s var(--ease-out),
@@ -439,12 +439,12 @@ html:root :is(.cantina-modal-close, .mobile-sheet__close):hover::before {
         border-color var(--duration-fast);
 }
 @media (hover: hover) {
-    :is(.building-list-item, .hangar-mission-card, .cc-card-link):hover:not(.building-list-item--disabled, .hangar-mission-card--locked) {
+    :is(.building-list-item, .cc-card-link):hover:not(.building-list-item--disabled) {
         box-shadow: inset 3px 0 0 var(--color-accent);
         translate: 2px 0;
     }
 }
-:is(.building-list-item, .hangar-mission-card, .cc-card-link):active:not(.building-list-item--disabled, .hangar-mission-card--locked) {
+:is(.building-list-item, .cc-card-link):active:not(.building-list-item--disabled) {
     translate: 2px 1px;
 }
 

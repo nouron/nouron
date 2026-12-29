@@ -37,6 +37,7 @@ function core(): Tile[] {
       isDeepScanned: false,
       resourceAmount: null,
       resourceMax: null,
+      findAmount: null,
     })),
   );
 }
@@ -86,6 +87,7 @@ export function newRun(seed: bigint): GameState {
     nextShipId: 1,
     missions: [],
     training: [],
+    salvageDue: 0,
     nexusImports: [],
     cantina: {
       offers: [],

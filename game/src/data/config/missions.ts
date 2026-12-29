@@ -51,13 +51,11 @@ export default {
       reward: { reveal_tiles: 2 },
       difficulties: ['easy', 'normal'],
     },
-    // T30 §13.3: salvage flight to a SCANNED real find (no remote scan, E4). Distance
-    // comes from the target's ring; no success roll (the find is known), wear only.
-    // Yield = round(find rg × game.finds.flight.yield_factor), carry per ships.*.find_carry.
+    // Salvage flight to a SCANNED real find. No success roll (the find is known), wear only. No distance: the price is
+    // game.finds.flight, the drone is back at once, the freighter on the next Sol (ships.*.find_salvage).
     // Does not count for task_expedition_coverage (hard missions only).
     mission_find_salvage: {
       ships: ['drone', 'freighter'],
-      sol_distance_by_ring: { 2: 1, 3: 2 }, // fallback max(1, ring − 1)
       requires: { target: 'find_tile' },
       target_type: 'find_tile',
       reward: { find_salvage: true },

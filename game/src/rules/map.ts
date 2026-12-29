@@ -102,6 +102,7 @@ function tile(q: number, r: number, ring: number, tileType: string, isExplored =
     isDeepScanned: false,
     resourceAmount: resourceMax,
     resourceMax,
+    findAmount: null,
   };
 }
 

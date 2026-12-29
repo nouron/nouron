@@ -7,6 +7,7 @@ import { apAvailable, capBonus } from '../src/rules/ap.ts';
 import { freeSupply, levelOf, levelupRegolith, placementCost, reservesFirstLevel } from '../src/rules/economy.ts';
 import { BAR, BIO_FACILITY, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, UPLINK_STATION } from '../src/rules/ids.ts';
 import { apForLevelup, dailySpent, discountedBuildingAp, knowledgeLevel } from '../src/rules/knowledge.ts';
+import { findLeft, isFind } from '../src/rules/findFlight.ts';
 import { present } from '../src/rules/presence.ts';
 import { unitPrice } from '../src/rules/trade.ts';
 import type { GameState, Tile } from '../src/state.ts';
@@ -108,15 +109,14 @@ export function freeZoneTile(b: BotSession): Tile | null {
   );
 }
 
-const isFind = (t: Tile) =>
-  t.eventType === 'find_small' || t.eventType === 'find_medium' || t.eventType === 'find_large';
 export const scannedFinds = (b: BotSession) =>
-  tilesByRing(b)
-    .filter((t) => t.isDeepScanned && isFind(t))
-    .map((tile) => {
-      const type = tile.eventType as keyof typeof config.game.finds.types;
-      return { tile, type, def: config.game.finds.types[type], action: findAction(b.state, tile, type) };
-    });
+  tilesByRing(b).flatMap((tile) => {
+    const type = tile.eventType;
+    if (!tile.isDeepScanned || !isFind(type)) return [];
+    const def = config.game.finds.types[type];
+    const loads = Math.ceil(findLeft(tile, type) / def.load);
+    return [{ tile, type, def, loads, action: findAction(b.state, tile, type) }];
+  });
 
 const shipRules = (shipId: number) => {
   const found = Object.values(config.ships).find((s) => s.id === shipId);

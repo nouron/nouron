@@ -167,7 +167,7 @@
 				<div>
 					<dt>{t('colony.find_label')}</dt>
 					<dd>
-						{#if tile.find.false}{t('colony.find_false_notice')}{:else}<Res plain res="RG" amount={tile.find.rg} />{/if}
+						{#if tile.find.false}{t('colony.find_false_notice')}{:else}<Res plain res="RG" amount={tile.find.rg} />{#if tile.find.rg < tile.find.rg_total}{` / ${tile.find.rg_total}`}{/if}{/if}
 					</dd>
 				</div>
 			{/if}

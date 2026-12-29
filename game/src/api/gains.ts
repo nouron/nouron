@@ -168,7 +168,8 @@ const OTHER_GAINS: Partial<Record<number, Gain[]>> = {
       total: (level) => Object.values(paths.family_unlock_hangar_level).filter((required) => level >= required).length,
       text: 'training_kinds',
     },
-    { total: from(game.finds.flight.min_hangar_level.find_large, 1), text: 'find_large', unlock: true },
+    // The freighter comes with this level.
+    { total: from(2, 1), text: 'find_all', unlock: true },
   ],
   [BAR]: [
     { total: perLevel(game.bar.level_max_concurrent), text: 'bar_offers' },
@@ -403,7 +404,7 @@ const shipGains = (key: ShipKey): Gain[] => {
     { total: () => ship.nexus_cost, text: 'ship_price', cls: 'Cr' },
     { total: () => ship.nexus_delivery_ticks, text: 'ship_delivery' },
     { total: () => ship.wear_per_sol, text: 'ship_wear' },
-    ...ship.find_carry.map((size): Gain => ({ total: from(1, 1), text: size, unlock: true })),
+    ...(ship.find_salvage ? [{ total: from(1, 1), text: `find_${ship.find_salvage}`, unlock: true }] : []),
   ];
 };
 export const isShip = (key: string): key is ShipKey => key in config.ships;

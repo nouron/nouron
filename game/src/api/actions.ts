@@ -82,7 +82,6 @@ function tileAction(type: 'explore' | 'deepScan' | 'salvage') {
       body: {
         ok: true,
         tile: tileView(state, tile, t),
-        ...(type === 'salvage' ? { completed: true } : {}),
         ...currentAp(state),
         activeHint: hintView(state, session.profile, t),
       },

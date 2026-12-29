@@ -5,13 +5,11 @@ import { record } from '../events.ts';
 import type { GameState } from '../state.ts';
 import { apAvailable, spendAp } from './ap.ts';
 import { levelOf, supplyCap } from './economy.ts';
-import { COMMAND_CENTER, HANGAR, UPLINK_STATION } from './ids.ts';
-import { findInFlight } from './findFlight.ts';
+import { COMMAND_CENTER, UPLINK_STATION } from './ids.ts';
+import { findInFlight, isFind, nextLoad, takeFind } from './findFlight.ts';
 import { dailySpent, recordDaily } from './knowledge.ts';
-import { booked } from './ledger.ts';
 
 const FREE_SCAN_KEY = 'free_scan';
-const FINDS = ['find_small', 'find_medium', 'find_large'] as const;
 
 function fail(code: string): never {
   throw new RuleError(code);
@@ -34,24 +32,20 @@ export function deepScan(state: GameState, q: number, r: number): void {
   record(state, 'colony.tile_deep_scanned');
 }
 
-/** Without a hangar the colony digs out a scanned find itself. */
+/** The colony digs out one load of a scanned find itself; it arrives with the next Sol. */
 export function salvageFind(state: GameState, q: number, r: number): void {
   const tile = tileAt(state, q, r) ?? fail('tile_not_found');
   if (!tile.isDeepScanned) fail('not_scanned');
   const type = tile.eventType;
-  if (!type?.startsWith('find_')) fail('no_find');
   if (type === 'find_false') fail('find_false');
+  if (!isFind(type)) fail('no_find');
   if (findInFlight(state, q, r)) fail('find_in_flight');
-  if (levelOf(state, HANGAR) >= 1) fail('salvage_by_flight');
-  const found = FINDS.find((t) => t === type) ?? fail('no_find');
-  const { ap, rg } = config.game.finds.types[found];
+  const { ap } = config.game.finds.types[type];
   if (apAvailable(state) < ap) fail('no_nav_ap');
   spendAp(state, ap);
-  state.resources.regolith += rg;
-  booked('find_self', rg);
-  tile.eventType = null;
-  tile.isDeepScanned = false;
-  record(state, 'colony.tile_salvaged', { rg });
+  const rg = nextLoad(tile, type);
+  state.salvageDue += rg;
+  takeFind(tile, type, rg);
 }
 
 /** One stipend per Sol; its trust counts at the next Sol change. */

@@ -5,6 +5,8 @@
 - Labor und Techtree sind zwei Bildschirme (Owner-Playtest): Das Labor zeigt alle Kenntnisse mit Stufe und Fortschritt, nur dort wird geforscht. Der Techtree zeigt Voraussetzungen und führt von jeder Karte zum passenden Bildschirm (Karte, Labor, Hangar, Berater); bauen, forschen und einstellen kann man dort nicht mehr. Er steht jetzt im Menü „Kolonie“.
 - Cantina: Wer eine Kenntnis für Bonus-AP wählt (Tomas, Sarka, Deva), sieht ihre Stufe und ihren Fortschritt, ohne Labor nur grob in Worten.
 - Kommandozentrale: Startdarlehen und Gewinnbeteiligung des Nexus stehen getrennt, das Ziel heißt „Nexus auszahlen“. Der Run-Fortschritt zeigt bei getilgter Schuld „Keine“ statt eines Zählers bis zum Schuldenlimit; mit Schulden steht das Limit als Satz darunter.
+- Bergung neu geordnet: Funde sind etwas größer und bestehen aus mehreren Ladungen. Von Hand kostet eine Ladung 1 AP mehr als bisher und kommt am nächsten Sol, die Drohne holt sie günstiger und sofort, der Frachter bringt den ganzen Fund am nächsten Sol. Ein Hangar nimmt die Bergung von Hand nicht mehr weg.
+- Missionen starten mit einem Klick: Jede Mission zeigt zwei quadratische Knöpfe mit Schwierigkeit, Erfolgschance, tatsächlichem Ertrag und Kosten. Beim Bergungsflug ist der ergiebigste Fund vorgewählt.
 
 ## 2026-12-28
 

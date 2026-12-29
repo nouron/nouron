@@ -444,10 +444,10 @@ function wornShip(b: BotSession): w.Ship | null {
 
 function findFlight(b: BotSession) {
   const need = foodNeed(b.state);
-  const flights = w.scannedFinds(b).flatMap(({ tile, def, action }) => {
-    if (action.action !== 'flight' || !('costs' in action)) return [];
+  const flights = w.scannedFinds(b).flatMap(({ tile, action }) => {
+    if (action.action !== 'flight') return [];
     if (w.ap(b) < action.costs.ap_cost || w.organics(b) - action.costs.organika < need) return [];
-    return [{ rg: def.rg, bay: action.bay, q: tile.q, r: tile.r }];
+    return [{ rg: action.yield.total, bay: action.bay, q: tile.q, r: tile.r }];
   });
   return flights.sort((x, y) => y.rg - x.rg)[0] ?? null;
 }
@@ -668,7 +668,7 @@ function investFind(b: BotSession): Tile | null {
   const best = w
     .scannedFinds(b)
     .filter((f) => f.action.action === 'self_salvage' && f.def.ap <= w.ap(b))
-    .sort((x, y) => y.def.rg / y.def.ap - x.def.rg / x.def.ap)[0];
+    .sort((x, y) => y.def.load / y.def.ap - x.def.load / x.def.ap)[0];
   return best?.tile ?? null;
 }
 

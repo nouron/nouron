@@ -648,13 +648,6 @@ dialog.leveldown-dialog .leveldown-dialog__list li.leveldown-dialog__warn {
     flex-shrink: 0;
 }
 
-/* Short hint under a build card's cost row (e.g. hangar: finds go by ship). */
-.building-list-notice {
-    margin: 0.25rem 0 0;
-    font-size: 0.68rem;
-    color: var(--color-text-secondary);
-}
-
 /* ── Signal chip ─────────────────────────────────────────────────────────── */
 
 .chip--signal {

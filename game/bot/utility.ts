@@ -202,6 +202,8 @@ function selfSufficiencyGrowth(b: BotSession, ctx: Ctx, row: w.Row): number {
 }
 
 /** The prosperity objective needs trust above a band for many Sols in a row: worth more until there is a margin. */
+const FLIGHT_AP = config.game.finds.flight.ap_cost;
+
 function prosperity(b: BotSession, ctx: Ctx, trust: number): number {
   if (trust <= 0 || !weighted(ctx, 'task_colony_prosperity')) return 0;
   const { min_band: key } = config.game.run.tasks.task_colony_prosperity;
@@ -209,23 +211,18 @@ function prosperity(b: BotSession, ctx: Ctx, trust: number): number {
   return b.state.resources.trust < wanted ? (ctx.weights.w_objective * trust) / (2 * TRUST_MARGIN) : 0;
 }
 
+/** AP the scanned finds take less once this hangar level stands: drone loads from level 1, the freighter from level 2. */
 function waitingFindValue(b: BotSession, ctx: Ctx, target: number): number {
-  let value = 0;
-  let large = 0;
-  for (const { type, def, action } of w.scannedFinds(b)) {
-    if (!['needs_level', 'ship_inactive'].includes(action.reason)) continue;
-    if (('needs_level' in action ? (action.needs_level ?? 0) : 0) > target) continue;
-    if (type === 'find_large') large += def.rg;
-    else value += def.rg;
-  }
-  if (large > 0) {
-    const { freighter } = config.ships;
-    value += b.state.ships.some((s) => s.shipId === freighter.id)
-      ? large
-      : Math.max(0, large - freighter.nexus_cost * ctx.prices.credits);
-  }
-  return value;
+  if (target > 2) return 0;
+  if (target === 1) return ctx.lambdaAp * sum(w.scannedFinds(b).map((f) => f.loads * (f.def.ap - FLIGHT_AP)));
+  const { freighter } = config.ships;
+  const owned = b.state.ships.some((s) => s.shipId === freighter.id);
+  return Math.max(0, freighterFindValue(b, ctx) - (owned ? 0 : freighter.nexus_cost * ctx.prices.credits));
 }
+
+/** One freighter flight per find instead of one drone flight per load. */
+const freighterFindValue = (b: BotSession, ctx: Ctx): number =>
+  ctx.lambdaAp * FLIGHT_AP * sum(w.scannedFinds(b).map((f) => f.loads - 1));
 
 /** What a level of this building unlocks beyond itself. */
 function unlock(b: BotSession, ctx: Ctx, id: number, target: number): number {
@@ -630,12 +627,7 @@ const freighterSource = (band: number): Source => ({
       (ctx.objectives.has('task_credit_reserve') && ctx.credits < reserve)
     )
       return [];
-    const value = sum(
-      w
-        .scannedFinds(b)
-        .filter((f) => f.action.reason === 'needs_freighter')
-        .map((f) => f.def.rg),
-    );
+    const value = freighterFindValue(b, ctx);
     if (value <= 0) return [];
     const terms = { finds: value, cost_credits: -freighter.nexus_cost * ctx.prices.credits };
     const estimate = { terms, apCost: 1, regolithCost: 0, cycleAp: 0 };

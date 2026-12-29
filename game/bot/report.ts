@@ -106,25 +106,6 @@ function organics(b: BotSession, entries: LogEntry[]) {
   return { sources, consumption };
 }
 
-function findWaits(b: BotSession) {
-  const reasons: Partial<Record<string, keyof typeof waits>> = {
-    needs_level: 'needs_level',
-    needs_freighter: 'needs_freighter',
-    ship_inactive: 'needs_level',
-    ship_busy: 'ship_busy',
-    ship_worn: 'no_ship_ready',
-    no_ship: 'no_ship_ready',
-  };
-  const waits = { needs_level: 0, needs_freighter: 0, ship_busy: 0, no_ship_ready: 0, zone_blocked: 0 };
-  for (const { tile, action } of w.scannedFinds(b)) {
-    const key = reasons[action.reason];
-    if (!key) continue;
-    waits[key]++;
-    if ((key === 'needs_level' || key === 'needs_freighter') && tile.isColonyZone) waits.zone_blocked++;
-  }
-  return waits;
-}
-
 function objectiveMetrics(b: BotSession) {
   const { state } = b;
   const excluded: number[] = [config.knowledge.geology.id, config.knowledge.agronomy.id];
@@ -197,7 +178,6 @@ function snapshotOf(b: BotSession, ledger: LedgerRow) {
     cc_level: levelOf(state, COMMAND_CENTER),
     advisors: state.advisors.length,
     regolith_sources: regolithSources(ledger.in),
-    find_waits: findWaits(b),
     objective_metrics: objectiveMetrics(b),
     organics_sources: food.sources,
     organics_consumption: food.consumption,

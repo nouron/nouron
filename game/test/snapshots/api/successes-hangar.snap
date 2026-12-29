@@ -120,8 +120,7 @@
       "⟦missions.mission_find_salvage_name⟧",
       "⟦missions.mission_data_sweep_name⟧",
       "⟦missions.mission_long_range_expedition_name⟧",
-      "⟦techtree.gain_find_small⟧",
-      "⟦techtree.gain_find_medium⟧"
+      "⟦techtree.gain_find_load⟧"
      ],
      "unlocks_next": [],
      "description": "⟦ships.drone_desc⟧",
@@ -136,6 +135,13 @@
      "active_mission": null,
      "required_hangar_level": 1,
      "readiness": {
+      "0": {
+       "ready": true,
+       "wear": 1.5,
+       "sp_after": 3.5,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      },
       "1": {
        "ready": true,
        "wear": 3,
@@ -212,8 +218,7 @@
       "⟦missions.mission_find_salvage_name⟧",
       "⟦missions.mission_data_sweep_name⟧",
       "⟦missions.mission_long_range_expedition_name⟧",
-      "⟦techtree.gain_find_small⟧",
-      "⟦techtree.gain_find_medium⟧"
+      "⟦techtree.gain_find_load⟧"
      ],
      "unlocks_next": [],
      "description": "⟦ships.drone_desc⟧",
@@ -228,6 +233,13 @@
      "active_mission": null,
      "required_hangar_level": 1,
      "readiness": {
+      "0": {
+       "ready": true,
+       "wear": 1.5,
+       "sp_after": 18.5,
+       "repair_clicks": 0,
+       "repair_ap": 0
+      },
       "1": {
        "ready": true,
        "wear": 3,
@@ -321,8 +333,7 @@
      "⟦missions.mission_find_salvage_name⟧",
      "⟦missions.mission_data_sweep_name⟧",
      "⟦missions.mission_long_range_expedition_name⟧",
-     "⟦techtree.gain_find_small⟧",
-     "⟦techtree.gain_find_medium⟧"
+     "⟦techtree.gain_find_load⟧"
     ],
     "unlocks_next": [],
     "description": "⟦ships.drone_desc⟧",
@@ -337,6 +348,13 @@
     "active_mission": null,
     "required_hangar_level": 1,
     "readiness": {
+     "0": {
+      "ready": true,
+      "wear": 1.5,
+      "sp_after": 9.5,
+      "repair_clicks": 0,
+      "repair_ap": 0
+     },
      "1": {
       "ready": true,
       "wear": 3,

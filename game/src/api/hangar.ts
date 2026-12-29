@@ -3,8 +3,8 @@ import { config, reference } from '../data.ts';
 import { act, type Action } from '../rules/actions.ts';
 import { apAvailable, capBonus, isLocked } from '../rules/ap.ts';
 import { levelOf } from '../rules/economy.ts';
-import { findInFlight } from '../rules/findFlight.ts';
-import { missionAp, provisions, successChance, type Difficulty } from '../rules/hangar.ts';
+import { findInFlight, findLeft, nextLoad } from '../rules/findFlight.ts';
+import { flightSols, missionAp, provisions, returnTick, successChance, type Difficulty } from '../rules/hangar.ts';
 import { COMMAND_CENTER, HANGAR } from '../rules/ids.ts';
 import { dailySpent, type KnowledgeKey, knowledgeLevel } from '../rules/knowledge.ts';
 import { yieldFactor } from '../rules/training.ts';
@@ -24,7 +24,6 @@ interface Reward {
 interface Mission {
   ships: string[];
   sol_distance?: number;
-  sol_distance_by_ring?: Record<string, number>;
   requires: { knowledge?: Partial<Record<KnowledgeKey, number>> } | never[];
   target_type?: string;
   reward: Reward;
@@ -45,7 +44,7 @@ const maxStatus = (): number => config.game.ship_repair.max_status_points;
 const round2 = (n: number): number => Math.round(n * 100) / 100;
 
 function readiness(shipId: number, statusPoints: number, distance: number) {
-  const wear = round2((shipEntry(shipId)?.[1].wear_per_sol ?? 1) * 2 * distance);
+  const wear = round2((shipEntry(shipId)?.[1].wear_per_sol ?? 1) * flightSols(distance));
   const after = round2(statusPoints - wear);
   const perClick = Math.max(1, config.game.ship_repair.sp_per_click);
   const clicks = after > 0 ? 0 : Math.floor(-after / perClick) + 1;
@@ -58,14 +57,7 @@ function readiness(shipId: number, statusPoints: number, distance: number) {
   };
 }
 
-const distances = [
-  ...new Set(
-    Object.values(catalog).flatMap((m) => [
-      ...(m.sol_distance === undefined ? [] : [m.sol_distance]),
-      ...Object.values(m.sol_distance_by_ring ?? {}),
-    ]),
-  ),
-];
+const distances = [...new Set(Object.values(catalog).map((m) => m.sol_distance ?? 0))];
 
 function hangarRow(state: GameState) {
   return state.buildings.filter((b) => b.buildingId === HANGAR).sort((a, b) => a.instanceId - b.instanceId)[0];
@@ -80,7 +72,7 @@ function missionView(state: GameState, ship: Ship, bay: number, t: Translate) {
   return {
     mission_key: m.key,
     mission_name: t(`missions.${m.key}_name`),
-    return_tick: m.dispatchTick + 2 * m.solDistance,
+    return_tick: returnTick(m),
     bay,
     ship_id: ship.shipId,
     sol_distance: m.solDistance,
@@ -163,7 +155,8 @@ function rewardLabel(reward: Reward, factor: number, t: Translate): string {
     const amount = reward[key] as number | [number, number] | undefined;
     if (amount === undefined) return [];
     const text = Array.isArray(amount) ? `${scale(amount[0])}–${scale(amount[1])}` : scale(amount);
-    return [t(`missions.reward_${key}`, { amount: text })];
+    const one = key === 'reveal_tiles' && text === '1' ? '_one' : '';
+    return [t(`missions.reward_${key}${one}`, { amount: text })];
   });
   if (reward.find_salvage) parts.push(t('missions.reward_find_salvage'));
   if (reward.trust_event !== undefined) parts.push(t('missions.reward_trust'));
@@ -174,11 +167,6 @@ function scales(reward: Reward): boolean {
   if (reward.loot_table?.some(scales)) return true;
   return ['credits', 'regolith', 'compounds', 'organics', 'research_ap', 'reveal_tiles'].some((k) => k in reward);
 }
-
-const findDistance = (ring: number): number => {
-  const byRing: Partial<Record<string, number>> = catalog[FIND]?.sol_distance_by_ring ?? {};
-  return byRing[String(ring)] ?? Math.max(1, ring - 1);
-};
 
 function targets(state: GameState, type: string, t: Translate) {
   if (type === 'knowledge') {
@@ -194,31 +182,13 @@ function targets(state: GameState, type: string, t: Translate) {
     .flatMap((tile) => {
       const find = FIND_TYPES.find((f) => f === tile.eventType);
       if (!find || findInFlight(state, tile.q, tile.r)) return [];
-      const distance = findDistance(tile.ring);
-      const rg = config.game.finds.types[find].rg;
+      // What each ship brings home from here.
       const carry = Object.fromEntries(
-        (catalog[FIND]?.ships ?? []).map((key) => [
-          key,
-          (config.ships as Partial<Record<string, { find_carry: readonly string[] }>>)[key]?.find_carry.includes(
-            find,
-          ) ?? false,
-        ]),
+        Object.entries(config.ships).flatMap(([key, { find_salvage: brings }]) =>
+          brings === null ? [] : [[key, brings === 'all' ? findLeft(tile, find) : nextLoad(tile, find)]],
+        ),
       );
-      return [
-        {
-          q: tile.q,
-          r: tile.r,
-          ring: tile.ring,
-          find_type: find,
-          sol_distance: distance,
-          ap_cost: config.game.finds.flight.ap_cost,
-          organika: distance * config.game.finds.flight.organika_per_sol,
-          duration: 2 * distance,
-          return_sol: state.tick + 2 * distance,
-          carry,
-          yield: { base: rg, total: rg },
-        },
-      ];
+      return [{ q: tile.q, r: tile.r, ring: tile.ring, find_type: find, carry }];
     });
 }
 
@@ -228,7 +198,7 @@ const familyOf = (missionKey: string): string | null =>
 function missionCatalog(state: GameState, t: Translate) {
   const ap = apAvailable(state);
   return Object.entries(catalog).map(([key, mission]) => {
-    let distance = mission.sol_distance ?? 0;
+    const distance = mission.sol_distance ?? 0;
     const gate = Array.isArray(mission.requires)
       ? undefined
       : (Object.entries(mission.requires.knowledge ?? {}) as [KnowledgeKey, number][])[0];
@@ -245,15 +215,10 @@ function missionCatalog(state: GameState, t: Translate) {
     const list = type === null ? null : targets(state, type, t);
     if (list) {
       if (availability === 'ok' && list.length === 0) availability = 'missing_target';
-      if (type === 'find_tile') {
-        distance =
-          list.length === 0
-            ? findDistance(2)
-            : Math.min(...list.map((x) => ('sol_distance' in x ? x.sol_distance : 0)));
-      }
     }
-    const apCost = missionAp(state, distance);
-    const organics = provisions(state, mission, distance);
+    const flight = key === FIND ? config.game.finds.flight : null;
+    const apCost = flight?.ap_cost ?? missionAp(state, distance);
+    const organics = flight?.organika ?? provisions(state, mission, distance);
     if (availability === 'ok' && apCost > ap) availability = 'missing_ap';
     if (availability === 'ok' && organics > state.resources.organics) availability = 'missing_organika';
     const rolls = mission.roll !== false;
@@ -267,10 +232,11 @@ function missionCatalog(state: GameState, t: Translate) {
       family_scales: family !== null && scales(mission.reward),
       name: t(`missions.${key}_name`),
       desc: t(`missions.${key}_desc`),
-      reward_label: rewardLabel(mission.reward, yieldFactor(state, key), t),
       ships: mission.ships,
       sol_distance: distance,
-      duration: 2 * distance,
+      duration: flightSols(distance),
+      /** Ships that are back at once instead. */
+      at_once: flight ? mission.ships.filter((s) => !isShip(s) || config.ships[s].find_salvage === 'load') : [],
       ap_cost: apCost,
       ap_available: ap,
       organika: organics,
@@ -283,7 +249,7 @@ function missionCatalog(state: GameState, t: Translate) {
         key: d,
         label: t(`missions.difficulty_${d}`),
         chance_pct: rolls ? Math.round(successChance(state, mission, d) * 100) : 100,
-        reward_multiplier: rolls ? multipliers[d] : 1,
+        reward_label: rewardLabel(mission.reward, yieldFactor(state, key) * (rolls ? multipliers[d] : 1), t),
       })),
       roll: rolls,
     };
@@ -428,11 +394,7 @@ function refusal(code: string, action: Action, state: GameState, t: Translate): 
         return t('colony.hangar_ship_inactive', { level: Math.max(requiredLevel(ship.shipId), action.bay, 1) });
       }
       if (code === 'ship_too_worn' && ship) {
-        const tile = state.tiles.find((x) => x.q === action.q && x.r === action.r);
-        const distance =
-          action.missionKey === FIND && tile
-            ? findDistance(tile.ring)
-            : (catalog[action.missionKey]?.sol_distance ?? 0);
+        const distance = catalog[action.missionKey]?.sol_distance ?? 0;
         const r = readiness(ship.shipId, ship.statusPoints, distance);
         return t('missions.error_ship_too_worn', { current: ship.statusPoints, wear: r.wear, ap: r.repair_ap });
       }
