@@ -48,3 +48,19 @@ Gleiche 32 Karten, 288 Läufe, verglichen mit M36. Die Änderungen wurden zusamm
 - **Wirkung:** In 41 Läufen ging mindestens eines der drei Gebäude kaputt, 8 davon verliefen danach anders. Die Bots reparieren fast immer am nächsten Sol; nur eine Cantina blieb einen weiteren Sol liegen.
 - **Wie oft Gebäude kaputtgehen** (neu im Bericht, `broken`): in 167 von 288 Läufen (80/50/37). Am häufigsten Uplink-Station (240-mal in 144 Läufen) und Wohnhabitat (143-mal in 74 Läufen), dann Cantina 25, Hangar 14, Labor 12, Harvester 7, Agrardom 6, Leitstelle 1.
 - **Grenze:** Die Messung sagt nichts über Spieler, die ein kaputtes Gebäude liegen lassen.
+
+## Nachtrag M39: Kaputte Gebäude arbeiten nicht
+
+288 Läufe auf denselben 32 Karten wie M38. Änderungen zusammen gemessen: Uplink-Station, Leitstelle, Krankenstation und Handelsposten stehen kaputt still, der kaputte Agrardom verliert den Agronomie-Bonus, kaputte Gebäude lassen sich nicht sichern. Erwartet: Siege innerhalb der Streuung (±6 je Spielweise).
+
+| gemessen (`aimless` / `default` / `focus`, je 96) | M38 | M39 |
+|---|---|---|
+| Siege | 14 / 39 / 87 | 14 / 36 / 87 |
+| Läufe mit Hunger | 64 / 41 / 20 | 63 / 45 / 19 |
+| Tiefstes Vertrauen | 29 / 28 / 39 | 29 / 42 / 39 |
+| Credits im Mittel über den Lauf | 1350 / 1430 / 1415 | 1346 / 1411 / 1416 |
+
+- **Siege:** Drei `default`-Läufe gehen verloren, keiner wird gewonnen. Das liegt innerhalb der Streuung, die Richtung passt aber zur Änderung (etwas schwerer).
+- **Wirkung:** 140 von 288 Läufen verlaufen anders (71 / 41 / 28). Der Beginn der Phase 2 ist in allen Läufen gleich.
+- **Ausfälle:** Uplink-Station 234-mal, Wohnhabitat 154-mal, die übrigen wie in M38. Die Bots reparieren weiter fast immer im nächsten Sol.
+- **Grenze:** Die Messung sagt weiter nichts über Spieler, die ein kaputtes Gebäude liegen lassen.
