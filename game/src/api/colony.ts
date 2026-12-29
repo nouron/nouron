@@ -5,12 +5,12 @@ import {
   buildingConfig,
   freeSupply,
   levelOf,
-  workingLevel,
   levelupAp,
   levelupRegolith,
   placementCost,
   repairStep,
   reservesFirstLevel,
+  workingLevel,
 } from '../rules/economy.ts';
 import type { Building } from '../rules/economy.ts';
 import { FIND_MISSION, findLeft, isFind, nextLoad } from '../rules/findFlight.ts';
@@ -240,7 +240,8 @@ function colonyData({ session, t }: Ctx) {
   const { state } = run;
   const tiles = tileViews(state, t);
   const freeScan =
-    levelOf(state, UPLINK_STATION) >= config.game.finds.free_scan_uplink_level && dailySpent(state, 'free_scan') === 0;
+    workingLevel(state, UPLINK_STATION) >= config.game.finds.free_scan_uplink_level &&
+    dailySpent(state, 'free_scan') === 0;
 
   return {
     body: {

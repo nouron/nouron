@@ -1244,11 +1244,11 @@
    "39 repay_nexus_loan /colony/nexus/repay true 7 39 227 d751713988987e9331980363e24189ce",
    "39 dispatch_credit_mission /colony/hangar/2/dispatch true 6 39 211 ebceaa8d2413b18986d9ceff084d54dc",
    "39 dispatch_credit_mission /colony/hangar/3/dispatch true 5 39 195 ebceaa8d2413b18986d9ceff084d54dc",
-   "39 repair_maintenance /colony/building/repair true 4 36 195 caee3e576a01b1078c062cff758448e9",
-   "39 repair_maintenance /colony/building/repair true 3 33 195 a9459128edda6f3a766ed111ef3eb287",
-   "39 invest_production /colony/building/invest true 2 8 195 20a1c27453fe3fe8a238b3ab0d697c74",
-   "39 invest_production /colony/building/invest true 1 8 195 20a1c27453fe3fe8a238b3ab0d697c74",
-   "39 invest_production /colony/building/invest true 0 8 195 20a1c27453fe3fe8a238b3ab0d697c74"
+   "39 invest_production /colony/building/invest true 4 14 195 20a1c27453fe3fe8a238b3ab0d697c74",
+   "39 invest_production /colony/building/invest true 3 14 195 20a1c27453fe3fe8a238b3ab0d697c74",
+   "39 invest_production /colony/building/invest true 2 14 195 20a1c27453fe3fe8a238b3ab0d697c74",
+   "39 repair_maintenance /colony/building/repair true 1 11 195 caee3e576a01b1078c062cff758448e9",
+   "39 repair_maintenance /colony/building/repair true 0 8 195 a9459128edda6f3a766ed111ef3eb287"
   ]
  }
 ]

@@ -4,7 +4,7 @@ import { buildingById, config } from '../data.ts';
 import { record } from '../events.ts';
 import type { GameState } from '../state.ts';
 import { apAvailable, spendAp } from './ap.ts';
-import { levelOf, supplyCap } from './economy.ts';
+import { supplyCap, workingLevel } from './economy.ts';
 import { COMMAND_CENTER, HARVESTER, UPLINK_STATION } from './ids.ts';
 import { findInFlight, isFind, nextLoad, takeFind } from './findFlight.ts';
 import { dailySpent, recordDaily } from './knowledge.ts';
@@ -23,7 +23,7 @@ export function deepScan(state: GameState, q: number, r: number): void {
   if (tile.eventType === null) fail('no_signal');
   if (tile.isDeepScanned) fail('already_scanned');
   const from = config.game.finds.free_scan_uplink_level;
-  const free = levelOf(state, UPLINK_STATION) >= from && dailySpent(state, FREE_SCAN_KEY) === 0;
+  const free = workingLevel(state, UPLINK_STATION) >= from && dailySpent(state, FREE_SCAN_KEY) === 0;
   const cost = free ? 0 : config.game.finds.scan_ap;
   if (apAvailable(state) < cost) fail('no_nav_ap');
   tile.isDeepScanned = true;

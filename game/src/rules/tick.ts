@@ -4,7 +4,7 @@ import { isLocked } from './ap.ts';
 import { buildingById, config } from '../data.ts';
 import { record } from '../events.ts';
 import type { GameState } from '../state.ts';
-import { freeSupply, isBroken, levelOf, statusValue, supplyCap, workplaces } from './economy.ts';
+import { freeSupply, isBroken, levelOf, statusValue, supplyCap, workingLevel, workplaces } from './economy.ts';
 import { BIO_FACILITY, COMMAND_CENTER, HARVESTER, SECURITY_HUB, UPLINK_STATION } from './ids.ts';
 import { encounters } from './encounters.ts';
 import { cantinaSol } from './cantina.ts';
@@ -22,7 +22,7 @@ import { booked } from './ledger.ts';
 const round = (value: number): number => Math.sign(value) * Math.round(Math.abs(value));
 
 function decay(state: GameState): void {
-  const hubLevel = levelOf(state, SECURITY_HUB);
+  const hubLevel = workingLevel(state, SECURITY_HUB);
   // By id, like Laravel walks its rows: the log lists the drops in this order.
   const rows = [...state.buildings].sort((a, b) => a.buildingId - b.buildingId || a.instanceId - b.instanceId);
   for (const b of rows) {
@@ -78,7 +78,7 @@ function production(state: GameState): void {
   const share = staffingShare(state);
   harvest(state, share);
 
-  if (levelOf(state, BIO_FACILITY) > 0) {
+  if (workingLevel(state, BIO_FACILITY) > 0) {
     const curve: Record<string, number> = config.game.agronomy_agrardom_bonus_per_level;
     state.resources.organics += round(curveYield(curve, knowledgeLevel(state, 'agronomy')) * share);
   }
@@ -138,7 +138,7 @@ export function eventTrust(state: GameState): number {
   const assigned: Partial<Record<string, string>> = config.game.trust.event_profile;
   // Several events of one type on one Sol count once.
   const unique = new Map(state.trustEvents.map((e) => [`${e.type}|${e.tick}`, e]));
-  const mitigation = levelOf(state, SECURITY_HUB) > 0 ? config.buildings.securityHub.trust_event_mitigation : 0;
+  const mitigation = workingLevel(state, SECURITY_HUB) > 0 ? config.buildings.securityHub.trust_event_mitigation : 0;
 
   let sum = 0;
   for (const { type, tick } of unique.values()) {
@@ -205,12 +205,12 @@ function trust(state: GameState): void {
 function credits(state: GameState): void {
   if (levelOf(state, COMMAND_CENTER) <= 0) return;
   const { nexus_subsidy: subsidy, relay_bonus_per_uplink_level: relay } = config.game.credits;
-  const total = subsidy + levelOf(state, UPLINK_STATION) * relay;
+  const total = subsidy + workingLevel(state, UPLINK_STATION) * relay;
   state.resources.credits += total;
   if (total > 0) {
     record(state, 'colony.passive_credits', {
       subsidy,
-      relay_bonus: levelOf(state, UPLINK_STATION) * relay,
+      relay_bonus: workingLevel(state, UPLINK_STATION) * relay,
       total,
     });
   }

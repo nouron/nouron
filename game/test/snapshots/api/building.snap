@@ -1808,6 +1808,7 @@
   ],
   "trustEvents": [],
   "uplinkLevel": 0,
+  "uplinkBroken": false,
   "nexusImport": {
    "resources": {
     "3": {

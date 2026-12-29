@@ -97,16 +97,16 @@ function resourceFlow(state: GameState) {
   const share = staffingShare(state);
   const farm = state.buildings.find((b) => b.buildingId === AGRARDOME);
   const bonus =
-    farm && farm.level > 0
+    farm && farm.level > 0 && !isBroken(farm)
       ? Math.round(curveYield(config.game.agronomy_agrardom_bonus_per_level, knowledgeLevel(state, 'agronomy')) * share)
       : 0;
   const { harvest, need } = organicsBalance(state);
-  const agrardom = farm && farm.level > 0 ? harvest - bonus : 0;
+  const agrardom = farm && farm.level > 0 && !isBroken(farm) ? harvest - bonus : 0;
   const consumption = Math.min(state.resources.organics + agrardom + bonus, need);
 
   const running = levelOf(state, COMMAND_CENTER) > 0;
   const subsidy = running ? config.game.credits.nexus_subsidy : 0;
-  const relay = running ? levelOf(state, UPLINK_STATION) * config.game.credits.relay_bonus_per_uplink_level : 0;
+  const relay = running ? workingLevel(state, UPLINK_STATION) * config.game.credits.relay_bonus_per_uplink_level : 0;
   const perRank: Partial<Record<string, number>> = config.game.advisor.upkeep;
   const upkeep = state.advisors.reduce((sum, a) => sum + (perRank[String(a.rank)] ?? 10), 0);
 

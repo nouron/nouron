@@ -59,7 +59,7 @@ export const rows = (b: BotSession, buildingId: number): Row[] =>
 export const isPlaced = (b: BotSession, buildingId: number): boolean =>
   b.state.buildings.some((x) => x.buildingId === buildingId && x.tileX !== null);
 export const agrardomPlaced = (b: BotSession): boolean => isPlaced(b, BIO_FACILITY);
-export const uplinkStanding = (b: BotSession): boolean => level(b, UPLINK_STATION) >= 1;
+export const uplinkStanding = (b: BotSession): boolean => workingLevel(b.state, UPLINK_STATION) >= 1;
 
 export const maxLevelReached = (row: Row): boolean => {
   const max = buildingById(row.buildingId).maxLevel;

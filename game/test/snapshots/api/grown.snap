@@ -1428,6 +1428,7 @@
   "trustEventsSum": 0,
   "trustEventCap": null,
   "uplinkLevel": 3,
+  "uplinkBroken": false,
   "nexusImport": {
    "resources": {
     "3": {
@@ -9774,6 +9775,7 @@
   "trustEventsSum": 1,
   "trustEventCap": null,
   "uplinkLevel": 2,
+  "uplinkBroken": false,
   "nexusImport": {
    "resources": {
     "3": {

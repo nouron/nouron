@@ -2,8 +2,8 @@
 import { buildingById, config } from '../data.ts';
 import type { EventName } from '../events.ts';
 import { act, type Action } from '../rules/actions.ts';
-import { levelOf } from '../rules/economy.ts';
-import { COMMAND_CENTER, SCIENCELAB, TRADING_POST, UPLINK_STATION } from '../rules/ids.ts';
+import { levelOf, standsBroken, workingLevel } from '../rules/economy.ts';
+import { COMMAND_CENTER, SCIENCELAB, SECURITY_HUB, TRADING_POST, UPLINK_STATION } from '../rules/ids.ts';
 import { curveYield, knowledgeLevel } from '../rules/knowledge.ts';
 import { phaseProgress } from '../rules/solReport.ts';
 import { applyToPrice, tradeAdvantage } from '../rules/trade.ts';
@@ -21,7 +21,7 @@ const roman = (n: number): string => ROMAN[String(n)] ?? String(n);
 
 function nexusImport(state: GameState, t: Translate) {
   const post = config.buildings.tradingPost;
-  const postLevel = levelOf(state, TRADING_POST);
+  const postLevel = workingLevel(state, TRADING_POST);
   const curve: Record<string, number> = config.knowledge.trade.trade_price_bonus_per_lv;
   const level = knowledgeLevel(state, 'trade');
   const points = [
@@ -101,7 +101,7 @@ export function creditsNet(state: GameState): number {
   const running = levelOf(state, COMMAND_CENTER) > 0;
   const income = running
     ? config.game.credits.nexus_subsidy +
-      levelOf(state, UPLINK_STATION) * config.game.credits.relay_bonus_per_uplink_level
+      workingLevel(state, UPLINK_STATION) * config.game.credits.relay_bonus_per_uplink_level
     : 0;
   const perRank: Partial<Record<string, number>> = config.game.advisor.upkeep;
   return income - state.advisors.reduce((sum, a) => sum + (perRank[String(a.rank)] ?? 10), 0);
@@ -171,7 +171,7 @@ function trustLines(state: GameState) {
   const values: Partial<Record<string, number>> = config.game.trust.events;
   const profiles: Record<string, number[]> = config.game.trust.event_profiles;
   const assigned: Partial<Record<string, string>> = config.game.trust.event_profile;
-  const mitigation = levelOf(state, 53) > 0 ? config.buildings.securityHub.trust_event_mitigation : 0;
+  const mitigation = workingLevel(state, SECURITY_HUB) > 0 ? config.buildings.securityHub.trust_event_mitigation : 0;
   const unique = new Map(state.trustEvents.map((e) => [`${e.type}|${String(e.tick)}`, e]));
   return [...unique.values()].flatMap((e) => {
     let delta = values[e.type] ?? 0;
@@ -196,7 +196,7 @@ function data({ session, t }: Ctx): Res {
   const { state } = run;
   const limit = config.game.run.tick_limit;
   const sol = Math.min(limit, Math.max(1, state.tick + 1));
-  const numbers = state.buildings.some((b) => b.buildingId === SCIENCELAB && b.level >= 1);
+  const numbers = workingLevel(state, SCIENCELAB) >= 1;
   const debtMax = config.game.run.nexus_debt_fail_threshold;
   const debtPct = debtMax > 0 ? (state.run.nexusDebt / debtMax) * 100 : 0;
   const lines = trustLines(state)
@@ -253,7 +253,8 @@ function data({ session, t }: Ctx): Res {
       ...(numbers
         ? { trustEventsSum: lines.reduce((sum, l) => sum + l.delta, 0), trustEventCap: config.game.trust.event_cap }
         : {}),
-      uplinkLevel: levelOf(state, UPLINK_STATION),
+      uplinkLevel: workingLevel(state, UPLINK_STATION),
+      uplinkBroken: standsBroken(state, UPLINK_STATION),
       nexusImport: nexusImport(state, t),
       nexusDelivery: state.run.status === 'active' ? delivery(state, sol) : null,
       nexusRepayment: state.run.status === 'active' ? repayment(state, sol) : null,
@@ -287,12 +288,13 @@ function command(
 
 const paid = (before: GameState, after: GameState) => before.resources.credits - after.resources.credits;
 const IMPORT_ERRORS: Partial<Record<string, string>> = {
+  building_broken: 'colony.nexus_uplink_broken',
   credit_limit: 'colony.nexus_import_no_credits',
   uplink_required: 'colony.nexus_import_uplink_required',
 };
 const importError = (error: string) => IMPORT_ERRORS[error] ?? 'colony.nexus_import_invalid';
 const taskError = (error: string) =>
-  error === 'uplink_required' ? 'colony.nexus_import_uplink_required' : `colony.nexus_${error}`;
+  error === 'uplink_required' || error === 'building_broken' ? importError(error) : `colony.nexus_${error}`;
 const target = (state: GameState, taskKey: string) =>
   state.run.objectives.find((o) => o.taskKey === taskKey)?.target ?? 0;
 const times = (state: GameState, event: EventName) => state.events.filter((e) => e.event === event).length;

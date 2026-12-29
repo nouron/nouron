@@ -1,6 +1,7 @@
 // The comm log (CommLogController) and the character codex (UserController::codexData).
 import { buildingById, config, reference } from '../data.ts';
 import { isLocked } from '../rules/ap.ts';
+import { workingLevel } from '../rules/economy.ts';
 import { SCIENCELAB } from '../rules/ids.ts';
 import { sanctionOpen, sanctionTerms } from '../rules/objectives.ts';
 import type { EventName, GameEvent as Event } from '../events.ts';
@@ -321,7 +322,7 @@ function commLog({ session, query, t, deps }: Ctx): Res {
     .reverse()
     .sort((a, b) => b.tick - a.tick);
   // Exact trust is what the laboratory gives (see the command center).
-  const lab = run.state.buildings.some((b) => b.buildingId === SCIENCELAB && b.level >= 1);
+  const lab = workingLevel(run.state, SCIENCELAB) >= 1;
   const entry = (e: Event & { id?: number }) => ({
     id: e.id,
     sol: e.tick,

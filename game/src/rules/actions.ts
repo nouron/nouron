@@ -20,7 +20,7 @@ import {
   isBroken,
   standsBroken,
 } from './economy.ts';
-import { BAR, BIO_FACILITY, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, SCIENCELAB } from './ids.ts';
+import { BAR, BIO_FACILITY, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, SCIENCELAB, UPLINK_STATION } from './ids.ts';
 import {
   activeVoucher,
   addKnowledgeAp,
@@ -429,7 +429,7 @@ function promote(state: GameState, { personellId }: { personellId: number }): Ac
   return {};
 }
 
-/** What needs a working hangar or cantina. Ships already out may still be called back. */
+/** What needs a working hangar, cantina or uplink station. Ships already out may still be called back. */
 const WORKPLACE: Partial<Record<Action['type'], number>> = {
   requestShip: HANGAR,
   assignShip: HANGAR,
@@ -445,6 +445,10 @@ const WORKPLACE: Partial<Record<Action['type'], number>> = {
   talkToBartender: BAR,
   buyItem: BAR,
   openMerchant: BAR,
+  importCompounds: UPLINK_STATION,
+  importDelayed: UPLINK_STATION,
+  deliver: UPLINK_STATION,
+  repay: UPLINK_STATION,
 };
 
 export function act(state: GameState, action: Action): ActionResult<ActionInfo> {

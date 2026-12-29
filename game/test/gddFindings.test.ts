@@ -8,11 +8,23 @@ import { config } from '../src/data.ts';
 import { act, type Action } from '../src/rules/actions.ts';
 import { resolveConcern } from '../src/rules/cantinaActions.ts';
 import { hintList } from '../src/rules/hints.ts';
-import { BAR, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, SCIENCELAB, UPLINK_STATION } from '../src/rules/ids.ts';
+import {
+  BAR,
+  COMMAND_CENTER,
+  HANGAR,
+  HARVESTER,
+  HOUSING,
+  INFIRMARY,
+  SCIENCELAB,
+  SECURITY_HUB,
+  TRADING_POST,
+  UPLINK_STATION,
+} from '../src/rules/ids.ts';
 import { newRun } from '../src/rules/newRun.ts';
 import { presentCharacters } from '../src/rules/presence.ts';
 import { advanceRun } from '../src/rules/run.ts';
-import { eventTrust, hungerTrust } from '../src/rules/tick.ts';
+import { eventTrust, hungerTrust, organicsBalance } from '../src/rules/tick.ts';
+import { tradeAdvantage } from '../src/rules/trade.ts';
 import type { GameState } from '../src/state.ts';
 import { build, hire } from './stateHelpers.ts';
 
@@ -336,5 +348,118 @@ describe('a broken lab, hangar or cantina stands still (owner 2026-12-29)', () =
     for (const action of refused) expect(refusal(later, action)).toBe('building_broken');
     expect((await apiOf(later).handle('GET', '/cantina')).body).toMatchObject({ broken: true });
     expect(presentCharacters(repaired(later, BAR))).toContain('bartender');
+  });
+});
+
+describe('a broken building does not work until it is repaired (owner 2026-12-29)', () => {
+  const broken = (id: number): GameState => {
+    const state = newRun(7n);
+    Object.assign(state.resources, { credits: 9999, organics: 500, regolith: 500, compounds: 500 });
+    build(state, id, 1);
+    building(state, id).statusPoints = 0;
+    return state;
+  };
+  const repaired = (state: GameState, id: number) => run(state, { type: 'repair', buildingId: id, instanceId: 1 });
+  const get = async (state: GameState, path: string) => (await apiOf(state).handle('GET', path)).body;
+
+  it('the agrardome gives no agronomy bonus either, and the display agrees', async () => {
+    const state = broken(AGRARDOME);
+    state.knowledge.push({ researchId: config.knowledge.agronomy.id, level: 3, apSpent: 0, statusPoints: 20 });
+    const grown = (s: GameState) => {
+      const { need } = organicsBalance(s);
+      return run(s, { type: 'endSol' }).resources.organics - s.resources.organics + need;
+    };
+    expect(grown(state)).toBe(0);
+    expect(grown(repaired(state, AGRARDOME))).toBeGreaterThan(0);
+    const flow = async (s: GameState) => ((await get(s, '/shell')) as { resource_flow: object }).resource_flow;
+    const without = structuredClone(state);
+    without.knowledge = [];
+    expect(await flow(state)).toEqual(await flow(without));
+  });
+
+  it('a broken lab hides the exact numbers on every screen', async () => {
+    const state = broken(SCIENCELAB);
+    expect(await get(state, '/command-center')).toMatchObject({ trustNumbersVisible: false });
+    expect(await get(repaired(state, SCIENCELAB), '/command-center')).toMatchObject({ trustNumbersVisible: true });
+  });
+
+  it('the uplink station pays no relay bonus and takes no orders, but paid goods arrive', async () => {
+    const state = broken(UPLINK_STATION);
+    const works = repaired(state, UPLINK_STATION);
+    const income = (s: GameState) => run(s, { type: 'endSol' }).resources.credits - s.resources.credits;
+    expect(income(works) - income(state)).toBe(config.game.credits.relay_bonus_per_uplink_level);
+
+    const orders: Action[] = [
+      { type: 'importCompounds', amount: 1 },
+      { type: 'importDelayed', resourceId: 5, amount: 1 },
+    ];
+    for (const order of orders) {
+      expect(refusal(state, order)).toBe('building_broken');
+      expect(refusal(works, order)).toBe('accepted');
+    }
+    for (const [taskKey, type] of [
+      ['task_nexus_delivery', 'deliver'],
+      ['task_nexus_repayment', 'repay'],
+    ] as const) {
+      const open = (s: GameState) => {
+        const copy = structuredClone(s);
+        copy.run.objectives = [{ taskKey, target: 3, completedAt: null }] as never;
+        return copy;
+      };
+      expect(refusal(open(state), { type })).toBe('building_broken');
+      expect(refusal(open(works), { type })).not.toBe('building_broken');
+    }
+
+    let waiting = run(works, { type: 'importDelayed', resourceId: 5, amount: 40 });
+    building(waiting, UPLINK_STATION).statusPoints = 0;
+    while (waiting.nexusImports.length > 0) waiting = run(waiting, { type: 'endSol' });
+    expect(count(waiting, 'colony.nexus_import_delivered')).toBe(1);
+
+    expect(await get(state, '/command-center')).toMatchObject({ uplinkLevel: 0, uplinkBroken: true });
+    expect(await get(works, '/command-center')).toMatchObject({ uplinkLevel: 1, uplinkBroken: false });
+  });
+
+  it('the security hub softens nothing', () => {
+    const state = broken(SECURITY_HUB);
+    state.tick = 5;
+    state.trustEvents = [{ tick: 5, type: 'encounter_lost' }];
+    expect(eventTrust(state)).toBeLessThan(eventTrust(repaired(state, SECURITY_HUB)));
+  });
+
+  it('the infirmary does not lower the risk of a plague', () => {
+    const plagues = (statusPoints: number) => {
+      let hits = 0;
+      for (let seed = 1; seed <= 400; seed++) {
+        const state = newRun(BigInt(seed));
+        build(state, INFIRMARY, 1);
+        building(state, INFIRMARY).statusPoints = statusPoints;
+        state.tick = 40;
+        state.resources.organics = 0;
+        state.hunger = { streak: 5, unfed: 1, need: 10 };
+        hits += count(run(state, { type: 'endSol' }), 'encounter.plague_triggered');
+      }
+      return hits;
+    };
+    expect(plagues(0)).toBeGreaterThan(plagues(20));
+  });
+
+  it('the trading post gives no discount', () => {
+    const state = broken(TRADING_POST);
+    expect(tradeAdvantage(state, 'bar')).toBe(0);
+    expect(tradeAdvantage(repaired(state, TRADING_POST), 'bar')).toBeGreaterThan(0);
+  });
+
+  it('cannot be secured against a storm, because there is nothing left to save', async () => {
+    const state = broken(UPLINK_STATION);
+    state.events.push({ tick: state.tick, event: 'encounter.storm_warning', area: 'encounter' });
+    const secure: Action = { type: 'secure', buildingId: UPLINK_STATION, instanceId: 1 };
+    expect(refusal(state, secure)).toBe('building_broken');
+    expect(refusal(repaired(state, UPLINK_STATION), secure)).toBe('accepted');
+    const listed = async (s: GameState) =>
+      (
+        (await get(s, '/command-center')) as { stormFront: { buildings: { building_id: number }[] } }
+      ).stormFront.buildings.some((b) => b.building_id === UPLINK_STATION);
+    expect(await listed(state)).toBe(false);
+    expect(await listed(repaired(state, UPLINK_STATION))).toBe(true);
   });
 });

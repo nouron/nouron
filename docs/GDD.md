@@ -357,14 +357,16 @@ Es gibt keine Frist und keinen eigenen Vertrauensabzug. Unbesetzte Arbeitsplätz
 
 **Gebäude** verlieren ab ihrer ersten Stufe jeden Sol etwas Zustand, je nach Bauart schneller oder langsamer. Fällt der Zustand auf null, verliert das Gebäude eine Stufe und steht mit vollem Zustand auf der niedrigeren. Die verlorene Stufe zurückzuholen kostet einen normalen Ausbau.
 
-Auf Stufe 1 geht das Gebäude stattdessen **kaputt**. Es bleibt stehen, verschwindet nie und verliert keinen weiteren Zustand, muss aber repariert werden. Bis dahin trägt es nichts zum Vertrauen bei, lässt sich nicht ausbauen und steht in diesen Fällen still:
+Auf Stufe 1 geht das Gebäude stattdessen **kaputt**. Es bleibt stehen, verschwindet nie und verliert keinen weiteren Zustand. **Ein kaputtes Gebäude arbeitet nicht, bis der Spieler es repariert.** Schon der erste Reparaturschritt bringt es wieder in Betrieb. Bis dahin trägt es nichts zum Vertrauen bei, lässt sich nicht ausbauen und nicht gegen einen Sturm sichern:
 
-- **Harvester und Agrardom** fördern nichts.
-- **Analytik-Labor:** Genaue Zahlen fehlen wie vor seinem Bau. Forschen geht weiter, weil es auch ohne Labor geht.
+- **Harvester und Agrardom** fördern nichts, auch keinen Bonus aus Kenntnissen.
 - **Hangar:** Keine Mission startet, kein Schiff wird bestellt, zugewiesen oder repariert, kein Training. Schiffe unterwegs lassen sich zurückrufen und kommen normal heim.
 - **Cantina:** Niemand sitzt am Tisch, es kommen keine neuen Gäste und auch Corvan nicht. Fristen laufen weiter, laufende Verträge zahlen weiter.
+- **Uplink-Station:** Keine Relaisvergütung, keine Importe, Lieferungen oder Raten an den Nexus. Schon bezahlte Importe kommen an, Nachrichten des Nexus auch.
+- **Leitstelle, Krankenstation und Handelsposten:** Schutz und Rabatt ruhen.
+- **Analytik-Labor:** Genaue Zahlen fehlen überall wie vor seinem Bau. Forschen geht weiter, weil es auch ohne Labor geht.
 
-Schon der erste Reparaturschritt bringt das Gebäude wieder in Betrieb. Bei den übrigen Gebäuden bleiben die Wirkungen: Ein kaputtes Wohnhabitat behält seine Kolonisten, damit keine Abwärtsspirale entsteht.
+Ausgenommen ist, was die Kolonie am Leben hält: Ein kaputtes **Wohnhabitat** behält seine Kolonisten, und die **Kommandozentrale** versorgt die Kolonie weiter. Sonst entstünde eine Abwärtsspirale.
 
 **Schiffe** verschleißen nur im Einsatz, je Sol unterwegs. Leichte Schiffe leiden stärker als schwere. Im Hangar altern sie nicht. Eine Reparatur kostet nur AP.
 
