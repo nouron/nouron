@@ -289,12 +289,25 @@ export function bookedBonus(before: GameState, after: GameState, t: Translate) {
 }
 
 function knowledgeOptions(state: GameState, t: Translate) {
+  const lab = hasLab(state);
   return Object.entries(config.knowledge).map(([key, k]) => {
     const blocker = knowledgeBlocker(state, k.id);
+    const { level, maxLevel, apSpent, apForLevelup } = knowledgeProgress(state, k.id);
+    const step = roughProgress(apSpent, apForLevelup);
+    // Exact numbers belong to the lab, as on the lab screen.
+    const progress =
+      level >= maxLevel
+        ? t('knowledge.progress_level', { level })
+        : lab
+          ? t('knowledge.progress_exact', { level, max: maxLevel, spent: apSpent, needed: apForLevelup })
+          : step !== null
+            ? t('knowledge.progress_rough', { level, progress: t(`knowledge.rough_progress_${String(step)}`) })
+            : t(level > 0 ? 'knowledge.progress_level' : 'knowledge.progress_none', level > 0 ? { level } : {});
     return {
       id: k.id,
       key,
       name: t(`techtree.knowledge_${key}`),
+      progress,
       selectable: blocker === null,
       blocked_reason: blocker,
       blocked_label: blocker === null ? null : t(`knowledge.bonus_wait_${blocker}`),

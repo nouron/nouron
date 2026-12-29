@@ -566,8 +566,6 @@
 						redrawSoon();
 					} else showToast(t('colony.build_link_unavailable'), 'info');
 				}
-				// Deep link ?move=1 (techtree card of the harvester): pick its new field straight away.
-				if (params.has('move') && movableHarvester()) startHarvesterMove();
 				const linked = parseInt(params.get('building') ?? '', 10);
 				if (!buildId && linked) selectBuildingInstance(linked, parseInt(params.get('instance') ?? '', 10) || null);
 			})

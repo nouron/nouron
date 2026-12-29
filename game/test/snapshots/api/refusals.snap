@@ -1558,6 +1558,7 @@
     "id": 90,
     "key": "construction",
     "name": "⟦techtree.knowledge_construction⟧",
+    "progress": "⟦knowledge.progress_exact|{\"level\":0,\"max\":5,\"spent\":0,\"needed\":7}⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -1566,6 +1567,7 @@
     "id": 91,
     "key": "cartography",
     "name": "⟦techtree.knowledge_cartography⟧",
+    "progress": "⟦knowledge.progress_exact|{\"level\":0,\"max\":5,\"spent\":0,\"needed\":7}⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -1574,6 +1576,7 @@
     "id": 92,
     "key": "geology",
     "name": "⟦techtree.knowledge_geology⟧",
+    "progress": "⟦knowledge.progress_exact|{\"level\":0,\"max\":5,\"spent\":0,\"needed\":7}⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -1582,6 +1585,7 @@
     "id": 93,
     "key": "agronomy",
     "name": "⟦techtree.knowledge_agronomy⟧",
+    "progress": "⟦knowledge.progress_exact|{\"level\":0,\"max\":5,\"spent\":0,\"needed\":7}⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -1590,6 +1594,7 @@
     "id": 94,
     "key": "health",
     "name": "⟦techtree.knowledge_health⟧",
+    "progress": "⟦knowledge.progress_exact|{\"level\":0,\"max\":5,\"spent\":0,\"needed\":7}⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -1598,6 +1603,7 @@
     "id": 95,
     "key": "trade",
     "name": "⟦techtree.knowledge_trade⟧",
+    "progress": "⟦knowledge.progress_exact|{\"level\":0,\"max\":5,\"spent\":0,\"needed\":7}⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -1606,6 +1612,7 @@
     "id": 96,
     "key": "defense",
     "name": "⟦techtree.knowledge_defense⟧",
+    "progress": "⟦knowledge.progress_exact|{\"level\":0,\"max\":5,\"spent\":0,\"needed\":7}⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"
@@ -1619,6 +1626,7 @@
     "id": 92,
     "key": "geology",
     "name": "⟦techtree.knowledge_geology⟧",
+    "progress": "⟦knowledge.progress_exact|{\"level\":0,\"max\":5,\"spent\":0,\"needed\":7}⟧",
     "selectable": true,
     "blocked_reason": null,
     "blocked_label": null
@@ -1627,6 +1635,7 @@
     "id": 94,
     "key": "health",
     "name": "⟦techtree.knowledge_health⟧",
+    "progress": "⟦knowledge.progress_exact|{\"level\":0,\"max\":5,\"spent\":0,\"needed\":7}⟧",
     "selectable": false,
     "blocked_reason": "requires_building",
     "blocked_label": "⟦knowledge.bonus_wait_requires_building⟧"

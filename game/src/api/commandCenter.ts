@@ -131,13 +131,16 @@ function repayment(state: GameState, sol: number) {
   if (!open) return null;
   const planned = (paid: number) => Math.max(0, config.game.run.start_loan - paid * rate);
   const debt = state.run.nexusDebt;
+  // The first instalments repay the start loan, the rest is the Nexus' share of the profits.
+  const loan = Math.min(open.target, Math.ceil(config.game.run.start_loan / rate));
   const arrears = Math.max(0, debt - planned(open.done));
   return {
     ...open,
     rate,
     due: rate + arrears,
     arrears,
-    loan_part: planned(open.done) - planned(open.done + 1),
+    loan: { done: Math.min(open.done, loan), target: loan },
+    share: { done: Math.max(0, open.done - loan), target: open.target - loan },
     debt,
     debt_after: Math.min(debt, planned(open.done + 1)),
     credits: state.resources.credits,

@@ -24,8 +24,7 @@
 </script>
 
 <script lang="ts">
-	// The card of one placed building with everything to do on it: repair, level up, tear down. The same in the colony and
-	// in the techtree; what needs the map comes in as snippets.
+	// The card of one placed building with everything to do on it: repair, level up, tear down. What needs the map comes in as snippets.
 	import '#lib/styles/colony-shared.css';
 	import '#lib/styles/building-card.css';
 	import type { Snippet } from 'svelte';

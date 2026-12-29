@@ -258,3 +258,23 @@
     padding: 0.25rem 0.4rem;
     font-size: 0.8rem;
 }
+
+/* Loan and profit share, one line each */
+.cc-instalments {
+    margin: 0 0 0.6rem;
+}
+.cc-instalments > div {
+    font-size: 0.95rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.2rem 0;
+}
+.cc-instalments dt {
+    font-weight: 400;
+}
+.cc-instalments dd {
+    margin: 0;
+    font-weight: 700;
+    white-space: nowrap;
+}

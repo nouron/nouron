@@ -312,14 +312,27 @@ export const techtreeRoutes: Routes = {
   'GET /techtree': ({ session, t }) => {
     if (!session.run) return notFound;
     const { state } = session.run;
-    const locked = !sciencelabBuilt(state);
     const { profile } = session;
     return {
       body: {
         phases: phases(state, t),
         edges: edges(state),
-        preview: locked,
-        first_visit: !locked && profile.hintsEnabled && !profile.dismissed.includes('visit_techtree'),
+        preview: !sciencelabBuilt(state),
+        first_visit: profile.hintsEnabled && !profile.dismissed.includes('visit_techtree'),
+      },
+    };
+  },
+  'GET /lab': ({ session, t }) => {
+    if (!session.run) return notFound;
+    const { state } = session.run;
+    const { profile } = session;
+    return {
+      body: {
+        knowledge: phases(state, t)
+          .flatMap((p) => p.items)
+          .filter((i) => i.type === 'research'),
+        preview: !sciencelabBuilt(state),
+        first_visit: profile.hintsEnabled && !profile.dismissed.includes('visit_lab'),
       },
     };
   },

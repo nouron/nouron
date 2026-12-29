@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-29
+
+- Labor und Techtree sind zwei Bildschirme (Owner-Playtest): Das Labor zeigt alle Kenntnisse mit Stufe und Fortschritt, nur dort wird geforscht. Der Techtree zeigt Voraussetzungen und führt von jeder Karte zum passenden Bildschirm (Karte, Labor, Hangar, Berater); bauen, forschen und einstellen kann man dort nicht mehr. Er steht jetzt im Menü „Kolonie“.
+- Cantina: Wer eine Kenntnis für Bonus-AP wählt (Tomas, Sarka, Deva), sieht ihre Stufe und ihren Fortschritt, ohne Labor nur grob in Worten.
+- Kommandozentrale: Startdarlehen und Gewinnbeteiligung des Nexus stehen getrennt, das Ziel heißt „Nexus auszahlen“. Der Run-Fortschritt zeigt bei getilgter Schuld „Keine“ statt eines Zählers bis zum Schuldenlimit; mit Schulden steht das Limit als Satz darunter.
+
 ## 2026-12-28
 
 - Stürme beschädigen Gebäude stärker: Ein getroffenes Gebäude verliert die Hälfte seines Zustands statt einem Fünftel. Vorläufig, bis der Owner es im Playtest beurteilt hat (Messung M28).

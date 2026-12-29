@@ -60,7 +60,8 @@
 			rate: number;
 			due: number;
 			arrears: number;
-			loan_part: number;
+			loan: { done: number; target: number };
+			share: { done: number; target: number };
 			debt: number;
 			debt_after: number;
 			credits: number;
@@ -318,23 +319,31 @@
 		<!-- Widget 1c: run objective loan repayment, only while it is open -->
 		{#if d.nexusRepayment}
 			{@const loan = d.nexusRepayment}
+			{@const repaid = loan.loan.done >= loan.loan.target}
 			{@const payable = !locked && loan.ready && loan.credits >= loan.due}
 			<article class="cc-card">
 				<h3 class="cc-card-title">{t('colony.nexus_repayment_title')}</h3>
-				<p class="cc-stat">{t('colony.nexus_repayment_progress', { done: loan.done, target: loan.target })}</p>
+				<dl class="cc-instalments">
+					<div>
+						<dt>{t('colony.nexus_repayment_loan')}</dt>
+						<dd>
+							{#if repaid}<i class="bi bi-check-lg" aria-hidden="true"></i> {t('colony.nexus_repayment_loan_done')}
+							{:else}{t('colony.nexus_repayment_progress', loan.loan)}{/if}
+						</dd>
+					</div>
+					<div>
+						<dt>{t('colony.nexus_repayment_share')}</dt>
+						<dd>{t('colony.nexus_repayment_progress', loan.share)}</dd>
+					</div>
+				</dl>
 				<p class="cc-card-hint">{t('colony.nexus_repayment_hint', { interval: loan.interval })}</p>
-				<p class="cc-card-hint">
-					{#if loan.loan_part >= loan.rate}{t('colony.nexus_repayment_purpose_loan')}
-					{:else if loan.loan_part === 0}{t('colony.nexus_repayment_purpose_share')}
-					{:else}{t('colony.nexus_repayment_purpose_mixed', { loan: fmt(loan.loan_part), share: fmt(loan.rate - loan.loan_part) })}{/if}
-				</p>
-				<p class="cc-card-hint">{t('colony.nexus_repayment_debt', { debt: fmt(loan.debt), after: fmt(loan.debt_after) })}</p>
+				{#if loan.debt > 0}<p class="cc-card-hint">{t('colony.nexus_repayment_debt', { debt: fmt(loan.debt), after: fmt(loan.debt_after) })}</p>{/if}
 				{#if loan.arrears > 0}<p class="cc-card-hint cc-card-hint--warning">{t('colony.nexus_repayment_arrears', { due: fmt(loan.due), arrears: fmt(loan.arrears) })}</p>{/if}
 				{#if locked}<p class="cc-card-hint cc-card-hint--warning"><ResText text={t('colony.nexus_import_uplink_required')} /></p>{/if}
 				{#if payable && loan.upkeep_risk}<p class="cc-card-hint cc-card-hint--warning">{t('colony.nexus_repayment_upkeep_warning')}</p>{/if}
 				{#if !loan.ready}<p class="cc-card-hint">{t('colony.nexus_repayment_next', { sol: loan.next_sol })}</p>{/if}
 				<Button disabled={busy || !payable} onclick={repay}>
-					{t('colony.nexus_repayment_confirm')}
+					{t(repaid ? 'colony.nexus_repayment_confirm_share' : 'colony.nexus_repayment_confirm')}
 					<Res res="Cr" amount={fmt(loan.due)} class={loan.credits < loan.due ? 'res-chip--danger' : ''} />
 				</Button>
 			</article>
@@ -377,18 +386,23 @@
 			<div class="cc-nexus-debt">
 				<div class="cc-nexus-debt-label">
 					<span>{t('command_center.widget_run_nexus_debt')}</span>
-					<Res
-						res="Cr"
-						amount="{fmt(d.nexusDebt)} / {fmt(d.nexusDebtMax)}"
-						class={d.nexusDebtTone !== 'neutral' ? `res-chip--${d.nexusDebtTone}` : ''}
-					/>
+					{#if d.nexusDebt > 0}
+						<Res
+							res="Cr"
+							amount={fmt(d.nexusDebt)}
+							class={d.nexusDebtTone !== 'neutral' ? `res-chip--${d.nexusDebtTone}` : ''}
+						/>
+					{:else}<span>{t('command_center.widget_run_nexus_debt_none')}</span>{/if}
 				</div>
-				<div class="cc-nexus-debt-bar">
-					<div
-						class="cc-nexus-debt-bar-fill cc-nexus-debt-bar-fill--{d.nexusDebtTone}"
-						style="width: {Math.min(100, d.nexusDebtMax > 0 ? (d.nexusDebt / d.nexusDebtMax) * 100 : 0)}%"
-					></div>
-				</div>
+				{#if d.nexusDebt > 0}
+					<div class="cc-nexus-debt-bar">
+						<div
+							class="cc-nexus-debt-bar-fill cc-nexus-debt-bar-fill--{d.nexusDebtTone}"
+							style="width: {Math.min(100, d.nexusDebtMax > 0 ? (d.nexusDebt / d.nexusDebtMax) * 100 : 0)}%"
+						></div>
+					</div>
+					<p class="cc-card-hint">{t('command_center.widget_run_nexus_debt_limit', { limit: fmt(d.nexusDebtMax) })}</p>
+				{/if}
 			</div>
 		</article>
 

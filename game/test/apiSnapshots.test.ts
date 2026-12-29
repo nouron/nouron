@@ -25,6 +25,7 @@ const SCREENS = [
   '/comm-log',
   '/codex',
   '/techtree',
+  '/lab',
   '/advisors',
   '/lobby',
   '/settings',

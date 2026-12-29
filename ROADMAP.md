@@ -63,6 +63,11 @@ Quelle des A/C-Katalogs: Implementierungsstand-Audit vom 2026-09-06 (Kategorien 
 - **Aufwand-Label:** ausschließlich Klein / Mittel / Groß. Frühere Varianten „Hoch"/„Niedrig" wurden auf Groß/Klein abgebildet, „Mittel/Groß" auf Groß vereinheitlicht (höhere Schätzung als sicherere Seite), „Mittel, spät" auf „Mittel (spät liegend)" — „spät liegend" ist ein Zusatzhinweis, kein Teil des Aufwand-Werts.
 - Sub-Schritte (wie bei A13) nur bei echtem Bedarf, 2-Space-Einrückung, eigene Checkbox.
 
+### Owner-Playtest 2026-12-29
+
+- [x] Labor und Techtree als zwei Bildschirme; Fortschritt der Kenntnisse in der Cantina-Auswahl; Startdarlehen und Gewinnbeteiligung getrennt.
+- [ ] **Bergungsflug lohnt sich nicht** — Der Hangar nimmt die sofortige Selbstbergung weg, der Flug bringt gleich viel und dauert Sole. Sein Vorteil war die AP-Ersparnis, die mit der kleineren AP-Skala (2026-11-13) wegfiel. Owner-Entscheidung offen. Hängt mit der Idee „Bergung nach Fundgröße über mehrere Sole“ zusammen.
+
 ### UI-Umbau (Owner-Feedback 2026-11-05)
 
 Größere Layout-Umbauten, erst nach Design-Entwurf (`game-designer` + `ui-specialist`), nicht vor dem Rest des Feedbacks:
