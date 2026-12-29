@@ -2,7 +2,7 @@
 import { config } from '../data.ts';
 import { type GameState, SAVE_VERSION, type Tile } from '../state.ts';
 import { COMMAND_CENTER, HARVESTER, HOUSING } from './ids.ts';
-import { colonyZone, mapTiles, ringCoords } from './map.ts';
+import { colonyZone, limitZoneHazards, mapTiles, ringCoords } from './map.ts';
 
 function building(buildingId: number, tile: [number, number] | null): GameState['buildings'][number] {
   // Level 1 but visibly damaged (16/20), so that repairing matters early.
@@ -45,7 +45,7 @@ function core(): Tile[] {
 export function newRun(seed: bigint): GameState {
   if (seed < 0n) throw new RangeError('the seed must not be negative');
   const buildings = [building(COMMAND_CENTER, null), building(HARVESTER, [1, 0]), building(HOUSING, [0, 1])];
-  const tiles = [...core(), ...mapTiles(seed)];
+  const tiles = limitZoneHazards([...core(), ...mapTiles(seed)]);
   const zone = colonyZone(tiles, 1);
   const { commandCenter, housingComplex } = config.buildings;
 

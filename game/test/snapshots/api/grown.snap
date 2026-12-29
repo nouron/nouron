@@ -7213,6 +7213,7 @@
   "regolith": 900,
   "werkstoffe": 200,
   "freeSupply": -62,
+  "organika": 200,
   "activeHint": {
    "rank": 3,
    "key": "hint_2",
@@ -7246,20 +7247,20 @@
    "has_signal": false,
    "find": {
     "type": "find_small",
-    "rg": 6,
-    "rg_total": 6,
+    "rg": 10,
+    "rg_total": 10,
     "false": false,
     "action": {
      "action": "self_salvage",
      "reason": "self_no_ship",
      "costs": {
       "ap_cost": 2,
-      "organika": 0
+      "organika": 1
      },
      "yield": {
-      "total": 3
+      "total": 5
      },
-     "text": "⟦colony.find_reason_self_no_ship|{\"sol\":\"\",\"load\":3}⟧"
+     "text": "⟦colony.find_reason_self_no_ship|{\"sol\":\"\",\"load\":5}⟧"
     }
    }
   },
@@ -7267,6 +7268,7 @@
   "regolith": 900,
   "werkstoffe": 200,
   "freeSupply": -62,
+  "organika": 200,
   "activeHint": {
    "rank": 3,
    "key": "hint_2",
@@ -8615,20 +8617,20 @@
     "has_signal": false,
     "find": {
      "type": "find_small",
-     "rg": 6,
-     "rg_total": 6,
+     "rg": 10,
+     "rg_total": 10,
      "false": false,
      "action": {
       "action": "self_salvage",
       "reason": "self_no_ship",
       "costs": {
        "ap_cost": 2,
-       "organika": 0
+       "organika": 1
       },
       "yield": {
-       "total": 3
+       "total": 5
       },
-      "text": "⟦colony.find_reason_self_no_ship|{\"sol\":\"\",\"load\":3}⟧"
+      "text": "⟦colony.find_reason_self_no_ship|{\"sol\":\"\",\"load\":5}⟧"
      }
     },
     "next_zone": false
@@ -10762,8 +10764,8 @@
       "ring": 2,
       "find_type": "find_small",
       "carry": {
-       "drone": 3,
-       "freighter": 6
+       "drone": 5,
+       "freighter": 10
       }
      }
     ],

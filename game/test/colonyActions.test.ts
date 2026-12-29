@@ -130,11 +130,12 @@ describe('salvage by hand', () => {
     const { state, tile } = withFind(kind, true);
     const { rg, load, ap } = finds.types[kind];
     expect(rg).toBeGreaterThan(load);
-    const regolith = state.resources.regolith;
+    const { regolith, organics } = state.resources;
     salvage(state, tile.q, tile.r);
     expect(state.apUsed.amount).toBe(ap);
     expect(state.resources.regolith).toBe(regolith);
     expect(state.salvageDue).toBe(load);
+    expect(state.resources.organics).toBe(organics - finds.organika);
     expect(tile).toMatchObject({ eventType: kind, isDeepScanned: true, findAmount: rg - load });
 
     deliverSalvage(state);
@@ -171,6 +172,18 @@ describe('salvage by hand', () => {
         salvage(state, tile.q, tile.r);
       }),
     ).toBe('no_nav_ap');
+  });
+
+  it('needs the provisions', () => {
+    const { state, tile } = withFind('find_small', true);
+    state.resources.organics = finds.organika - 1;
+    expect(
+      refusal(() => {
+        salvage(state, tile.q, tile.r);
+      }),
+    ).toBe('no_organika');
+    expect(state.apUsed.amount).toBe(0);
+    expect(tile.findAmount).toBeNull();
   });
 });
 
@@ -224,7 +237,7 @@ describe('find flights', () => {
     fly();
     expect(state.resources.regolith).toBe(regolith + load);
     expect(state.apUsed.amount).toBe(finds.flight.ap_cost);
-    expect(state.resources.organics).toBe(10 - finds.flight.organika);
+    expect(state.resources.organics).toBe(10 - finds.organika);
     expect(tile.findAmount).toBe(rg - load);
     expect(ship()).toMatchObject({ state: 'docked', statusPoints: 20 - config.ships.drone.wear_per_sol });
     expect(state.missions.at(-1)).toMatchObject({ key: FIND_MISSION, state: 'completed', succeeded: true });
@@ -266,10 +279,11 @@ describe('find flights', () => {
     // The last load is home sooner with the drone.
     tile.findAmount = load;
     expect(offer()).toMatchObject({ ship_key: 'drone' });
+    // Without provisions every way is shut, so the offer stays and the button names what is missing.
     state.resources.organics = 0;
-    const byHand = { action: 'self_salvage', reason: 'self_no_ship', costs: { ap_cost: ap }, yield: { total: load } };
-    expect(offer()).toMatchObject(byHand);
-    state.resources.organics = 10;
+    expect(offer()).toMatchObject({ ship_key: 'drone', costs: { organika: finds.organika } });
+    const costs = { ap_cost: ap, organika: finds.organika };
+    const byHand = { action: 'self_salvage', reason: 'self_no_ship', costs, yield: { total: load } };
     for (const s of state.ships) s.statusPoints = 0.5;
     expect(offer()).toMatchObject(byHand);
     state.buildings = state.buildings.filter((b) => b.buildingId !== HANGAR);

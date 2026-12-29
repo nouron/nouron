@@ -1,11 +1,11 @@
 // Actions the bot has to weigh: stipend, haggling and the delayed import.
 import { describe, expect, it } from 'vitest';
-import { delayedImport, haggle, outgrowsOwnHarvest, stipendTier } from '../bot/legacy.ts';
+import { delayedImport, findFlight, haggle, investFind, outgrowsOwnHarvest, stipendTier } from '../bot/legacy.ts';
 import { namedProfile } from '../bot/profile.ts';
 import { BotSession } from '../bot/session.ts';
 import * as w from '../bot/world.ts';
 import { config } from '../src/data.ts';
-import { BAR, BIO_FACILITY, UPLINK_STATION } from '../src/rules/ids.ts';
+import { BAR, BIO_FACILITY, HANGAR, UPLINK_STATION } from '../src/rules/ids.ts';
 import { nextTrust, organicsBalance } from '../src/rules/tick.ts';
 import type { GameState } from '../src/state.ts';
 
@@ -147,5 +147,43 @@ describe('the delayed import', () => {
     const { harvest, need } = organicsBalance(state);
     state.nexusImports.push({ resourceId: 5, amount: 6 * (need - harvest), deliverAtTick: state.tick + 3 });
     expect(delayedImport(bot)).toBeNull();
+  });
+});
+
+describe('salvage', () => {
+  it('counts the harvest towards the next meal, by hand and by ship', async () => {
+    const bot = await colony(null);
+    const { state } = bot;
+    const tile = state.tiles.find((t) => t.eventType === 'find_large');
+    Object.assign(tile ?? {}, { isExplored: true, isDeepScanned: true });
+    build(state, BIO_FACILITY, 3);
+    const { harvest, need } = organicsBalance(state);
+    expect(harvest).toBeGreaterThan(need);
+    const { organika } = config.game.finds;
+    state.resources.organics = organika;
+    expect(investFind(bot)).toBe(tile);
+    state.resources.organics = organika - 1;
+    expect(investFind(bot)).toBeNull();
+
+    build(state, HANGAR, 1);
+    state.ships.push({
+      id: state.nextShipId++,
+      shipId: config.ships.drone.id,
+      bay: 0,
+      state: 'docked',
+      statusPoints: 20,
+      apSpent: 0,
+      deliverAtTick: null,
+      pendingUntilTick: null,
+    });
+    expect(findFlight(bot)).toBeNull();
+    state.resources.organics = organika;
+    expect(findFlight(bot)).toMatchObject({ bay: 0, q: tile?.q, r: tile?.r });
+
+    // Without a farm the stock alone has to feed everybody.
+    state.buildings = state.buildings.filter((b) => b.buildingId !== BIO_FACILITY);
+    state.resources.organics = organicsBalance(state).need;
+    expect(organicsBalance(state).need).toBeGreaterThan(0);
+    expect(findFlight(bot)).toBeNull();
   });
 });

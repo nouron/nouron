@@ -216,9 +216,9 @@ function missionCatalog(state: GameState, t: Translate) {
     if (list) {
       if (availability === 'ok' && list.length === 0) availability = 'missing_target';
     }
-    const flight = key === FIND ? config.game.finds.flight : null;
-    const apCost = flight?.ap_cost ?? missionAp(state, distance);
-    const organics = flight?.organika ?? provisions(state, mission, distance);
+    const finds = key === FIND ? config.game.finds : null;
+    const apCost = finds?.flight.ap_cost ?? missionAp(state, distance);
+    const organics = finds?.organika ?? provisions(state, mission, distance);
     if (availability === 'ok' && apCost > ap) availability = 'missing_ap';
     if (availability === 'ok' && organics > state.resources.organics) availability = 'missing_organika';
     const rolls = mission.roll !== false;
@@ -236,7 +236,7 @@ function missionCatalog(state: GameState, t: Translate) {
       sol_distance: distance,
       duration: flightSols(distance),
       /** Ships that are back at once instead. */
-      at_once: flight ? mission.ships.filter((s) => !isShip(s) || config.ships[s].find_salvage === 'load') : [],
+      at_once: finds ? mission.ships.filter((s) => !isShip(s) || config.ships[s].find_salvage === 'load') : [],
       ap_cost: apCost,
       ap_available: ap,
       organika: organics,

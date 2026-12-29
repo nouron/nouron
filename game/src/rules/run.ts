@@ -112,19 +112,11 @@ function end(state: GameState, status: 'completed' | 'failed', reason: string | 
   record(state, status === 'completed' ? 'run.run_completed' : (FAIL_EVENTS[reason ?? ''] ?? 'run.run_failed_time'));
 }
 
-/** Phase 2 after a Sol; true when the run has ended. */
+/** Phase 2 after a Sol; true when the run is won. A victory counts before every way to fail (owner 2026-12-29). */
 function phase2(state: GameState): boolean {
   const rules = config.game.run;
   updateObjectives(state);
   nexusCheckpoint(state);
-  // From Sol 55 of phase 2 on Nexus calls in a debt that is too high, before a victory counts.
-  if (
-    state.tick - (state.run.phase2StartTick ?? state.tick) >= 55 &&
-    state.run.nexusDebt > rules.nexus_debt_fail_threshold
-  ) {
-    end(state, 'failed', 'nexus_debt');
-    return true;
-  }
   if (state.tick >= rules.tick_limit - rules.countdown_sols_before_limit) emitOnce(state, 'run.nexus_countdown_sol80');
   if (state.run.objectives.filter((o) => o.completedAt !== null).length < 2) return false;
   end(state, 'completed', null);

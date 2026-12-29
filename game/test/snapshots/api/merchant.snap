@@ -6512,7 +6512,7 @@
    "sols": 3,
    "tick": 17,
    "categories": [
-    "information",
+    "ap_package",
     "one_time"
    ]
   },
@@ -7390,7 +7390,7 @@
    "sols": 2,
    "tick": 17,
    "categories": [
-    "information",
+    "ap_package",
     "one_time"
    ]
   },
@@ -8166,7 +8166,7 @@
    "sols": 1,
    "tick": 17,
    "categories": [
-    "information",
+    "ap_package",
     "one_time"
    ]
   },
@@ -9181,15 +9181,6 @@
    {
     "id": 170,
     "visit_id": 17,
-    "item_type": "information",
-    "label": "⟦colony.merchant_item_information|{\"sp\":30}⟧",
-    "cost_credits": 1200,
-    "sold": 0,
-    "price_credits": 1200
-   },
-   {
-    "id": 171,
-    "visit_id": 17,
     "item_type": "trust_boost",
     "label": "⟦colony.merchant_item_trust_boost|{\"sp\":30}⟧",
     "cost_credits": 600,
@@ -9197,13 +9188,22 @@
     "price_credits": 600
    },
    {
-    "id": 172,
+    "id": 171,
     "visit_id": 17,
     "item_type": "repair_kit",
     "label": "⟦colony.merchant_item_repair_kit|{\"sp\":30}⟧",
     "cost_credits": 400,
     "sold": 0,
     "price_credits": 400
+   },
+   {
+    "id": 172,
+    "visit_id": 17,
+    "item_type": "ap_flex",
+    "label": "⟦colony.merchant_item_ap_flex|{\"sp\":30}⟧",
+    "cost_credits": 800,
+    "sold": 0,
+    "price_credits": 800
    }
   ],
   "merchantForecast": null,
@@ -10168,15 +10168,6 @@
    {
     "id": 170,
     "visit_id": 17,
-    "item_type": "information",
-    "label": "⟦colony.merchant_item_information|{\"sp\":30}⟧",
-    "cost_credits": 1200,
-    "sold": 0,
-    "price_credits": 1200
-   },
-   {
-    "id": 171,
-    "visit_id": 17,
     "item_type": "trust_boost",
     "label": "⟦colony.merchant_item_trust_boost|{\"sp\":30}⟧",
     "cost_credits": 600,
@@ -10184,13 +10175,22 @@
     "price_credits": 600
    },
    {
-    "id": 172,
+    "id": 171,
     "visit_id": 17,
     "item_type": "repair_kit",
     "label": "⟦colony.merchant_item_repair_kit|{\"sp\":30}⟧",
     "cost_credits": 400,
     "sold": 0,
     "price_credits": 400
+   },
+   {
+    "id": 172,
+    "visit_id": 17,
+    "item_type": "ap_flex",
+    "label": "⟦colony.merchant_item_ap_flex|{\"sp\":30}⟧",
+    "cost_credits": 800,
+    "sold": 0,
+    "price_credits": 800
    }
   ],
   "merchantForecast": null,
@@ -11985,6 +11985,7 @@
    "tick": 23,
    "categories": [
     "ap_package",
+    "information",
     "one_time"
    ]
   },
@@ -12617,6 +12618,7 @@
    "tick": 23,
    "categories": [
     "ap_package",
+    "information",
     "one_time"
    ]
   },

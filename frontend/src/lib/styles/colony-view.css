@@ -217,18 +217,6 @@
     color: rgb(60 66 82 / 0.78);
 }
 
-.hex-legend__swatch--zonefog {
-    background: #a9b2c4;
-    border: 1px dashed #7f8aa0;
-    background-image: repeating-linear-gradient(
-        45deg,
-        rgba(255, 255, 255, 0.28) 0,
-        rgba(255, 255, 255, 0.28) 2px,
-        transparent 2px,
-        transparent 5px
-    );
-}
-
 .hex-legend__swatch--explorefog {
     background: #9aa4b8;
     border: 1px solid #6f7a90;
@@ -330,10 +318,6 @@
     letter-spacing: 0.04em;
 }
 
-.chip--fog {
-    background: var(--color-surface);
-    color: var(--color-text-secondary);
-}
 .chip--explored {
     background: #e8f4e8;
     color: #2e7d32;

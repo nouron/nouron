@@ -40,9 +40,12 @@ export function salvageFind(state: GameState, q: number, r: number): void {
   if (type === 'find_false') fail('find_false');
   if (!isFind(type)) fail('no_find');
   if (findInFlight(state, q, r)) fail('find_in_flight');
-  const { ap } = config.game.finds.types[type];
+  const { types, organika } = config.game.finds;
+  const { ap } = types[type];
   if (apAvailable(state) < ap) fail('no_nav_ap');
+  if (state.resources.organics < organika) fail('no_organika');
   spendAp(state, ap);
+  state.resources.organics -= organika;
   const rg = nextLoad(tile, type);
   state.salvageDue += rg;
   takeFind(tile, type, rg);

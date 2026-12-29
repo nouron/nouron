@@ -101,8 +101,8 @@ export function freeZoneTile(b: BotSession): Tile | null {
       (t) =>
         t.isColonyZone &&
         (t.q !== 0 || t.r !== 0) &&
-        t.tileType.startsWith('terrain_') &&
-        t.tileType !== 'terrain_impassable' &&
+        t.isExplored &&
+        t.tileType === 'terrain_empty' &&
         (!t.eventType?.startsWith('find_') || (t.isDeepScanned && t.eventType === 'find_false')) &&
         !occupied(b, t),
     ) ?? null

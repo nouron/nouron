@@ -188,12 +188,10 @@ describe('buying from Corvan', () => {
   });
 
   it('every item has its effect', () => {
+    expect(Object.keys(rules.items).sort()).toEqual(['ap_flex', 'information', 'repair_kit', 'trust_boost']);
     const effects: Record<string, (state: GameState, before: GameState) => void> = {
       ap_flex: (state, before) => {
         expect(state.apUsed.amount).toBe(before.apUsed.amount - rules.items.ap_flex.ap_amount);
-      },
-      ap_targeted: (state, before) => {
-        expect(state.apUsed.amount).toBe(before.apUsed.amount - rules.items.ap_targeted.ap_amount);
       },
       information: (state) => {
         expect(state.tiles.every((t) => t.isExplored)).toBe(true);

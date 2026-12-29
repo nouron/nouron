@@ -504,7 +504,6 @@
 
 	const legend: [string, string][] = [
 		['buildable', 'legend_buildable'],
-		['zonefog', 'legend_zone_fog'],
 		['explorefog', 'legend_explore_fog'],
 		['regolith', 'legend_regolith'],
 		['cc', 'legend_cc'],
@@ -514,12 +513,11 @@
 		['colonists', 'legend_colonists'],
 		['soon', 'legend_soon_buildable'] // longest text: last, over the full width
 	];
-	const swatchText: Record<string, string> = { zonefog: '+', explorefog: '?', colonists: '2' };
+	const swatchText: Record<string, string> = { explorefog: '?', colonists: '2' };
 	// Legend swatches show the same scene as the map tile, over the same fill colour.
 	const swatchScene: Record<string, string> = {
 		buildable: 'terrain_empty_2',
 		soon: 'terrain_empty_3',
-		zonefog: 'fog',
 		explorefog: 'fog_2',
 		regolith: 'regolith_normal',
 		hazard: 'terrain_hazard',

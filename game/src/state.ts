@@ -13,22 +13,25 @@ const advisorIds = new Set(Object.values(config.advisors).map((a) => a.id));
 
 const unique = <T>(list: T[], key: (item: T) => string): boolean => new Set(list.map(key)).size === list.length;
 
-const tileSchema = z.object({
-  q: int,
-  r: int,
-  ring: int,
-  tileType: z.string(),
-  eventType: z.string().nullable(),
-  isColonyZone: z.boolean(),
-  /** Wider-map ground: explorable, with finds, but never buildable and never in the colony zone. */
-  isScenery: z.boolean().default(false),
-  isExplored: z.boolean(),
-  isDeepScanned: z.boolean(),
-  resourceAmount: int.nullable(),
-  resourceMax: int.nullable(),
-  /** What is left of a find; null = nothing taken yet. */
-  findAmount: count.nullable().default(null),
-});
+const tileSchema = z
+  .object({
+    q: int,
+    r: int,
+    ring: int,
+    tileType: z.string(),
+    eventType: z.string().nullable(),
+    isColonyZone: z.boolean(),
+    /** Wider-map ground: explorable, with finds, but never buildable and never in the colony zone. */
+    isScenery: z.boolean().default(false),
+    isExplored: z.boolean(),
+    isDeepScanned: z.boolean(),
+    resourceAmount: int.nullable(),
+    resourceMax: int.nullable(),
+    /** What is left of a find; null = nothing taken yet. */
+    findAmount: count.nullable().default(null),
+  })
+  // Saves from before 2026-12-29: the command center did not explore the tiles it added to the zone.
+  .transform((t) => ({ ...t, isExplored: t.isExplored || t.isColonyZone }));
 
 const cantinaSchema = z.object({
   /** In the order they appeared; `rollKey` names them. */

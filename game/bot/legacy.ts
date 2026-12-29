@@ -442,11 +442,18 @@ function wornShip(b: BotSession): w.Ship | null {
   );
 }
 
-function findFlight(b: BotSession) {
-  const need = foodNeed(b.state);
+/** With one salvage's provisions gone, stock and harvest still cover the next meal. */
+function salvageFed(b: BotSession): boolean {
+  const { harvest, need } = organicsBalance(b.state);
+  const left = w.organics(b) - config.game.finds.organika;
+  return left >= 0 && left + harvest >= need;
+}
+
+export function findFlight(b: BotSession) {
+  if (!salvageFed(b)) return null;
   const flights = w.scannedFinds(b).flatMap(({ tile, action }) => {
     if (action.action !== 'flight') return [];
-    if (w.ap(b) < action.costs.ap_cost || w.organics(b) - action.costs.organika < need) return [];
+    if (w.ap(b) < action.costs.ap_cost) return [];
     return [{ rg: action.yield.total, bay: action.bay, q: tile.q, r: tile.r }];
   });
   return flights.sort((x, y) => y.rg - x.rg)[0] ?? null;
@@ -664,7 +671,8 @@ function deepScanCandidate(b: BotSession): Tile | null {
   return w.tilesByRing(b).find((t) => t.isExplored && t.eventType !== null && !t.isDeepScanned) ?? null;
 }
 
-function investFind(b: BotSession): Tile | null {
+export function investFind(b: BotSession): Tile | null {
+  if (!salvageFed(b)) return null;
   const best = w
     .scannedFinds(b)
     .filter((f) => f.action.action === 'self_salvage' && f.def.ap <= w.ap(b))

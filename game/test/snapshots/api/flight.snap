@@ -1021,8 +1021,8 @@
       "ring": 2,
       "find_type": "find_small",
       "carry": {
-       "drone": 3,
-       "freighter": 6
+       "drone": 5,
+       "freighter": 10
       }
      }
     ],
@@ -1875,8 +1875,8 @@
       "ring": 2,
       "find_type": "find_small",
       "carry": {
-       "drone": 3,
-       "freighter": 6
+       "drone": 5,
+       "freighter": 10
       }
      }
     ],
@@ -2395,8 +2395,8 @@
    "has_signal": false,
    "find": {
     "type": "find_small",
-    "rg": 3,
-    "rg_total": 6,
+    "rg": 5,
+    "rg_total": 10,
     "false": false,
     "action": {
      "action": "flight",
@@ -2408,9 +2408,9 @@
       "organika": 1
      },
      "yield": {
-      "total": 3
+      "total": 5
      },
-     "text": "⟦colony.find_reason_drone|{\"sol\":\"\",\"load\":3}⟧"
+     "text": "⟦colony.find_reason_drone|{\"sol\":\"\",\"load\":5}⟧"
     }
    }
   },
@@ -4020,8 +4020,8 @@
       "ring": 2,
       "find_type": "find_small",
       "carry": {
-       "drone": 3,
-       "freighter": 3
+       "drone": 5,
+       "freighter": 5
       }
      }
     ],

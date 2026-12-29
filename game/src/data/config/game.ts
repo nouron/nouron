@@ -19,6 +19,9 @@ export default {
   // CC (ring 0). AP scale 2026-11-13 (spec §11.3, profile kept): rings 1 and 2 cost
   // the same, ring 3 more — the smaller pool sets the reveal pace.
   colony: {
+    // Hazard zones cannot be built on (owner 2026-12-29). They count as zone tiles, so each one costs a building
+    // site; more than this many in the fully grown zone become free ground when the map is made.
+    zone_hazards_max: 2,
     explore_cost_per_ring: { 1: 1, 2: 1, 3: 2, 4: 3 },
     explore_cost_default: 1,
     // Wider map (owner 2026-12-20, stage 6): the left and right wings of ring 3 are filled up and a ring-4 arc
@@ -37,11 +40,13 @@ export default {
     // flight takes, `ap` = one salvage by hand (delivered on the next Sol).
     // History: rg 4/10/18 and ap 1/2/2 for everything at once until 2026-12-29.
     types: {
-      find_small: { rg: 6, load: 3, ap: 2 },
-      find_medium: { rg: 12, load: 6, ap: 3 },
-      find_large: { rg: 21, load: 7, ap: 3 },
+      find_small: { rg: 10, load: 5, ap: 2 },
+      find_medium: { rg: 16, load: 8, ap: 3 },
+      find_large: { rg: 27, load: 9, ap: 3 },
       find_false: { rg: 0, load: 0, ap: 0 },
     },
+    // Provisions of every salvage, by hand or by ship (owner 2026-12-29: by hand must not be the cheaper way).
+    organika: 1,
     scan_ap: 1,
     // From this Uplink-Station level the first deep scan of a Sol costs no AP
     // (AP scale 2026-11-13 §6: frequency instead of a discount on a 1-AP action).
@@ -49,7 +54,7 @@ export default {
     // Salvage flight (mission_find_salvage), flat price for every ring and size. What the ship brings and when is
     // ships.*.find_salvage: the drone one load at once, the freighter the whole deposit on the next Sol.
     // Every flight wears the ship by one Sol.
-    flight: { ap_cost: 1, organika: 1 },
+    flight: { ap_cost: 1 },
   },
 
   // Resource production per tick: building_id => [resource_id => [level => yield_at_that_level]]
@@ -1096,14 +1101,13 @@ export default {
     // Order defines the display order of the category list.
     forecast_categories: {
       ap_flex: 'ap_package',
-      ap_targeted: 'ap_package',
       information: 'information',
       repair_kit: 'one_time',
       trust_boost: 'one_time',
     },
     items: {
+      // The cheaper second package (500 Cr, 5 AP) did the same and was dropped (owner 2026-12-29).
       ap_flex: { cost: 800, ap_amount: 7 },
-      ap_targeted: { cost: 500, ap_amount: 5 },
       // Label corrected 2026-08-18 — "Systemkarte" was the pre-2026-06-20
       // galaxy map feature (removed); this item actually sets
       // colony_tiles.is_explored=true for every tile (MerchantService::apply(),

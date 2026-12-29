@@ -55,8 +55,8 @@ export function planFindFlight(state: GameState, q: number | undefined, r: numbe
   if (!tile.isDeepScanned) fail('find_not_scanned');
   if (!isFind(tile.eventType)) fail('invalid_target');
   if (findInFlight(state, tile.q, tile.r)) fail('find_in_flight');
-  const { ap_cost: ap, organika: organics } = config.game.finds.flight;
-  return { target: { q: tile.q, r: tile.r }, ap, organics };
+  const { flight, organika: organics } = config.game.finds;
+  return { target: { q: tile.q, r: tile.r }, ap: flight.ap_cost, organics };
 }
 
 /** Brings home what the ship takes and returns the Regolith. Null if the find is no longer there. */

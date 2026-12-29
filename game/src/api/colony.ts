@@ -122,7 +122,7 @@ export function findAction(state: GameState, tile: Tile, type: string): FindActi
   );
   if (flight) return { action: 'none', reason: 'in_flight', return_sol: returnTick(flight) };
 
-  const { flight: price, types } = config.game.finds;
+  const { flight: price, types, organika } = config.game.finds;
   const load = nextLoad(tile, type);
   const level = levelOf(state, HANGAR);
   const ready = state.ships
@@ -133,8 +133,7 @@ export function findAction(state: GameState, tile: Tile, type: string): FindActi
         s.state === 'docked' &&
         s.rules.find_salvage !== null &&
         level >= Math.max(requiredLevel(s.shipId), s.bay, 1) &&
-        s.statusPoints > s.rules.wear_per_sol &&
-        state.resources.organics >= price.organika,
+        s.statusPoints > s.rules.wear_per_sol,
     )
     .sort((a, b) => a.bay - b.bay);
   const left = findLeft(tile, type);
@@ -148,14 +147,14 @@ export function findAction(state: GameState, tile: Tile, type: string): FindActi
       reason: ship === freighter ? 'freighter' : 'drone',
       bay: ship.bay,
       ship_key: ship.key,
-      costs: { ap_cost: price.ap_cost, organika: price.organika },
+      costs: { ap_cost: price.ap_cost, organika },
       yield: { total: ship === freighter ? left : load },
     };
   }
   return {
     action: 'self_salvage',
     reason: level < 1 ? 'self' : 'self_no_ship',
-    costs: { ap_cost: types[type].ap, organika: 0 },
+    costs: { ap_cost: types[type].ap, organika },
     yield: { total: load },
   };
 }
@@ -208,7 +207,10 @@ export function tileViews(state: GameState, t: Translate, withDeposits = true) {
     .sort((a, b) => a.ring - b.ring || a.q - b.q || a.r - b.r)
     .map((tile) => {
       const key = `${String(tile.q)},${String(tile.r)}`;
-      const view = { ...tileView(state, tile, t), next_zone: next.has(key) && !now.has(key) };
+      const view = {
+        ...tileView(state, tile, t),
+        next_zone: next.has(key) && !now.has(key) && !(tile.isExplored && tile.tileType === 'terrain_hazard'),
+      };
       const max = limits[tile.tileType] ?? 0;
       const worked = state.buildings.some(
         (b) =>

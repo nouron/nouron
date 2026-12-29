@@ -61,7 +61,7 @@ async function load(name: (typeof SCENARIOS)[number]) {
     tickStart: tick,
     tickEnd: tick + 3,
     visited: false,
-    items: ['ap_flex', 'ap_targeted', 'information', 'repair_kit', 'trust_boost'].map((type) => ({
+    items: ['ap_flex', 'information', 'repair_kit', 'trust_boost'].map((type) => ({
       type,
       cost: 100,
       sold: false,

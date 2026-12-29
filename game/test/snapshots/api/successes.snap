@@ -21,20 +21,20 @@
    "has_signal": false,
    "find": {
     "type": "find_small",
-    "rg": 3,
-    "rg_total": 6,
+    "rg": 5,
+    "rg_total": 10,
     "false": false,
     "action": {
      "action": "self_salvage",
      "reason": "self",
      "costs": {
       "ap_cost": 2,
-      "organika": 0
+      "organika": 1
      },
      "yield": {
-      "total": 3
+      "total": 5
      },
-     "text": "⟦colony.find_reason_self|{\"sol\":\"\",\"load\":3}⟧"
+     "text": "⟦colony.find_reason_self|{\"sol\":\"\",\"load\":5}⟧"
     }
    }
   },
@@ -42,6 +42,7 @@
   "regolith": 900,
   "werkstoffe": 200,
   "freeSupply": -8,
+  "organika": 199,
   "activeHint": {
    "rank": 3,
    "key": "hint_2",

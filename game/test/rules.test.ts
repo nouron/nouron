@@ -56,29 +56,6 @@ describe('phase 2 objectives', () => {
 });
 
 describe('run end', () => {
-  function phase2(tick: number): GameState {
-    const state = newRun(1n);
-    state.tick = tick;
-    Object.assign(state.run, {
-      phase: 2,
-      phase2StartTick: 20,
-      nexusDebt: config.game.run.nexus_debt_fail_threshold + 1,
-    });
-    state.resources.trust = 50;
-    return state;
-  }
-
-  it('lets the debt beat a victory only from 55 Sols into phase 2 on', () => {
-    const won = (tick: number) => {
-      const state = phase2(tick);
-      state.run.objectives = [objective('a', 1), objective('b', 1)].map((o) => ({ ...o, completedAt: 30 }));
-      advanceRun(state);
-      return state.run.status;
-    };
-    expect(won(74)).toBe('completed');
-    expect(won(75)).toBe('failed');
-  });
-
   it('warns once while trust is critical but not yet lost', () => {
     const state = newRun(1n);
     state.resources.trust = config.game.run.trust_fail_threshold + 1;

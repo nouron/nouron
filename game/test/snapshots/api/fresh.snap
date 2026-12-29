@@ -6366,6 +6366,7 @@
   "regolith": 300,
   "werkstoffe": 0,
   "freeSupply": 16,
+  "organika": 10,
   "activeHint": {
    "rank": 1,
    "key": "hint_1",

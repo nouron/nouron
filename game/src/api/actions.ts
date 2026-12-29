@@ -83,6 +83,7 @@ function tileAction(type: 'explore' | 'deepScan' | 'salvage') {
         ok: true,
         tile: tileView(state, tile, t),
         ...currentAp(state),
+        organika: state.resources.organics,
         activeHint: hintView(state, session.profile, t),
       },
     };
