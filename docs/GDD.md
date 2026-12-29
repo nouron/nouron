@@ -507,7 +507,7 @@ Gäste tauschen Rohstoffe gegeneinander und kaufen gelegentlich Regolith gegen C
 Corvan kommt nach einer Anlaufzeit in unregelmäßigem Rhythmus und bleibt einige Sole. Er handelt nur gegen Credits:
 
 - **Alltagsgeschäft:** Er verkauft Rohstoffe in Mengen, die sich die Kolonie leisten kann, und kauft Organika zum Festpreis, solange genug Vorrat für die Kolonisten bleibt. Bei einem Konsul vom höchsten Rang bringt er häufiger Werkstoffe mit.
-- **Sonderwaren**, nicht bei jedem Besuch: ein AP-Paket für den laufenden Sol, Informationen, die alle verdeckten Felder aufdecken, und Einmal-Hilfen für Zustand oder Vertrauen.
+- **Sonderwaren**, bei jedem Besuch eine Auswahl: ein AP-Paket für den laufenden Sol, Informationen, die alle verdeckten Felder aufdecken, und Einmal-Hilfen für Zustand oder Vertrauen.
 
 Der Konsul beeinflusst nicht, wie oft Corvan kommt, denn das wäre ein passives Einkommen. Er sagt aber den nächsten Besuch voraus, mit höherem Rang früher und genauer.
 
@@ -533,7 +533,7 @@ Verhandeln soll je nach Lage mal besser und mal schlechter sein als Annehmen. We
 
 ### Begegnungen
 
-Neben dem Handel gibt es drei Arten von Begegnungen. Eine Credits-Begegnung und ein Anliegen kommen nie am selben Sol.
+Neben dem Handel gibt es drei Arten von Begegnungen. Am selben Sol kommt höchstens eine Credits-Begegnung oder ein Anliegen neu hinzu.
 
 **Credits-Begegnungen** sind die Antwort der Cantina auf den Credits-Bedarf. Sie hängen an der Stufe der Cantina, nicht am Rang des Konsuls, damit kein garantiertes Einkommen entsteht:
 
@@ -541,7 +541,7 @@ Neben dem Handel gibt es drei Arten von Begegnungen. Eine Credits-Begegnung und 
 - **Ankauf** durch Voss: Überschuss gegen eine einmalige Zahlung.
 - **Kurzzeit-Kontrakt:** einige Sole lang Credits, ohne feste Figur.
 
-**Anliegen:** Eine Figur bittet um Hilfe. Helfen kostet AP und kann misslingen. Die Belohnungen sind breit gestreut: Rohstoffe, Credits, Vertrauen, AP für eine Kenntnis, ein Baugutschein oder ein Schiff.
+**Anliegen:** Eine Figur bittet um Hilfe. Helfen kostet AP und kann bei einigen misslingen. Die Belohnungen sind breit gestreut: Rohstoffe, Credits, Vertrauen, AP für eine Kenntnis, ein Baugutschein oder ein Schiff.
 
 **Informationen** von Deva und Lenn können zusätzlich kommen. Deva schützt vor der nächsten Gefahr oder hilft bei Geologie oder Gesundheit, Lenn schenkt eine Erkundung oder hilft bei Kartografie. Jeder dieser Vorteile kommt höchstens einmal je Run; danach bleiben Gespräche.
 
@@ -700,7 +700,7 @@ Der Spieler bekommt drei Aufgaben. **Zwei davon zu erfüllen heißt Sieg.** So b
 
 **Ziehung:** eine Aufgabe passt zur eigenen Eröffnung, zwei sind allgemein. Mindestens eine ist mittelfristig und mindestens eine langfristig, höchstens eine gehört zur Wirtschaft. Als Eröffnung zählt das zuerst gebaute Pfadgebäude.
 
-**Aufdecken:** Eine Aufgabe ist sofort sichtbar. Die anderen folgen nach festen Zeiten oder früher, sobald der Spieler bei ihnen Fortschritt macht. Der Lieferauftrag ist immer sofort sichtbar. Auch verdeckter Fortschritt zählt.
+**Aufdecken:** Eine Aufgabe ist sofort sichtbar. Die anderen folgen nach festen Zeiten oder früher, sobald der Spieler bei ihnen Fortschritt macht. „Nexus auszahlen“ und der Lieferauftrag sind immer sofort sichtbar. Auch verdeckter Fortschritt zählt.
 
 | Aufgabe | Horizont | Eröffnung | verlangt |
 |---|---|---|---|
@@ -814,7 +814,7 @@ Passt das Tempo nicht, werden Zielwerte der Aufgaben oder Bedingungen der Phase 
 ## 19. Nexus-DB und Codex
 
 - **Nexus-DB:** das Nachschlagewerk zu Begriffen, Gebäuden, Kenntnissen, Schiffen und Beratern. Sie zeigt die geltenden Kosten und Wirkungen direkt aus der Config, aber nichts vom Stand des laufenden Runs. Der Nexus selbst ist die Organisation dahinter (§15).
-- **Codex:** Hintergrundgeschichten der Cantina-Figuren. Jede abgeschlossene Begegnung mit einer Figur öffnet ihren nächsten Eintrag, bei Tomas die Stufen der Cantina. Der Codex bleibt über alle Runs erhalten und bringt keinen Spielvorteil.
+- **Codex:** Hintergrundgeschichten der Cantina-Figuren. Einträge öffnen sich durch den Umgang mit der Figur: je nach Figur durch Handel, Begegnungen, Informationen oder ihr Anliegen, bei Tomas durch die Stufen der Cantina. Orins Einträge öffnen sich noch nicht (ROADMAP T70). Der Codex bleibt über alle Runs erhalten und bringt keinen Spielvorteil.
 
 ---
 
