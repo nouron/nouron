@@ -88,6 +88,8 @@
 	};
 	type Data = {
 		barLevel: number;
+		/** Broken: nobody comes until it is repaired in the colony. */
+		broken: boolean;
 		offers: Offer[];
 		offerTerms: Record<string, { get_amount: number }>;
 		offerDialogs: Record<string, Dialog>;
@@ -882,6 +884,8 @@
 	<div class="bar-page">
 		{#if data.barLevel < 1}
 			<p class="bar-none"><ResText text={t('colony.bar_no_building')} /></p>
+		{:else if data.broken}
+			<p class="bar-none"><ResText text={t('colony.bar_broken')} /></p>
 		{:else}
 			<!-- svelte-ignore a11y_no_static_element_interactions (swipe shortcut; dots stay usable) -->
 			<div

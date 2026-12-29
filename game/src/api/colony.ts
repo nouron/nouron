@@ -10,6 +10,7 @@ import {
   placementCost,
   repairStep,
   reservesFirstLevel,
+  workingLevel,
 } from '../rules/economy.ts';
 import type { Building } from '../rules/economy.ts';
 import { FIND_MISSION, findLeft, isFind, nextLoad } from '../rules/findFlight.ts';
@@ -124,7 +125,7 @@ export function findAction(state: GameState, tile: Tile, type: string): FindActi
 
   const { flight: price, types, organika } = config.game.finds;
   const load = nextLoad(tile, type);
-  const level = levelOf(state, HANGAR);
+  const level = workingLevel(state, HANGAR);
   const ready = state.ships
     .map((s) => ({ ...s, bay: s.bay ?? 0, inBay: s.bay !== null, ...shipEntry(s.shipId) }))
     .filter(
@@ -239,7 +240,8 @@ function colonyData({ session, t }: Ctx) {
   const { state } = run;
   const tiles = tileViews(state, t);
   const freeScan =
-    levelOf(state, UPLINK_STATION) >= config.game.finds.free_scan_uplink_level && dailySpent(state, 'free_scan') === 0;
+    workingLevel(state, UPLINK_STATION) >= config.game.finds.free_scan_uplink_level &&
+    dailySpent(state, 'free_scan') === 0;
 
   return {
     body: {

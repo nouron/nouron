@@ -829,6 +829,7 @@ export default {
     supply_per_eater: 1, // 1 Organika per colonist per Sol (T43-G7, 2026-10-25) → food_need = employed
     well_fed_trust: 1, // (documented; actual bonus via trust.events.well_fed)
     hunger_share_malus: 60, // trust penalty with everybody unfed; scales with the unfed share
+    hunger_malus_per_sol: 10, // the penalty grows by at most this per hungry Sol in a row (owner 2026-12-29: limit it; M37: no shift beyond the noise)
     hunger_base_malus: 1, // smallest penalty of any hungry Sol
     // mission dispatch costs moved to config/missions.ts (ap_per_sol, organika_per_sol)
   },
@@ -857,7 +858,8 @@ export default {
     // Trust warning (GDD §18.2): a one-time Nexus-Funk warning fires below `nexus_warning`.
     // Must stay above trust_fail_threshold. The header chip colour follows the trust band.
     trust_warning: {
-      nexus_warning: 10,
+      // 10 → 15 (2026-12-29): entry into "riot"; warning − food.hunger_malus_per_sol must not fall below the fail threshold.
+      nexus_warning: 15,
     },
     // Loan every run starts with: start Credits and start Nexus debt are the same money.
     start_loan: 3000,

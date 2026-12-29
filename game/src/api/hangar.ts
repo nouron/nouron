@@ -2,11 +2,11 @@
 import { config, reference } from '../data.ts';
 import { act, type Action } from '../rules/actions.ts';
 import { apAvailable, capBonus, isLocked } from '../rules/ap.ts';
-import { levelOf } from '../rules/economy.ts';
+import { levelOf, standsBroken } from '../rules/economy.ts';
 import { findInFlight, findLeft, nextLoad } from '../rules/findFlight.ts';
 import { flightSols, missionAp, provisions, returnTick, successChance, type Difficulty } from '../rules/hangar.ts';
 import { COMMAND_CENTER, HANGAR } from '../rules/ids.ts';
-import { dailySpent, type KnowledgeKey, knowledgeLevel } from '../rules/knowledge.ts';
+import { dailySpent, knowledgeBlocker, type KnowledgeKey, knowledgeLevel } from '../rules/knowledge.ts';
 import { yieldFactor } from '../rules/training.ts';
 import type { GameState } from '../state.ts';
 import { tileView } from './colony.ts';
@@ -170,11 +170,13 @@ function scales(reward: Reward): boolean {
 
 function targets(state: GameState, type: string, t: Translate) {
   if (type === 'knowledge') {
-    return Object.entries(config.knowledge).map(([key, k]) => ({
-      research_id: k.id,
-      label: t(`techtree.knowledge_${key}`),
-      level: state.knowledge.find((row) => row.researchId === k.id)?.level ?? 0,
-    }));
+    return Object.entries(config.knowledge)
+      .filter(([, k]) => knowledgeBlocker(state, k.id) === null)
+      .map(([key, k]) => ({
+        research_id: k.id,
+        label: t(`techtree.knowledge_${key}`),
+        level: state.knowledge.find((row) => row.researchId === k.id)?.level ?? 0,
+      }));
   }
   return state.tiles
     .filter((tile) => tile.isDeepScanned)
@@ -349,6 +351,7 @@ function screen({ session, t }: Ctx): Res {
       commissionedShipIds: [...new Set(state.ships.filter((s) => s.bay !== null).map((s) => s.shipId))],
       firstVisit: profile.hintsEnabled && !profile.dismissed.includes('visit_hangar'),
       missionCatalog: missionCatalog(state, t),
+      broken: standsBroken(state, HANGAR),
       hangarMaxLevel: hangarMaxLevel(state),
       maxShipStatus: maxStatus(),
       yieldPerLevelPct: Math.round(config.path_depth.yield_per_level * 100),
@@ -360,6 +363,7 @@ function screen({ session, t }: Ctx): Res {
 
 /** The text of a refused action, with the numbers it names. */
 function refusal(code: string, action: Action, state: GameState, t: Translate): string {
+  if (code === 'building_broken') return t('colony.error_building_broken');
   switch (action.type) {
     case 'train':
       return code === 'training_ap_cap'

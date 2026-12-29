@@ -1414,6 +1414,7 @@
   "trustEventsSum": 0,
   "trustEventCap": null,
   "uplinkLevel": 3,
+  "uplinkBroken": false,
   "nexusImport": {
    "resources": {
     "3": {
@@ -1976,6 +1977,7 @@
   },
   "merchantAdvantage": null,
   "barLevel": 3,
+  "broken": false,
   "currentSol": 7,
   "merchantVisit": null,
   "merchantItems": [],
@@ -2649,18 +2651,8 @@
       "level": 0
      },
      {
-      "research_id": 94,
-      "label": "⟦techtree.knowledge_health⟧",
-      "level": 0
-     },
-     {
       "research_id": 95,
       "label": "⟦techtree.knowledge_trade⟧",
-      "level": 0
-     },
-     {
-      "research_id": 96,
-      "label": "⟦techtree.knowledge_defense⟧",
       "level": 0
      }
     ],
@@ -2968,6 +2960,7 @@
     "roll": true
    }
   ],
+  "broken": false,
   "hangarMaxLevel": 3,
   "maxShipStatus": 20,
   "yieldPerLevelPct": 5,
@@ -5231,6 +5224,7 @@
    }
   ],
   "preview": false,
+  "lab_broken": false,
   "first_visit": true
  }
 }
@@ -9367,6 +9361,7 @@
   "trustEventsSum": 0,
   "trustEventCap": null,
   "uplinkLevel": 3,
+  "uplinkBroken": false,
   "nexusImport": {
    "resources": {
     "3": {
@@ -9756,6 +9751,7 @@
   },
   "merchantAdvantage": null,
   "barLevel": 3,
+  "broken": false,
   "currentSol": 11,
   "merchantVisit": null,
   "merchantItems": [],
@@ -10423,18 +10419,8 @@
       "level": 0
      },
      {
-      "research_id": 94,
-      "label": "⟦techtree.knowledge_health⟧",
-      "level": 0
-     },
-     {
       "research_id": 95,
       "label": "⟦techtree.knowledge_trade⟧",
-      "level": 0
-     },
-     {
-      "research_id": 96,
-      "label": "⟦techtree.knowledge_defense⟧",
       "level": 0
      }
     ],
@@ -10742,6 +10728,7 @@
     "roll": true
    }
   ],
+  "broken": false,
   "hangarMaxLevel": 3,
   "maxShipStatus": 20,
   "yieldPerLevelPct": 5,
@@ -13207,6 +13194,7 @@
    }
   ],
   "preview": false,
+  "lab_broken": false,
   "first_visit": true
  }
 }

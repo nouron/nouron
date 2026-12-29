@@ -1,267 +1,103 @@
 # Techtree
 
-> Ausgelagert aus [`docs/GDD.md`](../GDD.md). Rolle des Techtrees (Übersicht + Forschung), Entitäten-Übersicht, Abhängigkeitsregeln, Grid-Layout, Detailpanel und Gebäude-Aktionen im Tile-Panel inkl. Rückbau.
->
-> Kapitelnummerierung und `§`-Verweise beziehen sich weiterhin auf das GDD.
+> Kapitel 11 des [GDD](../GDD.md): was der Techtree zeigt, welche Voraussetzungen gelten, und die Gebäude-Aktionen auf der Karte samt Rückbau. `§`-Verweise ohne Zusatz meinen das GDD.
 
 ---
 
 ## 11. Techtree
 
-Der Techtree ist die **Freischalt- und Abhängigkeitsübersicht** aller Entitäten einer Kolonie: Gebäude, Kenntnisse, Schiffe und Berater. Er ist kein linearer Forschungsbaum, sondern ein **überschaubares Abhängigkeitsgitter** — die Kommandozentrale (CC) ist das einzige globale Gate, das den Fortschritt reguliert.
+Der Techtree ist die **Übersicht** über Gebäude, Kenntnisse, Schiffe und Berater einer Kolonie: Was gibt es, was ist offen, was fehlt noch, wie hängt es zusammen? In einer halben Minute soll klar sein, was als Nächstes möglich ist.
 
-Der Techtree hat genau eine Aufgabe: **Übersicht.** Was gibt es, was ist freigeschaltet, was fehlt noch, und wie hängt alles zusammen?
+Gehandelt wird woanders, jede Aktion hat genau einen Ort:
 
-**Forschung findet im Labor-Bildschirm statt** (Owner 2026-12-29), nicht im Techtree. Das Labor listet alle Kenntnisse mit Stufe und Fortschritt; dort fließen AP hinein. Einzige Ausnahme ist die stille Forschung durch zweckgebundene Bonus-AP aus der Cantina (GDD §10), die ohne Zutun des Spielers aufsteigt.
+| Aktion | Ort |
+|---|---|
+| bauen, ausbauen, reparieren, zurückbauen | Karte der Kolonie |
+| forschen | Labor-Bildschirm |
+| Schiffe und Missionen | Hangar |
+| Berater einstellen und befördern | Berater-Bildschirm |
 
-Beide Bildschirme sind von Anfang an erreichbar: Jede Kenntnis, deren Gebäude steht, nimmt AP an (GDD §10). Solange das Gebäude Analytik-Labor nicht steht, zeigen sie den Fortschritt der Kenntnisse nur grob in Worten (**Vorschau**, §11.4), erreichte Stufen und ihren Effekt genau. Das Gebäude bringt die Zahlen und das Tempo, nicht die Forschung.
-
-Er ist **keine Verwaltungsansicht für Gebäude**. Jede Gebäude-Aktion — Errichten, Ausbauen, Reparieren, Rückbau — findet ausschließlich im Tile-Panel der Kolonieansicht statt (§11.4). Für Schiffe und Berater gilt dasselbe Prinzip: Der Techtree zeigt Voraussetzungen und Stand, gehandelt wird im Hangar-Screen (§8b) bzw. im Berater-Screen (§13).
-
-**Warum eine Stelle je Aktion:** Zwei Orte für dieselbe Aktion würden zwei Rechenwege für Kolonisten-Gate, Rabatte und Rundung erzwingen, und der Spieler müsste lernen, dass dieselbe Aktion an zwei Orten verschieden aussehen kann. Ein Gebäude ist ein Ort auf der Karte. Also passiert alles, was diesen Ort verändert, auch auf der Karte. Der Techtree beantwortet die Planungsfrage („Was kommt als Nächstes, und was brauche ich dafür?"), die Kolonieansicht die Handlungsfrage („Was tue ich jetzt mit diesem Tile?").
-
-Das Designziel: Ein Spieler soll in 30 Sekunden verstehen, was er bauen kann und warum etwas noch gesperrt ist. Kein Micromanagement, keine Forschungsketten die Monate dauern.
+Der Techtree beantwortet die Frage „Was kommt als Nächstes, und was brauche ich dafür?“ und führt von jeder offenen Karte an den passenden Ort. Alle Einträge sind von Anfang an sichtbar, auch die gesperrten.
 
 ---
 
-### 11.1 Entitäten-Übersicht
+### 11.1 Voraussetzungen
 
-Die folgende Tabelle listet alle Entitäten im Techtree.
+Die Voraussetzungen stehen in `game/src/data/reference.json`, die Staffelung der Pfadgebäude und die Agrardom-Pflicht in den Spielregeln (`game/src/rules/actions.ts`).
 
-#### Gebäude
+**Gebäude**
 
-Grid-Koordinaten (phasen-lokal) siehe §11.3.
-
-| Key (intern) | Name (DE) | Voraussetzung | Max-Level |
-|---|---|---|---|
-| `commandCenter` | Kommandozentrale | — | 5 |
-| `housingComplex` | Wohnhabitat | CC Lv 1 | Lv 3 je Instanz, max. 6 Instanzen |
-| `harvester` | Harvester | CC Lv 1 | Lv 1, max. 2 Instanzen |
-| `bioFacility` | Agrardom | CC Lv 1 + Harvester Lv 1 (Pflicht vor CC Lv 2) | max. Lv 3 |
-| `sciencelab` | Analytik-Labor | CC Lv 2 (Pfadwahl) | max. Lv 5 |
-| `bar` | Cantina | CC Lv 2 (Pfadwahl) | max. Lv 3 |
-| `infirmary` | Krankenstation | CC Lv 2 | max. Lv 3 |
-| `hangar` | Hangar | CC Lv 2 (Pfadwahl) | max. Lv 3, Instanzen ungedeckelt |
-| `securityHub` | Leitstelle | CC Lv 3 | max. Lv 3 |
-| `uplinkStation` | Uplink-Station | CC Lv 2 | max. Lv 3 |
-| `temple` | Religiöse Stätte | CC Lv 4 | Lv 1 |
-| `tradingPost` | Handelsposten | CC Lv 4 | max. Lv 3 |
-| `monument` | Kolonialdenkmal | CC Lv 5 | Lv 1 |
-
-Die 13 Gebäude decken alle Spielsäulen ab: Infrastruktur (CC, Wohnhabitat), Produktion (Harvester, Bio-Anlage), Wissenschaft (Analytik-Labor), Missionen (Hangar), Kommunikation (Uplink-Station), Sicherheit (Leitstelle), Handel (Handelsposten), Wohlfahrt (Bar, Krankenstation, Religiöse Stätte, Denkmal).
-
-#### Kenntnisse
-
-Die 7 Kenntnisse sind das einzige Forschungssystem. Jede setzt genau ein eigenes Gebäude auf Stufe 1 voraus, das Analytik-Labor ist keine Voraussetzung (Owner 2026-11-26).
-
-| Key (intern) | Name (DE) | Voraussetzung | Klasse | Max-Level |
-|---|---|---|---|---|
-| `construction` | Bautechnik | Kommandozentrale Lv 1 | Grundkenntnis | 5 |
-| `cartography` | Kartografie | Hangar Lv 1 | Grundkenntnis | 5 |
-| `trade` | Handel & Logistik | Cantina Lv 1 | Grundkenntnis | 5 |
-| `geology` | Geologie | Harvester Lv 1 | Sockel | 5 |
-| `agronomy` | Agronomie | Agrardom Lv 1 | Sockel | 5 |
-| `health` | Gesundheit | Krankenstation Lv 1 | fortgeschritten | 5 |
-| `defense` | Verteidigung | Leitstelle Lv 1 | fortgeschritten | 5 |
-
-**Begründung:** Das Gebäude schaltet seine Kenntnis frei, die Kenntnis verstärkt ihr Gebäude (GDD §10). So ist jede Kenntnis an den Kolonieteil gebunden, den sie verbessert, und jede Eröffnung hat von Anfang an Kenntnisse, die sie erforschen kann. Das Labor ist ein Beschleuniger (Analytiker, Rabatt, genaue Zahlen), kein Tor. Die Kenntnisse Lv4 und Lv5 sind zusätzlich durch das CC-Level gegattet (siehe §11.2 Regel 3), nicht durch das Labor.
-
-> Alle 7 Kenntnisse stehen in jedem Run zur Verfügung (GDD §10); eine zufällige Teilmenge je Run ist verworfen.
-
-#### Schiffe
-
-Drei semantisch klare Typen: Drohne erkundet, Frachter transportiert, Korvette kämpft. Kapazitätsskalierung läuft über Hangar-Buchten (Anzahl Schiffe), nicht über verschiedene Schiffsgrößen.
-
-| Key (intern) | Name (DE) | Voraussetzung |
+| Gebäude | braucht Kommandozentrale | Besonderheit |
 |---|---|---|
-| `drone` | Drohne | Hangar Lv 1 |
-| `freighter` | Frachter | Hangar Lv 2 |
-| `corvette` | Korvette | Hangar Lv 3 |
+| Kommandozentrale | – | Stufe 2 braucht einen platzierten Agrardom |
+| Harvester | – | steht ab Start, nur einer |
+| Wohnhabitat | Stufe 1 | eines steht ab Start, mehrfach baubar |
+| Agrardom | – | braucht den Harvester |
+| Analytik-Labor, Hangar, Cantina | Stufe 2 | gestaffelt: je Stufe der Kommandozentrale eines mehr (§4b); braucht einen platzierten Agrardom |
+| Uplink-Station, Leitstelle | Stufe 2 | |
+| Krankenstation | Stufe 3 | |
+| Religiöse Stätte, Handelsposten | Stufe 4 | |
+| Kolonialdenkmal | Stufe 5 | |
 
-#### Berater (Personal)
+**Kenntnisse** brauchen genau ein Gebäude, siehe §10.
 
-Berater erscheinen im Techtree in Spalte 0. Ihre Gates spiegeln die Einführungsreihenfolge im Run wider. Berater-Slots öffnen über zwei Mechanismen: CC-Level (Slot 1) oder den Bau eines spezifischen Gebäudes (Slots 2–5). Max. 5 Slots (1 je Beratertyp).
+**Schiffe** richten sich nach der Stufe des Hangars: Drohne 1, Frachter 2, Korvette 3.
 
-| Key (intern) | Name (DE) | AP-Typ | Hire-Voraussetzung | Slot |
-|---|---|---|---|---|
-| `engineer` | Baumeister | construction | CC Lv 1 | 1 (fix) |
-| `scientist` | Analytiker | research | Analytik-Labor Lv 1 | 2–4 (generisch) |
-| `pilot` | Raumfahrer | navigation | Hangar Lv 1 | 2–4 (generisch) |
-| `trader` | Konsul | economy | Bar Lv 1 | 2–4 (generisch) |
-
-> Es gibt keinen `strategist`-Berater im Techtree (Stratege zurückgestellt, §13 „Die vier Berater-Typen"). Die Spalte „AP-Typ" bezeichnet die **Domäne** des Beraters, keinen eigenen Pool (§13.1).
-
----
-
-### 11.2 Abhängigkeitsregeln
-
-Das Abhängigkeitssystem folgt vier Regeln:
-
-**Regel 1 — CC als Tier-Gate**
-Die Kommandozentrale hat 5 Level und schaltet je Level eine Gebäude-Tier frei. Kein Gebäude höherer Tier ist baubar, solange das CC-Level nicht erreicht ist. Die Tiers:
-
-| CC-Level | Freischaltet |
-|---|---|
-| 1 | Wohnhabitat, Harvester |
-| 2 | Analytik-Labor, Krankenstation, Cantina, Hangar (alle drei Pfadwahl-Gebäude ab Lv2 baubar, gestaffelt — siehe §13), Uplink-Station (Lv1) |
-| 3 | Leitstelle; Uplink-Station Lv2 freischaltbar |
-| 4 | Religiöse Stätte, Handelsposten |
-| 5 | Denkmal; Uplink-Station Lv3 freischaltbar |
-
-**Regel 2 — Funktionale Abhängigkeiten**
-Einige Entitäten setzen nicht nur CC-Level, sondern ein konkretes Gebäude voraus:
-
-| Entität | Voraussetzung |
-|---|---|
-| `bioFacility` | Harvester Lv 1 |
-| `bar` | Wohnhabitat Lv 1 |
-| `construction` (Kenntnis) | Kommandozentrale Lv 1 |
-| `agronomy` (Kenntnis) | Agrardom Lv 1 |
-| `health` (Kenntnis) | Krankenstation Lv 1 |
-| `cartography` (Kenntnis) | Hangar Lv 1 |
-| `geology` (Kenntnis) | Harvester Lv 1 |
-| `trade` (Kenntnis) | Cantina Lv 1 |
-| `defense` (Kenntnis) | Leitstelle Lv 1 |
-| Drohne | Hangar Lv 1 |
-| Frachter | Hangar Lv 2 |
-| Korvette | Hangar Lv 3 |
-| Raumfahrer (Berater) | Hangar Lv 1 |
-| Konsul (Berater) | Bar Lv 1 |
-
-**Regel 3 — CC-Level-Cap für Kenntnisse Lv4/5**
-Kenntnisse können maximal auf das aktuelle CC-Level ausgebaut werden, sobald sie Lv4 oder Lv5 erreichen sollen. Lv1–3 sind immer erreichbar wenn die Gebäude-Voraussetzungen erfüllt sind. Lv4 erfordert zusätzlich CC Lv4, Lv5 erfordert CC Lv5.
-
-| Kenntnis-Level | Zusätzliche Voraussetzung |
-|---|---|
-| 1–3 | Nur Gebäude-Voraussetzungen (Regel 2) |
-| 4 | Gebäude-Voraussetzungen + CC Lv 4 |
-| 5 | Gebäude-Voraussetzungen + CC Lv 5 |
-
-**Regel 4 — Kolonisten als weicher Gate**
-Jedes Gebäude bindet Kolonisten als Arbeitsplätze (Schiffe nicht). Die Kolonisten sind durch den Wohnraum von CC und Wohnhabitaten begrenzt. Der Spieler kann theoretisch alles bauen wollen, ist aber durch die freien Kolonisten gezwungen, Prioritäten zu setzen. Das ist kein harter Abhängigkeitsbaum, sondern Ressourcendruck. Details in §6.
-
-> **Keine zyklischen Abhängigkeiten.** Jede Abhängigkeitskette endet beim CC. Ein Deadlock durch wechselseitige Abhängigkeiten ist konstruktiv ausgeschlossen.
+**Berater** brauchen einen freien Platz und ihr Gebäude (§13.6).
 
 ---
 
-### 11.3 Grid-Layout (Techtree-Ansicht)
+### 11.2 Regeln
 
-Der Techtree ist in **5 Phasen** aufgeteilt, jede entspricht einem CC-Level-Meilenstein. Jede Phase ist ein **3-Spalten-Grid** (Koordinaten phasen-lokal, 1-indexiert). Pfeile verbinden Abhängigkeiten ausschließlich innerhalb einer Phase — das CC-Level-Gate kommuniziert der Phasen-Header.
-
-**Pfeil-Quellen:**
-
-- Gebäude, Schiffe, Berater: Pfeil von `required_building_id`
-- Kenntnisse: Pfeil von ihrem **eigenen Gebäude** (`required_building_id`), nie vom Analytik-Labor; ein zweites Gebäude gibt es nicht. Ausnahme Konstruktion: Ihr Gebäude ist die Kommandozentrale, deren Stufe wie bei allen späteren Phasen der Phasen-Header nennt.
-
-**Vollständige Phasen-Grid-Koordinatentabelle** (row/col phasen-lokal, 1-indexiert):
-
-| Phase | CC-Lv | Entität | Typ | Row | Col |
-|-------|--------|---------|-----|-----|-----|
-| 1 | 1 | housingComplex | building | 1 | 1 |
-| 1 | 1 | harvester | building | 1 | 2 |
-| 1 | 1 | bioFacility | building | 2 | 2 |
-| 1 | 1 | engineer | personell | 2 | 3 |
-| 2 | 2 | sciencelab | building | 1 | 2 |
-| 2 | 2 | infirmary | building | 1 | 3 |
-| 2 | 2 | bar | building | 2 | 1 |
-| 2 | 2 | hangar | building | 2 | 2 |
-| 2 | 2 | scientist | personell | 2 | 3 |
-| 2 | 2 | trader | personell | 3 | 1 |
-| 2 | 2 | pilot | personell | 3 | 2 |
-| 2 | 2 | knowledge_construction | research | 4 | 3 |
-| 2 | 2 | knowledge_agronomy | research | 5 | 3 |
-| 2 | 2 | knowledge_health | research | 6 | 1 |
-| 2 | 2 | knowledge_trade | research | 6 | 3 |
-| 3 | 3 | securityHub | building | 1 | 1 |
-| 3 | 3 | drone | ship | 2 | 1 |
-| 3 | 3 | freighter | ship | 2 | 2 |
-| 2 | 2 | knowledge_geology | research | 3 | 1 |
-| 3 | 3 | knowledge_cartography | research | 3 | 3 |
-| 3 | 3 | corvette | ship | 4 | 2 |
-| 3 | 3 | knowledge_defense | research | 4 | 3 |
-| 4 | 4 | temple | building | 1 | 2 |
-| 5 | 5 | monument | building | 1 | 2 |
-
-> Die `row`/`col`-Werte sind kanonisch — sie werden 1:1 in die DB-Tabellen geschrieben. Das Grid-CSS liest sie als `grid-row: row + 1; grid-column: col + 1`.
-
-> ⚠️ BALANCE CONCERN: Die Phase-2-Grid-Koordinaten für `hangar` (2,2), `pilot` (3,2), `trader` (3,1) sind vorläufige Werte. Phase 2 ist dicht belegt — visuelle Kollisionen und Pfeil-Überschneidungen müssen im Techtree-Screen geprüft und ggf. korrigiert werden. Gleiches gilt für Phase 3.
-
-**Implementierungshinweise (Blade/JS):**
-
-Alle vier Kategorien liegen in einem einzigen gemeinsamen `<div class="tech-grid">`. Kategorie-Toggle-Buttons steuern `display: none` auf den einzelnen Tech-Cards (per CSS-Klasse oder `x-show` auf Card-Ebene), nicht auf Grid-Container-Ebene. Section-Titel (Gebäude / Kenntnisse / Schiffe / Berater) bleiben als positionierte Label-Elemente im Grid erhalten.
-
-> ⚠️ BALANCE CONCERN: Die Kenntnisse `cartography` (row 7) und `defense` (row 8) liegen visuell weit unter ihrem sekundären Prereq Hangar (row 3). Das ist unvermeidbar bei 7 Kenntnissen in einer Spalte ohne Kollisionen. Falls die Pfeil-Länge als störend empfunden wird, kann `cartography` auf col 5 row 4 verschoben werden (neben drone, dem anderen Hangar-Lv1-Kind) — das würde die Kenntnisse-Spalte jedoch aufreißen und die visuelle Gruppierung schwächen.
+1. **Kommandozentrale gibt den Takt vor.** Sie öffnet Gebäude, und kein anderes Gebäude lässt sich höher ausbauen als sie.
+2. **Kenntnisse:** Die beiden höchsten Stufen brauchen eine Kommandozentrale gleicher Stufe.
+3. **Kolonisten:** Auch ein freigeschaltetes Gebäude braucht genug freie Kolonisten, ausgenommen Kommandozentrale und Wohnhabitat (§6).
+4. **Keine Kreise:** Jede Kette endet bei der Kommandozentrale oder beim Harvester. Beide stehen ab Start.
 
 ---
 
-### 11.4 Detailpanel: was der Techtree je Entität zeigt
+### 11.3 Aufbau der Ansicht
 
-Ein Klick auf eine Kachel öffnet das Detailpanel. Sein Inhalt hängt vom Entitätstyp ab.
-
-**Kenntnisse** — nur lesend, mit Sprung ins Labor: Beschreibung, Effekt je Stufe, Voraussetzungen (Gebäude, CC-Stufen-Cap nach Regel 3). Das Labor zeigt dieselbe Karte und dazu den Fortschritt der laufenden Stufe und die Forschungsaktion.
-
-**Vorschau ohne Analytik-Labor.** Steht das Labor nicht, ist die Ansicht eine Vorschau, aber erforschbar (Owner 2026-11-26). Ein dauerhaftes Hinweisband sagt, dass Zahlen erst mit dem Labor kommen; der Ton ist neutral und empfiehlt das Labor nicht, weil Labor, Hangar und Cantina gleichwertige Eröffnungen sind (§13). Alle Knoten und Kanten aller Phasen bleiben sichtbar (§16.4), auch spätere Phasen; Gebäude, Schiffe und Berater zeigen ihren echten Zustand. Eine Kenntnis, deren Gebäude steht, nimmt AP an (Grund-Deckel, kein Analytiker); ihr Fortschritt steht nur grob in Worten, ohne AP-Zahlen, ohne Effekte künftiger Stufen und ohne Höchststufe. Erreichte Stufen und ihr Effekt stehen genau da, gleich ob durch eigene Forschung oder stille Forschung (GDD §10) erreicht; zweckgebundener Bonus-Fortschritt trägt das Zeichen der Quelle (z. B. Tomas). Fehlt das Gebäude, ist die Kenntnis gesperrt, und das Detailpanel nennt den Grund „Gebäude fehlt“ mit dem Gebäude der Kenntnis. Kein Fehlerbild beim Öffnen, kein gesperrter Menüpunkt. Mit der ersten Labor-Stufe wechselt die geöffnete Ansicht ohne Neuladen auf die Vollansicht mit Zahlen; wird das Labor auf Stufe 0 zurückgebaut, fällt sie zurück, und erreichte Kenntnis-Stufen bleiben (Bestandsschutz, §11.5). Details und Akzeptanzkriterien: `docs/superpowers/specs/2026-11-06-labor-vorschau.md`, für stille Forschung und Bonus-Fortschritt `docs/superpowers/specs/2026-11-11-tomas-rat-rueckmeldung.md`.
-
-**Gebäude** — nur lesend, mit Sprung in die Kolonie:
-
-- **Info:** Beschreibung, Effekt, Kosten der nächsten Stufe als Orientierung.
-- **Voraussetzungen:** was erfüllt ist und was fehlt (CC-Stufe, funktionale Abhängigkeit nach Regel 2, Pfadwahl-Gate, freie Kolonisten).
-- **Instanzen:** eine Zeile „Anzahl / maximale Instanzen" (z. B. Wohnhabitat), bei Gebäuden ohne Instanz-Deckel nur die Anzahl (Hangar). Der Deckel ist `max_instances`, nicht `max_level` — die beiden Achsen (§4c) dürfen in der Anzeige nicht verwechselt werden.
-- **„Zur Karte":** bei gebauten Gebäuden, öffnet das Gebäude in der Kolonieansicht. Steht es mehrfach, wählt man die Instanz dort.
-- **„In der Kolonie errichten":** sichtbar, solange eine weitere Instanz möglich ist, d. h. der Instanz-Deckel nicht erreicht ist bzw. bei einem Gebäude ohne Instanzen noch keine steht. Der Link führt in die Kolonieansicht mit vorgewähltem Gebäude, denselben Einstieg, den auch die Bau-Hints nutzen (§16.2). Ob die Platzierung dort gelingt (Regolith, Supply, freies Tile), prüft die Kolonieansicht. Der Techtree zeigt fehlende Voraussetzungen vorab an, sperrt den Link aber nicht, damit der Spieler auch zum Planen in die Karte springen kann.
-
-Der Techtree zeigt bei Gebäuden **keine** Buttons für Ausbauen, Reparieren oder Rückbau.
-
-**Schiffe** — nur lesend: Voraussetzung (Hangar-Stufe), Einsatzzweck, Verweis auf den Hangar-Screen.
-
-**Berater** — nur lesend: Slot-Gate, Domäne, Verweis auf den Berater-Screen.
+Der Techtree ist in Abschnitte gegliedert, die ungefähr der Reihenfolge im Run folgen. Linien führen von einer Voraussetzung zu dem, was sie öffnet, auch über Abschnitte hinweg. Von der Kommandozentrale gibt es sie nur zum ersten Abschnitt. Jeder Eintrag hat seinen Platz innerhalb seines Abschnitts; die Koordinaten stehen in `game/src/data/reference.json`.
 
 ---
 
-### 11.5 Gebäude-Aktionen im Tile-Panel (Kolonieansicht)
+### 11.4 Karten
 
-Alle Aktionen an einem Gebäude laufen über das Tile-Panel des Tiles, auf dem es steht. Je Aktion gibt es genau eine Stelle.
+Ein Klick auf einen Eintrag öffnet seine Karte. Sie ist nur zum Lesen da:
 
-| Aktion | Wirkung | Kosten / Gate |
+- **Gebäude:** Beschreibung, Stufe, Wirkung jetzt und auf der nächsten Stufe, Voraussetzungen und bei mehrfach baubaren die Anzahl. Kosten, die Staffelung der Pfadgebäude und die Agrardom-Pflicht nennt erst die Karte der Kolonie; dorthin geht es weiter.
+- **Kenntnisse:** Beschreibung, Wirkung, Voraussetzungen. Weiter geht es ins Labor.
+- **Schiffe und Berater:** Voraussetzung und Aufgabe. Weiter geht es in den Hangar oder zu den Beratern.
+
+**Ohne Analytik-Labor** zeigen Techtree und Labor-Bildschirm den Forschungsfortschritt nur in Worten. Erreichte Stufen und ihre Wirkung stehen genau da. Angefangener Fortschritt trägt im Techtree ein Zeichen. Im Labor-Bildschirm erklärt ein Hinweis, dass die Zahlen mit dem Labor kommen. Er empfiehlt es nicht, denn alle drei Eröffnungen sind gleichwertig.
+
+---
+
+### 11.5 Gebäude-Aktionen auf der Karte
+
+| Aktion | Wirkung | Kosten |
 |---|---|---|
-| **Errichten** | Gebäude auf ein freies, passendes Tile setzen (Stufe 0, Baustelle) | Regolith bzw. Werkstoffe, AP; Kolonisten-Gate beim Platzieren (§6 „Kolonisten als Bau-Gate"); Zonen-Regel (§4 „Bauregeln") |
-| **Ausbauen** | AP in die nächste Stufe investieren, bei Erreichen der Schwelle Stufe +1 | AP, Regolith bei Abschluss (§4 „Baukosten & Level-Up-Kosten"); Kolonisten-Gate ab der zweiten Stufe |
-| **Reparieren** | Status-Punkte zurückholen | AP + Regolith je Schritt (CC und Harvester nur AP) |
-| **Rückbau** | Stufe der Instanz um eins senken; bei einer Baustelle auf Stufe 0: Bauabbruch | kostenlos, ohne Voraussetzungen, Bestätigung per Modal-Dialog (siehe unten) |
+| **Errichten** | setzt eine Baustelle auf ein passendes Feld | Material der ersten Stufe und ein AP; genug freie Kolonisten |
+| **Ausbauen** | sammelt AP für die nächste Stufe | AP; Regolith mit dem ersten AP der Stufe; genug freie Kolonisten |
+| **Reparieren** | stellt Zustand her | AP und Regolith, bei Kommandozentrale und Harvester nur AP |
+| **Rückbau** | senkt die Stufe um eins | nichts |
 
-Die Kosten zeigt das Tile-Panel wie jede AP-Aktion als Chip am Button. Die angezeigte Zahl ist die wirkende Zahl, inklusive Rabatte.
+Freie Kolonisten brauchen Kommandozentrale und Wohnhabitat nicht. Die Kosten stehen vor dem Klick da, Rabatte sind schon eingerechnet.
 
-#### Rückbau (Spieleraktion)
+#### Rückbau
 
-Der Direktor kann jede Instanz eines Gebäudes bewusst um eine Stufe zurückbauen. Der Rückbau ist das Gegenstück zum Verfall: Verfall nimmt Stufen durch Vernachlässigung (§7), Rückbau nimmt sie durch Entscheidung.
+Verfall nimmt Stufen durch Vernachlässigung, der Rückbau durch Entscheidung. Er ist ein Werkzeug zum Umplanen: Er setzt Kolonisten frei. Wird das Feld geräumt, macht er auch Bauplatz frei und spart Pflege. Weil er nichts zurückgibt, ist er nie ein Gewinngeschäft.
 
-**Regeln:**
+- Er wirkt auf ein Gebäude und eine Stufe, ohne Voraussetzungen.
+- **Von der ersten Stufe aus räumt er das Feld,** ebenso bei einer Baustelle. Wer das Gebäude wieder will, zahlt voll.
+- Die Kommandozentrale fällt nie unter Stufe 1.
+- Der Harvester lässt sich nicht zurückbauen. Er ist die einzige eigene Quelle für Regolith.
+- AP, die schon in der nächsten Stufe stecken, verfallen.
+- Die verbleibende Stufe hat vollen Zustand, wie nach einem Verlust durch Verfall.
+- Beim Wohnhabitat sinkt die Zahl der Kolonisten sofort, mit den Folgen aus §6.
+- Ein eigenes Vertrauens-Ereignis gibt es nicht. Vertrauensgebäude verlieren den Beitrag der Stufe beim nächsten Sol-Wechsel.
+- **Bestandsschutz:** Was schon steht oder erreicht ist, bleibt, auch wenn eine Voraussetzung wegfällt. Die Koloniezone schrumpft nicht. Geprüft werden nur neue Aktionen. Ausnahme sind Schiffe, deren Hangar zu niedrig ist (§7).
+- **Rückfrage:** Vor jedem Rückbau zeigt das Spiel die neue Stufe, verfallende AP, frei werdende und wegfallende Kolonisten, unbesetzte Arbeitsplätze und ob das Feld geräumt wird.
 
-- **Eine Stufe je Aktion, je Instanz.** Der Rückbau senkt die Stufe der gewählten Instanz um genau eins. Andere Instanzen desselben Gebäudes bleiben unberührt.
-- **Kostenlos und ohne Voraussetzungen.** Keine AP, keine Ressourcen, kein Kolonisten-Gate, keine Levelup-Voraussetzungen. Es gibt auch keine Rückerstattung. Das Material ist verbaut, der Rückbau gibt nichts zurück.
-- **Die Kommandozentrale fällt nie unter Stufe 1.** Sie ist der Anker der Kolonie und kann nicht geräumt werden.
-- **Rückbau auf Stufe 0 räumt das Tile.** Das Gebäude ist danach nicht mehr platziert: Das Tile ist frei, und die Arbeitsplatz-Reserve der ersten Stufe fällt weg (§6 „Kolonisten als Bau-Gate"). Wer es wieder haben will, muss es neu errichten, mit vollen Kosten.
-- **Bauabbruch.** Der Rückbau gilt auch für eine platzierte Baustelle auf Stufe 0. Das Tile und die Arbeitsplatz-Reserve werden frei. Es gibt keine Rückerstattung der Errichtungskosten, und bereits investierte AP verfallen. Einen eigenen Begriff oder eine eigene Aktion braucht das nicht: Es ist dieselbe Regel wie beim Rückbau auf Stufe 0. (Im Code noch umzusetzen, dort verlangt der Rückbau derzeit eine Stufe größer 0.)
-- **Investierte AP eines laufenden Ausbaus verfallen.** Steckt in der Instanz bereits AP für die nächste Stufe, sind diese AP mit dem Rückbau weg.
-- **Zustand:** Die verbleibende Stufe steht danach mit vollem Zustand da, genauso wie nach einem Stufenverlust durch Verfall (§7).
-- **Arbeitsplätze sinken mit der Stufe.** Weniger Stufen binden weniger Kolonisten. Freie Kolonisten entstehen sofort (§6 „Kolonisten als Bau-Gate"). Sind Arbeitsplätze unbesetzt, verschwinden sie still mit, nach denselben Regeln wie beim Stufenverlust durch Verfall (§6 „Wohnraumverlust — Konsequenzen").
-- **Wohnraum:** Der Rückbau eines Wohnhabitats senkt die Kolonisten-Kapazität. Die Kolonisten sinken sofort; sind danach Arbeitsplätze unbesetzt, sinkt die Rohstoffproduktion anteilig, und Neubau und Ausbau bleiben gesperrt, bis wieder genug freie Kolonisten da sind (§6 „Wohnraumverlust — Konsequenzen"). Es gibt keine Frist und keine Abwanderung. Damit ist der Rückbau neben Verfall und Sturm der dritte Weg, Wohnraum zu verlieren, und der einzige, den der Spieler selbst wählt.
-- **Effekte skalieren mit der neuen Stufe**, wie nach jedem Stufenverlust. Vertrauensbeiträge, Produktion, Rabatte und Wohnraum-Beiträge sinken automatisch mit.
-- **Kein Vertrauens-Ereignis.** Der Rückbau ist eine bewusste Verwaltungsentscheidung des Direktors, keine Vernachlässigung, und löst kein eigenes Vertrauens-Ereignis aus. Die Folgen stecken schon im System: Vertrauensgebäude verlieren ihren Stufenbeitrag, und ein Wohnhabitat-Rückbau mindert über unbesetzte Arbeitsplätze die Produktion (§6). Dasselbe gilt für den Stufenverlust durch Verfall: Auch er hat keine eigene Vertrauensfolge.
-- **Bestandsschutz.** Unterschreitet ein Rückbau eine Voraussetzung, auf der schon etwas steht, bleibt das Bestehende erhalten: Gebäude, angestellte Berater, Schiffe und erreichte Kenntnis-Stufen. Nur neue Aktionen werden gegen die neue Stufe geprüft. Beispiele sind eine zurückgebaute CC trotz bebauter Kolonie-Zone oder belegter Berater-Slots, ein Pfadgebäude auf Stufe 0 bei angestelltem Berater und ein Analytik-Labor unter der Voraussetzung erforschter Kenntnisse. **Einzige Ausnahme:** Ein Hangar unter der Stufe seines Schiffs macht das Schiff inaktiv (§7 „Hangar unter Schiffsstufe“). Das Schiff kann dann keine neue Mission starten. Eine laufende Mission läuft weiter, und nach dem Wiederausbau ist das Schiff automatisch wieder einsatzbereit. Der Bestandsschutz gilt hier nicht, weil die Hangar-Stufe die Schiffsklasse selbst ist und keine bloße Bau-Voraussetzung.
-- **Bestätigung per Modal-Dialog.** Der Rückbau kostet nichts, ist aber nicht umkehrbar. Ein Fehlklick kostet eine Stufe, also AP und Regolith für den Wiederaufbau. Deshalb bestätigt der Spieler jeden Rückbau in einem Modal-Dialog. Der Dialog ist kein bloßes „Sicher?", er zeigt die konkreten Folgen:
-  - die neue Stufe,
-  - verfallende investierte AP (falls vorhanden),
-  - frei werdende Kolonisten,
-  - bei Wohnhabitaten, wie viele Kolonisten sofort wegfallen, wie viele Arbeitsplätze dadurch unbesetzt sind (Produktion gemindert) und dass Neubau und Ausbau gesperrt bleiben, bis wieder genug freie Kolonisten da sind,
-  - bei Rückbau auf Stufe 0 bzw. Bauabbruch, dass das Tile geräumt wird.
-
-  Warnfälle werden hervorgehoben: Stufe 0 bzw. Bauabbruch, verfallende AP, wegfallende Kolonisten und neu unbesetzte Arbeitsplätze. Die angezeigten Folgen sind die wirkenden Folgen.
-
-**Wofür der Rückbau da ist:** Der Rückbau ist ein Werkzeug zum Umplanen, nicht zum Sparen. Er macht Bauplatz frei (ein Gebäude auf Stufe 0 räumen, um das Tile anders zu nutzen), er senkt die Instandhaltungslast (§13.5) und er setzt Kolonisten frei, wenn Kolonisten gebraucht werden. Weil er nichts zurückgibt, ist er nie ein Gewinngeschäft. Er tauscht Investition gegen Spielraum. Das passt zu „Entscheidungen ohne Optimalpfad": Ein Gebäude abzureißen, das man teuer gebaut hat, soll sich wie eine echte Abwägung anfühlen.
-
-> ⚠️ BALANCE CONCERN: Weil die verbleibende Stufe mit vollem Zustand dasteht, ist ein Rückbau bei fast verfallenem Gebäude ein kostenloser Ersatz für die Reparatur, mit Stufenverlust. Das Ergebnis ist identisch mit dem, was der Verfall ohnehin gleich tun würde. Der Rückbau zieht den Verlust also nur vor, er schafft keinen neuen Vorteil. Relevant wird das erst, wenn der Stufenverlust durch Verfall eine zusätzliche Folge hat, die der Rückbau nicht hat. Heute ist das nur das Recycling der Leitstelle (§4). Dann wird „kurz vor dem Verfall selbst zurückbauen" zur Ausweichtaktik. Im Playtest prüfen, ob sie zur Routine wird.
-
-> ⚠️ BALANCE CONCERN: Harvester (`max_level` 1) — jeder Rückbau ist hier ein Rückbau auf Stufe 0 und räumt das Tile. Zu prüfen ist, ob „zurückbauen und woanders neu errichten" billiger oder schneller ist als das reguläre Verlegen (AP je Hex plus ein Sol Stillstand, §4). Dann würde die Verlege-Mechanik umgangen. Ebenso offen: ob eine zurückgebaute zweite Harvester-Instanz neu errichtet werden darf, obwohl ihre Bezugsquelle (Orin bzw. Bergungsmission, §4c) schon verbraucht ist.
----
-
+**Beobachten:** Kurz vor einem Stufenverlust selbst zurückzubauen ersetzt die Reparatur, kostet aber die Stufe. Das soll sich nicht lohnen.

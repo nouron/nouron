@@ -40,6 +40,7 @@
 		trustEventCap?: number | null;
 		trustNumbersVisible: boolean;
 		uplinkLevel: number;
+		uplinkBroken: boolean;
 		// Run objective "Nexus-Lieferauftrag": null unless drawn and open.
 		nexusDelivery: {
 			done: number;
@@ -115,6 +116,7 @@
 	const importCost = $derived((importAmount || 0) * price(4));
 	const delayedCost = $derived((delayedAmount || 0) * price(delayedResource));
 	const locked = $derived((d?.uplinkLevel ?? 0) < 1);
+	const lockedText = $derived(t(d?.uplinkBroken ? 'colony.nexus_uplink_broken' : 'colony.nexus_import_uplink_required'));
 	const sources = $derived(
 		d?.nexusImport.advantage_view.lines.map((l) => `${l.label} ${l.percent_text}`).join(', ') ?? ''
 	);
@@ -260,7 +262,7 @@
 						/>
 					{/each}
 				</p>
-				{#if locked}<p class="cc-card-hint cc-card-hint--warning"><ResText text={t('colony.nexus_import_uplink_required')} /></p>{/if}
+				{#if locked}<p class="cc-card-hint cc-card-hint--warning"><ResText text={lockedText} /></p>{/if}
 				<!-- The warning only matters while sending is actually possible. -->
 				{#if sendable && order.hunger_risk}<p class="cc-card-hint cc-card-hint--warning">{t('colony.nexus_delivery_hunger_warning')}</p>{/if}
 				{#if !order.ready}<p class="cc-card-hint">{t('colony.nexus_delivery_next', { sol: order.next_sol })}</p>{/if}
@@ -339,7 +341,7 @@
 				<p class="cc-card-hint">{t('colony.nexus_repayment_hint', { interval: loan.interval })}</p>
 				{#if loan.debt > 0}<p class="cc-card-hint">{t('colony.nexus_repayment_debt', { debt: fmt(loan.debt), after: fmt(loan.debt_after) })}</p>{/if}
 				{#if loan.arrears > 0}<p class="cc-card-hint cc-card-hint--warning">{t('colony.nexus_repayment_arrears', { due: fmt(loan.due), arrears: fmt(loan.arrears) })}</p>{/if}
-				{#if locked}<p class="cc-card-hint cc-card-hint--warning"><ResText text={t('colony.nexus_import_uplink_required')} /></p>{/if}
+				{#if locked}<p class="cc-card-hint cc-card-hint--warning"><ResText text={lockedText} /></p>{/if}
 				{#if payable && loan.upkeep_risk}<p class="cc-card-hint cc-card-hint--warning">{t('colony.nexus_repayment_upkeep_warning')}</p>{/if}
 				{#if !loan.ready}<p class="cc-card-hint">{t('colony.nexus_repayment_next', { sol: loan.next_sol })}</p>{/if}
 				<Button disabled={busy || !payable} onclick={repay}>
@@ -522,7 +524,7 @@
 		<article class="cc-card">
 			<h3 class="cc-card-title">{t('colony.nexus_import_title')}</h3>
 			<p class="cc-card-hint">{t('colony.nexus_import_hint')}</p>
-			{#if locked}<p class="cc-card-hint cc-card-hint--warning"><ResText text={t('colony.nexus_import_uplink_required')} /></p>{/if}
+			{#if locked}<p class="cc-card-hint cc-card-hint--warning"><ResText text={lockedText} /></p>{/if}
 			{@render prices([4])}
 			<div class="nexus-import-controls">
 				<input
@@ -545,7 +547,7 @@
 		<article class="cc-card">
 			<h3 class="cc-card-title">{t('colony.nexus_import_delayed_title')}</h3>
 			<p class="cc-card-hint">{t('colony.nexus_import_delayed_hint')}</p>
-			{#if locked}<p class="cc-card-hint cc-card-hint--warning"><ResText text={t('colony.nexus_import_uplink_required')} /></p>{/if}
+			{#if locked}<p class="cc-card-hint cc-card-hint--warning"><ResText text={lockedText} /></p>{/if}
 			{@render prices([3, 5])}
 			<div class="nexus-import-controls">
 				<select

@@ -1,9 +1,9 @@
 // What the player sees after ending a Sol. Texts come from the caller's
 // translate function, so this file knows language keys only.
-import { config } from '../data.ts';
+import { buildingById, config } from '../data.ts';
 import type { EventName, EventParams } from '../events.ts';
 import type { GameState } from '../state.ts';
-import { freeSupply, levelOf } from './economy.ts';
+import { freeSupply, workingLevel } from './economy.ts';
 import { SCIENCELAB } from './ids.ts';
 import { isRevealed } from './objectives.ts';
 import { phase1Criteria } from './run.ts';
@@ -47,6 +47,14 @@ function decay(before: GameState, after: GameState, events: Events, t: Translate
     tone: 'danger',
     beat: true,
   }));
+  for (const p of events('colony.building_broken')) {
+    lines.push({
+      label: t(`techtree.${buildingById(num(p.building_id)).name}`),
+      detail: t('colony.sol_report_broken'),
+      tone: 'danger',
+      beat: true,
+    });
+  }
   if (lines.length === 0) {
     const worn = after.buildings.some((b) => {
       const was = before.buildings.find((o) => o.buildingId === b.buildingId && o.instanceId === b.instanceId);
@@ -184,7 +192,7 @@ const band = (trust: number) => {
 function colony(before: GameState, after: GameState, events: Events, t: Translate): Group {
   const from = before.resources.trust;
   const to = after.resources.trust;
-  const withNumbers = levelOf(after, SCIENCELAB) >= 1;
+  const withNumbers = workingLevel(after, SCIENCELAB) >= 1;
   const shift = withNumbers ? to - from : band(to).min - band(from).min;
   const reasons = [
     [eventTrust(after), 'popup_trust_events'],

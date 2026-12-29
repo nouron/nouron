@@ -32,8 +32,9 @@ export interface EventParams {
   'colony.stipend_purchased': { tier: string; cost: number };
   'colony.tile_deep_scanned': None;
   'colony.tile_explored': None;
+  'colony.building_broken': { building_id: number; instance_id: number };
   'colony.tile_salvaged': { rg: number };
-  'encounter.instability_triggered': { sols_since_relocation: number };
+  'encounter.instability_triggered': { sols_since_relocation: number; outage_sols: number };
   'encounter.plague_triggered': { reason: 'hunger' | 'trust'; hunger_streak: number; trust_band: string };
   'encounter.storm_resolved': { counts: { abgewehrt: number; beschaedigt: number; kritisch: number } };
   'encounter.storm_warning': None;
@@ -110,6 +111,7 @@ export const EVENT_AREAS: Record<EventName, string> = {
   'colony.stipend_purchased': 'colony',
   'colony.tile_deep_scanned': 'colony',
   'colony.tile_explored': 'colony',
+  'colony.building_broken': 'colony',
   'colony.tile_salvaged': 'colony',
   'encounter.instability_triggered': 'encounter',
   'encounter.plague_triggered': 'encounter',

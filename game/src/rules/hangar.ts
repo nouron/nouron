@@ -7,7 +7,7 @@ import type { GameState } from '../state.ts';
 import { advisorId, apAvailable, spendAp, isLocked } from './ap.ts';
 import { levelOf, statusValue } from './economy.ts';
 import { COMMAND_CENTER, HANGAR } from './ids.ts';
-import { investBonus, type KnowledgeKey, knowledgeLevel } from './knowledge.ts';
+import { investBonus, knowledgeBlocker, type KnowledgeKey, knowledgeLevel } from './knowledge.ts';
 import { bringsAll, completeFindFlight, FIND_MISSION, planFindFlight } from './findFlight.ts';
 import { yieldFactor } from './training.ts';
 import { booked } from './ledger.ts';
@@ -109,7 +109,7 @@ export function requestShip(state: GameState, a: { shipId: number; nexusCredit: 
   const cost = Math.max(0, ship.nexus_cost - a.consulAp * (discounts[String(rank)] ?? 0));
   if (a.nexusCredit) {
     if (levelOf(state, COMMAND_CENTER) < config.game.hangar.nexus_credit_min_cc_level) fail('nexus_credit_cc_level');
-    state.trustEvents.push({ tick: state.tick, type: 'nexus_credit' });
+    state.trustEvents.push({ tick: state.tick + 1, type: 'nexus_credit' });
     state.run.nexusDebt += cost;
   } else {
     if (state.resources.credits < cost) fail('insufficient_credits');
@@ -184,6 +184,8 @@ export function dispatch(
   const wantsKnowledge = mission.target_type === 'knowledge';
   const knowledgeIds = Object.values(config.knowledge).map((k): number => k.id);
   if (wantsKnowledge && !knowledgeIds.includes(a.researchId ?? 0)) fail('invalid_target');
+  // Its AP would lapse.
+  if (wantsKnowledge && knowledgeBlocker(state, a.researchId ?? 0) !== null) fail('knowledge_not_selectable');
 
   const find = mission.target_type === 'find_tile' ? planFindFlight(state, a.q, a.r) : null;
 

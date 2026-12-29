@@ -2,6 +2,7 @@
 import { buildingById, config, reference } from '../data.ts';
 import { act } from '../rules/actions.ts';
 import { apAvailable } from '../rules/ap.ts';
+import { standsBroken, workingLevel } from '../rules/economy.ts';
 import { COMMAND_CENTER, HANGAR, HARVESTER, SCIENCELAB } from '../rules/ids.ts';
 import { type KnowledgeKey, knowledgeProgress } from '../rules/knowledge.ts';
 import type { GameState } from '../state.ts';
@@ -108,8 +109,7 @@ function edges(state: GameState) {
 const highest = (state: GameState, id: number): number =>
   Math.max(0, ...state.buildings.filter((b) => b.buildingId === id).map((b) => b.level));
 
-const sciencelabBuilt = (state: GameState): boolean =>
-  state.buildings.some((b) => b.buildingId === SCIENCELAB && b.level > 0);
+const labWorks = (state: GameState): boolean => workingLevel(state, SCIENCELAB) > 0;
 
 export function roughProgress(apSpent: number, threshold: number): number | null {
   if (apSpent <= 0 || threshold <= 0) return null;
@@ -223,7 +223,7 @@ function item(state: GameState, node: (typeof nodes)[number], t: Translate) {
     bonus_progress: false,
     investable: status !== 'locked' && (maxLevel === null || level < maxLevel),
   };
-  if (sciencelabBuilt(state)) return full;
+  if (labWorks(state)) return full;
   return {
     ...full,
     ...preview(research.apSpent, research.apCap.remaining),
@@ -258,7 +258,7 @@ function techState(state: GameState, id: number, t: Translate) {
     ...rough(p.apSpent, p.apForLevelup, t),
     status: item(state, node, t).status,
   };
-  return sciencelabBuilt(state) ? base : { ...base, ...preview(p.apSpent, p.apCap.remaining) };
+  return labWorks(state) ? base : { ...base, ...preview(p.apSpent, p.apCap.remaining) };
 }
 
 const notFound: Res = { status: 404, body: { message: 'Not Found' } };
@@ -317,7 +317,7 @@ export const techtreeRoutes: Routes = {
       body: {
         phases: phases(state, t),
         edges: edges(state),
-        preview: !sciencelabBuilt(state),
+        preview: !labWorks(state),
         first_visit: profile.hintsEnabled && !profile.dismissed.includes('visit_techtree'),
       },
     };
@@ -331,7 +331,8 @@ export const techtreeRoutes: Routes = {
         knowledge: phases(state, t)
           .flatMap((p) => p.items)
           .filter((i) => i.type === 'research'),
-        preview: !sciencelabBuilt(state),
+        preview: !labWorks(state),
+        lab_broken: standsBroken(state, SCIENCELAB),
         first_visit: profile.hintsEnabled && !profile.dismissed.includes('visit_lab'),
       },
     };

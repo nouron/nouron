@@ -4,7 +4,15 @@ import { findAction } from '../src/api/colony.ts';
 import { phaseProgress } from '../src/rules/solReport.ts';
 import { config, buildingById, researches } from '../src/data.ts';
 import { apAvailable, capBonus } from '../src/rules/ap.ts';
-import { freeSupply, levelOf, levelupRegolith, placementCost, reservesFirstLevel } from '../src/rules/economy.ts';
+import {
+  freeSupply,
+  isBroken,
+  levelOf,
+  levelupRegolith,
+  placementCost,
+  reservesFirstLevel,
+  workingLevel,
+} from '../src/rules/economy.ts';
 import { BAR, BIO_FACILITY, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, UPLINK_STATION } from '../src/rules/ids.ts';
 import { apForLevelup, dailySpent, discountedBuildingAp, knowledgeLevel } from '../src/rules/knowledge.ts';
 import { findLeft, isFind } from '../src/rules/findFlight.ts';
@@ -44,14 +52,14 @@ export const supplyFree = (b: BotSession): number => freeSupply(b.state);
 export const runPhase = (b: BotSession): number => b.state.run.phase;
 export const level = (b: BotSession, buildingId: number): number => levelOf(b.state, buildingId);
 export const ccLevel = (b: BotSession): number => level(b, COMMAND_CENTER);
-export const hangarLevel = (b: BotSession): number => level(b, HANGAR);
-export const barLevel = (b: BotSession): number => level(b, BAR);
+export const hangarLevel = (b: BotSession): number => workingLevel(b.state, HANGAR);
+export const barLevel = (b: BotSession): number => workingLevel(b.state, BAR);
 export const rows = (b: BotSession, buildingId: number): Row[] =>
   b.state.buildings.filter((x) => x.buildingId === buildingId).sort(by((x) => [x.instanceId]));
 export const isPlaced = (b: BotSession, buildingId: number): boolean =>
   b.state.buildings.some((x) => x.buildingId === buildingId && x.tileX !== null);
 export const agrardomPlaced = (b: BotSession): boolean => isPlaced(b, BIO_FACILITY);
-export const uplinkStanding = (b: BotSession): boolean => level(b, UPLINK_STATION) >= 1;
+export const uplinkStanding = (b: BotSession): boolean => workingLevel(b.state, UPLINK_STATION) >= 1;
 
 export const maxLevelReached = (row: Row): boolean => {
   const max = buildingById(row.buildingId).maxLevel;
@@ -71,6 +79,7 @@ export const ccGated = (b: BotSession, row: Row): boolean =>
 
 export function apCapped(b: BotSession, buildingId: number, instanceId = 1): boolean {
   const row = b.state.buildings.find((x) => x.buildingId === buildingId && x.instanceId === instanceId);
+  if (row && isBroken(row)) return true; // takes no AP until it is repaired
   const cap = config.game.build.ap_cap_per_sol.base + capBonus(b.state, 'engineer');
   const spent = row?.apCapTick === b.state.tick ? row.apCapSpent : 0;
   return cap - spent < 1;

@@ -90,14 +90,15 @@ Eine Sache, ein Name. Die Spalte **Spielbegriff** ist der Name im UI und in alle
 | **Fach-Deckel** | `cap_bonus_per_rank` | Rang-Beitrag eines Fach-Beraters zum AP-Deckel seines Fachs (Baumeister → Bau, Analytiker → Forschung, Raumfahrer → Training), getrennt von seinem Beitrag zum Pool. |
 | Supply-Kappe | `supply_cap` | Obergrenze der Kolonisten: CC fest plus Wohnhabitat-Stufen. |
 | Kenntnis | `knowledge`/`research` | Erforschbarer Effekt, freigeschaltet von genau einem eigenen Gebäude, das sie verstärkt (z. B. Geologie am Harvester); „Forschung“ ist die Tätigkeit, „Kenntnis“ das Ergebnis. |
-| Grundkenntnis | – | Kenntnis an der Kommandozentrale oder einem Fokus-Gebäude (Konstruktion, Kartografie, Handel). |
+| Grundkenntnis | – | Kenntnis an der Kommandozentrale oder einem Fokus-Gebäude (Bautechnik, Kartografie, Handel). |
 | Sockel-Kenntnis | – | Kenntnis an einem Produktionsgebäude aus Phase 1, offen für jede Eröffnung (Geologie, Agronomie). |
 | Fortgeschrittene Kenntnis | – | Kenntnis an einem späteren Gebäude (Gesundheit an der Krankenstation, Verteidigung an der Leitstelle). |
 | Labor (Bildschirm) | `/lab` | Liste aller Kenntnisse und einziger Ort zum Forschen; auch ohne Analytik-Labor erreichbar. |
 | Techtree | `/techtree` | Übersicht über Voraussetzungen und Freischaltungen, nur lesend, mit Sprung zum passenden Bildschirm. |
 | Labor-Vorschau | `preview` | Der Labor-Bildschirm ohne Analytik-Labor: erforschbar, sobald das Gebäude der Kenntnis steht, aber Fortschritt nur grob in Worten und ohne Zahlen; erreichte Stufen und ihr Effekt genau. |
 | **Stille Forschung** | `investBonus` | Zweckgebundene Bonus-AP aus der Cantina (Tomas, Sarka, Deva, Lenn) lassen eine Kenntnis von selbst aufsteigen; es gelten dieselben Sperren wie für eigene Forschung. |
-| Hunger | `hunger_streak` | Organika reicht nicht; Vertrauens-Malus nach dem Anteil der unversorgten Kolonisten. |
+| Hunger | `hunger_streak` | Organika reicht nicht; der Vertrauens-Malus wächst mit jedem hungrigen Sol in Folge, höchstens bis zum Anteil der unversorgten Kolonisten. |
+| Kaputtes Gebäude | `colony.building_broken` | Gebäude auf Stufe 1 ohne Zustand: bleibt stehen, arbeitet aber erst nach einer Reparatur wieder; nur die Kolonisten eines Wohnhabitats und die Versorgung durch die Kommandozentrale bleiben. |
 | Signal / Tiefenscan / Bergung | – | Verstecktes Signal auf einem Feld, Scan zeigt den Inhalt, Bergung holt ihn in Ladungen. |
 | Ladung | `load` | Teil eines Fundes, den eine Bergung von Hand oder ein Drohnenflug holt; der Frachter nimmt alle auf einmal. |
 | Nexus | `nexus_debt` | Die Fraktion hinter Subvention, Kredit und Schulden; „Nexus-DB“ im UI ist dagegen die Enzyklopädie. |

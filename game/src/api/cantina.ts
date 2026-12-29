@@ -5,7 +5,7 @@ import { buildingById, config } from '../data.ts';
 import { isLocked } from '../rules/ap.ts';
 import { openEncounter, type Offer, roll, storyFigure } from '../rules/cantina.ts';
 import { concernStake, fixedPrice, getAmount, negotiateChance } from '../rules/cantinaActions.ts';
-import { levelOf } from '../rules/economy.ts';
+import { levelOf, standsBroken, workingLevel } from '../rules/economy.ts';
 import { BAR, SCIENCELAB, TRADING_POST } from '../rules/ids.ts';
 import {
   type BonusResult,
@@ -48,7 +48,7 @@ function textAt(texts: Texts, key: string): unknown {
 function sources(state: GameState, channel: Channel, fixed: boolean) {
   if (fixed) return [];
   const post = config.buildings.tradingPost;
-  const postLevel = levelOf(state, TRADING_POST);
+  const postLevel = workingLevel(state, TRADING_POST);
   const curve: Record<string, number> = config.knowledge.trade.trade_price_bonus_per_lv;
   const postBp = postLevel >= (channel === 'bar' ? 1 : 2) ? Math.round(post.merchant_price_bonus * 10000) : 0;
   const points = [
@@ -85,7 +85,7 @@ function presentAdvantage(state: GameState, data: ReturnType<typeof advantage>, 
   const sign = channel === 'bar' ? '+' : MINUS;
   const rank = consulRank(state);
   const level = knowledgeLevel(state, 'trade');
-  const postLevel = levelOf(state, TRADING_POST);
+  const postLevel = workingLevel(state, TRADING_POST);
   const label = (key: string): [string, string] =>
     key === 'consul'
       ? [t('colony.trade_line_consul', { rank }), t('colony.trade_short_consul', { rank })]
@@ -119,7 +119,8 @@ function presentAdvantage(state: GameState, data: ReturnType<typeof advantage>, 
   if (post && post.percent <= 0) {
     const percent = Math.round(config.buildings.tradingPost.merchant_price_bonus * 100);
     const cc = buildingById(TRADING_POST).requiredBuildingLevel ?? 0;
-    if (channel !== 'bar') hints.push(t('colony.trade_hint_trading_post_tier', { tier: roman(2), percent }));
+    if (standsBroken(state, TRADING_POST)) hints.push(t('colony.trade_hint_trading_post_broken', { percent }));
+    else if (channel !== 'bar') hints.push(t('colony.trade_hint_trading_post_tier', { tier: roman(2), percent }));
     else hints.push(t('colony.trade_hint_trading_post_bar', { cc, percent }));
   }
   return {
@@ -256,7 +257,7 @@ function dialog(state: GameState, x: ReturnType<typeof terms>, t: Translate) {
 
 // ---------------------------------------------------------------- knowledge bonus
 
-const hasLab = (state: GameState): boolean => state.buildings.some((b) => b.buildingId === SCIENCELAB && b.level > 0);
+const hasLab = (state: GameState): boolean => workingLevel(state, SCIENCELAB) > 0;
 
 function presentBonus(state: GameState, result: BonusResult, t: Translate) {
   const progress = knowledgeProgress(state, result.knowledge_id);
@@ -483,7 +484,7 @@ function lines(state: GameState, profile: Profile, texts: Texts, concern: string
 function screen({ session, t, deps }: Ctx): Res {
   if (!session.run) return notFound;
   const { state } = session.run;
-  const built = levelOf(state, BAR) > 0;
+  const built = workingLevel(state, BAR) > 0;
   const cast = seat(state);
   const inCast = (key: string) => cast.includes(key);
   const live = state.cantina.offers.filter((o) => !o.accepted && o.expiresTick > state.tick);
@@ -559,6 +560,7 @@ function screen({ session, t, deps }: Ctx): Res {
       tradeAdvantage: built ? presentAdvantage(state, advantage(state, 'bar'), t) : null,
       merchantAdvantage: visit ? presentAdvantage(state, advantage(state, 'merchant'), t) : null,
       barLevel: levelOf(state, BAR),
+      broken: standsBroken(state, BAR),
       currentSol: Math.min(config.game.run.tick_limit, Math.max(1, state.tick + 1)),
       merchantVisit: visit
         ? {

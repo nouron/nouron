@@ -1428,6 +1428,7 @@
   "trustEventsSum": 0,
   "trustEventCap": null,
   "uplinkLevel": 3,
+  "uplinkBroken": false,
   "nexusImport": {
    "resources": {
     "3": {
@@ -1888,6 +1889,7 @@
   },
   "merchantAdvantage": null,
   "barLevel": 3,
+  "broken": false,
   "currentSol": 7,
   "merchantVisit": null,
   "merchantItems": [],
@@ -2561,18 +2563,8 @@
       "level": 0
      },
      {
-      "research_id": 94,
-      "label": "⟦techtree.knowledge_health⟧",
-      "level": 0
-     },
-     {
       "research_id": 95,
       "label": "⟦techtree.knowledge_trade⟧",
-      "level": 0
-     },
-     {
-      "research_id": 96,
-      "label": "⟦techtree.knowledge_defense⟧",
       "level": 0
      }
     ],
@@ -2880,6 +2872,7 @@
     "roll": true
    }
   ],
+  "broken": false,
   "hangarMaxLevel": 3,
   "maxShipStatus": 20,
   "yieldPerLevelPct": 5,
@@ -5124,6 +5117,7 @@
    }
   ],
   "preview": false,
+  "lab_broken": false,
   "first_visit": true
  }
 }
@@ -9770,11 +9764,18 @@
     "description": "⟦trust.event_stipend_medium⟧",
     "delta": 2,
     "following": []
+   },
+   {
+    "tick": 7,
+    "description": "⟦trust.event_story_concern_failed⟧",
+    "delta": -1,
+    "following": []
    }
   ],
-  "trustEventsSum": 2,
+  "trustEventsSum": 1,
   "trustEventCap": null,
   "uplinkLevel": 2,
+  "uplinkBroken": false,
   "nexusImport": {
    "resources": {
     "3": {
@@ -10069,6 +10070,7 @@
   },
   "merchantAdvantage": null,
   "barLevel": 3,
+  "broken": false,
   "currentSol": 7,
   "merchantVisit": null,
   "merchantItems": [],
@@ -10827,18 +10829,8 @@
       "level": 0
      },
      {
-      "research_id": 94,
-      "label": "⟦techtree.knowledge_health⟧",
-      "level": 0
-     },
-     {
       "research_id": 95,
       "label": "⟦techtree.knowledge_trade⟧",
-      "level": 0
-     },
-     {
-      "research_id": 96,
-      "label": "⟦techtree.knowledge_defense⟧",
       "level": 0
      }
     ],
@@ -11146,6 +11138,7 @@
     "roll": true
    }
   ],
+  "broken": false,
   "hangarMaxLevel": 3,
   "maxShipStatus": 20,
   "yieldPerLevelPct": 5,
@@ -11252,7 +11245,7 @@
    "lab": true,
    "sources": [],
    "total": 50,
-   "next_total": 59,
+   "next_total": 58,
    "next_band": "stable"
   },
   "colony_ap": 0,
@@ -13612,6 +13605,7 @@
    }
   ],
   "preview": false,
+  "lab_broken": false,
   "first_visit": true
  }
 }

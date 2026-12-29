@@ -3,7 +3,7 @@
 import { supplyBreakdown } from '../src/api/shell.ts';
 import { buildingById, config } from '../src/data.ts';
 import { apAvailable, apTotal } from '../src/rules/ap.ts';
-import { levelOf } from '../src/rules/economy.ts';
+import { isBroken, levelOf } from '../src/rules/economy.ts';
 import { COMMAND_CENTER, HARVESTER } from '../src/rules/ids.ts';
 import { foodNeed } from '../src/rules/tick.ts';
 import type { BotSession, LogEntry } from './session.ts';
@@ -242,6 +242,8 @@ export class RunReport {
   private readonly sols: Snapshot[] = [];
   private readonly ledger: LedgerRow[] = [];
   private phase2StartSol: number | null = null;
+  /** Building ids the bot left broken, one entry per building and Sol. */
+  private readonly leftBroken: number[] = [];
 
   /** Once per Sol, after the bot has acted and before the Sol ends. */
   snapshot(b: BotSession): void {
@@ -258,6 +260,7 @@ export class RunReport {
     this.ledger.push(row);
     if (b.state.run.phase >= 2) this.phase2StartSol ??= b.sol;
     this.sols.push(snapshotOf(b, row));
+    this.leftBroken.push(...b.state.buildings.filter(isBroken).map((x) => x.buildingId));
   }
 
   build(b: BotSession, truncatedAtSol?: number) {
@@ -299,6 +302,13 @@ export class RunReport {
           (e) => e.event,
         ),
         advisor_active_ticks: advisors.map((a) => a.activeTicks),
+      },
+      broken: {
+        times: count(
+          b.state.events.flatMap((e) => (e.event === 'colony.building_broken' ? [e.params.building_id] : [])),
+          (id) => id,
+        ),
+        sols: count(this.leftBroken, (id) => id),
       },
       sols: this.sols,
       log: b.log,

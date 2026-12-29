@@ -5,7 +5,7 @@ import { record } from '../events.ts';
 import { reduceSeed, seededInt } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { apAvailable, spendAp } from './ap.ts';
-import { levelOf } from './economy.ts';
+import { isBroken, workingLevel } from './economy.ts';
 import { HARVESTER, INFIRMARY, SECURITY_HUB } from './ids.ts';
 import { curveYield, knowledgeLevel } from './knowledge.ts';
 import { levelDown } from './levelDown.ts';
@@ -38,9 +38,9 @@ export function secure(state: GameState, buildingId: number, instanceId: number)
   const front = pendingStorm(state);
   if (!front) throw new RuleError('no_storm_front');
   const target = { buildingId, instanceId };
-  if (!stormTargets(state).some((b) => b.buildingId === buildingId && b.instanceId === instanceId)) {
-    throw new RuleError('not_secure_target');
-  }
+  const building = stormTargets(state).find((b) => b.buildingId === buildingId && b.instanceId === instanceId);
+  if (!building) throw new RuleError('not_secure_target');
+  if (isBroken(building)) throw new RuleError('building_broken');
   if (isSecured(state, front.warningTick, target)) throw new RuleError('already_secured');
   const cost = Math.max(0, config.game.encounter.secure.ap_per_building);
   const cap = Math.max(1, config.game.encounter.secure.cap_per_sol);
@@ -64,9 +64,10 @@ function strike(state: GameState, b: Building, penalty: number, hubLevel: number
   const worn = ratio >= rules.damaged_threshold_pct ? 0 : ratio >= rules.critical_threshold_pct ? 1 : 2;
   const tier = Math.min(2, worn + penalty);
 
+  const wasBroken = isBroken(b);
   const loss = Math.round(maxStatus * rules.damaged_sp_loss_pct * (1 - mitigation));
   b.statusPoints = tier === 0 ? status : tier === 1 ? Math.max(0, status - loss) : 0;
-  if (tier > 0 && b.statusPoints <= 0) levelDown(state, b, hubLevel);
+  if (tier > 0 && b.statusPoints <= 0 && !wasBroken) levelDown(state, b, hubLevel);
   return tier;
 }
 
@@ -76,7 +77,7 @@ function resolveStorm(state: GameState): void {
   const targets = stormTargets(state);
   if (targets.length === 0) return;
 
-  const hubLevel = levelOf(state, SECURITY_HUB);
+  const hubLevel = workingLevel(state, SECURITY_HUB);
   let worst = 0;
   const counts = { abgewehrt: 0, beschaedigt: 0, kritisch: 0 };
   for (const b of targets) {
@@ -130,7 +131,7 @@ function rollInstability(state: GameState, ramp: number): boolean {
   const cut = config.game.bar.information_pool.veteran.drill_buffer_reduction_pct;
   const sols = useDrillBuffer(state) ? Math.max(1, Math.ceil(rules.outage_sols * (1 - cut))) : rules.outage_sols;
   harvester.outageUntilTick = state.tick + sols;
-  record(state, 'encounter.instability_triggered', { sols_since_relocation: age });
+  record(state, 'encounter.instability_triggered', { sols_since_relocation: age, outage_sols: sols });
   return true;
 }
 
@@ -142,7 +143,7 @@ function rollPlague(state: GameState, ramp: number): boolean {
 
   const { plague_risk_reduction_pct_per_level: perLevel, plague_risk_reduction_cap: cap } = config.buildings.infirmary;
   const [infirmary] = state.buildings
-    .filter((b) => b.buildingId === INFIRMARY)
+    .filter((b) => b.buildingId === INFIRMARY && !isBroken(b))
     .sort((a, b) => a.instanceId - b.instanceId);
   const health = reduction(config.game.health_plague_risk_reduction_per_lv, knowledgeLevel(state, 'health'));
   const cut = Math.min(cap, (infirmary?.level ?? 0) * perLevel + health);

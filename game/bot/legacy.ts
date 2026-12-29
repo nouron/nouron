@@ -5,7 +5,14 @@ import { stormOutlook } from '../src/api/actions.ts';
 import { buildingById, config } from '../src/data.ts';
 import { capBonus } from '../src/rules/ap.ts';
 import { curveYield, knowledgeBlocker, dailySpent } from '../src/rules/knowledge.ts';
-import { levelOf, levelupAp, levelupRegolith, placementCost, reservesFirstLevel } from '../src/rules/economy.ts';
+import {
+  levelOf,
+  levelupAp,
+  levelupRegolith,
+  placementCost,
+  reservesFirstLevel,
+  workingLevel,
+} from '../src/rules/economy.ts';
 import { BAR, BIO_FACILITY, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, UPLINK_STATION } from '../src/rules/ids.ts';
 import { presentCharacters } from '../src/rules/presence.ts';
 import { consulRank, unitPrice } from '../src/rules/trade.ts';
@@ -666,7 +673,8 @@ export function exploreCandidate(b: BotSession): Tile | null {
 
 function deepScanCandidate(b: BotSession): Tile | null {
   const free =
-    w.level(b, UPLINK_STATION) >= config.game.finds.free_scan_uplink_level && dailySpent(b.state, 'free_scan') === 0;
+    workingLevel(b.state, UPLINK_STATION) >= config.game.finds.free_scan_uplink_level &&
+    dailySpent(b.state, 'free_scan') === 0;
   if (w.ap(b) < (free ? 0 : config.game.finds.scan_ap)) return null;
   return w.tilesByRing(b).find((t) => t.isExplored && t.eventType !== null && !t.isDeepScanned) ?? null;
 }

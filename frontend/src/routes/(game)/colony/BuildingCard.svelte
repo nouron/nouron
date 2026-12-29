@@ -66,10 +66,14 @@
 	const repairGhost = (b: Building, i: number) => i > Math.floor(b.status_points) && i <= Math.floor(b.status_points) + repairSp(b);
 	const canLevelUp = (b: Building | null) => !!b && (b.max_level === null || b.level < b.max_level);
 	const canLeveldown = (b: Building) =>
-		b.building_id === data.ccBuildingId ? b.level > 1 : b.tile_x !== null && b.tile_x !== undefined;
+		b.building_key !== 'building_harvester' &&
+		(b.building_id === data.ccBuildingId ? b.level > 1 : b.tile_x !== null && b.tile_x !== undefined);
+
+	const isBroken = (b: Building) => b.level === 1 && b.status_points <= 0;
 
 	// CC level gate (mirror of BuildingService::ccLevelTooLow; the server stays the source of truth).
-	function ccGateReason(b: Building): string | null {
+	function gateReason(b: Building): string | null {
+		if (isBroken(b)) return t('colony.building_broken_hint');
 		if (b.building_id === data.ccBuildingId) return null;
 		const d = data;
 		const cc = d.buildings.find((x) => x.building_id === d.ccBuildingId);
@@ -247,6 +251,9 @@
 		{#if b.in_transit}
 			<p class="tile-action-note">{t('colony.harvester_in_transit')}</p>
 		{/if}
+		{#if isBroken(b) && !canLevelUp(b)}
+			<p class="tile-action-note">{t('colony.building_broken_hint')}</p>
+		{/if}
 		{#if canLevelUp(b)}
 			<ApUpgradeButton
 				row={b}
@@ -254,7 +261,7 @@
 					? t('colony.levelup_start', { level: b.level + 1, ap: b.ap_for_levelup })
 					: `${t('colony.invest_ap')} ${b.ap_spend}/${b.ap_for_levelup}`}
 				secondary={canRepair(b)}
-				gateReason={ccGateReason(b)}
+				gateReason={gateReason(b)}
 				rg={b.ap_spend === 0 ? (b.levelup_cost ?? 0) : 0}
 				regolith={data.regolith}
 				onclick={() => investAp(b)}

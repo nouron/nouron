@@ -4,8 +4,8 @@ import { buildingById, config } from '../data.ts';
 import { record } from '../events.ts';
 import type { GameState } from '../state.ts';
 import { apAvailable, spendAp } from './ap.ts';
-import { levelOf, supplyCap } from './economy.ts';
-import { COMMAND_CENTER, UPLINK_STATION } from './ids.ts';
+import { supplyCap, workingLevel } from './economy.ts';
+import { COMMAND_CENTER, HARVESTER, UPLINK_STATION } from './ids.ts';
 import { findInFlight, isFind, nextLoad, takeFind } from './findFlight.ts';
 import { dailySpent, recordDaily } from './knowledge.ts';
 
@@ -23,7 +23,7 @@ export function deepScan(state: GameState, q: number, r: number): void {
   if (tile.eventType === null) fail('no_signal');
   if (tile.isDeepScanned) fail('already_scanned');
   const from = config.game.finds.free_scan_uplink_level;
-  const free = levelOf(state, UPLINK_STATION) >= from && dailySpent(state, FREE_SCAN_KEY) === 0;
+  const free = workingLevel(state, UPLINK_STATION) >= from && dailySpent(state, FREE_SCAN_KEY) === 0;
   const cost = free ? 0 : config.game.finds.scan_ap;
   if (apAvailable(state) < cost) fail('no_nav_ap');
   tile.isDeepScanned = true;
@@ -69,6 +69,8 @@ export function teardown(state: GameState, buildingId: number, instanceId: numbe
   const b =
     state.buildings.find((x) => x.buildingId === buildingId && x.instanceId === instanceId) ??
     fail('instance_not_found');
+  // The only source of Regolith; it can only be moved (owner 2026-12-29).
+  if (buildingId === HARVESTER) fail('harvester_no_teardown');
   const isCc = buildingId === COMMAND_CENTER;
   if (!isCc && b.level === 0 && b.tileX === null) fail('not_placed');
   if (isCc ? b.level <= 1 : b.level <= 0 && b.tileX === null) fail('min_level');

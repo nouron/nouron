@@ -2,7 +2,14 @@
 import { buildingById, config } from '../data.ts';
 import { act, type Action } from '../rules/actions.ts';
 import { apAvailable } from '../rules/ap.ts';
-import { freeSupply, levelupRegolith, placementCost, reservesFirstLevel, supplyCap } from '../rules/economy.ts';
+import {
+  freeSupply,
+  isBroken,
+  levelupRegolith,
+  placementCost,
+  reservesFirstLevel,
+  supplyCap,
+} from '../rules/economy.ts';
 import { pendingStorm } from '../rules/encounters.ts';
 import { BAR, COMMAND_CENTER, HANGAR, HARVESTER, SCIENCELAB, UPLINK_STATION } from '../rules/ids.ts';
 import { phaseProgress, solReport } from '../rules/solReport.ts';
@@ -268,7 +275,7 @@ export function stormOutlook(state: GameState, t: Ctx['t']) {
       Math.max(1, rules.secure.cap_per_sol) - state.secured.filter((s) => s.tick === state.tick).length,
     ),
     buildings: state.buildings
-      .filter((b) => b.level > 0 && b.buildingId !== HARVESTER)
+      .filter((b) => b.level > 0 && b.buildingId !== HARVESTER && !isBroken(b))
       .sort((a, b) => a.buildingId - b.buildingId || a.instanceId - b.instanceId)
       .map((b) => ({
         building_id: b.buildingId,

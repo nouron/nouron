@@ -131,7 +131,7 @@ describe('getting ships', () => {
     requestShip(state, { shipId: DRONE, nexusCredit: true, consulAp: 0 });
     expect(state.run.nexusDebt).toBe(debt + 300);
     expect(state.ships.at(-1)?.deliverAtTick).toBe(10);
-    expect(state.trustEvents.at(-1)).toEqual({ tick: 10, type: 'nexus_credit' });
+    expect(state.trustEvents.at(-1)).toEqual({ tick: 11, type: 'nexus_credit' });
   });
 
   it('refuses what is missing', () => {
@@ -302,6 +302,7 @@ describe('the flight home', () => {
       const state = colony();
       state.seed = seed.toString();
       know(state, CARTOGRAPHY, 3);
+      build(state, COMMAND_CENTER, 5); // lets the data sweep's AP in
       const ship = docked(state, shipId, 1);
       const before = structuredClone(state.resources);
       flown(state, missionKey, difficulty, 10);

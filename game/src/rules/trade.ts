@@ -4,7 +4,7 @@ import { config } from '../data.ts';
 import { record } from '../events.ts';
 import type { GameState } from '../state.ts';
 import { advisorId, isLocked } from './ap.ts';
-import { levelOf } from './economy.ts';
+import { levelOf, workingLevel } from './economy.ts';
 import { TRADING_POST, UPLINK_STATION } from './ids.ts';
 import { curveYield, knowledgeLevel } from './knowledge.ts';
 import { RESOURCE_KEYS } from './levelDown.ts';
@@ -26,7 +26,9 @@ export function tradeAdvantage(state: GameState, channel: Channel): number {
   const curve: Record<string, number> = config.knowledge.trade.trade_price_bonus_per_lv;
   const consul = channel === 'bar' ? (config.game.bar.trader_discount[consulRank(state)] ?? 0) : 0;
   const post =
-    levelOf(state, TRADING_POST) >= TRADING_POST_TIER[channel] ? config.buildings.tradingPost.merchant_price_bonus : 0;
+    workingLevel(state, TRADING_POST) >= TRADING_POST_TIER[channel]
+      ? config.buildings.tradingPost.merchant_price_bonus
+      : 0;
   const knowledge = curveYield(curve, knowledgeLevel(state, 'trade'));
   const sum = Math.round(consul * 10000) + Math.round(post * 10000) + knowledge * 100;
   return Math.min(sum, Math.round(config.game.bar.trade_terms.silent_cap[channel] * 10000));

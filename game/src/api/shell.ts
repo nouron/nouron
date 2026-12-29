@@ -4,7 +4,7 @@ import { unreadNexus } from './log.ts';
 import { buildingById, config } from '../data.ts';
 import type { GameEvent } from '../events.ts';
 import { apAvailable, apTotal, isLocked } from '../rules/ap.ts';
-import { freeSupply, levelOf, reservesFirstLevel, workplaces } from '../rules/economy.ts';
+import { freeSupply, isBroken, levelOf, reservesFirstLevel, workingLevel, workplaces } from '../rules/economy.ts';
 import { adviceList } from '../rules/advice.ts';
 import { activeHint } from '../rules/hints.ts';
 import { BAR, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, SCIENCELAB, UPLINK_STATION } from '../rules/ids.ts';
@@ -44,7 +44,7 @@ function bandOf(trust: number) {
 function trustView(state: GameState) {
   const trust = state.resources.trust;
   const band = bandOf(trust);
-  const lab = levelOf(state, SCIENCELAB) >= 1;
+  const lab = workingLevel(state, SCIENCELAB) >= 1;
   const live = trustBreakdown(state);
   const known = state.trustParts?.total === trust ? state.trustParts : live.total === trust ? live : null;
   const sources = Object.entries(known ?? {})
@@ -76,7 +76,7 @@ function harvesterFlow(state: GameState, share: number) {
   let harvester = 0;
   let geology = 0;
   for (const b of state.buildings) {
-    if (b.buildingId !== HARVESTER || b.level <= 0 || b.tileX === null) continue;
+    if (b.buildingId !== HARVESTER || b.level <= 0 || b.tileX === null || isBroken(b)) continue;
     // What the next Sol delivers: a move or an outage that ends with this Sol no longer counts.
     if ((b.pendingUntilTick ?? -1) > state.tick || (b.outageUntilTick ?? -1) > state.tick) continue;
     const tile = state.tiles.find((x) => x.q === b.tileX && x.r === b.tileY);
@@ -97,16 +97,16 @@ function resourceFlow(state: GameState) {
   const share = staffingShare(state);
   const farm = state.buildings.find((b) => b.buildingId === AGRARDOME);
   const bonus =
-    farm && farm.level > 0
+    farm && farm.level > 0 && !isBroken(farm)
       ? Math.round(curveYield(config.game.agronomy_agrardom_bonus_per_level, knowledgeLevel(state, 'agronomy')) * share)
       : 0;
   const { harvest, need } = organicsBalance(state);
-  const agrardom = farm && farm.level > 0 ? harvest - bonus : 0;
+  const agrardom = farm && farm.level > 0 && !isBroken(farm) ? harvest - bonus : 0;
   const consumption = Math.min(state.resources.organics + agrardom + bonus, need);
 
   const running = levelOf(state, COMMAND_CENTER) > 0;
   const subsidy = running ? config.game.credits.nexus_subsidy : 0;
-  const relay = running ? levelOf(state, UPLINK_STATION) * config.game.credits.relay_bonus_per_uplink_level : 0;
+  const relay = running ? workingLevel(state, UPLINK_STATION) * config.game.credits.relay_bonus_per_uplink_level : 0;
   const perRank: Partial<Record<string, number>> = config.game.advisor.upkeep;
   const upkeep = state.advisors.reduce((sum, a) => sum + (perRank[String(a.rank)] ?? 10), 0);
 
@@ -183,7 +183,7 @@ function notices(state: GameState, t: Translate) {
       case 'encounter.storm_resolved':
         return t('colony.encounter_notice_storm_resolved', e.params.counts);
       case 'encounter.instability_triggered':
-        return t('comm_log.desc.instability_triggered', { sols: config.game.encounter.instability.outage_sols });
+        return t('comm_log.desc.instability_triggered', { sols: e.params.outage_sols });
       case 'encounter.plague_triggered':
         return t('comm_log.desc.plague_triggered');
       default:

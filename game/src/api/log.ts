@@ -1,6 +1,7 @@
 // The comm log (CommLogController) and the character codex (UserController::codexData).
 import { buildingById, config, reference } from '../data.ts';
 import { isLocked } from '../rules/ap.ts';
+import { workingLevel } from '../rules/economy.ts';
 import { SCIENCELAB } from '../rules/ids.ts';
 import { sanctionOpen, sanctionTerms } from '../rules/objectives.ts';
 import type { EventName, GameEvent as Event } from '../events.ts';
@@ -178,6 +179,8 @@ function describe(e: Event, t: Translate, texts: Texts, lab: boolean): Segment[]
       return [seg(desc('tile_deep_scanned'))];
     case 'colony.tile_salvaged':
       return withYield(desc('tile_salvaged_done'), { regolith: p.rg });
+    case 'colony.building_broken':
+      return [building(p.building_id), seg(t('comm_log.seg_broken'))];
     case 'techtree.level_down': {
       const level = num(p.new_level);
       return [building(p.tech_id), seg(t('comm_log.seg_level_down', { level }))];
@@ -249,7 +252,11 @@ function describe(e: Event, t: Translate, texts: Texts, lab: boolean): Segment[]
       ];
     }
     case 'encounter.instability_triggered':
-      return [seg(desc('instability_triggered', { sols: config.game.encounter.instability.outage_sols }))];
+      return [
+        seg(
+          desc('instability_triggered', { sols: num(p.outage_sols) || config.game.encounter.instability.outage_sols }),
+        ),
+      ];
     case 'encounter.plague_triggered':
       return [seg(desc('plague_triggered'))];
     case 'colony.passive_credits':
@@ -315,7 +322,7 @@ function commLog({ session, query, t, deps }: Ctx): Res {
     .reverse()
     .sort((a, b) => b.tick - a.tick);
   // Exact trust is what the laboratory gives (see the command center).
-  const lab = run.state.buildings.some((b) => b.buildingId === SCIENCELAB && b.level >= 1);
+  const lab = workingLevel(run.state, SCIENCELAB) >= 1;
   const entry = (e: Event & { id?: number }) => ({
     id: e.id,
     sol: e.tick,

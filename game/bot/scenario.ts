@@ -78,6 +78,8 @@ export async function scenario(name: string, { opening = 'hangar', seed = 1 }: O
       return edit(await phase2(seed, opening), (state) => {
         state.buildings = state.buildings.filter((b) => b.buildingId !== BIO_FACILITY);
         state.resources.organics = Math.round(foodNeed(state) * 0.3);
+        // The penalty grows with the Sols in a row, so the hunger has to be there already.
+        state.hunger = { streak: 4, unfed: foodNeed(state), need: foodNeed(state) };
       });
     case 'objectives-done':
       // Two of three cards win a run, so this is the Sol before the end.
