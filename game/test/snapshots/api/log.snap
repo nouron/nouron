@@ -872,6 +872,7 @@
   "nexus_debt": 3000,
   "nexus_debt_max": 12000,
   "in_active_run": true,
+  "new_guests": 0,
   "bar_built": false,
   "hangar_built": false,
   "sciencelab_built": false,

@@ -189,6 +189,23 @@ export function raiseWaitingKnowledge(state: GameState): void {
   }
 }
 
+const AP_PACKAGE = 'ap_package';
+
+/** The merchant's AP package also lifts the daily limit of research, by as many AP as it holds. */
+export function liftDailyCap(state: GameState, ap: number): void {
+  recordDaily(state, AP_PACKAGE, ap);
+}
+
+/** What a knowledge has taken this Sol, and what it still takes: its own limit plus the rest of the package. */
+export function dailyCap(state: GameState, id: number): { cap: number; spent: number; remaining: number } {
+  const own = config.game.knowledge_ap_cap_per_sol.base + capBonus(state, 'scientist');
+  const spentOn = (knowledge: number) => dailySpent(state, `knowledge:${String(knowledge)}`);
+  const beyond = Object.values(config.knowledge).reduce((sum, k) => sum + Math.max(0, spentOn(k.id) - own), 0);
+  const spent = spentOn(id);
+  const remaining = Math.max(0, own - spent) + Math.max(0, dailySpent(state, AP_PACKAGE) - beyond);
+  return { cap: Math.max(own, spent + remaining), spent, remaining };
+}
+
 /** Whether the knowledge still takes an AP of the player today. */
 export function takesAp(state: GameState, id: number): boolean {
   const { apSpent, apForLevelup: needed } = knowledgeProgress(state, id);
@@ -200,8 +217,7 @@ function investBlocker(state: GameState, id: number, ap: number): string | null 
   const level = state.knowledge.find((k) => k.researchId === id)?.level ?? 0;
   if (level >= maxLevel) return 'max_level';
   if (buildingLevel(state, research.requiredBuildingId) < research.requiredBuildingLevel) return 'requires_building';
-  const cap = config.game.knowledge_ap_cap_per_sol.base + capBonus(state, 'scientist');
-  if (cap - dailySpent(state, `knowledge:${id}`) < ap) return 'knowledge_ap_cap';
+  if (dailyCap(state, id).remaining < ap) return 'knowledge_ap_cap';
   return apAvailable(state) < ap ? 'insufficient_ap' : null;
 }
 
@@ -250,13 +266,11 @@ export function knowledgeProgress(state: GameState, id: number) {
   const { costs, maxLevel } = definition(id);
   const row = state.knowledge.find((k) => k.researchId === id);
   const level = row?.level ?? 0;
-  const cap = config.game.knowledge_ap_cap_per_sol.base + capBonus(state, 'scientist');
-  const spent = dailySpent(state, `knowledge:${String(id)}`);
   return {
     level,
     apSpent: row?.apSpent ?? 0,
     apForLevelup: apForLevelup(state, costs, level),
     maxLevel,
-    apCap: { cap, spent, remaining: Math.max(0, cap - spent) },
+    apCap: dailyCap(state, id),
   };
 }

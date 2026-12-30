@@ -148,8 +148,9 @@
         "terrain_name_terrain_empty": "Open ground",
         "terrain_name_terrain_hazard": "Hazard zone",
         "terrain_name_terrain_impassable": "Impassable",
+        "merchant_ap_flex_done": "You have :ap more AP this Sol. In research they may go past the daily limit.",
         "merchant_purchase_done": "Purchase complete.",
-        "merchant_item_ap_flex": "AP package",
+        "merchant_item_ap_flex": "AP package (+:ap AP)",
         "merchant_item_information": "Full survey (all tiles)",
         "merchant_item_repair_kit": "Repair kit (+:sp SP)",
         "merchant_item_trust_boost": "Trust boost",
@@ -457,6 +458,7 @@
         "bar_title": "Cantina",
         "bar_no_building": "The Cantina has not been built yet.",
         "bar_broken": "The Cantina is broken. Guests will come back once you repair it in the colony.",
+        "bar_new_guest": "Someone you have not met yet is sitting in the cantina.",
         "bar_no_offers": "No guests at the moment. Come back next Sol.",
         "bar_offer_heading": "Offers",
         "bar_offer_accept": "Accept",
@@ -1302,7 +1304,7 @@
         "too_worn_line": "Condition :current is not enough for wear :wear – repair first (:ap AP)"
     },
     "nexusdb": {
-        "gain_large_builds": "AP cost of upgrading large buildings",
+        "gain_large_builds": "AP cost of upgrades from level 2 on",
         "gain_long_missions": "AP cost of long missions",
         "gain_free_explore": "Free explorations per Sol",
         "gain_trade_advantage": "Better prices in the cantina, with the merchant and for Nexus imports",
@@ -1745,7 +1747,7 @@
         "freighter_desc": "Dependable cargo vessel for trade routes and supply runs. Without it there is no colonial economy. Needs its own hangar."
     },
     "techtree": {
-        "gain_large_builds": "AP for large upgrades",
+        "gain_large_builds": "AP per upgrade from level 2",
         "gain_long_missions": "AP for long missions",
         "gain_free_explore": "Free explorations/Sol",
         "gain_trade_advantage": "Trade advantage",

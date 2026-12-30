@@ -31,7 +31,7 @@ export default {
     levelup_costs: { 1: 8, 2: 11, 3: 14, 4: 18, 5: 21 },
     // Building levelup AP discount in absolute AP per knowledge level (AP scale
     // 2026-11-13 §4). Applies only to levelups of at least game.min_discountable_cost_ap
-    // (in practice the Command Center), see ProjectBonusService.
+    // (Command Center, monument, other buildings from level 2 on), see ProjectBonusService.
     ap_cost_reduction_per_lv: { 2: 1, 4: 1 }, // Σ2 AP
   },
 

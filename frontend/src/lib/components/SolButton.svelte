@@ -147,6 +147,7 @@
 		clearTimers();
 		report = null;
 		await refreshShell();
+		if ($shell?.new_guests) showToast(t('colony.bar_new_guest'), 'info');
 		if (page.url.pathname === '/colony') solEpoch.update((n) => n + 1);
 		else await goto('/colony');
 	}

@@ -575,7 +575,10 @@ function screen({ session, t, deps }: Ctx): Res {
             id: visit.tickStart * 10 + i,
             visit_id: visit.tickStart,
             item_type: item.type,
-            label: t(`colony.merchant_item_${item.type}`, { sp: config.game.merchant.items.repair_kit.sp_amount }),
+            label: t(`colony.merchant_item_${item.type}`, {
+              sp: config.game.merchant.items.repair_kit.sp_amount,
+              ap: config.game.merchant.items.ap_flex.ap_amount,
+            }),
             cost_credits: item.cost,
             sold: Number(item.sold),
             price_credits: applyToPrice(item.cost, tradeAdvantage(state, 'merchant')),

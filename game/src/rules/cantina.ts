@@ -49,10 +49,10 @@ const oneOf = <T>(state: GameState, salt: number, list: readonly T[]): T => {
   return picked;
 };
 
-export function meet(state: GameState, slug: string): void {
+export function meet(state: GameState, slug: string, firstSeen?: number): void {
   const { relationships } = state.cantina;
   if (slug in config.characters && !relationships.some((r) => r.character === slug)) {
-    relationships.push({ character: slug, level: 0, apSpent: 0 });
+    relationships.push({ character: slug, level: 0, apSpent: 0, ...(firstSeen === undefined ? {} : { firstSeen }) });
   }
 }
 
@@ -236,7 +236,7 @@ export function cantinaSol(state: GameState): void {
     information(state);
     const story = storyFigure(state);
     // Being there makes an acquaintance; the codex opens only for helping (resolveConcern).
-    if (story !== null) meet(state, story);
+    if (story !== null) meet(state, story, state.tick);
   }
   for (const e of state.cantina.encounters) {
     if (e.type !== 'contract' || !e.accepted || e.resolved || e.endsTick === null || e.endsTick < state.tick) continue;

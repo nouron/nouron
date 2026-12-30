@@ -791,12 +791,12 @@ const housingUpgrade = (b: BotSession): w.Row | null =>
     .sort(w.by((r) => [r.level, r.instanceId]))[0] ?? null;
 
 function costToLevel2(b: BotSession, row: w.Row, free: number, housingAvailable: boolean, housingAp: number): number[] {
-  const perLevel = w.levelupAp(b, buildingById(row.buildingId).apForLevelup);
+  const apTo = (level: number) => w.levelupAp(b, levelupAp(row.buildingId, level));
   let regolith = w.regolithDue(row);
-  let ap = Math.max(0, perLevel - row.apSpent);
+  let ap = Math.max(0, apTo(row.level + 1) - row.apSpent);
   if (row.level === 0) {
     regolith += levelupRegolith(row.buildingId, 2);
-    ap += perLevel;
+    ap += apTo(2);
   }
   const deficit = w.supplyGated(row) ? buildingById(row.buildingId).supplyCost - free : 0;
   if (deficit > 0) {
@@ -837,7 +837,7 @@ function productionInvest(b: BotSession): w.Row | null {
     !reservesFirstLevel(r) && w.supplyGated(r) && free < buildingById(r.buildingId).supplyCost;
 
   let housing = housingUpgrade(b);
-  const housingAp = w.levelupAp(b, buildingById(HOUSING).apForLevelup);
+  const housingAp = w.levelupAp(b, levelupAp(HOUSING, (housing?.level ?? 0) + 1));
   const cost = new Map(rows.map((r) => [r, costToLevel2(b, r, free, housing !== null, housingAp)]));
   const pathFirst = (r: w.Row) => (w.PATH_IDS.includes(r.buildingId) && r.level === 0 ? 0 : 1);
   rows.sort((x, y) => pathFirst(x) - pathFirst(y) || w.order(cost.get(x) ?? [], cost.get(y) ?? []));

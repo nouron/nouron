@@ -152,7 +152,7 @@ Kosten, Höchststufen und Voraussetzungen: `docs/game-reference.md`, Zusammenhä
 Alle vier Aktionen führt der Spieler auf der Karte der Kolonie aus.
 
 - **Bauen.** Beim Platzieren wird das Material für die erste Stufe voll bezahlt, dazu ein AP, der schon auf die Stufe zählt. Es müssen genug freie Kolonisten da sein. Werkstoffe brauchen zusätzlich nur die Leitstelle und alle Gebäude ab Stufe 3 der Kommandozentrale.
-- **Ausbauen.** Eine Stufe braucht mehrere AP, die sich über Sole verteilen lassen. Das Regolith der Stufe ist mit dem ersten AP fällig, und auch jede weitere Stufe braucht freie Kolonisten (§6). Eine fertige Stufe stellt den vollen Zustand her. Jede Stufe eines Gebäudes kostet gleich viele AP; nur die Kommandozentrale wird mit jeder Stufe teurer, weil sie das Tempo der Kolonie bestimmt. Je Gebäude und Sol gibt es einen AP-Deckel (§13.2).
+- **Ausbauen.** Eine Stufe braucht mehrere AP, die sich über Sole verteilen lassen. Jede weitere Stufe braucht mehr AP als die vorige; am teuersten ist immer die Kommandozentrale. Das Regolith bleibt je Stufe gleich, nur bei der Kommandozentrale steigt es. Das Regolith der Stufe ist mit dem ersten AP fällig, und auch jede weitere Stufe braucht freie Kolonisten (§6). Eine fertige Stufe stellt den vollen Zustand her. Jede Stufe eines Gebäudes kostet gleich viele AP; nur die Kommandozentrale wird mit jeder Stufe teurer, weil sie das Tempo der Kolonie bestimmt. Je Gebäude und Sol gibt es einen AP-Deckel (§13.2).
 - **Stufengrenze.** Kein Gebäude lässt sich höher ausbauen als die Kommandozentrale.
 - **Reparieren.** Ein Klick kostet einen AP und stellt etwas Zustand her, bezahlt wird das Regolith je Zustandspunkt. Kommandozentrale und Harvester brauchen nur AP. Ohne Regolith ist die Reparatur gesperrt.
 - **Zurückbauen** ist kostenlos und gibt nichts zurück. Investierte AP eines laufenden Ausbaus verfallen. Von der ersten Stufe aus räumt der Rückbau das Feld; so bricht man auch eine Baustelle ab. Die Kommandozentrale bleibt mindestens auf Stufe 1. Der Harvester lässt sich nie zurückbauen, nur verlegen. Vor dem Rückbau fragt das Spiel nach.
@@ -437,7 +437,7 @@ Gefahren sind örtliche Zwischenfälle: Wetter, Geologie, Krankheit. Es zählt, 
 
 Ein Sturm kündigt sich als **Sturmfront** einige Sole vorher an und trifft dann alle Gebäude außer dem Harvester. Bis dahin kann der Spieler reparieren und einzelne Gebäude gegen AP **sichern**, je Sol nur eine begrenzte Zahl.
 
-Für jedes Gebäude entscheiden Zustand und Sicherung gemeinsam:
+Für jedes Gebäude entscheiden Zustand und Sicherung gemeinsam. Es zählt der Zustand, den der Spieler beim Beenden des Sols gesehen hat; der Verschleiß dieses Sols kommt erst danach dazu. Ein gut gepflegtes Gebäude geht deshalb durch einen Sturm nie kaputt.
 
 | Ausgang | Bedingung | Folge |
 |---|---|---|
@@ -467,7 +467,7 @@ Kenntnisse sind praktisches Kolonialwissen in fünf Stufen. Der Spieler erforsch
 
 | Kenntnis | braucht | wirkt auf |
 |---|---|---|
-| **Bautechnik** | Kommandozentrale | billigere große Ausbauten: Kommandozentrale und Kolonialdenkmal |
+| **Bautechnik** | Kommandozentrale | billigere Ausbauten: Kommandozentrale, Kolonialdenkmal und alle Gebäude ab der zweiten Stufe |
 | **Geologie** | Harvester | mehr Regolith, weniger Instabilität |
 | **Agronomie** | Agrardom | mehr Organika, Vertrauen |
 | **Kartografie** | Hangar | günstigere lange Missionen, kostenlose erste Erkundung je Sol |
@@ -517,7 +517,7 @@ Gäste tauschen Rohstoffe gegeneinander und kaufen gelegentlich Regolith gegen C
 Corvan kommt nach einer Anlaufzeit in unregelmäßigem Rhythmus und bleibt einige Sole. Er handelt nur gegen Credits:
 
 - **Alltagsgeschäft:** Er verkauft Rohstoffe in Mengen, die sich die Kolonie leisten kann, und kauft Organika zum Festpreis, solange genug Vorrat für die Kolonisten bleibt. Bei einem Konsul vom höchsten Rang bringt er häufiger Werkstoffe mit.
-- **Sonderwaren**, bei jedem Besuch eine Auswahl: ein AP-Paket für den laufenden Sol, Informationen, die alle verdeckten Felder aufdecken, und Einmal-Hilfen für Zustand oder Vertrauen.
+- **Sonderwaren**, bei jedem Besuch eine Auswahl: ein AP-Paket für den laufenden Sol, das beim Forschen auch das Tageslimit einer Kenntnis überschreiten darf, Informationen, die alle verdeckten Felder aufdecken, und Einmal-Hilfen für Zustand oder Vertrauen.
 
 Der Konsul beeinflusst nicht, wie oft Corvan kommt, denn das wäre ein passives Einkommen. Er sagt aber den nächsten Besuch voraus, mit höherem Rang früher; der höchste nennt auch die Art der Sonderwaren.
 
@@ -556,6 +556,8 @@ Neben dem Handel gibt es vier Arten von Begegnungen. Von Credits-Begegnungen, An
 **Informationen** von Deva und Lenn können zusätzlich kommen. Deva mildert die nächste Instabilität oder Krankheitswelle (nicht den Sturm) oder hilft bei Geologie oder Gesundheit, Lenn schenkt eine Erkundung oder hilft bei Kartografie. Jeder dieser Vorteile kommt höchstens einmal je Run; danach bleiben Gespräche.
 
 **Erzählungen:** Sorel, Aldra oder die Fremde sitzen manchmal nur da und erzählen. Das bringt nichts ein, aber man lernt sie kennen.
+
+**Neue Gäste:** Sitzt jemand in der Cantina, den der Spieler noch nicht kennt, meldet das Spiel es zu Beginn des Sols. Die Zahl am Menüpunkt bleibt, bis er mit ihnen zu tun hatte.
 
 **AP kosten** Handel, Credits-Begegnungen und Anliegen. Corvans Sonderwaren und die Informationen kosten keine.
 
@@ -607,7 +609,7 @@ AP-Werte sind kleine ganze Zahlen, damit jeder einzelne zählt. Wäre ein Effekt
 | Quelle | Wirkung |
 |---|---|
 | Rang des Beraters | höherer Deckel in seinem Fach |
-| Bautechnik | billigere Kommandozentrale, billigeres Kolonialdenkmal |
+| Bautechnik | billigere Kommandozentrale, billigeres Kolonialdenkmal, billigere Ausbauten ab der zweiten Stufe |
 | Analytik-Labor | billigere Kenntnisstufen |
 | Kartografie | billigere lange Missionen, kostenlose erste Erkundung |
 | Uplink-Station | kostenloser erster Tiefenscan |

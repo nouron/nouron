@@ -233,6 +233,9 @@ export default {
     // cost on placement (Owner rule 2026-09-25, T9) — see BuildingCostService.
     // CC scales separately (config/buildings.ts cc_upgrade_regolith_per_level).
     levelup_regolith_flat: 25,
+    // AP every level above the first costs more than the one before, for all buildings but the CC
+    // (Owner 2026-12-30: later upgrades felt instant; the wish for constant costs is about Regolith).
+    levelup_ap_step: 2,
 
     // Per-building per-Sol cap on AP invested toward a level-up
     // (Owner decision 2026-10-16): a time brake for Phase 1 that leaves Regolith

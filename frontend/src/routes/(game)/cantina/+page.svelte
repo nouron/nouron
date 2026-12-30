@@ -250,9 +250,8 @@
 
 	// Corvan's commodity offers: options inside his one dialog, never separate cards (owner 2026-11-15).
 	const corvanOffers = $derived(scene?.offers.filter((o) => o.corvan) ?? []);
-	const empty = $derived(
-		!!d && !d.offers.length && !d.merchantVisit && !d.encounter && !d.concern && !d.informationEncounter
-	);
+	// Nobody but Tomas in the picture.
+	const empty = $derived(!!d && Object.keys(seatOf).length <= 1);
 
 	// ── Swipe: the picture fills the space between resource bar and navigation; what is wider than the screen is paged through ──
 	const carousel = new Carousel(1, { breakpoint: Infinity, swipeMin: 40, gapPx: 0 });

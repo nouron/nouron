@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-30
+
+- **Ausbaukosten (Owner):** Die Kommandozentrale kostet für Stufe 3 bis 5 weniger AP (12/16/20 statt 16/24/32). Alle anderen Gebäude kosten je weitere Stufe 2 AP mehr (4/6/8/10/12 statt immer 4), Regolith bleibt gleich. Bautechnik verbilligt dadurch auch deren Ausbau ab Stufe 2.
+- **Sturm:** Ein Gebäude, das beim Beenden des Sols in gutem Zustand war, geht durch einen Sturm nicht mehr kaputt und verliert keine Stufe (Owner-Playtest). Bisher zählte der Verschleiß desselben Sols schon mit und schob es in die schwerste Schadensstufe.
+- **AP-Paket des Händlers:** Seine AP dürfen beim Forschen das Tageslimit einer Kenntnis überschreiten, mit und ohne Labor. Der Händler nennt jetzt die Zahl der AP.
+- **Cantina:** „Keine Gäste“ steht nur noch da, wenn wirklich niemand da ist. Sitzt jemand Unbekanntes in der Cantina, meldet das Spiel es zu Beginn des Sols, und am Menüpunkt steht die Zahl der neuen Gäste.
+
 ## 2026-12-29
 
 - Labor und Techtree sind zwei Bildschirme (Owner-Playtest): Das Labor zeigt alle Kenntnisse mit Stufe und Fortschritt, nur dort wird geforscht. Der Techtree zeigt Voraussetzungen und führt von jeder Karte zum passenden Bildschirm (Karte, Labor, Hangar, Berater); bauen, forschen und einstellen kann man dort nicht mehr. Er steht jetzt im Menü „Kolonie“.

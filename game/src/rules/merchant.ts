@@ -6,6 +6,7 @@ import type { GameState } from '../state.ts';
 import { addOffer, offerKey, roll, SLOT_MERCHANT_BUY, SLOT_MERCHANT_LOT } from './cantina.ts';
 import { statusValue, workingLevel } from './economy.ts';
 import { BAR } from './ids.ts';
+import { liftDailyCap } from './knowledge.ts';
 import { foodNeed } from './tick.ts';
 import { applyToPrice, consulRank, tradeAdvantage } from './trade.ts';
 
@@ -114,6 +115,7 @@ function applyItem(state: GameState, type: string): void {
   if (type === 'ap_flex') {
     const used = state.apUsed.tick === state.tick ? state.apUsed.amount : 0;
     state.apUsed = { tick: state.tick, amount: used - (item.ap_amount ?? 0) };
+    liftDailyCap(state, item.ap_amount ?? 0);
   }
 }
 

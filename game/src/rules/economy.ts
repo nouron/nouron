@@ -61,7 +61,7 @@ export function levelupRegolith(buildingId: number, targetLevel: number): number
 
 export function levelupAp(buildingId: number, targetLevel: number): number {
   const base = buildingById(buildingId).apForLevelup;
-  if (buildingId !== COMMAND_CENTER) return base;
+  if (buildingId !== COMMAND_CENTER) return base + config.game.build.levelup_ap_step * (targetLevel - 1);
   const byLevel: Partial<Record<string, number>> = config.buildings.commandCenter.cc_upgrade_ap_by_level;
   return byLevel[String(targetLevel)] ?? base;
 }

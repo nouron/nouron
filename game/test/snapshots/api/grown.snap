@@ -702,7 +702,7 @@
     "building_key": "building_harvester",
     "max_level": 1,
     "supply_cost": 2,
-    "ap_for_levelup": 4,
+    "ap_for_levelup": 6,
     "max_status_points": 20,
     "required_building_id": null,
     "required_building_level": null,
@@ -741,7 +741,7 @@
     "building_key": "building_housingComplex",
     "max_level": 3,
     "supply_cost": 0,
-    "ap_for_levelup": 4,
+    "ap_for_levelup": 6,
     "max_status_points": 20,
     "required_building_id": 25,
     "required_building_level": 1,
@@ -786,7 +786,7 @@
     "building_key": "building_sciencelab",
     "max_level": 5,
     "supply_cost": 6,
-    "ap_for_levelup": 4,
+    "ap_for_levelup": 10,
     "max_status_points": 20,
     "required_building_id": 25,
     "required_building_level": 2,
@@ -831,7 +831,7 @@
     "building_key": "building_bioFacility",
     "max_level": 3,
     "supply_cost": 2,
-    "ap_for_levelup": 4,
+    "ap_for_levelup": 10,
     "max_status_points": 20,
     "required_building_id": 27,
     "required_building_level": 1,
@@ -876,7 +876,7 @@
     "building_key": "building_hangar",
     "max_level": 3,
     "supply_cost": 6,
-    "ap_for_levelup": 4,
+    "ap_for_levelup": 10,
     "max_status_points": 20,
     "required_building_id": 25,
     "required_building_level": 2,
@@ -935,7 +935,7 @@
     "building_key": "building_bar",
     "max_level": 3,
     "supply_cost": 6,
-    "ap_for_levelup": 4,
+    "ap_for_levelup": 10,
     "max_status_points": 20,
     "required_building_id": 25,
     "required_building_level": 2,
@@ -1012,7 +1012,7 @@
     "building_key": "building_uplinkStation",
     "max_level": 3,
     "supply_cost": 6,
-    "ap_for_levelup": 4,
+    "ap_for_levelup": 10,
     "max_status_points": 20,
     "required_building_id": 25,
     "required_building_level": 2,
@@ -2935,6 +2935,7 @@
   "nexus_debt": 3000,
   "nexus_debt_max": 12000,
   "in_active_run": true,
+  "new_guests": 2,
   "bar_built": true,
   "hangar_built": true,
   "sciencelab_built": true,
@@ -5472,7 +5473,7 @@
      },
      {
       "level": 3,
-      "ap": 16,
+      "ap": 12,
       "regolith": 90,
       "unlocks": [
        "⟦techtree.building_infirmary⟧"
@@ -5480,7 +5481,7 @@
      },
      {
       "level": 4,
-      "ap": 24,
+      "ap": 16,
       "regolith": 120,
       "unlocks": [
        "⟦techtree.building_temple⟧",
@@ -5489,7 +5490,7 @@
      },
      {
       "level": 5,
-      "ap": 32,
+      "ap": 20,
       "regolith": 150,
       "unlocks": [
        "⟦techtree.building_monument⟧"
@@ -5588,13 +5589,13 @@
      },
      {
       "level": 2,
-      "ap": 4,
+      "ap": 6,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 4,
+      "ap": 8,
       "regolith": 25,
       "unlocks": []
      }
@@ -5633,13 +5634,13 @@
      },
      {
       "level": 2,
-      "ap": 4,
+      "ap": 6,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 4,
+      "ap": 8,
       "regolith": 25,
       "unlocks": []
      }
@@ -5680,13 +5681,13 @@
      },
      {
       "level": 2,
-      "ap": 4,
+      "ap": 6,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 4,
+      "ap": 8,
       "regolith": 25,
       "unlocks": []
      }
@@ -5745,7 +5746,7 @@
      },
      {
       "level": 2,
-      "ap": 4,
+      "ap": 6,
       "regolith": 25,
       "unlocks": [
        "⟦techtree.ship_freighter⟧",
@@ -5754,7 +5755,7 @@
      },
      {
       "level": 3,
-      "ap": 4,
+      "ap": 8,
       "regolith": 25,
       "unlocks": [
        "⟦techtree.ship_corvette⟧"
@@ -5813,25 +5814,25 @@
      },
      {
       "level": 2,
-      "ap": 4,
+      "ap": 6,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 4,
+      "ap": 8,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 4,
-      "ap": 4,
+      "ap": 10,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 5,
-      "ap": 4,
+      "ap": 12,
       "regolith": 25,
       "unlocks": []
      }
@@ -5875,13 +5876,13 @@
      },
      {
       "level": 2,
-      "ap": 4,
+      "ap": 6,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 4,
+      "ap": 8,
       "regolith": 25,
       "unlocks": [
        "⟦nexusdb.gain_long_talks⟧"
@@ -6005,13 +6006,13 @@
      },
      {
       "level": 2,
-      "ap": 4,
+      "ap": 6,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 4,
+      "ap": 8,
       "regolith": 25,
       "unlocks": []
      }
@@ -6077,13 +6078,13 @@
      },
      {
       "level": 2,
-      "ap": 4,
+      "ap": 6,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 4,
+      "ap": 8,
       "regolith": 25,
       "unlocks": []
      }
@@ -6131,13 +6132,13 @@
      },
      {
       "level": 2,
-      "ap": 4,
+      "ap": 6,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 4,
+      "ap": 8,
       "regolith": 25,
       "unlocks": []
      }
@@ -8255,7 +8256,7 @@
    "building_key": "building_uplinkStation",
    "max_level": 3,
    "supply_cost": 6,
-   "ap_for_levelup": 4,
+   "ap_for_levelup": 8,
    "max_status_points": 20,
    "required_building_id": 25,
    "required_building_level": 2,
@@ -9043,7 +9044,7 @@
     "building_key": "building_harvester",
     "max_level": 1,
     "supply_cost": 2,
-    "ap_for_levelup": 4,
+    "ap_for_levelup": 6,
     "max_status_points": 20,
     "required_building_id": null,
     "required_building_level": null,
@@ -9082,7 +9083,7 @@
     "building_key": "building_housingComplex",
     "max_level": 3,
     "supply_cost": 0,
-    "ap_for_levelup": 4,
+    "ap_for_levelup": 6,
     "max_status_points": 20,
     "required_building_id": 25,
     "required_building_level": 1,
@@ -9127,7 +9128,7 @@
     "building_key": "building_sciencelab",
     "max_level": 5,
     "supply_cost": 6,
-    "ap_for_levelup": 4,
+    "ap_for_levelup": 10,
     "max_status_points": 20,
     "required_building_id": 25,
     "required_building_level": 2,
@@ -9172,7 +9173,7 @@
     "building_key": "building_bioFacility",
     "max_level": 3,
     "supply_cost": 2,
-    "ap_for_levelup": 4,
+    "ap_for_levelup": 10,
     "max_status_points": 20,
     "required_building_id": 27,
     "required_building_level": 1,
@@ -9217,7 +9218,7 @@
     "building_key": "building_hangar",
     "max_level": 3,
     "supply_cost": 6,
-    "ap_for_levelup": 4,
+    "ap_for_levelup": 10,
     "max_status_points": 20,
     "required_building_id": 25,
     "required_building_level": 2,
@@ -9276,7 +9277,7 @@
     "building_key": "building_bar",
     "max_level": 3,
     "supply_cost": 6,
-    "ap_for_levelup": 4,
+    "ap_for_levelup": 10,
     "max_status_points": 20,
     "required_building_id": 25,
     "required_building_level": 2,
@@ -9353,7 +9354,7 @@
     "building_key": "building_uplinkStation",
     "max_level": 3,
     "supply_cost": 6,
-    "ap_for_levelup": 4,
+    "ap_for_levelup": 8,
     "max_status_points": 20,
     "required_building_id": 25,
     "required_building_level": 2,
@@ -11201,6 +11202,7 @@
   "nexus_debt": 3000,
   "nexus_debt_max": 12000,
   "in_active_run": true,
+  "new_guests": 1,
   "bar_built": true,
   "hangar_built": true,
   "sciencelab_built": true,
@@ -13948,7 +13950,7 @@
      },
      {
       "level": 3,
-      "ap": 16,
+      "ap": 12,
       "regolith": 90,
       "unlocks": [
        "⟦techtree.building_infirmary⟧"
@@ -13956,7 +13958,7 @@
      },
      {
       "level": 4,
-      "ap": 24,
+      "ap": 16,
       "regolith": 120,
       "unlocks": [
        "⟦techtree.building_temple⟧",
@@ -13965,7 +13967,7 @@
      },
      {
       "level": 5,
-      "ap": 32,
+      "ap": 20,
       "regolith": 150,
       "unlocks": [
        "⟦techtree.building_monument⟧"
@@ -14064,13 +14066,13 @@
      },
      {
       "level": 2,
-      "ap": 4,
+      "ap": 6,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 4,
+      "ap": 8,
       "regolith": 25,
       "unlocks": []
      }
@@ -14109,13 +14111,13 @@
      },
      {
       "level": 2,
-      "ap": 4,
+      "ap": 6,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 4,
+      "ap": 8,
       "regolith": 25,
       "unlocks": []
      }
@@ -14156,13 +14158,13 @@
      },
      {
       "level": 2,
-      "ap": 4,
+      "ap": 6,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 4,
+      "ap": 8,
       "regolith": 25,
       "unlocks": []
      }
@@ -14221,7 +14223,7 @@
      },
      {
       "level": 2,
-      "ap": 4,
+      "ap": 6,
       "regolith": 25,
       "unlocks": [
        "⟦techtree.ship_freighter⟧",
@@ -14230,7 +14232,7 @@
      },
      {
       "level": 3,
-      "ap": 4,
+      "ap": 8,
       "regolith": 25,
       "unlocks": [
        "⟦techtree.ship_corvette⟧"
@@ -14289,25 +14291,25 @@
      },
      {
       "level": 2,
-      "ap": 4,
+      "ap": 6,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 4,
+      "ap": 8,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 4,
-      "ap": 4,
+      "ap": 10,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 5,
-      "ap": 4,
+      "ap": 12,
       "regolith": 25,
       "unlocks": []
      }
@@ -14351,13 +14353,13 @@
      },
      {
       "level": 2,
-      "ap": 4,
+      "ap": 6,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 4,
+      "ap": 8,
       "regolith": 25,
       "unlocks": [
        "⟦nexusdb.gain_long_talks⟧"
@@ -14481,13 +14483,13 @@
      },
      {
       "level": 2,
-      "ap": 4,
+      "ap": 6,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 4,
+      "ap": 8,
       "regolith": 25,
       "unlocks": []
      }
@@ -14553,13 +14555,13 @@
      },
      {
       "level": 2,
-      "ap": 4,
+      "ap": 6,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 4,
+      "ap": 8,
       "regolith": 25,
       "unlocks": []
      }
@@ -14607,13 +14609,13 @@
      },
      {
       "level": 2,
-      "ap": 4,
+      "ap": 6,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 4,
+      "ap": 8,
       "regolith": 25,
       "unlocks": []
      }
