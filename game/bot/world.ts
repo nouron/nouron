@@ -14,7 +14,7 @@ import {
   workingLevel,
 } from '../src/rules/economy.ts';
 import { BAR, BIO_FACILITY, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, UPLINK_STATION } from '../src/rules/ids.ts';
-import { apForLevelup, dailySpent, discountedBuildingAp, knowledgeLevel } from '../src/rules/knowledge.ts';
+import { apForLevelup, dailyCap, discountedBuildingAp, knowledgeLevel } from '../src/rules/knowledge.ts';
 import { findLeft, isFind } from '../src/rules/findFlight.ts';
 import { present } from '../src/rules/presence.ts';
 import { unitPrice } from '../src/rules/trade.ts';
@@ -188,8 +188,7 @@ export function researchable(b: BotSession) {
       ccBlocked = true;
       continue;
     }
-    const cap = config.game.knowledge_ap_cap_per_sol.base + capBonus(b.state, 'scientist');
-    if (cap - dailySpent(b.state, `knowledge:${String(id)}`) < 1 && !levelupReady(b, id)) continue;
+    if (dailyCap(b.state, id).remaining < 1 && !levelupReady(b, id)) continue;
     eligible.push({ id, level: at, apSpent: row?.apSpent ?? 0 });
   }
   return { eligible, ccBlocked };

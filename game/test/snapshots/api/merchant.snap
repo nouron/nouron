@@ -9194,7 +9194,7 @@
     "id": 170,
     "visit_id": 17,
     "item_type": "trust_boost",
-    "label": "⟦colony.merchant_item_trust_boost|{\"sp\":30}⟧",
+    "label": "⟦colony.merchant_item_trust_boost|{\"sp\":30,\"ap\":7}⟧",
     "cost_credits": 600,
     "sold": 0,
     "price_credits": 600
@@ -9203,7 +9203,7 @@
     "id": 171,
     "visit_id": 17,
     "item_type": "repair_kit",
-    "label": "⟦colony.merchant_item_repair_kit|{\"sp\":30}⟧",
+    "label": "⟦colony.merchant_item_repair_kit|{\"sp\":30,\"ap\":7}⟧",
     "cost_credits": 400,
     "sold": 0,
     "price_credits": 400
@@ -9212,7 +9212,7 @@
     "id": 172,
     "visit_id": 17,
     "item_type": "ap_flex",
-    "label": "⟦colony.merchant_item_ap_flex|{\"sp\":30}⟧",
+    "label": "⟦colony.merchant_item_ap_flex|{\"sp\":30,\"ap\":7}⟧",
     "cost_credits": 800,
     "sold": 0,
     "price_credits": 800
@@ -10182,7 +10182,7 @@
     "id": 170,
     "visit_id": 17,
     "item_type": "trust_boost",
-    "label": "⟦colony.merchant_item_trust_boost|{\"sp\":30}⟧",
+    "label": "⟦colony.merchant_item_trust_boost|{\"sp\":30,\"ap\":7}⟧",
     "cost_credits": 600,
     "sold": 0,
     "price_credits": 600
@@ -10191,7 +10191,7 @@
     "id": 171,
     "visit_id": 17,
     "item_type": "repair_kit",
-    "label": "⟦colony.merchant_item_repair_kit|{\"sp\":30}⟧",
+    "label": "⟦colony.merchant_item_repair_kit|{\"sp\":30,\"ap\":7}⟧",
     "cost_credits": 400,
     "sold": 0,
     "price_credits": 400
@@ -10200,7 +10200,7 @@
     "id": 172,
     "visit_id": 17,
     "item_type": "ap_flex",
-    "label": "⟦colony.merchant_item_ap_flex|{\"sp\":30}⟧",
+    "label": "⟦colony.merchant_item_ap_flex|{\"sp\":30,\"ap\":7}⟧",
     "cost_credits": 800,
     "sold": 0,
     "price_credits": 800

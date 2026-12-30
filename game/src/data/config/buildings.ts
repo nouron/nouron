@@ -49,7 +49,8 @@ export default {
     // AP threshold per target level (Owner 2026-10-15, "AP bremst"): the CC is the
     // pace-setter, rising AP on top of the Regolith above. Read via
     // BuildingCostService::levelupAp(); a level without an entry keeps the seeder's ap_for_levelup.
-    cc_upgrade_ap_by_level: { 2: 8, 3: 16, 4: 24, 5: 32 }, // AP scale 2026-11-13 §11.1 (B-2)
+    // 8/16/24/32 → 8/12/16/20 (Owner 2026-12-30): under the per-Sol cap level 5 alone took 11 Sols (M39).
+    cc_upgrade_ap_by_level: { 2: 8, 3: 12, 4: 16, 5: 20 },
     supply_cap: 10, // flat cap once CC level >= 1 (does not scale with level)
     supply_cost: 0,
     trust_per_lv: 0,

@@ -20,7 +20,7 @@
    "building_key": "building_harvester",
    "max_level": 1,
    "supply_cost": 2,
-   "ap_for_levelup": 4,
+   "ap_for_levelup": 6,
    "max_status_points": 20,
    "required_building_id": null,
    "required_building_level": null,

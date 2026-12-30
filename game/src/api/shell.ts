@@ -9,6 +9,7 @@ import { adviceList } from '../rules/advice.ts';
 import { activeHint } from '../rules/hints.ts';
 import { BAR, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, SCIENCELAB, UPLINK_STATION } from '../rules/ids.ts';
 import { curveYield, knowledgeLevel } from '../rules/knowledge.ts';
+import { presentCharacters } from '../rules/presence.ts';
 import { hungerTrust, nextTrust, organicsBalance, staffingShare, trustBreakdown } from '../rules/tick.ts';
 import type { GameState } from '../state.ts';
 import type { Translate } from './i18n.ts';
@@ -199,6 +200,13 @@ function notices(state: GameState, t: Translate) {
 const built = (state: GameState, id: number): boolean =>
   state.buildings.some((b) => b.buildingId === id && b.level > 0);
 
+/** Characters in the cantina today for the first time or never talked to. A copy, because drawing the cast stores it. */
+const newGuests = (state: GameState): number =>
+  presentCharacters({ ...state, cantina: { ...state.cantina } }).filter((slug) => {
+    const row = state.cantina.relationships.find((r) => r.character === slug);
+    return row ? row.firstSeen === state.tick && row.level + row.apSpent === 0 : slug !== 'bartender';
+  }).length;
+
 function shell({ session, t }: Ctx) {
   const { run, profile } = session;
   const active = run?.state.run.status === 'active' ? run.state : null;
@@ -221,6 +229,7 @@ function shell({ session, t }: Ctx) {
     nexus_debt: active ? active.run.nexusDebt : null,
     nexus_debt_max: config.game.run.nexus_debt_fail_threshold,
     in_active_run: active !== null,
+    new_guests: active ? newGuests(active) : 0,
     bar_built: active !== null && built(active, BAR),
     hangar_built: active !== null && built(active, HANGAR),
     sciencelab_built: active !== null && built(active, SCIENCELAB),

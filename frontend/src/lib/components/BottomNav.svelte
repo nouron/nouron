@@ -42,6 +42,7 @@
 			icon: 'bi-cup-hot',
 			label: t('colony.nav_cantina'),
 			href: '/cantina',
+			badge: s.new_guests,
 			locked: s.bar_built ? undefined : t('colony.nav_cantina_locked')
 		},
 		{

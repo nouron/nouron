@@ -64,3 +64,37 @@ Gleiche 32 Karten, 288 Läufe, verglichen mit M36. Die Änderungen wurden zusamm
 - **Wirkung:** 140 von 288 Läufen verlaufen anders (71 / 41 / 28). Der Beginn der Phase 2 ist in allen Läufen gleich.
 - **Ausfälle:** Uplink-Station 234-mal, Wohnhabitat 154-mal, die übrigen wie in M38. Die Bots reparieren weiter fast immer im nächsten Sol.
 - **Grenze:** Die Messung sagt weiter nichts über Spieler, die ein kaputtes Gebäude liegen lassen.
+
+## Nachtrag M40/M41: Korrekturen aus dem Playtest und neue Ausbaukosten
+
+Je 288 Läufe auf denselben 32 Karten wie M39. M40 misst nur die Korrekturen vom 2026-12-30 (Sturm zählt den Zustand vor dem Verfall, AP-Paket hebt das Tageslimit der Kenntnisse). M41 misst zusätzlich zwei Änderungen zusammen (Owner): Kommandozentrale 8/12/16/20 statt 8/16/24/32 AP, andere Gebäude 4/6/8/10/12 statt immer 4 AP. Welche der beiden wie viel bewirkt, ist nicht getrennt gemessen.
+
+| gemessen (`aimless` / `default` / `focus`, je 96) | M39 | M40 | M41 |
+|---|---|---|---|
+| Siege | 14 / 36 / 87 | 14 / 38 / 87 | 6 / 27 / 89 |
+| Siege Labor (je 32) | 1 / 6 / 27 | 2 / 7 / 28 | 0 / 4 / 28 |
+| Siege Hangar (je 32) | 3 / 9 / 30 | 3 / 9 / 30 | 4 / 7 / 32 |
+| Siege Cantina (je 32) | 10 / 21 / 30 | 9 / 22 / 29 | 2 / 16 / 29 |
+| Läufe mit Hunger | 63 / 45 / 19 | 63 / 42 / 18 | 80 / 60 / 17 |
+| Kommandozentrale Stufe 5 (Median Sol) | 47,5 / 49 / 50 | 47 / 50 / 49 | 39 / 41 / 42 |
+| Bauzeit Kommandozentrale Stufe 5 (Median Sole) | 11 | 11 | 7 |
+| Bauzeit andere Gebäude Stufe 2 / 3 / 4 / 5 (Median Sole) | 2 / 2 / 2 / 2 | 2 / 2 / 2 / 2 | 3 / 3 / 4–5 / 5 |
+
+- **M40:** keine Verschiebung über die Streuung hinaus.
+- **M41:** Ungezieltes und normales Spiel wird schwerer, gezieltes bleibt gleich. Der Beginn der Phase 2 ist unverändert (Median Sol 8,5). Der Vorsprung der Cantina-Eröffnung schrumpft, bleibt bei `default` aber bestehen.
+- **Hunger** nimmt bei `aimless` und `default` zu. Vermutung, nicht untersucht: Der Agrardom kommt später auf seine höheren Stufen.
+
+### AP-Verbrauch je Bereich
+
+Alle erfolgreichen Aktionen der Berichte, Ziel-Gebäude aus der Prüfsumme der Aktion zurückgerechnet (Anteil an allen AP, M40 → M41; 725 → 756 AP je Lauf).
+
+| Bereich | M40 | M41 | | Gebäude | M40 | M41 |
+|---|---|---|---|---|---|---|
+| Bauen | 25 % | 28 % | | Labor (mit Forschen) | 25 % | 26 % |
+| Reparieren | 17 % | 16 % | | Hangar (mit Missionen) | 25 % | 25 % |
+| Forschen | 20 % | 19 % | | Cantina (mit Handel und Gesprächen) | 9 % | 9 % |
+| Missionen (Flüge, Training, Schiffsreparatur) | 22 % | 21 % | | Rest | 42 % | 41 % |
+| Handeln, Gespräche, Anliegen | 6 % | 5 % | | | | |
+| Sonstiges | 11 % | 11 % | | | | |
+
+Ab Sol 60 entfallen auf Bauen nur noch 7 % (M41: 8 %), auf Reparieren 23 %, auf Missionen ein Drittel.

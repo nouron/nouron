@@ -5,7 +5,7 @@ import { record } from '../events.ts';
 import { reduceSeed, seededInt } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { apAvailable, spendAp } from './ap.ts';
-import { isBroken, workingLevel } from './economy.ts';
+import { isBroken, statusValue, workingLevel } from './economy.ts';
 import { HARVESTER, INFIRMARY, SECURITY_HUB } from './ids.ts';
 import { curveYield, knowledgeLevel } from './knowledge.ts';
 import { levelDown } from './levelDown.ts';
@@ -60,7 +60,8 @@ function strike(state: GameState, b: Building, penalty: number, hubLevel: number
   const maxStatus = buildingById(b.buildingId).maxStatusPoints;
   // PHP casts the stored status to int, also for a building that holds.
   const status = Math.trunc(b.statusPoints);
-  const ratio = status / maxStatus;
+  // Judged by the condition the player last saw: the wear of this very Sol must not turn a good building bad.
+  const ratio = statusValue((b.statusPoints + buildingById(b.buildingId).decayRate) / maxStatus);
   const worn = ratio >= rules.damaged_threshold_pct ? 0 : ratio >= rules.critical_threshold_pct ? 1 : 2;
   const tier = Math.min(2, worn + penalty);
 

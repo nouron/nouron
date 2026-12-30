@@ -31,6 +31,8 @@ export type Shell = {
 	nexus_debt: number | null;
 	nexus_debt_max: number;
 	in_active_run: boolean;
+	/** Guests in the cantina the player has never talked to. */
+	new_guests: number;
 	bar_built: boolean;
 	hangar_built: boolean;
 	sciencelab_built: boolean;

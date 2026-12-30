@@ -84,7 +84,15 @@ const cantinaSchema = z.object({
   drillBufferActive: z.boolean(),
   navVoucherActive: z.boolean(),
   /** Characters met in this run and how close the colony is to them. */
-  relationships: z.array(z.object({ character: z.string(), level: count, apSpent: count })),
+  relationships: z.array(
+    z.object({
+      character: z.string(),
+      level: count,
+      apSpent: count,
+      /** Sol in which somebody became known just by sitting there: on that Sol they are still a new guest. */
+      firstSeen: int.optional(),
+    }),
+  ),
   /** How often each character's codex was advanced in this run. */
   codex: z.record(z.string(), count),
   /** Tomas' advice. */

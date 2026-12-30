@@ -148,8 +148,9 @@
         "terrain_name_terrain_empty": "Freies Feld",
         "terrain_name_terrain_hazard": "Gefahrenzone",
         "terrain_name_terrain_impassable": "Unpassierbar",
+        "merchant_ap_flex_done": "Du hast :ap AP mehr für diesen Sol. Beim Forschen darfst du damit das Tageslimit überschreiten.",
         "merchant_purchase_done": "Kauf erfolgreich.",
-        "merchant_item_ap_flex": "AP-Paket",
+        "merchant_item_ap_flex": "AP-Paket (+:ap AP)",
         "merchant_item_information": "Vollständige Kartierung (alle Kacheln)",
         "merchant_item_repair_kit": "Reparatur-Kit (+:sp SP)",
         "merchant_item_trust_boost": "Vertrauensschub",
@@ -457,6 +458,7 @@
         "bar_title": "Cantina",
         "bar_no_building": "Die Cantina ist noch nicht gebaut.",
         "bar_broken": "Die Cantina ist kaputt. Gäste kommen erst wieder, wenn du sie in der Kolonie reparierst.",
+        "bar_new_guest": "In der Cantina sitzt jemand, den du noch nicht kennst.",
         "bar_no_offers": "Keine Gäste im Moment. Komm nächsten Sol wieder.",
         "bar_offer_heading": "Angebote",
         "bar_offer_accept": "Annehmen",
@@ -1300,7 +1302,7 @@
         "too_worn_line": "Zustand :current reicht nicht für Verschleiß :wear – erst reparieren (:ap AP)"
     },
     "nexusdb": {
-        "gain_large_builds": "AP-Kosten für den Ausbau großer Gebäude",
+        "gain_large_builds": "AP-Kosten für Ausbauten ab Stufe 2",
         "gain_long_missions": "AP-Kosten für weite Missionen",
         "gain_free_explore": "Kostenlose Erkundungen je Sol",
         "gain_trade_advantage": "Bessere Preise in der Cantina, beim Händler und beim Nexus-Import",
@@ -1743,7 +1745,7 @@
         "freighter_desc": "Verlässliches Transportschiff für Handelsrouten und Versorgungsflüge. Ohne Frachter keine Kolonialwirtschaft. Braucht einen eigenen Hangar."
     },
     "techtree": {
-        "gain_large_builds": "AP für große Ausbauten",
+        "gain_large_builds": "AP je Ausbau ab Stufe 2",
         "gain_long_missions": "AP für weite Missionen",
         "gain_free_explore": "Gratis-Erkundungen/Sol",
         "gain_trade_advantage": "Handelsvorteil",

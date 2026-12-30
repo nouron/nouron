@@ -277,7 +277,13 @@ export const cantinaCommandRoutes: Routes = {
       const item = state?.merchant.visits.find((v) => v.tickStart === visit)?.items[id(ctx) % 10];
       return { type: 'buyItem', visit, item: item?.type ?? '' };
     },
-    (_before, after, _action, t) => ({ message: t('colony.merchant_purchase_done'), credits: after.resources.credits }),
+    (_before, after, action, t) => ({
+      message:
+        action.type === 'buyItem' && action.item === 'ap_flex'
+          ? t('colony.merchant_ap_flex_done', { ap: config.game.merchant.items.ap_flex.ap_amount })
+          : t('colony.merchant_purchase_done'),
+      credits: after.resources.credits,
+    }),
   ),
   'POST /colony/merchant/visit/:id/open': (ctx) => {
     const run = ctx.session.run;

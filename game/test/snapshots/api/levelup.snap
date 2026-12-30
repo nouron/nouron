@@ -20,7 +20,7 @@
    "building_key": "building_commandCenter",
    "max_level": 5,
    "supply_cost": 0,
-   "ap_for_levelup": 16,
+   "ap_for_levelup": 12,
    "max_status_points": 20,
    "required_building_id": 41,
    "required_building_level": 1,

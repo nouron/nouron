@@ -239,7 +239,7 @@ function upgradeValue(b: BotSession, ctx: Ctx, row: w.Row): Estimate {
   const id = row.buildingId;
   const target = row.level + 1;
   const regolith = w.regolithDue(row);
-  const cycleAp = w.levelupAp(b, buildingById(id).apForLevelup);
+  const cycleAp = w.levelupAp(b, levelupApAt(id, target));
   const isPath = w.PATH_IDS.includes(id);
   const terms: Record<string, number> = { cost_rg: -regolith };
   if (ctx.phase === 1 && target === 1 && ((isPath && ctx.advisors < 2) || id === UPLINK_STATION)) {

@@ -42,7 +42,7 @@ Vollständige Referenztabellen für Coding-Aufgaben, von Hand gepflegt (keine au
 > **Rg** = Regolith, **Wk** = Werkstoffe (compounds)
 > **Pfad-Gebäude-Gate** (Analytik-Labor/Hangar/Cantina, Regel seit 2026-10-14, `game.path_building_gate.cc_level_offset` = 1): ein neues Pfad-Gebäude nur solange `platzierte Pfad-Gebäude < CC-Level − 1` — CC Lv2: 1, Lv3: 2, Lv4: alle 3. Gesperrte Einträge bleiben im Baumenü sichtbar (mit Begründung); stehende Pfad-Gebäude bleiben bei CC-Rückbau unberührt.
 > **Gebäude-Stufen-Gate** (Regel seit 2026-10-15, `game.building_cc_level_offset` = 0): jede Ausbaustufe eines Nicht-CC-Gebäudes braucht eine Kommandozentrale mindestens gleicher Stufe (Lv2-Gebäude → CC Lv2, Lv3 → CC Lv3 …); Fehlercode `building_cc_gate`. Die CC selbst ist ausgenommen.
-> **AP-Deckel pro Gebäude und Sol** (Regel seit 2026-10-16, `game.build.ap_cap_per_sol.base` = 1; `null` schaltet aus): Deckel = `base` + Fach-Deckel des Baumeisters (`game.advisor.cap_bonus_per_rank`, Rang 1/2/3 = +1/+2/+2, also Bau-Deckel 2/3/3; ohne oder nicht verfügbarer Baumeister = nur `base`); gilt für Ausbau-AP inkl. CC, nicht für Reparatur oder Platzieren; Fehlercode `building_ap_cap`. Ausbaustufe (4 AP) liegt über dem höchsten Bau-Deckel (3), also nie in einem Sol fertig.
+> **AP-Deckel pro Gebäude und Sol** (Regel seit 2026-10-16, `game.build.ap_cap_per_sol.base` = 1; `null` schaltet aus): Deckel = `base` + Fach-Deckel des Baumeisters (`game.advisor.cap_bonus_per_rank`, Rang 1/2/3 = +1/+2/+2, also Bau-Deckel 2/3/3; ohne oder nicht verfügbarer Baumeister = nur `base`); gilt für Ausbau-AP inkl. CC, nicht für Reparatur oder Platzieren; Fehlercode `building_ap_cap`. Ausbaustufe (mindestens 4 AP) liegt über dem höchsten Bau-Deckel (3), also nie in einem Sol fertig. Ausnahme Stufe 1: Das Platzieren zählt als erster AP und fällt nicht unter den Deckel, mit Baumeister ab Rang 2 ist ein Neubau deshalb im selben Sol fertig.
 
 > **Labor-AP-Deckel pro Kenntnis und Sol** (T43-G1, `game.knowledge_ap_cap_per_sol.base` = 1; `null` schaltet aus): Deckel = `base` + Fach-Deckel des Analytikers (`game.advisor.cap_bonus_per_rank`, +1/+2/+2, also 2/3/3; ohne Analytiker 1); gilt für AP aus dem gemeinsamen Pool (`addKnowledgeAp()`), nicht für zweckgebundene Bonus-AP (`investBonus`, z. B. Barkeeper); Fehlercode `knowledge_ap_cap`; Tageszähler `recordDaily()` (auch für Training und Gespräch), Reset mit dem Sol-Wechsel.
 > **Stille Forschung** (seit 2026-11-11, Spec `2026-11-11-tomas-rat-rueckmeldung`): zweckgebundene Bonus-AP (`investBonus()`: Tomas, Sarka, Deva, Lenn) lassen die Kenntnis beim Erreichen der Schwelle selbst aufsteigen; Überschuss trägt in die nächste Stufe, ist die gesperrt, verfällt der Rest mit Grund. Es gelten dieselben Sperren wie für eigene Forschung: Gebäude der Kenntnis (Abschnitt 6), CC-Gate (`knowledge_cc_level_cap`) und Höchststufe. Auch Daten-Sweep-AP (`mission_data_sweep`, `research_ap`) folgen dieser Regel; kann die Zielkenntnis bei Rückkehr nichts aufnehmen, verfallen sie mit Protokoll-Eintrag. **Grobe Fortschrittsworte ohne Labor** (`game.knowledge_rough_progress_bands` = 0,34 / 0,67, **Vorschlag**): Anteil der Schwelle unter 0,34 = Wort 1, unter 0,67 = Wort 2, sonst Wort 3; bei 0 kein Wort.
@@ -55,8 +55,8 @@ Vollständige Referenztabellen für Coding-Aufgaben, von Hand gepflegt (keine au
 | Aspekt | Wert |
 |---|---|
 | **Levelup-Kosten (alle außer CC)** | 25 Rg (flat, `game.build.levelup_regolith_flat`) |
-| **Levelup-AP (alle außer CC)** | 4 AP je Ausbaustufe (`ap_for_levelup` in `reference.json`, alle Stufen gleich); Kolonialdenkmal 8 AP |
-| **CC-Levelup-AP** | Ziel-Lv2/3/4/5 = 8/16/24/32 AP (`buildings.commandCenter.cc_upgrade_ap_by_level`) |
+| **Levelup-AP (alle außer CC)** | Ziel-Lv1/2/3/4/5 = 4/6/8/10/12 AP (`ap_for_levelup` in `reference.json` plus `game.build.levelup_ap_step` = 2 je weiterer Stufe, seit 2026-12-30); Kolonialdenkmal 8 AP |
+| **CC-Levelup-AP** | Ziel-Lv2/3/4/5 = 8/12/16/20 AP (seit 2026-12-30, vorher 8/16/24/32; `buildings.commandCenter.cc_upgrade_ap_by_level`) |
 | **Platzieren (Neubau)** | Errichtungskosten + 25 Rg für Stufe 1, in einer Zahlung beim Platzieren, dazu 1 AP (zählt schon für Stufe 1); Ausbau 0→1 danach nur AP |
 | **CC-Levelup-Kosten** | Ziel-Level × 30 Rg (Lv2/3/4/5 = 60/90/120/150 Rg, `cc_upgrade_regolith_per_level`) |
 | **Reparatur je Klick (Gebäude)** | 1 AP → +3 SP (`game.repair.sp_per_click` = 3), dazu 1 Rg je wiederhergestelltem SP (`regolith_per_sp` = 1); fehlen weniger als 3 SP, nur diese (und deren Rg) — der AP bleibt. CC und Harvester: nur AP. Schiffe: siehe 7b |
@@ -362,9 +362,9 @@ Pool = `max(0, base + Σ Berater + Vertrauens-AP − Krankheitswellen-AP)` (`apT
 ### AP-Kosten
 | Aktion | Kosten (AP, gemeinsamer Pool) | Config |
 |---|---|---|
-| Ausbaustufe (alle außer CC, Denkmal) | 4 | `ap_for_levelup` (`reference.json`) |
+| Ausbaustufe Ziel-Lv1–5 (alle außer CC, Denkmal) | 4/6/8/10/12 (`construction` −1 ab Lv2, −2 ab Lv4, erst ab 6 AP) | `ap_for_levelup` (`reference.json`), `game.build.levelup_ap_step` |
 | Kolonialdenkmal | 8 | `ap_for_levelup` (`reference.json`) |
-| CC Ziel-Lv2/3/4/5 | 8/16/24/32 (`construction` −1 ab Lv2, −2 ab Lv4) | `buildings.commandCenter.cc_upgrade_ap_by_level` |
+| CC Ziel-Lv2/3/4/5 | 8/12/16/20 (`construction` −1 ab Lv2, −2 ab Lv4) | `buildings.commandCenter.cc_upgrade_ap_by_level` |
 | Kenntnis-Levelup Lv1–5 | 8/11/14/18/21 (Labor −1 ab Lv3, −2 ab Lv5) | `knowledge.*.levelup_costs` |
 | Training Lv1–5 | 3/5/6/8/10 | `path_depth.levelup_ap.mission_family` |
 | Beziehungsstufe 1–5 | 1/3/3/3/3 | `path_depth.levelup_ap.character` |
@@ -390,7 +390,7 @@ Pool = `max(0, base + Σ Berater + Vertrauens-AP − Krankheitswellen-AP)` (`apT
 | Sarka (Anliegen Mechanikerin) | 2 | `game.bar.concern.mechanic.ap_bonus` |
 | Deva / Lenn (Kenntnis-Schub) | 5 | `game.bar.information_pool.*.knowledge_boost_ap` |
 | Daten-Sweep | 3 | `missions.catalog.mission_data_sweep.reward.research_ap` |
-| Händler AP-Paket | 7 (800 Cr) | `game.merchant.items.*.ap_amount` |
+| Händler AP-Paket (hebt das Tageslimit der Kenntnisse um dieselbe Zahl, seit 2026-12-30) | 7 (800 Cr) | `game.merchant.items.*.ap_amount` |
 
 ### Rabatte und Gutscheine (absolut)
 | Quelle | Wirkung | Config |
@@ -603,7 +603,7 @@ In Phase 1 steigen die Chancen über die ersten 15 Sol linear von 0 auf die voll
 > **Cooldown**: 3 Sol nach jeder resolved Begegnung, keine neue WARNING
 
 ### Begegnungs-Ergebnisse (SP-Prozent)
-Gilt für den Sturm, je Gebäude nach seinem Zustand; ungesicherte Gebäude eine Stufe härter. Das Vertrauen folgt der schlechtesten Stufe.
+Gilt für den Sturm, je Gebäude nach seinem Zustand; ungesicherte Gebäude eine Stufe härter. Das Vertrauen folgt der schlechtesten Stufe. Es zählt der Zustand vor dem Verfall desselben Sols (seit 2026-12-30), damit ein Gebäude ab 66 % nie kritisch getroffen wird.
 
 | Stufe | Zustand | Folge | Vertrauen |
 |---|---|---|---|
@@ -674,7 +674,7 @@ Bergungsflug und die Regel, welcher Weg angeboten wird: 7b. Signal-Kacheln sind 
 | **Phase 1 Deadline** | Sol 20 (hard fail, `game.run.phase1_deadline_sol`, Owner 2026-10-15) |
 | **Phase 1 Warning** | Sol 17 (Nexus escalates, `game.run.phase1_warning_sol`) |
 | **Phase-1-Ende** | Grundaufbau (`phase1Criteria()`, Owner 2026-10-15): CC Lv2; Harvester, Wohnhabitat, Agrardom, Uplink-Station und ein Pfadgebäude je mindestens Lv1; zwei Berater. Zielfenster Sol 8–12 (Owner 2026-12-29). Danach beginnt Phase 2 sofort. |
-| **CC-Ausbau AP** | je Ziel-Level 8/16/24/32 für Lv2–Lv5 (`buildings.commandCenter.cc_upgrade_ap_by_level`, AP-Skala 2026-11-13), zusätzlich zum Regolith (30 × Ziel-Level). Gerechnet bei Baumeister R1 (Deckel 2) 4/8/12/16 Sol, ab R2 (Deckel 3) 3/6/8/11 Sol. |
+| **CC-Ausbau AP** | je Ziel-Level 8/12/16/20 für Lv2–Lv5 (`buildings.commandCenter.cc_upgrade_ap_by_level`, Owner 2026-12-30), zusätzlich zum Regolith (30 × Ziel-Level). Gerechnet bei Baumeister R1 (Deckel 2) 4/6/8/10 Sol, ab R2 (Deckel 3) 3/4/6/7 Sol. |
 | **Trust Fail Threshold** | Vertrauen < 5 (instant fail, `game.run.trust_fail_threshold`; Nexus-Warnung < 15) |
 | **Nexus Debt Cap** | 12000 Cr (instant fail) |
 | **Countdown** | `countdown_sols_before_limit` 20 → Gesamt-Sol 80 |
