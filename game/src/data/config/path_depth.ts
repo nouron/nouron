@@ -9,10 +9,10 @@ export default {
 
   // AP needed to reach level N (index 1..5), per kind.
   levelup_ap: {
-    // AP scale 2026-11-13 §11.2 (T-2) and §11.4 (S1): the first conversation makes
-    // a character known, every further level needs 3 AP.
+    // The first conversation makes a character known, every further level needs 2 AP more
+    // than the one before (owner 2026-12-30, was 3 AP each: the Stammrunde was too cheap).
     mission_family: { 1: 3, 2: 5, 3: 6, 4: 8, 5: 10 },
-    character: { 1: 1, 2: 3, 3: 3, 4: 3, 5: 3 },
+    character: { 1: 1, 2: 3, 3: 5, 4: 7, 5: 9 },
   },
 
   // Minimum hangar level required to reach mission family level N. Mission families only:

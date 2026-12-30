@@ -310,6 +310,11 @@ export class RunReport {
         ),
         sols: count(this.leftBroken, (id) => id),
       },
+      encounters: count(
+        b.state.events.filter((e) => e.area === 'encounter'),
+        (e) => e.event,
+      ),
+      story_help: b.state.cantina.story.helped,
       sols: this.sols,
       log: b.log,
       project_metrics: projectMetrics(this.sols),

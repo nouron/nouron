@@ -1,6 +1,6 @@
 // The colony screen's write endpoints: run the rule, then answer what ColonyController answers.
 import { buildingById, config } from '../data.ts';
-import { act, type Action } from '../rules/actions.ts';
+import { act, type Action, repairAp } from '../rules/actions.ts';
 import { apAvailable } from '../rules/ap.ts';
 import {
   freeSupply,
@@ -10,7 +10,7 @@ import {
   reservesFirstLevel,
   supplyCap,
 } from '../rules/economy.ts';
-import { pendingStorm } from '../rules/encounters.ts';
+import { pendingStorm, secureAp } from '../rules/encounters.ts';
 import { BAR, COMMAND_CENTER, HANGAR, HARVESTER, SCIENCELAB, UPLINK_STATION } from '../rules/ids.ts';
 import { phaseProgress, solReport } from '../rules/solReport.ts';
 import { staffingShare } from '../rules/tick.ts';
@@ -246,6 +246,7 @@ const repair = withRun((ctx, run, body) => {
     body: {
       ok: true,
       building: actionRow(state, row, t),
+      repairAp: repairAp(state),
       activeHint: hintView(state, session.profile, t),
       ...currentAp(state),
     },
@@ -269,7 +270,7 @@ export function stormOutlook(state: GameState, t: Ctx['t']) {
   const rules = config.game.encounter;
   return {
     sols_left: front.warningTick + Math.max(1, rules.storm.warning_sols) - state.tick,
-    secure_cost: Math.max(0, rules.secure.ap_per_building),
+    secure_cost: secureAp(state),
     cap_left: Math.max(
       0,
       Math.max(1, rules.secure.cap_per_sol) - state.secured.filter((s) => s.tick === state.tick).length,

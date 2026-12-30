@@ -38,8 +38,10 @@
 		research_id?: number;
 		label?: string;
 		level?: number;
-		/** Regolith each ship brings home from this find. */
+		/** Amount each ship brings home from this find. */
 		carry?: Record<string, number>;
+		/** What the find holds. */
+		res?: 'RG' | 'CO';
 	};
 	type Mission = {
 		key: string;
@@ -259,10 +261,10 @@
 	function openMissions(bay: number) {
 		const ship = d?.slots.find((s) => s.bay === bay)?.ship;
 		mm = { bay, shipKey: ship ? (SHIP_KEY[ship.ship_id] ?? null) : null, targets: {}, loading: false };
-		// The richest find is preselected, so a salvage flight takes one click too.
+		// A crate of compounds or else the richest find is preselected, so a salvage flight takes one click too.
 		for (const m of missions) {
 			if (m.target_type !== 'find_tile' || !m.targets?.length) continue;
-			const loads = m.targets.map((tg) => tg.carry?.[mm.shipKey ?? ''] ?? 0);
+			const loads = m.targets.map((tg) => (tg.carry?.[mm.shipKey ?? ''] ?? 0) + (tg.res === 'CO' ? 1000 : 0));
 			mm.targets[m.key] = String(loads.indexOf(Math.max(...loads)));
 		}
 		missionDialog?.showModal();
@@ -270,14 +272,14 @@
 
 	const yieldOf = (m: Mission, reward: string) => {
 		const carried = m.target_type === 'find_tile' ? picked(m)?.carry?.[mm.shipKey ?? ''] : undefined;
-		return carried === undefined ? reward : `${carried} RG`;
+		return carried === undefined ? reward : `${carried} ${picked(m)?.res ?? 'RG'}`;
 	};
 
 	function targetLabel(m: Mission, tg: Target) {
 		if (m.target_type === 'knowledge') return `${tg.label} (Lv ${tg.level})`;
 		const field = `(${tg.q}|${tg.r}) Ring ${tg.ring}`;
 		return m.target_type === 'find_tile'
-			? `${field} · ${t('missions.target_find_yield', { total: tg.carry?.[mm.shipKey ?? ''] ?? 0 })}`
+			? `${field} · ${t('missions.target_find_yield', { total: tg.carry?.[mm.shipKey ?? ''] ?? 0, res: tg.res ?? 'RG' })}`
 			: field;
 	}
 
@@ -325,7 +327,7 @@
 		});
 		mm.loading = false;
 		if (!res.ok) return void showToast(fail(res));
-		if (m.at_once?.includes(mm.shipKey ?? '')) showToast(t('colony.find_salvaged', { rg: tg?.carry?.[mm.shipKey ?? ''] ?? 0 }), 'info');
+		if (m.at_once?.includes(mm.shipKey ?? '')) showToast(t('colony.find_salvaged', { amount: tg?.carry?.[mm.shipKey ?? ''] ?? 0, res: tg?.res ?? 'RG' }), 'info');
 		updateSlot(mm.bay, res.slot);
 		sync(res);
 		missionDialog?.close();

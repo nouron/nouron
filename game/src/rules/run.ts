@@ -3,6 +3,7 @@ import { isLocked } from './ap.ts';
 import { config } from '../data.ts';
 import { type PlainEvent, record } from '../events.ts';
 import { crc32 } from '../rng.ts';
+import { dropSupplies } from './map.ts';
 import type { GameState } from '../state.ts';
 import { levelOf } from './economy.ts';
 import { nexusCheckpoint, score, updateObjectives } from './objectives.ts';
@@ -139,6 +140,8 @@ export function advanceRun(state: GameState): void {
         completedAt: null,
       }));
       record(state, 'run.phase1_complete');
+      dropSupplies(state);
+      record(state, 'run.nexus_supply_drop');
     } else if (state.tick >= rules.phase1_warning_sol) {
       emitOnce(state, 'run.nexus_phase1_warning');
     }

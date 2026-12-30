@@ -88,6 +88,7 @@ export function newRun(seed: bigint): GameState {
     missions: [],
     training: [],
     salvageDue: 0,
+    compoundsDue: 0,
     nexusImports: [],
     cantina: {
       offers: [],
@@ -97,6 +98,7 @@ export function newRun(seed: bigint): GameState {
       used: { drillBuffer: false, veteranKnowledge: false, navDiscount: false, researcherKnowledge: false },
       drillBufferActive: false,
       navVoucherActive: false,
+      story: { helped: [], left: { preacher: 0, founder: 0, stranger: 0 }, asked: null },
       relationships: [],
       codex: {},
       bartender: { adviceCount: 0, lastTick: null },

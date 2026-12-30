@@ -1545,6 +1545,7 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": null,
   "concern": {
    "id": 5,
    "character_slug": "preacher",

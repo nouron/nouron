@@ -864,6 +864,7 @@
   "criticalThresholdPct": 0.33,
   "deepScanAp": 1,
   "freeExploreToday": false,
+  "repairAp": 1,
   "relocateApPerHex": 1,
   "phaseProgress": {
    "phase": 1,
@@ -1035,12 +1036,12 @@
     "colonists_gain": 0,
     "build_cost": {
      "3": 60,
-     "4": 25
+     "4": 15
     },
     "first_level_regolith": 25,
     "placement_cost": {
      "3": 85,
-     "4": 25
+     "4": 15
     }
    },
    {
@@ -1105,12 +1106,12 @@
     "colonists_gain": 0,
     "build_cost": {
      "3": 80,
-     "4": 25
+     "4": 15
     },
     "first_level_regolith": 25,
     "placement_cost": {
      "3": 105,
-     "4": 25
+     "4": 15
     }
    },
    {
@@ -1386,6 +1387,7 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": null,
   "concern": null,
   "informationEncounter": null,
   "knowledgeOptions": [
@@ -5131,7 +5133,7 @@
     "supply_cost": 8,
     "placement_cost": {
      "3": 105,
-     "4": 25
+     "4": 15
     },
     "levels": [
      {
@@ -5203,7 +5205,7 @@
     "supply_cost": 10,
     "placement_cost": {
      "3": 85,
-     "4": 25
+     "4": 15
     },
     "levels": [
      {
@@ -5556,16 +5558,6 @@
        "8",
        "10",
        "12"
-      ]
-     },
-     {
-      "label": "⟦nexusdb.gain_instability_risk⟧",
-      "values": [
-       "−3 %",
-       "−8 %",
-       "−13 %",
-       "−17 %",
-       "−20 %"
       ]
      }
     ]
@@ -6440,6 +6432,7 @@
    },
    "max_instances": 6
   },
+  "repairAp": 1,
   "activeHint": {
    "rank": 1,
    "key": "hint_1",
@@ -8108,6 +8101,7 @@
   "criticalThresholdPct": 0.33,
   "deepScanAp": 1,
   "freeExploreToday": false,
+  "repairAp": 1,
   "relocateApPerHex": 1,
   "phaseProgress": {
    "phase": 1,
@@ -8279,12 +8273,12 @@
     "colonists_gain": 0,
     "build_cost": {
      "3": 60,
-     "4": 25
+     "4": 15
     },
     "first_level_regolith": 25,
     "placement_cost": {
      "3": 85,
-     "4": 25
+     "4": 15
     }
    },
    {
@@ -8349,12 +8343,12 @@
     "colonists_gain": 0,
     "build_cost": {
      "3": 80,
-     "4": 25
+     "4": 15
     },
     "first_level_regolith": 25,
     "placement_cost": {
      "3": 105,
-     "4": 25
+     "4": 15
     }
    },
    {
@@ -8643,6 +8637,7 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": null,
   "concern": null,
   "informationEncounter": null,
   "knowledgeOptions": [
@@ -12553,7 +12548,7 @@
     "supply_cost": 8,
     "placement_cost": {
      "3": 105,
-     "4": 25
+     "4": 15
     },
     "levels": [
      {
@@ -12625,7 +12620,7 @@
     "supply_cost": 10,
     "placement_cost": {
      "3": 85,
-     "4": 25
+     "4": 15
     },
     "levels": [
      {
@@ -12978,16 +12973,6 @@
        "8",
        "10",
        "12"
-      ]
-     },
-     {
-      "label": "⟦nexusdb.gain_instability_risk⟧",
-      "values": [
-       "−3 %",
-       "−8 %",
-       "−13 %",
-       "−17 %",
-       "−20 %"
       ]
      }
     ]

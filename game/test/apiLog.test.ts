@@ -107,7 +107,7 @@ describe('comm log lines', () => {
       'Erkundungsflug abgeschlossen: 1 Sektor kartiert.',
     );
     const dug = await log('log', 'de', [{ event: 'colony.tile_salvaged', params: { rg: 60 } }]);
-    expect(line(dug[0])).toBe('Von Hand geborgenes Regolith ist angekommen: 60.');
+    expect(line(dug[0])).toBe('Die Bergung von Hand ist angekommen: 60.');
   });
 
   it('gives the number of trust only with the laboratory', async () => {

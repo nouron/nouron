@@ -1,11 +1,27 @@
 // Actions the bot has to weigh: stipend, haggling and the delayed import.
 import { describe, expect, it } from 'vitest';
-import { delayedImport, findFlight, haggle, investFind, outgrowsOwnHarvest, stipendTier } from '../bot/legacy.ts';
+import {
+  cantinaCircle,
+  delayedImport,
+  findFlight,
+  haggle,
+  investFind,
+  mayTrade,
+  needsHousing,
+  outgrowsOwnHarvest,
+  rules,
+  stipendTier,
+  storyGuest,
+  trustBuilding,
+} from '../bot/legacy.ts';
+import { playSol } from '../bot/loop.ts';
 import { namedProfile } from '../bot/profile.ts';
 import { BotSession } from '../bot/session.ts';
+import { utilityRules } from '../bot/utility.ts';
 import * as w from '../bot/world.ts';
 import { config } from '../src/data.ts';
-import { BAR, BIO_FACILITY, HANGAR, UPLINK_STATION } from '../src/rules/ids.ts';
+import { storyFigure } from '../src/rules/cantina.ts';
+import { BAR, BIO_FACILITY, COMMAND_CENTER, HANGAR, HOUSING, UPLINK_STATION } from '../src/rules/ids.ts';
 import { nextTrust, organicsBalance } from '../src/rules/tick.ts';
 import type { GameState } from '../src/state.ts';
 
@@ -119,6 +135,130 @@ describe('a colony that wants prosperity', () => {
   });
 });
 
+describe('compounds for the hospital and the security hub', () => {
+  const cost = config.buildings.infirmary.build_cost[4];
+
+  /** An established colony with room, Regolith and food, but no trust building yet. */
+  const settled = async (task: string, compounds: number, profile = 'focus') => {
+    const bot = await colony(task, profile);
+    const { state } = bot;
+    build(state, BAR, 3);
+    build(state, BIO_FACILITY, 3);
+    for (const b of state.buildings) if (b.buildingId === COMMAND_CENTER) b.level = 5;
+    for (const t of state.tiles) t.isExplored = true;
+    Object.assign(state.resources, { regolith: 2000, organics: 1000, compounds, supply: 100 });
+    await bot.persist();
+    return bot;
+  };
+  const stand = (bot: BotSession, ids: number[]) => {
+    const { state } = bot;
+    for (const id of ids) {
+      build(state, id, 1);
+      const spot = state.tiles.find((t) => t.isColonyZone && !w.occupied(bot, t));
+      const row = state.buildings.at(-1);
+      if (spot && row) Object.assign(row, { tileX: spot.q, tileY: spot.r });
+    }
+  };
+  const offer = (bot: BotSession, rollKey: number, giveResourceId: number, getResourceId: number) =>
+    bot.state.cantina.offers.push({
+      rollKey,
+      fromMerchant: true,
+      giveResourceId,
+      giveAmount: 10,
+      getResourceId,
+      getAmount: 10,
+      expiresTick: bot.state.tick + 5,
+      accepted: false,
+      negotiated: true,
+    });
+
+  it('are not sold by a player who plans ahead, until both stand', async () => {
+    const sells = async (profile: string, standing: number[] = []) => {
+      const bot = await settled('task_trade_volume', 20, profile);
+      stand(bot, standing);
+      bot.state.cantina.offers = [];
+      offer(bot, 1, 4, 1);
+      return mayTrade(bot).map((o) => o.rollKey);
+    };
+    const { infirmary, securityHub } = config.buildings;
+    expect(await sells('focus')).toEqual([]);
+    expect(await sells('default', [securityHub.id])).toEqual([]);
+    expect(await sells('focus', [securityHub.id, infirmary.id])).toEqual([1]);
+    expect(await sells('aimless')).toEqual([1]);
+  });
+
+  it('are the first thing such a player trades for', async () => {
+    const first = async (profile: string) => {
+      const bot = await settled('task_trade_volume', 0, profile);
+      bot.state.cantina.offers = [];
+      offer(bot, 1, 3, 1);
+      offer(bot, 2, 3, 4);
+      return mayTrade(bot)[0]?.rollKey;
+    };
+    expect(await first('focus')).toBe(2);
+    expect(await first('aimless')).toBe(1);
+  });
+
+  it('go to the hospital and the security hub before the temple', async () => {
+    const { infirmary, securityHub, temple } = config.buildings;
+    const built = async (compounds: number, standing: number[] = []) => {
+      const bot = await settled('task_colony_prosperity', compounds);
+      stand(bot, standing);
+      return (await trustBuilding(bot))?.building.building_id;
+    };
+    // The temple costs no more, but what softens a crisis comes first.
+    expect(temple.build_cost[4]).toBeLessThanOrEqual(cost);
+    expect([infirmary.id, securityHub.id]).toContain(await built(cost));
+    expect(await built(15, [infirmary.id, securityHub.id])).toBe(temple.id);
+  });
+
+  it('are spent before all focus buildings stand, but not imported that early', async () => {
+    const wants = async (name: string, compounds: number, paths: number[]) => {
+      const bot = await settled('task_trade_volume', compounds, 'default');
+      build(bot.state, UPLINK_STATION, 1);
+      stand(bot, paths);
+      await bot.persist();
+      return (
+        (await rules(bot.profile)
+          .find((r) => r.name === name)
+          ?.when(bot)) ?? null
+      );
+    };
+    expect(await wants('place_knowledge_building', cost, [BAR])).not.toBeNull();
+    expect(await wants('import_compounds_for_building', 0, [BAR])).toBeNull();
+    expect(await wants('import_compounds_for_building', 0, w.PATH_IDS)).not.toBeNull();
+  });
+
+  it('call for housing as soon as only colonists are missing', async () => {
+    const short = async (compounds: number, supply: number, profile = 'focus') => {
+      const bot = await settled('task_trade_volume', compounds, profile);
+      bot.state.resources.supply += supply - w.supplyFree(bot);
+      return needsHousing(bot);
+    };
+    expect(await short(cost, 5)).toBe(true);
+    expect(await short(cost, 10)).toBe(false);
+    expect(await short(cost - 1, 5)).toBe(false);
+    expect(await short(cost - 1, 2)).toBe(true);
+    expect(await short(cost, 5, 'aimless')).toBe(false);
+  });
+
+  it('make the bot finish a housing site before it opens another one', async () => {
+    const bot = await settled('task_trade_volume', cost);
+    const { state } = bot;
+    state.resources.supply += 5 - w.supplyFree(bot);
+    const housing = () => state.buildings.filter((b) => b.buildingId === HOUSING);
+    const [first] = housing();
+    if (!first) throw new Error('no housing');
+    const spot = w.freeZoneTile(bot);
+    state.buildings.push({ ...first, instanceId: 9, level: 0, apSpent: 0, tileX: spot?.q ?? 0, tileY: spot?.r ?? 0 });
+    expect(needsHousing(bot)).toBe(false);
+    await bot.persist();
+    await playSol(bot, utilityRules(bot));
+    const site = bot.state.buildings.find((b) => b.buildingId === HOUSING && b.instanceId === 9);
+    expect((site?.level ?? 0) + (site?.apSpent ?? 0)).toBeGreaterThan(0);
+  });
+});
+
 describe('the delayed import', () => {
   it('orders food before the stock runs out', async () => {
     const bot = await colony(null);
@@ -185,5 +325,89 @@ describe('salvage', () => {
     state.resources.organics = organicsBalance(state).need;
     expect(organicsBalance(state).need).toBeGreaterThan(0);
     expect(findFlight(bot)).toBeNull();
+  });
+});
+
+describe('the crates of the supply drop', () => {
+  it('are fetched before any other find, by hand and by drone', async () => {
+    const bot = await colony(null);
+    const { state } = bot;
+    state.resources.organics = 1000;
+    const [large, crate] = state.tiles.filter((t) => t.tileType === 'terrain_empty' && !t.isColonyZone);
+    if (!large || !crate) throw new Error('no tiles');
+    Object.assign(large, { eventType: 'find_large', isExplored: true, isDeepScanned: true });
+    Object.assign(crate, { eventType: 'find_crate', isExplored: true, isDeepScanned: true });
+    expect(investFind(bot)).toBe(crate);
+    build(state, HANGAR, 1);
+    const ship = { id: 1, shipId: config.ships.drone.id, bay: 1, state: 'docked' as const, statusPoints: 20 };
+    state.ships = [{ ...state.ships[0], ...ship } as GameState['ships'][number]];
+    expect(findFlight(bot)).toMatchObject({ q: crate.q, r: crate.r });
+  });
+
+  it('are scanned and fetched by a planning player before the command center grows', async () => {
+    const order = async (profile: string) => {
+      const bot = await colony(null, profile);
+      const { state } = bot;
+      state.resources.organics = 1000;
+      const crate = state.tiles.find((t) => t.tileType === 'terrain_empty' && !t.isColonyZone);
+      if (!crate) throw new Error('no tile');
+      Object.assign(crate, { eventType: 'find_crate', isExplored: true, isDeepScanned: false });
+      const list = rules(bot.profile);
+      const next = async () => {
+        const upTo = list.slice(
+          0,
+          list.findIndex((r) => r.name === 'invest_cc'),
+        );
+        for (const r of upTo.filter((x) => ['deep_scan_signal_tile', 'invest_find'].includes(x.name)))
+          if (await r.when(bot)) return r.name;
+        return null;
+      };
+      const first = await next();
+      crate.isDeepScanned = true;
+      return [first, await next()];
+    };
+    expect(await order('default')).toEqual(['deep_scan_signal_tile', 'invest_find']);
+    expect(await order('aimless')).toEqual([null, null]);
+  });
+});
+
+describe('the circle of friends', () => {
+  const talks = async (profile: string, first = 'task_cantina_circle') => {
+    const bot = await colony('task_cantina_circle', profile);
+    const { state } = bot;
+    build(state, BAR, 1);
+    state.apUsed.amount = 0;
+    const [card] = state.run.objectives;
+    if (card && first !== card.taskKey) state.run.objectives = [{ ...card, taskKey: first }, card];
+    state.run.phase2StartTick = 0;
+    state.tick = 30;
+    return cantinaCircle(bot) !== null;
+  };
+
+  it('is worked on like every other card: always by focus, by default only as the first card', async () => {
+    expect(await talks('focus')).toBe(true);
+    expect(await talks('focus', 'task_trade_volume')).toBe(true);
+    expect(await talks('default')).toBe(true);
+    expect(await talks('default', 'task_trade_volume')).toBe(false);
+    expect(await talks('aimless')).toBe(false);
+  });
+});
+
+describe('a story guest', () => {
+  it('is met first, then asked once a Sol until it has helped', async () => {
+    const bot = await colony(null, 'aimless');
+    const { state } = bot;
+    build(state, BAR, 1);
+    do state.tick++;
+    while (storyFigure(state) !== 'founder');
+    state.cantina.cast = { tick: state.tick, size: 1, figures: ['story_founder'] };
+    expect(await storyGuest(bot)).toEqual({ slug: 'founder', talkFirst: true });
+    state.cantina.relationships = [{ character: 'founder', level: 1, apSpent: 0 }];
+    expect(await storyGuest(bot)).toEqual({ slug: 'founder', talkFirst: false });
+    state.cantina.story.asked = { tick: state.tick, helped: false };
+    expect(await storyGuest(bot)).toBeNull();
+    state.cantina.story.asked = null;
+    state.cantina.story.helped = ['founder'];
+    expect(await storyGuest(bot)).toBeNull();
   });
 });

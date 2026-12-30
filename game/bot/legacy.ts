@@ -16,6 +16,8 @@ import {
 import { BAR, BIO_FACILITY, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, UPLINK_STATION } from '../src/rules/ids.ts';
 import { presentCharacters } from '../src/rules/presence.ts';
 import { consulRank, unitPrice } from '../src/rules/trade.ts';
+import { storyFigure } from '../src/rules/cantina.ts';
+import { repairAp } from '../src/rules/actions.ts';
 import { fixedPrice, getAmount, negotiateChance } from '../src/rules/cantinaActions.ts';
 import { foodNeed, nextTrust, organicsBalance, staffingShare } from '../src/rules/tick.ts';
 import type { Tile } from '../src/state.ts';
@@ -233,7 +235,7 @@ export function secureCandidate(b: BotSession) {
  * The most expensive level goes first.
  */
 export function repairBeforeStorm(b: BotSession): w.Row | null {
-  if (b.profile.horizon <= 1 || w.ap(b) < 1 || w.regolith(b) < repairClickRegolith()) return null;
+  if (b.profile.horizon <= 1 || w.ap(b) < repairAp(b.state) || w.regolith(b) < repairClickRegolith()) return null;
   const front = stormOutlook(b.state, (key) => key);
   if (!front) return null;
   const secured = new Set(
@@ -387,6 +389,10 @@ function merchantItem(b: BotSession): number | null {
 const unplacedKnowledgeBuildings = (b: BotSession): number[] =>
   w.KNOWLEDGE_BUILDINGS.filter((id) => !w.isPlaced(b, id));
 
+/** Hospital and security hub soften a crisis (owner 2026-12-30), so a planning player keeps compounds for them. */
+const savesCompounds = (b: BotSession): boolean =>
+  plans(b) && w.runPhase(b) >= 2 && unplacedKnowledgeBuildings(b).length > 0;
+
 function spendsKnowledgeCompounds(b: BotSession, id: number): boolean {
   const kept = w.deliveryReserve(b, 'compounds');
   const needs = placementCost(id).compounds;
@@ -396,10 +402,21 @@ function spendsKnowledgeCompounds(b: BotSession, id: number): boolean {
   return reserved > 0 && w.compounds(b) - needs < reserved;
 }
 
+/** The compounds for a knowledge building are there, only its staff is missing. */
+export function waitsForStaff(b: BotSession): boolean {
+  if (!plans(b) || w.runPhase(b) < 2) return false;
+  const paid = unplacedKnowledgeBuildings(b).filter((id) => w.canPay(b, id));
+  return paid.length > 0 && paid.every((id) => buildingById(id).supplyCost > w.supplyFree(b));
+}
+
+/** Open sites are finished first, so that a tile stays free for the building that needs the staff. */
+export const needsHousing = (b: BotSession): boolean =>
+  w.runPhase(b) >= 2 &&
+  (w.supplyFree(b) <= COLONISTS_EXHAUSTED_BELOW || (waitsForStaff(b) && w.rows(b, HOUSING).every((r) => r.level > 0)));
+
 const openKnowledgeSites = (b: BotSession) =>
   b.remember('knowledge_sites', async () => {
-    if (w.runPhase(b) < 2 || unplacedKnowledgeBuildings(b).length === 0 || cheapestPendingPathCost(b) !== null)
-      return [];
+    if (w.runPhase(b) < 2 || unplacedKnowledgeBuildings(b).length === 0) return [];
     const tile = w.freeZoneTile(b);
     if (!tile) return [];
     const menu = new Map((await availableBuildings(b)).filter((x) => !x.locked).map((x) => [x.building_id, x]));
@@ -424,6 +441,8 @@ const knowledgePlacement = async (b: BotSession) =>
   (await openKnowledgeSites(b)).find((s) => s.shortfall === 0 && w.canPay(b, s.buildingId)) ?? null;
 
 async function compoundsImport(b: BotSession): Promise<number | null> {
+  // Compounds at hand are used at once; buying them waits until the focus buildings stand.
+  if (cheapestPendingPathCost(b) !== null) return null;
   const sites = (await openKnowledgeSites(b)).filter((s) => s.shortfall > 0);
   if (sites.length === 0 || !w.uplinkStanding(b)) return null;
   const site = sites.find(
@@ -458,12 +477,13 @@ function salvageFed(b: BotSession): boolean {
 
 export function findFlight(b: BotSession) {
   if (!salvageFed(b)) return null;
-  const flights = w.scannedFinds(b).flatMap(({ tile, action }) => {
+  const flights = w.scannedFinds(b).flatMap(({ tile, type, action }) => {
     if (action.action !== 'flight') return [];
     if (w.ap(b) < action.costs.ap_cost) return [];
-    return [{ rg: action.yield.total, bay: action.bay, q: tile.q, r: tile.r }];
+    return [{ rg: action.yield.total, crate: type === 'find_crate', bay: action.bay, q: tile.q, r: tile.r }];
   });
-  return flights.sort((x, y) => y.rg - x.rg)[0] ?? null;
+  // Compounds are the scarcest good, so the crates of the supply drop come first.
+  return flights.sort((x, y) => Number(y.crate) - Number(x.crate) || y.rg - x.rg)[0] ?? null;
 }
 
 type Target = { q: number; r: number } | { research_id: number } | null;
@@ -671,20 +691,35 @@ export function exploreCandidate(b: BotSession): Tile | null {
   return !tile || w.ap(b) < exploreCost(b, tile.ring) ? null : tile;
 }
 
-function deepScanCandidate(b: BotSession): Tile | null {
+function deepScanCandidate(b: BotSession, wanted: (t: Tile) => boolean = () => true): Tile | null {
   const free =
     workingLevel(b.state, UPLINK_STATION) >= config.game.finds.free_scan_uplink_level &&
     dailySpent(b.state, 'free_scan') === 0;
   if (w.ap(b) < (free ? 0 : config.game.finds.scan_ap)) return null;
-  return w.tilesByRing(b).find((t) => t.isExplored && t.eventType !== null && !t.isDeepScanned) ?? null;
+  return w.tilesByRing(b).find((t) => t.isExplored && t.eventType !== null && !t.isDeepScanned && wanted(t)) ?? null;
 }
+
+/** The Nexus announced these signals and what they hold, so a planning player does not leave them for spare AP. */
+const isCrate = (tile: Tile | null): boolean => tile?.eventType === 'find_crate';
+const crateFind = (b: BotSession): Tile | null => {
+  const tile = plans(b) ? investFind(b) : null;
+  return isCrate(tile) ? tile : null;
+};
+const crateFlight = (b: BotSession) => {
+  const found = plans(b) ? findFlight(b) : null;
+  return found?.crate ? found : null;
+};
 
 export function investFind(b: BotSession): Tile | null {
   if (!salvageFed(b)) return null;
   const best = w
     .scannedFinds(b)
     .filter((f) => f.action.action === 'self_salvage' && f.def.ap <= w.ap(b))
-    .sort((x, y) => y.def.load / y.def.ap - x.def.load / x.def.ap)[0];
+    .sort(
+      (x, y) =>
+        Number(y.type === 'find_crate') - Number(x.type === 'find_crate') ||
+        y.def.load / y.def.ap - x.def.load / x.def.ap,
+    )[0];
   return best?.tile ?? null;
 }
 
@@ -725,12 +760,7 @@ const placeCandidate = (b: BotSession) =>
     }
     const free = w.supplyFree(b);
     const paths = pathBuildingOrder(b.profile.opening);
-    const list = orderPlacementCandidates(
-      await availableBuildings(b),
-      counts,
-      b.profile.opening,
-      w.runPhase(b) >= 2 && free <= COLONISTS_EXHAUSTED_BELOW,
-    );
+    const list = orderPlacementCandidates(await availableBuildings(b), counts, b.profile.opening, needsHousing(b));
     const pending = b.state.advisors.length < 3 ? cheapestPendingPathCost(b) : null;
     const buffered = pending !== null && w.regolith(b) < pending;
     const ccReserve = regolithReserve(b);
@@ -747,7 +777,7 @@ const placeCandidate = (b: BotSession) =>
     return null;
   });
 
-async function trustBuilding(b: BotSession) {
+export async function trustBuilding(b: BotSession) {
   const trust = [...w.KNOWLEDGE_BUILDINGS, ...w.PURE_TRUST_BUILDINGS];
   const list = (await availableBuildings(b)).sort(w.by((x) => [w.KNOWLEDGE_BUILDINGS.includes(x.building_id) ? 0 : 1]));
   const ccReserve = regolithReserve(b);
@@ -897,16 +927,28 @@ function conversationOptions(b: BotSession, slug: string) {
   }));
 }
 
-function cantinaCircle(b: BotSession) {
+export function cantinaCircle(b: BotSession) {
+  // Like every other card: talking for it is a plan, small talk happens in conversationCandidate.
+  if (!w.activeObjective(b, 'task_cantina_circle') || !w.preparesFor(b, 'task_cantina_circle')) return null;
   if (w.barLevel(b) < 1 || w.ap(b) < 1) return null;
   const cap = Number(taskParams('task_cantina_circle')['level'] ?? 4);
   const figures = presentCharacters(b.state).filter((slug) => relationship(b, slug) < cap);
-  if (w.preparesFor(b, 'task_cantina_circle')) figures.sort(w.by((s) => [-relationship(b, s), s]));
+  figures.sort(w.by((s) => [-relationship(b, s), s]));
   for (const slug of figures) {
     const usable = conversationOptions(b, slug).filter((o) => o.usable);
     if (usable.length > 0) return { slug, ap: Math.max(...usable.map((o) => o.ap)) };
   }
   return null;
+}
+
+/** The story figure that can be asked today: a guest who does not know the colony yet needs a first talk. */
+export async function storyGuest(b: BotSession): Promise<{ slug: string; talkFirst: boolean } | null> {
+  const slug = storyFigure(b.state);
+  const { story } = b.state.cantina;
+  if (w.barLevel(b) < 1 || slug === null || story.asked?.tick === w.tick(b) || story.helped.includes(slug)) return null;
+  if (!(await w.inCast(b, `story_${slug}`))) return null;
+  if (relationship(b, slug) >= config.game.bar.story_encounter.help.min_level) return { slug, talkFirst: false };
+  return conversationOptions(b, slug).some((o) => o.usable) ? { slug, talkFirst: true } : null;
 }
 
 async function conversationCandidate(b: BotSession) {
@@ -952,22 +994,28 @@ async function seated<T>(b: BotSession, list: T[], key: (item: T) => string): Pr
 const balance = (b: BotSession, resourceId: number): number =>
   ({ 1: w.credits(b), 3: w.regolith(b), 4: w.compounds(b), 5: w.organics(b) })[resourceId] ?? 0;
 
-async function barOffer(b: BotSession) {
-  if (w.barLevel(b) < 1) return null;
+/** Open offers this player would take, the best first; who is in the bar today is not checked. */
+export function mayTrade(b: BotSession) {
   const onlyIncome = creditReserveGuardBlocks(b);
   const ccReserve = regolithReserve(b);
   const surplus = w.regolith(b) - ccReserve;
-  const open = b.state.cantina.offers
+  const saves = savesCompounds(b);
+  return b.state.cantina.offers
     .filter(
       (o) =>
         o.expiresTick > w.tick(b) &&
         !o.accepted &&
         (o.negotiated || w.ap(b) >= config.game.bar.ap_cost_accept) &&
         (!onlyIncome || o.getResourceId === 1) &&
+        !(saves && o.giveResourceId === 4) &&
         (ccReserve <= 0 || o.giveResourceId !== 3 || o.giveAmount <= surplus),
     )
-    .sort(w.by((o) => [o.getResourceId === 1 ? 0 : 1]));
-  const here = await seated(b, open, (o) => (o.fromMerchant ? 'merchant' : `offer_${String(o.rollKey)}`));
+    .sort(w.by((o) => [saves && o.getResourceId === 4 ? 0 : 1, o.getResourceId === 1 ? 0 : 1]));
+}
+
+async function barOffer(b: BotSession) {
+  if (w.barLevel(b) < 1) return null;
+  const here = await seated(b, mayTrade(b), (o) => (o.fromMerchant ? 'merchant' : `offer_${String(o.rollKey)}`));
   return here.find((o) => balance(b, o.giveResourceId) >= o.giveAmount) ?? null;
 }
 
@@ -1062,6 +1110,15 @@ const flight = (name: string, when: (b: BotSession) => Flight | null): Rule =>
     })(b),
   );
 
+const findFlightRule = (when: typeof findFlight): Rule =>
+  rule('dispatch_find_flight', when, (b, c) =>
+    post('dispatch_find_flight', `/colony/hangar/${String(c.bay)}/dispatch`, {
+      mission_key: 'mission_find_salvage',
+      difficulty: 'normal',
+      target: { q: c.q, r: c.r },
+    })(b),
+  );
+
 const INVEST = '/colony/building/invest';
 const PLACE = '/colony/building/place';
 const REPAIR = '/colony/building/repair';
@@ -1072,10 +1129,8 @@ function focusRules(): Rule[] {
       w.activeObjective(b, 'task_expedition_coverage') ? expeditionMission(b) : null,
     ),
     flight('focus_mission_variety', (b) => (w.activeObjective(b, 'task_mission_variety') ? newMissionKind(b) : null)),
-    rule(
-      'focus_cantina_circle',
-      (b) => (w.activeObjective(b, 'task_cantina_circle') ? cantinaCircle(b) : null),
-      (b, c) => post('focus_cantina_circle', `/colony/path-depth/character/${c.slug}/invest`, { ap: c.ap })(b),
+    rule('focus_cantina_circle', cantinaCircle, (b, c) =>
+      post('focus_cantina_circle', `/colony/path-depth/character/${c.slug}/invest`, { ap: c.ap })(b),
     ),
     onRow('focus_engineering_levelup', INVEST, (b) =>
       w.preparesFor(b, 'task_engineering_output') && w.activeObjective(b, 'task_engineering_output') && w.ap(b) >= 1
@@ -1100,7 +1155,9 @@ export function sanctionAnswer(b: BotSession): { choice: 'fee' } | { choice: 'ad
 
 export function rules(profile: BotSession['profile']): Rule[] {
   const list: Rule[] = [
-    onRow('repair_critical', REPAIR, (b) => (w.ap(b) >= 1 ? repairCandidate(b, REPAIR_CRITICAL_PCT, true) : null)),
+    onRow('repair_critical', REPAIR, (b) =>
+      w.ap(b) >= repairAp(b.state) ? repairCandidate(b, REPAIR_CRITICAL_PCT, true) : null,
+    ),
     rule(
       'answer_sanction',
       (b) => (sanctionOpen(b.state) ? sanctionAnswer(b) : null),
@@ -1127,6 +1184,9 @@ export function rules(profile: BotSession['profile']): Rule[] {
     ),
     onTile('place_agrardom', PLACE, agrardomTile, { building_id: BIO_FACILITY }),
     onRow('feed_colony', INVEST, (b) => (w.ap(b) >= 1 ? feedColony(b) : null)),
+    onTile('deep_scan_signal_tile', '/colony/tile/deep-scan', (b) => (plans(b) ? deepScanCandidate(b, isCrate) : null)),
+    findFlightRule(crateFlight),
+    onTile('invest_find', '/colony/tile/salvage', crateFind),
     rule('place_knowledge_building', knowledgePlacement, (b, c) =>
       post('place_knowledge_building', PLACE, { building_id: c.buildingId, q: c.tile.q, r: c.tile.r })(b),
     ),
@@ -1147,13 +1207,7 @@ export function rules(profile: BotSession['profile']): Rule[] {
       (b) => (w.ap(b) >= config.game.ship_repair.ap_per_click ? wornShip(b) : null),
       (b, s) => post('repair_ship_for_flight', `/colony/hangar/${String(s.bay)}/repair`)(b),
     ),
-    rule('dispatch_find_flight', findFlight, (b, c) =>
-      post('dispatch_find_flight', `/colony/hangar/${String(c.bay)}/dispatch`, {
-        mission_key: 'mission_find_salvage',
-        difficulty: 'normal',
-        target: { q: c.q, r: c.r },
-      })(b),
-    ),
+    findFlightRule(findFlight),
     rule('dispatch_credit_mission', creditMission, (b, f) =>
       post('dispatch_credit_mission', `/colony/hangar/${String(f.ship.bay)}/dispatch`, {
         mission_key: f.mission_key,
@@ -1174,7 +1228,7 @@ export function rules(profile: BotSession['profile']): Rule[] {
     onRow('invest_production', INVEST, (b) => (w.ap(b) >= 1 ? productionInvest(b) : null)),
     onTile('explore_tile', '/colony/tile/explore', (b) => (lookAroundWaits(b) ? exploreCandidate(b) : null)),
     onRow('repair_maintenance', REPAIR, (b) =>
-      w.ap(b) >= 1 ? repairCandidate(b, REPAIR_MAINTENANCE_PCT, maintenanceMaySpendRegolith(b)) : null,
+      w.ap(b) >= repairAp(b.state) ? repairCandidate(b, REPAIR_MAINTENANCE_PCT, maintenanceMaySpendRegolith(b)) : null,
     ),
     rule(
       'research_knowledge',
@@ -1203,6 +1257,13 @@ export function rules(profile: BotSession['profile']): Rule[] {
         knowledge_id: c.knowledgeId,
       })(b),
     ),
+    rule('ask_story_guest', storyGuest, (b, c) =>
+      c.talkFirst
+        ? post('ask_story_guest', `/colony/path-depth/character/${c.slug}/invest`, {
+            ap: config.path_depth.conversation_options.short,
+          })(b)
+        : post('ask_story_guest', '/colony/bar/story')(b),
+    ),
     rule('negotiate_bar_offer', haggle, (b, o) =>
       post('negotiate_bar_offer', `/colony/bar/negotiate/${String(o.rollKey)}`)(b),
     ),
@@ -1217,7 +1278,7 @@ export function rules(profile: BotSession['profile']): Rule[] {
     rule('ask_bartender_advice', bartenderAdvice, (b, id) =>
       post('ask_bartender_advice', '/colony/bar/talk-to-bartender', { knowledge_id: id })(b),
     ),
-    onTile('deep_scan_signal_tile', '/colony/tile/deep-scan', deepScanCandidate),
+    onTile('deep_scan_signal_tile', '/colony/tile/deep-scan', (b) => deepScanCandidate(b)),
     onTile('invest_find', '/colony/tile/salvage', investFind),
     rule('train_mission_family', trainingFamily, (b, family) =>
       post('train_mission_family', `/colony/path-depth/mission_family/${family}/invest`, { ap: 1 })(b),

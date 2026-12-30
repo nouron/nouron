@@ -117,16 +117,18 @@ function happenings(events: Events, t: Translate): Group | null {
   for (const p of events('encounter.instability_triggered')) {
     lines.push({
       label: t('colony.sol_report_event_instability'),
-      detail: t('colony.sol_report_instability_detail', { sols: num(p.sols_since_relocation) }),
+      detail: t('colony.sol_report_instability_detail', { sols: num(p.outage_sols) }),
       tone: 'warning',
       beat: false,
     });
   }
   for (const p of events('encounter.plague_triggered')) {
     const detail =
-      p.reason === 'trust'
-        ? t('colony.sol_report_plague_detail_trust', { trust: t(`trust.band_${text(p.trust_band)}`) })
-        : t('colony.sol_report_plague_detail_hunger', { streak: num(p.hunger_streak) });
+      p.reason === 'chance'
+        ? t('colony.sol_report_plague_detail_chance')
+        : p.reason === 'trust'
+          ? t('colony.sol_report_plague_detail_trust', { trust: t(`trust.band_${text(p.trust_band)}`) })
+          : t('colony.sol_report_plague_detail_hunger', { streak: num(p.hunger_streak) });
     lines.push({ label: t('colony.sol_report_event_plague'), detail, tone: 'danger', beat: true });
   }
 

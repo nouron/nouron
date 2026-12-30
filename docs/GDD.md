@@ -110,10 +110,11 @@ Zeigt ein Playtest etwas anderes, wird die Produktion korrigiert, nicht die Ordn
 
 - **Regolith** fördert der Harvester; dazu kommen Funde, Missionen und Handel. Es fließt in Bau, Ausbau und Reparatur. Der Harvester kostet nie Regolith, die Kommandozentrale nur beim Ausbau. So bleibt die Regolith-Quelle auch ohne Vorrat erhalten.
 - **Organika** baut der Agrardom an. Sie wird nie verbaut.
-- **Werkstoffe** kann die Kolonie nicht herstellen. Es gibt drei Wege:
+- **Werkstoffe** kann die Kolonie nicht herstellen. Es gibt vier Wege:
   1. **Nexus-Direktimport** über die Uplink-Station: jederzeit, sofort, ohne Zufall, aber teurer. Er ist das Sicherheitsnetz, damit kein Bauvorhaben endgültig festhängt.
   2. **Cantina:** günstiger, aber zufällig.
   3. **Missionen:** als Beute, mit Aufwand und Risiko.
+  4. **Nexus-Abwurf:** einmalig zu Beginn von Phase 2, muss gesucht und geborgen werden (§4a).
 - Alle drei handelbaren Rohstoffe werden gebraucht: Mit nur zweien gäbe es nichts zu tauschen.
 
 ### Credits
@@ -233,6 +234,8 @@ Unter dem Nebel liegen einige Signale. Sie erscheinen, sobald das Feld aufgedeck
 
 Die Fundkarte bietet immer den besten verfügbaren Weg an. Ein Hangar macht die Bergung damit besser, nie schlechter: Ist kein Schiff bereit, bleibt die Handarbeit. Flüge nutzen das Schiff ab, gewürfelt wird nicht. Solange ein Frachter zu einem Fund unterwegs ist, ist dieser für andere Wege gesperrt. Der Vorrat an Funden ist im Kern der Karte in jedem Run gleich, in den Ausläufern schwankt er leicht. Von der Eröffnung hängt er nicht ab.
 
+**Nexus-Abwurf.** Zu Beginn von Phase 2 wirft der Nexus einmal im Run Versorgungskisten ab und verfehlt dabei die Koloniezone. Der Nexus-Funk meldet den Abwurf, die Kisten senden auf der Karte ein Signal. Sie werden gescannt und geborgen wie Funde, enthalten aber **Werkstoffe** und jeweils nur eine Ladung. Der Inhalt aller Kisten reicht zusammen für eine Krankenstation oder eine Leitstelle. Funde selbst enthalten nie Werkstoffe, denn auf einem unbewohnten Planeten liegen keine herum.
+
 ---
 
 ## 4b. Die drei Pfade
@@ -277,7 +280,7 @@ Alle drei Pfadgebäude lassen sich nach demselben Muster vertiefen: Mehrere Ding
 - Aufgestiegen wird nur durch AP, nie nebenbei durch Nutzung; bei Kenntnissen zählen auch geschenkte AP (§10). Bei Missionsfamilien und Beziehungen macht eine Stufe die Ausführung besser, nicht billiger. Einige Kenntnisse senken auch Kosten.
 - Je Ding und Sol gibt es einen AP-Deckel, den der passende Berater anhebt (§13.2). Bei Gesprächen begrenzt ihn die Gesprächslänge.
 - Alle Stufen gelten für den laufenden Run.
-- **Gespräche:** Je Figur gibt es ein Gespräch pro Sol. Der Spieler wählt nur die Länge. Das lange Gespräch braucht eine voll ausgebaute Cantina. AP über die nächste Stufe hinaus verfallen, das Spiel warnt vorher. Beziehungsstufen tragen Worte statt Zahlen, von „fremd“ bis „brüderlich“.
+- **Gespräche:** Je Figur gibt es ein Gespräch pro Sol. Der Spieler wählt nur die Länge. Das lange Gespräch braucht eine voll ausgebaute Cantina. AP über die nächste Stufe hinaus verfallen, das Spiel warnt vorher. Jede weitere Stufe braucht mehr AP als die vorige, wie bei Gebäuden und Kenntnissen. Beziehungsstufen tragen Worte statt Zahlen, von „fremd“ bis „brüderlich“.
 
 ---
 
@@ -449,11 +452,11 @@ Das Vertrauen reagiert einmal auf den ganzen Sturm, nach dem schlechtesten Ausga
 
 ### Geologische Instabilität
 
-Trifft nur den Harvester und legt ihn einige Sole still. Die Gefahr wächst, je länger er am selben Ort steht; ein Umzug setzt sie zurück und beendet auch einen laufenden Stillstand. Geologie senkt sie. Das Vertrauen bleibt unberührt.
+Trifft nur den Harvester und legt ihn einige Sole still. Sie ist ein reines Umweltereignis und in jedem Sol gleich wahrscheinlich; der Spieler kann das Risiko nicht beeinflussen. Er kann nur reagieren: Ein Umzug des Harvesters beendet einen laufenden Stillstand. Das Vertrauen bleibt unberührt.
 
 ### Krankheitswelle
 
-Droht nur einer vernachlässigten Kolonie, also bei mehreren Solen Hunger in Folge oder sehr niedrigem Vertrauen. Einige Sole lang stehen weniger AP zur Verfügung, dazu sinkt das Vertrauen einmalig. Krankenstation und Gesundheit senken die Gefahr gemeinsam bis zu einer Grenze.
+Kann jede Kolonie treffen, eine gut geführte aber selten. Mehrere Sole Hunger in Folge oder sehr niedriges Vertrauen erhöhen die Gefahr deutlich. Einige Sole lang stehen weniger AP zur Verfügung, dazu sinkt das Vertrauen einmalig. Krankenstation und Gesundheit senken die Gefahr gemeinsam bis zu einer Grenze.
 
 Instabilität und Krankheit kommen ohne Vorwarnung. Das Protokoll nennt den Ausgang, der Sol-Bericht auch die Ursache; der Sturm steht in beiden als eine Zusammenfassung.
 
@@ -468,7 +471,7 @@ Kenntnisse sind praktisches Kolonialwissen in fünf Stufen. Der Spieler erforsch
 | Kenntnis | braucht | wirkt auf |
 |---|---|---|
 | **Bautechnik** | Kommandozentrale | billigere Ausbauten: Kommandozentrale, Kolonialdenkmal und alle Gebäude ab der zweiten Stufe |
-| **Geologie** | Harvester | mehr Regolith, weniger Instabilität |
+| **Geologie** | Harvester | mehr Regolith |
 | **Agronomie** | Agrardom | mehr Organika, Vertrauen |
 | **Kartografie** | Hangar | günstigere lange Missionen, kostenlose erste Erkundung je Sol |
 | **Handel** | Cantina | bessere Preise, mehr Angebote, bessere Chancen beim Verhandeln |
@@ -553,11 +556,13 @@ Neben dem Handel gibt es vier Arten von Begegnungen. Von Credits-Begegnungen, An
 
 **Anliegen:** Eine Figur bittet um Hilfe. Helfen kostet AP und kann bei einigen misslingen. Die Fremde verlangt dazu Werkstoffe als Einsatz. Sorels Anliegen hebt oder senkt das Vertrauen. Die Belohnungen sind breit gestreut: Rohstoffe, Credits, Vertrauen, AP für eine Kenntnis, ein Baugutschein oder ein Schiff.
 
-**Informationen** von Deva und Lenn können zusätzlich kommen. Deva mildert die nächste Instabilität oder Krankheitswelle (nicht den Sturm) oder hilft bei Geologie oder Gesundheit, Lenn schenkt eine Erkundung oder hilft bei Kartografie. Jeder dieser Vorteile kommt höchstens einmal je Run; danach bleiben Gespräche.
+**Informationen** von Deva und Lenn können zusätzlich kommen. Deva mildert die nächste Instabilität oder Krankheitswelle (nicht den Sturm) oder hilft bei Geologie oder Gesundheit, Lenn schenkt eine Erkundung oder hilft bei Kartografie. Jeder dieser Vorteile kommt höchstens einmal je Run; danach bleiben Gespräche. „Nachfragen“ kostet nichts, und was dabei herauskommt, weiß der Spieler vorher nicht. Danach steht die Wirkung in einem klaren Satz da, auch wenn es keine gab. Jedes dieser Gespräche zählt für den Codex.
 
-**Erzählungen:** Sorel, Aldra oder die Fremde sitzen manchmal nur da und erzählen. Das bringt nichts ein, aber man lernt sie kennen.
+**Erzählungen:** Sorel, Aldra oder die Fremde sitzen manchmal nur da und erzählen, wenn man nachfragt. Das kostet nichts. Wer noch kein Gespräch mit ihnen geführt hat, bekommt nur die Geschichte, und das Spiel sagt es vorher. Danach kann eine Hilfe dabei sein, von jeder Figur einmal je Run: Sorel schickt Kolonisten, die vor einem Sturm Gebäude ohne AP sichern. Mit Aldras Hilfe kosten die nächsten Reparaturen an Gebäuden keine AP, nur Regolith. Die Fremde sorgt dafür, dass der nächste Missionsflug sicher gelingt, aber nur, wenn die Kolonie ein Schiff hat. Bergungsflüge verbrauchen diese Zusage nicht, ein abgebrochener Flug schon.
 
 **Neue Gäste:** Sitzt jemand in der Cantina, den der Spieler noch nicht kennt, meldet das Spiel es zu Beginn des Sols. Die Zahl am Menüpunkt bleibt, bis er mit ihnen zu tun hatte.
+
+**Vertraute Figuren** kommen öfter: Ist die Beziehung eng genug, schaut an manchen Solen eine von ihnen auch ohne Anlass vorbei. Sie hat einen eigenen Platz und verdrängt keinen Gast mit einem Angebot. Es bleibt bei Gespräch und Beziehung.
 
 **AP kosten** Handel, Credits-Begegnungen und Anliegen. Corvans Sonderwaren und die Informationen kosten keine.
 

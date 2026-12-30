@@ -2,11 +2,12 @@
 // The order of rng draws is part of the behaviour: do not reorder.
 import { config } from '../data.ts';
 import { generator, type Rng } from '../rng.ts';
-import type { Tile } from '../state.ts';
+import type { GameState, Tile } from '../state.ts';
 
 const RING3_FRONTIER_COUNT = 9;
 const FIND_SALT = 0x46494e44n;
 const SCENERY_SALT = 0x5343454en;
+const DROP_SALT = 0x44524f50n;
 /** Largest first: the large find gets the ring-3 preference. */
 const FIND_ORDER = ['find_large', 'find_medium', 'find_small', 'find_false'] as const;
 
@@ -216,4 +217,20 @@ export function limitZoneHazards(tiles: readonly Tile[]): Tile[] {
       ? { ...t, tileType: 'terrain_empty' }
       : t,
   );
+}
+
+/** The Nexus misses the colony: its crates come down on free ground outside and send a signal from there. */
+export function dropSupplies(state: GameState): void {
+  const spots = state.tiles.filter(
+    (t) =>
+      !t.isColonyZone &&
+      t.tileType === 'terrain_empty' &&
+      t.eventType === null &&
+      !state.buildings.some((b) => b.tileX === t.q && b.tileY === t.r),
+  );
+  const rng = generator(BigInt(state.seed) ^ DROP_SALT);
+  for (let i = spots.length - 1; i > 0; i--) swap(spots, i, rng.getInt(0, i));
+  for (const tile of spots.slice(0, config.game.finds.supply_drop.crates)) {
+    Object.assign(tile, { eventType: 'find_crate', isExplored: true, isDeepScanned: false, findAmount: null });
+  }
 }

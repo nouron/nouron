@@ -365,6 +365,7 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": null,
   "concern": {
    "id": 102,
    "character_slug": "prospector",
@@ -976,6 +977,7 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": null,
   "concern": null,
   "informationEncounter": null,
   "knowledgeOptions": [

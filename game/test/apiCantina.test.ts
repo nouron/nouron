@@ -6,7 +6,9 @@ import de from '../src/data/lang/de.json' with { type: 'json' };
 import en from '../src/data/lang/en.json' with { type: 'json' };
 import { routes } from '../src/api/routes.ts';
 import { memorySessionStore, parseSession } from '../src/api/session.ts';
-import { cantinaSol } from '../src/rules/cantina.ts';
+import { cantinaSol, storyFigure } from '../src/rules/cantina.ts';
+import { askStory } from '../src/rules/cantinaActions.ts';
+import { stormOutlook } from '../src/api/actions.ts';
 import { levelOf } from '../src/rules/economy.ts';
 import { seat } from '../src/rules/presence.ts';
 import { BAR } from '../src/rules/ids.ts';
@@ -191,5 +193,109 @@ describe('cantina lines', () => {
       const failure = key.replace(/_intro_.*/, '_failure');
       if (failure in colony) expect(colony).toHaveProperty(key.replace('_intro_', '_failure_'));
     }
+  });
+});
+
+describe('what a talk with Deva or Lenn brings (owner 2026-12-30)', () => {
+  const talk = async (slug: 'veteran' | 'ai_researcher', outcome: string) => {
+    const game = await withBar();
+    await game.change((state) => {
+      const { tick } = state;
+      state.cantina.informations = [{ slug, outcome, createdTick: tick, expiresTick: tick + 2, resolved: false }];
+      state.cantina.cast = { tick, size: 1, figures: [`information_${String(tick)}`] };
+    });
+    const { tick } = await game.current();
+    const { body } = await game.post(`/colony/bar/information-encounter/${String(tick)}`, { knowledge_id: null });
+    return { ...game, body };
+  };
+
+  it.each([
+    ['veteran', 'drill_buffer', 'drill_buffer'],
+    ['ai_researcher', 'nav_discount', 'nav_discount'],
+    ['veteran', 'narrative_1', 'none'],
+    ['ai_researcher', 'narrative_2', 'none'],
+  ] as const)('%s, %s: says so in a plain sentence', async (slug, outcome, effect) => {
+    const { body } = await talk(slug, outcome);
+    const key = `bar_information_effect_${effect}` as const;
+    expect(body.effect).toBe(`colony.${key}`);
+    for (const texts of [de, en]) expect(texts.colony[key]).toBeTruthy();
+  });
+
+  it('the map shows the exploration as free until the route is used', async () => {
+    const { get, post, current } = await talk('ai_researcher', 'nav_discount');
+    expect((await get('/colony')).freeExploreToday).toBe(true);
+    const tile = (await current()).tiles.find((x) => !x.isExplored);
+    const before = (await current()).apUsed.amount;
+    const res = await post('/colony/tile/explore', { q: tile?.q, r: tile?.r });
+    expect(res.body.ok).toBe(true);
+    expect((await current()).apUsed.amount).toBe(before);
+    expect((await get('/colony')).freeExploreToday).toBe(false);
+  });
+});
+
+describe('asking Sorel, Aldra or the stranger (owner 2026-12-30)', () => {
+  const FIGURES = ['preacher', 'founder', 'stranger'] as const;
+  /** The figure sits there; `helps` picks a Sol on which it helps, or one on which it does not. */
+  const talk = async (slug: (typeof FIGURES)[number], level: number, helps: boolean) => {
+    const game = await withBar();
+    await game.change((state) => {
+      state.cantina.relationships = [{ character: slug, level, apSpent: 0 }];
+      if (state.ships.length === 0) {
+        const ship = { id: 9, shipId: 85, bay: 1, state: 'docked' as const, statusPoints: 20, apSpent: 0 };
+        state.ships.push({ ...ship, deliverAtTick: null, pendingUntilTick: null });
+      }
+      for (;;) {
+        state.tick++;
+        state.cantina.cast = { tick: state.tick, size: 1, figures: [`story_${slug}`] };
+        if (storyFigure(state) !== slug) continue;
+        const probe = structuredClone(state);
+        askStory(probe);
+        if (probe.cantina.story.asked?.helped === helps) return;
+      }
+    });
+    return game;
+  };
+
+  it.each(FIGURES)('%s: names the effect, also after another look', async (slug) => {
+    const game = await talk(slug, 1, true);
+    expect((await game.get('/cantina')).storyTalk).toEqual({ hint: null, effect: null });
+    const { body } = await game.post('/colony/bar/story');
+    const effect = `colony.bar_information_effect_${slug}`;
+    expect(body).toMatchObject({ ok: true, effect });
+    expect((await game.get('/cantina')).storyTalk).toEqual({ hint: null, effect });
+    for (const texts of [de, en]) expect(texts.colony[`bar_information_effect_${slug}`]).toBeTruthy();
+  });
+
+  it('says so when there was nothing, and tells a new guest why', async () => {
+    const game = await talk('preacher', 0, false);
+    expect((await game.get('/cantina')).storyTalk).toEqual({ hint: 'colony.story_stranger_hint', effect: null });
+    const { body } = await game.post('/colony/bar/story');
+    expect(body.effect).toBe('colony.bar_information_effect_none');
+    const shy = await talk('stranger', 0, false);
+    expect((await shy.get('/cantina')).storyTalk).toMatchObject({ hint: 'colony.story_stranger_hint_stranger' });
+    expect((await shy.post('/colony/bar/story')).body.effect).toBe('colony.bar_information_effect_none_stranger');
+    for (const texts of [de, en]) {
+      expect(texts.colony.story_stranger_hint).toBeTruthy();
+      expect(texts.colony.story_stranger_hint_stranger).toBeTruthy();
+    }
+  });
+
+  it('every price and chance on the screens follows', async () => {
+    const game = await talk('founder', 1, true);
+    await game.change((state) => {
+      state.cantina.story.left = { preacher: 1, founder: 1, stranger: 1 };
+      state.events.push({ tick: state.tick, event: 'encounter.storm_warning', area: 'encounter' });
+      state.resources.regolith = 500;
+      for (const b of state.buildings) b.statusPoints = 5;
+    });
+    expect((await game.get('/colony')).repairAp).toBe(0);
+    expect(stormOutlook(await game.current(), (key) => key)?.secure_cost).toBe(0);
+    const [b] = (await game.current()).buildings;
+    const { body } = await game.post('/colony/building/repair', {
+      building_id: b?.buildingId,
+      instance_id: b?.instanceId,
+    });
+    expect(body).toMatchObject({ ok: true, repairAp: 1 });
+    expect((await game.get('/colony')).repairAp).toBe(1);
   });
 });

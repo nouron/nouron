@@ -98,3 +98,147 @@ Alle erfolgreichen Aktionen der Berichte, Ziel-Gebäude aus der Prüfsumme der A
 | Sonstiges | 11 % | 11 % | | | | |
 
 Ab Sol 60 entfallen auf Bauen nur noch 7 % (M41: 8 %), auf Reparieren 23 %, auf Missionen ein Drittel.
+
+## Nachtrag M42/M43: Beziehungskosten und Vertraute (T30)
+
+Je 288 Läufe auf denselben 32 Karten. M42: Beziehungsstufen kosten 1/3/5/7/9 statt 1/3/3/3/3 AP. M43: dazu schaut mit 50 % Chance je Sol eine Figur ab Stufe 2 ohne Anlass vorbei.
+
+| gemessen (`aimless` / `default` / `focus`) | M41 | M42 | M43 |
+|---|---|---|---|
+| Siege (je 96) | 6 / 27 / 89 | 6 / 28 / 87 | 6 / 28 / 87 |
+| Siege Cantina (je 32) | 2 / 16 / 29 | 2 / 17 / 27 | 2 / 17 / 27 |
+| Stammrunde erfüllt (je 17) | 17 / 17 / 15 | 16 / 16 / 14 | 17 / 16 / 17 |
+| Stammrunde erfüllt (Median Sol) | 58 / 57 / 57 | 72 / 65,5 / 68 | 57 / 55 / 61 |
+
+- Die höheren Kosten verzögern das Ziel, die Vertrauten holen das wieder auf. Die Siege ändern sich über die Streuung hinaus nicht.
+- **Der Vorsprung bei `default` ist zu einem großen Teil eine Eigenheit des Bots.** Die Regel `focus_cantina_circle` greift bei jedem Profil, sobald die Karte offen ist. Andere Karten bereitet `default` nur als erste vor, `aimless` nie. Mit gezogener Stammrunde geben alle Profile rund 60 AP (M43: 86) gezielt dafür aus und stehen am Ende bei 18 Punkten. Ohne sie kommen sie nebenbei auf 4 bis 7 Punkte (M41, Median). Das Ziel fällt also nicht nebenbei an.
+- Bei `focus`, das alle Karten verfolgt, gibt es keinen Vorsprung.
+
+## Nachtrag M44: Bot-Regel der Stammrunde angeglichen (T30)
+
+Einzige Änderung: Der Bot bereitet die Stammrunde nur noch so vor wie jede andere Zielkarte (`default` nur als erste Karte, `aimless` nie). Die Spielregeln sind dieselben wie in M43.
+
+| gemessen (`aimless` / `default` / `focus`) | M43 | M44 |
+|---|---|---|
+| Siege (je 96) | 6 / 28 / 87 | 5 / 19 / 87 |
+| Siege Labor (je 32) | 0 / 4 / 28 | 0 / 4 / 28 |
+| Siege Hangar (je 32) | 4 / 7 / 32 | 4 / 7 / 32 |
+| Siege Cantina (je 32) | 2 / 17 / 27 | 1 / 8 / 27 |
+| Stammrunde erfüllt (je 17) | 17 / 16 / 17 | 0 / 1 / 17 |
+
+- **Der Vorsprung der Cantina-Eröffnung war eine Eigenheit des Bots.** Bei `default` liegen die Eröffnungen jetzt bei 4, 7 und 8 Siegen.
+- Nebenbei fällt die Stammrunde nicht an: Ohne Vorsatz schafft sie einer von 34 Läufen.
+- Die 28 Siege von `default` in M41 bis M43 waren dadurch zu hoch. Vergleichswert für neue Messungen ist M44.
+
+## Nachtrag M45: Hilfen von Sorel, Aldra und der Fremden
+
+Änderung gegen M44: „Nachfragen“ bringt ab Beziehungsstufe 1 mit einer Chance von 1 zu 3 eine Hilfe, je Figur einmal im Run (zwei Sicherungen ohne AP, zwei Reparaturen ohne AP, ein sicherer Flug). Der Bot fragt die drei Figuren nach und lernt sie dafür mit 1 AP kennen. Erwartet waren 1,5 bis 2,5 Hilfen je Run und Siege innerhalb von ±6. Verworfen wäre die Annahme bei mehr als 6 zusätzlichen Siegen eines Profils oder weniger als einer Hilfe je Run.
+
+| gemessen (`aimless` / `default` / `focus`) | M44 | M45 |
+|---|---|---|
+| Siege (je 96) | 5 / 19 / 87 | 5 / 16 / 88 |
+| Siege Labor (je 32) | 0 / 4 / 28 | 0 / 3 / 28 |
+| Siege Hangar (je 32) | 4 / 7 / 32 | 3 / 7 / 32 |
+| Siege Cantina (je 32) | 1 / 8 / 27 | 2 / 6 / 28 |
+| Hilfen je Run | – | 1,4 / 1,1 / 0,5 |
+| Hilfen je Run, nur Cantina-Eröffnung | – | 1,6 / 1,7 / 1,4 |
+
+- Die Siege bleiben innerhalb der Streuung. Die Hilfen machen das Spiel nicht leichter.
+- `focus` baut die Cantina mit Labor- oder Hangar-Eröffnung erst spät (Median Sol 51 und 58,5) und bekommt deshalb kaum Hilfen. Dort liegt der Wert unter der erwarteten einen Hilfe je Run.
+
+### Ereignisse (erstmals mitgezählt, M45)
+
+| Läufe mit mindestens einem Ereignis (je 96) | `aimless` | `default` | `focus` |
+|---|---|---|---|
+| Sturm | 89 | 89 | 84 |
+| Instabilität | 51 | 57 | 48 |
+| Krankheitswelle | 49 | 30 | 7 |
+
+## Nachtrag M46: Der Bot baut Krankenstation und Leitstelle vor dem Tempel
+
+Owner 2026-12-30: Beide Gebäude mindern Krisen und gehen deshalb vor; der Tempel ist nur für das Vertrauen da. Einzige Änderung gegen M45 ist der Bot (`focus`, `default`; `aimless` unverändert): Er verkauft keine Werkstoffe mehr, solange eines der beiden Gebäude fehlt, nimmt Angebote mit Werkstoffen zuerst an und baut Wohnraum fertig, wenn nur noch die Kolonisten fehlen. Die Hypothese war nicht vorab notiert.
+
+| gemessen (`aimless` / `default` / `focus`) | M45 | M46 |
+|---|---|---|
+| Siege (je 96) | 5 / 16 / 88 | 5 / 14 / 88 |
+| Läufe mit Krankenstation | 0 / 3 / 2 | 0 / 22 / 5 |
+| Läufe mit Leitstelle | 4 / 19 / 10 | 4 / 46 / 13 |
+| Wohlstand erfüllt (je 39) | 12 / 18 / 30 | 12 / 17 / 32 |
+| Werkstoffe je Run (Median, Zugänge) | 28 / 32,5 / 29 | 28 / 30 / 29 |
+| Regolith am Ende (Median) | 911 / 927,5 / 579,5 | 911 / 839 / 547 |
+
+- Die Siege ändern sich nicht über die Streuung hinaus. Die Gebäude kommen dafür zu spät: Median Sol 75 und 82,5 bei `default`.
+- **Werkstoffe sind der Engpass.** Beide Gebäude kosten zusammen 50, ein Run bringt etwa 30. Insgesamt 15 Werkstoffe sind im Median in Sol 65 (`default`) und 57 (`focus`) zusammen, 25 erst in Sol 71 und 67,5. Gleichzeitig bleiben Hunderte Regolith liegen.
+- `focus` baut sie weiter selten, weil es für Selbstversorgung und Wohlstand nur so weit wächst, wie die eigene Ernte reicht.
+- Der Test zum Wohlstandsziel verglich das Vertrauen an einem einzelnen Sol und hing am Zufall. Er vergleicht jetzt den Durchschnitt über 30 Sole auf zwei Karten.
+
+## Nachtrag M47: Krankenstation und Leitstelle kosten 15 statt 25 Werkstoffe
+
+Owner-Freigabe 2026-12-30. Einziger Hebel gegen M46. **Erwartung vor der Messung:** `default` baut die Krankenstation in mehr als 45 und die Leitstelle in mehr als 60 von 96 Läufen, beide im Median mindestens 8 Sole früher. Siege bleiben innerhalb von ±6. Verworfen, wenn beide Gebäude weiter erst nach Sol 75 stehen; dann ist die Ausbeute der Missionen der nächste Hebel. Kopplung: Beide Gebäude brauchen Kolonisten, die mitessen.
+
+| gemessen (`aimless` / `default` / `focus`) | M46 | M47 |
+|---|---|---|
+| Siege (je 96) | 5 / 14 / 88 | 4 / 15 / 89 |
+| Läufe mit Krankenstation | 0 / 22 / 5 | 1 / 42 / 13 |
+| Läufe mit Leitstelle | 4 / 46 / 13 | 17 / 68 / 23 |
+| Median-Sol Krankenstation / Leitstelle (`default`) | 75 / 82,5 | 79 / 79,5 |
+
+- **Nur halb erfüllt.** Die Leitstelle steht öfter als erwartet, die Krankenstation knapp seltener, beide aber weiter erst um Sol 79. Die Kosten allein reichen nicht.
+- **Der Zeitpunkt ist das Problem.** Bis Sol 50 kommen bei `default` nur 14 (Cantina), 5 (Hangar) und 2 (Labor) Werkstoffe herein. Die erste Trümmerbergung startet im Median zwischen Sol 49 und 75. Die Funde sind im Median bis Sol 50 geborgen, bringen aber nur Regolith.
+
+## Nachtrag M48: Instabilität als reines Umweltereignis
+
+Owner-Freigabe 2026-12-30. Einziger Hebel gegen M47: je Sol 1 % Chance, unabhängig vom Umzug des Harvesters und von Geologie (vorher 0,15 % je Sol am selben Ort, Deckel 5 %, Geologie senkte). Ein Umzug beendet weiterhin einen laufenden Stillstand. **Erwartung vor der Messung:** im Mittel 0,7 bis 1,1 Fälle je Run (M45: 0,9 bis 1,0), Siege innerhalb von ±6. Verworfen bei weniger als 0,5 oder mehr als 1,5 Fällen je Run.
+
+| gemessen (`aimless` / `default` / `focus`) | M47 | M48 |
+|---|---|---|
+| Siege (je 96) | 4 / 15 / 89 | 4 / 19 / 87 |
+| Läufe mit Instabilität | 52 / 55 / 49 | 57 / 55 / 48 |
+| Fälle je Run | 0,96 / 1,03 / 0,89 | 0,80 / 0,75 / 0,60 |
+
+- Etwa gleich viele Läufe sind betroffen, Wiederholungen im selben Run sind seltener. `focus` liegt mit 0,60 etwas unter der Erwartung, aber über der Verwerfungsgrenze. Die Siege bleiben in der Streuung.
+
+## Nachtrag M49: Krankheitswelle kann jede Kolonie treffen
+
+Owner-Freigabe 2026-12-30. Einziger Hebel gegen M48: Grundchance 0,5 % je Sol; bei drei Solen Hunger oder Vertrauen unter 15 bleiben es 5 %. Krankenstation und Gesundheit senken beides. **Erwartung vor der Messung:** `focus` steigt von 7 auf 25 bis 40 Läufe mit mindestens einer Welle, Siege innerhalb von ±6. Verworfen, wenn `focus` mehr als 6 Siege verliert.
+
+| gemessen (`aimless` / `default` / `focus`) | M48 | M49 |
+|---|---|---|
+| Siege (je 96) | 4 / 19 / 87 | 4 / 19 / 86 |
+| Läufe mit Krankheitswelle | 51 / 44 / 9 | 68 / 59 / 25 |
+| Fälle je Run | 0,78 / 0,56 / 0,11 | 1,08 / 0,88 / 0,34 |
+
+- Erwartung erfüllt. Auch eine gut geführte Kolonie erlebt die Krankheitswelle in etwa jedem vierten Run, die Siege ändern sich nicht. Vergleichswert für neue Messungen ist M49.
+
+## Nachtrag M50: Nexus-Abwurf
+
+Owner-Freigabe 2026-12-30. Funde auf einem unbewohnten Planeten dürfen keine Werkstoffe enthalten (Owner). Stattdessen wirft der Nexus zu Beginn von Phase 2 einmalig drei Kisten mit je 5 Werkstoffen ab, die außerhalb der Koloniezone landen. Sie melden sich als Signal, werden gescannt und wie Funde geborgen. Einziger Hebel gegen M49; der Bot holt die Kisten vor den Funden. **Erwartung vor der Messung:** `default` hat das erste der beiden Gebäude (Krankenstation oder Leitstelle) in mindestens 75 von 96 Läufen, im Median vor Sol 60. Siege bleiben innerhalb von ±6. Verworfen, wenn das erste Gebäude im Median nach Sol 70 steht. Kopplung: `task_nexus_delivery` wird leichter (6 Werkstoffe je Lieferung), Scannen und Bergen kosten rund 9 AP früh im Run.
+
+Vor der Messung in zwölf Probeläufen gefunden: Der Bot ließ die Kisten bis Sol 36–79 liegen, weil Scannen und Bergen erst mit übrigen AP drankamen. Planende Profile holen sie jetzt sofort (Test `are scanned and fetched by a planning player before the command center grows`), `aimless` weiter nur nebenbei. Die Probeläufe deuten schon an, dass die Gebäude trotz 15 Werkstoffen ab Sol 9 spät kommen (Sol 39–94); die Erwartung oben bleibt unverändert stehen.
+
+**Ergebnis M50** (Ordner `20261230_m50_abwurf`, 288 Läufe, `aimless`/`default`/`focus`):
+
+| | M49 | M50 |
+|---|---|---|
+| Siege | 4/19/86 | 4/18/88 |
+| `default`: Läufe mit mindestens einem der beiden Gebäude (von 96) | 67 | 78 |
+| `default`: erstes Gebäude, Median der Läufe, die es bauen | Sol 73 | Sol 68,5 |
+| `default`: mindestens 15 Werkstoffe an Sol 30 | 5 | 64 |
+| `default`: Krankenstation / Leitstelle gebaut | 41 / 61 | 53 / 61 |
+
+Erwartung nur zum Teil erfüllt: Die Zahl der Läufe stimmt, das erste Gebäude kommt aber nicht vor Sol 60. Rechnet man die Läufe ohne Gebäude mit, liegt der Median bei Sol 72. Werkstoffe sind nicht mehr der Engpass. In 15 nachgespielten `default`-Läufen (Karten 1–5) waren an den Solen mit genug Werkstoffen meist mehrere Dinge zugleich offen: noch nicht alle drei Fokus-Gebäude platziert (Regel des Bots, keine Spielregel), zu wenig Regolith, zu wenig freie Kolonisten.
+
+## Nachtrag M51: Bot baut vor den drei Fokus-Gebäuden
+
+Owner-Freigabe 2026-12-30. Der Bot durfte Krankenstation und Leitstelle erst bauen, wenn Labor, Hangar und Cantina platziert waren; das ist keine Spielregel. Jetzt baut er sie, sobald Werkstoffe, Regolith, Kolonisten und Platz reichen. Zugekauft werden Werkstoffe weiter erst, wenn alle drei stehen. Einziger Hebel gegen M50, keine Spielwerte geändert. **Erwartung vor der Messung:** `default` hat das erste der beiden Gebäude in mindestens 85 von 96 Läufen, im Median vor Sol 50. Bleibt der Median über Sol 60, bremsen Regolith und Kolonisten. Kopplung: Das zweite und dritte Fokus-Gebäude kommen später (M50 `default`: alle drei im Median Sol 52), weil Regolith, Kolonisten und Bauplätze gebunden sind; Siege können dadurch sinken. Rückgang um mehr als 6 wäre ein Befund.
+
+**Ergebnis M51** (Ordner `20261230_m51_frueher`, 288 Läufe):
+
+| | M50 | M51 |
+|---|---|---|
+| Siege `aimless`/`default`/`focus` | 4/18/88 | 3/22/80 |
+| `default`: Läufe mit mindestens einem der beiden Gebäude, Median | 78, Sol 68,5 | 87, Sol 31 |
+| `focus`: Läufe mit mindestens einem der beiden Gebäude, Median | 42, Sol 65 | 73, Sol 35 |
+| `default` / `focus`: Läufe mit allen drei Fokus-Gebäuden | 93 / 87 | 81 / 64 |
+
+Erwartung für die Gebäude erfüllt. Nebenwirkung: `focus` verliert 8 Siege und damit mehr als die vorab gesetzte Grenze von 6; im Vergleich derselben Karten sind es 11 verlorene und 3 neu gewonnene Läufe. In 8 der 11 verlorenen Läufe kam das dritte Fokus-Gebäude gar nicht mehr zustande, vorher stand es in allen acht (Sol 46–64). Das passt zur erwarteten Kopplung über Regolith, Kolonisten und Bauplätze; welche davon den Ausschlag gibt, ist nicht einzeln gemessen.

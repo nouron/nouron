@@ -33,9 +33,9 @@ export interface EventParams {
   'colony.tile_deep_scanned': None;
   'colony.tile_explored': None;
   'colony.building_broken': { building_id: number; instance_id: number };
-  'colony.tile_salvaged': { rg: number };
-  'encounter.instability_triggered': { sols_since_relocation: number; outage_sols: number };
-  'encounter.plague_triggered': { reason: 'hunger' | 'trust'; hunger_streak: number; trust_band: string };
+  'colony.tile_salvaged': { rg: number; compounds?: number };
+  'encounter.instability_triggered': { outage_sols: number };
+  'encounter.plague_triggered': { reason: 'hunger' | 'trust' | 'chance'; hunger_streak: number; trust_band: string };
   'encounter.storm_resolved': { counts: { abgewehrt: number; beschaedigt: number; kritisch: number } };
   'encounter.storm_warning': None;
   'hangar.gift_drone': None;
@@ -54,6 +54,7 @@ export interface EventParams {
   'run.nexus_sanction_lapsed': None;
   'run.nexus_sanction_sol65': None;
   'run.nexus_sanction_withdrawn': None;
+  'run.nexus_supply_drop': None;
   'run.nexus_trust_critical': None;
   'run.nexus_warning_sol30': None;
   'run.nexus_warning_sol50': None;
@@ -133,6 +134,7 @@ export const EVENT_AREAS: Record<EventName, string> = {
   'run.nexus_sanction_lapsed': 'run',
   'run.nexus_sanction_sol65': 'run',
   'run.nexus_sanction_withdrawn': 'run',
+  'run.nexus_supply_drop': 'run',
   'run.nexus_trust_critical': 'run',
   'run.nexus_warning_sol30': 'run',
   'run.nexus_warning_sol50': 'run',

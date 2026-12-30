@@ -6,7 +6,7 @@ import { unlockCodex } from './codex.ts';
 import { reduceSeed, seededInt } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { apAvailable, spendAp } from './ap.ts';
-import { type Concern, type Information, meet, type Offer, roll } from './cantina.ts';
+import { type Concern, type Information, meet, type Offer, roll, storyFigure } from './cantina.ts';
 import { levelOf } from './economy.ts';
 import { grantFreeShip } from './hangar.ts';
 import { BAR } from './ids.ts';
@@ -301,6 +301,27 @@ export function resolveInformation(state: GameState, createdTick: number, knowle
   found.resolved = true;
   unlockCodex(state, found.slug);
   meet(state, found.slug);
+}
+
+export type StoryFigure = keyof GameState['cantina']['story']['left'];
+
+/** The story figure of the Sol answers: a story or, once somebody knows the colony, its help. Decided by the seed. */
+export function askStory(state: GameState): void {
+  const slug = storyFigure(state) as StoryFigure | null;
+  if (slug === null) fail('bar_information_not_found');
+  if (!present(state, `story_${slug}`)) fail('not_present');
+  const { story } = state.cantina;
+  if (story.asked?.tick === state.tick) fail('bar_information_already_resolved');
+
+  const { help } = config.game.bar.story_encounter;
+  const level = state.cantina.relationships.find((r) => r.character === slug)?.level ?? 0;
+  const open =
+    level >= help.min_level && !story.helped.includes(slug) && (slug !== 'stranger' || state.ships.length > 0);
+  const helped = open && roll(state, 2741 + state.tick * 311, 0, help.stories) === 0;
+  story.asked = { tick: state.tick, helped };
+  if (!helped) return;
+  story.helped.push(slug);
+  story.left[slug] += help[slug];
 }
 
 /** Cantina level a conversation of this many AP needs. */

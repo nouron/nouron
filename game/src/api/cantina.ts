@@ -463,6 +463,26 @@ export const notFound: Res = { status: 404, body: { message: 'Not Found' } };
 export const invalid: Res = { status: 422, body: { message: 'invalid', errors: {} } };
 
 /** The wording of every spoken line the scene can need this Sol, by its base key. */
+/** Today's talk with the figure who tells something: a hint for the player before it and its effect after it. */
+export function storyTalk(state: GameState, t: Translate) {
+  const slug = storyFigure(state);
+  if (slug === null) return null;
+  const { asked } = state.cantina.story;
+  // Nobody knows the name of the stranger.
+  const text = (key: string) =>
+    slug === 'stranger'
+      ? t(`colony.${key}_stranger`)
+      : t(`colony.${key}`, { name: config.characters[slug as keyof typeof config.characters].name ?? '' });
+  if (asked?.tick === state.tick) {
+    return {
+      hint: null,
+      effect: asked.helped ? t(`colony.bar_information_effect_${slug}`) : text('bar_information_effect_none'),
+    };
+  }
+  const known = relationState(state, slug).level >= config.game.bar.story_encounter.help.min_level;
+  return { hint: known ? null : text('story_stranger_hint'), effect: null };
+}
+
 function lines(state: GameState, profile: Profile, texts: Texts, concern: string | null, story: string | null) {
   const runs = runsOf(profile);
   const today = state.tick + runs.ended;
@@ -613,6 +633,7 @@ function screen({ session, t, deps }: Ctx): Res {
         : null,
       lines: lines(state, profile, deps.texts, concern?.slug ?? null, story),
       storyEncounterSlug: story !== null && inCast(`story_${story}`) ? story : null,
+      storyTalk: storyTalk(state, t),
       concern: concern
         ? {
             id: concern.createdTick,

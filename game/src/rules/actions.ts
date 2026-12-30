@@ -38,6 +38,7 @@ import { meet } from './cantina.ts';
 import {
   acceptEncounter,
   acceptOffer,
+  askStory,
   converse,
   negotiate,
   resolveConcern,
@@ -88,6 +89,7 @@ export type Action =
   | { type: 'acceptEncounter'; encounter: number }
   | { type: 'resolveConcern'; concern: number; knowledgeId?: number | null }
   | { type: 'resolveInformation'; encounter: number; knowledgeId?: number | null }
+  | { type: 'askStory' }
   | { type: 'converse'; character: string; ap: number }
   | { type: 'talkToBartender'; knowledgeId: number }
   | { type: 'buyItem'; visit: number; item: string }
@@ -126,13 +128,18 @@ const findTile = (state: GameState, q: number, r: number): Tile =>
 const agrardomPlaced = (state: GameState): boolean =>
   state.buildings.some((b) => b.buildingId === BIO_FACILITY && b.tileX !== null);
 
+const freeExploreOpen = (state: GameState): boolean =>
+  knowledgeLevel(state, 'cartography') >= config.knowledge.cartography.free_explore_from_level &&
+  dailySpent(state, 'free:explore') === 0;
+
+/** Whether the next exploration costs no AP: once per Sol with Kartografie, or Lenn's route. */
+export const nextExploreFree = (state: GameState): boolean => freeExploreOpen(state) || state.cantina.navVoucherActive;
+
 function explore(state: GameState, { q, r }: { q: number; r: number }): ActionInfo {
   const tile = findTile(state, q, r);
   if (tile.isExplored) fail('already_explored');
   const perRing: Partial<Record<string, number>> = config.game.colony.explore_cost_per_ring;
-  const free =
-    knowledgeLevel(state, 'cartography') >= config.knowledge.cartography.free_explore_from_level &&
-    dailySpent(state, 'free:explore') === 0;
+  const free = freeExploreOpen(state);
   // Lenn's navigation discount waits while the free exploration of the day is open.
   const voucher = !free && state.cantina.navVoucherActive;
   const cost = free || voucher ? 0 : (perRing[String(tile.ring)] ?? config.game.colony.explore_cost_default);
@@ -340,8 +347,12 @@ function invest(state: GameState, a: { buildingId: number; instanceId: number; a
   return { applied, leveledUp };
 }
 
+/** AP the next building repair costs; nothing while Aldra's help lasts. */
+export const repairAp = (state: GameState): number => (state.cantina.story.left.founder > 0 ? 0 : 1);
+
 function repair(state: GameState, a: { buildingId: number; instanceId: number }): ActionInfo {
-  if (apAvailable(state) < 1) fail('ap_limit');
+  const ap = repairAp(state);
+  if (apAvailable(state) < ap) fail('ap_limit');
   const row = findBuilding(state, a.buildingId, a.instanceId) ?? fail('building_not_found');
   if (row.level < 1) fail('repair_under_construction');
   const max = buildingById(a.buildingId).maxStatusPoints;
@@ -352,7 +363,9 @@ function repair(state: GameState, a: { buildingId: number; instanceId: number })
   row.statusPoints = statusValue(Math.min(row.statusPoints + sp, max));
   state.resources.regolith -= regolith;
   booked('repair', -regolith);
-  spendAp(state, 1);
+  spendAp(state, ap);
+  const { left } = state.cantina.story;
+  if (left.founder > 0) left.founder--;
   record(state, 'colony.building_repaired', {
     building_id: a.buildingId,
     instance_id: row.instanceId,
@@ -530,6 +543,9 @@ export function act(state: GameState, action: Action): ActionResult<ActionInfo> 
         return {};
       case 'resolveInformation':
         resolveInformation(draft, a.encounter, a.knowledgeId ?? null);
+        return {};
+      case 'askStory':
+        askStory(draft);
         return {};
       case 'converse':
         converse(draft, a.character, a.ap);

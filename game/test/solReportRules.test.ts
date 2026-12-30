@@ -73,16 +73,18 @@ describe('happenings of the Sol', () => {
     expect(lines(r, 'events')[0]?.tone).toBe(tone);
   });
 
-  it('tells an instability and both reasons of a plague', () => {
+  it('tells an instability and every reason of a plague', () => {
     const r = report(() => {}, [
-      ['encounter.instability_triggered', { sols_since_relocation: 4 }],
+      ['encounter.instability_triggered', { outage_sols: 3 }],
       ['encounter.plague_triggered', { reason: 'trust', trust_band: 'riot' }],
       ['encounter.plague_triggered', { reason: 'hunger', hunger_streak: 3 }],
+      ['encounter.plague_triggered', { reason: 'chance' }],
     ]);
     expect(lines(r, 'events').map((l) => l.detail)).toEqual([
-      'colony.sol_report_instability_detail {"sols":4}',
+      'colony.sol_report_instability_detail {"sols":3}',
       'colony.sol_report_plague_detail_trust {"trust":"trust.band_riot"}',
       'colony.sol_report_plague_detail_hunger {"streak":3}',
+      'colony.sol_report_plague_detail_chance',
     ]);
   });
 });

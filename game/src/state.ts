@@ -83,6 +83,14 @@ const cantinaSchema = z.object({
   }),
   drillBufferActive: z.boolean(),
   navVoucherActive: z.boolean(),
+  /** Sorel, Aldra and the stranger: who has helped already, how much of it is left, and the answer of the last talk. */
+  story: z
+    .object({
+      helped: z.array(z.string()),
+      left: z.object({ preacher: count, founder: count, stranger: count }),
+      asked: z.object({ tick: int, helped: z.boolean() }).nullable(),
+    })
+    .default(() => ({ helped: [], left: { preacher: 0, founder: 0, stranger: 0 }, asked: null })),
   /** Characters met in this run and how close the colony is to them. */
   relationships: z.array(
     z.object({
@@ -252,12 +260,16 @@ export const stateSchema = z.object({
       researchId: int.optional(),
       /** The find a salvage flight flies to. */
       target: z.object({ q: int, r: int }).optional(),
+      /** The stranger promised that it succeeds. */
+      sure: z.boolean().optional(),
     }),
   ),
   /** Path depth of the mission families. */
   training: z.array(z.object({ family: z.string(), level: count, apSpent: count })),
   /** Regolith salvaged by hand, delivered with the next Sol. */
   salvageDue: count.default(0),
+  /** The same for compounds from the supply drop. */
+  compoundsDue: count.default(0),
   /** Paid Nexus imports that are still under way. */
   nexusImports: z.array(z.object({ resourceId: int, amount: count, deliverAtTick: int })),
   cantina: cantinaSchema,

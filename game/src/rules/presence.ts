@@ -64,6 +64,7 @@ function characterOf(state: GameState, key: string): string | null {
     case 'encounter':
       return ENCOUNTER_CHARACTERS[cantina.encounters.find((e) => String(e.createdTick) === id)?.type ?? ''] ?? null;
     case 'story':
+    case 'friend':
       return id;
     case 'concern':
       return cantina.concerns.find((c) => String(c.createdTick) === id)?.slug ?? null;
@@ -74,9 +75,23 @@ function characterOf(state: GameState, key: string): string | null {
   }
 }
 
+/** The friend who drops by today without any business, if one does. */
+function visitingFriend(state: GameState, seated: string[]): string | null {
+  const { min_level: minLevel, chance_pct: chance } = config.game.bar.friend_visit;
+  const draw = (salt: string) => crc32(`${seedText(state)}:friend:${salt}:${String(state.tick)}`);
+  if (draw('visit') % 100 >= chance) return null;
+  const here = seated.map((key) => characterOf(state, key));
+  const friends = state.cantina.relationships
+    .filter((r) => r.level >= minLevel && r.character !== 'bartender' && !here.includes(r.character))
+    .map((r) => r.character)
+    .sort();
+  return friends[draw('who') % friends.length] ?? null;
+}
+
 /**
- * The figures of this Sol: a few of them, the merchant first, the rest by chance. Stored per Sol, so
- * nobody moves up when a figure is done. Without a working cantina there is no cast.
+ * The figures of this Sol: a few of them, the merchant first, the rest by chance, and sometimes a
+ * friend on an extra seat. Stored per Sol, so nobody moves up when a figure is done. Without a
+ * working cantina there is no cast.
  */
 export function seat(state: GameState): string[] {
   if (workingLevel(state, BAR) < 1) return [];
@@ -92,7 +107,9 @@ export function seat(state: GameState): string[] {
   const rank = (key: string) => crc32(`${seedText(state)}:${String(tick)}:${all.get(key) ?? ''}`);
   waiting.sort((a, b) => Number(a !== 'merchant') - Number(b !== 'merchant') || rank(a) - rank(b));
   const next = [...cast, ...waiting.slice(0, Math.max(0, size - cast.length))];
-  cantina.cast = { tick, size, figures: next };
+  const friend = stored ? null : visitingFriend(state, next);
+  if (friend !== null) next.push(`friend_${friend}`);
+  cantina.cast = { tick, size: friend === null ? size : size + 1, figures: next };
   return next;
 }
 
@@ -102,5 +119,5 @@ export const present = (state: GameState, key: string): boolean => levelOf(state
 /** Tomas and the characters of today's cast; they stay until the Sol ends. */
 export function presentCharacters(state: GameState): string[] {
   if (workingLevel(state, BAR) < 1) return [];
-  return ['bartender', ...seat(state).flatMap((key) => characterOf(state, key) ?? [])];
+  return [...new Set(['bartender', ...seat(state).flatMap((key) => characterOf(state, key) ?? [])])];
 }

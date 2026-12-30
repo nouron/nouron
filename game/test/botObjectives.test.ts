@@ -10,13 +10,22 @@ import { BIO_FACILITY, HOUSING, SCIENCELAB } from '../src/rules/ids.ts';
 import { organicsBalance } from '../src/rules/tick.ts';
 
 /** The colony `sols` Sols after it got `task` as its only open card at Sol `from`. */
-async function colony(task: string, target: number, profile: string, from = 45, sols = 20) {
-  const bot = await BotSession.boot(8, namedProfile(profile, 'cantina', 'utility'));
+async function colony(
+  task: string,
+  target: number,
+  profile: string,
+  from = 45,
+  sols = 20,
+  seed = 8,
+  trust: number[] = [],
+) {
+  const bot = await BotSession.boot(seed, namedProfile(profile, 'cantina', 'utility'));
   const rules = utilityRules(bot);
   const playTo = async (tick: number) => {
     while (bot.active && bot.state.tick < tick) {
       await playSol(bot, rules);
       await bot.nextSol();
+      trust.push(bot.state.resources.trust);
     }
   };
   await playTo(from);
@@ -35,8 +44,10 @@ const levels = async (...args: Parameters<typeof colony>) =>
 
 describe('the building objective', () => {
   it.each(['focus', 'default'])('makes %s build more than without it', async (profile) => {
-    const without = await levels('task_trade_volume', 99, profile);
-    expect(await levels('task_engineering_output', 35, profile)).toBeGreaterThan(without);
+    // Two maps: on a single one the levels can tie by chance.
+    const total = async (task: string, target: number) =>
+      (await levels(task, target, profile, 45, 20, 8)) + (await levels(task, target, profile, 45, 20, 9));
+    expect(await total('task_engineering_output', 35)).toBeGreaterThan(await total('task_trade_volume', 99));
   });
 
   it('does not concern a player who ignores the cards', async () => {
@@ -77,8 +88,16 @@ describe('the self-sufficiency objective', () => {
 
 describe('the prosperity objective', () => {
   it.each(['focus', 'default'])('makes %s raise the trust', async (profile) => {
-    const without = (await colony('task_trade_volume', 99, profile, 30, 20)).resources.trust;
-    expect((await colony('task_colony_prosperity', 99, profile, 30, 20)).resources.trust).toBeGreaterThan(without);
+    // The average over the Sols with the card, on two maps: a single Sol is up to chance.
+    const total = async (task: string) => {
+      const perMap = [7, 8].map(async (seed) => {
+        const trust: number[] = [];
+        await colony(task, 99, profile, 30, 30, seed, trust);
+        return trust.slice(30).reduce((sum, t) => sum + t, 0);
+      });
+      return (await Promise.all(perMap)).reduce((sum, t) => sum + t, 0);
+    };
+    expect(await total('task_colony_prosperity')).toBeGreaterThan(await total('task_trade_volume'));
   });
 });
 

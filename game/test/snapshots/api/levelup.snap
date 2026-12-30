@@ -1462,12 +1462,6 @@
         "cls": "Rg",
         "now": "",
         "gain": "+3"
-       },
-       {
-        "label": "⟦techtree.gain_instability_risk⟧",
-        "cls": null,
-        "now": "",
-        "gain": "−3 %"
        }
       ],
       "unlocks_now": [],

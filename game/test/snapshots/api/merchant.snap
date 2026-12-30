@@ -483,6 +483,7 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": null,
   "concern": {
    "id": 5,
    "character_slug": "preacher",
@@ -1140,6 +1141,10 @@
    }
   },
   "storyEncounterSlug": "preacher",
+  "storyTalk": {
+   "hint": "⟦colony.story_stranger_hint|{\"name\":\"Sorel\"}⟧",
+   "effect": null
+  },
   "concern": null,
   "informationEncounter": null,
   "knowledgeOptions": [
@@ -1914,6 +1919,10 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": {
+   "hint": "⟦colony.story_stranger_hint_stranger⟧",
+   "effect": null
+  },
   "concern": null,
   "informationEncounter": null,
   "knowledgeOptions": [
@@ -2560,6 +2569,7 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": null,
   "concern": {
    "id": 9,
    "character_slug": "preacher",
@@ -3239,6 +3249,10 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": {
+   "hint": "⟦colony.story_stranger_hint_stranger⟧",
+   "effect": null
+  },
   "concern": null,
   "informationEncounter": {
    "id": 10,
@@ -4178,6 +4192,10 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": {
+   "hint": "⟦colony.story_stranger_hint|{\"name\":\"Aldra\"}⟧",
+   "effect": null
+  },
   "concern": null,
   "informationEncounter": null,
   "knowledgeOptions": [
@@ -5045,6 +5063,7 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": null,
   "concern": null,
   "informationEncounter": null,
   "knowledgeOptions": [
@@ -5818,6 +5837,10 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": {
+   "hint": "⟦colony.story_stranger_hint|{\"name\":\"Sorel\"}⟧",
+   "effect": null
+  },
   "concern": null,
   "informationEncounter": null,
   "knowledgeOptions": [
@@ -6599,6 +6622,10 @@
    }
   },
   "storyEncounterSlug": "stranger",
+  "storyTalk": {
+   "hint": "⟦colony.story_stranger_hint_stranger⟧",
+   "effect": null
+  },
   "concern": null,
   "informationEncounter": null,
   "knowledgeOptions": [
@@ -7474,6 +7501,7 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": null,
   "concern": null,
   "informationEncounter": null,
   "knowledgeOptions": [
@@ -8268,6 +8296,10 @@
    }
   },
   "storyEncounterSlug": "stranger",
+  "storyTalk": {
+   "hint": "⟦colony.story_stranger_hint_stranger⟧",
+   "effect": null
+  },
   "concern": null,
   "informationEncounter": null,
   "knowledgeOptions": [
@@ -9310,6 +9342,10 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": {
+   "hint": "⟦colony.story_stranger_hint_stranger⟧",
+   "effect": null
+  },
   "concern": null,
   "informationEncounter": null,
   "knowledgeOptions": [
@@ -10280,6 +10316,7 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": null,
   "concern": null,
   "informationEncounter": null,
   "knowledgeOptions": [
@@ -11119,6 +11156,10 @@
    }
   },
   "storyEncounterSlug": "preacher",
+  "storyTalk": {
+   "hint": "⟦colony.story_stranger_hint|{\"name\":\"Sorel\"}⟧",
+   "effect": null
+  },
   "concern": {
    "id": 18,
    "character_slug": "doctor",
@@ -12072,6 +12113,7 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": null,
   "concern": null,
   "informationEncounter": {
    "id": 20,
@@ -12711,6 +12753,10 @@
    }
   },
   "storyEncounterSlug": "stranger",
+  "storyTalk": {
+   "hint": "⟦colony.story_stranger_hint_stranger⟧",
+   "effect": null
+  },
   "concern": null,
   "informationEncounter": null,
   "knowledgeOptions": [

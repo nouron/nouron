@@ -1138,6 +1138,7 @@
   "criticalThresholdPct": 0.33,
   "deepScanAp": 0,
   "freeExploreToday": false,
+  "repairAp": 1,
   "relocateApPerHex": 1,
   "phaseProgress": {
    "phase": 1,
@@ -1243,12 +1244,12 @@
     "colonists_gain": 0,
     "build_cost": {
      "3": 60,
-     "4": 25
+     "4": 15
     },
     "first_level_regolith": 25,
     "placement_cost": {
      "3": 85,
-     "4": 25
+     "4": 15
     }
    },
    {
@@ -1291,12 +1292,12 @@
     "colonists_gain": 0,
     "build_cost": {
      "3": 80,
-     "4": 25
+     "4": 15
     },
     "first_level_regolith": 25,
     "placement_cost": {
      "3": 105,
-     "4": 25
+     "4": 15
     }
    },
    {
@@ -1975,6 +1976,7 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": null,
   "concern": {
    "id": 5,
    "character_slug": "preacher",
@@ -3558,12 +3560,6 @@
         "cls": "Rg",
         "now": "",
         "gain": "+3"
-       },
-       {
-        "label": "⟦techtree.gain_instability_risk⟧",
-        "cls": null,
-        "now": "",
-        "gain": "−3 %"
        }
       ],
       "unlocks_now": [],
@@ -4855,12 +4851,6 @@
       "cls": "Rg",
       "now": "",
       "gain": "+3"
-     },
-     {
-      "label": "⟦techtree.gain_instability_risk⟧",
-      "cls": null,
-      "now": "",
-      "gain": "−3 %"
      }
     ],
     "unlocks_now": [],
@@ -5993,7 +5983,7 @@
     "supply_cost": 8,
     "placement_cost": {
      "3": 105,
-     "4": 25
+     "4": 15
     },
     "levels": [
      {
@@ -6065,7 +6055,7 @@
     "supply_cost": 10,
     "placement_cost": {
      "3": 85,
-     "4": 25
+     "4": 15
     },
     "levels": [
      {
@@ -6418,16 +6408,6 @@
        "8",
        "10",
        "12"
-      ]
-     },
-     {
-      "label": "⟦nexusdb.gain_instability_risk⟧",
-      "values": [
-       "−3 %",
-       "−8 %",
-       "−13 %",
-       "−17 %",
-       "−20 %"
       ]
      }
     ]
@@ -7242,8 +7222,9 @@
    "has_signal": false,
    "find": {
     "type": "find_small",
-    "rg": 10,
-    "rg_total": 10,
+    "res": "RG",
+    "left": 10,
+    "total": 10,
     "false": false,
     "action": {
      "action": "self_salvage",
@@ -7255,7 +7236,7 @@
      "yield": {
       "total": 5
      },
-     "text": "⟦colony.find_reason_self_no_ship|{\"sol\":\"\",\"load\":5}⟧"
+     "text": "⟦colony.find_reason_self_no_ship|{\"sol\":\"\",\"load\":5,\"res\":\"RG\"}⟧"
     }
    }
   },
@@ -8612,8 +8593,9 @@
     "has_signal": false,
     "find": {
      "type": "find_small",
-     "rg": 10,
-     "rg_total": 10,
+     "res": "RG",
+     "left": 10,
+     "total": 10,
      "false": false,
      "action": {
       "action": "self_salvage",
@@ -8625,7 +8607,7 @@
       "yield": {
        "total": 5
       },
-      "text": "⟦colony.find_reason_self_no_ship|{\"sol\":\"\",\"load\":5}⟧"
+      "text": "⟦colony.find_reason_self_no_ship|{\"sol\":\"\",\"load\":5,\"res\":\"RG\"}⟧"
      }
     },
     "next_zone": false
@@ -9480,6 +9462,7 @@
   "criticalThresholdPct": 0.33,
   "deepScanAp": 1,
   "freeExploreToday": false,
+  "repairAp": 1,
   "relocateApPerHex": 1,
   "phaseProgress": {
    "phase": 1,
@@ -9585,12 +9568,12 @@
     "colonists_gain": 0,
     "build_cost": {
      "3": 60,
-     "4": 25
+     "4": 15
     },
     "first_level_regolith": 25,
     "placement_cost": {
      "3": 85,
-     "4": 25
+     "4": 15
     }
    },
    {
@@ -9633,12 +9616,12 @@
     "colonists_gain": 0,
     "build_cost": {
      "3": 80,
-     "4": 25
+     "4": 15
     },
     "first_level_regolith": 25,
     "placement_cost": {
      "3": 105,
-     "4": 25
+     "4": 15
     }
    },
    {
@@ -10145,6 +10128,7 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": null,
   "concern": null,
   "informationEncounter": null,
   "knowledgeOptions": [
@@ -10766,6 +10750,7 @@
       "r": 0,
       "ring": 2,
       "find_type": "find_small",
+      "res": "RG",
       "carry": {
        "drone": 5,
        "freighter": 10
@@ -12047,12 +12032,6 @@
         "cls": "Rg",
         "now": "",
         "gain": "+3"
-       },
-       {
-        "label": "⟦techtree.gain_instability_risk⟧",
-        "cls": null,
-        "now": "",
-        "gain": "−3 %"
        }
       ],
       "unlocks_now": [],
@@ -13344,12 +13323,6 @@
       "cls": "Rg",
       "now": "",
       "gain": "+3"
-     },
-     {
-      "label": "⟦techtree.gain_instability_risk⟧",
-      "cls": null,
-      "now": "",
-      "gain": "−3 %"
      }
     ],
     "unlocks_now": [],
@@ -14470,7 +14443,7 @@
     "supply_cost": 8,
     "placement_cost": {
      "3": 105,
-     "4": 25
+     "4": 15
     },
     "levels": [
      {
@@ -14542,7 +14515,7 @@
     "supply_cost": 10,
     "placement_cost": {
      "3": 85,
-     "4": 25
+     "4": 15
     },
     "levels": [
      {
@@ -14895,16 +14868,6 @@
        "8",
        "10",
        "12"
-      ]
-     },
-     {
-      "label": "⟦nexusdb.gain_instability_risk⟧",
-      "values": [
-       "−3 %",
-       "−8 %",
-       "−13 %",
-       "−17 %",
-       "−20 %"
       ]
      }
     ]

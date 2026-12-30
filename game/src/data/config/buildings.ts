@@ -225,7 +225,8 @@ export default {
 
   infirmary: {
     id: 46,
-    build_cost: { 3: 60, 4: 25 }, // late: Regolith + Werkstoffe (accent)
+    // Werkstoffe 25 → 15 (Owner 2026-12-30, M47): a run brings about 30, this and the security hub took 50.
+    build_cost: { 3: 60, 4: 15 }, // late: Regolith + Werkstoffe (accent)
     supply_cost: 10,
     // 3 → 5 (2026-09-14, A37-Folge "task_colony_prosperity"): realistisches
     // Trust-Maximum lag bei ~50, weit unter der 70er-Zielschwelle — Owner-
@@ -332,7 +333,8 @@ export default {
   //               all to be calibrated after first playtest.
   securityHub: {
     id: 53,
-    build_cost: { 3: 80, 4: 25 }, // Regolith + Werkstoffe (Compounds gate accepted — see GDD §4)
+    // Werkstoffe 25 → 15 (Owner 2026-12-30, M47), see infirmary.
+    build_cost: { 3: 80, 4: 15 }, // Regolith + Werkstoffe (Compounds gate accepted — see GDD §4)
     supply_cost: 8,
     trust_per_lv: 1, // +1 trust per level (Lv3 max = +3); 2→1 (T59 0..100 scale, halved)
     // Klasse "Standard" (GDD §13.7, 2026-08-03): 33 Sole bis Level-Down.

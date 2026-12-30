@@ -587,6 +587,8 @@ const upgradeSource = (band: number): Source => ({
       goalChain = ctx.goal?.key === `place:${String(path)}`;
     }
 
+    if (l.waitsForStaff(b)) blockedBest = Math.max(blockedBest, ctx.weights.w_path_open + ctx.weights.w_tier);
+
     open.sort(w.by((o) => [o.row.level, o.key]));
     let enabled = false;
     return open.map(({ row, key, estimate, opportunity }) => {
