@@ -272,7 +272,7 @@ describe('a broken lab, hangar or cantina stands still (owner 2026-12-29)', () =
 
   it('the lab shows no exact numbers', async () => {
     const state = broken(SCIENCELAB);
-    const lab = async (s: GameState) => (await apiOf(s).handle('GET', '/lab')).body;
+    const lab = async (s: GameState) => (await apiOf(s).handle('GET', '/techtree')).body;
     const trust = async (s: GameState) =>
       (await apiOf(s).handle('GET', '/shell')).body as { trust: { sources: object[] } };
     expect(await lab(state)).toMatchObject({ preview: true, lab_broken: true });

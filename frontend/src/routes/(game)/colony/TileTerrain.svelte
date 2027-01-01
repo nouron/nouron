@@ -4,7 +4,7 @@
 	// Zone status, terrain,
 	// status chips, find card, resource bar.
 	import { t } from '#lib/i18n.ts';
-	import type { Tile } from './types.ts';
+	import type { Tile } from '#lib/colony.ts';
 
 	let {
 		tile,

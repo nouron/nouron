@@ -321,6 +321,13 @@ export function taskLabel(key: string, target: number, t: Translate): string {
   return t(`run.${key}`, replace);
 }
 
+/** "Name: what to do" of a task as two texts; every task in the language files is written that way. */
+function taskParts(label: string) {
+  const [name = '', ...rest] = label.split(': ');
+  const text = rest.join(': ');
+  return { name, text: text.charAt(0).toUpperCase() + text.slice(1) };
+}
+
 export function phaseProgress(state: GameState, t: Translate) {
   if (state.run.status !== 'active') return { phase: 1, criteria: [] };
   if (state.run.phase === 1) return { phase: 1, criteria: phase1Labels(state, t) };
@@ -329,9 +336,11 @@ export function phaseProgress(state: GameState, t: Translate) {
     phase: 2,
     objectives: state.run.objectives.map((o, index) => {
       const revealed = isRevealed(state, o, index);
+      const label = revealed ? taskLabel(o.taskKey, o.target, t) : null;
       return {
         revealed,
-        label: revealed ? taskLabel(o.taskKey, o.target, t) : null,
+        label,
+        ...(label === null ? {} : taskParts(label)),
         current: o.current,
         target: o.target,
         done: o.completedAt !== null,

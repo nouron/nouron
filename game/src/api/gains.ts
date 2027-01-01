@@ -412,7 +412,12 @@ const shipMissions = (key: ShipKey, t: Translate) => () =>
   Object.entries<{ ships: readonly string[] }>(config.missions.catalog).flatMap(([mission, { ships }]) =>
     ships.includes(key) ? [t(`missions.${mission}_name`)] : [],
   );
-export const shipFacts = (key: ShipKey, t: Translate) => card(shipGains(key), 1, 1, t, shipMissions(key, t));
+/** On the card the way a ship salvages is a fact of its own, not one more mission. */
+export const shipFacts = (key: ShipKey, t: Translate) => {
+  const how = config.ships[key].find_salvage;
+  const gains = shipGains(key).filter((gain) => !gain.unlock);
+  return { ...card(gains, 1, 1, t, shipMissions(key, t)), salvage: how ? t(`techtree.gain_find_${how}`) : null };
+};
 export const shipArchive = (key: ShipKey, t: Translate) => archived(shipGains(key), 1, t, shipMissions(key, t));
 
 const TRAINING: Gain[] = [

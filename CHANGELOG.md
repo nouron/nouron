@@ -2,6 +2,11 @@
 
 ## 2027-01-01
 
+- **Techtree mit Ansichten und Aktionen (Owner):** Unter dem Techtree wählst du eine Ansicht je Berater, die Kästchen sortieren sich dabei sichtbar um. Im Techtree kannst du jetzt forschen, reparieren, ausbauen, Schiffe anfordern und entsenden sowie Berater einstellen. Die Labor-Seite entfällt, der Techtree steht dafür in der unteren Leiste. Das hebt die Trennung vom 2026-12-29 auf.
+- **Karten:** Gebäude, Kenntnisse, Schiffe und Berater haben überall dieselbe Karte. Vorne stehen Bild, die wichtigsten Angaben und die Hauptknöpfe, hinten alle Einzelheiten und seltene Aktionen wie Rückbau oder Entlassen. Mehrere Gebäude oder Schiffe einer Art haben Reiter. Neu auf den Karten: Förderung des Harvesters je Sol, Baukosten nicht gebauter Gebäude, Preis und Wartezeit einer Beförderung, Zustand der Schiffe als farbiger Balken wie bei Gebäuden. Die Rückkehr eines Schiffs nennt jetzt den richtigen Sol (vorher einen zu früh).
+- **Kommandozentrale (Owner):** Statt vieler Kästen gibt es drei Karten zum Wischen: Lage, Kolonisten und Nexus. Die Lage zeigt Aufgaben, den letzten Sol und Warnungen, die per Tipp zur Abhilfe führen; vor knapper Versorgung warnt sie erst, wenn der Vorrat höchstens fünf Sole reicht. Gekauft wird beim Nexus über einen Knopf mit eigener Karte, dort steht jetzt auch die Lieferzeit. Kolonistenzahlen und Beraterliste stehen nur noch an ihren eigenen Stellen.
+- Karten: Neben den Umdreh-Pfeilen steht klein „Rückseite“ oder „Vorderseite“.
+- Hangar: Ein bestelltes Schiff steht sofort in seiner Bucht, nicht erst nach dem nächsten Öffnen der Seite.
 - **Heimatkanal (Owner):** Der Direktor kann die Leitung der Uplink-Station für zehn Sole den Kolonisten geben. Ihr Vertrauen steigt und klingt danach über fünf Sole ab, der Nexus zahlt in den zehn Solen keine Relaisvergütung (GDD §14).
 - **Heimweh und Vertrauen (Owner):** Je zehn Sole kostet das Heimweh der Kolonisten 1 Vertrauen. Dafür bringt Vertrauen mehr: Zufrieden gibt 2 statt 1 AP, Euphorisch 3 statt 2 AP. Die Religiöse Stätte hebt das Vertrauen um 8, das Kolonialdenkmal um 10 (vorher je 2). Gemessen in M54–M56d: Gezieltes Spiel gewinnt 71 bis 78 %, normales Spiel rund 30 % der Runs.
 - **Playtest-Bot:** Nutzt den Heimatkanal. Normales Spiel nimmt sich nach einem erfüllten Ziel das nächste vor.

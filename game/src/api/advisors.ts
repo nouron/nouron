@@ -27,6 +27,7 @@ export const apPerRank = (rank: number): number =>
 function slots(state: GameState, t: Translate, dismissed: readonly string[]) {
   const advice = adviceList(state, t);
   const upkeep: Partial<Record<string, number>> = config.game.advisor.upkeep;
+  const promotion: Partial<Record<string, number>> = config.game.advisor.promotion_costs;
   const thresholds: Partial<Record<string, number>> = config.game.advisor.rank_thresholds;
   const cc = levelOf(state, COMMAND_CENTER);
   const built = state.buildings
@@ -93,6 +94,7 @@ function slots(state: GameState, t: Translate, dismissed: readonly string[]) {
             active_ticks: advisor.activeTicks,
             progress_pct: threshold === null ? 100 : Math.min(100, Math.round((advisor.activeTicks / threshold) * 100)),
             next_rank_ticks: threshold,
+            promotion_cost: promotion[String(advisor.rank + 1)] ?? null,
             is_max_rank: advisor.rank >= 3,
             is_unavailable: unavailable,
             unavailable_until_tick: advisor.lockedUntilTick,

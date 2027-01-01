@@ -1114,6 +1114,7 @@
       "max_instances": 1,
       "tier_label": null,
       "workplaces": 2,
+      "placement_cost": null,
       "menu_buildable": false,
       "acquire_hint": "⟦techtree.detail_harvester_acquire_hint⟧",
       "hangar_cap": null,
@@ -1197,6 +1198,7 @@
       "max_instances": null,
       "tier_label": null,
       "workplaces": 0,
+      "placement_cost": null,
       "menu_buildable": false,
       "acquire_hint": null,
       "hangar_cap": null,
@@ -1249,6 +1251,7 @@
       "max_instances": null,
       "tier_label": null,
       "workplaces": 2,
+      "placement_cost": null,
       "menu_buildable": true,
       "acquire_hint": null,
       "hangar_cap": null,
@@ -1293,6 +1296,7 @@
       "max_instances": 6,
       "tier_label": null,
       "workplaces": 0,
+      "placement_cost": null,
       "menu_buildable": true,
       "acquire_hint": null,
       "hangar_cap": null,
@@ -1327,6 +1331,7 @@
       "max_instances": null,
       "tier_label": null,
       "workplaces": 0,
+      "placement_cost": null,
       "menu_buildable": false,
       "acquire_hint": null,
       "hangar_cap": null,
@@ -1366,6 +1371,7 @@
       "max_instances": null,
       "tier_label": null,
       "workplaces": 0,
+      "placement_cost": null,
       "menu_buildable": false,
       "acquire_hint": null,
       "hangar_cap": null,
@@ -1424,6 +1430,7 @@
       "max_instances": null,
       "tier_label": null,
       "workplaces": 0,
+      "placement_cost": null,
       "menu_buildable": false,
       "acquire_hint": null,
       "hangar_cap": null,
@@ -1476,6 +1483,7 @@
       "max_instances": null,
       "tier_label": null,
       "workplaces": 0,
+      "placement_cost": null,
       "menu_buildable": false,
       "acquire_hint": null,
       "hangar_cap": null,
@@ -1521,6 +1529,12 @@
         "gain": "+45"
        },
        {
+        "label": "⟦techtree.gain_home_channel⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+3"
+       },
+       {
         "label": "⟦techtree.gain_import_time⟧",
         "cls": null,
         "now": "",
@@ -1541,6 +1555,10 @@
       "max_instances": null,
       "tier_label": null,
       "workplaces": 0,
+      "placement_cost": {
+       "regolith": 105,
+       "compounds": 0
+      },
       "menu_buildable": true,
       "acquire_hint": null,
       "hangar_cap": null,
@@ -1601,6 +1619,10 @@
       "max_instances": null,
       "tier_label": null,
       "workplaces": 0,
+      "placement_cost": {
+       "regolith": 120,
+       "compounds": 0
+      },
       "menu_buildable": true,
       "acquire_hint": null,
       "hangar_cap": null,
@@ -1640,6 +1662,7 @@
       "max_instances": null,
       "tier_label": null,
       "workplaces": 6,
+      "placement_cost": null,
       "menu_buildable": true,
       "acquire_hint": null,
       "hangar_cap": null,
@@ -1711,6 +1734,10 @@
       "max_instances": null,
       "tier_label": null,
       "workplaces": 0,
+      "placement_cost": {
+       "regolith": 120,
+       "compounds": 0
+      },
       "menu_buildable": true,
       "acquire_hint": null,
       "hangar_cap": null,
@@ -1769,6 +1796,10 @@
       "max_instances": null,
       "tier_label": null,
       "workplaces": 0,
+      "placement_cost": {
+       "regolith": 105,
+       "compounds": 15
+      },
       "menu_buildable": true,
       "acquire_hint": null,
       "hangar_cap": null,
@@ -1803,6 +1834,7 @@
       "max_instances": null,
       "tier_label": null,
       "workplaces": 0,
+      "placement_cost": null,
       "menu_buildable": false,
       "acquire_hint": null,
       "hangar_cap": null,
@@ -1837,6 +1869,7 @@
       "max_instances": null,
       "tier_label": null,
       "workplaces": 0,
+      "placement_cost": null,
       "menu_buildable": false,
       "acquire_hint": null,
       "hangar_cap": null,
@@ -1871,6 +1904,7 @@
       "max_instances": null,
       "tier_label": null,
       "workplaces": 0,
+      "placement_cost": null,
       "menu_buildable": false,
       "acquire_hint": null,
       "hangar_cap": null,
@@ -1923,6 +1957,7 @@
       "max_instances": null,
       "tier_label": null,
       "workplaces": 0,
+      "placement_cost": null,
       "menu_buildable": false,
       "acquire_hint": null,
       "hangar_cap": null,
@@ -1970,6 +2005,7 @@
       "max_instances": null,
       "tier_label": null,
       "workplaces": 0,
+      "placement_cost": null,
       "menu_buildable": false,
       "acquire_hint": null,
       "hangar_cap": null,
@@ -2027,10 +2063,10 @@
        "⟦missions.mission_recon_flight_name⟧",
        "⟦missions.mission_find_salvage_name⟧",
        "⟦missions.mission_data_sweep_name⟧",
-       "⟦missions.mission_long_range_expedition_name⟧",
-       "⟦techtree.gain_find_load⟧"
+       "⟦missions.mission_long_range_expedition_name⟧"
       ],
       "unlocks_next": [],
+      "salvage": "⟦techtree.gain_find_load⟧",
       "max_level": null,
       "key": "ship_drone",
       "image_slug": null,
@@ -2041,6 +2077,7 @@
       "max_instances": null,
       "tier_label": null,
       "workplaces": 0,
+      "placement_cost": null,
       "menu_buildable": false,
       "acquire_hint": null,
       "hangar_cap": 0,
@@ -2093,6 +2130,7 @@
       "max_instances": null,
       "tier_label": null,
       "workplaces": 0,
+      "placement_cost": null,
       "menu_buildable": false,
       "acquire_hint": null,
       "hangar_cap": null,
@@ -2155,10 +2193,10 @@
        "⟦missions.mission_supply_run_name⟧",
        "⟦missions.mission_trade_convoy_name⟧",
        "⟦missions.mission_aid_transport_name⟧",
-       "⟦missions.mission_salvage_sweep_name⟧",
-       "⟦techtree.gain_find_all⟧"
+       "⟦missions.mission_salvage_sweep_name⟧"
       ],
       "unlocks_next": [],
+      "salvage": "⟦techtree.gain_find_all⟧",
       "max_level": null,
       "key": "ship_freighter",
       "image_slug": null,
@@ -2169,6 +2207,7 @@
       "max_instances": null,
       "tier_label": null,
       "workplaces": 0,
+      "placement_cost": null,
       "menu_buildable": false,
       "acquire_hint": null,
       "hangar_cap": 0,
@@ -2221,6 +2260,10 @@
       "max_instances": null,
       "tier_label": null,
       "workplaces": 0,
+      "placement_cost": {
+       "regolith": 85,
+       "compounds": 15
+      },
       "menu_buildable": true,
       "acquire_hint": null,
       "hangar_cap": null,
@@ -2271,6 +2314,7 @@
       "max_instances": null,
       "tier_label": null,
       "workplaces": 0,
+      "placement_cost": null,
       "menu_buildable": false,
       "acquire_hint": null,
       "hangar_cap": null,
@@ -2328,6 +2372,10 @@
       "max_instances": null,
       "tier_label": null,
       "workplaces": 0,
+      "placement_cost": {
+       "regolith": 125,
+       "compounds": 25
+      },
       "menu_buildable": true,
       "acquire_hint": null,
       "hangar_cap": null,
@@ -2378,6 +2426,7 @@
        "⟦missions.mission_perimeter_patrol_name⟧"
       ],
       "unlocks_next": [],
+      "salvage": null,
       "max_level": null,
       "key": "ship_corvette",
       "image_slug": null,
@@ -2388,6 +2437,7 @@
       "max_instances": null,
       "tier_label": null,
       "workplaces": 0,
+      "placement_cost": null,
       "menu_buildable": false,
       "acquire_hint": null,
       "hangar_cap": 0,
@@ -2417,7 +2467,7 @@
         "label": "⟦techtree.gain_trust⟧",
         "cls": null,
         "now": "",
-        "gain": "+2"
+        "gain": "+10"
        }
       ],
       "unlocks_now": [],
@@ -2432,6 +2482,10 @@
       "max_instances": null,
       "tier_label": null,
       "workplaces": 0,
+      "placement_cost": {
+       "regolith": 85,
+       "compounds": 25
+      },
       "menu_buildable": true,
       "acquire_hint": null,
       "hangar_cap": null,
@@ -2461,7 +2515,7 @@
         "label": "⟦techtree.gain_trust⟧",
         "cls": null,
         "now": "",
-        "gain": "+2"
+        "gain": "+8"
        }
       ],
       "unlocks_now": [],
@@ -2476,6 +2530,10 @@
       "max_instances": null,
       "tier_label": null,
       "workplaces": 0,
+      "placement_cost": {
+       "regolith": 75,
+       "compounds": 15
+      },
       "menu_buildable": true,
       "acquire_hint": null,
       "hangar_cap": null,
@@ -2606,6 +2664,8 @@
    }
   ],
   "preview": false,
+  "lab_broken": false,
+  "hangar_works": false,
   "first_visit": true
  }
 }

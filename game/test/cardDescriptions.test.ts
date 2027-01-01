@@ -254,7 +254,7 @@ it('knowledge, advisors, ships and trainings say what they give in the same form
   });
   expect(read(shipFacts('drone', plain))).toEqual({ ship_price: '300', ship_delivery: '1', ship_wear: '1,5' });
   expect(shipFacts('corvette', plain).unlocks_now).toContain('missions.mission_salvage_sweep_name');
-  expect(shipFacts('drone', plain).unlocks_now).toContain('find_load');
+  expect(shipFacts('drone', plain).salvage).toBe('find_load');
   expect(read(trainingEffects(0, plain))).toEqual({ mission_yield: '(+5 %)' });
   expect(read(trainingEffects(5, plain))).toEqual({ mission_yield: '25 %' });
 });

@@ -2,7 +2,7 @@
 import { buildingById, config, reference } from '../data.ts';
 import { act } from '../rules/actions.ts';
 import { apAvailable } from '../rules/ap.ts';
-import { standsBroken, workingLevel } from '../rules/economy.ts';
+import { placementCost, standsBroken, workingLevel } from '../rules/economy.ts';
 import { COMMAND_CENTER, HANGAR, HARVESTER, SCIENCELAB } from '../rules/ids.ts';
 import { type KnowledgeKey, knowledgeProgress } from '../rules/knowledge.ts';
 import type { GameState } from '../state.ts';
@@ -202,6 +202,7 @@ function item(state: GameState, node: (typeof nodes)[number], t: Translate) {
     max_instances: building ? (configured[id] ?? null) : null,
     tier_label: building ? tierLabel(id, level, t) : null,
     workplaces: building && own ? workplacesOf(own) : 0,
+    placement_cost: building && level === 0 ? placementCost(id) : null,
     menu_buildable: building !== null && id !== COMMAND_CENTER && id !== HARVESTER,
     acquire_hint: id === HARVESTER && building ? t('techtree.detail_harvester_acquire_hint') : null,
     hangar_cap:
@@ -318,22 +319,9 @@ export const techtreeRoutes: Routes = {
         phases: phases(state, t),
         edges: edges(state),
         preview: !labWorks(state),
-        first_visit: profile.hintsEnabled && !profile.dismissed.includes('visit_techtree'),
-      },
-    };
-  },
-  'GET /lab': ({ session, t }) => {
-    if (!session.run) return notFound;
-    const { state } = session.run;
-    const { profile } = session;
-    return {
-      body: {
-        knowledge: phases(state, t)
-          .flatMap((p) => p.items)
-          .filter((i) => i.type === 'research'),
-        preview: !labWorks(state),
         lab_broken: standsBroken(state, SCIENCELAB),
-        first_visit: profile.hintsEnabled && !profile.dismissed.includes('visit_lab'),
+        hangar_works: workingLevel(state, HANGAR) > 0,
+        first_visit: profile.hintsEnabled && !profile.dismissed.includes('visit_techtree'),
       },
     };
   },

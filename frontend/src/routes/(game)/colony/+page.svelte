@@ -22,9 +22,9 @@
 	import Typed from '#lib/components/Typed.svelte';
 	import FindAction from './FindAction.svelte';
 	import TileTerrain from './TileTerrain.svelte';
-	import BuildingCard, { conditionTone, isPlaced, post } from './BuildingCard.svelte';
-	import CompletionPopup from './CompletionPopup.svelte';
-	import type { ActionResult, AvailableBuilding, Building, ColonyData, Tile } from './types.ts';
+	import BuildingCard, { conditionTone, isPlaced, post } from '#lib/components/BuildingCard.svelte';
+	import CompletionPopup from '#lib/components/CompletionPopup.svelte';
+	import type { ActionResult, AvailableBuilding, Building, ColonyData, Tile } from '#lib/colony.ts';
 
 	// Legacy global from public/js/colony-hexgrid.js (framework-free, set on window).
 	const hex = (
@@ -168,6 +168,9 @@
 		if (hex.isBuildableTile(tile) && !buildingForTile(tile)) startBuildForTile(tile);
 		else if (buildMode) cancelBuildMode();
 	}
+
+	/** The sheet shows a building's card, which brings its own frame. */
+	const cardOpen = $derived(!!selectedBuilding && !buildMode);
 
 	// Sheet header: the mode wins, else the building (with tier) or the tile heading.
 	function sheetTitle(tile: Tile | null, b: Building | null, building: boolean) {
@@ -736,6 +739,7 @@
 				{@const b = selectedBuilding}
 
 				{#if b}
+					<div class="flip-sheet">
 					<BuildingCard
 						{b}
 						{data}
@@ -758,6 +762,7 @@
 							{/if}
 						{/snippet}
 					</BuildingCard>
+					</div>
 				{:else}
 					<div class="tile-panel-action-strip">
 						<div class="tile-actions">
@@ -797,11 +802,12 @@
 			title={sheetTitle(selectedTile, selectedBuilding, buildMode)}
 			onclose={() => (sheetOpen = false)}
 			returnFocus={() => gridEl}
-			bodyClass="tile-panel tile-panel--sheet"
+			bodyClass={cardOpen ? '' : 'tile-panel tile-panel--sheet'}
 			card
-			fit={!(selectedBuilding?.image_slug && !buildMode)}
-			bottom
-			captioned={!!selectedBuilding?.image_slug && !buildMode}
+			fit
+			bottom={!cardOpen}
+			bare={cardOpen}
+			captioned={cardOpen}
 		>
 			{@render panel()}
 		</MobileSheet>

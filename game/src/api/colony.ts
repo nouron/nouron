@@ -20,12 +20,13 @@ import { nextExploreFree, repairAp } from '../rules/actions.ts';
 import { curveYield, dailySpent, discountedBuildingAp, knowledgeLevel } from '../rules/knowledge.ts';
 import { colonyZone } from '../rules/map.ts';
 import { phaseProgress } from '../rules/solReport.ts';
+import { staffingShare } from '../rules/tick.ts';
 import type { GameState, Tile } from '../state.ts';
 import { buildingEffects } from './gains.ts';
 import type { Translate } from './i18n.ts';
 import type { Ctx, Routes } from './index.ts';
 import { nameOf } from './lobby.ts';
-import { hintView } from './shell.ts';
+import { harvesterFlow, hintView } from './shell.ts';
 
 const AGRARDOME = 41;
 const PATHS = new Set([SCIENCELAB, HANGAR, BAR]);
@@ -232,6 +233,7 @@ export function tileViews(state: GameState, t: Translate, withDeposits = true) {
         ...view,
         regolith_remaining: left,
         regolith_max: max,
+        regolith_per_sol: harvesterFlow(state, staffingShare(state)).net,
         sols_remaining: rate > 0 ? Math.ceil(left / rate) : null,
       };
     });

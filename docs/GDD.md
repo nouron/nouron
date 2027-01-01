@@ -466,7 +466,7 @@ Instabilität und Krankheit kommen ohne Vorwarnung. Das Protokoll nennt den Ausg
 
 ## 10. Kenntnisse
 
-Kenntnisse sind praktisches Kolonialwissen in fünf Stufen. Der Spieler erforscht sie im **Labor-Bildschirm** mit AP. Der Bildschirm ist auch ohne Labor nutzbar. Alle sieben sind in jedem Run verfügbar und bleiben bis zum Ende erhalten.
+Kenntnisse sind praktisches Kolonialwissen in fünf Stufen. Der Spieler erforscht sie im **Techtree** mit AP, auch ohne Labor. Alle sieben sind in jedem Run verfügbar und bleiben bis zum Ende erhalten.
 
 **Das Gebäude schaltet seine Kenntnis frei, die Kenntnis verstärkt ihr Gebäude.** Das Labor ist keine Voraussetzung.
 
@@ -626,7 +626,7 @@ AP-Werte sind kleine ganze Zahlen, damit jeder einzelne zählt. Wäre ein Effekt
 
 ### 13.4 Kommandozentrale als Übersicht
 
-Mehrsolige Projekte machen nur Spaß, wenn sie planbar sind. Der Bildschirm der Kommandozentrale zeigt deshalb Aufgaben, verbleibende Sole, Schulden, Kolonisten, Nexus-Import, Zulage, dringende Wartung, die letzte Sol-Bilanz, Berater und Vertrauensereignisse. Lieferung, Rate, Sturmfront und Versorgung erscheinen, wenn sie ein Thema sind.
+Mehrsolige Projekte machen nur Spaß, wenn sie planbar sind. Die Kommandozentrale zeigt deshalb drei Karten. **Lage** nennt die verbleibenden Sole, die Aufgaben und die Bilanz des letzten Sols. Warnungen zu Versorgung, Sturmfront und stark beschädigten Gebäuden erscheinen dort nur, wenn sie ein Thema sind, und führen zur Abhilfe. **Kolonisten** zeigt den Heimatkanal, was gerade auf das Vertrauen wirkt, und die Zulage. **Nexus** bündelt Lieferauftrag, Raten, Schulden und Einkauf.
 
 Hinweise auf übrige AP nennen nur Verwendungen, die gerade möglich sind.
 

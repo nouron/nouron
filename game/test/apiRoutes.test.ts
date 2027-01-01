@@ -33,7 +33,7 @@ describe('every screen answers on a fresh run', () => {
   it.each([
     ['/colony', ['tiles', 'buildings', 'buildingCatalog', 'apAvailable']],
     ['/colony/buildings/available', ['buildings']],
-    ['/command-center', ['colonists', 'phaseProgress', 'stipendTiers', 'currentSol', 'advisors']],
+    ['/command-center', ['phaseProgress', 'stipendTiers', 'currentSol', 'foodOutlook', 'nexusImport']],
     ['/cantina', ['offers', 'barLevel', 'currentSol', 'merchantItems']],
     ['/hangar', ['slots', 'shipTypes', 'shipCosts', 'trainingFamilies']],
     ['/shell', ['current_sol', 'sol_limit', 'resource_bar_possessions']],

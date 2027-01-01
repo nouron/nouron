@@ -52,10 +52,10 @@
       "⟦missions.mission_recon_flight_name⟧",
       "⟦missions.mission_find_salvage_name⟧",
       "⟦missions.mission_data_sweep_name⟧",
-      "⟦missions.mission_long_range_expedition_name⟧",
-      "⟦techtree.gain_find_load⟧"
+      "⟦missions.mission_long_range_expedition_name⟧"
      ],
      "unlocks_next": [],
+     "salvage": "⟦techtree.gain_find_load⟧",
      "description": "⟦ships.drone_desc⟧",
      "required_list": [
       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
@@ -258,6 +258,8 @@
     {
      "revealed": true,
      "label": "⟦run.task_nexus_delivery|{\"target\":\"6\",\"interval\":\"12\",\"packet_regolith\":\"60\",\"packet_organics\":\"40\",\"packet_compounds\":\"6\"}⟧",
+     "name": "⟦run.task_nexus_delivery|{\"target\":\"6\",\"interval\":\"12\",\"packet_regolith\":\"60\",\"packet_organics\":\"40\",\"packet_compounds\":\"6\"}⟧",
+     "text": "",
      "current": 0,
      "target": 6,
      "done": false
@@ -402,6 +404,8 @@
     {
      "revealed": true,
      "label": "⟦run.task_nexus_delivery|{\"target\":\"6\",\"interval\":\"12\",\"packet_regolith\":\"60\",\"packet_organics\":\"40\",\"packet_compounds\":\"6\"}⟧",
+     "name": "⟦run.task_nexus_delivery|{\"target\":\"6\",\"interval\":\"12\",\"packet_regolith\":\"60\",\"packet_organics\":\"40\",\"packet_compounds\":\"6\"}⟧",
+     "text": "",
      "current": 0,
      "target": 6,
      "done": false
@@ -552,6 +556,8 @@
     {
      "revealed": true,
      "label": "⟦run.task_nexus_delivery|{\"target\":\"6\",\"interval\":\"12\",\"packet_regolith\":\"60\",\"packet_organics\":\"40\",\"packet_compounds\":\"6\"}⟧",
+     "name": "⟦run.task_nexus_delivery|{\"target\":\"6\",\"interval\":\"12\",\"packet_regolith\":\"60\",\"packet_organics\":\"40\",\"packet_compounds\":\"6\"}⟧",
+     "text": "",
      "current": 0,
      "target": 6,
      "done": false
@@ -791,10 +797,10 @@
       "⟦missions.mission_recon_flight_name⟧",
       "⟦missions.mission_find_salvage_name⟧",
       "⟦missions.mission_data_sweep_name⟧",
-      "⟦missions.mission_long_range_expedition_name⟧",
-      "⟦techtree.gain_find_load⟧"
+      "⟦missions.mission_long_range_expedition_name⟧"
      ],
      "unlocks_next": [],
+     "salvage": "⟦techtree.gain_find_load⟧",
      "description": "⟦ships.drone_desc⟧",
      "required_list": [
       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
@@ -1397,6 +1403,8 @@
   "broken": false,
   "hangarMaxLevel": 3,
   "maxShipStatus": 20,
+  "damagedThresholdPct": 0.66,
+  "criticalThresholdPct": 0.33,
   "yieldPerLevelPct": 5,
   "trainingMaxLevel": 5,
   "trainingBuildingGate": {
@@ -1637,10 +1645,10 @@
       "⟦missions.mission_recon_flight_name⟧",
       "⟦missions.mission_find_salvage_name⟧",
       "⟦missions.mission_data_sweep_name⟧",
-      "⟦missions.mission_long_range_expedition_name⟧",
-      "⟦techtree.gain_find_load⟧"
+      "⟦missions.mission_long_range_expedition_name⟧"
      ],
      "unlocks_next": [],
+     "salvage": "⟦techtree.gain_find_load⟧",
      "description": "⟦ships.drone_desc⟧",
      "required_list": [
       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
@@ -2243,6 +2251,8 @@
   "broken": false,
   "hangarMaxLevel": 3,
   "maxShipStatus": 20,
+  "damagedThresholdPct": 0.66,
+  "criticalThresholdPct": 0.33,
   "yieldPerLevelPct": 5,
   "trainingMaxLevel": 5,
   "trainingBuildingGate": {
@@ -2302,10 +2312,10 @@
      "⟦missions.mission_recon_flight_name⟧",
      "⟦missions.mission_find_salvage_name⟧",
      "⟦missions.mission_data_sweep_name⟧",
-     "⟦missions.mission_long_range_expedition_name⟧",
-     "⟦techtree.gain_find_load⟧"
+     "⟦missions.mission_long_range_expedition_name⟧"
     ],
     "unlocks_next": [],
+    "salvage": "⟦techtree.gain_find_load⟧",
     "description": "⟦ships.drone_desc⟧",
     "required_list": [
      "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
@@ -2447,10 +2457,10 @@
      "⟦missions.mission_recon_flight_name⟧",
      "⟦missions.mission_find_salvage_name⟧",
      "⟦missions.mission_data_sweep_name⟧",
-     "⟦missions.mission_long_range_expedition_name⟧",
-     "⟦techtree.gain_find_load⟧"
+     "⟦missions.mission_long_range_expedition_name⟧"
     ],
     "unlocks_next": [],
+    "salvage": "⟦techtree.gain_find_load⟧",
     "description": "⟦ships.drone_desc⟧",
     "required_list": [
      "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
@@ -2565,10 +2575,10 @@
      "⟦missions.mission_recon_flight_name⟧",
      "⟦missions.mission_find_salvage_name⟧",
      "⟦missions.mission_data_sweep_name⟧",
-     "⟦missions.mission_long_range_expedition_name⟧",
-     "⟦techtree.gain_find_load⟧"
+     "⟦missions.mission_long_range_expedition_name⟧"
     ],
     "unlocks_next": [],
+    "salvage": "⟦techtree.gain_find_load⟧",
     "description": "⟦ships.drone_desc⟧",
     "required_list": [
      "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
@@ -2670,10 +2680,10 @@
      "⟦missions.mission_recon_flight_name⟧",
      "⟦missions.mission_find_salvage_name⟧",
      "⟦missions.mission_data_sweep_name⟧",
-     "⟦missions.mission_long_range_expedition_name⟧",
-     "⟦techtree.gain_find_load⟧"
+     "⟦missions.mission_long_range_expedition_name⟧"
     ],
     "unlocks_next": [],
+    "salvage": "⟦techtree.gain_find_load⟧",
     "description": "⟦ships.drone_desc⟧",
     "required_list": [
      "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
@@ -2795,13 +2805,13 @@
      {
       "key": "trust",
       "label": "⟦resources.res_trust⟧",
-      "detail": "+2",
-      "reason": "⟦resources.popup_trust_events⟧ +1",
+      "detail": "+1",
+      "reason": "⟦resources.popup_trust_events⟧ +1, ⟦resources.popup_trust_homesick⟧ -1",
       "tone": "good",
       "band_from": "stable",
       "band_to": "stable",
       "from": 55,
-      "to": 57
+      "to": 56
      },
      {
       "label": "⟦resources.res_credits⟧",
@@ -2851,6 +2861,8 @@
     {
      "revealed": true,
      "label": "⟦run.task_nexus_delivery|{\"target\":\"6\",\"interval\":\"12\",\"packet_regolith\":\"60\",\"packet_organics\":\"40\",\"packet_compounds\":\"6\"}⟧",
+     "name": "⟦run.task_nexus_delivery|{\"target\":\"6\",\"interval\":\"12\",\"packet_regolith\":\"60\",\"packet_organics\":\"40\",\"packet_compounds\":\"6\"}⟧",
+     "text": "",
      "current": 0,
      "target": 6,
      "done": false
@@ -2937,8 +2949,8 @@
       "tone": "neutral",
       "band_from": "stable",
       "band_to": "stable",
-      "from": 57,
-      "to": 57
+      "from": 56,
+      "to": 56
      },
      {
       "label": "⟦resources.res_credits⟧",
@@ -2988,6 +3000,8 @@
     {
      "revealed": true,
      "label": "⟦run.task_nexus_delivery|{\"target\":\"6\",\"interval\":\"12\",\"packet_regolith\":\"60\",\"packet_organics\":\"40\",\"packet_compounds\":\"6\"}⟧",
+     "name": "⟦run.task_nexus_delivery|{\"target\":\"6\",\"interval\":\"12\",\"packet_regolith\":\"60\",\"packet_organics\":\"40\",\"packet_compounds\":\"6\"}⟧",
+     "text": "",
      "current": 0,
      "target": 6,
      "done": false
@@ -3074,8 +3088,8 @@
       "tone": "neutral",
       "band_from": "stable",
       "band_to": "stable",
-      "from": 57,
-      "to": 57
+      "from": 56,
+      "to": 56
      },
      {
       "label": "⟦resources.res_credits⟧",
@@ -3125,6 +3139,8 @@
     {
      "revealed": true,
      "label": "⟦run.task_nexus_delivery|{\"target\":\"6\",\"interval\":\"12\",\"packet_regolith\":\"60\",\"packet_organics\":\"40\",\"packet_compounds\":\"6\"}⟧",
+     "name": "⟦run.task_nexus_delivery|{\"target\":\"6\",\"interval\":\"12\",\"packet_regolith\":\"60\",\"packet_organics\":\"40\",\"packet_compounds\":\"6\"}⟧",
+     "text": "",
      "current": 0,
      "target": 6,
      "done": false
@@ -3132,6 +3148,8 @@
     {
      "revealed": true,
      "label": "⟦run.task_research_lead|{\"target\":\"18\"}⟧",
+     "name": "⟦run.task_research_lead|{\"target\":\"18\"}⟧",
+     "text": "",
      "current": 0,
      "target": 18,
      "done": false
@@ -3211,8 +3229,8 @@
       "tone": "neutral",
       "band_from": "stable",
       "band_to": "stable",
-      "from": 57,
-      "to": 57
+      "from": 56,
+      "to": 56
      },
      {
       "label": "⟦resources.res_credits⟧",
@@ -3262,6 +3280,8 @@
     {
      "revealed": true,
      "label": "⟦run.task_nexus_delivery|{\"target\":\"6\",\"interval\":\"12\",\"packet_regolith\":\"60\",\"packet_organics\":\"40\",\"packet_compounds\":\"6\"}⟧",
+     "name": "⟦run.task_nexus_delivery|{\"target\":\"6\",\"interval\":\"12\",\"packet_regolith\":\"60\",\"packet_organics\":\"40\",\"packet_compounds\":\"6\"}⟧",
+     "text": "",
      "current": 0,
      "target": 6,
      "done": false
@@ -3269,6 +3289,8 @@
     {
      "revealed": true,
      "label": "⟦run.task_research_lead|{\"target\":\"18\"}⟧",
+     "name": "⟦run.task_research_lead|{\"target\":\"18\"}⟧",
+     "text": "",
      "current": 0,
      "target": 18,
      "done": false
@@ -3348,8 +3370,8 @@
       "tone": "neutral",
       "band_from": "stable",
       "band_to": "stable",
-      "from": 57,
-      "to": 57
+      "from": 56,
+      "to": 56
      },
      {
       "label": "⟦resources.res_credits⟧",
@@ -3399,6 +3421,8 @@
     {
      "revealed": true,
      "label": "⟦run.task_nexus_delivery|{\"target\":\"6\",\"interval\":\"12\",\"packet_regolith\":\"60\",\"packet_organics\":\"40\",\"packet_compounds\":\"6\"}⟧",
+     "name": "⟦run.task_nexus_delivery|{\"target\":\"6\",\"interval\":\"12\",\"packet_regolith\":\"60\",\"packet_organics\":\"40\",\"packet_compounds\":\"6\"}⟧",
+     "text": "",
      "current": 0,
      "target": 6,
      "done": false
@@ -3406,6 +3430,8 @@
     {
      "revealed": true,
      "label": "⟦run.task_research_lead|{\"target\":\"18\"}⟧",
+     "name": "⟦run.task_research_lead|{\"target\":\"18\"}⟧",
+     "text": "",
      "current": 0,
      "target": 18,
      "done": false
@@ -3485,8 +3511,8 @@
       "tone": "neutral",
       "band_from": "stable",
       "band_to": "stable",
-      "from": 57,
-      "to": 57
+      "from": 56,
+      "to": 56
      },
      {
       "label": "⟦resources.res_credits⟧",
@@ -3536,6 +3562,8 @@
     {
      "revealed": true,
      "label": "⟦run.task_nexus_delivery|{\"target\":\"6\",\"interval\":\"12\",\"packet_regolith\":\"60\",\"packet_organics\":\"40\",\"packet_compounds\":\"6\"}⟧",
+     "name": "⟦run.task_nexus_delivery|{\"target\":\"6\",\"interval\":\"12\",\"packet_regolith\":\"60\",\"packet_organics\":\"40\",\"packet_compounds\":\"6\"}⟧",
+     "text": "",
      "current": 0,
      "target": 6,
      "done": false
@@ -3543,6 +3571,8 @@
     {
      "revealed": true,
      "label": "⟦run.task_research_lead|{\"target\":\"18\"}⟧",
+     "name": "⟦run.task_research_lead|{\"target\":\"18\"}⟧",
+     "text": "",
      "current": 0,
      "target": 18,
      "done": false
@@ -3775,10 +3805,10 @@
       "⟦missions.mission_recon_flight_name⟧",
       "⟦missions.mission_find_salvage_name⟧",
       "⟦missions.mission_data_sweep_name⟧",
-      "⟦missions.mission_long_range_expedition_name⟧",
-      "⟦techtree.gain_find_load⟧"
+      "⟦missions.mission_long_range_expedition_name⟧"
      ],
      "unlocks_next": [],
+     "salvage": "⟦techtree.gain_find_load⟧",
      "description": "⟦ships.drone_desc⟧",
      "required_list": [
       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
@@ -4381,6 +4411,8 @@
   "broken": false,
   "hangarMaxLevel": 3,
   "maxShipStatus": 20,
+  "damagedThresholdPct": 0.66,
+  "criticalThresholdPct": 0.33,
   "yieldPerLevelPct": 5,
   "trainingMaxLevel": 5,
   "trainingBuildingGate": {

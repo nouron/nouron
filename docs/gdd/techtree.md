@@ -8,16 +8,11 @@
 
 Der Techtree ist die **Übersicht** über Gebäude, Kenntnisse, Schiffe und Berater einer Kolonie: Was gibt es, was ist offen, was fehlt noch, wie hängt es zusammen? In einer halben Minute soll klar sein, was als Nächstes möglich ist.
 
-Gehandelt wird woanders, jede Aktion hat genau einen Ort:
+Im Techtree wird auch gehandelt. Jede Karte ist dieselbe wie auf dem Bildschirm, zu dem sie gehört, und trägt dieselben Knöpfe: reparieren und ausbauen, forschen, Schiffe anfordern und entsenden, Berater einstellen und befördern. Nur was ein Feld braucht (einen Bauplatz wählen, den Harvester verlegen), geschieht auf der Koloniekarte.
 
-| Aktion | Ort |
-|---|---|
-| bauen, ausbauen, reparieren, zurückbauen | Karte der Kolonie |
-| forschen | Labor-Bildschirm |
-| Schiffe und Missionen | Hangar |
-| Berater einstellen und befördern | Berater-Bildschirm |
+Ansichten zeigen nur die Einträge eines Bereichs: Baumeister (Gebäude), Analytiker (Kenntnisse), Raumfahrer (Schiffe) und Berater. Die Ansicht des Analytikers braucht ein arbeitendes Labor, die des Raumfahrers einen arbeitenden Hangar. Ohne Labor wird in der Gesamtansicht geforscht.
 
-Der Techtree beantwortet die Frage „Was kommt als Nächstes, und was brauche ich dafür?“ und führt von jeder offenen Karte an den passenden Ort. Alle Einträge sind von Anfang an sichtbar, auch die gesperrten.
+Der Techtree beantwortet die Frage „Was kommt als Nächstes, und was brauche ich dafür?“. Alle Einträge sind von Anfang an sichtbar, auch die gesperrten.
 
 ---
 
@@ -70,7 +65,7 @@ Ein Klick auf einen Eintrag öffnet seine Karte. Sie ist nur zum Lesen da:
 - **Kenntnisse:** Beschreibung, Wirkung, Voraussetzungen. Weiter geht es ins Labor.
 - **Schiffe und Berater:** Voraussetzung und Aufgabe. Weiter geht es in den Hangar oder zu den Beratern.
 
-**Ohne Analytik-Labor** zeigen Techtree und Labor-Bildschirm den Forschungsfortschritt nur in Worten. Erreichte Stufen und ihre Wirkung stehen genau da. Angefangener Fortschritt trägt im Techtree ein Zeichen. Im Labor-Bildschirm erklärt ein Hinweis, dass die Zahlen mit dem Labor kommen. Er empfiehlt es nicht, denn alle drei Eröffnungen sind gleichwertig.
+**Ohne Analytik-Labor** zeigt der Techtree den Forschungsfortschritt nur in Worten. Erreichte Stufen und ihre Wirkung stehen genau da. Angefangener Fortschritt trägt im Techtree ein Zeichen. Auf der Karte erklärt ein Hinweis, dass die Zahlen mit dem Labor kommen. Er empfiehlt es nicht, denn alle drei Eröffnungen sind gleichwertig.
 
 ---
 

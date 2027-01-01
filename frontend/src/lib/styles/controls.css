@@ -215,7 +215,7 @@
 
 /* ── Bars ────────────────────────────────────────────────────────────────────
  * Sunken track, filled with a striped, lit bar. The fill keeps the colour of its own rule. */
-:is(.cc-nexus-debt-bar, .hangar-status-track, .hangar-construction-bar, .cantina-relation__bar, .tile-bar-wrap) {
+:is(.cc-nexus-debt-bar, .cantina-relation__bar, .tile-bar-wrap) {
     height: 12px !important;
     padding: 2px;
     border: 1px solid var(--color-border-strong);
@@ -223,7 +223,7 @@
     background: var(--color-recessed) !important;
     box-shadow: var(--shadow-inset);
 }
-:is(.cc-nexus-debt-bar-fill, .hangar-status-fill, .cantina-relation__bar > span, .tile-bar) {
+:is(.cc-nexus-debt-bar-fill, .cantina-relation__bar > span, .tile-bar) {
     border-radius: 0 !important;
     background-image: var(--gloss-bar) !important;
     transition: width 0.4s var(--ease-out);
@@ -431,7 +431,7 @@ html:root :is(.cantina-modal-close, .mobile-sheet__close):hover::before {
 }
 
 /* Selectable rows and cards: an accent marker slides in from the left, like a cursor on a list. */
-:is(.building-list-item, .cc-card-link, .nexusdb-item-title) {
+:is(.building-list-item, .nexusdb-item-title) {
     transition:
         box-shadow 0.18s var(--ease-out),
         translate 0.18s var(--ease-out),
@@ -439,12 +439,12 @@ html:root :is(.cantina-modal-close, .mobile-sheet__close):hover::before {
         border-color var(--duration-fast);
 }
 @media (hover: hover) {
-    :is(.building-list-item, .cc-card-link):hover:not(.building-list-item--disabled) {
+    .building-list-item:hover:not(.building-list-item--disabled) {
         box-shadow: inset 3px 0 0 var(--color-accent);
         translate: 2px 0;
     }
 }
-:is(.building-list-item, .cc-card-link):active:not(.building-list-item--disabled) {
+.building-list-item:active:not(.building-list-item--disabled) {
     translate: 2px 1px;
 }
 
@@ -478,7 +478,7 @@ main :is(h1, h2) {
 }
 
 /* Level and progress tracks fill up from zero when they appear. */
-:is(.cantina-relation__bar > span, .cc-nexus-debt-bar-fill, .hangar-status-fill, .tile-bar) {
+:is(.cantina-relation__bar > span, .cc-nexus-debt-bar-fill, .tile-bar) {
     animation: ds-fill-in 0.7s var(--ease-out) backwards;
 }
 @keyframes ds-fill-in {
@@ -570,6 +570,14 @@ main :is(h1, h2) {
     gap: 0.4rem;
     text-decoration: none;
 }
+.tab-count {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: var(--radius-pill);
+    background: var(--color-accent-tint);
+    color: var(--color-accent);
+}
 .plain-tab--active {
     color: var(--color-accent);
     font-weight: 600;
@@ -604,23 +612,6 @@ main :is(h1, h2) {
 /* Phone detail sheets show their facts like the advisor card does: a scan line over the picture, values typed in. */
 /* Own rules, not added to the :is() lists above: the extra class would raise their specificity over the
    advisor card's own portrait layout. */
-.mobile-sheet .building-detail-img-wrap {
-    position: relative;
-    overflow: hidden;
-    height: auto;
-}
-.mobile-sheet .building-detail-img-wrap::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 2px;
-    background: #c4c4ce; /* light grey: a quiet detail, not a signal */
-    opacity: 0;
-    pointer-events: none;
-    animation: advisor-scan 7s linear infinite;
-}
 .mobile-sheet .entity-info__facts dd {
     animation: advisor-type 0.5s steps(24) 0.15s backwards; /* no clip left behind: popovers open out of these rows */
 }
@@ -657,7 +648,7 @@ main :is(h1, h2) {
 
 
 /* Numbers that are read as values: instrument lettering. */
-:is(.res-amount, .ap-ring__n, .sol-report__counter, .lobby-highscore-score, .phase-criteria__count, .run-result__score-value, .hangar-stat-value) {
+:is(.res-amount, .ap-ring__n, .sol-report__counter, .lobby-highscore-score, .phase-criteria__count, .run-result__score-value) {
     font-family: var(--font-mono);
     font-weight: 700;
 }

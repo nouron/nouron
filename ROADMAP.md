@@ -8,7 +8,7 @@ Ideen ohne Termin: [`docs/ideenpool.md`](docs/ideenpool.md) · Erledigtes: [`doc
 
 ## Braucht den Owner
 
-- [ ] **Playtest vom 2026-12-29 veröffentlichen** — Commit, PR und Merge auf `master`, danach Test auf Staging: Bergung in Ladungen, Missionen mit einem Klick, Labor und Techtree getrennt, neue Bauplatz-Regeln.
+- [ ] **Playtest vom 2026-12-29 veröffentlichen** — Commit, PR und Merge auf `master`, danach Test auf Staging: Bergung in Ladungen, Missionen mit einem Klick, Techtree mit Ansichten und Aktionen, neue Bauplatz-Regeln.
 - [ ] **Urteil zum Sturmschaden** — 50 % laufen auf Probe, in der Messung ohne spürbare Wirkung auf die Siege (M33). Owner 2026-12-30: gut, aber sehr stark; gut gepflegte Gebäude gehen seitdem nicht mehr kaputt, das bitte im nächsten Playtest mitbeurteilen.
 - [ ] **Ausbaukosten im Playtest beurteilen** (Owner 2026-12-30) — Die Kommandozentrale ist in den späten Stufen billiger, andere Gebäude brauchen je Stufe mehr AP. Messung M40/M41 in `2026-12-29-messung-funde-felder.md`.
 - [ ] **T69 Rat der Berater** — gebaut, wartet auf den Playtest. Ob Labor- und Hangar-Spieler dasselbe Problem haben wie Cantina-Spieler, ist unbelegt (`docs/gdd/onboarding.md` §16.2).
@@ -60,7 +60,8 @@ Ideen ohne Termin: [`docs/ideenpool.md`](docs/ideenpool.md) · Erledigtes: [`doc
 - [ ] **T62 Letzte Spielgrafiken** — Icons für Funde auf der Karte (heute Kreise), rote Streifen am Hangar-Tor. Braucht Higgsfield-Credits.
 - [ ] **Datenarchiv** — Nexus-DB und Codex zusammenführen, entschieden, nicht umgesetzt (`2026-11-08-nexusdb-codex-zusammenfuehren-entwurf.md`).
 - [ ] **T43-C7 Sol-Übersicht aufräumen** — Details in der Kommandozentrale einsehbar. Vor Beginn mit dem heutigen Stand abgleichen.
-- [ ] **A1 Kommandozentrale: Restzeit je Baustelle und AP-Verwendung** — Dazu soll man sehen, wie viele AP die Reparatur bindet und ob sich ein Projekt bis zum Run-Ende noch lohnt (GDD §13.4).
+- [ ] **A1 Kommandozentrale: Restzeit je Baustelle und AP-Verwendung** — Dazu soll man sehen, wie viele AP die Reparatur bindet und ob sich ein Projekt bis zum Run-Ende noch lohnt (GDD §13.4). Platz dafür ist auf der Karte „Lage“.
+- [ ] **Kommandozentrale: Hintergrundbild** (Owner 2027-01-01) — Ein breites Bild hinter den drei Karten, das beim Wischen mitwandert wie in der Cantina. Der freie Streifen darüber ist in `command_center.css` als `--cc-picture` vorbereitet; danach ADR 0001 um die Größe ergänzen.
 - [ ] **T67 Zurück-Taste bei „Sol beenden“ am echten Handy prüfen** — dort auch „Spielstand sichern“ testen.
 
 ### Veröffentlichung

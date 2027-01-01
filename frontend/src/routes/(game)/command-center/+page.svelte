@@ -2,19 +2,20 @@
 	import ResText from '#lib/components/ResText.svelte';
 	import Res from '#lib/components/Res.svelte';
 	import '#lib/styles/command_center.css';
-	import '#lib/styles/colony-view.css';
 	import { onMount } from 'svelte';
 	import { showToast } from '#lib/stores/toast.ts';
 	import { api, ApiError } from '#lib/stores/api.ts';
 	import { refreshShell, shell } from '#lib/stores/shell.ts';
 	import { t } from '#lib/i18n.ts';
 	import Button from '#lib/components/Button.svelte';
+	import MobileSheet from '#lib/components/MobileSheet.svelte';
+	import { Carousel } from '#lib/carousel.svelte.ts';
 
-	type Criterion = { label: string; done: boolean; current: number; target: number; revealed?: boolean };
+	/** Phase 1 has a label only, the run objectives a name and what to do. */
+	type Task = { label: string | null; name?: string; text?: string; done: boolean; current: number; target: number; revealed?: boolean };
 	type PriceRow = { price: number; base: number };
 	type Data = {
-		colonists: { colonists: number; employed: number; free: number; unfilled: number };
-		phaseProgress: { phase: number; criteria?: Criterion[]; objectives?: Criterion[] };
+		phaseProgress: { phase: number; criteria?: Task[]; objectives?: Task[] };
 		stipendTiers: { key: string; cost: number; trust: number }[];
 		homeChannel: {
 			status: 'ready' | 'open' | 'pause';
@@ -35,19 +36,8 @@
 		nexusDebt: number;
 		nexusDebtMax: number;
 		nexusDebtTone: 'neutral' | 'warning' | 'danger';
-		totalBuildings: number;
-		damagedBuildings: {
-			building_id: number;
-			instance_id: number;
-			building_key: string;
-			label: string;
-			status_points: number;
-			max_status_points: number;
-			tile_x: number | null;
-			tile_y: number | null;
-		}[];
+		damagedBuildings: { building_id: number; instance_id: number; label: string }[];
 		lastSolDeltas: Record<string, number> | null;
-		advisors: { type_key: string | null; name: string; rank_name: string; ap_per_tick: number }[];
 		// T59 F3: amounts (delta, following, sum, cap) only with a science lab (trustNumbersVisible).
 		trustEvents: { tick: number; description: string; delta?: number; following?: number[] }[];
 		trustEventsSum?: number;
@@ -77,12 +67,10 @@
 			arrears: number;
 			loan: { done: number; target: number };
 			share: { done: number; target: number };
-			debt: number;
-			debt_after: number;
 			credits: number;
 			upkeep_risk: boolean;
 		} | null;
-		// Hunger forewarning: status ok | draining | short; penalty is null without a science lab.
+		// Hunger forewarning: ok | draining (stock nearly gone) | short; penalty is null without a science lab.
 		foodOutlook: {
 			status: 'ok' | 'draining' | 'short';
 			sols_left: number | null;
@@ -98,6 +86,8 @@
 			buildings: { building_id: number; instance_id: number; building_key: string; label: string; secured: boolean }[];
 		} | null;
 		nexusImport: {
+			/** Sols until Regolith or Organika arrive; Werkstoffe come at once. */
+			delivery_sols: number;
 			resources: Record<string, PriceRow>;
 			advantage_view: { lines: { label: string; percent_text: string }[]; hints: string[] };
 		};
@@ -106,35 +96,51 @@
 
 	let d = $state<Data | null>(null);
 	let loadError = $state('');
-	let importAmount = $state(10);
-	let delayedResource = $state(3);
-	let delayedAmount = $state(10);
+
+	// Three cards side by side: swipe or tab, both move the same.
+	const TABS = ['situation', 'colonists', 'nexus'] as const;
+	const cards = new Carousel(TABS.length, { breakpoint: Infinity, swipeMin: 40, gapPx: 12 });
+	const plural = (key: string, n: number, name: string) => (n === 1 ? t(`${key}_one`) : t(key, { [name]: n }));
+
+	// Floating cards over the page: securing buildings and buying from the Nexus.
+	let sheet = $state<'storm' | 'import' | null>(null);
+	let importFor = $state<'supply' | null>(null);
+	let good = $state(4);
+	let amount = $state(10);
+	function openImport(id: number, reason: 'supply' | null = null) {
+		good = id;
+		importFor = reason;
+		sheet = 'import';
+	}
 
 	const RES_LABELS: Record<number, string> = {
 		3: 'resources.res_regolith',
 		4: 'resources.res_werkstoffe',
 		5: 'resources.res_organika'
 	};
-	const BALANCE: [string, string][] = [
-		['regolith', 'res_regolith'],
-		['werkstoffe', 'res_werkstoffe'],
-		['organika', 'res_organika'],
-		['credits', 'res_credits'],
-		['trust', 'res_trust']
+	const BALANCE: [string, string, string][] = [
+		['regolith', 'Rg', 'res_regolith'],
+		['organika', 'Or', 'res_organika'],
+		['werkstoffe', 'Co', 'res_werkstoffe'],
+		['credits', 'Cr', 'res_credits'],
+		['trust', 'Tr', 'res_trust']
 	];
 	const RES_CHIPS: Record<number, string> = { 3: 'Rg', 4: 'Co', 5: 'Or' };
 	const fmt = (n: number) => n.toLocaleString('de-DE');
 	const signed = (n: number) => (n > 0 ? '+' : '') + n;
 	const price = (id: number) => d?.nexusImport.resources[id]?.price ?? 0;
 	const credits = $derived($shell?.resource_bar_possessions?.[1]?.amount ?? Infinity);
-	const importCost = $derived((importAmount || 0) * price(4));
-	const delayedCost = $derived((delayedAmount || 0) * price(delayedResource));
+	const cost = $derived((amount || 0) * price(good));
 	const locked = $derived((d?.uplinkLevel ?? 0) < 1);
 	const lockedText = $derived(t(d?.uplinkBroken ? 'colony.nexus_uplink_broken' : 'colony.nexus_import_uplink_required'));
 	const sources = $derived(
 		d?.nexusImport.advantage_view.lines.map((l) => `${l.label} ${l.percent_text}`).join(', ') ?? ''
 	);
-
+	const tasks = $derived((d?.phaseProgress.phase === 1 ? d.phaseProgress.criteria : d?.phaseProgress.objectives) ?? []);
+	const left = $derived(d ? Math.max(0, d.solLimit - d.currentSol) : 0);
+	const sendable = $derived(!locked && !!d?.nexusDelivery?.ready && d.nexusDelivery.goods.every((g) => g.have >= g.need));
+	const payable = $derived(!locked && !!d?.nexusRepayment?.ready && d.nexusRepayment.credits >= d.nexusRepayment.due);
+	const nexusReady = $derived(Number(sendable) + Number(payable));
 
 	// Locks every purchase button while a request runs: a double click must not pay twice.
 	let busy = $state(false);
@@ -155,7 +161,9 @@
 	// Kolonisten-Zulage: the trust effect lands with the next Sol; credits change now.
 	async function stipend(tier: string) {
 		const res = await post('/colony/stipend', { tier }, 'colony.stipend_error');
-		if (res) showToast(t('colony.stipend_success', { cost: res.cost as number }), 'info');
+		if (!res) return;
+		showToast(t('colony.stipend_success', { cost: res.cost as number }), 'info');
+		load();
 	}
 
 	// Home channel: the line of the Uplink Station goes to the colonists, the trust rises with the next Sol.
@@ -163,32 +171,26 @@
 		const res = await post('/colony/home-channel', {}, 'colony.home_channel_error');
 		if (!res) return;
 		showToast(t('colony.home_channel_success'), 'info');
-		await load();
+		load();
 	}
 
-	async function importCompounds() {
-		if (!importAmount || importAmount < 1) return;
-		const res = await post('/colony/nexus/import-compounds', { amount: importAmount }, 'colony.nexus_import_error');
-		if (res) showToast(t('colony.nexus_import_success', { amount: res.amount as number, cost: res.cost as number }), 'info');
-	}
-
-	// Delayed import: paid now, delivered after N Sols by the game tick.
-	async function importDelayed() {
-		if (!delayedAmount || delayedAmount < 1) return;
+	// Werkstoffe arrive at once; Regolith and Organika are paid now and delivered by a later Sol.
+	async function buy() {
+		if (!amount || amount < 1) return;
+		const now = good === 4;
 		const res = await post(
-			'/colony/nexus/import-delayed',
-			{ resource_id: delayedResource, amount: delayedAmount },
-			'colony.nexus_import_delayed_error'
+			now ? '/colony/nexus/import-compounds' : '/colony/nexus/import-delayed',
+			now ? { amount } : { resource_id: good, amount },
+			now ? 'colony.nexus_import_error' : 'colony.nexus_import_delayed_error'
 		);
-		if (res)
-			showToast(
-				t('colony.nexus_import_delayed_success', {
-					amount: res.amount as number,
-					ticks: res.delivery_ticks as number,
-					cost: res.cost as number
-				}),
-				'info'
-			);
+		if (!res) return;
+		sheet = null;
+		const paid = { amount: res.amount as number, cost: res.cost as number };
+		showToast(
+			now ? t('colony.nexus_import_success', paid) : t('colony.nexus_import_delayed_success', { ...paid, ticks: res.delivery_ticks as number }),
+			'info'
+		);
+		load();
 	}
 
 	// Goods leave at once; the card, stocks and objective counter are reloaded.
@@ -226,89 +228,284 @@
 	onMount(load);
 </script>
 
-{#snippet prices(ids: number[])}
-	{#if d}
-		<ul class="cc-nexus-prices">
-			{#each ids as id (id)}
-				{@const row = d.nexusImport.resources[id]}
-				<li class="cc-nexus-price">
-					<span class="cc-nexus-price-name">{t(RES_LABELS[id])}</span>
-					{#if row.price < row.base}<s class="cc-nexus-price-base">{row.base}</s>{/if}
-					<strong class="cc-nexus-price-final"><ResText text={t('colony.nexus_import_price_each', { price: row.price })} /></strong>
-				</li>
-			{/each}
-		</ul>
-		{#if sources}
-			<p class="cc-card-hint cc-nexus-price-sources">{t('colony.nexus_import_price_sources', { sources })}</p>
-		{/if}
-		{#each d.nexusImport.advantage_view.hints as hint, i (i)}
-			<p class="cc-card-hint cc-nexus-price-hint"><ResText text={hint} /></p>
-		{/each}
-	{/if}
+{#snippet warning(icon: string, title: string, text: string)}
+	<i class="bi bi-{icon}" aria-hidden="true"></i>
+	<span><strong><ResText text={title} /></strong><ResText {text} /></span>
+	<i class="bi bi-chevron-right" aria-hidden="true"></i>
 {/snippet}
 
 {#if loadError}<p class="error load-error" role="alert">{loadError}</p>{/if}
 
 {#if d}
-	<div class="cc-dashboard">
+	<div class="cc-page">
 		<h1 class="sr-only">{t('command_center.nav_label')}</h1>
-		<!-- Widget 1: phase goals -->
-		<article class="cc-card">
-			<h3 class="cc-card-title">{t('command_center.widget_phase_title')}</h3>
-			<ul class="phase-dialog-criteria">
-				{#each (d.phaseProgress.phase === 1 ? d.phaseProgress.criteria : d.phaseProgress.objectives) ?? [] as c, i (i)}
-					{@const hidden = d.phaseProgress.phase !== 1 && !c.revealed}
-					<li class="phase-criteria__item" class:phase-criteria__item--done={c.done}>
-						<span class="phase-criteria__check">{c.done ? '✓' : '○'}</span>
-						<span class="phase-criteria__label">{hidden ? t('colony.sol_report_phase2_objective_hidden') : c.label}</span>
-						{#if !c.done && !hidden}<span class="phase-criteria__count">{c.current}/{c.target}</span>{/if}
-					</li>
-				{/each}
-			</ul>
-		</article>
+		<div class="tab-bar" role="tablist">
+			{#each TABS as name, i (name)}
+				<button
+					type="button"
+					role="tab"
+					class="plain-tab"
+					class:plain-tab--active={cards.index === i}
+					aria-selected={cards.index === i}
+					onclick={() => cards.goTo(i)}
+					>{t(`command_center.tab_${name}`)}
+					{#if name === 'nexus' && nexusReady}<span class="tab-count" role="img" aria-label={t('command_center.tab_nexus_ready')}>{nexusReady}</span>{/if}</button
+				>
+			{/each}
+		</div>
 
-		<!-- Widget 1b: run objective delivery order, only while it is open -->
-		{#if d.nexusDelivery}
-			{@const order = d.nexusDelivery}
-			{@const sendable = !locked && order.ready && order.goods.every((g) => g.have >= g.need)}
-			<article class="cc-card">
-				<h3 class="cc-card-title">{t('colony.nexus_delivery_title')}</h3>
-				<p class="cc-stat">{t('colony.nexus_delivery_progress', { done: order.done, target: order.target })}</p>
-				<p class="cc-card-hint">{t('colony.nexus_delivery_hint', { interval: order.interval })}</p>
-				<p class="cc-chip-row">
-					{#each order.goods as good (good.resource_id)}
-						<Res
-							res={RES_CHIPS[good.resource_id]}
-							amount="{fmt(good.have)} / {fmt(good.need)}"
-							class={good.have < good.need ? 'res-chip--danger' : ''}
-						/>
-					{/each}
-				</p>
-				{#if locked}<p class="cc-card-hint cc-card-hint--warning"><ResText text={lockedText} /></p>{/if}
-				<!-- The warning only matters while sending is actually possible. -->
-				{#if sendable && order.hunger_risk}<p class="cc-card-hint cc-card-hint--warning">{t('colony.nexus_delivery_hunger_warning')}</p>{/if}
-				{#if !order.ready}<p class="cc-card-hint">{t('colony.nexus_delivery_next', { sol: order.next_sol })}</p>{/if}
-				<Button disabled={busy || !sendable} onclick={deliver}>{t('colony.nexus_delivery_confirm')}</Button>
-			</article>
-		{/if}
+		<div class="carousel-wrapper" {@attach cards.attach}>
+			<!-- svelte-ignore a11y_no_static_element_interactions (swipe is a touch shortcut; the tabs do the same) -->
+			<div class="carousel-viewport" ontouchstart={cards.touchstart} ontouchmove={cards.touchmove} ontouchend={cards.touchend}>
+				<div class="carousel-track" style={cards.trackStyle}>
+					<!-- 1: how the run stands, what needs attention, what to do -->
+					<article class="cc-card">
+						<h2 class="cc-card-title">{t('command_center.tab_situation')}</h2>
+						<p class="cc-stat">{left === 0 ? t('command_center.sols_left_none') : plural('command_center.sols_left', left, 'count')}</p>
 
-		<!-- Widget 1e: storm front, only while a warning is pending -->
-		{#if d.stormFront}
-			{@const front = d.stormFront}
-			<article class="cc-card">
-				<h3 class="cc-card-title">{t('colony.storm_front_title')}</h3>
-				<p class="cc-card-hint cc-card-hint--warning">
-					{front.sols_left === 1 ? t('colony.storm_front_lead_one') : t('colony.storm_front_lead', { sols: front.sols_left })}
-				</p>
-				<p class="cc-card-hint">{t('colony.storm_front_cap', { left: front.cap_left })}</p>
-				<ul class="cc-list">
+						{#if d.foodOutlook.status !== 'ok'}
+							{@const food = d.foodOutlook}
+							<button type="button" class="cc-warning plain" onclick={() => openImport(5, 'supply')}>
+								{#if food.status === 'short'}
+									{@render warning(
+										'exclamation-triangle',
+										t('command_center.warn_food_short', { unfed: food.unfed, need: food.need }),
+										food.penalty === null ? t('colony.food_outlook_penalty_unknown') : t('colony.food_outlook_penalty', { penalty: food.penalty })
+									)}
+								{:else}
+									{@render warning('exclamation-triangle', plural('command_center.warn_food_draining', food.sols_left ?? 0, 'sols'), t('command_center.warn_food_harvest'))}
+								{/if}
+							</button>
+						{/if}
+						{#if d.stormFront}
+							<button type="button" class="cc-warning plain" onclick={() => (sheet = 'storm')}>
+								{@render warning('wind', plural('command_center.warn_storm', d.stormFront.sols_left, 'sols'), t('colony.storm_front_cap', { left: d.stormFront.cap_left }))}
+							</button>
+						{/if}
+						{#if d.damagedBuildings.length}
+							{@const first = d.damagedBuildings[0]}
+							<a class="cc-warning plain" href="/colony?building={first.building_id}&instance={first.instance_id}">
+								{@render warning(
+									'tools',
+									plural('command_center.warn_damage', d.damagedBuildings.length, 'count'),
+									[...new Set(d.damagedBuildings.map((b) => b.label))].join(', ')
+								)}
+							</a>
+						{/if}
+
+						<h3 class="cc-card-sub">{t('command_center.tasks_title')}</h3>
+						<ul class="cc-tasks">
+							{#each tasks as task, i (i)}
+								{@const hidden = d.phaseProgress.phase !== 1 && !task.revealed}
+								<li class:cc-task--done={task.done}>
+									<div>
+										{#if hidden}{t('colony.sol_report_phase2_objective_hidden')}
+										{:else}
+											<strong><ResText text={task.name ?? task.label ?? ''} /></strong>
+											{#if task.text && !task.done}<span><ResText text={task.text} /></span>{/if}
+										{/if}
+									</div>
+									{#if task.done}<i class="bi bi-check-lg" role="img" aria-label={t('command_center.task_done')}></i>
+									{:else if !hidden}<span class="cc-task-count">{task.current}/{task.target}</span>{/if}
+								</li>
+							{/each}
+						</ul>
+
+						<h3 class="cc-card-sub">{t('command_center.balance_title')}</h3>
+						{#if d.lastSolDeltas === null}
+							<p class="cc-card-hint">{t('command_center.balance_none')}</p>
+						{:else}
+							{@const deltas = d.lastSolDeltas}
+							<ul class="cc-balance">
+								{#each BALANCE.filter(([key]) => key !== 'trust' || d?.trustNumbersVisible) as [key, chip, name] (key)}
+									{@const delta = deltas[key] ?? 0}
+									<li class:cc-good={delta > 0} class:cc-bad={delta < 0}>
+										<Res res={chip} plain label="" amount={signed(delta)} title={t(`resources.${name}`)} />
+									</li>
+								{/each}
+							</ul>
+						{/if}
+					</article>
+
+					<!-- 2: the colonists -->
+					<article class="cc-card">
+						<h2 class="cc-card-title">{t('command_center.tab_colonists')}</h2>
+						<!-- Home channel (GDD §14) -->
+						<section class="cc-section">
+							<h3 class="cc-card-sub">{t('colony.home_channel_title')}</h3>
+							{#if locked}
+								<p class="cc-card-hint cc-card-hint--warning"><ResText text={t(d.uplinkBroken ? 'colony.nexus_uplink_broken' : 'colony.home_channel_locked')} /></p>
+							{:else if d.homeChannel.status === 'open'}
+								<p class="cc-card-hint">{plural('colony.home_channel_left', d.homeChannel.sols_left, 'sols')}</p>
+							{:else if d.homeChannel.status === 'pause'}
+								<p class="cc-card-hint">
+									{t('colony.home_channel_pause', { sol: d.homeChannel.next_sol })}
+									{#if d.homeChannel.fading > 0}{t('colony.home_channel_fading')}{/if}
+								</p>
+							{:else}
+								<p class="cc-card-hint">{t('colony.home_channel_hint', { sols: d.homeChannel.sols, total: fmt(d.homeChannel.total), fade: d.homeChannel.fade })}</p>
+								{#if d.homeChannel.mood_then}
+									<p class="cc-card-hint">
+										{t('colony.home_channel_mood', { now: t(`trust.band_${d.homeChannel.mood_now}`), then: t(`trust.band_${d.homeChannel.mood_then}`) })}
+									</p>
+								{/if}
+								{#if d.homeChannel.debt_risk}<p class="cc-card-hint cc-card-hint--warning">{t('colony.home_channel_debt_warning')}</p>{/if}
+							{/if}
+							{#if !locked}
+								<p class="cc-chip-row">
+									<Res res="Cr" amount="−{d.homeChannel.relay}" />
+									<span class="ap-chip ap-chip--trust-pos">+{d.homeChannel.trust} {t('resources.res_trust')}</span>
+									{t('colony.home_channel_per_sol')}
+								</p>
+							{/if}
+							<Button disabled={busy || locked || d.homeChannel.status !== 'ready'} onclick={openHomeChannel}>{t('colony.home_channel_button')}</Button>
+						</section>
+
+						{#if d.trustEvents.length}
+							<h3 class="cc-card-sub">{t('command_center.trust_events_title')}</h3>
+							<ul class="cc-list">
+								{#each d.trustEvents as e, i (i)}
+									<li class="cc-list-item">
+										<span>
+											{t('command_center.widget_trust_events_sol', { sol: e.tick + 1 })}: <ResText text={e.description} />
+											{#if e.following?.length}
+												<small class="cc-card-hint"
+													>{t('command_center.widget_trust_events_following', { values: e.following.map(signed).join(', ') })}</small
+												>
+											{/if}
+										</span>
+										{#if e.delta !== undefined}
+											<span class="ap-chip {e.delta > 0 ? 'ap-chip--trust-pos' : e.delta < 0 ? 'ap-chip--trust-neg' : 'ap-chip--trust-neu'}"
+												>{signed(e.delta)}</span
+											>
+										{/if}
+									</li>
+								{/each}
+								{#if d.trustEventsSum !== undefined}
+									{@const sum = d.trustEventsSum}
+									{@const cap = d.trustEventCap ?? null}
+									<li class="cc-list-item">
+										<strong>{t('command_center.widget_trust_events_sum')}</strong>
+										<span>
+											{signed(sum)}
+											{#if cap !== null && Math.abs(sum) >= cap}
+												<small class="cc-card-hint">{t('command_center.widget_trust_events_capped', { cap })}</small>
+											{/if}
+										</span>
+									</li>
+								{/if}
+							</ul>
+							{#if !d.trustNumbersVisible}
+								<p class="cc-card-hint"><ResText text={t('resources.popup_trust_numbers_locked')} /></p>
+							{/if}
+						{/if}
+
+						<div class="cc-card-foot">
+							<h3 class="cc-card-sub">{t('colony.stipend_dialog_title')}</h3>
+							<p class="cc-card-hint">{t('colony.stipend_dialog_hint')}</p>
+							<div class="stipend-tiers">
+								{#each d.stipendTiers as tier (tier.key)}
+									<button class="stipend-tier-btn" disabled={busy || credits < tier.cost} onclick={() => stipend(tier.key)}>
+										<strong>{t(`colony.stipend_tier_${tier.key}`)}</strong>
+										<Res res="Cr" label="" amount={tier.cost} class={credits < tier.cost ? 'cost-chip--short' : ''} />
+										<span class="ap-chip ap-chip--trust-pos" title={t('resources.res_trust')}
+											><span class="ap-label"><span class="sr-only">{t('resources.res_trust')}</span></span>+{tier.trust}</span
+										>
+									</button>
+								{/each}
+							</div>
+						</div>
+					</article>
+
+					<!-- 3: everything between the colony and the Nexus -->
+					<article class="cc-card">
+						<h2 class="cc-card-title">{t('command_center.tab_nexus')}</h2>
+						{#if locked}<p class="cc-card-hint cc-card-hint--warning"><ResText text={lockedText} /></p>{/if}
+
+						{#if d.nexusDelivery}
+							{@const order = d.nexusDelivery}
+							<section class="cc-section">
+								<h3 class="cc-card-sub">{t('colony.nexus_delivery_title')}</h3>
+								<p class="cc-stat">{t('colony.nexus_delivery_progress', { done: order.done, target: order.target })}</p>
+								<p class="cc-card-hint">{t('colony.nexus_delivery_hint', { interval: order.interval })}</p>
+								<p class="cc-chip-row">
+									{#each order.goods as g (g.resource_id)}
+										<Res res={RES_CHIPS[g.resource_id]} amount="{fmt(g.have)} / {fmt(g.need)}" class={g.have < g.need ? 'res-chip--danger' : ''} />
+									{/each}
+								</p>
+								<!-- The warning only matters while sending is actually possible. -->
+								{#if sendable && order.hunger_risk}<p class="cc-card-hint cc-card-hint--warning">{t('colony.nexus_delivery_hunger_warning')}</p>{/if}
+								{#if !order.ready}<p class="cc-card-hint">{t('colony.nexus_delivery_next', { sol: order.next_sol })}</p>{/if}
+								<Button disabled={busy || !sendable} onclick={deliver}>{t('colony.nexus_delivery_confirm')}</Button>
+							</section>
+						{/if}
+
+						{#if d.nexusRepayment}
+							{@const loan = d.nexusRepayment}
+							{@const repaid = loan.loan.done >= loan.loan.target}
+							<section class="cc-section">
+								<h3 class="cc-card-sub">{t('colony.nexus_repayment_title')}</h3>
+								<dl class="cc-instalments">
+									<div>
+										<dt>{t('colony.nexus_repayment_loan')}</dt>
+										<dd>
+											{#if repaid}<i class="bi bi-check-lg" aria-hidden="true"></i> {t('colony.nexus_repayment_loan_done')}
+											{:else}{t('colony.nexus_repayment_progress', loan.loan)}{/if}
+										</dd>
+									</div>
+									<div>
+										<dt>{t('colony.nexus_repayment_share')}</dt>
+										<dd>{t('colony.nexus_repayment_progress', loan.share)}</dd>
+									</div>
+								</dl>
+								<p class="cc-card-hint">{t('colony.nexus_repayment_hint', { interval: loan.interval })}</p>
+								{#if loan.arrears > 0}<p class="cc-card-hint cc-card-hint--warning">{t('colony.nexus_repayment_arrears', { due: fmt(loan.due), arrears: fmt(loan.arrears) })}</p>{/if}
+								{#if payable && loan.upkeep_risk}<p class="cc-card-hint cc-card-hint--warning">{t('colony.nexus_repayment_upkeep_warning')}</p>{/if}
+								{#if !loan.ready}<p class="cc-card-hint">{t('colony.nexus_repayment_next', { sol: loan.next_sol })}</p>{/if}
+								<Button disabled={busy || !payable} onclick={repay}>
+									{t(repaid ? 'colony.nexus_repayment_confirm_share' : 'colony.nexus_repayment_confirm')}
+									<Res res="Cr" amount={fmt(loan.due)} class={loan.credits < loan.due ? 'res-chip--danger' : ''} />
+								</Button>
+							</section>
+						{/if}
+
+						{#if d.nexusDebt > 0}
+							<section class="cc-section">
+								<div class="cc-nexus-debt-label">
+									<h3 class="cc-card-sub">{t('command_center.widget_run_nexus_debt')}</h3>
+									<Res res="Cr" amount={fmt(d.nexusDebt)} class={d.nexusDebtTone !== 'neutral' ? `res-chip--${d.nexusDebtTone}` : ''} />
+								</div>
+								<div class="cc-nexus-debt-bar">
+									<div
+										class="cc-nexus-debt-bar-fill cc-nexus-debt-bar-fill--{d.nexusDebtTone}"
+										style="width: {Math.min(100, d.nexusDebtMax > 0 ? (d.nexusDebt / d.nexusDebtMax) * 100 : 0)}%"
+									></div>
+								</div>
+								<p class="cc-card-hint">{t('command_center.widget_run_nexus_debt_limit', { limit: fmt(d.nexusDebtMax) })}</p>
+							</section>
+						{/if}
+
+						<div class="cc-card-foot">
+							<Button disabled={locked} onclick={() => openImport(4)}>{t('command_center.import_open')}</Button>
+						</div>
+					</article>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	{#if d.stormFront}
+		{@const front = d.stormFront}
+		<MobileSheet open={sheet === 'storm'} card fit title={t('colony.storm_front_title')} onclose={() => (sheet = null)}>
+			<div class="cc-sheet">
+				<p>{plural('colony.storm_front_lead', front.sols_left, 'sols')}</p>
+				<p>{t('colony.storm_front_cap', { left: front.cap_left })}</p>
+				<ul class="cc-secure">
 					{#each front.buildings as b (b.building_id + '-' + b.instance_id)}
-						<li class="cc-list-item">
-							<span>
-								<ResText text={b.label} />
-							</span>
+						<li>
+							<ResText text={b.label} />
 							{#if b.secured}
-								<span>{t('colony.storm_front_secured')}</span>
+								<span class="cc-good"><i class="bi bi-check-lg" aria-hidden="true"></i> {t('colony.storm_front_secured')}</span>
 							{:else}
 								<Button disabled={busy || front.cap_left < 1} onclick={() => secure(b.building_id, b.instance_id)}>
 									{t('colony.storm_front_secure')}
@@ -318,333 +515,43 @@
 						</li>
 					{/each}
 				</ul>
-			</article>
-		{/if}
+			</div>
+		</MobileSheet>
+	{/if}
 
-		<!-- Widget 1d: hunger forewarning, only while the harvest does not cover the need -->
-		{#if d.foodOutlook.status !== 'ok'}
-			{@const food = d.foodOutlook}
-			<article class="cc-card">
-				<h3 class="cc-card-title">{t('colony.food_outlook_title')}</h3>
-				{#if food.status === 'short'}
-					<p class="cc-stat cc-card-hint--warning">{t('colony.food_outlook_short', { unfed: food.unfed, need: food.need })}</p>
-					<p class="cc-card-hint cc-card-hint--warning">
-						{food.penalty === null ? t('colony.food_outlook_penalty_unknown') : t('colony.food_outlook_penalty', { penalty: food.penalty })}
-					</p>
-				{:else}
-					<p class="cc-card-hint">
-						{food.sols_left === 1 ? t('colony.food_outlook_draining_one') : t('colony.food_outlook_draining', { sols: food.sols_left ?? 0 })}
-					</p>
-				{/if}
-				<p class="cc-card-hint"><ResText text={t('colony.food_outlook_hint')} /></p>
-			</article>
-		{/if}
-
-		<!-- Widget 1c: run objective loan repayment, only while it is open -->
-		{#if d.nexusRepayment}
-			{@const loan = d.nexusRepayment}
-			{@const repaid = loan.loan.done >= loan.loan.target}
-			{@const payable = !locked && loan.ready && loan.credits >= loan.due}
-			<article class="cc-card">
-				<h3 class="cc-card-title">{t('colony.nexus_repayment_title')}</h3>
-				<dl class="cc-instalments">
-					<div>
-						<dt>{t('colony.nexus_repayment_loan')}</dt>
-						<dd>
-							{#if repaid}<i class="bi bi-check-lg" aria-hidden="true"></i> {t('colony.nexus_repayment_loan_done')}
-							{:else}{t('colony.nexus_repayment_progress', loan.loan)}{/if}
-						</dd>
-					</div>
-					<div>
-						<dt>{t('colony.nexus_repayment_share')}</dt>
-						<dd>{t('colony.nexus_repayment_progress', loan.share)}</dd>
-					</div>
-				</dl>
-				<p class="cc-card-hint">{t('colony.nexus_repayment_hint', { interval: loan.interval })}</p>
-				{#if loan.debt > 0}<p class="cc-card-hint">{t('colony.nexus_repayment_debt', { debt: fmt(loan.debt), after: fmt(loan.debt_after) })}</p>{/if}
-				{#if loan.arrears > 0}<p class="cc-card-hint cc-card-hint--warning">{t('colony.nexus_repayment_arrears', { due: fmt(loan.due), arrears: fmt(loan.arrears) })}</p>{/if}
-				{#if locked}<p class="cc-card-hint cc-card-hint--warning"><ResText text={lockedText} /></p>{/if}
-				{#if payable && loan.upkeep_risk}<p class="cc-card-hint cc-card-hint--warning">{t('colony.nexus_repayment_upkeep_warning')}</p>{/if}
-				{#if !loan.ready}<p class="cc-card-hint">{t('colony.nexus_repayment_next', { sol: loan.next_sol })}</p>{/if}
-				<Button disabled={busy || !payable} onclick={repay}>
-					{t(repaid ? 'colony.nexus_repayment_confirm_share' : 'colony.nexus_repayment_confirm')}
-					<Res res="Cr" amount={fmt(loan.due)} class={loan.credits < loan.due ? 'res-chip--danger' : ''} />
-				</Button>
-			</article>
-		{/if}
-
-		<!-- Widget 2: Kolonisten-Zulage -->
-		<article class="cc-card">
-			<h3 class="cc-card-title">{t('colony.stipend_dialog_title')}</h3>
-			<p class="cc-card-hint">{t('colony.stipend_dialog_hint')}</p>
-			<div class="stipend-tiers">
-				{#each d.stipendTiers as tier (tier.key)}
-					<button class="stipend-tier-btn" disabled={busy || credits < tier.cost} onclick={() => stipend(tier.key)}>
-						<strong>{t(`colony.stipend_tier_${tier.key}`)}</strong>
-						<span class="cc-chip-row">
-							<Res res="Cr" amount={tier.cost} class={credits < tier.cost ? 'cost-chip--short' : ''} />
-							<span class="ap-chip ap-chip--trust-pos">+{tier.trust} {t('resources.res_trust')}</span>
-						</span>
-					</button>
+	<MobileSheet open={sheet === 'import'} card fit title={t('command_center.import_open')} onclose={() => (sheet = null)}>
+		{@const row = d.nexusImport.resources[good]}
+		<div class="cc-sheet">
+			{#if importFor === 'supply'}<p><ResText text={t('colony.food_outlook_hint')} /></p>{/if}
+			{#if locked}<p class="cc-card-hint--warning"><ResText text={lockedText} /></p>{/if}
+			<div class="cc-goods" role="group" aria-label={t('command_center.import_title')}>
+				{#each [3, 5, 4] as id (id)}
+					<button type="button" class="plain-tab" class:plain-tab--active={good === id} aria-pressed={good === id} onclick={() => (good = id)}
+						>{t(RES_LABELS[id])}</button
+					>
 				{/each}
 			</div>
-		</article>
-
-		<!-- Widget 2a: home channel (GDD §14) -->
-		<article class="cc-card">
-			<h3 class="cc-card-title">{t('colony.home_channel_title')}</h3>
-			{#if d.uplinkLevel < 1}
-				<p class="cc-card-hint cc-card-hint--warning">
-					<ResText text={t(d.uplinkBroken ? 'colony.nexus_uplink_broken' : 'colony.home_channel_locked')} />
-				</p>
-			{:else if d.homeChannel.status === 'open'}
-				<p class="cc-card-hint">
-					{d.homeChannel.sols_left === 1 ? t('colony.home_channel_left_one') : t('colony.home_channel_left', { sols: d.homeChannel.sols_left })}
-				</p>
-			{:else if d.homeChannel.status === 'pause'}
-				<p class="cc-card-hint">
-					{t('colony.home_channel_pause', { sol: d.homeChannel.next_sol })}
-					{#if d.homeChannel.fading > 0}{t('colony.home_channel_fading')}{/if}
-				</p>
-			{:else}
-				<p class="cc-card-hint">{t('colony.home_channel_hint', { sols: d.homeChannel.sols, total: fmt(d.homeChannel.total), fade: d.homeChannel.fade })}</p>
-				{#if d.homeChannel.mood_then}
-					<p class="cc-card-hint">
-						{t('colony.home_channel_mood', { now: t(`trust.band_${d.homeChannel.mood_now}`), then: t(`trust.band_${d.homeChannel.mood_then}`) })}
-					</p>
-				{/if}
-				{#if d.homeChannel.debt_risk}<p class="cc-card-hint cc-card-hint--warning">{t('colony.home_channel_debt_warning')}</p>{/if}
-			{/if}
-			<button
-				class="stipend-tier-btn"
-				disabled={busy || d.uplinkLevel < 1 || d.homeChannel.status !== 'ready'}
-				onclick={openHomeChannel}
-			>
-				<strong>{t('colony.home_channel_button')}</strong>
-				{#if d.uplinkLevel > 0}
-					<span class="cc-chip-row">
-						<Res res="Cr" amount={`−${d.homeChannel.relay}`} />
-						<span class="ap-chip ap-chip--trust-pos">+{d.homeChannel.trust} {t('resources.res_trust')}</span>
-						{t('colony.home_channel_per_sol')}
-					</span>
-				{/if}
-			</button>
-		</article>
-
-		<!-- Widget 2b: colonists -->
-		<article class="cc-card">
-			<h3 class="cc-card-title">{t('command_center.widget_colonists_title')}</h3>
-			<p class="cc-stat">
-				{t('command_center.widget_colonists_line', { colonists: d.colonists.colonists, employed: d.colonists.employed })}
+			<p class="cc-price">
+				{#if row.price < row.base}<s>{row.base}</s>{/if}
+				<strong><ResText text={t('colony.nexus_import_price_each', { price: row.price })} /></strong>
 			</p>
-			<p class="cc-card-hint">
-				{t('command_center.widget_colonists_free', { free: d.colonists.free })}
-				{#if d.colonists.unfilled > 0}· {t('command_center.widget_colonists_unfilled', { count: d.colonists.unfilled })}{/if}
-			</p>
-		</article>
-
-		<!-- Widget 3: run progress -->
-		<article class="cc-card">
-			<h3 class="cc-card-title">{t('command_center.widget_run_title')}</h3>
-			<p class="cc-stat">{t('command_center.widget_run_sol', { current: d.currentSol, limit: d.solLimit })}</p>
-			<p class="cc-card-hint">{t('command_center.widget_run_remaining', { count: Math.max(0, d.solLimit - d.currentSol) })}</p>
-			<div class="cc-nexus-debt">
-				<div class="cc-nexus-debt-label">
-					<span>{t('command_center.widget_run_nexus_debt')}</span>
-					{#if d.nexusDebt > 0}
-						<Res
-							res="Cr"
-							amount={fmt(d.nexusDebt)}
-							class={d.nexusDebtTone !== 'neutral' ? `res-chip--${d.nexusDebtTone}` : ''}
-						/>
-					{:else}<span>{t('command_center.widget_run_nexus_debt_none')}</span>{/if}
-				</div>
-				{#if d.nexusDebt > 0}
-					<div class="cc-nexus-debt-bar">
-						<div
-							class="cc-nexus-debt-bar-fill cc-nexus-debt-bar-fill--{d.nexusDebtTone}"
-							style="width: {Math.min(100, d.nexusDebtMax > 0 ? (d.nexusDebt / d.nexusDebtMax) * 100 : 0)}%"
-						></div>
-					</div>
-					<p class="cc-card-hint">{t('command_center.widget_run_nexus_debt_limit', { limit: fmt(d.nexusDebtMax) })}</p>
-				{/if}
-			</div>
-		</article>
-
-		<!-- Widget 4: maintenance backlog -->
-		<article class="cc-card">
-			<h3 class="cc-card-title">{t('command_center.widget_maintenance_title')}</h3>
-			{#if d.damagedBuildings.length === 0}
-				<p class="cc-card-hint">{t('command_center.widget_maintenance_none')}</p>
-			{:else}
-				<p class="cc-stat">
-					{t('command_center.widget_maintenance_count', { count: d.damagedBuildings.length, total: d.totalBuildings })}
-				</p>
-				<ul class="cc-list">
-					{#each d.damagedBuildings as b (b.building_id + '-' + b.instance_id)}
-						<li class="cc-list-item">
-							<span>
-								<ResText text={b.label} />
-								({b.tile_x}, {b.tile_y})
-							</span>
-							<span class="cc-list-item-danger"
-								>{t('command_center.widget_maintenance_status', { sp: b.status_points, max: b.max_status_points })}</span
-							>
-						</li>
-					{/each}
-				</ul>
-			{/if}
-		</article>
-
-		<!-- Widget 5: net balance of the last Sol -->
-		<article class="cc-card">
-			<h3 class="cc-card-title">{t('command_center.widget_balance_title')}</h3>
-			{#if d.lastSolDeltas === null}
-				<p class="cc-card-hint">{t('command_center.widget_balance_none')}</p>
-			{:else}
-				{@const deltas = d.lastSolDeltas}
-				<p class="cc-card-hint">{t('command_center.widget_balance_intro')}</p>
-				<ul class="cc-list">
-					{#each BALANCE.filter(([key]) => key !== 'trust' || d?.trustNumbersVisible) as [key, lang] (key)}
-						{@const delta = deltas[key] ?? 0}
-						<li class="cc-list-item">
-							<span>{t(`resources.${lang}`)}</span>
-							<span class:cc-list-item-good={delta > 0} class:cc-list-item-danger={delta < 0}>{signed(delta)}</span>
-						</li>
-					{/each}
-				</ul>
-			{/if}
-		</article>
-
-		<!-- Widget 6: advisors overview -->
-		<article class="cc-card">
-			<h3 class="cc-card-title">{t('command_center.widget_advisors_title')}</h3>
-			{#if d.advisors.length === 0}
-				<p class="cc-card-hint">{t('command_center.widget_advisors_none')}</p>
-			{:else}
-				<p class="cc-stat">{t('command_center.widget_advisors_count', { count: d.advisors.length })}</p>
-				<ul class="cc-list">
-					{#each d.advisors as a, i (i)}
-						<li class="cc-list-item">
-							<span>
-								<ResText text={a.name} />
-								({a.rank_name})
-							</span>
-							<span class="ap-chip">+{a.ap_per_tick} AP</span>
-						</li>
-					{/each}
-				</ul>
-			{/if}
-			<a href="/advisors" class="cc-card-link">{t('command_center.widget_advisors_link')}</a>
-		</article>
-
-		<!-- Widget 7: trust events acting on the next Sol -->
-		<article class="cc-card">
-			<h3 class="cc-card-title">{t('command_center.widget_trust_events_title')}</h3>
-			{#if d.trustEvents.length === 0}
-				<p class="cc-card-hint">{t('command_center.widget_trust_events_none')}</p>
-			{:else}
-				<ul class="cc-list">
-					{#each d.trustEvents as e, i (i)}
-						<li class="cc-list-item">
-							<span>
-								{t('command_center.widget_trust_events_sol', { sol: e.tick + 1 })} — <ResText text={e.description} />
-								{#if e.following?.length}
-									<small class="cc-card-hint"
-										>{t('command_center.widget_trust_events_following', { values: e.following.map(signed).join(', ') })}</small
-									>
-								{/if}
-							</span>
-							{#if e.delta !== undefined}
-								<span
-									class="ap-chip {e.delta > 0 ? 'ap-chip--trust-pos' : e.delta < 0 ? 'ap-chip--trust-neg' : 'ap-chip--trust-neu'}"
-									>{signed(e.delta)}</span
-								>
-							{/if}
-						</li>
-					{/each}
-					{#if d.trustEventsSum !== undefined}
-						{@const sum = d.trustEventsSum}
-						{@const cap = d.trustEventCap ?? null}
-						<li class="cc-list-item">
-							<strong>{t('command_center.widget_trust_events_sum')}</strong>
-							<span>
-								{signed(sum)}
-								{#if cap !== null && Math.abs(sum) >= cap}
-									<small class="cc-card-hint">{t('command_center.widget_trust_events_capped', { cap })}</small>
-								{/if}
-							</span>
-						</li>
-					{/if}
-				</ul>
-				{#if !d.trustNumbersVisible}
-					<p class="cc-card-hint"><ResText text={t('resources.popup_trust_numbers_locked')} /></p>
-				{/if}
-			{/if}
-		</article>
-
-		<!-- Widget 8: Nexus import (Werkstoffe), from Uplink-Station Lv1; always shown so the option is known. -->
-		<article class="cc-card">
-			<h3 class="cc-card-title">{t('colony.nexus_import_title')}</h3>
-			<p class="cc-card-hint">{t('colony.nexus_import_hint')}</p>
-			{#if locked}<p class="cc-card-hint cc-card-hint--warning"><ResText text={lockedText} /></p>{/if}
-			{@render prices([4])}
-			<div class="nexus-import-controls">
-				<input
-					type="number"
-					min="1"
-					max="9999"
-					bind:value={importAmount}
-					class="nexus-import-amount"
-					disabled={locked}
-					aria-label={t('colony.nexus_import_amount')}
-				/>
-				<Button disabled={busy || locked || !importAmount || importAmount < 1 || credits < importCost} onclick={importCompounds}>
-					{t('colony.nexus_import_confirm')}
-					<Res res="Cr" amount={importCost} class={credits < importCost ? 'cost-chip--short' : ''} />
-				</Button>
-			</div>
-		</article>
-
-		<!-- Widget 9: delayed Nexus import (Regolith/Organika): paid now, delivered after some Sols. -->
-		<article class="cc-card">
-			<h3 class="cc-card-title">{t('colony.nexus_import_delayed_title')}</h3>
-			<p class="cc-card-hint">{t('colony.nexus_import_delayed_hint')}</p>
-			{#if locked}<p class="cc-card-hint cc-card-hint--warning"><ResText text={lockedText} /></p>{/if}
-			{@render prices([3, 5])}
-			<div class="nexus-import-controls">
-				<select
-					bind:value={delayedResource}
-					class="nexus-import-resource"
-					disabled={locked}
-					aria-label={t('colony.nexus_import_delayed_resource')}
-				>
-					<option value={3}>{t('colony.resource_regolith')}</option>
-					<option value={5}>{t('resources.res_organika')}</option>
-				</select>
-				<input
-					type="number"
-					min="1"
-					max="9999"
-					bind:value={delayedAmount}
-					class="nexus-import-amount"
-					disabled={locked}
-					aria-label={t('colony.nexus_import_delayed_amount')}
-				/>
-				<Button disabled={busy || locked || !delayedAmount || delayedAmount < 1 || credits < delayedCost} onclick={importDelayed}>
-					{t('colony.nexus_import_delayed_confirm')}
-					<Res res="Cr" amount={delayedCost} class={credits < delayedCost ? 'cost-chip--short' : ''} />
-				</Button>
-			</div>
-		</article>
-	</div>
+			{#if sources}<p class="cc-card-hint">{t('colony.nexus_import_price_sources', { sources })}</p>{/if}
+			{#each d.nexusImport.advantage_view.hints as hint, i (i)}<p class="cc-card-hint"><ResText text={hint} /></p>{/each}
+			<p>{good === 4 ? t('command_center.import_now') : t('command_center.import_later', { sols: d.nexusImport.delivery_sols })}</p>
+			<label class="cc-amount">
+				{t('colony.nexus_import_delayed_amount')}
+				<input type="number" inputmode="numeric" min="1" max="9999" bind:value={amount} />
+			</label>
+			<Button disabled={busy || locked || !amount || amount < 1 || credits < cost} onclick={buy}>
+				{t(good === 4 ? 'colony.nexus_import_confirm' : 'colony.nexus_import_delayed_confirm')}
+				<Res res="Cr" amount={fmt(cost)} class={credits < cost ? 'cost-chip--short' : ''} />
+			</Button>
+		</div>
+	</MobileSheet>
 {/if}
 
 <style>
 	.load-error {
 		padding: var(--space-md);
-	}
-	.nexus-import-controls :global(.btn) {
-		margin-left: auto;
 	}
 </style>

@@ -20,7 +20,7 @@
    "building_key": "building_harvester",
    "max_level": 1,
    "supply_cost": 2,
-   "ap_for_levelup": 6,
+   "ap_for_levelup": 5,
    "max_status_points": 20,
    "required_building_id": null,
    "required_building_level": null,
@@ -119,10 +119,10 @@
       "⟦missions.mission_recon_flight_name⟧",
       "⟦missions.mission_find_salvage_name⟧",
       "⟦missions.mission_data_sweep_name⟧",
-      "⟦missions.mission_long_range_expedition_name⟧",
-      "⟦techtree.gain_find_load⟧"
+      "⟦missions.mission_long_range_expedition_name⟧"
      ],
      "unlocks_next": [],
+     "salvage": "⟦techtree.gain_find_load⟧",
      "description": "⟦ships.drone_desc⟧",
      "required_list": [
       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
@@ -217,10 +217,10 @@
       "⟦missions.mission_recon_flight_name⟧",
       "⟦missions.mission_find_salvage_name⟧",
       "⟦missions.mission_data_sweep_name⟧",
-      "⟦missions.mission_long_range_expedition_name⟧",
-      "⟦techtree.gain_find_load⟧"
+      "⟦missions.mission_long_range_expedition_name⟧"
      ],
      "unlocks_next": [],
+     "salvage": "⟦techtree.gain_find_load⟧",
      "description": "⟦ships.drone_desc⟧",
      "required_list": [
       "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"
@@ -332,10 +332,10 @@
      "⟦missions.mission_recon_flight_name⟧",
      "⟦missions.mission_find_salvage_name⟧",
      "⟦missions.mission_data_sweep_name⟧",
-     "⟦missions.mission_long_range_expedition_name⟧",
-     "⟦techtree.gain_find_load⟧"
+     "⟦missions.mission_long_range_expedition_name⟧"
     ],
     "unlocks_next": [],
+    "salvage": "⟦techtree.gain_find_load⟧",
     "description": "⟦ships.drone_desc⟧",
     "required_list": [
      "⟦colony.level_requirement|{\"name\":\"⟦techtree.building_hangar⟧\",\"level\":1}⟧"

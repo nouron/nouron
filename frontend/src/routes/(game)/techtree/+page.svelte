@@ -1,19 +1,30 @@
 <script lang="ts">
 	import ResText from '#lib/components/ResText.svelte';
-	// Techtree: what can be unlocked and what it needs. It only informs; every card links to the screen that acts.
+	// Techtree: what can be unlocked and what it needs. Its cards are those of the colony, the hangar and the advisor screen,
+	// with the same buttons (owner 2027-01-01); only what needs a field on the map leads to the colony.
 	// Canvas renderer in lib/js/techtree-canvas.js, styles in lib/styles/techtree-view.css.
 	import '#lib/styles/techtree-view.css';
 	import '#lib/styles/colony-shared.css';
 	import '#lib/js/techtree-canvas.js';
 
 	import { onMount, tick } from 'svelte';
+	import { page as route } from '$app/state';
 	import { api, ApiError } from '#lib/stores/api.ts';
-	import { shell } from '#lib/stores/shell.ts';
+	import { refreshShell, setAp, setHint, shell, type Shell } from '#lib/stores/shell.ts';
 	import MobileSheet from '#lib/components/MobileSheet.svelte';
-	import EntityCard from '#lib/components/EntityCard.svelte';
-	import type { Gains } from '#lib/components/EntityInfo.svelte';
+	import EntityInfo, { type Gains } from '#lib/components/EntityInfo.svelte';
+	import FlipCard from '#lib/components/FlipCard.svelte';
+	import BuildingCard, { isPlaced } from '#lib/components/BuildingCard.svelte';
+	import CompletionPopup from '#lib/components/CompletionPopup.svelte';
+	import HangarDialogs from '#lib/components/HangarDialogs.svelte';
+	import Res from '#lib/components/Res.svelte';
+	import ShipCard from '#lib/components/ShipCard.svelte';
+	import type { ActionResult, ColonyData } from '#lib/colony.ts';
+	import { freeBays, type HangarData } from '#lib/hangar.ts';
 	import AdvisorCard, { type Slot as AdvisorSlot } from '#lib/components/AdvisorCard.svelte';
 	import { cardTitle } from '#lib/cardTitle.ts';
+	import KnowledgeCard, { type Knowledge } from '#lib/components/KnowledgeCard.svelte';
+	import { showToast } from '#lib/stores/toast.ts';
 	import InfoSheet from '#lib/components/InfoSheet.svelte';
 	import { t } from '#lib/i18n.ts';
 
@@ -41,12 +52,17 @@
 		max_instances: number | null;
 		/** Placed ones. */
 		instance_count: number;
+		/** Price of the first one; null once it stands. */
+		placement_cost: { regolith: number; compounds: number } | null;
+		salvage?: string | null;
 		menu_buildable: boolean;
 		acquire_hint: string | null;
 		hangar_cap: number | null;
 		/** Without a lab: the word for the progress of the next level, and whether there is any. */
 		rough_progress_label?: string | null;
 		bonus_progress?: boolean;
+		ap_spend: number;
+		ap_for_levelup: number;
 	};
 	type Phases = Record<string, { cc_level: number; items: Tech[] }>;
 	type Edge = Record<string, unknown>;
@@ -56,6 +72,7 @@
 		clearSelection(): void;
 		resize(): void;
 		refresh(a?: null, edges?: Edge[]): void;
+		setFilter(cat: string | null, animated: boolean): void;
 		focusNode(key: string, o: { bottom: number }): void;
 	};
 
@@ -81,7 +98,34 @@
 	let firstVisit = $state(false);
 	// Server flag: no Analytics Lab yet -> knowledge nodes carry only title and lock reason.
 	let preview = $state(false);
+	let labBroken = $state(false);
 	let tree: Canvas | null = null;
+
+	// One view per advisor: only their entries, packed tier by tier. Each needs the building of the advisor to work;
+	// the builder's stands from the start. The fourth shows the advisors themselves and needs none.
+	const FILTERS: { type: TechType; slug: string; name: string; kind: string; swatch: string }[] = [
+		{ type: 'building', slug: 'engineer', name: t('advisors.engineer'), kind: t('techtree.legend_building'), swatch: 'b' },
+		{ type: 'research', slug: 'scientist', name: t('advisors.scientist'), kind: t('techtree.legend_research'), swatch: 'k' },
+		{ type: 'ship', slug: 'pilot', name: t('advisors.pilot'), kind: t('techtree.legend_ship'), swatch: 's' },
+		{ type: 'personell', slug: 'advisors', name: t('techtree.legend_advisor'), kind: '', swatch: 'a' }
+	];
+	let filter = $state<TechType | null>(null);
+	let hangarWorks = $state(false);
+	/** Why a view is closed; null while it is open. */
+	function filterBlocked(type: TechType | null): string | null {
+		if (type === 'research' && preview) return t('techtree.filter_needs_lab');
+		if (type === 'ship' && !hangarWorks) return t('techtree.filter_needs_hangar');
+		return null;
+	}
+	function setFilter(type: TechType | null, animated = true) {
+		const why = filterBlocked(type);
+		if (why) return showToast(why);
+		filter = type;
+		tree?.setFilter(type && CAT[type], animated);
+		// Kept for the tab, not in the address: the layout builds the page anew on every change of it, without transition.
+		sessionStorage.setItem('techtree-view', FILTERS.find((f) => f.type === type)?.slug ?? '');
+	}
+	const tierEmpty = (n: number) => filter !== null && !phases[n].items.some((i) => i.type === filter);
 
 	const keyOf = (tech: Tech) => `${tech.type}-${tech.id}`;
 
@@ -170,28 +214,71 @@
 	const acquireHint = (tech: Tech) =>
 		tech.menu_buildable !== false || !tech.acquire_hint ? '' : hasInstanceRoom(tech) ? tech.acquire_hint : '';
 
-	/** The screen that acts on this entry; none while it is locked. */
-	function target(tech: Tech): { href: string; label: string } | null {
-		if (tech.status === 'locked') return null;
-		if (tech.type === 'research') return { href: `/lab?knowledge=${tech.id}`, label: t('techtree.to_lab') };
-		if (tech.type === 'ship') return { href: '/hangar', label: t('techtree.to_hangar') };
-		if (tech.type === 'personell')
-			return { href: `/advisors?advisor=${(tech.key ?? '').replace('techs_', '')}`, label: t('techtree.to_advisors') };
-		return tech.level > 0 ? { href: `/colony?building=${tech.id}`, label: t('techtree.to_colony') } : null;
-	}
 	const cardName = (tech: Tech) => (tech.type === 'building' ? cardTitle(tech.name, tech.level, tech.tier_label ?? null) : tech.name);
 
 	// An advisor opens as the same card as on the advisor screen; its slot comes from there.
 	let advisorSlots = $state<AdvisorSlot[]>([]);
 	let juniorUpkeep = $state(10);
-	$effect(() => {
-		if (selected?.type !== 'personell') return;
-		api<{ slots: AdvisorSlot[]; junior_upkeep: number }>('/advisors').then((d) => {
-			advisorSlots = d.slots;
-			juniorUpkeep = d.junior_upkeep;
-		});
+	// Without their building they have no slot of their own yet, only a preview of one.
+	const advisorSlot = $derived.by(() => {
+		const role = selected?.type === 'personell' ? selected.key?.replace('techs_', '') : null;
+		return role ? advisorSlots.find((s) => (s.preview_advisor_key ?? s.key) === role) : undefined;
 	});
-	const advisorSlot = $derived(selected?.type === 'personell' ? advisorSlots.find((s) => s.personell_id === selected?.id) : undefined);
+
+	// A placed building opens as its card of the colony, a ship in the hangar as its card of the hangar; with several, the
+	// back has a tab for each.
+	let colony = $state<ColonyData | null>(null);
+	let hangar = $state<HangarData | null>(null);
+	let instance = $state<number | null>(null);
+	let bay = $state<number | null>(null);
+	let dialogs = $state<HangarDialogs>();
+	let completionPopup = $state<{ title: string; text: string } | null>(null);
+	const placed = $derived.by(() => {
+		const d = colony;
+		if (!d || selected?.type !== 'building') return null;
+		const all = d.buildings.filter((b) => b.building_id === selected!.id && isPlaced(b, d)).sort((a, b) => a.instance_id - b.instance_id);
+		return all.find((b) => b.instance_id === instance) ?? all[0] ?? null;
+	});
+	const field = $derived(colony?.tiles.find((f) => placed && f.q === placed.tile_x && f.r === placed.tile_y) ?? null);
+	const docks = $derived(hangar?.slots.filter((s) => selected?.type === 'ship' && s.ship?.ship_id === selected.id) ?? []);
+	const dock = $derived(docks.find((s) => s.bay === bay) ?? docks[0] ?? null);
+
+	/** An action went through: header and tree show the new state. */
+	async function acted(res: { [k: string]: unknown }) {
+		if (typeof res.apAvailable === 'number') setAp(res.apAvailable);
+		if ('activeHint' in res) setHint(res.activeHint as Shell['active_hint']);
+		refreshShell();
+		await loadTree();
+	}
+	async function onBuilding(res: ActionResult) {
+		await acted(res);
+		if (res.leveled_up && res.completion_popup) completionPopup = res.completion_popup;
+	}
+
+	/** Second line in the box: level, bar, numbers. Advisors: rank and the way to the next one. */
+	function progressOf(tech: Tech) {
+		if (tech.type === 'research' && !preview && tech.status !== 'locked' && tech.ap_for_levelup > 0)
+			return {
+				left: t('techtree.level_label', { level: tech.level }) + (tech.max_level ? '/' + tech.max_level : ''),
+				right: `${tech.ap_spend} / ${tech.ap_for_levelup} AP`,
+				part: tech.ap_spend / tech.ap_for_levelup
+			};
+		const advisor = tech.type === 'personell' && advisorSlots.find((s) => s.personell_id === tech.id)?.advisor;
+		if (advisor && advisor.next_rank_ticks)
+			return {
+				left: advisor.rank_name,
+				right: t('techtree.progress_sols', { n: `${advisor.active_ticks} / ${advisor.next_rank_ticks}` }),
+				part: advisor.active_ticks / advisor.next_rank_ticks
+			};
+		return null;
+	}
+
+	async function onKnowledge(id: number, tech: Partial<Knowledge>, leveledUp: boolean) {
+		const item = flatItems().find((i) => i.type === 'research' && i.id === id);
+		if (item) Object.assign(item, tech);
+		if (leveledUp) await loadTree();
+		else tree?.refresh();
+	}
 
 	// Fixed bottom chrome (navigation + debug bar), published by the (game) layout.
 	const bottomH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--app-bottom-h')) || 0;
@@ -209,6 +296,8 @@
 
 	async function openDetail(tech: Tech, syncCanvas = true) {
 		selected = tech;
+		instance = null;
+		bay = null;
 		const key = keyOf(tech);
 		if (syncCanvas) tree?.select(key);
 		await tick();
@@ -230,14 +319,25 @@
 	}
 
 
-	type TreeData = { phases: Phases; edges: Edge[]; first_visit: boolean; preview?: boolean };
+	type TreeData = { phases: Phases; edges: Edge[]; first_visit: boolean; preview?: boolean; lab_broken: boolean; hangar_works: boolean };
 
 	// Initial load builds the canvas; later loads (lab built/dismantled) merge into the existing
 	// objects so selection and zoom survive.
 	async function loadTree() {
-		const data = await api<TreeData>('/techtree');
+		const [data, advisors, colonyData, hangarData] = await Promise.all([
+			api<TreeData>('/techtree'),
+			api<{ slots: AdvisorSlot[]; junior_upkeep: number }>('/advisors'),
+			api<ColonyData>('/colony'),
+			api<HangarData>('/hangar')
+		]);
+		advisorSlots = advisors.slots;
+		colony = colonyData;
+		hangar = hangarData;
+		juniorUpkeep = advisors.junior_upkeep;
+		hangarWorks = data.hangar_works;
 		for (const [n, phase] of Object.entries(data.phases)) for (const it of phase.items) it.band = Number(n);
 		preview = data.preview === true;
+		labBroken = data.lab_broken;
 		edges = data.edges ?? [];
 		if (tree) {
 			for (const [n, phase] of Object.entries(data.phases)) {
@@ -247,6 +347,7 @@
 				}
 			}
 			tree.refresh(null, edges);
+			if (filterBlocked(filter)) setFilter(null);
 			return;
 		}
 		// Band = phase number; set above (writing state while rendering is not allowed).
@@ -281,12 +382,18 @@
 				pulse: item.ref.pulse,
 				image: pictureOf(item.ref),
 				mark: hasBonusProgress(item.ref),
+				progress: progressOf(item.ref),
+				note: item.ref.status === 'locked' ? item.ref.required_desc : '',
 				tag:
 					(item.ref.req_cc ?? 0) > item.ref.band ? t('techtree.node_from_cc', { level: item.ref.req_cc! }) : ''
 			}),
 			onSelect: selectByKey,
 			onBand: (band: number) => (tier = band)
 		});
+		// A link can open a view: ?view=scientist.
+		const slug = route.url.searchParams.get('view') ?? sessionStorage.getItem('techtree-view');
+		const wanted = FILTERS.find((f) => f.slug === slug)?.type;
+		if (wanted && !filterBlocked(wanted)) setFilter(wanted, false);
 	}
 
 	// Lab built (level >= 1) or dismantled while the page is open: reload the data.
@@ -337,47 +444,71 @@
 
 {#if firstVisit}<InfoSheet screen="techtree" ondismiss={() => (firstVisit = false)} />{/if}
 
-{#snippet link(to: { href: string; label: string })}
-	<a href={to.href} class="btn-link tile-action-btn tile-action-btn--secondary">{to.label} &rarr;</a>
+{#snippet link(href: string, label: string, cost: Tech['placement_cost'] = null)}
+	<a {href} class="btn-link tile-action-btn tile-action-btn--secondary">
+		<span class="tile-action-btn__body">{label}</span>
+		{#if cost}
+			<span class="tile-action-btn__costs">
+				{#if cost.regolith > 0}<Res plain res="RG" amount={cost.regolith} />{/if}
+				{#if cost.compounds > 0}<Res plain res="Co" amount={cost.compounds} />{/if}
+			</span>
+		{/if}
+	</a>
 {/snippet}
 
-{#snippet detail(tech: Tech)}
-	{@const to = target(tech)}
-	{@const buildable = tech.type === 'building' && tech.status !== 'locked' && canBuildMore(tech)}
-	{@const amount = tech.is_instanced ? instanceCountLabel(tech) : tech.level + (tech.hangar_cap ? ' / ' + tech.hangar_cap : '')}
-	<div class="detail-inner">
-		{#snippet count()}
-			<div>
-				<dt>{t('techtree.detail_count')}</dt>
-				<dd>{amount}</dd>
-			</div>
+<!-- Order one more of this ship type; a full hangar says so. -->
+{#snippet orderShip(tech: Tech)}
+	{@const free = hangar ? freeBays(hangar)[0] : undefined}
+	<button
+		type="button"
+		class="tile-action-btn tile-action-btn--secondary"
+		disabled={!free || hangar?.broken}
+		onclick={() => free && dialogs?.openRequest(free.bay, tech.id)}
+	>
+		<span class="tile-action-btn__body">{t(free ? 'colony.hangar_nexus_request' : 'techtree.ship_no_bay')}</span>
+	</button>
+{/snippet}
+
+<!-- Nothing of it stands yet: what it would bring, and the way to get it. -->
+{#snippet outlook(tech: Tech)}
+	{@const locked = tech.status === 'locked'}
+	<FlipCard
+		kind={tech.type === 'ship' ? 'ship' : 'building'}
+		picture={pictureOf(tech)}
+		title={tech.name}
+		sub={locked ? tech.required_desc : tech.type === 'ship' ? t('techtree.ship_none') : t('techtree.advisor_not_placed')}
+		dim
+		actions={locked || (tech.type === 'building' && !canBuildMore(tech)) ? undefined : getIt}
+	>
+		{#snippet front()}
+			<EntityInfo
+				self={tech.name}
+				description={tech.type === 'ship' ? '' : tech.description}
+				gains={{ effects: tech.effects }}
+				words={tech.type === 'ship' ? { once: t('techtree.detail_ship_facts') } : {}}
+			/>
 		{/snippet}
-		<EntityCard
-			kind={tech.type === 'personell' ? 'building' : tech.type}
-			picture={pictureOf(tech)}
-			title={cardName(tech)}
+		<EntityInfo
+			self={tech.name}
 			description={tech.description}
 			required={tech.required_list ?? []}
-			colonists={tech.workplaces ?? 0}
 			level={tech.type === 'ship' ? null : tech.level}
 			maxLevel={tech.max_level}
 			gains={tech}
-			words={tech.type === 'ship' ? { once: t('techtree.detail_ship_facts'), opened: t('techtree.detail_ship_missions') } : {}}
-			rows={tech.level > 0 && (tech.type === 'ship' || tech.is_instanced) ? count : undefined}
+			words={tech.type === 'ship' ? { once: t('techtree.detail_ship_facts'), opened: t('techtree.detail_ship_flights') } : {}}
+			rows={tech.salvage ? salvageRow : undefined}
 		/>
-		{#if acquireHint(tech)}
-			<div class="detail-body"><p class="detail-ap-hint"><ResText text={acquireHint(tech)} /></p></div>
-		{/if}
-		{#if to || buildable}
-			<div class="card-actions">
-				{#if buildable}{@render link({
-						href: `/colony?build=${tech.id}`,
-						label: t(tech.level > 0 ? 'techtree.detail_build_another' : 'techtree.detail_colony_link')
-					})}{/if}
-				{#if to}{@render link(to)}{/if}
-			</div>
-		{/if}
-	</div>
+		{#if acquireHint(tech)}<p class="building-card__note"><ResText text={acquireHint(tech)} /></p>{/if}
+	</FlipCard>
+	{#snippet salvageRow()}
+		<div>
+			<dt>{t('techtree.detail_ship_salvage')}</dt>
+			<dd>{tech.salvage}</dd>
+		</div>
+	{/snippet}
+	{#snippet getIt()}
+		{#if tech.type === 'ship'}{@render orderShip(tech)}{:else}{@render link(`/colony?build=${tech.id}`, t('techtree.detail_colony_link'), tech.placement_cost)}{/if}
+	{/snippet}
 {/snippet}
 
 {#if loadError}
@@ -394,7 +525,8 @@
 				<button
 					type="button"
 					class="plain-tab"
-					class:plain-tab--active={tier === n}
+					class:plain-tab--active={tier === n && !tierEmpty(n)}
+					disabled={tierEmpty(n)}
 					aria-pressed={tier === n}
 					onclick={() => tree?.goToBand(n)}>T{n}</button
 				>
@@ -403,16 +535,35 @@
 		<div class="techtree-dots" bind:this={dots} hidden role="group" aria-label={t('techtree.columns_label')}></div>
 	</div>
 
-	<div class="techtree-legend" bind:this={legendEl} role="list" aria-label={t('techtree.legend_label')}>
-		<span class="tt-leg" role="listitem"><span class="tt-sw tt-sw--b"></span>{t('techtree.legend_building')}</span>
-		<span class="tt-leg" role="listitem"><span class="tt-sw tt-sw--k"></span>{t('techtree.legend_research')}</span>
-		<span class="tt-leg" role="listitem"><span class="tt-sw tt-sw--s"></span>{t('techtree.legend_ship')}</span>
-		<span class="tt-leg" role="listitem"><span class="tt-sw tt-sw--a"></span>{t('techtree.legend_advisor')}</span>
+	<!-- Filter and legend in one: the swatch is the colour of the boxes. -->
+	<div class="techtree-filter" bind:this={legendEl} role="group" aria-label={t('techtree.filter_label')}>
+		<button
+			type="button"
+			class="plain-tab"
+			class:plain-tab--active={filter === null}
+			aria-pressed={filter === null}
+			onclick={() => setFilter(null)}>{t('techtree.filter_all')}</button
+		>
+		{#each FILTERS as f (f.type)}
+			{@const why = filterBlocked(f.type)}
+			<button
+				type="button"
+				class="plain-tab"
+				class:plain-tab--active={filter === f.type}
+				aria-pressed={filter === f.type}
+				aria-disabled={!!why}
+				title={why}
+				onclick={() => setFilter(f.type)}
+			>
+				{f.name}
+				<span class="tt-leg"><span class="tt-sw tt-sw--{f.swatch}"></span>{f.kind}</span>
+			</button>
+		{/each}
 	</div>
 
 	<!-- Text alternative to the canvas: keyboard / screen-reader way to open a node -->
 	<ul class="tt-sr">
-		{#each flatItems() as tech (keyOf(tech))}
+		{#each flatItems().filter((i) => !filter || i.type === filter) as tech (keyOf(tech))}
 			<li>
 				<button type="button" onclick={() => openDetail(tech)}>
 					{tech.name} ({t('techtree.type_' + tech.type)}, {statusLabel(tech)}){tech.required_desc
@@ -423,31 +574,70 @@
 		{/each}
 	</ul>
 
-	<!-- Card sheet like the colony detail. One sheet for every type (swapping sheets would close the new one
-	     through the history entry of the old one); an advisor brings its own card. -->
+	<!-- One sheet for every type: swapping sheets would close the new one through the history entry of the old one. -->
 	<MobileSheet
 		open={!!selected}
 		title={selected ? cardName(selected) : ''}
 		onclose={() => closeDetail()}
 		returnFocus={() => canvas}
-		bodyClass={selected?.type === 'personell' ? '' : 'tech-panel tech-panel--sheet'}
 		card
 		fit
-		bare={selected?.type === 'personell'}
-		captioned={selected?.type === 'personell' || !!selected}
+		bare
+		captioned
 	>
-		{#if selected?.type === 'personell'}
-			<!-- The frame stands before the advisor is loaded: the card's way in is measured on it. -->
-			<div class="techtree-advisor-card">
-				{#if advisorSlot}<AdvisorCard slot={advisorSlot} {juniorUpkeep} link={target(selected)} />{/if}
+		{#if selected}
+			{@const tech = selected}
+			<!-- The frame stands before the card is loaded: the card's way in is measured on it. -->
+			<div class="flip-sheet">
+				{#if tech.type === 'personell'}
+					{#if advisorSlot}<AdvisorCard slot={advisorSlot} {juniorUpkeep} onapply={acted} />{/if}
+				{:else if tech.type === 'research'}
+					<KnowledgeCard k={tech as unknown as Knowledge} {preview} {labBroken} onupdate={onKnowledge} />
+				{:else if placed && colony}
+					{@const b = placed}
+					<BuildingCard {b} data={colony} tile={field} oninstance={(id) => (instance = id)} onapply={onBuilding}>
+						{#snippet more()}
+							<div class="card-links">
+								{#if canBuildMore(tech)}{@render link(`/colony?build=${tech.id}`, t('techtree.detail_build_another'))}{/if}
+								{@render link(`/colony?building=${b.building_id}&instance=${b.instance_id}`, t('techtree.to_colony'))}
+							</div>
+						{/snippet}
+					</BuildingCard>
+				{:else if dock?.ship && hangar}
+					<ShipCard
+						ship={dock.ship}
+						bay={dock.bay}
+						data={hangar}
+						bays={docks.map((s) => s.bay)}
+						onbay={(n) => (bay = n)}
+						onmissions={(n) => dialogs?.openMissions(n)}
+						onapply={acted}
+						more={freeBays(hangar).length ? another : undefined}
+					/>
+					{#snippet another()}{@render orderShip(tech)}{/snippet}
+				{:else}
+					{@render outlook(tech)}
+				{/if}
 			</div>
-		{:else if selected}
-			{@render detail(selected)}
 		{/if}
 	</MobileSheet>
+	{#if hangar}<HangarDialogs bind:this={dialogs} data={hangar} onapply={acted} />{/if}
+	<CompletionPopup popup={completionPopup} onclose={() => (completionPopup = null)} />
 </div>
 
 <style>
+	/* The ways to the map share a line, so the facts keep their room on a small phone. */
+	.card-links {
+		display: flex;
+		gap: 0.5rem;
+	}
+	.card-links :global(a) {
+		flex: 1 1 0;
+		justify-content: center;
+		padding-inline: 0.4rem;
+		font-size: 0.85rem;
+		text-align: center;
+	}
 	.load-error {
 		margin: var(--space-md);
 	}

@@ -9,25 +9,11 @@
 /* ── Advisor card ─────────────────────────────────────────────────────────── */
 
 .advisor-card {
+    /* Only the stage of the turning card: frame and ground belong to its two faces (FlipCard), so nothing stands behind it. */
     position: relative;
     width: var(--slide-w);
     max-width: 320px;
-    height: calc(100dvh - var(--page-offset-page));
-    min-height: 340px;
-    max-height: 680px;
-    border-radius: 12px;
-    border: 1px solid var(--color-border);
-    background: var(--color-surface);
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    overflow: hidden;
     flex-shrink: 0;
-    transition:
-        transform 0.2s ease,
-        box-shadow 0.2s ease,
-        border-color 0.2s ease;
-    box-shadow: 0 2px 8px rgba(26, 26, 46, 0.06);
 }
 
 .advisors-page {
@@ -100,69 +86,6 @@
     to {
         transform: perspective(900px) rotateY(0);
     }
-}
-
-/* Highlighted card in the carousel (active index) */
-.advisor-card--current {
-    transform: none;
-    box-shadow: none;
-    border-color: var(--color-border-strong);
-}
-
-/* Locked card: prereq + effects sections stay visible, portrait + info content dimmed. The info panel itself is not
- * dimmed (only its children), so its white glass is as strong as on hired and vacant cards; the lock box with the
- * requirement stays readable. */
-
-.advisor-card--locked .advisor-portrait,
-.advisor-card--locked .advisor-info > * {
-    opacity: 0.8; /* what it takes to unlock stays readable */
-    filter: grayscale(1);
-}
-
-/* ── Portrait — full bleed, top 2/3 of card ───────────────────────────────── */
-
-.advisor-portrait {
-    flex: 0 0 38%;
-    background-color: var(--color-surface);
-    background-size: cover;
-    background-position: center top;
-    background-repeat: no-repeat;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-}
-
-/* Placeholder person icon for vacant/locked slots */
-.advisor-portrait-placeholder {
-    width: 64px;
-    height: 64px;
-    color: var(--color-border-strong);
-}
-
-/* Guidance text shown in advisor-stats for unlocked path-open slots */
-.path-open-guidance {
-    font-size: 0.7rem;
-    color: var(--color-text-secondary);
-    margin: 0;
-    line-height: 1.4;
-    font-style: italic;
-}
-
-/* ── Info panel — bottom 1/3 of card ─────────────────────────────────────── */
-
-.advisor-info {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    padding: 0.65rem 0.85rem 0.75rem;
-    border-top: 1px solid var(--color-border);
-    overflow: hidden;
-}
-
-.advisor-info > h3 {
-    margin: 0 0 0.6rem;
 }
 
 /* ── Hire / fire action buttons inside cards ──────────────────────────────── */
@@ -280,37 +203,6 @@ dialog.advisor-dialog h3 {
     color: var(--color-anthracite);
 }
 
-/* ── Full-card portrait with glass overlays ───────────────────────────────────────────────────────────────
- * The portrait fills the card (between header/hint bar and bottom navigation); the info block sits as light glass over
- * its lower part, the building prerequisite is a small tag in the top-right corner, the slot count a small tag at the
- * top centre (the rail handle owns the top-left). Swipe + dot pager are untouched (carousel.css / Carousel). */
-.advisor-portrait {
-    position: absolute;
-    inset: 0;
-    flex: none;
-    z-index: 0;
-}
-
-.advisor-info {
-    position: relative;
-    z-index: 2;
-    flex: 0 0 auto;
-    border-top: none;
-    background: rgba(255, 255, 255, 0.94);
-}
-
-/* Soft upper edge so the portrait fades into the glass. */
-.advisor-info {
-    padding-top: 1.6rem;
-    overflow: visible;
-    background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.94) 1.4rem);
-}
-
-/* Room for the dot pager that floats over the bottom edge. */
-.advisor-info {
-    padding-bottom: 2.1rem;
-}
-
 .carousel-dots {
     position: absolute;
     left: 0;
@@ -325,56 +217,12 @@ dialog.advisor-dialog h3 {
     pointer-events: auto;
 }
 
-@media (prefers-reduced-transparency: reduce) {
-    .advisor-info {
-        background: #fff;
-        backdrop-filter: none;
-    }
-}
-
-/* ── Typing, scan line, action drawer (owner 2026-12) ──────────── */
-
-.advisor-card--current .entity-info__facts dd {
-    animation: advisor-type 0.5s steps(24) both;
-}
-
-/* Scan line: the shared portrait scan (controls.css), repeating slowly on the card in view. */
-.advisor-card--current:not(.advisor-card--locked) .advisor-portrait::after {
-    animation: advisor-scan 7s linear infinite;
-}
-
-.advisor-actions {
-    display: flex;
-    flex-direction: column;
-    margin-top: auto;
-    padding-top: 0.75rem;
-}
-
-.advisor-actions .btn-hire--full {
-    justify-content: space-between;
-}
-
-.advisor-actions .btn-hire--full.btn-hire--done {
+.btn-hire--full.btn-hire--done {
     justify-content: center;
     background: var(--color-success-bg);
     border-color: var(--color-success);
     color: var(--color-success-fg);
     cursor: default;
-}
-
-.advisor-drawer {
-    display: grid;
-    grid-template-rows: 1fr;
-    transition: grid-template-rows 0.45s cubic-bezier(0.33, 1, 0.68, 1);
-}
-@starting-style {
-    .advisor-drawer {
-        grid-template-rows: 0fr;
-    }
-}
-.advisor-drawer > div {
-    min-height: 0;
-    overflow: hidden;
 }
 
 .btn-fire--full {
@@ -393,41 +241,4 @@ dialog.advisor-dialog h3 {
 
 .advisor-note--above {
     margin: 0 0 0.5rem;
-}
-
-.advisor-note--locked {
-    margin: 0;
-    text-align: center;
-}
-
-.advisor-card--locked .advisor-info > .advisor-actions {
-    opacity: 1;
-    filter: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .advisor-card--current .entity-info__facts dd,
-    .advisor-card--current .advisor-portrait::after {
-        animation: none;
-    }
-    .advisor-drawer {
-        transition: none;
-    }
-}
-
-/* The advisor card opened from the techtree: the carousel is not there to size it, so the stage gets a height. */
-.techtree-advisor-card {
-    width: 100%;
-    height: min(72dvh, 620px, calc(100dvh - var(--app-header-h) - var(--app-bottom-h) - 1.5rem));
-    display: flex;
-}
-.techtree-advisor-card > .advisor-card {
-    width: 100%;
-    max-width: none;
-    margin: 0;
-    flex: 1 1 auto;
-    height: 100%;
-    max-height: none;
-    min-height: 0;
-    position: relative;
 }

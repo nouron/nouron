@@ -1,28 +1,58 @@
-/* ── Kommandozentrale dashboard ──────────────────────────────────────────── */
+/* ── Command center: three cards side by side under plain tabs (owner 2027-01-01) ── */
 
-.cc-dashboard {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
-    padding: 1rem;
-    max-width: 1100px;
-    margin: 0 auto;
+/* Full-screen slide page like the hangar: the tabs on top, the cards fill the rest and scroll inside. */
+.cc-page {
+    --cc-picture: 0px; /* free strip above the cards; grows once the room has its background picture */
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - var(--page-offset-slide));
+    overflow: hidden;
 }
-
-@media (max-width: 767px) {
-    .cc-dashboard {
-        grid-template-columns: 1fr;
-        padding: 0.75rem;
-    }
+.cc-page .tab-bar {
+    margin-bottom: 0;
+}
+/* .cc-page prefix: must beat carousel.css whatever the load order. */
+.cc-page .carousel-wrapper {
+    flex: 1;
+    min-height: 0;
+    margin-bottom: 0;
+    align-items: stretch;
+}
+.cc-page .carousel-viewport {
+    --slide-w: min(calc(100vw - 2.5rem), 420px);
+    display: flex;
+    min-height: 0;
+}
+.cc-page .carousel-track {
+    gap: 12px;
+    min-height: 100%;
+    align-items: stretch;
+    padding-block: calc(var(--cc-picture) + 12px) 12px;
+    box-sizing: border-box;
 }
 
 .cc-card {
-    background: #ffffff;
-    border: 1px solid var(--color-border);
-    border-radius: 8px;
+    width: var(--slide-w);
+    flex: none;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     padding: 1rem 1.1rem;
-    display: block;
-    min-width: 0; /* a grid item may not grow past the screen because of its content */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.cc-card > * {
+    flex: none;
+}
+/* The main buttons sit at the very bottom, however little stands above. */
+.cc-card-foot {
+    margin-top: auto;
+    padding-top: 0.9rem;
+}
+.cc-card-foot > .btn,
+.cc-section > .btn,
+.cc-sheet > .btn {
+    width: 100%;
 }
 
 .cc-card-title {
@@ -31,250 +61,247 @@
     color: var(--color-text-primary);
     margin: 0 0 0.6rem;
 }
-
+.cc-card-sub {
+    margin: 0.9rem 0 0.35rem;
+    font: 600 0.85rem/1.3 var(--font-body);
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--color-text-primary);
+}
+.cc-card-foot > .cc-card-sub {
+    margin-top: 0;
+}
 .cc-card-hint {
     font-size: 0.8rem;
     color: var(--color-text-secondary);
     margin: 0 0 0.4rem;
 }
-
+.cc-card-hint--warning {
+    color: var(--color-warning-fg);
+}
 .cc-stat {
     font-size: 0.95rem;
     font-weight: 600;
     color: var(--color-anthracite);
     margin: 0 0 0.4rem;
 }
-
-.cc-card-link {
-    display: inline-block;
-    padding: 0.6rem 0;
-    font-size: 0.78rem;
+.cc-good {
+    color: var(--color-success-fg);
+}
+.cc-bad {
     color: var(--color-accent);
+}
+
+/* ── Warnings: only while something is wrong, a tap leads to the remedy ── */
+
+.cc-warning {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 52px;
+    margin-bottom: 0.4rem;
+    padding: 0.5rem 0.7rem;
+    box-sizing: border-box;
+    text-align: left;
     text-decoration: none;
+    font: 400 0.8rem/1.35 var(--font-body);
+    color: var(--color-warning-fg);
+    background: var(--color-warning-bg);
+    border: 1px solid var(--color-border);
+    cursor: pointer;
+}
+.cc-warning > span {
+    flex: 1;
+    min-width: 0;
+}
+.cc-warning strong {
+    display: block;
 }
 
-.cc-card-link:hover {
-    text-decoration: underline;
-}
+/* ── Tasks and the balance of the last Sol ── */
 
-/* ── Generic stat list (Wartungsstau, Netto-Sol-Bilanz, Berater, Trust-Events) ── */
-
-.cc-list {
+.cc-tasks,
+.cc-list,
+.cc-secure,
+.cc-balance {
     list-style: none;
     margin: 0;
     padding: 0;
+}
+.cc-tasks li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.45rem 0;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 0.8rem;
+    color: var(--color-text-secondary);
+}
+.cc-tasks strong {
+    display: block;
+    color: var(--color-text-primary);
+}
+.cc-tasks .cc-task--done,
+.cc-tasks .cc-task--done strong {
+    color: var(--color-success-fg);
+}
+.cc-task-count {
+    flex: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-primary);
+}
+.cc-balance {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.3rem 0.6rem;
+    font-size: 0.85rem;
+}
+
+/* ── Colonists: what acts on trust, and the stipend ── */
+
+.cc-list {
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
 }
-
+/* Icon and number of a trust chip on one line. */
+.cc-page .ap-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
 .cc-list-item {
     display: flex;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 0.75rem;
     font-size: 0.8rem;
     color: var(--color-text-secondary);
 }
-
-.cc-list-item-good {
-    color: #2a7d4f;
-    font-weight: 600;
-}
-
-.cc-list-item-danger {
-    color: var(--color-accent);
-    font-weight: 600;
-}
-
-/* ── Nexus debt bar (Run-Fortschritt widget) ─────────────────────────────── */
-
-.cc-nexus-debt {
-    margin-top: 0.6rem;
-}
-
-.cc-nexus-debt-label {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.75rem;
-    color: var(--color-text-secondary);
-    margin-bottom: 0.3rem;
-}
-
-.cc-nexus-debt-bar {
-    height: 6px;
-    border-radius: 3px;
-    background: var(--color-border);
-    overflow: hidden;
-}
-
-.cc-nexus-debt-bar-fill {
-    height: 100%;
-    border-radius: 3px;
-    background: var(--color-text-secondary);
-}
-
-.cc-nexus-debt-bar-fill--warning {
-    background: #d4a017;
-}
-
-.cc-nexus-debt-bar-fill--danger {
-    background: var(--color-accent);
-}
-
-/* ── Phase progress criteria list (moved from colony.css — was the phase-progress
- * dialog on the Kolonie-View, now lives here as a dashboard widget) ────────── */
-
-.phase-dialog-criteria {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-}
-
-.phase-criteria__item {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: 0.8rem;
-    color: var(--color-text-secondary);
-    min-width: 0;
-}
-
-.phase-criteria__item--done {
-    color: #2a7d4f;
-}
-
-.phase-criteria__check {
-    flex-shrink: 0;
-    font-size: 0.7rem;
-    width: 1em;
-    text-align: center;
-    color: var(--color-text-secondary);
-}
-
-.phase-criteria__item--done .phase-criteria__check {
-    color: #2a7d4f;
-}
-
-.phase-criteria__label {
-    flex: 1;
-}
-
-.phase-criteria__count {
-    flex-shrink: 0;
-    font-size: 0.7rem;
-    color: var(--color-text-secondary);
-    font-variant-numeric: tabular-nums;
-}
-
-/* ── Kolonisten-Zulage tiers (moved from colony.css — was the FAB dialog on the
- * Kolonie-View, now a dashboard widget, GDD §14) ────────────────────────────── */
-
 .stipend-tiers {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.5rem;
 }
-
 .stipend-tier-btn {
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.6rem 0.9rem;
+    gap: 0.4rem;
+    padding: 0.6rem 0.3rem;
     background: #fff;
     border: 1px solid var(--color-border-strong);
-    border-radius: 8px;
     font-size: 0.85rem;
     color: var(--color-anthracite);
     cursor: pointer;
-    text-align: left;
 }
 
-.stipend-tier-btn:hover:not(:disabled) {
-    border-color: var(--color-border-strong);
-    background: var(--color-surface);
-}
+/* ── Nexus: order, instalments, debt, prices ── */
 
+.cc-section {
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--color-border);
+}
 .cc-chip-row {
-    flex-wrap: wrap;
+    margin: 0 0 0.6rem;
+    font-size: 0.8rem;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.4rem;
 }
-
-.cc-card-hint--warning {
-    color: var(--color-warning-fg);
-}
-
-/* ── Nexus compound import (moved from colony.css — was the build panel widget on
- * the Kolonie-View, now a dashboard widget, GDD §3) ─────────────────────────── */
-
-.cc-nexus-prices {
-    list-style: none;
-    margin: 0.4rem 0 0.2rem;
-    padding: 0;
-    font-size: 0.8rem;
-}
-
-.cc-nexus-price {
-    display: flex;
-    gap: 0.4rem;
-    align-items: baseline;
-}
-
-.cc-nexus-price-name {
-    min-width: 5.5rem;
-}
-
-.cc-nexus-price-base {
-    color: var(--color-text-secondary);
-    font-size: 0.75rem;
-}
-
-.cc-nexus-price-sources,
-.cc-nexus-price-hint {
-    margin: 0.2rem 0 0;
-    font-size: 0.75rem;
-}
-
-.nexus-import-controls {
-    display: flex;
-    gap: 0.4rem;
-    align-items: center;
-    flex-wrap: wrap;
-    margin-top: 0.6rem;
-}
-
-.nexus-import-amount {
-    width: 5rem;
-    padding: 0.25rem 0.4rem;
-    font-size: 0.8rem;
-}
-
-.nexus-import-resource {
-    padding: 0.25rem 0.4rem;
-    font-size: 0.8rem;
-}
-
 /* Loan and profit share, one line each */
 .cc-instalments {
     margin: 0 0 0.6rem;
 }
 .cc-instalments > div {
-    font-size: 0.95rem;
     display: flex;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 0.5rem;
     padding: 0.2rem 0;
-}
-.cc-instalments dt {
-    font-weight: 400;
+    font-size: 0.85rem;
 }
 .cc-instalments dd {
     margin: 0;
     font-weight: 700;
     white-space: nowrap;
+}
+.cc-nexus-debt-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+.cc-nexus-debt-bar {
+    height: 6px;
+    margin-bottom: 0.4rem;
+    background: var(--color-border);
+    overflow: hidden;
+}
+.cc-nexus-debt-bar-fill {
+    height: 100%;
+    background: var(--color-text-secondary);
+}
+.cc-nexus-debt-bar-fill--warning {
+    background: #d4a017;
+}
+.cc-nexus-debt-bar-fill--danger {
+    background: var(--color-accent);
+}
+/* ── Floating cards: secure buildings, buy from the Nexus ── */
+
+.cc-sheet {
+    padding: 0.25rem 1rem 1rem;
+    font-size: 0.85rem;
+}
+.cc-sheet > p {
+    margin: 0 0 0.6rem;
+}
+.cc-price {
+    display: flex;
+    gap: 0.5rem;
+}
+.cc-price s {
+    color: var(--color-text-secondary);
+}
+.cc-secure li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 52px;
+    border-top: 1px solid var(--color-border);
+}
+.cc-sheet .cc-secure .btn {
+    flex: none;
+    gap: 0.2rem;
+    padding-inline: 0.5rem;
+}
+.cc-goods {
+    display: flex;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+}
+.cc-goods .plain-tab {
+    flex: 1;
+    padding: 0;
+}
+.cc-amount {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.9rem;
+}
+.cc-amount input {
+    flex: 0 0 7rem;
+    width: auto;
+    margin: 0;
+    min-height: 44px;
+    padding: 0 0.6rem;
+    font-size: 1rem; /* smaller text makes phones zoom in */
+    text-align: right;
 }

@@ -65,13 +65,18 @@ export function importCompounds(state: GameState, amount: number): void {
   record(state, 'colony.compounds_imported', { amount, cost });
 }
 
+/** Sols until Regolith or Organics ordered now arrive; a better Uplink Station shortens the wait. */
+export function importDelay(state: GameState): number {
+  const delays: Partial<Record<string, number>> = config.game.economy.delayed_import_delivery_ticks;
+  const level = Math.min(levelOf(state, UPLINK_STATION), Math.max(...Object.keys(delays).map(Number)));
+  return delays[String(level)] ?? 5;
+}
+
 /** Regolith and Organics arrive some Sols later. */
 export function importDelayed(state: GameState, resourceId: number, amount: number): void {
   if (resourceId !== 3 && resourceId !== 5) throw new RuleError('invalid_resource');
   const cost = payImport(state, resourceId, amount);
-  const delays: Partial<Record<string, number>> = config.game.economy.delayed_import_delivery_ticks;
-  const level = Math.min(levelOf(state, UPLINK_STATION), Math.max(...Object.keys(delays).map(Number)));
-  const arrives = state.tick + (delays[String(level)] ?? 5);
+  const arrives = state.tick + importDelay(state);
   state.nexusImports.push({ resourceId, amount, deliverAtTick: arrives });
   record(state, 'colony.nexus_import_requested', { resource_id: resourceId, amount, cost, arrives });
 }
