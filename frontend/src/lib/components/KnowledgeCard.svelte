@@ -101,15 +101,12 @@
 >
 	{#snippet front()}
 		{#if open}
-			<div class="card-fact" style:--tone="var(--kind-research)">
-				<span>{t('techtree.preview_bonus_label')}</span>
-				{#if preview}
+			{#if preview}
+				<div class="card-fact" style:--tone="var(--kind-research)">
+					<span>{t('techtree.preview_bonus_label')}</span>
 					<strong>{k.rough_progress_label ?? t('knowledge.progress_none')}</strong>
-				{:else}
-					<span class="card-track" aria-hidden="true"><span style:width="{Math.min(100, (k.ap_spend / k.ap_for_levelup) * 100)}%"></span></span>
-					<strong>{k.ap_spend} / {k.ap_for_levelup} AP</strong>
-				{/if}
-			</div>
+				</div>
+			{/if}
 			{#if !preview && k.ap_cap}<p class="card-note">{k.ap_cap.remaining > 0 ? t('techtree.knowledge_ap_cap_today', { left: k.ap_cap.remaining }) : t('techtree.knowledge_ap_cap_none')}</p>{/if}
 		{/if}
 		<EntityInfo
@@ -151,7 +148,7 @@
 				<ApUpgradeButton
 					row={k}
 					capAtStart
-					label={t('techtree.detail_ap_invest')}
+					label={`${t('techtree.detail_ap_invest')} ${k.ap_spend}/${k.ap_for_levelup}`}
 					chip="research"
 					blocked={ap <= 0 || k.ap_spend >= k.ap_for_levelup}
 					capTip=""

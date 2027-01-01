@@ -123,7 +123,7 @@ export function findAction(state: GameState, tile: Tile, type: string): FindActi
   const flight = state.missions.find(
     (m) => m.state === 'active' && m.key === FIND_MISSION && m.target?.q === tile.q && m.target.r === tile.r,
   );
-  if (flight) return { action: 'none', reason: 'in_flight', return_sol: returnTick(flight) };
+  if (flight) return { action: 'none', reason: 'in_flight', return_sol: returnTick(flight) + 1 };
 
   const { flight: price, types, organika } = config.game.finds;
   const load = nextLoad(tile, type);

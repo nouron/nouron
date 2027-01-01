@@ -196,7 +196,7 @@
 					<div class="hangar-pending-notice">
 						<span class="hangar-pending-name"
 							><i class="bi bi-hourglass-split" aria-hidden="true"></i>
-							{t('colony.hangar_pending_waiting', { ship: shipLabel(ship.name) })}{#if expires}{' · '}{t('colony.hangar_pending_expires', { tick: expires })}{/if}</span
+							{t('colony.hangar_pending_waiting', { ship: shipLabel(ship.name) })}{#if expires}{' · '}{t('colony.hangar_pending_expires', { tick: expires + 1 })}{/if}</span
 						>
 						<!-- No free bay: nothing to choose, the line alone says what is going on. -->
 						{#if freeSlots.length}

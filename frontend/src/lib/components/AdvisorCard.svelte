@@ -206,13 +206,6 @@
 				<p class="advisor-note"><ResText text={t('advisors.ui_path_guidance')} /></p>
 			{/if}
 			{#if a?.is_unavailable}<p class="advisor-note">{t('advisors.ui_inactive_until', { tick: a.unavailable_until_tick ?? '' })}</p>{/if}
-			{#if a && a.next_rank_ticks}
-				<div class="card-fact" style:--tone="var(--kind-personell)">
-					<span>{t('advisors.ui_until_rank', { rank: rankLabel(a.rank + 1) })}</span>
-					<span class="card-track" aria-hidden="true"><span style:width="{a.progress_pct}%"></span></span>
-					<strong>{t('techtree.progress_sols', { n: `${a.active_ticks} / ${a.next_rank_ticks}` })}</strong>
-				</div>
-			{/if}
 			<EntityInfo
 				self={typeName}
 				description={a || slot.advice ? '' : description}
@@ -330,7 +323,15 @@
 	.promote {
 		display: flex;
 		flex-direction: column;
+		min-width: 0;
 		line-height: 1.2;
+	}
+	/* Small and allowed to wrap, so the price keeps its place on a narrow phone. */
+	.promote small {
+		font-size: 0.7rem;
+		letter-spacing: normal;
+		text-transform: none;
+		white-space: normal;
 	}
 	:global(.hire-cost--short) {
 		background: var(--color-danger-bg) !important;

@@ -151,13 +151,6 @@
 		{#if b.level >= 1}
 			<div class="card-fact"><span>{t('colony.condition_label')}</span>{@render conditionBar()}<strong>{Math.floor(b.status_points)} / {b.max_status_points ?? 20}</strong></div>
 		{/if}
-		{#if canLevelUp(b) && b.ap_spend > 0}
-			<div class="card-fact">
-				<span>{t('techtree.preview_bonus_label')}</span>
-				<span class="card-track" aria-hidden="true"><span style:width="{Math.min(100, (b.ap_spend / b.ap_for_levelup) * 100)}%"></span></span>
-				<strong>{b.ap_spend} / {b.ap_for_levelup} AP</strong>
-			</div>
-		{/if}
 		{#if isBroken(b)}<p class="building-card__broken">{t('colony.building_broken_hint')}</p>{/if}
 		<EntityInfo level={b.level} showLevel={false} colonists={b.workplaces ?? 0} gains={{ effects: b.effects, unlocks_next: b.unlocks_next }} rows={fieldRows} />
 	{/snippet}

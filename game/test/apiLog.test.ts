@@ -137,12 +137,12 @@ describe('comm log lines', () => {
       'Wohnhabitat vor dem Sturm gesichert.',
       'Lieferung an den Nexus: 20, 10, 5.',
       'Import vom Nexus: 3 für 90.',
-      'Import bestellt: 30 für 60, Ankunft Sol 14.',
+      'Import bestellt: 30 für 60, Ankunft Sol 15.',
       'Import eingetroffen: 4.',
       'Darlehensrate an den Nexus: 150.',
       'Beim Händler gekauft: Reparatur-Kit (+30 SP) für 400.',
     ]);
-    expect((await lines('en'))[3]).toBe('Import ordered: 30 for 60, arrives Sol 14.');
+    expect((await lines('en'))[3]).toBe('Import ordered: 30 for 60, arrives Sol 15.');
   });
 
   it('falls back to the general text for entries of older saves without details', async () => {

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-02
+
+- **Playtest-Feedback (Owner):** Der Fortschritt steht auf Gebäude-, Kenntnis- und Beraterkarten nur noch im Knopf, und Befördern nennt die fehlende Erfahrung. Die Kommandozentrale hat keine Reiter mehr, weil die Titel auf den Karten stehen.
+- **Protokoll:** Es zählt die Sole jetzt wie die Kopfzeile ab Sol 1, vorher lag es um einen Sol zurück. Dasselbe gilt für die Ankunft eines Imports, den Verfall eines bestellten Schiffs und die Rückkehr im Hinweis zu einem Fund. Ein umgesetzter Harvester heißt dort „verlegt“ statt „platziert“.
+
 ## 2027-01-01
 
 - **Techtree mit Ansichten und Aktionen (Owner):** Unter dem Techtree wählst du eine Ansicht je Berater, die Kästchen sortieren sich dabei sichtbar um. Im Techtree kannst du jetzt forschen, reparieren, ausbauen, Schiffe anfordern und entsenden sowie Berater einstellen. Die Labor-Seite entfällt, der Techtree steht dafür in der unteren Leiste. Das hebt die Trennung vom 2026-12-29 auf.

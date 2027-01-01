@@ -2,7 +2,7 @@
 import { buildingById, config, reference } from '../data.ts';
 import { isLocked } from '../rules/ap.ts';
 import { workingLevel } from '../rules/economy.ts';
-import { SCIENCELAB } from '../rules/ids.ts';
+import { HARVESTER, SCIENCELAB } from '../rules/ids.ts';
 import { openRequest } from '../rules/nexusEffects.ts';
 import { sanctionOpen, sanctionTerms } from '../rules/objectives.ts';
 import type { EventName, GameEvent as Event } from '../events.ts';
@@ -78,6 +78,8 @@ const lookup = (texts: Texts, key: string): unknown =>
 
 const num = (value: unknown): number => (typeof value === 'number' ? value : 0);
 const str = (value: unknown): string => (typeof value === 'string' ? value : '');
+/** The Sol the header shows at this tick. */
+const solOf = (tick: number): number => Math.min(config.game.run.tick_limit, tick + 1);
 const seg = (value: string): Segment => ({ type: 'text', value });
 const amount = (abbr: string, value: number, variant = 'res'): Segment => ({ type: 'amount', abbr, value, variant });
 const REWARD_ABBR: Partial<Record<string, string>> = { credits: 'CR', regolith: 'RG', compounds: 'CO', organics: 'OR' };
@@ -113,7 +115,11 @@ function describe(e: Event, t: Translate, texts: Texts, lab: boolean): Segment[]
 
   switch (event) {
     case 'colony.building_placed':
-      return [building(p.building_id), seg(t('comm_log.seg_placed'))];
+      // There is one harvester from the start: placing it again means moving it.
+      return [
+        building(p.building_id),
+        seg(t(p.building_id === HARVESTER ? 'comm_log.seg_moved' : 'comm_log.seg_placed')),
+      ];
     case 'colony.building_invested':
       return [
         amount('AP', num(p.ap_spend), 'ap'),
@@ -229,7 +235,7 @@ function describe(e: Event, t: Translate, texts: Texts, lab: boolean): Segment[]
             seg(`${desc('nexus_import_requested')}: `),
             goods(p.resource_id, p.amount),
             ...price(p.cost),
-            seg(t('comm_log.seg_arrives', { sol: p.arrives })),
+            seg(t('comm_log.seg_arrives', { sol: solOf(num(p.arrives)) })),
           ]
         : [];
     case 'colony.nexus_import_delivered':
@@ -336,7 +342,7 @@ function commLog({ session, query, t, deps }: Ctx): Res {
   const lab = workingLevel(run.state, SCIENCELAB) >= 1;
   const entry = (e: Event & { id?: number }) => ({
     id: e.id,
-    sol: e.tick,
+    sol: solOf(e.tick),
     event: e.event,
     area: e.area,
     // An older save may lack the details of an event.
