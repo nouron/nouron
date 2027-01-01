@@ -29,6 +29,8 @@ interface Mission {
   reward: Reward;
   extra_cost?: { organics?: number };
   difficulties: string[];
+  /** False: the flight never fails. */
+  roll?: boolean;
 }
 
 const APRON = 0;
@@ -201,6 +203,10 @@ export function dispatch(
   if (ap > 0) spendAp(state, ap);
   state.resources.organics -= organics;
   // The drone fetches its load and is back at once.
+  // A salvage flight never fails and does not use up the promise.
+  const { left } = state.cantina.story;
+  const sure = left.stranger > 0 && mission.roll !== false;
+  if (sure) left.stranger--;
   const atOnce = find !== null && !bringsAll(ship.shipId);
   if (atOnce) ship.statusPoints = statusValue(ship.statusPoints - wear);
   else ship.state = 'dispatched';
@@ -215,10 +221,11 @@ export function dispatch(
     succeeded: atOnce ? true : null,
     ...(wantsKnowledge ? { researchId: a.researchId } : {}),
     ...(find ? { target: find.target } : {}),
+    ...(sure ? { sure } : {}),
   });
   if (!atOnce) return;
-  const regolith = completeFindFlight(state, find.target, ship.shipId) ?? 0;
-  record(state, 'hangar.mission_completed', { mission_key: a.missionKey, rewards: { regolith } });
+  const rewards = completeFindFlight(state, find.target, ship.shipId) ?? {};
+  record(state, 'hangar.mission_completed', { mission_key: a.missionKey, rewards });
 }
 
 export function recall(state: GameState, bay: number): void {
@@ -251,6 +258,13 @@ export function hangarDeliveries(state: GameState): void {
     (s) => s.state !== 'pending' || s.pendingUntilTick === null || s.pendingUntilTick >= state.tick,
   );
 }
+
+/** Chance of a flight that would start now; 1 while the stranger's promise is open. */
+export const departureChance = (
+  state: GameState,
+  mission: Pick<Mission, 'requires'>,
+  difficulty: Difficulty,
+): number => (state.cantina.story.left.stranger > 0 ? 1 : successChance(state, mission, difficulty));
 
 export function successChance(state: GameState, mission: Pick<Mission, 'requires'>, difficulty: Difficulty): number {
   const rules = config.game.missions.difficulty;
@@ -337,11 +351,14 @@ export function hangarMissions(state: GameState): void {
     let rewards: Record<string, number> = {};
     if (mission.key === FIND_MISSION) {
       // No roll: the flight succeeds if the find is still there.
-      const regolith = mission.target ? completeFindFlight(state, mission.target, ship.shipId) : null;
-      success = regolith !== null;
-      if (regolith !== null) rewards = { regolith };
+      const brought = mission.target ? completeFindFlight(state, mission.target, ship.shipId) : null;
+      success = brought !== null;
+      if (brought) rewards = brought;
     } else {
-      success = !entry || seededInt(seed + 1n, 0, 9999) / 10000 <= successChance(state, entry, mission.difficulty);
+      success =
+        !entry ||
+        mission.sure === true ||
+        seededInt(seed + 1n, 0, 9999) / 10000 <= successChance(state, entry, mission.difficulty);
     }
     if (mission.key === FIND_MISSION) {
       // Paid above.

@@ -6,7 +6,7 @@ import type { GameState } from '../state.ts';
 import { apAvailable, spendAp } from './ap.ts';
 import { supplyCap, workingLevel } from './economy.ts';
 import { COMMAND_CENTER, HARVESTER, UPLINK_STATION } from './ids.ts';
-import { findInFlight, isFind, nextLoad, takeFind } from './findFlight.ts';
+import { findGoods, findInFlight, isFind, nextLoad, takeFind } from './findFlight.ts';
 import { dailySpent, recordDaily } from './knowledge.ts';
 
 const FREE_SCAN_KEY = 'free_scan';
@@ -46,9 +46,10 @@ export function salvageFind(state: GameState, q: number, r: number): void {
   if (state.resources.organics < organika) fail('no_organika');
   spendAp(state, ap);
   state.resources.organics -= organika;
-  const rg = nextLoad(tile, type);
-  state.salvageDue += rg;
-  takeFind(tile, type, rg);
+  const amount = nextLoad(tile, type);
+  if (findGoods(type) === 'compounds') state.compoundsDue += amount;
+  else state.salvageDue += amount;
+  takeFind(tile, type, amount);
 }
 
 /** One stipend per Sol; its trust counts at the next Sol change. */

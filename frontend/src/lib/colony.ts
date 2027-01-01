@@ -3,8 +3,9 @@ import type { ApRow } from '#lib/components/ApUpgradeButton.svelte';
 import type { Gains } from '#lib/components/EntityInfo.svelte';
 
 export type Find = {
-	rg: number;
-	rg_total: number;
+	res: 'RG' | 'CO';
+	left: number;
+	total: number;
 	false?: boolean;
 	action?: {
 		action: 'self_salvage' | 'flight' | string;
@@ -89,6 +90,8 @@ export type ColonyData = {
 	deepScanAp: number;
 	// Cartography's free exploration of the Sol is still open: exploring costs 0 AP.
 	freeExploreToday: boolean;
+	// AP of the next building repair: 0 while Aldra's help lasts.
+	repairAp: number;
 	relocateApPerHex: number;
 	[k: string]: unknown;
 };
@@ -106,6 +109,7 @@ export type ActionResult = {
 	werkstoffe?: number;
 	organika?: number;
 	freeSupply?: number;
+	repairAp?: number;
 	activeHint?: unknown;
 	completed?: boolean;
 	leveled_up?: boolean;

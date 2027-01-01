@@ -305,6 +305,7 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": null,
   "concern": null,
   "informationEncounter": {
    "id": 201,
@@ -532,7 +533,8 @@
   "ok": true,
   "character_slug": "ai_researcher",
   "outcome_key": "nav_discount",
-  "reward": "nav_discount"
+  "reward": "nav_discount",
+  "effect": "⟦colony.bar_information_effect_nav_discount⟧"
  }
 }
 {

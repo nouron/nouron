@@ -96,8 +96,8 @@
 			{:else}
 				<dl class="tile-dl find-card__dl">
 					<div>
-						<dt>{t('colony.find_label')}</dt>
-						<dd><Res plain res="RG" amount={tile.find.rg} />{#if tile.find.rg < tile.find.rg_total}{` / ${tile.find.rg_total}`}{/if}</dd>
+						<dt>{t(tile.find.res === 'CO' ? 'colony.find_contents' : 'colony.find_label')}</dt>
+						<dd><Res plain res={tile.find.res === 'CO' ? 'Co' : 'Rg'} amount={tile.find.left} />{#if tile.find.left < tile.find.total}{` / ${tile.find.total}`}{/if}</dd>
 					</div>
 				</dl>
 				<FindAction {tile} {flightShortfall} {onsalvage} {onflight} />

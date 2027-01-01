@@ -44,12 +44,12 @@ Gespielt wird in **Runs**. Jeder Run hat konkrete Ziele, einen variablen Verlauf
 
 **Prüffrage für jede neue Mechanik:** Konkurriert sie sichtbar mit anderem um AP, Platz oder Rohstoffe? Bleibt eine echte Entscheidung ohne immer richtige Antwort?
 
-**Verständlichkeit.** Eine angezeigte Zahl ist die wirkende Zahl. Kosten und Folgen stehen vor dem Klick da.
+**Verständlichkeit.** Eine angezeigte Zahl ist die wirkende Zahl. Kosten und Folgen stehen vor dem Klick da. Jede Mechanik muss sich auch auf dem Handy bequem bedienen lassen, deshalb bleiben Karte und Auswahl klein.
 
 ### 1.2 Was Nouron ausmacht
 
 1. **Verfall als Systemprinzip.** Gebäude verfallen ohne Pflege, Schiffe verschleißen im Einsatz. Kenntnisse bleiben dagegen für den ganzen Run.
-2. **Eigenes Tempo.** Der Sol endet, wenn der Spieler ihn beendet. Es gibt keine Echtzeit und kein Warten.
+2. **Eigenes Tempo.** Der Sol endet, wenn der Spieler ihn beendet. Es gibt keine Echtzeit und kein Warten. Nouron ist für Menschen gemacht, die lieber nachdenken als klicken. Wer am Tag nur wenige Minuten sorgfältig spielt, hat keinen Nachteil gegenüber jemandem mit viel Zeit.
 3. **Eine Kolonie.** Alle Entscheidungen betreffen denselben Ort und dieselbe Gemeinschaft.
 4. **Runs mit Folgen.** Ziele, Karte, Gäste und Ereignisse wechseln. Scheitern ist möglich und lehrreich.
 5. **Eine kleine Welt.** Wenige Felder, wenige Funde. Jede Begegnung hat Gewicht.
@@ -94,7 +94,7 @@ Der Sol-Bericht zeigt danach, was passiert ist.
 | **Kolonisten** | Kapazität: besetzen Arbeitsplätze (§6), kein Vorrat | – |
 | **Vertrauen** | Stimmung der Kolonie (§14) | – |
 
-Es gibt kein Lagerlimit. Wasser und Energie sind keine Ressourcen.
+Es gibt kein Lagerlimit, weil es gute Produktion bestrafen würde. Sammelt sich zu viel an, werden Einnahmen und Verwendung angepasst. Wasser und Energie sind keine Ressourcen.
 
 ### Knappheitsordnung
 
@@ -110,10 +110,11 @@ Zeigt ein Playtest etwas anderes, wird die Produktion korrigiert, nicht die Ordn
 
 - **Regolith** fördert der Harvester; dazu kommen Funde, Missionen und Handel. Es fließt in Bau, Ausbau und Reparatur. Der Harvester kostet nie Regolith, die Kommandozentrale nur beim Ausbau. So bleibt die Regolith-Quelle auch ohne Vorrat erhalten.
 - **Organika** baut der Agrardom an. Sie wird nie verbaut.
-- **Werkstoffe** kann die Kolonie nicht herstellen. Es gibt drei Wege:
+- **Werkstoffe** kann die Kolonie nicht herstellen. Es gibt vier Wege:
   1. **Nexus-Direktimport** über die Uplink-Station: jederzeit, sofort, ohne Zufall, aber teurer. Er ist das Sicherheitsnetz, damit kein Bauvorhaben endgültig festhängt.
   2. **Cantina:** günstiger, aber zufällig.
   3. **Missionen:** als Beute, mit Aufwand und Risiko.
+  4. **Nexus-Abwurf:** einmalig zu Beginn von Phase 2, muss gesucht und geborgen werden (§4a).
 - Alle drei handelbaren Rohstoffe werden gebraucht: Mit nur zweien gäbe es nichts zu tauschen.
 
 ### Credits
@@ -151,8 +152,8 @@ Kosten, Höchststufen und Voraussetzungen: `docs/game-reference.md`, Zusammenhä
 
 Alle vier Aktionen führt der Spieler auf der Karte der Kolonie aus.
 
-- **Bauen.** Beim Platzieren wird das Material für die erste Stufe voll bezahlt, dazu ein AP, der schon auf die Stufe zählt. Es müssen genug freie Kolonisten da sein. Werkstoffe brauchen zusätzlich nur die Leitstelle und alle Gebäude ab Stufe 3 der Kommandozentrale.
-- **Ausbauen.** Eine Stufe braucht mehrere AP, die sich über Sole verteilen lassen. Jede weitere Stufe braucht mehr AP als die vorige; am teuersten ist immer die Kommandozentrale. Das Regolith bleibt je Stufe gleich, nur bei der Kommandozentrale steigt es. Das Regolith der Stufe ist mit dem ersten AP fällig, und auch jede weitere Stufe braucht freie Kolonisten (§6). Eine fertige Stufe stellt den vollen Zustand her. Jede Stufe eines Gebäudes kostet gleich viele AP; nur die Kommandozentrale wird mit jeder Stufe teurer, weil sie das Tempo der Kolonie bestimmt. Je Gebäude und Sol gibt es einen AP-Deckel (§13.2).
+- **Bauen.** Beim Platzieren wird das Material für die erste Stufe voll bezahlt, dazu ein AP, der schon auf die Stufe zählt. Es müssen genug freie Kolonisten da sein. Werkstoffe brauchen zusätzlich nur die Leitstelle und alle Gebäude ab Stufe 3 der Kommandozentrale. Die Uplink-Station kostet nie Werkstoffe, weil sie deren Import erst öffnet. Auch die drei Pfadgebäude kosten keine, damit keine Eröffnung auf den Import warten muss.
+- **Ausbauen.** Eine Stufe braucht mehrere AP, die sich über Sole verteilen lassen. Jede weitere Stufe braucht mehr AP als die vorige; am teuersten ist immer die Kommandozentrale, weil sie das Tempo der Kolonie bestimmt. Danach kommen die drei Pfadgebäude, die untereinander gleich viel kosten, dann alle übrigen. Das Regolith bleibt je Stufe gleich, nur bei der Kommandozentrale steigt es. Das Regolith der Stufe ist mit dem ersten AP fällig, und auch jede weitere Stufe braucht freie Kolonisten (§6). Eine fertige Stufe stellt den vollen Zustand her. Je Gebäude und Sol gibt es einen AP-Deckel (§13.2).
 - **Stufengrenze.** Kein Gebäude lässt sich höher ausbauen als die Kommandozentrale.
 - **Reparieren.** Ein Klick kostet einen AP und stellt etwas Zustand her, bezahlt wird das Regolith je Zustandspunkt. Kommandozentrale und Harvester brauchen nur AP. Ohne Regolith ist die Reparatur gesperrt.
 - **Zurückbauen** ist kostenlos und gibt nichts zurück. Investierte AP eines laufenden Ausbaus verfallen. Von der ersten Stufe aus räumt der Rückbau das Feld; so bricht man auch eine Baustelle ab. Die Kommandozentrale bleibt mindestens auf Stufe 1. Der Harvester lässt sich nie zurückbauen, nur verlegen. Vor dem Rückbau fragt das Spiel nach.
@@ -233,11 +234,13 @@ Unter dem Nebel liegen einige Signale. Sie erscheinen, sobald das Feld aufgedeck
 
 Die Fundkarte bietet immer den besten verfügbaren Weg an. Ein Hangar macht die Bergung damit besser, nie schlechter: Ist kein Schiff bereit, bleibt die Handarbeit. Flüge nutzen das Schiff ab, gewürfelt wird nicht. Solange ein Frachter zu einem Fund unterwegs ist, ist dieser für andere Wege gesperrt. Der Vorrat an Funden ist im Kern der Karte in jedem Run gleich, in den Ausläufern schwankt er leicht. Von der Eröffnung hängt er nicht ab.
 
+**Nexus-Abwurf.** Zu Beginn von Phase 2 wirft der Nexus einmal im Run Versorgungskisten ab und verfehlt dabei die Koloniezone. Der Nexus-Funk meldet den Abwurf, die Kisten senden auf der Karte ein Signal. Sie werden gescannt und geborgen wie Funde, enthalten aber **Werkstoffe** und jeweils nur eine Ladung. Der Inhalt aller Kisten reicht zusammen für eine Krankenstation oder eine Leitstelle. Funde selbst enthalten nie Werkstoffe, denn außerhalb der Kolonie lebt hier niemand, der welche hinterlassen hätte.
+
 ---
 
 ## 4b. Die drei Pfade
 
-Ab Stufe 2 der Kommandozentrale stehen **Analytik-Labor**, **Hangar** und **Cantina** offen, aber zunächst lässt sich nur eines davon bauen. Das zweite folgt mit Stufe 3, das dritte mit Stufe 4. Die Wahl legt also Reihenfolge und Vorsprung fest, sie schließt nichts dauerhaft aus. Das erste Pfadgebäude gehört in Phase 1, die anderen in Phase 2.
+Ab Stufe 2 der Kommandozentrale stehen **Analytik-Labor**, **Hangar** und **Cantina** offen, aber zunächst lässt sich nur eines davon bauen. Das zweite folgt mit Stufe 3, das dritte mit Stufe 4. Die Wahl legt also Reihenfolge und Vorsprung fest, sie schließt nichts dauerhaft aus. Eine so frühe Entscheidung soll Gewicht haben, aber niemanden für den Rest des Runs bestrafen. Das erste Pfadgebäude gehört in Phase 1, die anderen in Phase 2.
 
 | | **Labor** | **Hangar** | **Cantina** |
 |---|---|---|---|
@@ -262,7 +265,7 @@ Die Leitstelle ist kein vierter Pfad.
 
 Bringt eine neue Mechanik einen neuen Bedarf mit, müssen alle drei Pfade ihn bedienen können.
 
-**Offen:** Die Cantina-Eröffnung gewinnt in den Messungen im dritten und vierten Run deutlich öfter als die anderen beiden, bei gezieltem Spiel nicht. Ob Labor und Hangar eine eigene Credits-Quelle brauchen, wird untersucht (ROADMAP T30).
+**Offen:** Die Cantina-Eröffnung gewinnt in den Messungen im dritten und vierten Run deutlich öfter als die anderen beiden, bei gezieltem Spiel nicht. Labor und Hangar sollen ein eigenes Credits-Einkommen bekommen, das nicht von der Cantina abhängt (Entscheidung des Owners, **noch nicht umgesetzt**, ROADMAP T30). Für das Labor kommt auch eine Kenntnis infrage, die Kosten senkt.
 
 ### Vertiefung
 
@@ -274,10 +277,10 @@ Alle drei Pfadgebäude lassen sich nach demselben Muster vertiefen: Mehrere Ding
 | eine Stufe bringt | den Effekt der Kenntnis | mehr Ertrag dieser Missionen | eine engere Beziehung, bei Tomas häufigeren Rat |
 | braucht | das Gebäude der Kenntnis | die passende Hangar-Stufe | die Figur muss heute da sein |
 
-- Aufgestiegen wird nur durch AP, nie nebenbei durch Nutzung; bei Kenntnissen zählen auch geschenkte AP (§10). Bei Missionsfamilien und Beziehungen macht eine Stufe die Ausführung besser, nicht billiger. Einige Kenntnisse senken auch Kosten.
+- Aufgestiegen wird nur durch AP, nie nebenbei durch Nutzung; bei Kenntnissen zählen auch geschenkte AP (§10). Bei Missionsfamilien und Beziehungen macht eine Stufe die Ausführung besser, nicht billiger. Einige Kenntnisse senken auch Kosten. So gilt in allen drei Pfaden dieselbe Regel, die der Spieler nur einmal lernt, und übrige AP haben immer einen Zweck.
 - Je Ding und Sol gibt es einen AP-Deckel, den der passende Berater anhebt (§13.2). Bei Gesprächen begrenzt ihn die Gesprächslänge.
 - Alle Stufen gelten für den laufenden Run.
-- **Gespräche:** Je Figur gibt es ein Gespräch pro Sol. Der Spieler wählt nur die Länge. Das lange Gespräch braucht eine voll ausgebaute Cantina. AP über die nächste Stufe hinaus verfallen, das Spiel warnt vorher. Beziehungsstufen tragen Worte statt Zahlen, von „fremd“ bis „brüderlich“.
+- **Gespräche:** Je Figur gibt es ein Gespräch pro Sol. Der Spieler wählt nur die Länge. Das lange Gespräch braucht eine voll ausgebaute Cantina. AP über die nächste Stufe hinaus verfallen, das Spiel warnt vorher. Jede weitere Stufe braucht mehr AP als die vorige, wie bei Gebäuden und Kenntnissen. Beziehungsstufen tragen Worte statt Zahlen, von „fremd“ bis „brüderlich“.
 
 ---
 
@@ -289,7 +292,7 @@ Ein Gebäude wächst entweder, indem man es mehrfach baut, oder indem man es aus
 
 - **Wohnhabitat:** mehrfach baubar, jedes für sich ausbaubar, mit eigenem Zustand.
 - **Harvester, Religiöse Stätte, Kolonialdenkmal:** einmal, ohne weitere Stufen.
-- **alle übrigen:** einmal, mit Stufen.
+- **alle übrigen:** einmal, mit Stufen. Der Agrardom ist eine bewusste Ausnahme von der Prüffrage: Er wächst schon durch Stufen und Agronomie, und ein zweiter würde nur einen knappen Bauplatz belegen.
 
 ### Harvester
 
@@ -321,7 +324,7 @@ Es gibt eine Halle. Ihre Stufe bestimmt, welche Schiffsklasse sie aufnimmt, und 
 
 Die Zahl der Kolonisten ergibt sich allein aus dem Wohnraum: ein fester Grundstock durch die Kommandozentrale (unabhängig von ihrer Stufe) plus ein Beitrag je Stufe jedes Wohnhabitats. Begrenzt wird sie durch Höchstzahl und Höchststufe der Wohnhabitate. Es gibt keinen Zuzug, kein Wachstum und keinen Schwund. Ein fertiges Wohnhabitat bringt seine Kolonisten sofort mit. Im Code heißt die Größe `supply`.
 
-Jedes Gebäude außer Kommandozentrale und Wohnhabitat braucht je Stufe Arbeitsplätze. Wer keinen Arbeitsplatz hat, ist **frei** und steht für Neues bereit. Berater, Schiffe und Kenntnisse binden keine Kolonisten; Kenntnisse schaffen auch keinen Wohnraum.
+Jedes Gebäude außer Kommandozentrale und Wohnhabitat braucht je Stufe Arbeitsplätze. Wer keinen Arbeitsplatz hat, ist **frei** und steht für Neues bereit. Berater, Schiffe und Kenntnisse binden keine Kolonisten; Kenntnisse schaffen auch keinen Wohnraum und sparen keine Arbeitsplätze ein, weil sie sonst den Wohnbau ersetzen würden.
 
 **Bauen und Ausbauen brauchen genug freie Kolonisten.** Verbraucht werden sie nicht. Ein Neubau belegt seine Arbeitsplätze ab dem Platzieren und kann daran nicht mehr scheitern. Ein Ausbau reserviert nichts: Er braucht bei jedem AP genug freie Kolonisten und wartet, wenn sie inzwischen woanders arbeiten. Kommandozentrale und Wohnhabitat sind nie gesperrt.
 
@@ -409,7 +412,7 @@ Eine Mission ist ein ziviler Auftrag. Sie kostet beim Start AP und Proviant (Org
 - Ein Fehlschlag bringt nichts. Bei schweren Missionen leidet zusätzlich das Schiff.
 - Der Ertrag steigt mit der trainierten Stufe der Missionsfamilie (§4b), das Vertrauen aus Missionen nicht.
 
-**Freigeschaltet** ist eine Mission sofort oder ab einer bestimmten Kenntnisstufe; der Bergungsflug braucht einen gescannten Fund. Zum Start müssen Schiff, AP, Organika und Zustand reichen. Gesperrte Missionen bleiben sichtbar und nennen ihren Grund. Alle lassen sich wiederholen.
+**Freigeschaltet** ist eine Mission sofort oder ab einer bestimmten Kenntnisstufe; der Bergungsflug braucht einen gescannten Fund. Zum Start müssen Schiff, AP, Organika und Zustand reichen. Gesperrte Missionen bleiben sichtbar und nennen ihren Grund. Alle lassen sich wiederholen. Jeder Schiffstyp hat mindestens eine Mission ohne nötige Kenntnis, damit sich kein Schiff als Fehlkauf anfühlt. Die gesperrten Missionen zeigen, wofür sich weitere Gebäude und Kenntnisse lohnen.
 
 | Familie | Missionen |
 |---|---|
@@ -421,9 +424,11 @@ Eine Mission ist ein ziviler Auftrag. Sie kostet beim Start AP und Proviant (Org
 
 - **Erfahrung spart Proviant:** Verlangt eine Mission eine Kenntnis, senkt jede Stufe darüber den Bedarf bis zu einem Mindestwert.
 - **Kartografie** macht lange Missionen etwas günstiger in AP.
-- **Rückkehr:** Ein Schiff startet nur, wenn es den Weg nach Prognose übersteht. Schiffe gehen auf Missionen nie verloren.
-- **Rückruf** ist jederzeit möglich. Er spart Verschleiß, bringt aber keinen Ertrag und keine Kosten zurück.
+- **Rückkehr:** Ein Schiff startet nur, wenn es den Weg nach Prognose übersteht. Schiffe gehen auf Missionen nie verloren, weil ein solcher Verlust die Kolonie in eine Abwärtsspirale ziehen könnte.
+- **Rückruf** ist jederzeit möglich. Er spart Verschleiß, bringt aber keinen Ertrag und keine Kosten zurück. Mit einem Teilertrag würde sich das Abbrechen auf halbem Weg lohnen.
 - **Der Bergungsflug** ist ein Sonderfall: Er gelingt immer und bringt genau seine Ladung (§4a).
+
+Eine Wartezeit zwischen Missionen gibt es nicht. Gebremst werden sie durch AP, Proviant und Verschleiß, auch bei der Drohne. Ist eine Mission zu ergiebig, sinkt ihr Ertrag. Der Erkundungsflug darf das Erkunden von Hand nicht überflüssig machen.
 
 Missionen sind neben Import und Cantina die dritte Quelle für Werkstoffe. Der Import soll der schnelle Weg bleiben, die Mission der günstige.
 
@@ -435,7 +440,7 @@ Gefahren sind örtliche Zwischenfälle: Wetter, Geologie, Krankheit. Es zählt, 
 
 ### Sturm
 
-Ein Sturm kündigt sich als **Sturmfront** einige Sole vorher an und trifft dann alle Gebäude außer dem Harvester. Bis dahin kann der Spieler reparieren und einzelne Gebäude gegen AP **sichern**, je Sol nur eine begrenzte Zahl.
+Ein Sturm kündigt sich als **Sturmfront** einige Sole vorher an und trifft dann alle Gebäude außer dem Harvester. Der Harvester bleibt verschont, weil ihn die Instabilität treffen kann. In einer großen Kolonie kommen Stürme nicht häufiger, weil dort ohnehin mehr Gebäude Schaden nehmen. Bis dahin kann der Spieler reparieren und einzelne Gebäude gegen AP **sichern**, je Sol nur eine begrenzte Zahl.
 
 Für jedes Gebäude entscheiden Zustand und Sicherung gemeinsam. Es zählt der Zustand, den der Spieler beim Beenden des Sols gesehen hat; der Verschleiß dieses Sols kommt erst danach dazu. Ein gut gepflegtes Gebäude geht deshalb durch einen Sturm nie kaputt.
 
@@ -449,11 +454,11 @@ Das Vertrauen reagiert einmal auf den ganzen Sturm, nach dem schlechtesten Ausga
 
 ### Geologische Instabilität
 
-Trifft nur den Harvester und legt ihn einige Sole still. Die Gefahr wächst, je länger er am selben Ort steht; ein Umzug setzt sie zurück und beendet auch einen laufenden Stillstand. Geologie senkt sie. Das Vertrauen bleibt unberührt.
+Trifft nur den Harvester und legt ihn einige Sole still. Sie ist ein reines Umweltereignis und in jedem Sol gleich wahrscheinlich; der Spieler kann das Risiko nicht beeinflussen. Er kann nur reagieren: Ein Umzug des Harvesters beendet einen laufenden Stillstand. Das Vertrauen bleibt unberührt.
 
 ### Krankheitswelle
 
-Droht nur einer vernachlässigten Kolonie, also bei mehreren Solen Hunger in Folge oder sehr niedrigem Vertrauen. Einige Sole lang stehen weniger AP zur Verfügung, dazu sinkt das Vertrauen einmalig. Krankenstation und Gesundheit senken die Gefahr gemeinsam bis zu einer Grenze.
+Kann jede Kolonie treffen, eine gut geführte aber selten. Mehrere Sole Hunger in Folge oder sehr niedriges Vertrauen erhöhen die Gefahr deutlich. Einige Sole lang stehen weniger AP zur Verfügung, dazu sinkt das Vertrauen einmalig. Krankenstation und Gesundheit senken die Gefahr gemeinsam bis zu einer Grenze.
 
 Instabilität und Krankheit kommen ohne Vorwarnung. Das Protokoll nennt den Ausgang, der Sol-Bericht auch die Ursache; der Sturm steht in beiden als eine Zusammenfassung.
 
@@ -468,7 +473,7 @@ Kenntnisse sind praktisches Kolonialwissen in fünf Stufen. Der Spieler erforsch
 | Kenntnis | braucht | wirkt auf |
 |---|---|---|
 | **Bautechnik** | Kommandozentrale | billigere Ausbauten: Kommandozentrale, Kolonialdenkmal und alle Gebäude ab der zweiten Stufe |
-| **Geologie** | Harvester | mehr Regolith, weniger Instabilität |
+| **Geologie** | Harvester | mehr Regolith |
 | **Agronomie** | Agrardom | mehr Organika, Vertrauen |
 | **Kartografie** | Hangar | günstigere lange Missionen, kostenlose erste Erkundung je Sol |
 | **Handel** | Cantina | bessere Preise, mehr Angebote, bessere Chancen beim Verhandeln |
@@ -476,6 +481,7 @@ Kenntnisse sind praktisches Kolonialwissen in fünf Stufen. Der Spieler erforsch
 | **Verteidigung** | Leitstelle | weniger Stürme, Vertrauen |
 
 - Bautechnik, Kartografie, Handel und Verteidigung öffnen außerdem Missionen (§8b).
+- **Offen:** Verteidigung verstärkt die Leitstelle selbst bisher nicht und weicht damit vom Leitsatz ab (ROADMAP T61).
 - Effekte wirken automatisch, sobald die Stufe erreicht ist.
 - Jede Stufe kostet mehr als die vorige. Der Spieler wählt zwischen vielen niedrigen und wenigen hohen.
 - Je Kenntnis und Sol gibt es einen AP-Deckel, den der Analytiker anhebt (§13.2).
@@ -485,6 +491,8 @@ Kenntnisse sind praktisches Kolonialwissen in fünf Stufen. Der Spieler erforsch
 ### Was das Labor bringt
 
 Tempo und Genauigkeit für alle sieben Kenntnisse: den Platz für den Analytiker, billigere Kenntnisstufen auf höheren Laborstufen und genaue Zahlen. Ohne Labor zeigt das Spiel den Fortschritt nur in Worten und die Wirkung der nächsten Stufe gar nicht. Erreichte Stufen und ihre Wirkung sind immer genau sichtbar.
+
+**Offen:** Die Laborstufen 2 und 4 haben keine eigene Wirkung (ROADMAP T30).
 
 ### Stille Forschung
 
@@ -553,11 +561,13 @@ Neben dem Handel gibt es vier Arten von Begegnungen. Von Credits-Begegnungen, An
 
 **Anliegen:** Eine Figur bittet um Hilfe. Helfen kostet AP und kann bei einigen misslingen. Die Fremde verlangt dazu Werkstoffe als Einsatz. Sorels Anliegen hebt oder senkt das Vertrauen. Die Belohnungen sind breit gestreut: Rohstoffe, Credits, Vertrauen, AP für eine Kenntnis, ein Baugutschein oder ein Schiff.
 
-**Informationen** von Deva und Lenn können zusätzlich kommen. Deva mildert die nächste Instabilität oder Krankheitswelle (nicht den Sturm) oder hilft bei Geologie oder Gesundheit, Lenn schenkt eine Erkundung oder hilft bei Kartografie. Jeder dieser Vorteile kommt höchstens einmal je Run; danach bleiben Gespräche.
+**Informationen** von Deva und Lenn können zusätzlich kommen. Deva mildert die nächste Instabilität oder Krankheitswelle (nicht den Sturm) oder hilft bei Geologie oder Gesundheit, Lenn schenkt eine Erkundung oder hilft bei Kartografie. Jeder dieser Vorteile kommt höchstens einmal je Run; danach bleiben Gespräche. „Nachfragen“ kostet nichts, und was dabei herauskommt, weiß der Spieler vorher nicht. Danach steht die Wirkung in einem klaren Satz da, auch wenn es keine gab. Jedes dieser Gespräche zählt für den Codex.
 
-**Erzählungen:** Sorel, Aldra oder die Fremde sitzen manchmal nur da und erzählen. Das bringt nichts ein, aber man lernt sie kennen.
+**Erzählungen:** Sorel, Aldra oder die Fremde sitzen manchmal nur da und erzählen, wenn man nachfragt. Das kostet nichts. Wer noch kein Gespräch mit ihnen geführt hat, bekommt nur die Geschichte, und das Spiel sagt es vorher. Danach kann eine Hilfe dabei sein, von jeder Figur einmal je Run: Sorel schickt Kolonisten, die vor einem Sturm Gebäude ohne AP sichern. Mit Aldras Hilfe kosten die nächsten Reparaturen an Gebäuden keine AP, nur Regolith. Die Fremde sorgt dafür, dass der nächste Missionsflug sicher gelingt, aber nur, wenn die Kolonie ein Schiff hat. Bergungsflüge verbrauchen diese Zusage nicht, ein abgebrochener Flug schon.
 
 **Neue Gäste:** Sitzt jemand in der Cantina, den der Spieler noch nicht kennt, meldet das Spiel es zu Beginn des Sols. Die Zahl am Menüpunkt bleibt, bis er mit ihnen zu tun hatte.
+
+**Vertraute Figuren** kommen öfter: Ist die Beziehung eng genug, schaut an manchen Solen eine von ihnen auch ohne Anlass vorbei. Sie hat einen eigenen Platz und verdrängt keinen Gast mit einem Angebot. Es bleibt bei Gespräch und Beziehung.
 
 **AP kosten** Handel, Credits-Begegnungen und Anliegen. Corvans Sonderwaren und die Informationen kosten keine.
 
@@ -616,16 +626,18 @@ AP-Werte sind kleine ganze Zahlen, damit jeder einzelne zählt. Wäre ein Effekt
 
 ### 13.4 Kommandozentrale als Übersicht
 
-Mehrsolige Projekte machen nur Spaß, wenn sie planbar sind. Die Kommandozentrale zeigt deshalb drei Karten. **Lage** nennt die verbleibenden Sole, die Aufgaben und die Bilanz des letzten Sols. Warnungen zu Versorgung, Sturmfront und stark beschädigten Gebäuden erscheinen dort nur, wenn sie ein Thema sind, und führen zur Abhilfe. **Kolonisten** zeigt, was gerade auf das Vertrauen wirkt, und die Zulage. **Nexus** bündelt Lieferauftrag, Raten, Schulden und Einkauf.
+Mehrsolige Projekte machen nur Spaß, wenn sie planbar sind. Die Kommandozentrale zeigt deshalb drei Karten. **Lage** nennt die verbleibenden Sole, die Aufgaben und die Bilanz des letzten Sols. Warnungen zu Versorgung, Sturmfront und stark beschädigten Gebäuden erscheinen dort nur, wenn sie ein Thema sind, und führen zur Abhilfe. **Kolonisten** zeigt den Heimatkanal, was gerade auf das Vertrauen wirkt, und die Zulage. **Nexus** bündelt Lieferauftrag, Raten, Schulden und Einkauf.
 
 Hinweise auf übrige AP nennen nur Verwendungen, die gerade möglich sind.
+
+Der Spieler soll außerdem sehen, wie viele seiner AP die Reparatur bindet und ob sich ein Projekt bis zum Ende des Runs noch lohnt. Sonst verliert er langsam, ohne es zu merken. **Noch nicht umgesetzt** (ROADMAP A1).
 
 ### 13.5 Wirtschaftliches Gerüst
 
 - **Regolith ist nie bequem und nie tödlich.** Ein wachsender Haufen nimmt die Spannung, ein leeres Lager soll die Kolonie nicht beenden.
 - **Harvester und Agrardom tragen das Überleben, der Pfad trägt das Wachstum.**
 - **Breite kostet vor allem Regolith, Tiefe vor allem AP.** Ein neues Gebäude ist eine Entscheidung, eine weitere Stufe ein Schritt.
-- **Instandhaltung ist eine wachsende Last, keine Krise.** Vergessen kostet eine Stufe, nicht den Run. Robuste Gebäude verzeihen lange, die Religiöse Stätte ist am pflegebedürftigsten.
+- **Instandhaltung ist eine wachsende Last, keine Krise.** Vergessen kostet eine Stufe, nicht den Run. Reparaturen kosten Regolith, damit der Rohstoff bis zum Ende des Runs gebraucht wird. Robuste Gebäude verzeihen lange, die Religiöse Stätte ist am pflegebedürftigsten.
 - **Die drei Pfadgebäude kosten gleich viel** Regolith und Kolonisten. Unterscheiden sollen sie sich im Spiel.
 - **Der Spieler kann im Kopf rechnen.**
 
@@ -633,7 +645,7 @@ Ein erfolgreicher Run hat am Ende die Mehrheit der Gebäudetypen, mittlere Stufe
 
 ### 13.6 Berater
 
-Berater sind einzelne Personen. Sie verlassen die Kolonie nicht, binden keine Kolonisten und kosten Credits: einmalig bei der Einstellung und als Unterhalt je Sol.
+Berater sind einzelne Personen. Sie verlassen die Kolonie nicht, binden keine Kolonisten und kosten Credits: einmalig bei der Einstellung und als Unterhalt je Sol. Jeder Berater ist damit auch ein Risiko: Er bringt die Kolonie schneller voran, sein Unterhalt kann sie aber in die Schulden treiben. Der Spieler soll das rechtzeitig sehen.
 
 | Berater | hebt an |
 |---|---|
@@ -660,6 +672,8 @@ Die Regeln stehen in §13.5, die Werte in der Config. Kommentare im Code, die au
 
 Vertrauen zeigt, wie die Kolonisten zur Führung stehen. Es belohnt eine ausgewogene, versorgte Kolonie und wirkt auf die AP. An ihm hängen außerdem eine Niederlage (§18), die Krankheitsgefahr (§9), eine Aufgabe (§15) und die Punktzahl. Produktion und Wohnraum beeinflusst es nicht.
 
+Vertrauen ist eine leise Rückmeldung auf die Führung und kein Vorrat, den man anspart. Es senkt nie die Produktion, weil Hunger sich sonst selbst verstärken würde.
+
 ### Stufen
 
 | Stufe | AP je Sol |
@@ -676,18 +690,26 @@ Der Spieler sieht Stufe und AP-Wirkung. Den genauen Stand und die Aufschlüsselu
 
 Vertrauen wird jeden Sol neu addiert und sammelt sich nicht an:
 
-> Grundwert + Gebäude + Kenntnisse + Ereignisse − Hunger
+> Grundwert + Gebäude + Kenntnisse + Ereignisse + Heimatkanal − Hunger − Heimweh
 
 - **Gebäude**, je Stufe: Krankenstation, Religiöse Stätte, Kolonialdenkmal, Cantina, Leitstelle.
 - **Kenntnisse**, je Stufe: Gesundheit, Agronomie, Verteidigung.
 - **Ereignisse** wirken einen Sol, nur Corvans Vertrauensware klingt über mehrere Sole aus. Dazu gehören fertige Stufen, Ausgänge von Gefahren, einzelne Missionen, Schiffe auf Kredit, Sorels Anliegen, satte Kolonisten und Zulagen. Zulagen und fertige Stufen zählen ab dem nächsten Sol. Mehrere gleiche am selben Sol zählen einmal. Die Leitstelle schwächt schlechte Ereignisse ab.
 - **Hunger** zieht ab, solange er anhält, und mit jedem hungrigen Sol in Folge mehr. Der Anteil der Unversorgten setzt die Obergrenze (§6).
 
+- **Heimweh** wächst langsam mit der Dauer der Mission und geht nicht von selbst zurück. Je länger der Run dauert, desto mehr muss der Direktor für die Kolonisten tun, nur um die Stimmung zu halten.
+
 Hunger allein beendet einen Run deshalb nie über Nacht: Der Spieler sieht das Vertrauen über mehrere Sole fallen, und der Nexus warnt vorher. Hungern fast alle über mehrere Sole, endet der Run trotzdem. Fehlt nur wenigen etwas, bleibt es bei einem kleinen Abzug.
 
 ### Kolonisten-Zulage
 
-Der Direktor kann Credits an die Kolonisten ausschütten: klein, mittel oder groß, einmal je Sol. Das hebt das Vertrauen kurz, etwa vor einem kritischen Sol. Größere Zulagen bringen je Credit weniger, damit sie keine Dauerlösung werden.
+Der Direktor kann Credits an die Kolonisten ausschütten: klein, mittel oder groß, einmal je Sol. Das hebt das Vertrauen kurz, etwa vor einem kritischen Sol. Die Zulage muss auch bei wenig AP ein Ausweg bleiben. Größere Zulagen bringen je Credit weniger, damit sie keine Dauerlösung werden.
+
+### Heimatkanal
+
+Leitungen über diese Entfernung sind knapp. Der Nexus benutzt die Uplink-Station als Relais und zahlt dafür. Der Direktor kann die Leitung für einige Sole den Kolonisten geben, damit sie mit ihren Familien sprechen. Ihr Vertrauen steigt, dafür entfällt so lange die Relaisvergütung. Beides wächst mit der Stufe der Station. Danach klingt die Wirkung über mehrere Sole ab, und der Nexus braucht die Leitung eine Weile selbst.
+
+Der Kanal ist eine Überbrückung. Er hilft gegen Heimweh, beseitigt es aber nicht. Gebäude und Kenntnisse heben das Vertrauen dauerhaft und bleiben die Grundlage. Importe, Lieferungen und Raten laufen während der Gespräche weiter.
 
 ---
 
@@ -695,13 +717,19 @@ Der Direktor kann Credits an die Kolonisten ausschütten: klein, mittel oder gro
 
 ### Die Rolle des Spielers
 
-Der Spieler ist **Direktor** einer Siedlung; in den Akten des Nexus heißt die Position **Konzessionär**. Der **Nexus** ist ein Entwicklungskonsortium. Er vergibt Konzessionen auf Zeit, streckt Kapital vor und verlangt am Ende Rechenschaft. Der Direktor steht zwischen den Kolonisten (Vertrauen) und dem Nexus (Schulden).
+Der Spieler ist **Direktor** einer Siedlung; so nennen ihn die Kolonisten. In den Akten des Nexus heißt er **Konzessionär**, denn er trägt vertraglich das Risiko. Der **Nexus** ist ein Entwicklungskonsortium. Er vergibt Konzessionen auf Zeit, streckt Kapital vor und verlangt am Ende Rechenschaft. In der Konzession steht nicht, wie rau der Ort ist, was die Kolonisten wirklich brauchen und wie wenig der Nexus hilft, wenn es brennt.
 
-Das Startkapital ist ein **Darlehen**: Die Kolonie beginnt mit Credits und einer gleich hohen Nexus-Schuld.
+**Kolonisten oder Nexus.** Der Direktor steht zwischen zwei Loyalitäten: den Kolonisten (Vertrauen) und dem Nexus (Schulden). Wer zu sehr für den Nexus optimiert, verliert das Vertrauen der Siedler. Wer den Nexus ignoriert, wird zurückgerufen. Das ist kein Widerspruch, das ist der Job.
+
+Dieser Zwiespalt gehört zum Kern des Spiels: Der Spieler soll ihn über den ganzen Run in seinen Entscheidungen spüren. Heute verlangen das zwei Entscheidungen: Ein Schiff auf Nexus-Kredit kostet Vertrauen, und der Heimatkanal kostet die Relaisvergütung des Nexus. Der Ausbau steht als T71 in der ROADMAP.
+
+Schulden und Vertrauen beeinflussen sich nie automatisch, denn der Zwiespalt soll aus Entscheidungen des Spielers entstehen. Der Nexus beobachtet still und greift nur selten ein. Jeder Eingriff ist einmalig oder befristet.
+
+Das Startkapital ist ein **Darlehen**: Die Kolonie beginnt mit Credits und einer gleich hohen Nexus-Schuld. Das ist bewusste Härte: Die Schuld soll ab dem ersten Sol Druck machen.
 
 ### Startzustand
 
-Kommandozentrale, Harvester und ein Wohnhabitat stehen, alle leicht abgenutzt. Dazu kommen Credits, Regolith und ein kleiner Vorrat an Organika. Der Harvester fördert erst, wenn er auf ein Vorkommen umgezogen ist.
+Eine kleine Gruppe Kolonisten ist schon vor dem Direktor da und hat den Anfang gemacht. Deshalb stehen Kommandozentrale, Harvester und ein Wohnhabitat bereits, alle leicht abgenutzt. Dazu kommen Credits, Regolith und ein kleiner Vorrat an Organika. Der Harvester fördert erst, wenn er auf ein Vorkommen umgezogen ist.
 
 ### Phase 1: Grundaufbau
 
@@ -710,7 +738,7 @@ Phase 1 endet beim Sol-Wechsel, sobald beides erfüllt ist:
 1. Die Kommandozentrale steht auf Stufe 2. Harvester, Agrardom, Wohnhabitat, Uplink-Station und das erste Pfadgebäude sind gebaut.
 2. Zwei Berater sind angestellt.
 
-Das gelingt in der Regel zwischen Sol 8 und 12. An Sol 20 läuft die Frist ab. Das Tempo bestimmt vor allem der AP-Deckel. Ein Erfolgsbildschirm markiert den Übergang.
+Das gelingt in der Regel zwischen Sol 8 und 12. An Sol 20 läuft die Frist ab. Das Tempo bestimmt vor allem der AP-Deckel. Ein Erfolgsbildschirm markiert den Übergang. Am Ende von Phase 1 soll genug Regolith für ein oder zwei zusätzliche Gebäude oder Stufen übrig sein, damit es mehr als eine gute Reihenfolge gibt. Stufe 3 der Kommandozentrale gehört bewusst in Phase 2.
 
 ### Phase 2: Aufgaben
 
@@ -736,7 +764,7 @@ Der Spieler bekommt drei Aufgaben. **Zwei davon zu erfüllen heißt Sieg.** So b
 
 **Mittelfristige** Aufgaben messen eine Tätigkeit, **langfristige** den Reifegrad der Kolonie.
 
-**Kalibrierregel:** Alle Aufgaben sollen gleich schwer sein. Wer gezielt auf eine hinspielt, schafft sie zwischen Sol 70 und 85. Ohne Absicht erreicht man sie frühestens um Sol 90 oder gar nicht. Einen frühesten Sol gibt es nicht.
+**Kalibrierregel:** Alle Aufgaben sollen gleich schwer sein. Wer gezielt auf eine hinspielt, schafft sie zwischen Sol 70 und 85. Ohne Absicht erreicht man sie frühestens um Sol 90 oder gar nicht. Einen frühesten Sol gibt es nicht. Eine Aufgabe misst, worauf der Spieler bewusst hinarbeitet. Horten, Routine und das bloße Bezahlen von Beratern taugen nicht als Ziel.
 
 ### Schwierigkeit
 
@@ -744,7 +772,7 @@ Nouron ist ein Roguelite. Ohne Erfahrung gelingt fast kein Run, der erste Erfolg
 
 ### Kontrollpunkte des Nexus
 
-Der Nexus prüft in Phase 2 dreimal, ob die Kolonie vorankommt. Gezählt wird ab Beginn der Phase 2, geprüft wird Fortschritt und genau an diesem Sol. Jede Anforderung muss eine andere Aufgabe erfüllen.
+Der Nexus prüft in Phase 2 dreimal, ob die Kolonie vorankommt. Gezählt wird ab Beginn der Phase 2, geprüft wird genau an diesem Sol. Es zählt der Fortschritt, weil auch gezieltes Spiel die erste Aufgabe erst spät erfüllt. Jede Anforderung muss eine andere Aufgabe erfüllen.
 
 | Sol der Phase 2 | verlangt | sonst |
 |---|---|---|
@@ -768,7 +796,7 @@ Punkte zählen für erfüllte Aufgaben, frühen Abschluss, übrige Credits und V
 
 ### Die Runs-Seite
 
-Hier startet der Spieler einen Run oder setzt ihn fort, sieht vergangene Runs und kann eine Kurzerklärung mit vier Karten öffnen. Ein neuer Run beginnt ohne Zwischenschritt mit einem Zitat und dem Bildschirm zu Sol 1. Seinen Namen vergibt der Nexus.
+Hier startet der Spieler einen Run oder setzt ihn fort, sieht vergangene Runs und kann eine Kurzerklärung mit sechs Karten öffnen. Ein neuer Run beginnt ohne Zwischenschritt mit einem Zitat und dem Bildschirm zu Sol 1. Seinen Namen vergibt der Nexus.
 
 ---
 
@@ -804,11 +832,15 @@ Der Run ist gewonnen, sobald zwei Aufgaben erfüllt sind, und endet am selben So
 | Grund | tritt ein | Vorwarnung |
 |---|---|---|
 | **Vertrauenskollaps** | Vertrauen fällt tief in den Aufruhr | Vorschau auf die nächste Stufe und eine Nexus-Warnung beim Eintritt in den Aufruhr |
-| **Schuldengrenze** | die Nexus-Schuld übersteigt das Limit | Schuldenbalken |
+| **Schuldengrenze** | die Nexus-Schuld übersteigt das Limit | Schuldenbalken; Meldung des Nexus geplant |
 | **Frist der Phase 1** | der Grundaufbau fehlt an Sol 20 | Nexus-Warnung einige Sole vorher |
 | **Missionsende** | an Sol 100 sind keine zwei Aufgaben erfüllt | Countdown ab Sol 80 |
 
 Geprüft wird beim Sol-Wechsel, ohne Nachfrist. Außerdem kann der Spieler einen Run abbrechen; er zählt dann als gescheitert.
+
+**Jede Niederlage gehört einer Seite.** Beim Vertrauenskollaps setzen die Kolonisten den Direktor ab. Bei Schulden und versäumten Fristen entzieht oder beendet der Nexus die Konzession. Die Texte zum Run-Ende sollen beides auseinanderhalten.
+
+**Noch nicht umgesetzt** (ROADMAP T71): Der Nexus meldet sich, bevor die Schuldengrenze erreicht ist, und ein Kauf auf Kredit zeigt vorher, ob er sie überschreitet.
 
 ### 18.3 Ergebnisseite
 
@@ -847,4 +879,6 @@ Ein bestehender Zahlenwert ist kein Argument. Geht eine Rechnung nicht auf, werd
 - Ein Harvester ohne Ausbaustufen. Die Kommandozentrale hat fünf Stufen.
 - Drei gleichwertige Eröffnungen; die Pfadgebäude kosten gleich viel.
 
-Vorgehen bei Messungen: Skill `nouron-balance-pass`.
+Ein Hebel soll nur das treffen, was im Playtest auffällt. Hängt ein Pfad zurück, wird sein eigener Vorteil gestärkt und nicht der gemeinsame Sockel verändert.
+
+Vorgehen bei Messungen und Tabelle der Stellschrauben: Skill `nouron-balance-pass`.

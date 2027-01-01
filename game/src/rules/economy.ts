@@ -1,7 +1,7 @@
 // Supply and building costs.
 import { buildingById, config, researches } from '../data.ts';
 import type { GameState } from '../state.ts';
-import { COMMAND_CENTER, HARVESTER, HOUSING } from './ids.ts';
+import { COMMAND_CENTER, FOCUS_BUILDINGS, HARVESTER, HOUSING } from './ids.ts';
 
 export type Building = GameState['buildings'][number];
 
@@ -60,8 +60,10 @@ export function levelupRegolith(buildingId: number, targetLevel: number): number
 }
 
 export function levelupAp(buildingId: number, targetLevel: number): number {
+  const { levelup_ap_step: step, focus_building_ap: focus } = config.game.build;
+  if (FOCUS_BUILDINGS.has(buildingId)) return focus.first + focus.step * (targetLevel - 1);
   const base = buildingById(buildingId).apForLevelup;
-  if (buildingId !== COMMAND_CENTER) return base + config.game.build.levelup_ap_step * (targetLevel - 1);
+  if (buildingId !== COMMAND_CENTER) return base + step * (targetLevel - 1);
   const byLevel: Partial<Record<string, number>> = config.buildings.commandCenter.cc_upgrade_ap_by_level;
   return byLevel[String(targetLevel)] ?? base;
 }

@@ -4,10 +4,11 @@ import { buildingById, config } from '../data.ts';
 import type { EventName, EventParams } from '../events.ts';
 import type { GameState } from '../state.ts';
 import { freeSupply, workingLevel } from './economy.ts';
-import { SCIENCELAB } from './ids.ts';
+import { channelOpen, channelTrust } from './homeChannel.ts';
+import { SCIENCELAB, UPLINK_STATION } from './ids.ts';
 import { isRevealed } from './objectives.ts';
 import { phase1Criteria } from './run.ts';
-import { eventTrust, foodNeed, hungerTrust, organicsBalance, staffingShare } from './tick.ts';
+import { eventTrust, foodNeed, homesickTrust, hungerTrust, organicsBalance, staffingShare } from './tick.ts';
 
 export type Translate = (key: string, params?: Record<string, string | number>) => string;
 
@@ -71,7 +72,7 @@ function decay(before: GameState, after: GameState, events: Events, t: Translate
   return { key: 'decay', title: t('colony.sol_report_group_decay'), icon: 'arrow-down-circle', lines };
 }
 
-function happenings(events: Events, t: Translate): Group | null {
+function happenings(before: GameState, after: GameState, events: Events, t: Translate): Group | null {
   const lines: Line[] = [];
   const mission = (p: { mission_key: string }) => t(`missions.${text(p.mission_key)}_name`);
 
@@ -95,6 +96,7 @@ function happenings(events: Events, t: Translate): Group | null {
       tone: 'good',
     });
   }
+  if (channelOpen(before) && !channelOpen(after)) lines.push(plain(t('colony.sol_report_channel_end'), 'neutral'));
   for (const p of events('techtree.advisor_hired')) {
     lines.push({
       label: t('colony.sol_report_advisor_hired'),
@@ -117,16 +119,18 @@ function happenings(events: Events, t: Translate): Group | null {
   for (const p of events('encounter.instability_triggered')) {
     lines.push({
       label: t('colony.sol_report_event_instability'),
-      detail: t('colony.sol_report_instability_detail', { sols: num(p.sols_since_relocation) }),
+      detail: t('colony.sol_report_instability_detail', { sols: num(p.outage_sols) }),
       tone: 'warning',
       beat: false,
     });
   }
   for (const p of events('encounter.plague_triggered')) {
     const detail =
-      p.reason === 'trust'
-        ? t('colony.sol_report_plague_detail_trust', { trust: t(`trust.band_${text(p.trust_band)}`) })
-        : t('colony.sol_report_plague_detail_hunger', { streak: num(p.hunger_streak) });
+      p.reason === 'chance'
+        ? t('colony.sol_report_plague_detail_chance')
+        : p.reason === 'trust'
+          ? t('colony.sol_report_plague_detail_trust', { trust: t(`trust.band_${text(p.trust_band)}`) })
+          : t('colony.sol_report_plague_detail_hunger', { streak: num(p.hunger_streak) });
     lines.push({ label: t('colony.sol_report_event_plague'), detail, tone: 'danger', beat: true });
   }
 
@@ -197,6 +201,9 @@ function colony(before: GameState, after: GameState, events: Events, t: Translat
   const reasons = [
     [eventTrust(after), 'popup_trust_events'],
     [hungerTrust(after), 'popup_trust_hunger'],
+    // Only what this Sol added: the rest was already part of the trust before.
+    [homesickTrust(after) - homesickTrust(before), 'popup_trust_homesick'],
+    [channelTrust(after) - channelTrust(before), 'popup_trust_channel'],
   ] as const;
   const lines: Line[] = [
     {
@@ -232,6 +239,9 @@ function colony(before: GameState, after: GameState, events: Events, t: Translat
       if (num(p[field]) > 0)
         lines.push({ label: t(`colony.${key}`), detail: `+${String(num(p[field]))} Cr`, tone: 'good' });
     }
+  }
+  if (channelOpen(after) && workingLevel(after, UPLINK_STATION) > 0) {
+    lines.push({ ...plain(t('colony.sol_report_relay'), 'neutral'), detail: t('colony.sol_report_relay_channel') });
   }
   const perRank: Partial<Record<string, number>> = config.game.advisor.upkeep;
   const upkeep = after.advisors.reduce((sum, a) => sum + (perRank[String(a.rank)] ?? 10), 0);
@@ -349,7 +359,7 @@ export function solReport(before: GameState, after: GameState, t: Translate) {
 
   const groups = [
     decay(before, after, events, t),
-    happenings(events, t),
+    happenings(before, after, events, t),
     production(before, after, t),
     colony(before, after, events, t),
     ended ? null : runLines(before, after, sol, t),

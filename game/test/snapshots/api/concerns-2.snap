@@ -365,6 +365,7 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": null,
   "concern": {
    "id": 102,
    "character_slug": "preacher",
@@ -956,6 +957,7 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": null,
   "concern": null,
   "informationEncounter": null,
   "knowledgeOptions": [

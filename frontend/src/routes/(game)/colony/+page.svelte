@@ -90,12 +90,12 @@
 		return tileTypeName(tile.tile_type);
 	}
 	function eventTypeName(type: string) {
-		return ['find_small', 'find_medium', 'find_large', 'find_false'].includes(type)
+		return ['find_small', 'find_medium', 'find_large', 'find_crate', 'find_false'].includes(type)
 			? t(`colony.${type}`)
 			: t('colony.event_unknown');
 	}
 	const eventDescription = (type: string) =>
-		['find_small', 'find_medium', 'find_large'].includes(type) ? t(`colony.${type}_desc`) : '';
+		['find_small', 'find_medium', 'find_large', 'find_crate'].includes(type) ? t(`colony.${type}_desc`) : '';
 
 	// Ring-staggered explore cost (raw config, see the ponytail note in colony-hexgrid.js).
 	const exploreCostFor = (tile: Tile) =>
@@ -252,7 +252,7 @@
 			if (i !== -1) d.buildings[i] = b;
 			else d.buildings.push(b);
 		}
-		for (const k of ['regolith', 'werkstoffe', 'organika', 'freeSupply'] as const) {
+		for (const k of ['regolith', 'werkstoffe', 'organika', 'freeSupply', 'repairAp'] as const) {
 			if (res[k] !== undefined) d[k] = res[k];
 		}
 		if (res.apAvailable !== undefined) setAp(res.apAvailable);
@@ -277,9 +277,12 @@
 		const wasFree = !!data?.freeExploreToday;
 		const res = await act('/colony/tile/explore', { q: tile.q, r: tile.r });
 		if (!res.ok) return fail(res);
-		// The free exploration is one per Sol: the next one costs the ring price again.
-		if (wasFree && data) data.freeExploreToday = false;
 		await apply(res);
+		// A free exploration is used up; the response does not say whether another one is left (Kartografie, Lenn's route).
+		if (wasFree) {
+			const fresh = await api<ColonyData>('/colony').catch(() => null);
+			if (data) data.freeExploreToday = fresh?.freeExploreToday ?? false;
+		}
 		await tick();
 		pulseRing(pos);
 	}
@@ -301,11 +304,11 @@
 	}
 
 	async function salvage(tile: Tile) {
-		const rg = tile.find?.action?.yield?.total ?? 0;
+		const brought = { amount: tile.find?.action?.yield?.total ?? 0, res: tile.find?.res ?? 'RG' };
 		const res = await act('/colony/tile/salvage', { q: tile.q, r: tile.r });
 		if (!res.ok) return fail(res);
 		await apply(res);
-		showToast(t('colony.find_salvage_ordered', { rg }), 'info');
+		showToast(t('colony.find_salvage_ordered', brought), 'info');
 	}
 
 	// T30 §13.4: the find card's flight button dispatches the ship findAction() chose.
@@ -319,7 +322,7 @@
 		});
 		if (!res.ok) return fail(res);
 		await apply(res);
-		if (action.reason === 'drone') showToast(t('colony.find_salvaged', { rg: action.yield?.total ?? 0 }), 'info');
+		if (action.reason === 'drone') showToast(t('colony.find_salvaged', { amount: action.yield?.total ?? 0, res: tile.find?.res ?? 'RG' }), 'info');
 	}
 
 	// ── Build mode ──────────────────────────────────────────────────────────

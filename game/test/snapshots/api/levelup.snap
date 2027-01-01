@@ -1469,12 +1469,6 @@
         "cls": "Rg",
         "now": "",
         "gain": "+3"
-       },
-       {
-        "label": "⟦techtree.gain_instability_risk⟧",
-        "cls": null,
-        "now": "",
-        "gain": "−3 %"
        }
       ],
       "unlocks_now": [],
@@ -1533,6 +1527,12 @@
         "cls": "Cr",
         "now": "",
         "gain": "+45"
+       },
+       {
+        "label": "⟦techtree.gain_home_channel⟧",
+        "cls": null,
+        "now": "",
+        "gain": "+3"
        },
        {
         "label": "⟦techtree.gain_import_time⟧",
@@ -1798,7 +1798,7 @@
       "workplaces": 0,
       "placement_cost": {
        "regolith": 105,
-       "compounds": 25
+       "compounds": 15
       },
       "menu_buildable": true,
       "acquire_hint": null,
@@ -2262,7 +2262,7 @@
       "workplaces": 0,
       "placement_cost": {
        "regolith": 85,
-       "compounds": 25
+       "compounds": 15
       },
       "menu_buildable": true,
       "acquire_hint": null,
@@ -2467,7 +2467,7 @@
         "label": "⟦techtree.gain_trust⟧",
         "cls": null,
         "now": "",
-        "gain": "+2"
+        "gain": "+10"
        }
       ],
       "unlocks_now": [],
@@ -2515,7 +2515,7 @@
         "label": "⟦techtree.gain_trust⟧",
         "cls": null,
         "now": "",
-        "gain": "+2"
+        "gain": "+8"
        }
       ],
       "unlocks_now": [],

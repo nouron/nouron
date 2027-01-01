@@ -7,11 +7,28 @@
 - **Kommandozentrale (Owner):** Statt vieler Kästen gibt es drei Karten zum Wischen: Lage, Kolonisten und Nexus. Die Lage zeigt Aufgaben, den letzten Sol und Warnungen, die per Tipp zur Abhilfe führen; vor knapper Versorgung warnt sie erst, wenn der Vorrat höchstens fünf Sole reicht. Gekauft wird beim Nexus über einen Knopf mit eigener Karte, dort steht jetzt auch die Lieferzeit. Kolonistenzahlen und Beraterliste stehen nur noch an ihren eigenen Stellen.
 - Karten: Neben den Umdreh-Pfeilen steht klein „Rückseite“ oder „Vorderseite“.
 - Hangar: Ein bestelltes Schiff steht sofort in seiner Bucht, nicht erst nach dem nächsten Öffnen der Seite.
+- **Heimatkanal (Owner):** Der Direktor kann die Leitung der Uplink-Station für zehn Sole den Kolonisten geben. Ihr Vertrauen steigt und klingt danach über fünf Sole ab, der Nexus zahlt in den zehn Solen keine Relaisvergütung (GDD §14).
+- **Heimweh und Vertrauen (Owner):** Je zehn Sole kostet das Heimweh der Kolonisten 1 Vertrauen. Dafür bringt Vertrauen mehr: Zufrieden gibt 2 statt 1 AP, Euphorisch 3 statt 2 AP. Die Religiöse Stätte hebt das Vertrauen um 8, das Kolonialdenkmal um 10 (vorher je 2). Gemessen in M54–M56d: Gezieltes Spiel gewinnt 71 bis 78 %, normales Spiel rund 30 % der Runs.
+- **Playtest-Bot:** Nutzt den Heimatkanal. Normales Spiel nimmt sich nach einem erfüllten Ziel das nächste vor.
+
+## 2026-12-31
+
+- **Playtest-Bot:** Neuer Regler für die Verwendung der Werkstoffe (keine Gebäude, Handelsposten, Tempel und Denkmal oder erst die Fokus-Gebäude). Den Handelsposten baut er damit auch fertig; 768 Läufe zeigen, dass keines der fünf Gebäude mit Werkstoffkosten einen Sieg wahrscheinlicher macht (Spec `2026-12-29-messung-funde-felder.md`, M52).
+- **GDD (Owner):** Der Zwiespalt zwischen Kolonisten und Nexus steht wieder ausformuliert in §15, der Ausbau ist als T71 in der ROADMAP eingeplant. Ein vollständiger Vergleich mit dem alten GDD hat weitere Absichten und Begründungen zurückgebracht; offene Punkte stehen in ROADMAP und Ideenpool, die Tabelle der Stellschrauben im Balance-Skill.
+- **„So funktioniert ein Run“ (Owner):** Neue Texte mit eigenen Karten für die Fokus-Gebäude und das Vertrauen. Jede der sechs Karten hat ein eigenes Erklärbild mit einem kleinen Astronauten, der auch für spätere Erklärungen gedacht ist (`docs/characters/guide_figure.md`).
+- **Ausbaukosten (Owner):** Labor, Hangar und Cantina kosten je Stufe 5/7/9/11/13 AP und liegen damit zwischen Kommandozentrale und übrigen Gebäuden. Diese kosten jetzt 4/5/6 statt 4/6/8 AP.
 
 ## 2026-12-30
 
+- **Nachfragen in der Cantina (Owner):** Auch Sorel, Aldra und die Fremde erzählen erst, wenn man nachfragt. Nach „Nachfragen“ steht in einem Satz, was das Gespräch gebracht hat, auch wenn es nichts war. Die Karte zeigt eine Erkundung mit Lenns Route jetzt als kostenlos an.
+- **Hilfe von Sorel, Aldra und der Fremden (Owner):** Wer schon ein Gespräch mit ihnen geführt hat, bekommt beim Nachfragen manchmal eine Hilfe, je Figur einmal pro Run. Sorel: zwei Gebäude ohne AP gegen den Sturm sichern. Aldra: zwei Reparaturen ohne AP. Die Fremde: Der nächste Missionsflug gelingt sicher. Karte, Kommandozentrale und Hangar zeigen dann den richtigen Preis und die richtige Chance.
+- **Playtest-Bot:** Er verfolgt die Stammrunde nur noch wie jede andere Zielkarte und fragt die drei Figuren nach. Krankenstation und Leitstelle baut er vor dem Tempel und hebt dafür seine Werkstoffe auf (M46). Er holt die Kisten des Nexus-Abwurfs sofort und wartet mit den beiden Gebäuden nicht mehr auf alle drei Fokus-Gebäude (M50, M51). Die Berichte zählen Stürme, Instabilitäten und Krankheitswellen.
+- **Beziehungen (Owner):** Jede weitere Beziehungsstufe kostet 2 AP mehr als die vorige (1/3/5/7/9 statt 1/3/3/3/3). Vertraute Figuren schauen dafür öfter in der Cantina vorbei, auch ohne Anlass und ohne anderen Gästen den Platz zu nehmen.
 - **Ausbaukosten (Owner):** Die Kommandozentrale kostet für Stufe 3 bis 5 weniger AP (12/16/20 statt 16/24/32). Alle anderen Gebäude kosten je weitere Stufe 2 AP mehr (4/6/8/10/12 statt immer 4), Regolith bleibt gleich. Bautechnik verbilligt dadurch auch deren Ausbau ab Stufe 2.
 - **Sturm:** Ein Gebäude, das beim Beenden des Sols in gutem Zustand war, geht durch einen Sturm nicht mehr kaputt und verliert keine Stufe (Owner-Playtest). Bisher zählte der Verschleiß desselben Sols schon mit und schob es in die schwerste Schadensstufe.
+- **Krankenstation und Leitstelle (Owner):** Beide kosten 15 statt 25 Werkstoffe, weil ein Run nur etwa 30 davon einbringt.
+- **Instabilität und Krankheitswelle (Owner):** Die Instabilität ist jetzt ein reines Umweltereignis mit gleicher Chance in jedem Sol; Harvester-Umzug und Geologie ändern das Risiko nicht mehr. Eine Krankheitswelle kann jede Kolonie treffen, nicht nur eine hungernde. Hunger und sehr niedriges Vertrauen erhöhen das Risiko, Krankenstation und Gesundheit senken es.
+- **Nexus-Abwurf (Owner):** Zu Beginn von Phase 2 wirft der Nexus drei Kisten mit je 5 Werkstoffen ab und verfehlt die Kolonie. Sie erscheinen als Signale auf der Karte und werden gescannt und geborgen wie Funde.
 - **AP-Paket des Händlers:** Seine AP dürfen beim Forschen das Tageslimit einer Kenntnis überschreiten, mit und ohne Labor. Der Händler nennt jetzt die Zahl der AP.
 - **Cantina:** „Keine Gäste“ steht nur noch da, wenn wirklich niemand da ist. Sitzt jemand Unbekanntes in der Cantina, meldet das Spiel es zu Beginn des Sols, und am Menüpunkt steht die Zahl der neuen Gäste.
 

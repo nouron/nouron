@@ -1026,6 +1026,7 @@
       "r": 0,
       "ring": 2,
       "find_type": "find_small",
+      "res": "RG",
       "carry": {
        "drone": 5,
        "freighter": 10
@@ -1873,6 +1874,7 @@
       "r": 0,
       "ring": 2,
       "find_type": "find_small",
+      "res": "RG",
       "carry": {
        "drone": 5,
        "freighter": 10
@@ -2387,8 +2389,9 @@
    "has_signal": false,
    "find": {
     "type": "find_small",
-    "rg": 5,
-    "rg_total": 10,
+    "res": "RG",
+    "left": 5,
+    "total": 10,
     "false": false,
     "action": {
      "action": "flight",
@@ -2402,7 +2405,7 @@
      "yield": {
       "total": 5
      },
-     "text": "⟦colony.find_reason_drone|{\"sol\":\"\",\"load\":5}⟧"
+     "text": "⟦colony.find_reason_drone|{\"sol\":\"\",\"load\":5,\"res\":\"RG\"}⟧"
     }
    }
   },
@@ -2802,13 +2805,13 @@
      {
       "key": "trust",
       "label": "⟦resources.res_trust⟧",
-      "detail": "+2",
-      "reason": "⟦resources.popup_trust_events⟧ +1",
+      "detail": "+1",
+      "reason": "⟦resources.popup_trust_events⟧ +1, ⟦resources.popup_trust_homesick⟧ -1",
       "tone": "good",
       "band_from": "stable",
       "band_to": "stable",
       "from": 55,
-      "to": 57
+      "to": 56
      },
      {
       "label": "⟦resources.res_credits⟧",
@@ -2946,8 +2949,8 @@
       "tone": "neutral",
       "band_from": "stable",
       "band_to": "stable",
-      "from": 57,
-      "to": 57
+      "from": 56,
+      "to": 56
      },
      {
       "label": "⟦resources.res_credits⟧",
@@ -3085,8 +3088,8 @@
       "tone": "neutral",
       "band_from": "stable",
       "band_to": "stable",
-      "from": 57,
-      "to": 57
+      "from": 56,
+      "to": 56
      },
      {
       "label": "⟦resources.res_credits⟧",
@@ -3226,8 +3229,8 @@
       "tone": "neutral",
       "band_from": "stable",
       "band_to": "stable",
-      "from": 57,
-      "to": 57
+      "from": 56,
+      "to": 56
      },
      {
       "label": "⟦resources.res_credits⟧",
@@ -3367,8 +3370,8 @@
       "tone": "neutral",
       "band_from": "stable",
       "band_to": "stable",
-      "from": 57,
-      "to": 57
+      "from": 56,
+      "to": 56
      },
      {
       "label": "⟦resources.res_credits⟧",
@@ -3508,8 +3511,8 @@
       "tone": "neutral",
       "band_from": "stable",
       "band_to": "stable",
-      "from": 57,
-      "to": 57
+      "from": 56,
+      "to": 56
      },
      {
       "label": "⟦resources.res_credits⟧",
@@ -4031,6 +4034,7 @@
       "r": 0,
       "ring": 2,
       "find_type": "find_small",
+      "res": "RG",
       "carry": {
        "drone": 5,
        "freighter": 5
@@ -4427,7 +4431,7 @@
   "tab": "log",
   "entries": [
    {
-    "id": 22,
+    "id": 23,
     "sol": 15,
     "event": "colony.passive_credits",
     "area": "colony",
@@ -4450,7 +4454,7 @@
     "text": "colony.passive_credits"
    },
    {
-    "id": 20,
+    "id": 21,
     "sol": 14,
     "event": "colony.passive_credits",
     "area": "colony",
@@ -4473,7 +4477,7 @@
     "text": "colony.passive_credits"
    },
    {
-    "id": 18,
+    "id": 19,
     "sol": 13,
     "event": "colony.passive_credits",
     "area": "colony",
@@ -4496,7 +4500,7 @@
     "text": "colony.passive_credits"
    },
    {
-    "id": 16,
+    "id": 17,
     "sol": 12,
     "event": "colony.passive_credits",
     "area": "colony",
@@ -4519,7 +4523,7 @@
     "text": "colony.passive_credits"
    },
    {
-    "id": 14,
+    "id": 15,
     "sol": 11,
     "event": "colony.passive_credits",
     "area": "colony",
@@ -4542,7 +4546,7 @@
     "text": "colony.passive_credits"
    },
    {
-    "id": 12,
+    "id": 13,
     "sol": 10,
     "event": "colony.passive_credits",
     "area": "colony",
@@ -4565,7 +4569,7 @@
     "text": "colony.passive_credits"
    },
    {
-    "id": 11,
+    "id": 12,
     "sol": 9,
     "event": "hangar.mission_completed",
     "area": "colony",
@@ -4573,7 +4577,7 @@
     "text": "hangar.mission_completed"
    },
    {
-    "id": 9,
+    "id": 10,
     "sol": 9,
     "event": "colony.passive_credits",
     "area": "colony",
@@ -4596,7 +4600,7 @@
     "text": "colony.passive_credits"
    },
    {
-    "id": 8,
+    "id": 9,
     "sol": 9,
     "event": "encounter.storm_resolved",
     "area": "encounter",
@@ -4609,7 +4613,7 @@
     "text": "encounter.storm_resolved"
    },
    {
-    "id": 6,
+    "id": 7,
     "sol": 8,
     "event": "colony.passive_credits",
     "area": "colony",
@@ -4668,6 +4672,6 @@
     "text": "encounter.storm_warning"
    }
   ],
-  "unreadCount": 2
+  "unreadCount": 3
  }
 }

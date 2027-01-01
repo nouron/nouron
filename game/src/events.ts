@@ -17,6 +17,7 @@ export interface EventParams {
   'colony.building_repaired': Instance & { status_points: number; max_status_points: number };
   'colony.building_secured': Instance;
   'colony.compounds_imported': { amount: number; cost: number };
+  'colony.home_channel_opened': None;
   'colony.nexus_delivery': { regolith: number; organics: number; compounds: number };
   'colony.nexus_import_delivered': { resource_id: number; amount: number };
   'colony.nexus_import_requested': { resource_id: number; amount: number; cost: number; arrives: number };
@@ -33,9 +34,9 @@ export interface EventParams {
   'colony.tile_deep_scanned': None;
   'colony.tile_explored': None;
   'colony.building_broken': { building_id: number; instance_id: number };
-  'colony.tile_salvaged': { rg: number };
-  'encounter.instability_triggered': { sols_since_relocation: number; outage_sols: number };
-  'encounter.plague_triggered': { reason: 'hunger' | 'trust'; hunger_streak: number; trust_band: string };
+  'colony.tile_salvaged': { rg: number; compounds?: number };
+  'encounter.instability_triggered': { outage_sols: number };
+  'encounter.plague_triggered': { reason: 'hunger' | 'trust' | 'chance'; hunger_streak: number; trust_band: string };
   'encounter.storm_resolved': { counts: { abgewehrt: number; beschaedigt: number; kritisch: number } };
   'encounter.storm_warning': None;
   'hangar.gift_drone': None;
@@ -48,12 +49,14 @@ export interface EventParams {
   'merchant.visit': None;
   'onboarding.nexus_briefing': None;
   'run.nexus_countdown_sol80': None;
+  'run.nexus_home_channel': None;
   'run.nexus_notice_sol50': None;
   'run.nexus_phase1_warning': None;
   'run.nexus_sanction_fee': None;
   'run.nexus_sanction_lapsed': None;
   'run.nexus_sanction_sol65': None;
   'run.nexus_sanction_withdrawn': None;
+  'run.nexus_supply_drop': None;
   'run.nexus_trust_critical': None;
   'run.nexus_warning_sol30': None;
   'run.nexus_warning_sol50': None;
@@ -102,6 +105,7 @@ export const EVENT_AREAS: Record<EventName, string> = {
   'colony.building_repaired': 'colony',
   'colony.building_secured': 'colony',
   'colony.compounds_imported': 'colony',
+  'colony.home_channel_opened': 'colony',
   'colony.nexus_delivery': 'colony',
   'colony.nexus_import_delivered': 'colony',
   'colony.nexus_import_requested': 'colony',
@@ -127,12 +131,14 @@ export const EVENT_AREAS: Record<EventName, string> = {
   'merchant.visit': 'colony',
   'onboarding.nexus_briefing': 'nexus',
   'run.nexus_countdown_sol80': 'run',
+  'run.nexus_home_channel': 'run',
   'run.nexus_notice_sol50': 'run',
   'run.nexus_phase1_warning': 'run',
   'run.nexus_sanction_fee': 'run',
   'run.nexus_sanction_lapsed': 'run',
   'run.nexus_sanction_sol65': 'run',
   'run.nexus_sanction_withdrawn': 'run',
+  'run.nexus_supply_drop': 'run',
   'run.nexus_trust_critical': 'run',
   'run.nexus_warning_sol30': 'run',
   'run.nexus_warning_sol50': 'run',

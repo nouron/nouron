@@ -905,13 +905,13 @@
      "key": "content",
      "min": 60,
      "max": 79,
-     "ap": 1
+     "ap": 2
     },
     {
      "key": "euphoric",
      "min": 80,
      "max": 100,
-     "ap": 2
+     "ap": 3
     }
    ],
    "lab": false,

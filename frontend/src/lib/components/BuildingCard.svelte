@@ -195,7 +195,7 @@
 					{#if b.repair_cost > 0}
 						<Res plain res="RG" amount={b.repair_cost} class={b.repair_cost > data.regolith ? 'cost-chip--short' : ''} />
 					{/if}
-					<span class="ap-chip ap-cost-chip ap-chip--build">1 AP</span>
+					<span class="ap-chip ap-cost-chip ap-chip--build">{data.repairAp} AP</span>
 				</span>
 			{/if}
 		</button>
@@ -232,9 +232,9 @@
 {#snippet fieldRows()}
 	{#if tile?.find}
 		<div>
-			<dt>{t('colony.find_label')}</dt>
+			<dt>{t(tile.find.res === 'CO' ? 'colony.find_contents' : 'colony.find_label')}</dt>
 			<dd>
-				{#if tile.find.false}{t('colony.find_false_notice')}{:else}<Res plain res="RG" amount={tile.find.rg} />{#if tile.find.rg < tile.find.rg_total}{` / ${tile.find.rg_total}`}{/if}{/if}
+				{#if tile.find.false}{t('colony.find_false_notice')}{:else}<Res plain res={tile.find.res === 'CO' ? 'Co' : 'Rg'} amount={tile.find.left} />{#if tile.find.left < tile.find.total}{` / ${tile.find.total}`}{/if}{/if}
 			</dd>
 		</div>
 	{/if}

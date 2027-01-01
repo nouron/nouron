@@ -30,8 +30,10 @@ export type Target = {
 	research_id?: number;
 	label?: string;
 	level?: number;
-	/** Regolith each ship brings home from this find. */
+	/** Amount each ship brings home from this find. */
 	carry?: Record<string, number>;
+	/** What the find holds. */
+	res?: 'RG' | 'CO';
 };
 export type Mission = {
 	key: string;

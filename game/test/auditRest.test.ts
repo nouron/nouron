@@ -184,7 +184,16 @@ describe('the move badge of the Harvester shows the real yield', () => {
 describe('T66: ships are no source of trust', () => {
   it('lists only sources that can count', async () => {
     const { state } = await load();
-    expect(Object.keys(trustBreakdown(state))).toEqual(['base', 'buildings', 'research', 'events', 'hunger', 'total']);
+    expect(Object.keys(trustBreakdown(state))).toEqual([
+      'base',
+      'buildings',
+      'research',
+      'events',
+      'hunger',
+      'homesick',
+      'channel',
+      'total',
+    ]);
   });
 
   it('still loads a save that has the old source', async () => {

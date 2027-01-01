@@ -13,9 +13,10 @@ import {
   workingLevel,
 } from '../rules/economy.ts';
 import type { Building } from '../rules/economy.ts';
-import { FIND_MISSION, findLeft, isFind, nextLoad } from '../rules/findFlight.ts';
+import { FIND_MISSION, findGoods, findLeft, findTotal, isFind, nextLoad } from '../rules/findFlight.ts';
 import { returnTick } from '../rules/hangar.ts';
 import { BAR, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, SCIENCELAB, UPLINK_STATION } from '../rules/ids.ts';
+import { nextExploreFree, repairAp } from '../rules/actions.ts';
 import { curveYield, dailySpent, discountedBuildingAp, knowledgeLevel } from '../rules/knowledge.ts';
 import { colonyZone } from '../rules/map.ts';
 import { phaseProgress } from '../rules/solReport.ts';
@@ -164,16 +165,18 @@ export function findAction(state: GameState, tile: Tile, type: string): FindActi
 function findView(state: GameState, tile: Tile, t: Translate) {
   const type = tile.eventType;
   if (!tile.isDeepScanned || !type?.startsWith('find_')) return null;
-  const rg = isFind(type) ? config.game.finds.types[type].rg : 0;
+  const res = isFind(type) && findGoods(type) === 'compounds' ? 'CO' : 'RG';
   const action = findAction(state, tile, type);
   const text = t(`colony.find_reason_${action.reason}`, {
     sol: ('return_sol' in action && action.return_sol) || '',
     load: 'yield' in action ? action.yield.total : '',
+    res,
   });
   return {
     type,
-    rg: isFind(type) ? findLeft(tile, type) : 0,
-    rg_total: rg,
+    res,
+    left: isFind(type) ? findLeft(tile, type) : 0,
+    total: isFind(type) ? findTotal(type) : 0,
     false: type === 'find_false',
     action: { ...action, text },
   };
@@ -276,9 +279,8 @@ function colonyData({ session, t }: Ctx) {
       damagedThresholdPct: config.game.encounter.damaged_threshold_pct,
       criticalThresholdPct: config.game.encounter.critical_threshold_pct,
       deepScanAp: freeScan ? 0 : config.game.finds.scan_ap,
-      freeExploreToday:
-        knowledgeLevel(state, 'cartography') >= config.knowledge.cartography.free_explore_from_level &&
-        dailySpent(state, 'free:explore') === 0,
+      freeExploreToday: nextExploreFree(state),
+      repairAp: repairAp(state),
       relocateApPerHex: config.game.harvester.relocate_ap_per_hex,
       phaseProgress: phaseProgress(state, t),
       // The one-time card: latched by the rules, shown only while it is still true.

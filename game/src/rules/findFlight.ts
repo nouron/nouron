@@ -7,16 +7,25 @@ import { booked } from './ledger.ts';
 
 export const FIND_MISSION = 'mission_find_salvage';
 
-export type FindType = 'find_small' | 'find_medium' | 'find_large';
-export const isFind = (type: string | null): type is FindType =>
-  type === 'find_small' || type === 'find_medium' || type === 'find_large';
+export const FIND_TYPES = ['find_small', 'find_medium', 'find_large', 'find_crate'] as const;
+export type FindType = (typeof FIND_TYPES)[number];
+export const isFind = (type: string | null): type is FindType => FIND_TYPES.some((f) => f === type);
+
+/** Finds are Regolith, the crates of the supply drop hold compounds. */
+export const findGoods = (type: FindType): 'regolith' | 'compounds' =>
+  type === 'find_crate' ? 'compounds' : 'regolith';
+
+export function findTotal(type: FindType): number {
+  const def = config.game.finds.types[type];
+  return 'compounds' in def ? def.compounds : def.rg;
+}
 
 const tileAt = (state: GameState, q: number, r: number) => state.tiles.find((t) => t.q === q && t.r === r);
 
 export const findInFlight = (state: GameState, q: number, r: number): boolean =>
   state.missions.some((m) => m.state === 'active' && m.key === FIND_MISSION && m.target?.q === q && m.target.r === r);
 
-export const findLeft = (tile: Tile, type: FindType): number => tile.findAmount ?? config.game.finds.types[type].rg;
+export const findLeft = (tile: Tile, type: FindType): number => tile.findAmount ?? findTotal(type);
 
 /** What one salvage by hand or one drone flight takes from this find. */
 export const nextLoad = (tile: Tile, type: FindType): number =>
@@ -29,7 +38,7 @@ function fail(code: string): never {
   throw new RuleError(code);
 }
 
-/** Takes Regolith from a find; the last of it frees the tile. */
+/** Takes a load from a find; the last of it frees the tile. */
 export function takeFind(tile: Tile, type: FindType, amount: number): void {
   const left = findLeft(tile, type) - amount;
   tile.findAmount = left > 0 ? left : null;
@@ -40,12 +49,14 @@ export function takeFind(tile: Tile, type: FindType, amount: number): void {
 
 /** Sol tick: what was salvaged by hand reaches the colony. */
 export function deliverSalvage(state: GameState): void {
-  const rg = state.salvageDue;
-  if (rg === 0) return;
+  const { salvageDue: rg, compoundsDue: compounds } = state;
+  if (rg === 0 && compounds === 0) return;
   state.resources.regolith += rg;
+  state.resources.compounds += compounds;
   state.salvageDue = 0;
-  booked('find_self', rg);
-  record(state, 'colony.tile_salvaged', { rg });
+  state.compoundsDue = 0;
+  if (rg > 0) booked('find_self', rg);
+  record(state, 'colony.tile_salvaged', { rg, compounds });
 }
 
 /** Target, AP and provisions of a flight to this tile, after checking that there is something to fetch. */
@@ -59,14 +70,19 @@ export function planFindFlight(state: GameState, q: number | undefined, r: numbe
   return { target: { q: tile.q, r: tile.r }, ap: flight.ap_cost, organics };
 }
 
-/** Brings home what the ship takes and returns the Regolith. Null if the find is no longer there. */
-export function completeFindFlight(state: GameState, target: { q: number; r: number }, shipId: number): number | null {
+/** Brings home what the ship takes and returns it. Null if the find is no longer there. */
+export function completeFindFlight(
+  state: GameState,
+  target: { q: number; r: number },
+  shipId: number,
+): Record<string, number> | null {
   const tile = tileAt(state, target.q, target.r);
   if (!tile?.isDeepScanned || !isFind(tile.eventType)) return null;
   const type = tile.eventType;
-  const rg = bringsAll(shipId) ? findLeft(tile, type) : nextLoad(tile, type);
-  takeFind(tile, type, rg);
-  state.resources.regolith += rg;
-  booked('find_flight', rg);
-  return rg;
+  const amount = bringsAll(shipId) ? findLeft(tile, type) : nextLoad(tile, type);
+  const goods = findGoods(type);
+  takeFind(tile, type, amount);
+  state.resources[goods] += amount;
+  if (goods === 'regolith') booked('find_flight', amount);
+  return { [goods]: amount };
 }

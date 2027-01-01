@@ -21,8 +21,9 @@
    "has_signal": false,
    "find": {
     "type": "find_small",
-    "rg": 5,
-    "rg_total": 10,
+    "res": "RG",
+    "left": 5,
+    "total": 10,
     "false": false,
     "action": {
      "action": "self_salvage",
@@ -34,7 +35,7 @@
      "yield": {
       "total": 5
      },
-     "text": "⟦colony.find_reason_self|{\"sol\":\"\",\"load\":5}⟧"
+     "text": "⟦colony.find_reason_self|{\"sol\":\"\",\"load\":5,\"res\":\"RG\"}⟧"
     }
    }
   },

@@ -17,6 +17,20 @@
 	type Data = {
 		phaseProgress: { phase: number; criteria?: Task[]; objectives?: Task[] };
 		stipendTiers: { key: string; cost: number; trust: number }[];
+		homeChannel: {
+			status: 'ready' | 'open' | 'pause';
+			sols_left: number;
+			next_sol: number;
+			trust: number;
+			fading: number;
+			relay: number;
+			total: number;
+			sols: number;
+			fade: number;
+			mood_now: string;
+			mood_then: string | null;
+			debt_risk: boolean;
+		};
 		solLimit: number;
 		currentSol: number;
 		nexusDebt: number;
@@ -149,6 +163,14 @@
 		const res = await post('/colony/stipend', { tier }, 'colony.stipend_error');
 		if (!res) return;
 		showToast(t('colony.stipend_success', { cost: res.cost as number }), 'info');
+		load();
+	}
+
+	// Home channel: the line of the Uplink Station goes to the colonists, the trust rises with the next Sol.
+	async function openHomeChannel() {
+		const res = await post('/colony/home-channel', {}, 'colony.home_channel_error');
+		if (!res) return;
+		showToast(t('colony.home_channel_success'), 'info');
 		load();
 	}
 
@@ -308,6 +330,37 @@
 					<!-- 2: the colonists -->
 					<article class="cc-card">
 						<h2 class="cc-card-title">{t('command_center.tab_colonists')}</h2>
+						<!-- Home channel (GDD §14) -->
+						<section class="cc-section">
+							<h3 class="cc-card-sub">{t('colony.home_channel_title')}</h3>
+							{#if locked}
+								<p class="cc-card-hint cc-card-hint--warning"><ResText text={t(d.uplinkBroken ? 'colony.nexus_uplink_broken' : 'colony.home_channel_locked')} /></p>
+							{:else if d.homeChannel.status === 'open'}
+								<p class="cc-card-hint">{plural('colony.home_channel_left', d.homeChannel.sols_left, 'sols')}</p>
+							{:else if d.homeChannel.status === 'pause'}
+								<p class="cc-card-hint">
+									{t('colony.home_channel_pause', { sol: d.homeChannel.next_sol })}
+									{#if d.homeChannel.fading > 0}{t('colony.home_channel_fading')}{/if}
+								</p>
+							{:else}
+								<p class="cc-card-hint">{t('colony.home_channel_hint', { sols: d.homeChannel.sols, total: fmt(d.homeChannel.total), fade: d.homeChannel.fade })}</p>
+								{#if d.homeChannel.mood_then}
+									<p class="cc-card-hint">
+										{t('colony.home_channel_mood', { now: t(`trust.band_${d.homeChannel.mood_now}`), then: t(`trust.band_${d.homeChannel.mood_then}`) })}
+									</p>
+								{/if}
+								{#if d.homeChannel.debt_risk}<p class="cc-card-hint cc-card-hint--warning">{t('colony.home_channel_debt_warning')}</p>{/if}
+							{/if}
+							{#if !locked}
+								<p class="cc-chip-row">
+									<Res res="Cr" amount="−{d.homeChannel.relay}" />
+									<span class="ap-chip ap-chip--trust-pos">+{d.homeChannel.trust} {t('resources.res_trust')}</span>
+									{t('colony.home_channel_per_sol')}
+								</p>
+							{/if}
+							<Button disabled={busy || locked || d.homeChannel.status !== 'ready'} onclick={openHomeChannel}>{t('colony.home_channel_button')}</Button>
+						</section>
+
 						{#if d.trustEvents.length}
 							<h3 class="cc-card-sub">{t('command_center.trust_events_title')}</h3>
 							<ul class="cc-list">

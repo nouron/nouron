@@ -483,6 +483,7 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": null,
   "concern": {
    "id": 5,
    "character_slug": "preacher",
@@ -1142,6 +1143,10 @@
    }
   },
   "storyEncounterSlug": "preacher",
+  "storyTalk": {
+   "hint": "⟦colony.story_stranger_hint|{\"name\":\"Sorel\"}⟧",
+   "effect": null
+  },
   "concern": null,
   "informationEncounter": null,
   "knowledgeOptions": [
@@ -1918,6 +1923,10 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": {
+   "hint": "⟦colony.story_stranger_hint_stranger⟧",
+   "effect": null
+  },
   "concern": null,
   "informationEncounter": null,
   "knowledgeOptions": [
@@ -2566,6 +2575,7 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": null,
   "concern": {
    "id": 9,
    "character_slug": "preacher",
@@ -2806,13 +2816,13 @@
      {
       "key": "trust",
       "label": "⟦resources.res_trust⟧",
-      "detail": "+2",
-      "reason": "⟦resources.popup_trust_events⟧ +1",
+      "detail": "+1",
+      "reason": "⟦resources.popup_trust_events⟧ +1, ⟦resources.popup_trust_homesick⟧ -1",
       "tone": "good",
       "band_from": "stable",
       "band_to": "stable",
       "from": 55,
-      "to": 57
+      "to": 56
      },
      {
       "label": "⟦resources.res_credits⟧",
@@ -3247,6 +3257,10 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": {
+   "hint": "⟦colony.story_stranger_hint_stranger⟧",
+   "effect": null
+  },
   "concern": null,
   "informationEncounter": {
    "id": 10,
@@ -3493,8 +3507,8 @@
       "tone": "neutral",
       "band_from": "stable",
       "band_to": "stable",
-      "from": 57,
-      "to": 57
+      "from": 56,
+      "to": 56
      },
      {
       "label": "⟦resources.res_credits⟧",
@@ -4188,6 +4202,10 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": {
+   "hint": "⟦colony.story_stranger_hint|{\"name\":\"Aldra\"}⟧",
+   "effect": null
+  },
   "concern": null,
   "informationEncounter": null,
   "knowledgeOptions": [
@@ -4427,8 +4445,8 @@
       "tone": "neutral",
       "band_from": "stable",
       "band_to": "stable",
-      "from": 57,
-      "to": 57
+      "from": 56,
+      "to": 56
      },
      {
       "label": "⟦resources.res_credits⟧",
@@ -5059,6 +5077,7 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": null,
   "concern": null,
   "informationEncounter": null,
   "knowledgeOptions": [
@@ -5298,8 +5317,8 @@
       "tone": "neutral",
       "band_from": "stable",
       "band_to": "stable",
-      "from": 57,
-      "to": 57
+      "from": 56,
+      "to": 56
      },
      {
       "label": "⟦resources.res_credits⟧",
@@ -5836,6 +5855,10 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": {
+   "hint": "⟦colony.story_stranger_hint|{\"name\":\"Sorel\"}⟧",
+   "effect": null
+  },
   "concern": null,
   "informationEncounter": null,
   "knowledgeOptions": [
@@ -6075,8 +6098,8 @@
       "tone": "neutral",
       "band_from": "stable",
       "band_to": "stable",
-      "from": 57,
-      "to": 57
+      "from": 56,
+      "to": 56
      },
      {
       "label": "⟦resources.res_credits⟧",
@@ -6621,6 +6644,10 @@
    }
   },
   "storyEncounterSlug": "stranger",
+  "storyTalk": {
+   "hint": "⟦colony.story_stranger_hint_stranger⟧",
+   "effect": null
+  },
   "concern": null,
   "informationEncounter": null,
   "knowledgeOptions": [
@@ -6860,8 +6887,8 @@
       "tone": "neutral",
       "band_from": "stable",
       "band_to": "stable",
-      "from": 57,
-      "to": 57
+      "from": 56,
+      "to": 56
      },
      {
       "label": "⟦resources.res_credits⟧",
@@ -7500,6 +7527,7 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": null,
   "concern": null,
   "informationEncounter": null,
   "knowledgeOptions": [
@@ -7739,8 +7767,8 @@
       "tone": "neutral",
       "band_from": "stable",
       "band_to": "stable",
-      "from": 57,
-      "to": 57
+      "from": 56,
+      "to": 56
      },
      {
       "label": "⟦resources.res_credits⟧",
@@ -8298,6 +8326,10 @@
    }
   },
   "storyEncounterSlug": "stranger",
+  "storyTalk": {
+   "hint": "⟦colony.story_stranger_hint_stranger⟧",
+   "effect": null
+  },
   "concern": null,
   "informationEncounter": null,
   "knowledgeOptions": [
@@ -8549,8 +8581,8 @@
       "tone": "neutral",
       "band_from": "stable",
       "band_to": "stable",
-      "from": 57,
-      "to": 57
+      "from": 56,
+      "to": 56
      },
      {
       "label": "⟦resources.res_credits⟧",
@@ -9344,6 +9376,10 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": {
+   "hint": "⟦colony.story_stranger_hint_stranger⟧",
+   "effect": null
+  },
   "concern": null,
   "informationEncounter": null,
   "knowledgeOptions": [
@@ -9589,8 +9625,8 @@
       "tone": "danger",
       "band_from": "stable",
       "band_to": "stable",
-      "from": 57,
-      "to": 55
+      "from": 56,
+      "to": 54
      },
      {
       "label": "⟦resources.res_credits⟧",
@@ -10318,6 +10354,7 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": null,
   "concern": null,
   "informationEncounter": null,
   "knowledgeOptions": [
@@ -10563,8 +10600,8 @@
       "tone": "neutral",
       "band_from": "stable",
       "band_to": "stable",
-      "from": 55,
-      "to": 55
+      "from": 54,
+      "to": 54
      },
      {
       "label": "⟦resources.res_credits⟧",
@@ -11163,6 +11200,10 @@
    }
   },
   "storyEncounterSlug": "preacher",
+  "storyTalk": {
+   "hint": "⟦colony.story_stranger_hint|{\"name\":\"Sorel\"}⟧",
+   "effect": null
+  },
   "concern": {
    "id": 18,
    "character_slug": "doctor",
@@ -11428,13 +11469,13 @@
      {
       "key": "trust",
       "label": "⟦resources.res_trust⟧",
-      "detail": "-3",
-      "reason": "⟦resources.popup_trust_events⟧ -2",
+      "detail": "-4",
+      "reason": "⟦resources.popup_trust_events⟧ -2, ⟦resources.popup_trust_homesick⟧ -1",
       "tone": "danger",
       "band_from": "stable",
       "band_to": "stable",
-      "from": 55,
-      "to": 52
+      "from": 54,
+      "to": 50
      },
      {
       "label": "⟦resources.res_credits⟧",
@@ -12122,6 +12163,7 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": null,
   "concern": null,
   "informationEncounter": {
    "id": 20,
@@ -12368,8 +12410,8 @@
       "tone": "good",
       "band_from": "stable",
       "band_to": "stable",
-      "from": 52,
-      "to": 55
+      "from": 50,
+      "to": 53
      },
      {
       "label": "⟦resources.res_credits⟧",
@@ -12767,6 +12809,10 @@
    }
   },
   "storyEncounterSlug": "stranger",
+  "storyTalk": {
+   "hint": "⟦colony.story_stranger_hint_stranger⟧",
+   "effect": null
+  },
   "concern": null,
   "informationEncounter": null,
   "knowledgeOptions": [
@@ -13006,8 +13052,8 @@
       "tone": "neutral",
       "band_from": "stable",
       "band_to": "stable",
-      "from": 55,
-      "to": 55
+      "from": 53,
+      "to": 53
      },
      {
       "label": "⟦resources.res_credits⟧",

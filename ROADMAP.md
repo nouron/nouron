@@ -17,10 +17,17 @@ Ideen ohne Termin: [`docs/ideenpool.md`](docs/ideenpool.md) · Erledigtes: [`doc
 
 ## Als Nächstes
 
-1. **T30 Vorsprung der Cantina-Eröffnung untersuchen** (Owner 2026-12-29: vor weiteren Preisfragen) — Im 3./4. Run gewinnt der Bot mit Cantina 19 von 32 Läufen, mit Hangar 10, mit Labor 6; bei gezieltem Spiel sind alle drei gleich (M36, `2026-12-29-messung-funde-felder.md`). Mit den neuen Ausbaukosten sind es 16, 7 und 4 (M41); in die Cantina fließen nur 9 % aller AP, in Labor und Hangar je ein Viertel. Ziel sind drei gleichwertige Eröffnungen; mitprüfen, ob Labor und Hangar eine eigene Credits-Quelle brauchen (Owner 2026-08-17).
+1. **T30 Vorsprung der Cantina-Eröffnung untersuchen** (Owner 2026-12-29: vor weiteren Preisfragen) — Im 3./4. Run gewinnt der Bot mit Cantina 19 von 32 Läufen, mit Hangar 10, mit Labor 6; bei gezieltem Spiel sind alle drei gleich (M36, `2026-12-29-messung-funde-felder.md`). Mit den neuen Ausbaukosten sind es 16, 7 und 4 (M41); in die Cantina fließen nur 9 % aller AP, in Labor und Hangar je ein Viertel. Ziel sind drei gleichwertige Eröffnungen.
+   - Stand (M45): Der Vorsprung war eine Eigenheit des Bots, der die Stammrunde in jedem Profil gezielt verfolgte. Mit angeglichener Regel gewinnt normales Spiel mit Labor 4, Hangar 7 und Cantina 8 von 32 Läufen (M44). Die Hilfen von Sorel, Aldra und der Fremden ändern daran nichts (M45). Offen: ob das eigene Ziel der Eröffnung immer die erste Karte sein soll, und dieselbe Regel für Deva und Lenn; Devas Vorsorge wirkt nur gegen Instabilität und Krankheitswelle. M46: Der Bot baut Krankenstation und Leitstelle vor dem Tempel, beide kommen aber zu spät, weil Werkstoffe fehlen. Krankenstation und Leitstelle kosten 15 statt 25 Werkstoffe und entstehen öfter, aber weiter spät (M47). Instabilität ist reines Umweltereignis (M48), Krankheitswelle kann jede Kolonie treffen (M49). Der Nexus-Abwurf bringt zu Beginn von Phase 2 genug Werkstoffe für eines der beiden Gebäude (M50); mehr Runs bauen sie, aber weiter spät. Baut der Bot sie sofort, steht das erste um Sol 31 statt 68 (M51). Dafür fehlt öfter das dritte Fokus-Gebäude, und gezieltes Spiel gewinnt 80 statt 88 von 96 Läufen. Offen: ob das als Abwägung für den Spieler so bleiben soll.
+   - **Eigenes Credits-Einkommen für Labor und Hangar** (Owner 2026-08-17) — entschieden, das Wie ist offen; beim Labor kommt auch eine Kenntnis infrage, die Kosten senkt.
+   - **Laborstufen 2 und 4 haben keine eigene Wirkung** — Rabatte gibt es nur auf 3 und 5. Zu klären: eigene Wirkung oder weniger Stufen.
+   - **Labor-Ziele getrennt prüfen** (Owner 2026-12-30) — „Forschungsvorsprung“ und die Kenntnis-Breite passen noch nicht; bei normalem Spiel nur 8 von 32 erfüllt.
 2. **T35 Phase 1 auf Sol 8–12 ausrichten** (Owner 2026-12-29, ersetzt Sol 12–16) — Der Owner liegt bei Sol 7–9, der Bot bei Sol 9–10. Zu prüfen: Passen Frist (Sol 20) und Nexus-Kontrollpunkte noch dazu?
-3. **A45 Schwierigkeit nachstellen** — siehe unten, nach T30.
-4. **Spiel unter `play.nouron.de`** — siehe „Veröffentlichung“.
+3. **T71 Kolonisten oder Nexus** (Owner 2026-12-31: war immer so geplant, Vorrang vor dem Ideenpool) — Der Spieler soll wiederholt abwägen, ob er für die Kolonisten (Vertrauen) oder für den Nexus (Schulden, Prüfungen) entscheidet. Heute kostet ein Schiff auf Nexus-Kredit Vertrauen, und der Heimatkanal kostet die Relaisvergütung (erster Baustein, 2027-01-01 gebaut und gemessen). Nächster Schritt: weitere Varianten vom Game-Designer, Grundlage ist GDD §15, „Kolonisten oder Nexus“.
+   - **Warnung vor der Schuldengrenze** — Ein Schiff auf Nexus-Kredit kann den Run beenden, ohne dass der Kauf es prüft oder der Nexus vorher warnt.
+   - **Texte zur Niederlage** — Beim Vertrauenskollaps setzen die Kolonisten den Direktor ab, der Nexus-Funk meldet heute aber das Ende der Konzession. Dazu die Idee, dass bei kippender Stimmung die Kolonisten selbst warnen.
+4. **A45 Schwierigkeit nachstellen** — siehe unten, nach T30.
+5. **Spiel unter `play.nouron.de`** — siehe „Veröffentlichung“.
 
 ## Offen nach Bereich
 
@@ -29,7 +36,7 @@ Ideen ohne Termin: [`docs/ideenpool.md`](docs/ideenpool.md) · Erledigtes: [`doc
 - [ ] **A45 Siegquoten** — Ziel (Owner): Anfänger unter 5 %, 3./4. Run rund 30 %, gezielt 70–80 %. Gemessen (M41, neue Ausbaukosten): 6 / 28 / 93 %. Anfänger und 3./4. Run liegen damit nah am Ziel, gezieltes Spiel ist weiter zu leicht; das Limit von 100 Solen bleibt. Kein Bot-Lauf scheitert an Vertrauen, Schuld oder Frist, nur am Sol-Limit.
 - [ ] **Krankenstation und Gesundheit (Kenntnis) lohnen sich kaum** (`2026-11-30-druckkonzept-ereignisse-hunger.md`).
 - [ ] **T36 Alle Kolonisten essen** — entschieden im Oktober, heute essen nur die beschäftigten. Erst nach T30, weil es das Spiel schwerer macht (Owner 2026-12-29).
-- [ ] **T61 Ereignisse mit AP-Bedarf im Mittel- und Spätspiel** — Sturmfront ist gebaut. Offen: Grenze beim Sichern, mehrtägige Stürme, Häufigkeit je Schwierigkeit, Beben, Krankheitswelle.
+- [ ] **T61 Ereignisse mit AP-Bedarf im Mittel- und Spätspiel** — Sturmfront ist gebaut. Offen: Grenze beim Sichern, mehrtägige Stürme, Häufigkeit je Schwierigkeit, Beben, Krankheitswelle, und ob die Kenntnis Verteidigung den Schutz der Leitstelle verstärken soll.
 - [ ] **T40 Vertrauens-Nachwirkung** — Mechanik gebaut, das Profil ist keinem Ereignis zugewiesen. Offen: Messung, dann Zuweisung (`2026-10-23-vertrauens-nachwirkung.md`).
 - [ ] **T41 Kosten für Training und Gespräche** — alle Werte in `path_depth.ts` sind Platzhalter und brauchen eine Messung.
 
@@ -38,7 +45,7 @@ Ideen ohne Termin: [`docs/ideenpool.md`](docs/ideenpool.md) · Erledigtes: [`doc
 - [ ] **Preisverhältnisse** — Grundpreise 9:3:1 stehen. Einzeln zu messen: Tauschmengen nach Wert, Konsul- und Verhandlungsbonus dämpfen, Schiffsnachlass des Konsuls (`2026-12-28-preisverhaeltnisse.md`).
 - [ ] **Handelsboni als feste Beträge statt Prozente** — beschlossen 2026-11-13, nicht umgesetzt.
 - [ ] **Tauschgüter der Gäste nach Bestand statt gewürfelt** — geben, was im Überfluss da ist, nehmen, was fehlt.
-- [ ] **A11 Uplink-Station Stufe 3** — bringt nur schnellere Importe und mehr Vergütung, nichts Neues.
+- [ ] **A11 Uplink-Station Stufe 3** — bringt nur schnellere Importe, mehr Vergütung und seit dem Heimatkanal mehr Vertrauen, sonst nichts Neues.
 
 ### Cantina und Figuren
 
@@ -51,10 +58,9 @@ Ideen ohne Termin: [`docs/ideenpool.md`](docs/ideenpool.md) · Erledigtes: [`doc
 
 - [ ] **AP-Farben je Bereich abschaffen** (Owner 2026-12-29) — Es gibt nur einen AP-Vorrat, also bekommen alle AP-Chips dieselbe Farbe.
 - [ ] **T62 Letzte Spielgrafiken** — Icons für Funde auf der Karte (heute Kreise), rote Streifen am Hangar-Tor. Braucht Higgsfield-Credits.
-- [ ] **R14 Zwei Zeichnungen für „So funktioniert ein Run“** — Karten „Phasen“ und „Scheitern“ zeigen bisher Gebäudebilder.
 - [ ] **Datenarchiv** — Nexus-DB und Codex zusammenführen, entschieden, nicht umgesetzt (`2026-11-08-nexusdb-codex-zusammenfuehren-entwurf.md`).
 - [ ] **T43-C7 Sol-Übersicht aufräumen** — Details in der Kommandozentrale einsehbar. Vor Beginn mit dem heutigen Stand abgleichen.
-- [ ] **A1 Kommandozentrale: Restzeit je Baustelle und AP-Verwendung** — Platz dafür ist auf der Karte „Lage“.
+- [ ] **A1 Kommandozentrale: Restzeit je Baustelle und AP-Verwendung** — Dazu soll man sehen, wie viele AP die Reparatur bindet und ob sich ein Projekt bis zum Run-Ende noch lohnt (GDD §13.4). Platz dafür ist auf der Karte „Lage“.
 - [ ] **Kommandozentrale: Hintergrundbild** (Owner 2027-01-01) — Ein breites Bild hinter den drei Karten, das beim Wischen mitwandert wie in der Cantina. Der freie Streifen darüber ist in `command_center.css` als `--cc-picture` vorbereitet; danach ADR 0001 um die Größe ergänzen.
 - [ ] **T67 Zurück-Taste bei „Sol beenden“ am echten Handy prüfen** — dort auch „Spielstand sichern“ testen.
 
@@ -73,9 +79,9 @@ Ideen ohne Termin: [`docs/ideenpool.md`](docs/ideenpool.md) · Erledigtes: [`doc
 |---|---|
 | **T57 Score neu konzipieren** — auch gescheiterte und abgebrochene Runs bekommen Punkte | wenn die Schwierigkeit sitzt |
 | **T45 Kolonie nach Run-Ende ansehen** — Nur-Lese-Ansicht | zusammen mit T57 |
-| **T33 Berater anheuern und tauschen, Siegziel „Kernstab“** — braucht zuerst einen GDD-Entwurf | wenn die Berater wieder Thema sind |
+| **T33 Berater anheuern und tauschen, Siegziel „Kernstab“** — braucht zuerst einen GDD-Entwurf. Ein früheres Berater-Ziel fiel weg, weil es ohne Absicht genauso oft gelang (GDD §15, Kalibrierregel) | wenn die Berater wieder Thema sind |
 | **A7 Letzte Warnung vor dem Sol-Limit**, kürzere Frist nach einer Sanktion | mit T61 |
-| **A9 Nexus-Boni für schnellen Fortschritt** — Frage vorab: schon in Phase 1? | mit A45 |
+| **A9 Nexus-Boni für schnellen Fortschritt** — Frühere Ideen: Credits, befristete AP oder ein leichteres Ziel, erst ab Phase 2 | mit A45 |
 
 ## Gestrichen am 2026-12-29 (Owner)
 

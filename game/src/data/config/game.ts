@@ -44,7 +44,12 @@ export default {
       find_medium: { rg: 16, load: 8, ap: 3 },
       find_large: { rg: 27, load: 9, ap: 3 },
       find_false: { rg: 0, load: 0, ap: 0 },
+      // A crate of the Nexus supply drop, salvaged like a find.
+      find_crate: { compounds: 5, load: 5, ap: 2 },
     },
+    // Owner 2026-12-30: with phase 2 the Nexus drops supplies and misses the colony. Compounds cannot lie around on
+    // an uninhabited planet, so this is how they get onto the map; enough for one infirmary or security hub.
+    supply_drop: { crates: 3 },
     // Provisions of every salvage, by hand or by ship (owner 2026-12-29: by hand must not be the cheaper way).
     organika: 1,
     scan_ap: 1,
@@ -163,11 +168,6 @@ export default {
   // Σ20% at Lv5, ~17% at Lv4 (spec's "~15-20% bei Lv4" target).
   defense_storm_risk_reduction_per_lv: { 1: 3, 2: 5, 3: 5, 4: 4, 5: 3 },
 
-  // geology Kenntnis: SEPARATE from geology_harvester_bonus_per_level (Regolith
-  // production) — this curve reduces Geologische-Instabilität trigger chance (GDD
-  // §9), geology's second, independent effect. Same bell shape as defense's curve.
-  geology_instability_risk_reduction_per_lv: { 1: 3, 2: 5, 3: 5, 4: 4, 5: 3 },
-
   // agronomy Kenntnis bonus on bioFacility Organika output — parity with geology's
   // Harvester bonus (GDD §13.5 parity requirement). Bell-shaped, NOT front-loaded
   // like geology: this effect is new, with no existing calibration history.
@@ -177,7 +177,7 @@ export default {
   // zusätzlich zur Krankenstation (buildings.infirmary.plague_risk_reduction_pct_per_level)
   // — beide Beiträge summiert gegen denselben plague_risk_reduction_cap (Owner-
   // Entscheidung 2026-08-27, siehe GameTick::rollPlague()). Bell-shaped wie
-  // defense_storm_risk_reduction_per_lv/geology_instability_risk_reduction_per_lv,
+  // defense_storm_risk_reduction_per_lv,
   // Σ20% bei Lv5. Platzhalter-Größenordnung, Zahlen-Kalibrierung nach Playtest (ADR 0004).
   health_plague_risk_reduction_per_lv: { 1: 3, 2: 5, 3: 5, 4: 4, 5: 3 },
 
@@ -233,9 +233,13 @@ export default {
     // cost on placement (Owner rule 2026-09-25, T9) — see BuildingCostService.
     // CC scales separately (config/buildings.ts cc_upgrade_regolith_per_level).
     levelup_regolith_flat: 25,
-    // AP every level above the first costs more than the one before, for all buildings but the CC
+    // AP every level above the first costs more than the one before, for all buildings but the CC and
+    // the focus buildings; 2 -> 1 (Owner 2026-12-31: normal play lacked upgrade levels at the end)
     // (Owner 2026-12-30: later upgrades felt instant; the wish for constant costs is about Regolith).
-    levelup_ap_step: 2,
+    levelup_ap_step: 1,
+    // Lab, Hangar, Cantina stand between the CC and the rest because they matter more (Owner 2026-12-31).
+    // First level 5, not 6: with an engineer of rank 1 it still stands after two Sols, like 4 AP.
+    focus_building_ap: { first: 5, step: 2 },
 
     // Per-building per-Sol cap on AP invested toward a level-up
     // (Owner decision 2026-10-16): a time brake for Phase 1 that leaves Regolith
@@ -387,14 +391,17 @@ export default {
       cap_per_sol: 2,
     },
     instability: {
-      chance_per_sol_since_relocation: 0.0015,
-      chance_cap: 0.05,
+      // Owner 2026-12-30: an environment event nobody can influence. Before, the risk grew by 0.15 % per Sol
+      // since the harvester moved (cap 5 %) and geology lowered it; that was about one per run (M45), as this is.
+      base_chance: 0.01,
       outage_sols: 3, // Harvester produces nothing for N Sols on trigger
     },
     plague: {
-      chance_per_sol_when_emergent: 0.05, // only rolled when hunger_streak≥3 or trust<trust_below
+      // Owner 2026-12-30: a wave of illness can hit any colony, not only a neglected one.
+      base_chance: 0.005,
+      chance_per_sol_when_emergent: 0.05, // instead of base_chance when hunger_streak≥3 or trust<trust_below
       trust_below: 15, // trust branch: band "riot" (T59)
-      debuff_sols: 5,
+      debuff_sols: 5, // the Sol it breaks out on counts
       ap_reduction: 1, // AP taken off the pool while active (absolute, AP scale 2026-11-13 §4)
     },
 
@@ -539,6 +546,11 @@ export default {
     // Sol (rolled per Sol); the travelling merchant comes first, the rest is chance.
     // Figures outside the cast have no offers or conversations that Sol.
     guests_per_sol: { min: 1, max: 3 },
+    // Owner 2026-12-30: friends come more often. From this relationship level on somebody may
+    // drop by without any business, on a seat of their own beside the guests above; at most
+    // one per Sol, with this chance. Measured in M43: the
+    // Stammrunde is done about 10 Sols earlier, wins do not change.
+    friend_visit: { min_level: 2, chance_pct: 50 },
     regolith_sell_offer_chance_pct: 12,
     offer_duration: 2, // fallback when bar level unknown
     ap_cost_accept: 1, // AP scale 2026-11-13: 2 → 1
@@ -649,6 +661,15 @@ export default {
     story_encounter: {
       chance: 0.3,
       slugs: ['preacher', 'founder', 'stranger'],
+      // Owner 2026-12-30: asked by the player, free of AP. From `min_level` on, the help of the figure is drawn
+      // against `stories` plain stories, once per run each.
+      help: {
+        min_level: 1,
+        stories: 2,
+        preacher: 2, // next securings before a storm without AP
+        founder: 2, // next building repairs without AP
+        stranger: 1, // next flights that succeed for sure
+      },
     },
 
     // Charakter-Anliegen (A41, GDD §12) — a second, independent Cantina
@@ -777,14 +798,20 @@ export default {
     min: 0,
     max: 100,
     base: 50,
+    // Homesickness (owner 2026-12-31): the longer the mission, the more trust the distance from home costs.
+    homesickness: { every_sols: 10, points: 1 },
+    // Home channel (owner 2027-01-01): the colonists get the Uplink line for `sols`, Nexus pays no relay fee
+    // meanwhile. The trust fades out over `fade_sols`, so that the player can build something lasting in time.
+    // Nexus needs the line for `pause_sols` after it. Trust and fee both grow with the station. Measured in M56d.
+    home_channel: { trust_per_uplink_level: 3, sols: 10, fade_sols: 5, pause_sols: 10 },
     // Bands, ascending; lower bound inclusive, each band runs up to the next one's min.
     // ap = absolute AP added to (or taken from) the colony pool.
     bands: [
       { key: 'riot', min: 0, ap: -2 },
       { key: 'restless', min: 15, ap: -1 },
       { key: 'stable', min: 40, ap: 0 },
-      { key: 'content', min: 60, ap: 1 },
-      { key: 'euphoric', min: 80, ap: 2 },
+      { key: 'content', min: 60, ap: 2 },
+      { key: 'euphoric', min: 80, ap: 3 },
     ],
     // Aftereffect profiles (T40): share of an event's delta per Sol of age (index 0 = the Sol it
     // takes effect). 'instant' = one Sol only. 'merchant_boost' turns +8 into 8, 6, 5, 3, 2.

@@ -8,7 +8,7 @@ import { seat } from '../rules/presence.ts';
 import type { GameState } from '../state.ts';
 import type { Texts, Translate } from './i18n.ts';
 import type { Ctx, Res, Routes } from './index.ts';
-import { CREDITS, terms, bookedBonus, conversation, relationState, notFound, invalid } from './cantina.ts';
+import { CREDITS, terms, bookedBonus, conversation, relationState, storyTalk, notFound, invalid } from './cantina.ts';
 import type { Fields } from './cantina.ts';
 
 // ---------------------------------------------------------------- actions
@@ -165,8 +165,13 @@ function informationReward(before: GameState, after: GameState, action: Action, 
   const found = before.cantina.informations.find((i) => i.createdTick === action.encounter);
   if (!found) return {};
   const base = { character_slug: found.slug, outcome_key: found.outcome };
-  if (found.outcome === 'drill_buffer' || found.outcome === 'nav_discount') return { ...base, reward: found.outcome };
-  if (found.outcome !== 'knowledge_boost') return { ...base, reward: 'narrative' };
+  if (found.outcome === 'drill_buffer' || found.outcome === 'nav_discount') {
+    return { ...base, reward: found.outcome, effect: t(`colony.bar_information_effect_${found.outcome}`) };
+  }
+  if (found.outcome !== 'knowledge_boost') {
+    const { name } = config.characters[found.slug];
+    return { ...base, reward: 'narrative', effect: t('colony.bar_information_effect_none', { name }) };
+  }
   const result = bookedBonus(before, after, t);
   if (!result) return {};
   const rules = config.game.bar.information_pool[found.slug];
@@ -179,7 +184,12 @@ function informationReward(before: GameState, after: GameState, action: Action, 
   };
 }
 
+const storyReward = (_before: GameState, after: GameState, _action: Action, t: Translate): Fields => ({
+  effect: storyTalk(after, t)?.effect,
+});
+
 export const cantinaCommandRoutes: Routes = {
+  'POST /colony/bar/story': command(() => ({ type: 'askStory' }), storyReward),
   'POST /colony/bar/accept/:id': command(
     (ctx, body) => ({
       type: 'acceptOffer',

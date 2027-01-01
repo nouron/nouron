@@ -109,6 +109,8 @@
 		// The wording picked for today, by base key; unlocked = opened by the player's earlier runs.
 		lines: Record<string, { key: string; unlocked: 'run' | 'win' | null }>;
 		storyEncounterSlug: string | null;
+		/** Today's talk with that figure: why it cannot help yet, and what it brought once asked. */
+		storyTalk: { hint: string | null; effect: string | null } | null;
 		concern: { id: number; character_slug: string } | null;
 		concernHasFailureLine: boolean;
 		concernApCost: number | null;
@@ -165,7 +167,10 @@
 	let concernLoading = $state(false);
 	let informationKnowledgeId = $state<number | null>(null);
 	let informationResolved = $state(false);
+	let storyLoading = $state(false);
 	let informationOutcomeKey = $state<string | null>(null);
+	// What the talk brought, or that it brought nothing.
+	let informationEffect = $state('');
 	let informationKnowledgeResult = $state<KnowledgeResult | null>(null);
 	let informationLoading = $state(false);
 	// Relationships
@@ -459,6 +464,17 @@
 	const infoNeedsChoice = $derived(
 		d?.informationEncounter?.character_slug === 'veteran' && d.informationEncounter.outcome_key === 'knowledge_boost'
 	);
+	/** The figure tells its story once the player asks for it. */
+	async function askStory() {
+		if (!d?.storyTalk || storyLoading) return;
+		storyLoading = true;
+		const res = await post('/colony/bar/story', {});
+		storyLoading = false;
+		if (!res.ok) return void showToast(fail(res));
+		d.storyTalk = { hint: null, effect: res.effect as string };
+		sync();
+	}
+
 	async function resolveInformation() {
 		if (!d?.informationEncounter || informationLoading) return;
 		informationLoading = true;
@@ -469,6 +485,7 @@
 		if (!res.ok) return void showToast(fail(res));
 		informationResolved = true;
 		informationOutcomeKey = (res.outcome_key as string) ?? null;
+		informationEffect = (res.effect as string) ?? '';
 		informationKnowledgeResult = (res.knowledge_result as KnowledgeResult) ?? null;
 		sync();
 		if (informationKnowledgeResult) refreshKnowledgeState();
@@ -1142,11 +1159,23 @@
 					</CantinaDialog>
 				{/if}
 
-				<!-- story_hook encounter: pure flavour, only to dismiss -->
+				<!-- story_hook encounter: a story, sometimes with help for the colony -->
 				{#if activeModal === 'story' && scene.story && data.storyEncounterSlug}
 					<CantinaDialog slug={data.storyEncounterSlug} name={scene.story.char.name ?? '???'} role={scene.story.char.role ?? ''} relation={hasRelation ? relationPanel : undefined}>
-						{@render told(`story_encounter_${data.storyEncounterSlug}`)}
-						{@render closeButton()}
+						{#if data.storyTalk?.effect}
+							{@render told(`story_encounter_${data.storyEncounterSlug}`)}
+							<p class="hint-line" data-information-effect>{data.storyTalk.effect}</p>
+							{@render closeButton()}
+						{:else}
+							{#if data.storyTalk?.hint && !relFor(data.storyEncounterSlug)?.level}
+								<p class="hint-line">{data.storyTalk.hint}</p>
+							{/if}
+							<div class="row-end">
+								<button class="tile-action-btn auto" onclick={askStory} disabled={storyLoading}>
+									<span class="tile-action-btn__body">{t('colony.bar_information_resolve')}</span>
+								</button>
+							</div>
+						{/if}
 					</CantinaDialog>
 				{/if}
 
@@ -1274,6 +1303,7 @@
 							</div>
 						{:else}
 							<p>{data.informationOutcomeLines[informationOutcomeKey ?? ''] ?? ''}</p>
+							{#if informationEffect}<p class="hint-line" data-information-effect>{informationEffect}</p>{/if}
 							{#if informationKnowledgeResult}<KnowledgeResultLine result={informationKnowledgeResult} source={ch?.name ?? ''} />{/if}
 							{@render closeButton()}
 						{/if}

@@ -5,10 +5,11 @@ import { buildingById, config } from '../data.ts';
 import { record } from '../events.ts';
 import type { GameState } from '../state.ts';
 import { freeSupply, isBroken, levelOf, statusValue, supplyCap, workingLevel, workplaces } from './economy.ts';
-import { BIO_FACILITY, COMMAND_CENTER, HARVESTER, SECURITY_HUB, UPLINK_STATION } from './ids.ts';
+import { BIO_FACILITY, COMMAND_CENTER, HARVESTER, SECURITY_HUB } from './ids.ts';
 import { encounters } from './encounters.ts';
 import { cantinaSol } from './cantina.ts';
 import { merchantSol } from './merchant.ts';
+import { channelTrust, relayIncome } from './homeChannel.ts';
 import { hangarDeliveries, hangarMissions } from './hangar.ts';
 import { levelDown, RESOURCE_KEYS } from './levelDown.ts';
 import { nexusImportDeliveries } from './trade.ts';
@@ -159,6 +160,11 @@ export function hungerTrust({ hunger }: Pick<GameState, 'hunger'>): number {
   return -Math.max(rules.hunger_base_malus, malus);
 }
 
+export function homesickTrust({ tick }: Pick<GameState, 'tick'>): number {
+  const { every_sols: every, points } = config.game.trust.homesickness;
+  return 0 - Math.floor(tick / every) * points;
+}
+
 /** Trust split by source; `total` is the clamped sum. */
 export function trustBreakdown(state: GameState) {
   const perLevel = new Map(
@@ -175,6 +181,8 @@ export function trustBreakdown(state: GameState) {
     ),
     events: eventTrust(state),
     hunger: hungerTrust(state),
+    homesick: homesickTrust(state),
+    channel: channelTrust(state),
   };
   const sum = Object.values(parts).reduce((a, b) => a + b, 0);
   return { ...parts, total: Math.max(config.game.trust.min, Math.min(config.game.trust.max, sum)) };
@@ -204,13 +212,14 @@ function trust(state: GameState): void {
 
 function credits(state: GameState): void {
   if (levelOf(state, COMMAND_CENTER) <= 0) return;
-  const { nexus_subsidy: subsidy, relay_bonus_per_uplink_level: relay } = config.game.credits;
-  const total = subsidy + workingLevel(state, UPLINK_STATION) * relay;
+  const subsidy = config.game.credits.nexus_subsidy;
+  const relay = relayIncome(state);
+  const total = subsidy + relay;
   state.resources.credits += total;
   if (total > 0) {
     record(state, 'colony.passive_credits', {
       subsidy,
-      relay_bonus: workingLevel(state, UPLINK_STATION) * relay,
+      relay_bonus: relay,
       total,
     });
   }

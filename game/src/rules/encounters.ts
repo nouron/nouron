@@ -34,6 +34,10 @@ const isSecured = (state: GameState, warningTick: number, b: { buildingId: numbe
     (s) => s.warningTick === warningTick && s.buildingId === b.buildingId && s.instanceId === b.instanceId,
   );
 
+/** AP the next securing costs; nothing while Sorel's helpers are there. */
+export const secureAp = (state: GameState): number =>
+  state.cantina.story.left.preacher > 0 ? 0 : Math.max(0, config.game.encounter.secure.ap_per_building);
+
 export function secure(state: GameState, buildingId: number, instanceId: number): void {
   const front = pendingStorm(state);
   if (!front) throw new RuleError('no_storm_front');
@@ -42,11 +46,13 @@ export function secure(state: GameState, buildingId: number, instanceId: number)
   if (!building) throw new RuleError('not_secure_target');
   if (isBroken(building)) throw new RuleError('building_broken');
   if (isSecured(state, front.warningTick, target)) throw new RuleError('already_secured');
-  const cost = Math.max(0, config.game.encounter.secure.ap_per_building);
+  const cost = secureAp(state);
   const cap = Math.max(1, config.game.encounter.secure.cap_per_sol);
   if (state.secured.filter((s) => s.tick === state.tick).length >= cap) throw new RuleError('secure_cap');
   if (apAvailable(state) < cost) throw new RuleError('ap_limit');
   spendAp(state, cost);
+  const { left } = state.cantina.story;
+  if (left.preacher > 0) left.preacher--;
   state.secured.push({ tick: state.tick, warningTick: front.warningTick, ...target });
   record(state, 'colony.building_secured', { building_id: buildingId, instance_id: instanceId });
 }
@@ -117,6 +123,7 @@ function useDrillBuffer(state: GameState): boolean {
   return active;
 }
 
+/** Pure chance: nothing the player does changes the risk. */
 function rollInstability(state: GameState, ramp: number): boolean {
   const [harvester] = state.buildings
     .filter((b) => b.buildingId === HARVESTER && b.level > 0)
@@ -125,40 +132,46 @@ function rollInstability(state: GameState, ramp: number): boolean {
   if ((harvester.pendingUntilTick ?? -1) >= state.tick || (harvester.outageUntilTick ?? -1) >= state.tick) return false;
 
   const rules = config.game.encounter.instability;
-  const geology = reduction(config.game.geology_instability_risk_reduction_per_lv, knowledgeLevel(state, 'geology'));
-  const age = Math.max(0, state.tick - harvester.placedAtTick);
-  const chance = Math.min(rules.chance_cap, age * rules.chance_per_sol_since_relocation) * (1 - geology) * ramp;
-  if (roll(state, 15485863n, 32452843n) >= chance) return false;
+  if (roll(state, 15485863n, 32452843n) >= rules.base_chance * ramp) return false;
   const cut = config.game.bar.information_pool.veteran.drill_buffer_reduction_pct;
   const sols = useDrillBuffer(state) ? Math.max(1, Math.ceil(rules.outage_sols * (1 - cut))) : rules.outage_sols;
   harvester.outageUntilTick = state.tick + sols;
-  record(state, 'encounter.instability_triggered', { sols_since_relocation: age, outage_sols: sols });
+  record(state, 'encounter.instability_triggered', { outage_sols: sols });
   return true;
 }
 
-/** Only an emergency (hunger or low trust) can start a plague. */
+/** Any colony can fall ill; an emergency (hunger or low trust) makes it far more likely. */
 function rollPlague(state: GameState, ramp: number): boolean {
   const rules = config.game.encounter.plague;
-  if (state.hunger.streak < 3 && state.resources.trust >= rules.trust_below) return false;
+  const reason = state.hunger.streak >= 3 ? 'hunger' : state.resources.trust < rules.trust_below ? 'trust' : 'chance';
   if (state.plague && state.plague.untilTick >= state.tick) return false;
 
-  const { plague_risk_reduction_pct_per_level: perLevel, plague_risk_reduction_cap: cap } = config.buildings.infirmary;
+  const {
+    plague_risk_reduction_pct_per_level: perLevel,
+    plague_risk_reduction_cap: cap,
+    plague_ap_mitigation: milder,
+    plague_sols_shorter_per_level: shorter,
+  } = config.buildings.infirmary;
   const [infirmary] = state.buildings
     .filter((b) => b.buildingId === INFIRMARY && !isBroken(b))
     .sort((a, b) => a.instanceId - b.instanceId);
   const health = reduction(config.game.health_plague_risk_reduction_per_lv, knowledgeLevel(state, 'health'));
-  const cut = Math.min(cap, (infirmary?.level ?? 0) * perLevel + health);
+  const level = infirmary?.level ?? 0;
+  const cut = Math.min(cap, level * perLevel + health);
   // Grouped as in PHP, so that the last bit of the float agrees.
-  const chance = rules.chance_per_sol_when_emergent * ((1 - cut) * ramp);
+  const base = reason === 'chance' ? rules.base_chance : rules.chance_per_sol_when_emergent;
+  const chance = base * ((1 - cut) * ramp);
   if (roll(state, 179424673n, 32416187n) >= chance) return false;
   const buffered = useDrillBuffer(state);
+  const sols = Math.max(1, rules.debuff_sols - level * shorter - (buffered ? 1 : 0));
   state.plague = {
-    untilTick: state.tick + (buffered ? Math.max(1, rules.debuff_sols - 1) : rules.debuff_sols),
-    apReduction: buffered ? 0 : rules.ap_reduction,
+    // This Sol is still to be played, so it is the first one of the wave.
+    untilTick: state.tick + sols - 1,
+    apReduction: buffered ? 0 : Math.max(0, rules.ap_reduction - (level > 0 ? milder : 0)),
   };
   state.trustEvents.push({ tick: state.tick, type: 'colony_threatened' });
   record(state, 'encounter.plague_triggered', {
-    reason: state.hunger.streak >= 3 ? 'hunger' : 'trust',
+    reason,
     hunger_streak: state.hunger.streak,
     trust_band: config.game.trust.bands.reduce((key, b) => (state.resources.trust >= b.min ? b.key : key), ''),
   });

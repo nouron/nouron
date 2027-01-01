@@ -101,11 +101,14 @@ Eine Sache, ein Name. Die Spalte **Spielbegriff** ist der Name im UI und in alle
 | Kaputtes Gebäude | `colony.building_broken` | Gebäude auf Stufe 1 ohne Zustand: bleibt stehen, arbeitet aber erst nach einer Reparatur wieder; nur die Kolonisten eines Wohnhabitats und die Versorgung durch die Kommandozentrale bleiben. |
 | Signal / Tiefenscan / Bergung | – | Verstecktes Signal auf einem Feld, Scan zeigt den Inhalt, Bergung holt ihn in Ladungen. |
 | Ladung | `load` | Teil eines Fundes, den eine Bergung von Hand oder ein Drohnenflug holt; der Frachter nimmt alle auf einmal. |
+| Versorgungskiste / Nexus-Abwurf | `find_crate`, `supply_drop` | Kiste mit Werkstoffen, die der Nexus zu Beginn von Phase 2 neben die Kolonie wirft; sie wird gescannt und geborgen wie ein Fund. |
 | Nexus | `nexus_debt` | Die Fraktion hinter Subvention, Kredit und Schulden; „Nexus-DB“ im UI ist dagegen die Enzyklopädie. |
 | Sturmfront / Sichern | `storm_warning`, `colony.building_secured` | Der Sturm kündigt sich einige Sole vorher an; gesicherte Gebäude (AP) werden nach ihrem Zustand bewertet, ungesicherte eine Stufe härter. |
-| Krankheitswelle | `plague` | Gefahr, die nur bei langem Hunger oder Aufruhr ausbrechen kann; kostet einige Sole lang AP. |
+| Krankheitswelle | `plague` | Gefahr für jede Kolonie, bei langem Hunger oder Aufruhr viel wahrscheinlicher; kostet einige Sole lang AP. |
 | Gefahrenzone | `terrain_hazard` | Feld, das den ganzen Run über gesperrt bleibt; in der Koloniezone kostet es einen Bauplatz. |
 | Randfeld | `isScenery` | Feld der breiteren Karte links und rechts (Ring 3 und 4): erkundbar, mit Funden, aber nie bebaubar und nie Teil der Kolonie-Zone. |
+| Heimweh | `homesickness` | Abzug vom Vertrauen, der mit der Dauer der Mission wächst. |
+| Heimatkanal | `home_channel` | Der Direktor gibt die Leitung der Uplink-Station für einige Sole den Kolonisten: Ihr Vertrauen steigt, in dieser Zeit zahlt der Nexus keine Relaisvergütung, danach klingt die Wirkung ab. |
 
 ## Mess- und Balancebegriffe (intern)
 

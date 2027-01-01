@@ -852,6 +852,12 @@ function createHexTile(cx, cy, size, tile, building, opts, buildingsByTile) {
     // Event indicator dot (top-left, orange — only when deep-scanned)
     if (hasActiveEvent(tile)) {
         // Radius encodes the find size (small / medium / large) so they differ at a glance.
+        if (tile.event_type === 'find_crate') {
+            const crate = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            for (const [k, v] of Object.entries({ x: cx - size * 0.38 - 5, y: cy - size * 0.38 - 5, width: 10, height: 10, rx: 1.5, fill: '#2563a8', stroke: '#fff', 'stroke-width': 1, 'pointer-events': 'none' })) crate.setAttribute(k, v);
+            g.appendChild(crate);
+            return g;
+        }
         const findRadius = { find_small: 3, find_medium: 4.5, find_large: 6 }[tile.event_type] ?? 4;
         g.appendChild(svgCircle(cx - size * 0.38, cy - size * 0.38, findRadius, '#e67e22', '#fff'));
     }

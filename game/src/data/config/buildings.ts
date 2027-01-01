@@ -225,7 +225,8 @@ export default {
 
   infirmary: {
     id: 46,
-    build_cost: { 3: 60, 4: 25 }, // late: Regolith + Werkstoffe (accent)
+    // Werkstoffe 25 → 15 (Owner 2026-12-30, M47): a run brings about 30, this and the security hub took 50.
+    build_cost: { 3: 60, 4: 15 }, // late: Regolith + Werkstoffe (accent)
     supply_cost: 10,
     // 3 → 5 (2026-09-14, A37-Folge "task_colony_prosperity"): realistisches
     // Trust-Maximum lag bei ~50, weit unter der 70er-Zielschwelle — Owner-
@@ -249,6 +250,9 @@ export default {
     // a production_curve-style per-level table.
     plague_risk_reduction_pct_per_level: 0.08,
     plague_risk_reduction_cap: 0.5,
+    // A working infirmary softens the wave itself: fewer AP lost per Sol, and each level ends it earlier.
+    plague_ap_mitigation: 0,
+    plague_sols_shorter_per_level: 0,
   },
 
   // Cantina (bar) — CC Lv2, one of three parallel "path" buildings
@@ -289,7 +293,7 @@ export default {
     id: 50,
     build_cost: { 3: 60, 4: 25 }, // late: Regolith + Werkstoffe (accent)
     supply_cost: 2,
-    trust_per_lv: 2, // 3→2 (T59 0..100 scale, halved)
+    trust_per_lv: 10, // 2→10 (owner 2027-01-01, M55): worth its Werkstoffe against homesickness
     // Klasse "Robust" (GDD §13.7, 2026-08-03): 50 Sole bis Level-Down.
     decay_rate: 0.4,
     max_status_points: 20,
@@ -303,7 +307,7 @@ export default {
     id: 32,
     build_cost: { 3: 50, 4: 15 }, // late: Regolith + Werkstoffe (accent)
     supply_cost: 4,
-    trust_per_lv: 2, // 3→2 (T59 0..100 scale, halved)
+    trust_per_lv: 8, // 2→8 (owner 2027-01-01, M55): worth its Werkstoffe against homesickness
     // Klasse "Fragil" (GDD §13.7, 2026-08-03): 17 Sole bis Level-Down — bewusst der
     // teuerste Unterhalt im Spiel, sie zahlt in Vertrauen statt Funktion.
     decay_rate: 1.2,
@@ -332,7 +336,8 @@ export default {
   //               all to be calibrated after first playtest.
   securityHub: {
     id: 53,
-    build_cost: { 3: 80, 4: 25 }, // Regolith + Werkstoffe (Compounds gate accepted — see GDD §4)
+    // Werkstoffe 25 → 15 (Owner 2026-12-30, M47), see infirmary.
+    build_cost: { 3: 80, 4: 15 }, // Regolith + Werkstoffe (Compounds gate accepted — see GDD §4)
     supply_cost: 8,
     trust_per_lv: 1, // +1 trust per level (Lv3 max = +3); 2→1 (T59 0..100 scale, halved)
     // Klasse "Standard" (GDD §13.7, 2026-08-03): 33 Sole bis Level-Down.

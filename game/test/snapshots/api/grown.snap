@@ -702,7 +702,7 @@
     "building_key": "building_harvester",
     "max_level": 1,
     "supply_cost": 2,
-    "ap_for_levelup": 6,
+    "ap_for_levelup": 5,
     "max_status_points": 20,
     "required_building_id": null,
     "required_building_level": null,
@@ -741,7 +741,7 @@
     "building_key": "building_housingComplex",
     "max_level": 3,
     "supply_cost": 0,
-    "ap_for_levelup": 6,
+    "ap_for_levelup": 5,
     "max_status_points": 20,
     "required_building_id": 25,
     "required_building_level": 1,
@@ -786,7 +786,7 @@
     "building_key": "building_sciencelab",
     "max_level": 5,
     "supply_cost": 6,
-    "ap_for_levelup": 10,
+    "ap_for_levelup": 11,
     "max_status_points": 20,
     "required_building_id": 25,
     "required_building_level": 2,
@@ -831,7 +831,7 @@
     "building_key": "building_bioFacility",
     "max_level": 3,
     "supply_cost": 2,
-    "ap_for_levelup": 10,
+    "ap_for_levelup": 7,
     "max_status_points": 20,
     "required_building_id": 27,
     "required_building_level": 1,
@@ -876,7 +876,7 @@
     "building_key": "building_hangar",
     "max_level": 3,
     "supply_cost": 6,
-    "ap_for_levelup": 10,
+    "ap_for_levelup": 11,
     "max_status_points": 20,
     "required_building_id": 25,
     "required_building_level": 2,
@@ -935,7 +935,7 @@
     "building_key": "building_bar",
     "max_level": 3,
     "supply_cost": 6,
-    "ap_for_levelup": 10,
+    "ap_for_levelup": 11,
     "max_status_points": 20,
     "required_building_id": 25,
     "required_building_level": 2,
@@ -1012,7 +1012,7 @@
     "building_key": "building_uplinkStation",
     "max_level": 3,
     "supply_cost": 6,
-    "ap_for_levelup": 10,
+    "ap_for_levelup": 7,
     "max_status_points": 20,
     "required_building_id": 25,
     "required_building_level": 2,
@@ -1024,6 +1024,12 @@
       "label": "⟦techtree.gain_credits⟧",
       "cls": "Cr",
       "now": "135",
+      "gain": ""
+     },
+     {
+      "label": "⟦techtree.gain_home_channel⟧",
+      "cls": null,
+      "now": "9",
       "gain": ""
      },
      {
@@ -1138,6 +1144,7 @@
   "criticalThresholdPct": 0.33,
   "deepScanAp": 0,
   "freeExploreToday": false,
+  "repairAp": 1,
   "relocateApPerHex": 1,
   "phaseProgress": {
    "phase": 1,
@@ -1243,12 +1250,12 @@
     "colonists_gain": 0,
     "build_cost": {
      "3": 60,
-     "4": 25
+     "4": 15
     },
     "first_level_regolith": 25,
     "placement_cost": {
      "3": 85,
-     "4": 25
+     "4": 15
     }
    },
    {
@@ -1291,12 +1298,12 @@
     "colonists_gain": 0,
     "build_cost": {
      "3": 80,
-     "4": 25
+     "4": 15
     },
     "first_level_regolith": 25,
     "placement_cost": {
      "3": 105,
-     "4": 25
+     "4": 15
     }
    },
    {
@@ -1380,6 +1387,21 @@
     "trust": 3
    }
   ],
+  "homeChannel": {
+   "status": "ready",
+   "sols_left": 0,
+   "next_sol": 7,
+   "trust": 9,
+   "fading": 0,
+   "relay": 135,
+   "total": 1350,
+   "sols": 10,
+   "fade": 5,
+   "pause": 10,
+   "mood_now": "stable",
+   "mood_then": "content",
+   "debt_risk": false
+  },
   "solLimit": 100,
   "currentSol": 7,
   "nexusDebt": 3000,
@@ -1939,6 +1961,7 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": null,
   "concern": {
    "id": 5,
    "character_slug": "preacher",
@@ -2934,13 +2957,13 @@
      "key": "content",
      "min": 60,
      "max": 79,
-     "ap": 1
+     "ap": 2
     },
     {
      "key": "euphoric",
      "min": 80,
      "max": 100,
-     "ap": 2
+     "ap": 3
     }
    ],
    "lab": true,
@@ -3531,12 +3554,6 @@
         "cls": "Rg",
         "now": "",
         "gain": "+3"
-       },
-       {
-        "label": "⟦techtree.gain_instability_risk⟧",
-        "cls": null,
-        "now": "",
-        "gain": "−3 %"
        }
       ],
       "unlocks_now": [],
@@ -3594,6 +3611,12 @@
         "label": "⟦techtree.gain_credits⟧",
         "cls": "Cr",
         "now": "135",
+        "gain": ""
+       },
+       {
+        "label": "⟦techtree.gain_home_channel⟧",
+        "cls": null,
+        "now": "9",
         "gain": ""
        },
        {
@@ -3863,7 +3886,7 @@
       "workplaces": 0,
       "placement_cost": {
        "regolith": 105,
-       "compounds": 25
+       "compounds": 15
       },
       "menu_buildable": true,
       "acquire_hint": null,
@@ -4327,7 +4350,7 @@
       "workplaces": 0,
       "placement_cost": {
        "regolith": 85,
-       "compounds": 25
+       "compounds": 15
       },
       "menu_buildable": true,
       "acquire_hint": null,
@@ -4532,7 +4555,7 @@
         "label": "⟦techtree.gain_trust⟧",
         "cls": null,
         "now": "",
-        "gain": "+2"
+        "gain": "+10"
        }
       ],
       "unlocks_now": [],
@@ -4580,7 +4603,7 @@
         "label": "⟦techtree.gain_trust⟧",
         "cls": null,
         "now": "",
-        "gain": "+2"
+        "gain": "+8"
        }
       ],
       "unlocks_now": [],
@@ -5205,13 +5228,13 @@
      },
      {
       "level": 2,
-      "ap": 6,
+      "ap": 5,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 8,
+      "ap": 6,
       "regolith": 25,
       "unlocks": []
      }
@@ -5250,13 +5273,13 @@
      },
      {
       "level": 2,
-      "ap": 6,
+      "ap": 5,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 8,
+      "ap": 6,
       "regolith": 25,
       "unlocks": []
      }
@@ -5297,13 +5320,13 @@
      },
      {
       "level": 2,
-      "ap": 6,
+      "ap": 5,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 8,
+      "ap": 6,
       "regolith": 25,
       "unlocks": []
      }
@@ -5315,6 +5338,14 @@
        "45",
        "90",
        "135"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_home_channel⟧",
+      "values": [
+       "3",
+       "6",
+       "9"
       ]
      },
      {
@@ -5352,7 +5383,7 @@
     "levels": [
      {
       "level": 1,
-      "ap": 4,
+      "ap": 5,
       "regolith": 25,
       "unlocks": [
        "⟦techtree.ship_drone⟧",
@@ -5362,7 +5393,7 @@
      },
      {
       "level": 2,
-      "ap": 6,
+      "ap": 7,
       "regolith": 25,
       "unlocks": [
        "⟦techtree.ship_freighter⟧",
@@ -5371,7 +5402,7 @@
      },
      {
       "level": 3,
-      "ap": 8,
+      "ap": 9,
       "regolith": 25,
       "unlocks": [
        "⟦techtree.ship_corvette⟧"
@@ -5422,7 +5453,7 @@
     "levels": [
      {
       "level": 1,
-      "ap": 4,
+      "ap": 5,
       "regolith": 25,
       "unlocks": [
        "⟦techtree.techs_scientist⟧"
@@ -5430,25 +5461,25 @@
      },
      {
       "level": 2,
-      "ap": 6,
+      "ap": 7,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 8,
+      "ap": 9,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 4,
-      "ap": 10,
+      "ap": 11,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 5,
-      "ap": 12,
+      "ap": 13,
       "regolith": 25,
       "unlocks": []
      }
@@ -5483,7 +5514,7 @@
     "levels": [
      {
       "level": 1,
-      "ap": 4,
+      "ap": 5,
       "regolith": 25,
       "unlocks": [
        "⟦techtree.techs_trader⟧",
@@ -5492,13 +5523,13 @@
      },
      {
       "level": 2,
-      "ap": 6,
+      "ap": 7,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 8,
+      "ap": 9,
       "regolith": 25,
       "unlocks": [
        "⟦nexusdb.gain_long_talks⟧"
@@ -5609,7 +5640,7 @@
     "supply_cost": 8,
     "placement_cost": {
      "3": 105,
-     "4": 25
+     "4": 15
     },
     "levels": [
      {
@@ -5622,13 +5653,13 @@
      },
      {
       "level": 2,
-      "ap": 6,
+      "ap": 5,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 8,
+      "ap": 6,
       "regolith": 25,
       "unlocks": []
      }
@@ -5681,7 +5712,7 @@
     "supply_cost": 10,
     "placement_cost": {
      "3": 85,
-     "4": 25
+     "4": 15
     },
     "levels": [
      {
@@ -5694,13 +5725,13 @@
      },
      {
       "level": 2,
-      "ap": 6,
+      "ap": 5,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 8,
+      "ap": 6,
       "regolith": 25,
       "unlocks": []
      }
@@ -5748,13 +5779,13 @@
      },
      {
       "level": 2,
-      "ap": 6,
+      "ap": 5,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 8,
+      "ap": 6,
       "regolith": 25,
       "unlocks": []
      }
@@ -5813,7 +5844,7 @@
      {
       "label": "⟦nexusdb.gain_trust⟧",
       "values": [
-       "2"
+       "10"
       ]
      }
     ],
@@ -5845,7 +5876,7 @@
      {
       "label": "⟦nexusdb.gain_trust⟧",
       "values": [
-       "2"
+       "8"
       ]
      }
     ],
@@ -6034,16 +6065,6 @@
        "8",
        "10",
        "12"
-      ]
-     },
-     {
-      "label": "⟦nexusdb.gain_instability_risk⟧",
-      "values": [
-       "−3 %",
-       "−8 %",
-       "−13 %",
-       "−17 %",
-       "−20 %"
       ]
      }
     ]
@@ -6858,8 +6879,9 @@
    "has_signal": false,
    "find": {
     "type": "find_small",
-    "rg": 10,
-    "rg_total": 10,
+    "res": "RG",
+    "left": 10,
+    "total": 10,
     "false": false,
     "action": {
      "action": "self_salvage",
@@ -6871,7 +6893,7 @@
      "yield": {
       "total": 5
      },
-     "text": "⟦colony.find_reason_self_no_ship|{\"sol\":\"\",\"load\":5}⟧"
+     "text": "⟦colony.find_reason_self_no_ship|{\"sol\":\"\",\"load\":5,\"res\":\"RG\"}⟧"
     }
    }
   },
@@ -7875,7 +7897,7 @@
    "building_key": "building_uplinkStation",
    "max_level": 3,
    "supply_cost": 6,
-   "ap_for_levelup": 8,
+   "ap_for_levelup": 6,
    "max_status_points": 20,
    "required_building_id": 25,
    "required_building_level": 2,
@@ -7888,6 +7910,12 @@
      "cls": "Cr",
      "now": "90",
      "gain": "+45"
+    },
+    {
+     "label": "⟦techtree.gain_home_channel⟧",
+     "cls": null,
+     "now": "6",
+     "gain": "+3"
     },
     {
      "label": "⟦techtree.gain_free_scan⟧",
@@ -8231,8 +8259,9 @@
     "has_signal": false,
     "find": {
      "type": "find_small",
-     "rg": 10,
-     "rg_total": 10,
+     "res": "RG",
+     "left": 10,
+     "total": 10,
      "false": false,
      "action": {
       "action": "self_salvage",
@@ -8244,7 +8273,7 @@
       "yield": {
        "total": 5
       },
-      "text": "⟦colony.find_reason_self_no_ship|{\"sol\":\"\",\"load\":5}⟧"
+      "text": "⟦colony.find_reason_self_no_ship|{\"sol\":\"\",\"load\":5,\"res\":\"RG\"}⟧"
      }
     },
     "next_zone": false
@@ -8663,7 +8692,7 @@
     "building_key": "building_harvester",
     "max_level": 1,
     "supply_cost": 2,
-    "ap_for_levelup": 6,
+    "ap_for_levelup": 5,
     "max_status_points": 20,
     "required_building_id": null,
     "required_building_level": null,
@@ -8702,7 +8731,7 @@
     "building_key": "building_housingComplex",
     "max_level": 3,
     "supply_cost": 0,
-    "ap_for_levelup": 6,
+    "ap_for_levelup": 5,
     "max_status_points": 20,
     "required_building_id": 25,
     "required_building_level": 1,
@@ -8747,7 +8776,7 @@
     "building_key": "building_sciencelab",
     "max_level": 5,
     "supply_cost": 6,
-    "ap_for_levelup": 10,
+    "ap_for_levelup": 11,
     "max_status_points": 20,
     "required_building_id": 25,
     "required_building_level": 2,
@@ -8792,7 +8821,7 @@
     "building_key": "building_bioFacility",
     "max_level": 3,
     "supply_cost": 2,
-    "ap_for_levelup": 10,
+    "ap_for_levelup": 7,
     "max_status_points": 20,
     "required_building_id": 27,
     "required_building_level": 1,
@@ -8837,7 +8866,7 @@
     "building_key": "building_hangar",
     "max_level": 3,
     "supply_cost": 6,
-    "ap_for_levelup": 10,
+    "ap_for_levelup": 11,
     "max_status_points": 20,
     "required_building_id": 25,
     "required_building_level": 2,
@@ -8896,7 +8925,7 @@
     "building_key": "building_bar",
     "max_level": 3,
     "supply_cost": 6,
-    "ap_for_levelup": 10,
+    "ap_for_levelup": 11,
     "max_status_points": 20,
     "required_building_id": 25,
     "required_building_level": 2,
@@ -8973,7 +9002,7 @@
     "building_key": "building_uplinkStation",
     "max_level": 3,
     "supply_cost": 6,
-    "ap_for_levelup": 8,
+    "ap_for_levelup": 6,
     "max_status_points": 20,
     "required_building_id": 25,
     "required_building_level": 2,
@@ -8986,6 +9015,12 @@
       "cls": "Cr",
       "now": "90",
       "gain": "+45"
+     },
+     {
+      "label": "⟦techtree.gain_home_channel⟧",
+      "cls": null,
+      "now": "6",
+      "gain": "+3"
      },
      {
       "label": "⟦techtree.gain_free_scan⟧",
@@ -9099,6 +9134,7 @@
   "criticalThresholdPct": 0.33,
   "deepScanAp": 1,
   "freeExploreToday": false,
+  "repairAp": 1,
   "relocateApPerHex": 1,
   "phaseProgress": {
    "phase": 1,
@@ -9204,12 +9240,12 @@
     "colonists_gain": 0,
     "build_cost": {
      "3": 60,
-     "4": 25
+     "4": 15
     },
     "first_level_regolith": 25,
     "placement_cost": {
      "3": 85,
-     "4": 25
+     "4": 15
     }
    },
    {
@@ -9252,12 +9288,12 @@
     "colonists_gain": 0,
     "build_cost": {
      "3": 80,
-     "4": 25
+     "4": 15
     },
     "first_level_regolith": 25,
     "placement_cost": {
      "3": 105,
-     "4": 25
+     "4": 15
     }
    },
    {
@@ -9341,6 +9377,21 @@
     "trust": 3
    }
   ],
+  "homeChannel": {
+   "status": "ready",
+   "sols_left": 0,
+   "next_sol": 7,
+   "trust": 6,
+   "fading": 0,
+   "relay": 90,
+   "total": 900,
+   "sols": 10,
+   "fade": 5,
+   "pause": 10,
+   "mood_now": "stable",
+   "mood_then": "content",
+   "debt_risk": false
+  },
   "solLimit": 100,
   "currentSol": 7,
   "nexusDebt": 3000,
@@ -9735,6 +9786,7 @@
    }
   },
   "storyEncounterSlug": null,
+  "storyTalk": null,
   "concern": null,
   "informationEncounter": null,
   "knowledgeOptions": [
@@ -10356,6 +10408,7 @@
       "r": 0,
       "ring": 2,
       "find_type": "find_small",
+      "res": "RG",
       "carry": {
        "drone": 5,
        "freighter": 10
@@ -10827,13 +10880,13 @@
      "key": "content",
      "min": 60,
      "max": 79,
-     "ap": 1
+     "ap": 2
     },
     {
      "key": "euphoric",
      "min": 80,
      "max": 100,
-     "ap": 2
+     "ap": 3
     }
    ],
    "lab": true,
@@ -11646,12 +11699,6 @@
         "cls": "Rg",
         "now": "",
         "gain": "+3"
-       },
-       {
-        "label": "⟦techtree.gain_instability_risk⟧",
-        "cls": null,
-        "now": "",
-        "gain": "−3 %"
        }
       ],
       "unlocks_now": [],
@@ -11710,6 +11757,12 @@
         "cls": "Cr",
         "now": "90",
         "gain": "+45"
+       },
+       {
+        "label": "⟦techtree.gain_home_channel⟧",
+        "cls": null,
+        "now": "6",
+        "gain": "+3"
        },
        {
         "label": "⟦techtree.gain_free_scan⟧",
@@ -11978,7 +12031,7 @@
       "workplaces": 0,
       "placement_cost": {
        "regolith": 105,
-       "compounds": 25
+       "compounds": 15
       },
       "menu_buildable": true,
       "acquire_hint": null,
@@ -12442,7 +12495,7 @@
       "workplaces": 0,
       "placement_cost": {
        "regolith": 85,
-       "compounds": 25
+       "compounds": 15
       },
       "menu_buildable": true,
       "acquire_hint": null,
@@ -12647,7 +12700,7 @@
         "label": "⟦techtree.gain_trust⟧",
         "cls": null,
         "now": "",
-        "gain": "+2"
+        "gain": "+10"
        }
       ],
       "unlocks_now": [],
@@ -12695,7 +12748,7 @@
         "label": "⟦techtree.gain_trust⟧",
         "cls": null,
         "now": "",
-        "gain": "+2"
+        "gain": "+8"
        }
       ],
       "unlocks_now": [],
@@ -13307,13 +13360,13 @@
      },
      {
       "level": 2,
-      "ap": 6,
+      "ap": 5,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 8,
+      "ap": 6,
       "regolith": 25,
       "unlocks": []
      }
@@ -13352,13 +13405,13 @@
      },
      {
       "level": 2,
-      "ap": 6,
+      "ap": 5,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 8,
+      "ap": 6,
       "regolith": 25,
       "unlocks": []
      }
@@ -13399,13 +13452,13 @@
      },
      {
       "level": 2,
-      "ap": 6,
+      "ap": 5,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 8,
+      "ap": 6,
       "regolith": 25,
       "unlocks": []
      }
@@ -13417,6 +13470,14 @@
        "45",
        "90",
        "135"
+      ]
+     },
+     {
+      "label": "⟦nexusdb.gain_home_channel⟧",
+      "values": [
+       "3",
+       "6",
+       "9"
       ]
      },
      {
@@ -13454,7 +13515,7 @@
     "levels": [
      {
       "level": 1,
-      "ap": 4,
+      "ap": 5,
       "regolith": 25,
       "unlocks": [
        "⟦techtree.ship_drone⟧",
@@ -13464,7 +13525,7 @@
      },
      {
       "level": 2,
-      "ap": 6,
+      "ap": 7,
       "regolith": 25,
       "unlocks": [
        "⟦techtree.ship_freighter⟧",
@@ -13473,7 +13534,7 @@
      },
      {
       "level": 3,
-      "ap": 8,
+      "ap": 9,
       "regolith": 25,
       "unlocks": [
        "⟦techtree.ship_corvette⟧"
@@ -13524,7 +13585,7 @@
     "levels": [
      {
       "level": 1,
-      "ap": 4,
+      "ap": 5,
       "regolith": 25,
       "unlocks": [
        "⟦techtree.techs_scientist⟧"
@@ -13532,25 +13593,25 @@
      },
      {
       "level": 2,
-      "ap": 6,
+      "ap": 7,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 8,
+      "ap": 9,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 4,
-      "ap": 10,
+      "ap": 11,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 5,
-      "ap": 12,
+      "ap": 13,
       "regolith": 25,
       "unlocks": []
      }
@@ -13585,7 +13646,7 @@
     "levels": [
      {
       "level": 1,
-      "ap": 4,
+      "ap": 5,
       "regolith": 25,
       "unlocks": [
        "⟦techtree.techs_trader⟧",
@@ -13594,13 +13655,13 @@
      },
      {
       "level": 2,
-      "ap": 6,
+      "ap": 7,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 8,
+      "ap": 9,
       "regolith": 25,
       "unlocks": [
        "⟦nexusdb.gain_long_talks⟧"
@@ -13711,7 +13772,7 @@
     "supply_cost": 8,
     "placement_cost": {
      "3": 105,
-     "4": 25
+     "4": 15
     },
     "levels": [
      {
@@ -13724,13 +13785,13 @@
      },
      {
       "level": 2,
-      "ap": 6,
+      "ap": 5,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 8,
+      "ap": 6,
       "regolith": 25,
       "unlocks": []
      }
@@ -13783,7 +13844,7 @@
     "supply_cost": 10,
     "placement_cost": {
      "3": 85,
-     "4": 25
+     "4": 15
     },
     "levels": [
      {
@@ -13796,13 +13857,13 @@
      },
      {
       "level": 2,
-      "ap": 6,
+      "ap": 5,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 8,
+      "ap": 6,
       "regolith": 25,
       "unlocks": []
      }
@@ -13850,13 +13911,13 @@
      },
      {
       "level": 2,
-      "ap": 6,
+      "ap": 5,
       "regolith": 25,
       "unlocks": []
      },
      {
       "level": 3,
-      "ap": 8,
+      "ap": 6,
       "regolith": 25,
       "unlocks": []
      }
@@ -13915,7 +13976,7 @@
      {
       "label": "⟦nexusdb.gain_trust⟧",
       "values": [
-       "2"
+       "10"
       ]
      }
     ],
@@ -13947,7 +14008,7 @@
      {
       "label": "⟦nexusdb.gain_trust⟧",
       "values": [
-       "2"
+       "8"
       ]
      }
     ],
@@ -14136,16 +14197,6 @@
        "8",
        "10",
        "12"
-      ]
-     },
-     {
-      "label": "⟦nexusdb.gain_instability_risk⟧",
-      "values": [
-       "−3 %",
-       "−8 %",
-       "−13 %",
-       "−17 %",
-       "−20 %"
       ]
      }
     ]

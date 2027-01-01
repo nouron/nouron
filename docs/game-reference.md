@@ -30,9 +30,9 @@ Vollständige Referenztabellen für Coding-Aufgaben, von Hand gepflegt (keine au
 | **Analytik-Labor** | CC Lv2, Pfad-Gate | 95 Rg | 6 | 5 | 1 |
 | **Cantina** | CC Lv2, Pfad-Gate | 95 Rg | 6 | 3 | 1 |
 | **Hangar** | CC Lv2, Pfad-Gate | 95 Rg | 6 | 3 | 1 (eine Halle, Abschnitt 7b) |
-| **Leitstelle** | CC Lv2 | 80 Rg / 25 Wk | 8 | 3 | 1 |
+| **Leitstelle** | CC Lv2 | 80 Rg / 15 Wk | 8 | 3 | 1 |
 | **Uplink-Station** | CC Lv2 | 80 Rg | 6 | 3 | 1 |
-| **Krankenstation** | CC Lv3 | 60 Rg / 25 Wk | 10 | 3 | 1 |
+| **Krankenstation** | CC Lv3 | 60 Rg / 15 Wk | 10 | 3 | 1 |
 | **Handelsposten** | CC Lv4 | 100 Rg / 25 Wk | 6 | 3 | 1 |
 | **Religiöse Stätte** | CC Lv4 | 50 Rg / 15 Wk | 4 | 1 | 1 |
 | **Kolonialdenkmal** | CC Lv5 | 60 Rg / 25 Wk | 2 | 1 | 1 |
@@ -55,7 +55,8 @@ Vollständige Referenztabellen für Coding-Aufgaben, von Hand gepflegt (keine au
 | Aspekt | Wert |
 |---|---|
 | **Levelup-Kosten (alle außer CC)** | 25 Rg (flat, `game.build.levelup_regolith_flat`) |
-| **Levelup-AP (alle außer CC)** | Ziel-Lv1/2/3/4/5 = 4/6/8/10/12 AP (`ap_for_levelup` in `reference.json` plus `game.build.levelup_ap_step` = 2 je weiterer Stufe, seit 2026-12-30); Kolonialdenkmal 8 AP |
+| **Levelup-AP Fokus-Gebäude** (Labor, Hangar, Cantina) | Ziel-Lv1/2/3/4/5 = 5/7/9/11/13 AP (`game.build.focus_building_ap`, seit 2026-12-31) |
+| **Levelup-AP übrige Gebäude** (außer CC) | Ziel-Lv1/2/3 = 4/5/6 AP (`ap_for_levelup` in `reference.json` plus `game.build.levelup_ap_step` = 1 je weiterer Stufe, seit 2026-12-31); Kolonialdenkmal 8 AP |
 | **CC-Levelup-AP** | Ziel-Lv2/3/4/5 = 8/12/16/20 AP (seit 2026-12-30, vorher 8/16/24/32; `buildings.commandCenter.cc_upgrade_ap_by_level`) |
 | **Platzieren (Neubau)** | Errichtungskosten + 25 Rg für Stufe 1, in einer Zahlung beim Platzieren, dazu 1 AP (zählt schon für Stufe 1); Ausbau 0→1 danach nur AP |
 | **CC-Levelup-Kosten** | Ziel-Level × 30 Rg (Lv2/3/4/5 = 60/90/120/150 Rg, `cc_upgrade_regolith_per_level`) |
@@ -119,9 +120,9 @@ Jede Kenntnis hängt an genau einem eigenen Gebäude (Stufe 1 reicht); das Analy
 
 | Kenntnis | Gebäude | Levelup-AP (Lv1→5) | Σ AP | Trust/Lv | Effekt |
 |---|---|---|---|---|---|
-| **construction** | Kommandozentrale | 8/11/14/18/21 | 72 AP | 0 | Gebäude-Levelup-AP: Lv2 −1, Lv4 −1 (Σ −2 AP, `ap_cost_reduction_per_lv`), nur auf Levelups ≥ `game.min_discountable_cost_ap` (6), praktisch nur CC |
+| **construction** | Kommandozentrale | 8/11/14/18/21 | 72 AP | 0 | Gebäude-Levelup-AP: Lv2 −1, Lv4 −1 (Σ −2 AP, `ap_cost_reduction_per_lv`), nur auf Levelups ≥ `game.min_discountable_cost_ap` (6): CC, Fokus-Gebäude ab Ziel-Lv2, übrige Gebäude ab Ziel-Lv3 |
 | **cartography** | Hangar | 8/11/14/18/21 | 72 AP | 0 | ab Lv2: Missionen mit Entfernung ≥ 3 kosten −1 AP (`mission_ap_reduction`, Untergrenze `game.action_min_cost_ap` = 1); ab Lv4: erste Erkundung je Sol kostenlos (`free_explore_from_level`) |
-| **geology** | Harvester | 8/11/14/18/21 | 72 AP | 0 | Harvester +3/+3/+2/+2/+2 Rg/Sol; Instabilität −3/−5/−5/−4/−3% |
+| **geology** | Harvester | 8/11/14/18/21 | 72 AP | 0 | Harvester +3/+3/+2/+2/+2 Rg/Sol |
 | **agronomy** | Agrardom | 8/11/14/18/21 | 72 AP | +1 | Agrardom +1/+2/+2/+1/+1 Or/Sol |
 | **health** | Krankenstation | 8/11/14/18/21 | 72 AP | +2 | Krankheitswellen-Risiko −3/−5/−5/−4/−3% |
 | **trade** | Cantina | 8/11/14/18/21 | 72 AP | 0 | Cantina-Angebote +0/+1/+1/+0/+0; Handelsvorteil-Preisbonus (alle 3 Kanäle) +2/+3/+3/+2/+2% (Σ12%); Cantina-Verhandlung-Erfolgschance +1/+2/+2/+2/+1%-Punkte (Σ8%-Punkte, nur mit Konsul). Kein Bau-Rabatt auf AP mehr (A13, 2026-09-20 — vorher Σ15% additiv mit construction, gestrichen: Handel wirkt auf Preise/Angebote/Verhandlung, nicht auf Bauprojekte). |
@@ -142,9 +143,9 @@ Alle Werte Platzhalter (Owner 2026-10-24), nicht per Bot gemessen. Quelle: `game
 | Art | AP für Stufe 1/2/3/4/5 | Σ AP | Deckel-Gebäude |
 |---|---|---|---|
 | Missionsfamilie (Hangar „Training“) | 3/5/6/8/10 | 32 | Hangar |
-| Figur (Cantina „Beziehung pflegen“) | 1/3/3/3/3 | 13 | — (Gesprächslängen nach Cantina-Stufe) |
+| Figur (Cantina „Beziehung pflegen“) | 1/3/5/7/9 | 25 | — (Gesprächslängen nach Cantina-Stufe) |
 
-Gerechnete Sol (Kosten ÷ Tagesmaximum, ohne Übertrag): Training Lv1–5 bei Deckel 1 / 2 / 3 = Σ 32 / 17 / 12 Sol. Figur bekannt (Stufe 2) / vertraut (3) / brüderlich (5) mit 1 AP je Sol = 4 / 7 / 13 Sol, mit 2 AP je Sol (Cantina 3) = 3 / 5 / 9 Sol.
+Gerechnete Sol (Kosten ÷ Tagesmaximum, ohne Übertrag): Training Lv1–5 bei Deckel 1 / 2 / 3 = Σ 32 / 17 / 12 Sol. Figur bekannt (Stufe 2) / vertraut (3) / brüderlich (5) mit 1 AP je Sol = 4 / 9 / 25 Sol, mit 2 AP je Sol (Cantina 3) = 3 / 6 / 15 Sol, jeweils nur an Solen, an denen die Figur da ist.
 
 - **Gebäude-Deckel** (`path_depth.building_gate`, nur Missionsfamilien): Stufe 1–2 ab Hangarstufe 1, Stufe 3–4 ab 2, Stufe 5 ab 3. Figuren haben seit 2026-11-13 keinen Gebäude-Deckel mehr.
 - **Hangar-Ertrag:** Faktor 1 + 0,05 × Familienstufe auf skalierbare Belohnungstypen.
@@ -153,6 +154,7 @@ Gerechnete Sol (Kosten ÷ Tagesmaximum, ohne Übertrag): Training Lv1–5 bei De
 - **Freischaltung nach Hangarstufe** (T43-G3, `path_depth.family_unlock_hangar_level`, **Platzhalter**, Designer-Annahme vom Owner bestätigt): exploration und salvage ab Stufe 1, supply und trade ab 2, protection ab 3; Fehlercode `training_locked`. Zusätzlich gilt weiter der Gebäude-Deckel je Familienstufe.
 - **Cantina:** Investition, wenn die Figur im Lauf getroffen wurde oder heute in der Cantina sitzt (Tomas immer; seit 2026-11-13, `presence.ts`: Gast-Angebote auf den Hotspots, Wette/Auktion, Story-Begegnung, Anliegen, Informations-Begegnung). Das erste Gespräch legt die Beziehung an.
 - **Cantina-Besetzung (T60, 2026-11-20):** neben Tomas `game.bar.guests_per_sol` = 1–3 Figuren pro Sol (Anzahl je Sol gewürfelt), der Reisende Händler zuerst, Rest Zufall; gespeichert je Sol (`cantina.cast` im Spielstand), damit niemand nachrückt. Die Angebotszahl je Cantina-Stufe (`level_max_concurrent`) gilt weiter für die Erzeugung; Angebote von Figuren außerhalb der Besetzung sind an diesem Sol nicht sichtbar und nicht annehmbar. Nicht gemessen.
+- **Vertraute kommen öfter (Owner 2026-12-30):** Mit 50 % Chance je Sol sitzt zusätzlich eine Figur ab Beziehungsstufe 2 ohne Anlass da (`game.bar.friend_visit`: `chance_pct` 50, `min_level` 2). Tomas zählt nicht mit, höchstens eine je Sol, eigener Platz neben `guests_per_sol`.
 - **Tomas' Rat-Rhythmus** (AP-Skala 2026-11-13 §6, ersetzt `ap_bonus_by_relationship_level` und `interaction_cooldown_ticks`): jeder Rat = `game.bartender.ap_bonus` = 1 zweckgebundener Bonus-AP; die Beziehungsstufe bestimmt den Abstand (`advice_every_sols_by_relationship_level`): Stufe 1/2 alle 3 Sol, Stufe 3/4 alle 2 Sol, Stufe 5 jeden Sol, gezählt ab dem letzten Rat (`talkToBartender()`). Stufe 0 („fremd“): kein Rat (Fehlercode `relationship_too_low`). Der Rat selbst kostet keine Pool-AP.
 - Nur AP aus dem gemeinsamen Pool; Ausführung von Mission/Gespräch kostet unverändert.
 - **Cantina-Gespräche, Variante C** (Owner 2026-11-13, `path_depth.conversation_options`): **ein Gespräch je Figur und Sol**, Länge wählbar: kurz (`short`) = 1 AP, lang (`long`) = 2 AP. Voller Preis immer (keine Kürzung); Fortschritt proportional zu den AP; kein Übertrag: Rest über der nächsten Beziehungsstufe verfällt, die API meldet je Länge die verfallenden AP (Warnchip + Hinweiszeile vor dem Klick, Ergebnis- und Protokollzeile danach). Namen je Länge aus einem Pool (`data/lang/*.json` (`pathdepth`) → `conversation_names`), pro Sol rotierend.
@@ -346,10 +348,10 @@ Aus `game/src/data/config/missions.ts` → `catalog[*].difficulties`. Jede Missi
 | **Advisor Rang 1** | +1 AP |
 | **Advisor Rang 2** | +1 AP |
 | **Advisor Rang 3** | +2 AP |
-| **Vertrauens-AP** | −2 / −1 / 0 / +1 / +2 je Stufe (Abschnitt 14) |
+| **Vertrauens-AP** | −2 / −1 / 0 / +2 / +3 je Stufe (Abschnitt 14) |
 | **Krankheitswelle** | −1 AP für 5 Sol (`game.encounter.plague.debuff_sols`; `game.encounter.plague.ap_reduction`; 0 bei Devas Drill-Puffer) |
 
-Pool = `max(0, base + Σ Berater + Vertrauens-AP − Krankheitswellen-AP)` (`apTotal()`, alle Summanden einzeln ausgewiesen). Sol 0 (Baumeister R1): 5; Phase-1-Ende (2 × R1): 6; **Maximum** 4 + 4 × 2 + 2 (Euphorisch) = 14 AP/Tick theoretisch.
+Pool = `max(0, base + Σ Berater + Vertrauens-AP − Krankheitswellen-AP)` (`apTotal()`, alle Summanden einzeln ausgewiesen). Sol 0 (Baumeister R1): 5; Phase-1-Ende (2 × R1): 6; **Maximum** 4 + 4 × 2 + 3 (Euphorisch) = 15 AP/Tick theoretisch.
 
 ### Deckel je Ziel und Sol
 | Ziel | `base` | + Fach-Deckel | wirksam ohne / R1 / R2 / R3 |
@@ -362,12 +364,13 @@ Pool = `max(0, base + Σ Berater + Vertrauens-AP − Krankheitswellen-AP)` (`apT
 ### AP-Kosten
 | Aktion | Kosten (AP, gemeinsamer Pool) | Config |
 |---|---|---|
-| Ausbaustufe Ziel-Lv1–5 (alle außer CC, Denkmal) | 4/6/8/10/12 (`construction` −1 ab Lv2, −2 ab Lv4, erst ab 6 AP) | `ap_for_levelup` (`reference.json`), `game.build.levelup_ap_step` |
+| Ausbaustufe Fokus-Gebäude, Ziel-Lv1–5 | 5/7/9/11/13 (`construction` wie unten) | `game.build.focus_building_ap` |
+| Ausbaustufe übrige Gebäude, Ziel-Lv1–3 (außer CC, Denkmal) | 4/5/6 (`construction` −1 ab Lv2, −2 ab Lv4, erst ab 6 AP) | `ap_for_levelup` (`reference.json`), `game.build.levelup_ap_step` |
 | Kolonialdenkmal | 8 | `ap_for_levelup` (`reference.json`) |
 | CC Ziel-Lv2/3/4/5 | 8/12/16/20 (`construction` −1 ab Lv2, −2 ab Lv4) | `buildings.commandCenter.cc_upgrade_ap_by_level` |
 | Kenntnis-Levelup Lv1–5 | 8/11/14/18/21 (Labor −1 ab Lv3, −2 ab Lv5) | `knowledge.*.levelup_costs` |
 | Training Lv1–5 | 3/5/6/8/10 | `path_depth.levelup_ap.mission_family` |
-| Beziehungsstufe 1–5 | 1/3/3/3/3 | `path_depth.levelup_ap.character` |
+| Beziehungsstufe 1–5 | 1/3/5/7/9 | `path_depth.levelup_ap.character` |
 | Gespräch kurz / lang | 1 / 2 (lang ab Cantina 3) | `path_depth.conversation_options` |
 | Feld erkunden Ring 1/2/3/4 | 1/1/2/3 (Default 1); ab `cartography` Lv4 erste Erkundung je Sol 0; Lenn-Gutschein 0 | `game.colony.explore_cost_per_ring` |
 | Bauplatz | nur erkundetes freies Feld der Koloniezone; der Ausbau der Kommandozentrale deckt neue Felder auf; Gefahrenzone gesperrt, höchstens 2 in der voll ausgebauten Zone | `game.colony.zone_hazards_max` |
@@ -397,6 +400,10 @@ Pool = `max(0, base + Σ Berater + Vertrauens-AP − Krankheitswellen-AP)` (`apT
 |---|---|---|
 | Vesper (Anliegen) | −2 AP auf die nächste abgeschlossene Ausbaustufe, ohne Ablauf | `game.bar.concern.information_broker.discount_ap` |
 | Aldra (Anliegen) | −1 AP, verfällt nach 10 Sol | `game.bar.concern.founder` |
+| Sorel (Nachfragen) | nächste 2 Sicherungen vor einem Sturm 0 AP, ohne Ablauf | `game.bar.story_encounter.help.preacher` |
+| Aldra (Nachfragen) | nächste 2 Gebäude-Reparaturen 0 AP (Regolith bleibt), ohne Ablauf | `game.bar.story_encounter.help.founder` |
+| Die Fremde (Nachfragen) | nächster Missionsflug gelingt zu 100 % (nur mit Schiff) | `game.bar.story_encounter.help.stranger` |
+| Bedingung für alle drei | ab Beziehungsstufe 1, je Gespräch 1 zu 3 (`stories` 2), je Figur einmal im Run | `game.bar.story_encounter.help` |
 | Untergrenzen | Projekte ≥ 2, Handlungen ≥ 1; dauerhafte Rabatte nur ab 6 AP Grundkosten | `game.project_min_cost_ap`, `action_min_cost_ap`, `min_discountable_cost_ap` |
 
 ---
@@ -502,6 +509,8 @@ Stand T59 (2026-11-14, Skala 0–100, Werte gegenüber der alten Skala halbiert)
 | `story_concern_failed` | −1 | Cantina-Anliegen gescheitert |
 | `merchant_trust_boost` | +8, klingt ab | Händler-Item „Vertrauensschub“ (600 Cr, `game.merchant.items.trust_boost`), Profil `merchant_boost` |
 
+**Heimatkanal** (`game.trust.home_channel`, seit 2027-01-01, gemessen in M56d): je Stufe der Uplink-Station +3 Vertrauen für 10 Sole, in dieser Zeit keine Relaisvergütung (45 Cr je Stufe und Sol). Danach klingt das Vertrauen über 5 Sole ab (Stufe 1: 3/2/2/1/1, Stufe 2: 5/4/3/2/1, Stufe 3: 8/6/5/3/2). Erneut möglich 10 Sole nach dem Ende.
+
 Gebäude-Rückbau und Handel-blockiert lösen kein Vertrauens-Ereignis aus (keine Keys in Config).
 
 **Stapel-Regel:** gleicher Key im selben Sol zählt nur einmal (stärkster gewinnt); derselbe Key in verschiedenen Solen addiert sich, solange die Nachwirkungen überlappen.
@@ -518,7 +527,7 @@ Gebäude-Rückbau und Handel-blockiert lösen kein Vertrauens-Ereignis aus (kein
 ## 14. Vertrauen: Skala, Quellen, Stufen (T59)
 
 ```
-Vertrauen = clamp(base + Σ Gebäude + Σ Kenntnisse + Ereignisse + Hunger, min, max)
+Vertrauen = clamp(base + Σ Gebäude + Σ Kenntnisse + Ereignisse + Heimatkanal + Hunger − Heimweh, min, max)
           = clamp(50 + … , 0, 100)
 ```
 
@@ -530,16 +539,16 @@ Kein angesparter Bestand: jeden Sol neu berechnet (`trustBreakdown()`). Start = 
 | Aufruhr (`riot`) | 0–14 | −2 |
 | Unruhig (`restless`) | 15–39 | −1 |
 | Stabil (`stable`) | 40–59 | 0 |
-| Zufrieden (`content`) | 60–79 | +1 |
-| Euphorisch (`euphoric`) | 80–100 | +2 |
+| Zufrieden (`content`) | 60–79 | +2 |
+| Euphorisch (`euphoric`) | 80–100 | +3 |
 
 ### Statische Quellen (je Stufe bzw. Einheit)
 | Quelle | Config | Betrag | Maximum |
 |---|---|---|---|
 | Krankenstation (max 3) | `buildings.infirmary.trust_per_lv` | +3 | +9 |
 | Cantina (max 3) | `buildings.bar.trust_per_lv` | +2 | +6 |
-| Religiöse Stätte (max 1) | `buildings.temple.trust_per_lv` | +2 | +2 |
-| Kolonialdenkmal (max 1) | `buildings.monument.trust_per_lv` | +2 | +2 |
+| Religiöse Stätte (max 1) | `buildings.temple.trust_per_lv` | +8 | +8 |
+| Kolonialdenkmal (max 1) | `buildings.monument.trust_per_lv` | +10 | +10 |
 | Leitstelle (max 3) | `buildings.securityHub.trust_per_lv` | +1 | +3 |
 | Agronomie (max 5) | `knowledge.agronomy.trust_per_lv` | +1 | +5 |
 | Gesundheit (max 5) | `knowledge.health.trust_per_lv` | +2 | +10 |
@@ -549,6 +558,9 @@ Kein angesparter Bestand: jeden Sol neu berechnet (`trustBreakdown()`). Start = 
 
 ### Hunger (`game.food`)
 Strafe = −max(`hunger_base_malus`, min(gerundet Unversorgte / Bedarf × `hunger_share_malus`, hungrige Sole in Folge × `hunger_malus_per_sol`)). Obergrenze: ein Viertel unversorgt −15, die Hälfte −30, alle −60. Steigerung: höchstens −10 im 1. Sol, −20 im 2., −30 im 3. Endet mit dem ersten satten Sol.
+
+### Heimweh (`game.trust.homesickness`)
+−1 Vertrauen je volle 10 Sole der Mission (Sol 50: −5, Sol 100: −10). Geht nicht von selbst zurück.
 
 ### Schwellen
 | Schwelle | Wert | Config |
@@ -593,8 +605,8 @@ In Phase 1 steigen die Chancen über die ersten 15 Sol linear von 0 auf die voll
 | Begegnung | Chance je Sol | Deckel |
 |---|---|---|
 | **Sturm** | 3,5 % (seit 2026-12-02, M19) | 5 % |
-| **Geologische Instabilität** | 0,15 % × Sol seit dem letzten Harvester-Umzug; Ausfall 3 Sol | 5 % |
-| **Krankheitswelle** (`plague`) | 5 %, nur bei Hungerserie ≥ 3 oder Vertrauen < 15; −1 AP für 5 Sol und −3 Vertrauen (`colony_threatened`) | — |
+| **Geologische Instabilität** | 1 %, durch nichts beeinflussbar (Owner 2026-12-30); Ausfall 3 Sol | — |
+| **Krankheitswelle** (`plague`) | 0,5 % (Owner 2026-12-30), 5 % bei Hungerserie ≥ 3 oder Vertrauen < 15; −1 AP für 5 Sol und −3 Vertrauen (`colony_threatened`) | — |
 
 > **Sturm-Re-Kalibrierung 2026-09-03:** Seit dem Wechsel auf koloniweiten Wirkbereich (GDD §9) trifft ein ausgelöster Sturm ALLE Colony-Zone-Gebäude gleichzeitig statt eines einzelnen — die Gesamtschwere skaliert dadurch bereits von selbst mit der Gebäudeanzahl. Ein zusätzlicher `chance_per_building`-Term hätte dasselbe Kolonie-Größen-Signal doppelt eingepreist (Trigger-Häufigkeit UND Schadenssumme). `chance_per_building` wurde daher entfernt und `base_chance` gesenkt, damit die erwartete Schadenssumme/Sol für eine typische Mid-/Lategame-Kolonie (5-12 Gebäude) grob auf dem alten, gedeckelten Einzelziel-Niveau bleibt statt mit der Gebäudeanzahl zu explodieren. Platzhalter-Größenordnung, Nachjustierung nach Playtest — siehe `game/src/data/config/game.ts` (`game.encounter.storm.*`) für den Rechenweg-Kommentar.
 
@@ -654,6 +666,8 @@ Fester Start-Pool versteckter Signale auf den Außenring-Feldern (Ring 2/3, nur 
 | `find_small` | 3 | 10 | 5 | 2 |
 | `find_medium` | 1 | 16 | 8 | 3 |
 | `find_large` | 1 | 27 | 9 | 3 |
+
+**Nexus-Abwurf** (`finds.supply_drop`, `dropSupplies()` in `map.ts`, Owner 2026-12-30): 3 Kisten (`find_crate`) mit je 5 Werkstoffen, Ladung 5, 2 AP und 1 Organika von Hand. Einmal zu Beginn von Phase 2, auf freiem Gelände außerhalb der Koloniezone (eigener Seed-Strom), sofort als Signal sichtbar. Von Hand geborgene Werkstoffe kommen am nächsten Sol (`compoundsDue`). Zählt nicht zum Pool.
 
 Pool gesamt: 7 Signale, 73 Rg. Von Hand sind das 27 AP und 11 Organika, mit der Drohne 11 AP und 11 Organika, mit dem Frachter 5 AP und 5 Organika. Bis 2026-12-29: 4/10/18 Rg für 1/2/2 AP in einer Sofort-Aktion.
 

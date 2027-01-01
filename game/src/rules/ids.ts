@@ -9,3 +9,6 @@ export const SECURITY_HUB = 53;
 export const UPLINK_STATION = 54;
 export const TRADING_POST = 55;
 export const INFIRMARY = 46;
+
+/** Lab, Hangar and Cantina: the player picks one of them first. */
+export const FOCUS_BUILDINGS = new Set([SCIENCELAB, HANGAR, BAR]);

@@ -3,8 +3,8 @@ import { config, reference } from '../data.ts';
 import { act, type Action } from '../rules/actions.ts';
 import { apAvailable, capBonus, isLocked } from '../rules/ap.ts';
 import { levelOf, standsBroken } from '../rules/economy.ts';
-import { findInFlight, findLeft, nextLoad } from '../rules/findFlight.ts';
-import { flightSols, missionAp, provisions, returnTick, successChance, type Difficulty } from '../rules/hangar.ts';
+import { FIND_TYPES, findGoods, findInFlight, findLeft, nextLoad } from '../rules/findFlight.ts';
+import { flightSols, missionAp, provisions, returnTick, departureChance, type Difficulty } from '../rules/hangar.ts';
 import { COMMAND_CENTER, HANGAR } from '../rules/ids.ts';
 import { dailySpent, knowledgeBlocker, type KnowledgeKey, knowledgeLevel } from '../rules/knowledge.ts';
 import { yieldFactor } from '../rules/training.ts';
@@ -34,7 +34,6 @@ interface Mission {
 
 const catalog = config.missions.catalog as unknown as Record<string, Mission>;
 const FIND = 'mission_find_salvage';
-const FIND_TYPES = ['find_small', 'find_medium', 'find_large'] as const;
 const ORDERABLE = [37, 47, 85];
 const REQUIRED_LEVEL: Partial<Record<number, number>> = { 85: 1, 47: 2, 37: 3 };
 const requiredLevel = (shipId: number): number => REQUIRED_LEVEL[shipId] ?? 1;
@@ -190,7 +189,16 @@ function targets(state: GameState, type: string, t: Translate) {
           brings === null ? [] : [[key, brings === 'all' ? findLeft(tile, find) : nextLoad(tile, find)]],
         ),
       );
-      return [{ q: tile.q, r: tile.r, ring: tile.ring, find_type: find, carry }];
+      return [
+        {
+          q: tile.q,
+          r: tile.r,
+          ring: tile.ring,
+          find_type: find,
+          res: findGoods(find) === 'compounds' ? 'CO' : 'RG',
+          carry,
+        },
+      ];
     });
 }
 
@@ -250,7 +258,7 @@ function missionCatalog(state: GameState, t: Translate) {
       difficulty_options: mission.difficulties.map((d) => ({
         key: d,
         label: t(`missions.difficulty_${d}`),
-        chance_pct: rolls ? Math.round(successChance(state, mission, d) * 100) : 100,
+        chance_pct: rolls ? Math.round(departureChance(state, mission, d) * 100) : 100,
         reward_label: rewardLabel(mission.reward, yieldFactor(state, key) * (rolls ? multipliers[d] : 1), t),
       })),
       roll: rolls,
