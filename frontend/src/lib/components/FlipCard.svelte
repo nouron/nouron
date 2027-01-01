@@ -229,18 +229,6 @@
 		font-size: 0.75rem;
 		color: var(--color-text-secondary);
 	}
-	.flip-card__front :global(.card-track) {
-		flex: 1;
-		height: 8px;
-		overflow: hidden;
-		background: var(--color-border);
-	}
-	.flip-card__front :global(.card-track > span) {
-		display: block;
-		height: 100%;
-		background: var(--tone, var(--color-accent));
-		transition: width 0.3s;
-	}
 	.flip-card__ghost {
 		background-size: contain;
 		background-position: center;

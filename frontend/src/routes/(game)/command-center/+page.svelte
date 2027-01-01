@@ -110,7 +110,7 @@
 	let d = $state<Data | null>(null);
 	let loadError = $state('');
 
-	// Three cards side by side: swipe or tab, both move the same.
+	// Three cards side by side; the card titles name them, so there are no tabs (owner 2027-01-01).
 	const TABS = ['situation', 'colonists', 'nexus'] as const;
 	const cards = new Carousel(TABS.length, { breakpoint: Infinity, swipeMin: 40, gapPx: 12 });
 	const plural = (key: string, n: number, name: string) => (n === 1 ? t(`${key}_one`) : t(key, { [name]: n }));
@@ -265,23 +265,9 @@
 {#if d}
 	<div class="cc-page">
 		<h1 class="sr-only">{t('command_center.nav_label')}</h1>
-		<div class="tab-bar" role="tablist">
-			{#each TABS as name, i (name)}
-				<button
-					type="button"
-					role="tab"
-					class="plain-tab"
-					class:plain-tab--active={cards.index === i}
-					aria-selected={cards.index === i}
-					onclick={() => cards.goTo(i)}
-					>{t(`command_center.tab_${name}`)}
-					{#if name === 'nexus' && nexusReady}<span class="tab-count" role="img" aria-label={t('command_center.tab_nexus_ready')}>{nexusReady}</span>{/if}</button
-				>
-			{/each}
-		</div>
-
 		<div class="carousel-wrapper" {@attach cards.attach}>
 			<div class="cc-room" aria-hidden="true"><div style={cards.roomStyle}></div></div>
+			<button class="carousel-arrow" onclick={cards.prev} disabled={cards.index === 0} aria-label={t('lobby.guide_prev')}>&#8249;</button>
 			<!-- svelte-ignore a11y_no_static_element_interactions (swipe is a touch shortcut; the tabs do the same) -->
 			<div class="carousel-viewport" ontouchstart={cards.touchstart} ontouchmove={cards.touchmove} ontouchend={cards.touchend}>
 				<div class="carousel-track" style={cards.trackStyle}>
@@ -558,6 +544,14 @@
 					</article>
 				</div>
 			</div>
+			<button class="carousel-arrow" onclick={cards.next} disabled={cards.index >= cards.count - 1} aria-label={t('lobby.guide_next')}>&#8250;</button>
+		</div>
+		<div class="carousel-dots">
+			{#each TABS as name, i (name)}
+				<button class="carousel-dot" class:carousel-dot--active={cards.index === i} onclick={() => cards.goTo(i)} aria-label={t(`command_center.tab_${name}`)}>
+					{#if name === 'nexus' && nexusReady}<span class="tab-count" role="img" aria-label={t('command_center.tab_nexus_ready')}>{nexusReady}</span>{/if}
+				</button>
+			{/each}
 		</div>
 	</div>
 

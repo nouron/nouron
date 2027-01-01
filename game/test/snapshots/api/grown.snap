@@ -10998,7 +10998,7 @@
   "entries": [
    {
     "id": 4,
-    "sol": 7,
+    "sol": 8,
     "event": "colony.stipend_purchased",
     "area": "colony",
     "segments": [
@@ -11021,7 +11021,7 @@
    },
    {
     "id": 11,
-    "sol": 6,
+    "sol": 7,
     "event": "colony.pathdepth_invested",
     "area": "colony",
     "segments": [
@@ -11040,7 +11040,7 @@
    },
    {
     "id": 10,
-    "sol": 6,
+    "sol": 7,
     "event": "colony.pathdepth_invested",
     "area": "colony",
     "segments": [
@@ -11059,7 +11059,7 @@
    },
    {
     "id": 9,
-    "sol": 6,
+    "sol": 7,
     "event": "trade.bar_accepted",
     "area": "trade",
     "segments": [
@@ -11088,7 +11088,7 @@
    },
    {
     "id": 8,
-    "sol": 6,
+    "sol": 7,
     "event": "trade.bar_negotiated",
     "area": "trade",
     "segments": [],
@@ -11096,7 +11096,7 @@
    },
    {
     "id": 7,
-    "sol": 6,
+    "sol": 7,
     "event": "trade.bar_accepted",
     "area": "trade",
     "segments": [
@@ -11125,7 +11125,7 @@
    },
    {
     "id": 6,
-    "sol": 6,
+    "sol": 7,
     "event": "colony.nexus_import_requested",
     "area": "colony",
     "segments": [
@@ -11151,14 +11151,14 @@
      },
      {
       "type": "text",
-      "value": "⟦comm_log.seg_arrives|{\"sol\":9}⟧"
+      "value": "⟦comm_log.seg_arrives|{\"sol\":10}⟧"
      }
     ],
     "text": "colony.nexus_import_requested"
    },
    {
     "id": 5,
-    "sol": 6,
+    "sol": 7,
     "event": "colony.compounds_imported",
     "area": "colony",
     "segments": [
@@ -11191,7 +11191,7 @@
    },
    {
     "id": 3,
-    "sol": 6,
+    "sol": 7,
     "event": "colony.tile_deep_scanned",
     "area": "colony",
     "segments": [
@@ -11204,7 +11204,7 @@
    },
    {
     "id": 2,
-    "sol": 6,
+    "sol": 7,
     "event": "colony.tile_explored",
     "area": "colony",
     "segments": [

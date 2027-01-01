@@ -12,9 +12,8 @@
         "ui_flip_to_back": "Rückseite",
         "ui_flip_to_front": "Vorderseite",
         "ui_card_rank": "Rang",
-        "ui_until_rank": "Bis :rank",
-        "ui_promote_wait_one": "Noch 1 Sol",
-        "ui_promote_wait": "Noch :n Sole",
+        "ui_promote_wait_one": "(braucht noch 1 Sol Erfahrung)",
+        "ui_promote_wait": "(braucht noch :n Sole Erfahrung)",
         "ui_card_next_rank": "Nächster Rang",
         "ui_card_upkeep": "Unterhalt je Sol",
         "ui_card_unlocks": "Schaltet frei",
@@ -996,6 +995,7 @@
         "sol_request_due": "Die Anfrage des Nexus läuft mit diesem Sol ab."
     },
     "comm_log": {
+        "seg_moved": " verlegt.",
         "seg_placed": " platziert.",
         "seg_in": " in ",
         "seg_invested": " investiert.",

@@ -3167,7 +3167,7 @@
   "entries": [
    {
     "id": 2,
-    "sol": 6,
+    "sol": 7,
     "event": "encounter.storm_warning",
     "area": "encounter",
     "segments": [
@@ -10647,7 +10647,7 @@
   "entries": [
    {
     "id": 13,
-    "sol": 10,
+    "sol": 11,
     "event": "colony.passive_credits",
     "area": "colony",
     "segments": [
@@ -10670,7 +10670,7 @@
    },
    {
     "id": 11,
-    "sol": 9,
+    "sol": 10,
     "event": "colony.passive_credits",
     "area": "colony",
     "segments": [
@@ -10693,7 +10693,7 @@
    },
    {
     "id": 9,
-    "sol": 8,
+    "sol": 9,
     "event": "colony.passive_credits",
     "area": "colony",
     "segments": [
@@ -10716,7 +10716,7 @@
    },
    {
     "id": 8,
-    "sol": 8,
+    "sol": 9,
     "event": "encounter.storm_resolved",
     "area": "encounter",
     "segments": [
@@ -10729,7 +10729,7 @@
    },
    {
     "id": 6,
-    "sol": 7,
+    "sol": 8,
     "event": "colony.passive_credits",
     "area": "colony",
     "segments": [
@@ -10752,7 +10752,7 @@
    },
    {
     "id": 5,
-    "sol": 6,
+    "sol": 7,
     "event": "colony.nexus_repayment",
     "area": "colony",
     "segments": [
@@ -10775,7 +10775,7 @@
    },
    {
     "id": 4,
-    "sol": 6,
+    "sol": 7,
     "event": "colony.nexus_delivery",
     "area": "colony",
     "segments": [
@@ -10818,7 +10818,7 @@
    },
    {
     "id": 3,
-    "sol": 6,
+    "sol": 7,
     "event": "colony.building_secured",
     "area": "colony",
     "segments": [
@@ -10835,7 +10835,7 @@
    },
    {
     "id": 2,
-    "sol": 6,
+    "sol": 7,
     "event": "encounter.storm_warning",
     "area": "encounter",
     "segments": [

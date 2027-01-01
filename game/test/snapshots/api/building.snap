@@ -3002,7 +3002,7 @@
   "entries": [
    {
     "id": 5,
-    "sol": 1,
+    "sol": 2,
     "event": "colony.passive_credits",
     "area": "colony",
     "segments": [
@@ -3025,7 +3025,7 @@
    },
    {
     "id": 4,
-    "sol": 0,
+    "sol": 1,
     "event": "colony.tile_explored",
     "area": "colony",
     "segments": [
@@ -3038,7 +3038,7 @@
    },
    {
     "id": 3,
-    "sol": 0,
+    "sol": 1,
     "event": "colony.building_placed",
     "area": "colony",
     "segments": [
@@ -3055,7 +3055,7 @@
    },
    {
     "id": 2,
-    "sol": 0,
+    "sol": 1,
     "event": "colony.building_invested",
     "area": "colony",
     "segments": [

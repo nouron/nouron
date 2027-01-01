@@ -1,4 +1,4 @@
-/* ── Command center: three cards side by side under plain tabs (owner 2027-01-01) ── */
+/* ── Command center: three cards side by side, dots below (owner 2027-01-01) ── */
 
 /* Full-screen slide page like the hangar: the tabs on top, the cards fill the rest and scroll inside. */
 .cc-page {
@@ -8,8 +8,20 @@
     height: calc(100dvh - var(--page-offset-slide));
     overflow: hidden;
 }
-.cc-page .tab-bar {
-    margin-bottom: 0;
+/* Under the picture of the room; what waits at the Nexus stands beside its dot. */
+.cc-page .carousel-dots {
+    margin: 0;
+    padding-bottom: 4px;
+}
+.cc-page .carousel-dot .tab-count {
+    position: absolute;
+    left: 100%;
+}
+/* Fingers swipe; the arrows would cover the text on a narrow screen. */
+@media (hover: none) and (max-width: 599px) {
+    .cc-page .carousel-arrow {
+        display: none;
+    }
 }
 /* .cc-page prefix: must beat carousel.css whatever the load order. */
 .cc-page .carousel-wrapper {
