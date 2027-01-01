@@ -573,6 +573,7 @@
   "canUseNexusCredit": true,
   "creditBlockedSols": 0,
   "creditTrust": -3,
+  "creditTrustRisk": false,
   "debtLimit": 12000,
   "debtRoom": 9000,
   "hasAktivierterKonsul": true,

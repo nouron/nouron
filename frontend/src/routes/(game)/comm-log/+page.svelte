@@ -12,6 +12,8 @@
 		| { type: 'text'; value: string }
 		| { type: 'amount'; abbr: string; value: string | number; variant: 'ap' | 'res' };
 	type Entry = {
+		/** A request Nexus still waits for. */
+		open?: boolean;
 		id: number;
 		sol: number;
 		event: string;
@@ -120,7 +122,7 @@
 					{#if e.badge}<span class="comm-nexus-badge {e.badge_class}">{e.badge}</span>{/if}
 				</div>
 				{#if e.body}<p class="comm-nexus-card-body"><ResText text={e.body} /></p>{/if}
-				{#if e.event === 'run.nexus_request'}<a href="/command-center?card=nexus">{t('comm_log.request_link')}</a>{/if}
+				{#if e.open}<a href="/command-center?card=nexus">{t('comm_log.request_link')}</a>{/if}
 			</article>
 		{:else}
 			{@const segs = e.segments ?? []}

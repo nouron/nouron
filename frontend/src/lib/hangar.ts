@@ -81,6 +81,8 @@ export type HangarData = {
 	creditBlockedSols: number;
 	/** Trust a ship on credit costs until the run ends. */
 	creditTrust: number;
+	/** A ship on credit would end the run with the next Sol. */
+	creditTrustRisk: boolean;
 	debtLimit: number;
 	/** Debt still possible before the run ends. */
 	debtRoom: number;

@@ -12,6 +12,7 @@ import {
   UPLINK_STATION,
 } from '../src/rules/ids.ts';
 import { curveYield } from '../src/rules/knowledge.ts';
+import { nexusPrice } from '../src/rules/nexusEffects.ts';
 import { foodNeed } from '../src/rules/tick.ts';
 import * as l from './legacy.ts';
 import type { Answer, BotSession } from './session.ts';
@@ -225,7 +226,10 @@ function waitingFindValue(b: BotSession, ctx: Ctx, target: number): number {
   if (target === 1) return ctx.lambdaAp * sum(w.scannedFinds(b).map((f) => f.loads * (f.def.ap - FLIGHT_AP)));
   const { freighter } = config.ships;
   const owned = b.state.ships.some((s) => s.shipId === freighter.id);
-  return Math.max(0, freighterFindValue(b, ctx) - (owned ? 0 : freighter.nexus_cost * ctx.prices.credits));
+  return Math.max(
+    0,
+    freighterFindValue(b, ctx) - (owned ? 0 : nexusPrice(b.state, freighter.nexus_cost) * ctx.prices.credits),
+  );
 }
 
 /** One freighter flight per find instead of one drone flight per load. */
@@ -635,13 +639,13 @@ const freighterSource = (band: number): Source => ({
       w.hangarLevel(b) < 2 ||
       !l.hasFreeBayFor(b, 2) ||
       b.state.ships.some((s) => s.shipId === freighter.id) ||
-      ctx.credits - freighter.nexus_cost < nextHireCost(b) ||
+      ctx.credits - nexusPrice(b.state, freighter.nexus_cost) < nextHireCost(b) ||
       (ctx.objectives.has('task_credit_reserve') && ctx.credits < reserve)
     )
       return [];
     const value = freighterFindValue(b, ctx);
     if (value <= 0) return [];
-    const terms = { finds: value, cost_credits: -freighter.nexus_cost * ctx.prices.credits };
+    const terms = { finds: value, cost_credits: -nexusPrice(b.state, freighter.nexus_cost) * ctx.prices.credits };
     const estimate = { terms, apCost: 1, regolithCost: 0, cycleAp: 0 };
     return [
       scored('request_freighter', 'ship:freighter', band, estimate, () =>

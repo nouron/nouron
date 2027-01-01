@@ -512,7 +512,7 @@ Stand T59 (2026-11-14, Skala 0–100, Werte gegenüber der alten Skala halbiert)
 
 **Entscheidungen für den Nexus** (`game.trust.nexus_credit`, T71, seit 2027-01-01): −3 Vertrauen je Schiff auf Nexus-Kredit ab dem nächsten Sol bis zum Ende des Runs (vorher −3 für einen Sol). Jedes Schiff zählt, auch zwei am selben Sol. Die Leitstelle mildert das nicht. Nicht gemessen, weil die Bots nie auf Kredit kaufen.
 
-**Anfragen des Nexus** (`game.nexus_requests`, T71, seit 2027-01-01, noch nicht gemessen): in Phase 2 mit Ablauf von Sol 14, 30, 46 und 62, drei Sole Zeit für die Antwort. Der Seed bestimmt, welche der drei Arten zuerst kommt.
+**Anfragen des Nexus** (`game.nexus_requests`, T71, seit 2027-01-01, noch nicht gemessen): in Phase 2 mit Ablauf von Sol 14, 30, 46 und 62, drei Sole Zeit für die Antwort. Der Seed bestimmt, welche der drei Arten zuerst kommt, dieselbe Art kommt nie zweimal hintereinander.
 
 | Anfrage | Zusage: −3 Vertrauen bis zum Run-Ende | Absage: +1 Vertrauen bis zum Run-Ende (ohne Antwort 0) |
 |---|---|---|

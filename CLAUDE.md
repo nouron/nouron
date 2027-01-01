@@ -105,6 +105,8 @@ Bei reaktivierten/bestehenden Dateien mit Coverage-Lücke (siehe `npx vitest run
 - **Balance-Arbeit** (Kosten, AP, Einnahmen, Pacing, Bot-Messungen): zuerst Skill `nouron-balance-pass` und `docs/superpowers/specs/2026-10-16-phase1-pacing-entscheidungen.md` lesen — messen vor rechnen, eine Änderung pro Messung.
 - **Begriffe:** `GLOSSAR.md` (Spielbegriff ↔ Code-Schlüssel ↔ Bedeutung) zuerst lesen. Berichte an den Owner nennen den **Spielbegriff** (Labor, Baustelle, AP-Deckel), den Code-Schlüssel höchstens einmal in Klammern. Neue Entität oder Mechanik bekommt einen Glossar-Eintrag (eine Zeile, ein Satz, keine Zahlen).
 - **Spielertexte** (Hinweise, Dialoge, Lang-Dateien, Webseite): zuerst Skill `nouron-schreibstil` lesen, auch bei einem einzelnen Satz.
+- **Neue Mechanik, die in mehrere Regeln eingreift:** vor dem Merge von einem Agenten prüfen lassen, der sie nicht gebaut hat (`qa-tester`, nur Bericht, Verdacht mit Test belegt). Dem Owner die Prüfung zusammen mit dem Merge vorschlagen.
+- **Zwischenfragen des Owners:** Spontane Ideen zu anderen Themen sofort einsortieren: kurze Frage gleich beantworten, Idee ohne Termin in `docs/ideenpool.md`, Aufgabe in `ROADMAP.md`, größere Prüfung oder Konzept an einen Subagenten. Das laufende Thema geht weiter, offene Einwürfe stehen am Ende des Berichts.
 - **Agenten-Aufträge:** Briefing-Vorlage in `.claude/agents/README.md` verwenden; Browser-Checks nach Skill `nouron-ui-check` (`tools/uicheck/uicheck`, eigener Server auf Port 5199).
 
 ### Pre-commit Lint-Hook

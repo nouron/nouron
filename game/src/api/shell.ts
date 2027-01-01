@@ -1,5 +1,5 @@
 // GET /shell and GET /sol/remaining-ap: the header of every in-run screen (ShellStateService).
-import { openRequest } from '../rules/nexusRequests.ts';
+import { openRequest } from '../rules/nexusEffects.ts';
 import { sanctionOpen } from '../rules/objectives.ts';
 import { unreadNexus } from './log.ts';
 import { buildingById, config } from '../data.ts';

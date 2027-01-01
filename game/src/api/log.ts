@@ -3,6 +3,7 @@ import { buildingById, config, reference } from '../data.ts';
 import { isLocked } from '../rules/ap.ts';
 import { workingLevel } from '../rules/economy.ts';
 import { SCIENCELAB } from '../rules/ids.ts';
+import { openRequest } from '../rules/nexusEffects.ts';
 import { sanctionOpen, sanctionTerms } from '../rules/objectives.ts';
 import type { EventName, GameEvent as Event } from '../events.ts';
 import type { GameState } from '../state.ts';
@@ -66,9 +67,11 @@ function badgeTone(event: string): string {
   return ['run.nexus_warning_sol30', 'run.nexus_phase1_warning'].includes(event) ? 'warning' : 'neutral';
 }
 
-/** Only messages from Nexus can be unread. */
+/** Only messages from Nexus can be unread, and not what the player just answered. */
 export const unreadNexus = (run: { state: GameState; nexusReadUpTo: number }): number =>
-  run.state.events.slice(run.nexusReadUpTo).filter(isNexus).length;
+  run.state.events.slice(run.nexusReadUpTo).filter((e) => isNexus(e) && !OWN_ANSWERS.includes(e.event)).length;
+
+const OWN_ANSWERS = ['run.nexus_request_accepted', 'run.nexus_request_refused'];
 
 const lookup = (texts: Texts, key: string): unknown =>
   key.split('.').reduce<unknown>((node, part) => (node as Texts | undefined)?.[part], texts);
@@ -342,6 +345,8 @@ function commLog({ session, query, t, deps }: Ctx): Res {
 
   if (query.tab === 'nexus') {
     run.nexusReadUpTo = run.state.events.length;
+    // The last request, as long as Nexus waits for the answer.
+    const open = openRequest(run.state) && newest.find((e) => e.event === 'run.nexus_request')?.id;
     const has = (key: string) => lookup(texts, key) !== undefined;
     return {
       body: {
@@ -349,11 +354,13 @@ function commLog({ session, query, t, deps }: Ctx): Res {
         sanction: sanctionView(run.state, t),
         entries: newest.filter(isNexus).map((e) => {
           const key = `comm_log.nexus_events.${e.event}`;
-          const badge = has(`${key}.badge`) ? t(`${key}.badge`) : null;
+          const answered = e.event === 'run.nexus_request' && e.id !== open;
+          const badge = has(`${key}.badge`) && !answered ? t(`${key}.badge`) : null;
           // A request reads differently for each kind.
           const kind = `${key}.body_${str((e.params as Params | undefined)?.kind)}`;
           return {
             ...entry(e),
+            open: e.id === open,
             title: has(`${key}.title`) ? t(`${key}.title`) : e.event,
             body: has(kind) ? t(kind) : has(`${key}.body`) ? t(`${key}.body`) : null,
             badge,

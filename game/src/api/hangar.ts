@@ -8,6 +8,7 @@ import { flightSols, missionAp, provisions, returnTick, departureChance, type Di
 import { COMMAND_CENTER, HANGAR } from '../rules/ids.ts';
 import { dailySpent, knowledgeBlocker, type KnowledgeKey, knowledgeLevel } from '../rules/knowledge.ts';
 import { yieldFactor } from '../rules/training.ts';
+import { nextTrust } from '../rules/tick.ts';
 import { favourSolsLeft, nexusDelivery, nexusFavour, nexusPrice } from '../rules/nexusEffects.ts';
 import type { GameState } from '../state.ts';
 import { tileView } from './colony.ts';
@@ -359,6 +360,7 @@ function screen({ session, t }: Ctx): Res {
         nexusFavour(state, 'delivery') !== false,
       creditBlockedSols: nexusFavour(state, 'delivery') === false ? favourSolsLeft(state, 'delivery') : 0,
       creditTrust: config.game.trust.nexus_credit,
+      creditTrustRisk: nextTrust(state) + config.game.trust.nexus_credit < config.game.run.trust_fail_threshold,
       debtLimit: config.game.run.nexus_debt_fail_threshold,
       debtRoom: config.game.run.nexus_debt_fail_threshold - state.run.nexusDebt,
       hasAktivierterKonsul: rank > 0,

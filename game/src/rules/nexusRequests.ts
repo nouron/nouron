@@ -4,17 +4,12 @@ import { RuleError } from '../action.ts';
 import { config } from '../data.ts';
 import { record } from '../events.ts';
 import type { GameState } from '../state.ts';
+import { workingLevel } from './economy.ts';
 import { channelOpen } from './homeChannel.ts';
-import type { RequestKind } from './nexusEffects.ts';
+import { UPLINK_STATION } from './ids.ts';
+import { openRequest, type RequestKind } from './nexusEffects.ts';
 
 const KINDS: readonly RequestKind[] = config.game.nexus_requests.kinds;
-
-/** The request Nexus waits for, with the Sols left to answer it. */
-export function openRequest(state: GameState): { kind: RequestKind; solsLeft: number } | null {
-  const last = state.events.filter((e) => e.event.startsWith('run.nexus_request')).at(-1);
-  if (last?.event !== 'run.nexus_request') return null;
-  return { kind: last.params.kind, solsLeft: last.tick + config.game.nexus_requests.answer_sols - state.tick };
-}
 
 /** Sol change: an unanswered request lapses, a planned one is asked. */
 export function nexusRequests(state: GameState): void {
@@ -23,9 +18,11 @@ export function nexusRequests(state: GameState): void {
   const index = config.game.nexus_requests.ticks.indexOf(state.tick);
   if (index < 0 || state.run.phase !== 2) return;
   const start = index + Number(BigInt(state.seed) % BigInt(KINDS.length));
-  // A line the colonists have right now would make both answers pointless.
-  const kinds = [0, 1].map((i) => KINDS[(start + i) % KINDS.length] as RequestKind);
-  const kind = kinds.find((k) => k !== 'relay' || !channelOpen(state));
+  // A line that is broken or with the colonists right now would make both answers pointless.
+  const line = workingLevel(state, UPLINK_STATION) > 0 && !channelOpen(state);
+  const last = state.events.filter((e) => e.event === 'run.nexus_request').at(-1)?.params.kind;
+  const kinds = KINDS.map((_, i) => KINDS[(start + i) % KINDS.length] as RequestKind);
+  const kind = kinds.find((k) => k !== last && (k !== 'relay' || line));
   if (kind) record(state, 'run.nexus_request', { kind });
 }
 

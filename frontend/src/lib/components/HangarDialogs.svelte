@@ -155,6 +155,7 @@
 						<span>{t('colony.hangar_nexus_credit')}</span>
 						<small class="hangar-nexus-credit-hint"><ResText text={t(data.creditDueWithRate ? 'colony.hangar_nexus_credit_hint_due' : 'colony.hangar_nexus_credit_hint')} /></small>
 						<small class="hangar-nexus-credit-hint">{t('colony.hangar_nexus_credit_trust', { trust: `−${Math.abs(data.creditTrust)}` })}</small>
+						{#if data.creditTrustRisk}<small class="hangar-nexus-credit-hint">{t('colony.trust_risk')}</small>{/if}
 					</span>
 				</label>
 			{/if}

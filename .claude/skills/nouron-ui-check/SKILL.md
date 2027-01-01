@@ -18,6 +18,7 @@ tools/uicheck/uicheck stop
 
 `example.js` fotografiert alle Seiten auf Handy (411×821) und Desktop und meldet Konsolenfehler und Überbreite. Für die geänderte Stelle ein eigenes Skript mit `open()` und `swipe()` aus `tools/uicheck/lib.cjs` schreiben. **Bilder selbst ansehen**, nicht nur erzeugen.
 
+- Ändert sich etwas, das über mehrere Sole wirkt (Ereignis, Frist, Sol-Ende, Nexus), zusätzlich einen ganzen Run spielen: `node tools/uicheck/run.js <scratchpad>/run --seed=1 --answers=yes,no,silent`, zwei bis drei Seeds parallel. Es klickt die echten Knöpfe; die Kolonie ist künstlich versorgt, über Schwierigkeit sagt der Lauf nichts.
 - `npm run build` ersetzt den Stand, den der Owner auf Port 4173 spielt. Spielt er gerade, vorher fragen.
 - Spielstände: `storage/scenarios/`, neu erzeugen in `game/` mit `npm run scenario -- <name> --opening=hangar` (Namen: `game/README.md`). Den Stand wählen, der die Änderung zeigt: Schiff in der Bucht, Gäste in der Cantina, mehrere Instanzen eines Gebäudes, beendete Runs.
 - Mehrere Breiten oder Stände gleichzeitig prüfen, je Lauf unter einer Minute.

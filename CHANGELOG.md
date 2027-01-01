@@ -13,6 +13,8 @@
 - **Kolonisten oder Nexus (Owner, T71):** Ein Schiff auf Nexus-Kredit kostet jetzt bis zum Ende des Runs Vertrauen, vorher nur einen Sol. Der Kaufdialog nennt den Abzug und warnt, wenn der Kredit die Schuldengrenze überschreitet.
 - **Kommandozentrale:** Hinter den drei Karten ist jetzt der Raum zu sehen (Higgsfield-Bild im Stil der Cantina). Er wandert beim Wischen mit.
 - **Anfragen des Nexus (Owner, T71):** Viermal im Run verlangt der Nexus etwas von den Kolonisten. Eine Zusage kostet bis zum Run-Ende Vertrauen und bringt einen Gefallen, eine Absage bringt etwas Vertrauen und zehn Sole lang einen Nachteil (GDD §15). Noch nicht gemessen.
+- **Anfragen des Nexus, Review:** Keine Anfrage nach der Leitung ohne arbeitende Uplink-Station, kein Heimatkanal vor der Antwort, nie zweimal dieselbe Art hintereinander. Warnung, wenn Zusage oder Kredit den Run beenden würde; Sol-Bericht nennt neue Anfragen und die gesperrte Leitung.
+- Arbeitsweise: Learnings in `CLAUDE.md`, Agenten und UI-Skill; `tools/uicheck/run.js` spielt einen ganzen Run im Browser.
 - Hangar: Der Kaufdialog zeigt bei Nexus-Kredit die richtige Lieferzeit (ein Sol), und die Meldung nach der Bestellung verweist nicht mehr auf „Nicht zugewiesen“.
 
 ## 2026-12-31
