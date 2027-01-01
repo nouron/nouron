@@ -1402,6 +1402,8 @@
    "mood_then": "content",
    "debt_risk": false
   },
+  "nexusRequest": null,
+  "nexusFavours": [],
   "solLimit": 100,
   "currentSol": 7,
   "nexusDebt": 3000,
@@ -2386,6 +2388,10 @@
   "consulApDiscount": 180,
   "creditDueWithRate": false,
   "canUseNexusCredit": true,
+  "creditBlockedSols": 0,
+  "creditTrust": -3,
+  "debtLimit": 12000,
+  "debtRoom": 9000,
   "hasAktivierterKonsul": true,
   "verfuegbareVerhandlungsAP": 8,
   "commissionedShipIds": [],
@@ -2931,6 +2937,7 @@
   "unread_nexus_count": 1,
   "advice_count": 0,
   "sanction_open": false,
+  "request_due": false,
   "trust": {
    "band": "stable",
    "ap": 0,
@@ -9392,6 +9399,8 @@
    "mood_then": "content",
    "debt_risk": false
   },
+  "nexusRequest": null,
+  "nexusFavours": [],
   "solLimit": 100,
   "currentSol": 7,
   "nexusDebt": 3000,
@@ -10295,6 +10304,10 @@
   "consulApDiscount": 180,
   "creditDueWithRate": false,
   "canUseNexusCredit": true,
+  "creditBlockedSols": 0,
+  "creditTrust": -3,
+  "debtLimit": 12000,
+  "debtRoom": 9000,
   "hasAktivierterKonsul": true,
   "verfuegbareVerhandlungsAP": 0,
   "commissionedShipIds": [
@@ -10854,6 +10867,7 @@
   "unread_nexus_count": 1,
   "advice_count": 0,
   "sanction_open": false,
+  "request_due": false,
   "trust": {
    "band": "stable",
    "ap": 0,

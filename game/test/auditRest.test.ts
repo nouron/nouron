@@ -192,6 +192,7 @@ describe('T66: ships are no source of trust', () => {
       'hunger',
       'homesick',
       'channel',
+      'nexus',
       'total',
     ]);
   });
@@ -202,5 +203,18 @@ describe('T66: ships are no source of trust', () => {
     const parts = { base: 50, buildings: 0, research: 0, ships: 0, events: 0, hunger: 0, total: 50 };
     Object.assign(session.run.state, { trustParts: parts });
     expect(parseSession(JSON.stringify(session)).run?.state.trustParts).not.toHaveProperty('ships');
+  });
+});
+
+describe('T71: the order dialog names the price of a Nexus credit', () => {
+  it('sends the Trust it costs and the debt still possible', async () => {
+    const { api, state } = await load();
+    const { body } = await api.handle('GET', '/hangar');
+    const { nexus_debt_fail_threshold: limit } = config.game.run;
+    expect(body).toMatchObject({
+      creditTrust: config.game.trust.nexus_credit,
+      debtLimit: limit,
+      debtRoom: limit - state.run.nexusDebt,
+    });
   });
 });

@@ -7,7 +7,7 @@
 	import { REQUIRED_LEVEL, SHIP_KEY, fail, post, shipLabel, type HangarData, type Mission, type Result, type Target } from '#lib/hangar.ts';
 	import { shell } from '#lib/stores/shell.ts';
 	import { showToast } from '#lib/stores/toast.ts';
-	import { t } from '#lib/i18n.ts';
+	import { locale, t } from '#lib/i18n.ts';
 
 	let { data, onapply }: { data: HangarData; /** An action went through: load the new state. */ onapply: (res: Result) => unknown } = $props();
 
@@ -154,8 +154,12 @@
 					<span>
 						<span>{t('colony.hangar_nexus_credit')}</span>
 						<small class="hangar-nexus-credit-hint"><ResText text={t(data.creditDueWithRate ? 'colony.hangar_nexus_credit_hint_due' : 'colony.hangar_nexus_credit_hint')} /></small>
+						<small class="hangar-nexus-credit-hint">{t('colony.hangar_nexus_credit_trust', { trust: `−${Math.abs(data.creditTrust)}` })}</small>
 					</span>
 				</label>
+			{/if}
+			{#if data.creditBlockedSols > 0}
+				<small class="hangar-nexus-credit-hint">{data.creditBlockedSols === 1 ? t('colony.hangar_nexus_credit_blocked_one') : t('colony.hangar_nexus_credit_blocked', { sols: data.creditBlockedSols })}</small>
 			{/if}
 			{#if data.hasAktivierterKonsul && data.verfuegbareVerhandlungsAP > 0}
 				<label class="hangar-consul-ap-label">
@@ -177,9 +181,12 @@
 						<span class="hangar-ship-btn-meta">
 							<span class="hangar-ship-btn-chips">
 								<Res res="Cr" amount={effectiveCost(type.id)} class={unpaid ? 'cost-chip--short' : ''} />
-								<span class="hangar-mission-chip">{durationChip(cost.delivery_ticks)}</span>
+								<span class="hangar-mission-chip">{durationChip(rm.useNexusCredit ? 1 : cost.delivery_ticks)}</span>
 							</span>
 						</span>
+					{/if}
+					{#if rm.useNexusCredit && shipUnlocked(type.id) && effectiveCost(type.id) > data.debtRoom}
+						<span class="hangar-ship-btn-locked-hint hangar-ship-btn-limit">{t('colony.hangar_nexus_credit_limit', { limit: data.debtLimit.toLocaleString(locale) })}</span>
 					{/if}
 					{#if !shipUnlocked(type.id)}
 						<span class="hangar-ship-btn-locked-hint">{t('colony.hangar_request_min_level', { level: REQUIRED_LEVEL[type.id] ?? 1 })}</span>

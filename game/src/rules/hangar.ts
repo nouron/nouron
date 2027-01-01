@@ -11,6 +11,7 @@ import { investBonus, knowledgeBlocker, type KnowledgeKey, knowledgeLevel } from
 import { bringsAll, completeFindFlight, FIND_MISSION, planFindFlight } from './findFlight.ts';
 import { yieldFactor } from './training.ts';
 import { booked } from './ledger.ts';
+import { nexusDelivery, nexusFavour, nexusPrice } from './nexusEffects.ts';
 
 export type Difficulty = 'easy' | 'normal' | 'hard';
 type Ship = GameState['ships'][number];
@@ -108,9 +109,10 @@ export function requestShip(state: GameState, a: { shipId: number; nexusCredit: 
   if (a.consulAp > apAvailable(state)) fail('insufficient_ap');
 
   const discounts: Partial<Record<string, number>> = config.game.hangar.consul_ap_discount;
-  const cost = Math.max(0, ship.nexus_cost - a.consulAp * (discounts[String(rank)] ?? 0));
+  const cost = Math.max(0, nexusPrice(state, ship.nexus_cost) - a.consulAp * (discounts[String(rank)] ?? 0));
   if (a.nexusCredit) {
     if (levelOf(state, COMMAND_CENTER) < config.game.hangar.nexus_credit_min_cc_level) fail('nexus_credit_cc_level');
+    if (nexusFavour(state, 'delivery') === false) fail('nexus_credit_blocked');
     state.trustEvents.push({ tick: state.tick + 1, type: 'nexus_credit' });
     state.run.nexusDebt += cost;
   } else {
@@ -118,7 +120,7 @@ export function requestShip(state: GameState, a: { shipId: number; nexusCredit: 
     state.resources.credits -= cost;
   }
 
-  shipOnTheWay(state, a.shipId, a.nexusCredit ? 0 : ship.nexus_delivery_ticks);
+  shipOnTheWay(state, a.shipId, a.nexusCredit ? 0 : nexusDelivery(state, ship.nexus_delivery_ticks));
   if (a.consulAp > 0) spendAp(state, a.consulAp);
 }
 

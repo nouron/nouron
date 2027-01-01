@@ -40,6 +40,8 @@ export type Shell = {
 	/** Hired advisors whose advice the player has not read yet. */
 	advice_count: number;
 	sanction_open: boolean;
+	/** The Nexus request runs out with this Sol. */
+	request_due: boolean;
 	trust?: TrustView;
 	colony_ap?: number;
 	supply_breakdown?: {

@@ -571,6 +571,10 @@
   "consulApDiscount": 180,
   "creditDueWithRate": false,
   "canUseNexusCredit": true,
+  "creditBlockedSols": 0,
+  "creditTrust": -3,
+  "debtLimit": 12000,
+  "debtRoom": 9000,
   "hasAktivierterKonsul": true,
   "verfuegbareVerhandlungsAP": 0,
   "commissionedShipIds": [

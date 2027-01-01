@@ -781,7 +781,9 @@
         "hangar_payment_method": "Payment",
         "hangar_standard_purchase": "Standard purchase",
         "hangar_nexus_credit": "Nexus credit",
-        "hangar_nexus_credit_hint": "0 CR now — Nexus debt increases",
+        "hangar_nexus_credit_hint": "0 CR now, the price is added to your Nexus debt",
+        "hangar_nexus_credit_trust": ":trust Trust per ship until the run ends",
+        "hangar_nexus_credit_limit": "This puts your debt above :limit Credits and the run ends.",
         "hangar_nexus_credit_hint_due": "0 CR now — the price falls due with the next loan instalment",
         "hangar_consul_ap_title": "Consul Negotiation",
         "hangar_consul_required": "An available Consul is required for a negotiation.",
@@ -790,7 +792,7 @@
         "hangar_delivery_pending": "Delivery pending",
         "hangar_arrival": "Arrival: Sol :tick",
         "hangar_pending_section": "Unassigned",
-        "hangar_request_ordered": "Delivery ordered – see “Unassigned”.",
+        "hangar_request_ordered": "The ship is ordered.",
         "hangar_pending_expires": "Expires: Sol :tick",
         "hangar_assign_hangar": "Assign hangar",
         "hangar_assign_select": "Select bay…",
@@ -953,7 +955,42 @@
         "knowledge_result_breakthrough": "Breakthrough: :knowledge reaches level :level",
         "knowledge_result_forfeited": "The remaining :ap AP lapse — the knowledge is waiting on :reason.",
         "onboarding_hint_advice": "Your :advisor has advice for you.",
-        "onboarding_hint_harvester_low_regolith_explore": "The Harvester's regolith deposit is running out. Explore a new deposit so that you can move it in time."
+        "onboarding_hint_harvester_low_regolith_explore": "The Harvester's regolith deposit is running out. Explore a new deposit so that you can move it in time.",
+        "no_request": "There is no open request from the Nexus right now.",
+        "home_channel_cut": "The Nexus blocked the line after your refusal. You can hand it over again from Sol :sol.",
+        "hangar_error_nexus_credit_blocked": "After your refusal, the Nexus gives you no credit right now.",
+        "hangar_nexus_credit_blocked": "After your refusal, the Nexus gives you no credit for another :sols Sols.",
+        "hangar_nexus_credit_blocked_one": "After your refusal, the Nexus gives you no credit for one more Sol.",
+        "request_title": "Request from the Nexus",
+        "request_left": "You have :sols Sols left to answer. After that it counts as a refusal, and the colonists give you no credit for it.",
+        "request_left_one": "The request runs out at the end of this Sol. It then counts as a refusal, and the colonists give you no credit for it.",
+        "request_yes": "Agree",
+        "request_no": "Refuse",
+        "request_trust": ":trust Trust until the run ends",
+        "request_relay_ask": "A series of measurements is due at the relay and can only be done at night. We need eight of your colonists for it.",
+        "request_relay_yes": "The Nexus pays you double the relay fee for :sols Sols.",
+        "request_relay_no": "The Nexus blocks the line for :sols Sols. You get no relay fee and cannot open the home channel during that time.",
+        "request_delivery_ask": "Freighters of other concessions will stop over at your colony. Your colonists will handle the transfer after their shift.",
+        "request_delivery_yes": "For :sols Sols, orders from the Nexus arrive by the next Sol.",
+        "request_delivery_no": "For :sols Sols, orders from the Nexus take :extra Sols longer and you get no ships on credit.",
+        "request_supply_ask": "Our medical department requires the health records of your colonists. Consulting the persons concerned is not intended.",
+        "request_supply_yes": "The Nexus drops :compounds Compounds and :organics Organics right over the colony center at once.",
+        "request_supply_no": "The Nexus charges :percent % higher prices for :sols Sols.",
+        "request_relay_done_yes": "After dinner eight colonists put on their jackets and walk to the relay. The full plates stay on the table.",
+        "request_relay_done_no": "You pin your refusal next to the shift plan. By evening someone has written “Thanks” underneath.",
+        "request_delivery_done_yes": "The floodlights come on at the landing field. The late shift turns around at the door.",
+        "request_delivery_done_no": "The landing field stays dark today. In the Cantina someone moves over so you can sit down.",
+        "request_supply_done_yes": "The records are sent, and outside the first crate hits the ground. In the corridor a conversation stops as you walk by.",
+        "request_supply_done_no": "The records stay in the cabinet. Someone has taken out the key and left it on your desk.",
+        "favour_title": "Results of your answers",
+        "favour_left": ":sols Sols left",
+        "favour_left_one": "one Sol left",
+        "favour_relay_yes": "Double relay fee",
+        "favour_relay_no": "Line blocked, no relay fee",
+        "favour_delivery_yes": "Orders arrive by the next Sol",
+        "favour_delivery_no": "Longer delivery times, no ships on credit",
+        "favour_supply_no": "Higher Nexus prices",
+        "sol_request_due": "The request from the Nexus runs out with this Sol."
     },
     "comm_log": {
         "seg_placed": " placed.",
@@ -1131,6 +1168,28 @@
                     "title": "Mission failed — Phase 1 deadline breach",
                     "body": "Nexus Protocol §4.3: The foundation phase (Phase 1) was not completed within the deadline. The concession is forcibly terminated.",
                     "badge": "Failed"
+                },
+                "nexus_request": {
+                    "title": "Request from the Nexus",
+                    "badge": "Answer expected",
+                    "body_relay": "A series of measurements is due at the relay and can only be done at night. We need eight of your colonists for it.",
+                    "body_delivery": "Freighters of other concessions will stop over at your colony. Your colonists will handle the transfer after their shift.",
+                    "body_supply": "Our medical department requires the health records of your colonists. Consulting the persons concerned is not intended."
+                },
+                "nexus_request_accepted": {
+                    "title": "Agreement noted",
+                    "body": "Your agreement has been received. The service agreed in return has been arranged.",
+                    "badge": "Request"
+                },
+                "nexus_request_refused": {
+                    "title": "Refusal noted",
+                    "body": "Your refusal has been received. The Nexus adjusts the terms of your concession for ten Sols.",
+                    "badge": "Request"
+                },
+                "nexus_request_lapsed": {
+                    "title": "Request expired",
+                    "body": "Your answer did not arrive and is treated as a refusal. The Nexus adjusts the terms of your concession for ten Sols.",
+                    "badge": "Request"
                 }
             }
         },
@@ -1166,7 +1225,8 @@
             "nexus_import_requested": "Import ordered",
             "nexus_import_delivered": "Import arrived",
             "nexus_repayment": "Loan instalment to Nexus"
-        }
+        },
+        "request_link": "Answer in the Command Center"
     },
     "command_center": {
         "nav_label": "Command Center",
@@ -1434,7 +1494,7 @@
         "concept_supply_title": "Supply",
         "concept_supply_body": "The number of colonists depends on housing. The Command Center provides a fixed share, and every Residential Habitat and each of its levels adds more. Almost every building needs a fixed number of workers per level. Colonists without a workplace are free and available for new buildings and upgrades. If housing is lost and workers are missing, the output of Regolith and Organics drops until there are enough colonists again.",
         "concept_trust_title": "Trust",
-        "concept_trust_body": "Trust denotes the approval index of the colonists toward colony management, scaled from 0 to 100. The index is recalculated each Sol: starting from a base value of 50, the contributions of buildings, knowledge and the Sol's events are added, as is the effect of an open home channel. Food shortage and homesickness, which grows with the length of the mission, are deducted. The index is divided into five bands that modify the colony's Action Point pool per Sol: Unrest (0–14) −2 AP, Uneasy (15–39) −1 AP, Stable (40–59) no effect, Content (60–79) +2 AP, Euphoric (80–100) +3 AP. Should the index fall below 5, the concession is revoked. The exact index value and individual contributions are only reported once an Analytics Lab is in operation; without a lab, only the band is visible.",
+        "concept_trust_body": "Trust denotes the approval index of the colonists toward colony management, scaled from 0 to 100. The index is recalculated each Sol: starting from a base value of 50, the contributions of buildings, knowledge and the Sol's events are added, as is the effect of an open home channel. Food shortage and homesickness, which grows with the length of the mission, are deducted. Ships bought on Nexus credit lower the index until the mission ends. The index is divided into five bands that modify the colony's Action Point pool per Sol: Unrest (0–14) −2 AP, Uneasy (15–39) −1 AP, Stable (40–59) no effect, Content (60–79) +2 AP, Euphoric (80–100) +3 AP. Should the index fall below 5, the concession is revoked. The exact index value and individual contributions are only reported once an Analytics Lab is in operation; without a lab, only the band is visible.",
         "concept_sol_title": "Sol",
         "concept_sol_body": "Sol denotes the standard time unit of a concession operation — defined as one complete planetary day at the colony's location. Each Sol executes a full calculation cycle: resource production, wear calculation, pending deliveries, event processing. All time-related parameters in the colony ledger are expressed in Sols.",
         "concept_ap_title": "Action Points",
@@ -1702,6 +1762,7 @@
         "popup_trust_hunger": "Hunger",
         "popup_trust_homesick": "Homesickness",
         "popup_trust_channel": "Home channel",
+        "popup_trust_nexus": "Decisions for the Nexus",
         "popup_trust_band_effect": ":band · :ap AP",
         "popup_trust_numbers_locked": "Exact values require the Analytics Lab.",
         "popup_trust_next": "From next Sol: :value",
@@ -2040,7 +2101,6 @@
         "event_encounter_won": "An incident was successfully handled — morale is up.",
         "event_encounter_lost": "Own ships were damaged in an incident — colonists are concerned.",
         "event_colony_threatened": "The colony was directly threatened — residents are unsettled.",
-        "event_nexus_credit": "A ship was requested on Nexus credit — the debt weighs on morale.",
         "event_well_fed": "The colony was well provisioned.",
         "event_stipend_small": "Colonist Stipend (Small) paid out.",
         "event_stipend_medium": "Colonist Stipend (Medium) paid out.",

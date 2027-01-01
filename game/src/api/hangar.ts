@@ -8,6 +8,7 @@ import { flightSols, missionAp, provisions, returnTick, departureChance, type Di
 import { COMMAND_CENTER, HANGAR } from '../rules/ids.ts';
 import { dailySpent, knowledgeBlocker, type KnowledgeKey, knowledgeLevel } from '../rules/knowledge.ts';
 import { yieldFactor } from '../rules/training.ts';
+import { favourSolsLeft, nexusDelivery, nexusFavour, nexusPrice } from '../rules/nexusEffects.ts';
 import type { GameState } from '../state.ts';
 import { tileView } from './colony.ts';
 import { isShip, shipFacts, trainingEffects } from './gains.ts';
@@ -330,12 +331,12 @@ function screen({ session, t }: Ctx): Res {
   const shipCosts = Object.fromEntries(
     ORDERABLE.map((id) => {
       const ship = shipEntry(id)?.[1];
-      const cost = ship?.nexus_cost ?? 0;
+      const cost = nexusPrice(state, ship?.nexus_cost ?? 0);
       return [
         id,
         {
           cost,
-          delivery_ticks: ship?.nexus_delivery_ticks ?? 1,
+          delivery_ticks: nexusDelivery(state, ship?.nexus_delivery_ticks ?? 1),
           max_consul_ap: perAp > 0 ? Math.ceil(cost / perAp) : 0,
         },
       ];
@@ -353,7 +354,13 @@ function screen({ session, t }: Ctx): Res {
       shipCosts,
       consulApDiscount: perAp,
       creditDueWithRate: openTask(state, 'task_nexus_repayment', 'colony.nexus_repayment', 0) !== null,
-      canUseNexusCredit: levelOf(state, COMMAND_CENTER) >= config.game.hangar.nexus_credit_min_cc_level,
+      canUseNexusCredit:
+        levelOf(state, COMMAND_CENTER) >= config.game.hangar.nexus_credit_min_cc_level &&
+        nexusFavour(state, 'delivery') !== false,
+      creditBlockedSols: nexusFavour(state, 'delivery') === false ? favourSolsLeft(state, 'delivery') : 0,
+      creditTrust: config.game.trust.nexus_credit,
+      debtLimit: config.game.run.nexus_debt_fail_threshold,
+      debtRoom: config.game.run.nexus_debt_fail_threshold - state.run.nexusDebt,
       hasAktivierterKonsul: rank > 0,
       verfuegbareVerhandlungsAP: rank > 0 ? apAvailable(state) : 0,
       commissionedShipIds: [...new Set(state.ships.filter((s) => s.bay !== null).map((s) => s.shipId))],
@@ -394,7 +401,7 @@ function refusal(code: string, action: Action, state: GameState, t: Translate): 
         });
       }
       if (code === 'insufficient_credits') {
-        const base = shipEntry(action.shipId)?.[1].nexus_cost ?? 0;
+        const base = nexusPrice(state, shipEntry(action.shipId)?.[1].nexus_cost ?? 0);
         return t('colony.hangar_error_insufficient_credits', {
           need: Math.max(0, base - action.consulAp * discountPerAp(state)),
           have: state.resources.credits,

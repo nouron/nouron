@@ -242,6 +242,7 @@
 
 /* Nexus credit hint text */
 .hangar-nexus-credit-hint {
+    display: block;
     font-size: 0.68rem;
     color: var(--color-text-secondary);
 }
@@ -345,10 +346,16 @@
 }
 
 .hangar-ship-btn-locked-hint {
+    text-transform: none;
+    letter-spacing: normal;
     flex-basis: 100%;
     font-size: 0.78rem;
     color: var(--color-text-secondary);
     margin-top: 0.35rem;
+}
+
+.hangar-ship-btn-limit {
+    color: var(--color-danger);
 }
 
 /* ── Dialog footer ── */

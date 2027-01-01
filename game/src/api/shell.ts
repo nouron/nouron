@@ -1,4 +1,5 @@
 // GET /shell and GET /sol/remaining-ap: the header of every in-run screen (ShellStateService).
+import { openRequest } from '../rules/nexusRequests.ts';
 import { sanctionOpen } from '../rules/objectives.ts';
 import { unreadNexus } from './log.ts';
 import { buildingById, config } from '../data.ts';
@@ -240,6 +241,7 @@ function shell({ session, t }: Ctx) {
         ? adviceList(active, t).filter((a) => !profile.dismissed.includes(a.key)).length
         : 0,
     sanction_open: active !== null && sanctionOpen(active),
+    request_due: active !== null && openRequest(active)?.solsLeft === 1,
   };
   if (!state) return { body: base };
 

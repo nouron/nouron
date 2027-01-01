@@ -152,7 +152,7 @@ describe('trust events count on the next Sol', () => {
     const ship = config.ships.drone.id;
     const after = run(state, { type: 'requestShip', shipId: ship, nexusCredit: true, consulAp: 0 });
     after.tick++;
-    expect(eventTrust(after)).toBeLessThan(0);
+    expect(trustBreakdown(after).nexus).toBeLessThan(0);
   });
 
   it("for Sorel's request", () => {

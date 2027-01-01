@@ -62,8 +62,8 @@
 	async function handleClick() {
 		if (loading) return; // a Sol is already being computed (R11)
 		const { total } = await api<{ total: number }>('/sol/remaining-ap');
-		// An unanswered Nexus sanction is decided by the Sol end: always ask first.
-		if (total > 0 || $shell?.sanction_open) confirmAp = total;
+		// An unanswered Nexus sanction or request is decided by the Sol end: always ask first.
+		if (total > 0 || $shell?.sanction_open || $shell?.request_due) confirmAp = total;
 		else await submit();
 	}
 
@@ -204,6 +204,11 @@
 			{#if $shell?.sanction_open}
 				<p class="sol-dialog__body" role="alert">
 					{t('comm_log.sanction_open')} <a href="/comm-log?tab=nexus" onclick={() => (confirmAp = null)}>{t('comm_log.tab_nexus')}</a>
+				</p>
+			{/if}
+			{#if $shell?.request_due}
+				<p class="sol-dialog__body" role="alert">
+					{t('colony.sol_request_due')} <a href="/command-center?card=nexus" onclick={() => (confirmAp = null)}>{t('command_center.nav_label')}</a>
 				</p>
 			{/if}
 			<div class="dialog-actions">

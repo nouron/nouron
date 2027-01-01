@@ -77,6 +77,13 @@ export type HangarData = {
 	consulApDiscount: number;
 	creditDueWithRate: boolean;
 	canUseNexusCredit: boolean;
+	/** Sols without credit after a refused request. */
+	creditBlockedSols: number;
+	/** Trust a ship on credit costs until the run ends. */
+	creditTrust: number;
+	debtLimit: number;
+	/** Debt still possible before the run ends. */
+	debtRoom: number;
 	hasAktivierterKonsul: boolean;
 	verfuegbareVerhandlungsAP: number;
 	firstVisit: boolean;

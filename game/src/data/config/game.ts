@@ -800,6 +800,9 @@ export default {
     base: 50,
     // Homesickness (owner 2026-12-31): the longer the mission, the more trust the distance from home costs.
     homesickness: { every_sols: 10, points: 1 },
+    // Each ship on Nexus credit, until the run ends (owner 2027-01-01, T71; before: -3 for one Sol).
+    // Unmeasured: the bots never buy on credit.
+    nexus_credit: -3,
     // Home channel (owner 2027-01-01): the colonists get the Uplink line for `sols`, Nexus pays no relay fee
     // meanwhile. The trust fades out over `fade_sols`, so that the player can build something lasting in time.
     // Nexus needs the line for `pause_sols` after it. Trust and fee both grow with the station. Measured in M56d.
@@ -835,7 +838,6 @@ export default {
       building_level_up: 1,
       research_level_up: 1,
       trade_success: 1,
-      nexus_credit: -3, // trust penalty when ship is acquired on Nexus-Kredit
       well_fed: 1, // colony's Organika stock covered the food need this Sol
       encounter_won: 1, // successful protective/aid action (e.g. mission_aid_transport)
       encounter_lost: -2, // damaged outcome (GDD §9, 33-65% SP)
@@ -882,6 +884,20 @@ export default {
   },
 
   // Run structure — one run = one expedition with a defined start, goal and end (GDD §15).
+  // Nexus asks the colony for something that hits the colonists (T71, owner 2027-01-01). Unmeasured values.
+  nexus_requests: {
+    ticks: [14, 30, 46, 62], // only in phase 2; between the checkpoints, none late in the run, where a yes costs little
+    answer_sols: 3, // without an answer until then it counts as a no, but the colonists do not thank for it
+    effect_sols: 10, // how long a favour or a drawback lasts
+    trust_accepted: -3, // until the run ends
+    trust_refused: 1, // until the run ends
+    kinds: ['relay', 'delivery', 'supply'] as const, // the seed decides which comes first
+    relay_factor: 2, // yes: relay fee; the texts say "doubled". No: no fee and no home channel
+    extra_delivery_sols: 3, // no: on top of every delivery time, no ships on credit. Yes: one Sol
+    surcharge_percent: 25, // no: on all Nexus prices
+    drop: { compounds: 3, organics: 10 }, // yes: at once, straight into the colony
+  },
+
   run: {
     tick_limit: 100, // total ticks per run (60–100, default 100)
     trust_fail_threshold: 5, // instant fail when trust drops below this value (0..100 scale, T59)

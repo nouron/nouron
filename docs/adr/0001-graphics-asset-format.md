@@ -32,6 +32,7 @@ Alle Spiel-Grafiken (Icons, Portraits, Tiles, Schiffe, Gebäude, Ressourcen, For
 | Schiffs-Bild (Hangar-Karte, Nachtrag 2026-11-17) | ca. 400×280 px | 800×560 px, weißer Hintergrund statt Transparenz (Owner-Entscheidung) |
 | Berater-Portraits | 128×128 px | 256×256 px |
 | Erklärbilder (Nachtrag 2026-12-31) | ca. 360×180 px | 720×360 px, Figur nach `docs/characters/guide_figure.md` |
+| Raumbild hinter Karten (Cantina, Kommandozentrale; Nachtrag 2027-01-01) | ca. 1000×560 px | 1536×864 bis 1920×1080 px, 16:9, randfüllend ohne Transparenz, das Wichtige in der oberen Hälfte |
 | Hex-Feld-Szenen (Nachtrag 2026-11-22) | ca. 2× Feldradius | 256×256 px, Varianten `<art>_2` … |
 
 ### CSS-Integration
@@ -58,6 +59,7 @@ frontend/static/img/
   buildings/map/ -- freigestellte Gebäude für die Kartenfelder (192 px, aus den Illustrationen erzeugt)
   ships/         -- Schiffs-Icons
   advisors/      -- Berater-Portraits
+  cantina/, command-center/ -- Raumbilder hinter Figuren und Karten
   guide/         -- Erklärbilder zu „So funktioniert ein Run“
   tiles/         -- Feld-Szenen je Geländeart mit Varianten (256 px), Nebel, Kartenhintergrund
 ```

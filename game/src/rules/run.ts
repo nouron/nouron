@@ -6,6 +6,7 @@ import { crc32 } from '../rng.ts';
 import { dropSupplies } from './map.ts';
 import type { GameState } from '../state.ts';
 import { levelOf } from './economy.ts';
+import { nexusRequests } from './nexusRequests.ts';
 import { nexusCheckpoint, score, updateObjectives } from './objectives.ts';
 import { BAR, BIO_FACILITY, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, SCIENCELAB, UPLINK_STATION } from './ids.ts';
 
@@ -118,6 +119,7 @@ function phase2(state: GameState): boolean {
   const rules = config.game.run;
   updateObjectives(state);
   nexusCheckpoint(state);
+  nexusRequests(state);
   if (state.tick >= rules.tick_limit - rules.countdown_sols_before_limit) emitOnce(state, 'run.nexus_countdown_sol80');
   if (state.run.objectives.filter((o) => o.completedAt !== null).length < 2) return false;
   end(state, 'completed', null);

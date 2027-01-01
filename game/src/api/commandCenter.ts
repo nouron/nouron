@@ -6,8 +6,10 @@ import { levelOf, standsBroken, workingLevel } from '../rules/economy.ts';
 import { COMMAND_CENTER, SCIENCELAB, SECURITY_HUB, TRADING_POST, UPLINK_STATION } from '../rules/ids.ts';
 import { channelOpen, channelReadyTick, channelTrust, relayIncome } from '../rules/homeChannel.ts';
 import { curveYield, knowledgeLevel } from '../rules/knowledge.ts';
+import { favourSolsLeft, nexusFavour, relayFactor } from '../rules/nexusEffects.ts';
+import { openRequest } from '../rules/nexusRequests.ts';
 import { phaseProgress } from '../rules/solReport.ts';
-import { applyToPrice, importDelay, tradeAdvantage } from '../rules/trade.ts';
+import { importDelay, tradeAdvantage, unitPrice } from '../rules/trade.ts';
 import { hungerTrust, nextTrust, organicsBalance } from '../rules/tick.ts';
 import type { GameState } from '../state.ts';
 import { stormOutlook } from './actions.ts';
@@ -58,7 +60,7 @@ function nexusImport(state: GameState, t: Translate) {
   ];
   return {
     delivery_sols: importDelay(state),
-    resources: Object.fromEntries(base.map(([id, price]) => [id, { base: price, price: applyToPrice(price, total) }])),
+    resources: Object.fromEntries(base.map(([id, price]) => [id, { base: price, price: unitPrice(state, id) }])),
     advantage: {
       channel: 'nexus',
       sources,
@@ -194,21 +196,24 @@ function trustLines(state: GameState) {
 function homeChannel(state: GameState, sol: number) {
   const { trust_per_uplink_level: per, sols, fade_sols: fade, pause_sols: pause } = config.game.trust.home_channel;
   const level = workingLevel(state, UPLINK_STATION);
-  const relay = level * config.game.credits.relay_bonus_per_uplink_level;
+  const fee = (at: number) =>
+    level * config.game.credits.relay_bonus_per_uplink_level * relayFactor({ ...state, tick: state.tick + at });
+  const relay = fee(1);
+  const cut = nexusFavour(state, 'relay') === false;
   const ready = channelReadyTick(state);
   const next = { ...state, tick: state.tick + 1 };
   const opened = act(state, { type: 'openHomeChannel' });
-  const status = channelOpen(next) ? 'open' : ready > state.tick ? 'pause' : 'ready';
+  const status = channelOpen(next) ? 'open' : cut ? 'cut' : ready > state.tick ? 'pause' : 'ready';
   const without = -creditsNet(state) + relay;
   return {
     status,
     // On the last Sol of the time the line already belongs to Nexus again with the next Sol change.
     sols_left: status === 'open' ? ready - pause - state.tick : 0,
-    next_sol: sol + ready - state.tick,
+    next_sol: sol + Math.max(ready - state.tick, cut ? favourSolsLeft(state, 'relay') : 0),
     trust: level * per,
     fading: status === 'pause' ? channelTrust(next) : 0,
     relay,
-    total: relay * sols,
+    total: Array.from({ length: sols }, (_, i) => fee(i + 1)).reduce((sum, n) => sum + n, 0),
     sols,
     fade,
     pause,
@@ -217,6 +222,34 @@ function homeChannel(state: GameState, sol: number) {
     debt_risk: opened.ok && without * sols > state.resources.credits,
   };
 }
+
+/** What Nexus asks for right now, with the terms of both answers. */
+function request(state: GameState) {
+  const open = openRequest(state);
+  if (!open || state.run.status !== 'active') return null;
+  const rules = config.game.nexus_requests;
+  return {
+    kind: open.kind,
+    sols_left: open.solsLeft,
+    trust_accepted: rules.trust_accepted,
+    trust_refused: rules.trust_refused,
+    terms: {
+      sols: rules.effect_sols,
+      extra: rules.extra_delivery_sols,
+      percent: rules.surcharge_percent,
+      compounds: rules.drop.compounds,
+      organics: rules.drop.organics,
+    },
+  };
+}
+
+/** The favours and drawbacks that still run. */
+const favours = (state: GameState) =>
+  config.game.nexus_requests.kinds.flatMap((kind) => {
+    const good = nexusFavour(state, kind);
+    // The supplies of a yes have already landed.
+    return good === null || (good && kind === 'supply') ? [] : [{ kind, good, sols_left: favourSolsLeft(state, kind) }];
+  });
 
 const notFound: Res = { status: 404, body: { message: 'Not Found' } };
 
@@ -245,6 +278,8 @@ function data({ session, t }: Ctx): Res {
         trust: (config.game.trust.events as Partial<Record<string, number>>)[tier.event_key] ?? 0,
       })),
       homeChannel: homeChannel(state, sol),
+      nexusRequest: request(state),
+      nexusFavours: favours(state),
       solLimit: limit,
       currentSol: sol,
       nexusDebt: state.run.nexusDebt,
@@ -318,7 +353,12 @@ export const commandCenterRoutes: Routes = {
   ),
   'POST /colony/home-channel': command(
     () => ({ type: 'openHomeChannel' }),
-    (error) => (error === 'home_channel_busy' ? 'colony.home_channel_busy' : importError(error)),
+    (error) => (error.startsWith('home_channel_') ? 'colony.home_channel_busy' : importError(error)),
+    () => ({}),
+  ),
+  'POST /nexus/request': command(
+    (body) => ({ type: 'answerRequest', accept: body.accept === true }),
+    (error) => `colony.${error}`,
     () => ({}),
   ),
   'POST /colony/nexus/import-compounds': command(

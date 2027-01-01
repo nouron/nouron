@@ -46,6 +46,7 @@ import {
   talkToBartender,
 } from './cantinaActions.ts';
 import { openHomeChannel } from './homeChannel.ts';
+import { answerRequest } from './nexusRequests.ts';
 import { deepScan, salvageFind, stipend, teardown } from './colonyActions.ts';
 import { train } from './training.ts';
 import { unlockCodex } from './codex.ts';
@@ -99,6 +100,7 @@ export type Action =
   | { type: 'salvage'; q: number; r: number }
   | { type: 'stipend'; tier: string }
   | { type: 'openHomeChannel' }
+  | { type: 'answerRequest'; accept: boolean }
   | { type: 'leveldown'; buildingId: number; instanceId: number }
   | { type: 'answerSanction'; choice: 'fee' | 'advisor'; personellId?: number }
   | { type: 'endSol' };
@@ -498,6 +500,9 @@ export function act(state: GameState, action: Action): ActionResult<ActionInfo> 
         return {};
       case 'salvage':
         salvageFind(draft, a.q, a.r);
+        return {};
+      case 'answerRequest':
+        answerRequest(draft, a.accept);
         return {};
       case 'openHomeChannel':
         openHomeChannel(draft);

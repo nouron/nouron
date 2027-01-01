@@ -879,6 +879,7 @@
   "unread_nexus_count": 1,
   "advice_count": 0,
   "sanction_open": false,
+  "request_due": false,
   "trust": {
    "band": "stable",
    "ap": 0,
