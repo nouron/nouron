@@ -20,6 +20,10 @@ const NEXUS_EVENTS = new Set<EventName>([
   'run.nexus_trust_critical',
   'run.nexus_home_channel',
   'run.nexus_notice_sol50',
+  'run.nexus_request',
+  'run.nexus_request_accepted',
+  'run.nexus_request_refused',
+  'run.nexus_request_lapsed',
   'run.nexus_sanction_sol65',
   'run.nexus_sanction_fee',
   'run.nexus_sanction_withdrawn',
@@ -346,10 +350,12 @@ function commLog({ session, query, t, deps }: Ctx): Res {
         entries: newest.filter(isNexus).map((e) => {
           const key = `comm_log.nexus_events.${e.event}`;
           const badge = has(`${key}.badge`) ? t(`${key}.badge`) : null;
+          // A request reads differently for each kind.
+          const kind = `${key}.body_${str((e.params as Params | undefined)?.kind)}`;
           return {
             ...entry(e),
             title: has(`${key}.title`) ? t(`${key}.title`) : e.event,
-            body: has(`${key}.body`) ? t(`${key}.body`) : null,
+            body: has(kind) ? t(kind) : has(`${key}.body`) ? t(`${key}.body`) : null,
             badge,
             badge_class: `comm-nexus-badge--${badgeTone(e.event)}`,
           };

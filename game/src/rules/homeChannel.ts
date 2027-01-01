@@ -6,6 +6,7 @@ import { record } from '../events.ts';
 import type { GameState } from '../state.ts';
 import { workingLevel } from './economy.ts';
 import { UPLINK_STATION } from './ids.ts';
+import { nexusFavour, relayFactor } from './nexusEffects.ts';
 
 /** Sols since the line was last handed over, or null if it never was. */
 function age(state: GameState): number | null {
@@ -36,10 +37,13 @@ export function channelTrust(state: GameState): number {
 }
 
 export const relayIncome = (state: GameState): number =>
-  channelOpen(state) ? 0 : workingLevel(state, UPLINK_STATION) * config.game.credits.relay_bonus_per_uplink_level;
+  channelOpen(state)
+    ? 0
+    : workingLevel(state, UPLINK_STATION) * config.game.credits.relay_bonus_per_uplink_level * relayFactor(state);
 
 export function openHomeChannel(state: GameState): void {
   if (workingLevel(state, UPLINK_STATION) < 1) throw new RuleError('uplink_required');
+  if (nexusFavour(state, 'relay') === false) throw new RuleError('home_channel_cut');
   if (channelReadyTick(state) > state.tick) throw new RuleError('home_channel_busy');
   const first = age(state) === null;
   record(state, 'colony.home_channel_opened');

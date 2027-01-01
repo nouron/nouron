@@ -23,8 +23,9 @@ Ideen ohne Termin: [`docs/ideenpool.md`](docs/ideenpool.md) · Erledigtes: [`doc
    - **Laborstufen 2 und 4 haben keine eigene Wirkung** — Rabatte gibt es nur auf 3 und 5. Zu klären: eigene Wirkung oder weniger Stufen.
    - **Labor-Ziele getrennt prüfen** (Owner 2026-12-30) — „Forschungsvorsprung“ und die Kenntnis-Breite passen noch nicht; bei normalem Spiel nur 8 von 32 erfüllt.
 2. **T35 Phase 1 auf Sol 8–12 ausrichten** (Owner 2026-12-29, ersetzt Sol 12–16) — Der Owner liegt bei Sol 7–9, der Bot bei Sol 9–10. Zu prüfen: Passen Frist (Sol 20) und Nexus-Kontrollpunkte noch dazu?
-3. **T71 Kolonisten oder Nexus** (Owner 2026-12-31: war immer so geplant, Vorrang vor dem Ideenpool) — Der Spieler soll wiederholt abwägen, ob er für die Kolonisten (Vertrauen) oder für den Nexus (Schulden, Prüfungen) entscheidet. Heute kostet ein Schiff auf Nexus-Kredit Vertrauen, und der Heimatkanal kostet die Relaisvergütung (erster Baustein, 2027-01-01 gebaut und gemessen). Nächster Schritt: weitere Varianten vom Game-Designer, Grundlage ist GDD §15, „Kolonisten oder Nexus“.
-   - **Warnung vor der Schuldengrenze** — Ein Schiff auf Nexus-Kredit kann den Run beenden, ohne dass der Kauf es prüft oder der Nexus vorher warnt.
+3. **T71 Kolonisten oder Nexus** (Owner 2026-12-31: war immer so geplant, Vorrang vor dem Ideenpool) — Der Spieler soll wiederholt abwägen, ob er für die Kolonisten (Vertrauen) oder für den Nexus (Schulden, Prüfungen) entscheidet. Heute kostet ein Schiff auf Nexus-Kredit Vertrauen, und der Heimatkanal kostet die Relaisvergütung (erster Baustein, 2027-01-01 gebaut und gemessen). Grundlage ist GDD §15, „Kolonisten oder Nexus“.
+   - **Varianten** (Owner 2027-01-01, `docs/superpowers/specs/2027-01-01-kolonisten-oder-nexus-varianten.md`) — Kredit bleibt in Erinnerung: gebaut, im Handtest genauer prüfen. Anfragen des Nexus: erste Fassung mit drei Arten gebaut, Messung offen; weitere Arten später (Owner: „da kann man ganz viel machen“). Prämie behalten oder verteilen: interessant, noch nicht entschieden. Leitung an den Nexus vermieten: zurückgestellt (Ideenpool). Freie Stunden: verworfen.
+   - **Warnung vor der Schuldengrenze** — Der Kaufdialog warnt seit 2027-01-01. Offen: Der Nexus soll sich melden, bevor die Grenze erreicht ist.
    - **Texte zur Niederlage** — Beim Vertrauenskollaps setzen die Kolonisten den Direktor ab, der Nexus-Funk meldet heute aber das Ende der Konzession. Dazu die Idee, dass bei kippender Stimmung die Kolonisten selbst warnen.
 4. **A45 Schwierigkeit nachstellen** — siehe unten, nach T30.
 5. **Spiel unter `play.nouron.de`** — siehe „Veröffentlichung“.
@@ -61,7 +62,6 @@ Ideen ohne Termin: [`docs/ideenpool.md`](docs/ideenpool.md) · Erledigtes: [`doc
 - [ ] **Datenarchiv** — Nexus-DB und Codex zusammenführen, entschieden, nicht umgesetzt (`2026-11-08-nexusdb-codex-zusammenfuehren-entwurf.md`).
 - [ ] **T43-C7 Sol-Übersicht aufräumen** — Details in der Kommandozentrale einsehbar. Vor Beginn mit dem heutigen Stand abgleichen.
 - [ ] **A1 Kommandozentrale: Restzeit je Baustelle und AP-Verwendung** — Dazu soll man sehen, wie viele AP die Reparatur bindet und ob sich ein Projekt bis zum Run-Ende noch lohnt (GDD §13.4). Platz dafür ist auf der Karte „Lage“.
-- [ ] **Kommandozentrale: Hintergrundbild** (Owner 2027-01-01) — Ein breites Bild hinter den drei Karten, das beim Wischen mitwandert wie in der Cantina. Der freie Streifen darüber ist in `command_center.css` als `--cc-picture` vorbereitet; danach ADR 0001 um die Größe ergänzen.
 - [ ] **T67 Zurück-Taste bei „Sol beenden“ am echten Handy prüfen** — dort auch „Spielstand sichern“ testen.
 
 ### Veröffentlichung

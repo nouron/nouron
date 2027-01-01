@@ -10,6 +10,10 @@
 - **Heimatkanal (Owner):** Der Direktor kann die Leitung der Uplink-Station für zehn Sole den Kolonisten geben. Ihr Vertrauen steigt und klingt danach über fünf Sole ab, der Nexus zahlt in den zehn Solen keine Relaisvergütung (GDD §14).
 - **Heimweh und Vertrauen (Owner):** Je zehn Sole kostet das Heimweh der Kolonisten 1 Vertrauen. Dafür bringt Vertrauen mehr: Zufrieden gibt 2 statt 1 AP, Euphorisch 3 statt 2 AP. Die Religiöse Stätte hebt das Vertrauen um 8, das Kolonialdenkmal um 10 (vorher je 2). Gemessen in M54–M56d: Gezieltes Spiel gewinnt 71 bis 78 %, normales Spiel rund 30 % der Runs.
 - **Playtest-Bot:** Nutzt den Heimatkanal. Normales Spiel nimmt sich nach einem erfüllten Ziel das nächste vor.
+- **Kolonisten oder Nexus (Owner, T71):** Ein Schiff auf Nexus-Kredit kostet jetzt bis zum Ende des Runs Vertrauen, vorher nur einen Sol. Der Kaufdialog nennt den Abzug und warnt, wenn der Kredit die Schuldengrenze überschreitet.
+- **Kommandozentrale:** Hinter den drei Karten ist jetzt der Raum zu sehen (Higgsfield-Bild im Stil der Cantina). Er wandert beim Wischen mit.
+- **Anfragen des Nexus (Owner, T71):** Viermal im Run verlangt der Nexus etwas von den Kolonisten. Eine Zusage kostet bis zum Run-Ende Vertrauen und bringt einen Gefallen, eine Absage bringt etwas Vertrauen und zehn Sole lang einen Nachteil (GDD §15). Noch nicht gemessen.
+- Hangar: Der Kaufdialog zeigt bei Nexus-Kredit die richtige Lieferzeit (ein Sol), und die Meldung nach der Bestellung verweist nicht mehr auf „Nicht zugewiesen“.
 
 ## 2026-12-31
 

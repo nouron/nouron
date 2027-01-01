@@ -5,6 +5,7 @@ import type { EventName, EventParams } from '../events.ts';
 import type { GameState } from '../state.ts';
 import { freeSupply, workingLevel } from './economy.ts';
 import { channelOpen, channelTrust } from './homeChannel.ts';
+import { nexusTrust } from './nexusEffects.ts';
 import { SCIENCELAB, UPLINK_STATION } from './ids.ts';
 import { isRevealed } from './objectives.ts';
 import { phase1Criteria } from './run.ts';
@@ -204,6 +205,7 @@ function colony(before: GameState, after: GameState, events: Events, t: Translat
     // Only what this Sol added: the rest was already part of the trust before.
     [homesickTrust(after) - homesickTrust(before), 'popup_trust_homesick'],
     [channelTrust(after) - channelTrust(before), 'popup_trust_channel'],
+    [nexusTrust(after) - nexusTrust(before), 'popup_trust_nexus'],
   ] as const;
   const lines: Line[] = [
     {

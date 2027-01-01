@@ -913,6 +913,10 @@
   "consulApDiscount": 180,
   "creditDueWithRate": false,
   "canUseNexusCredit": true,
+  "creditBlockedSols": 0,
+  "creditTrust": -3,
+  "debtLimit": 12000,
+  "debtRoom": 9000,
   "hasAktivierterKonsul": true,
   "verfuegbareVerhandlungsAP": 8,
   "commissionedShipIds": [
@@ -1761,6 +1765,10 @@
   "consulApDiscount": 180,
   "creditDueWithRate": false,
   "canUseNexusCredit": true,
+  "creditBlockedSols": 0,
+  "creditTrust": -3,
+  "debtLimit": 12000,
+  "debtRoom": 9000,
   "hasAktivierterKonsul": true,
   "verfuegbareVerhandlungsAP": 8,
   "commissionedShipIds": [
@@ -3921,6 +3929,10 @@
   "consulApDiscount": 180,
   "creditDueWithRate": false,
   "canUseNexusCredit": true,
+  "creditBlockedSols": 0,
+  "creditTrust": -3,
+  "debtLimit": 12000,
+  "debtRoom": 9000,
   "hasAktivierterKonsul": true,
   "verfuegbareVerhandlungsAP": 8,
   "commissionedShipIds": [
@@ -4431,7 +4443,7 @@
   "tab": "log",
   "entries": [
    {
-    "id": 23,
+    "id": 24,
     "sol": 15,
     "event": "colony.passive_credits",
     "area": "colony",
@@ -4672,6 +4684,6 @@
     "text": "encounter.storm_warning"
    }
   ],
-  "unreadCount": 3
+  "unreadCount": 4
  }
 }

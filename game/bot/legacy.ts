@@ -5,14 +5,7 @@ import { stormOutlook } from '../src/api/actions.ts';
 import { buildingById, config } from '../src/data.ts';
 import { capBonus } from '../src/rules/ap.ts';
 import { curveYield, knowledgeBlocker, dailySpent } from '../src/rules/knowledge.ts';
-import {
-  levelOf,
-  levelupAp,
-  levelupRegolith,
-  placementCost,
-  reservesFirstLevel,
-  workingLevel,
-} from '../src/rules/economy.ts';
+import { levelupAp, levelupRegolith, placementCost, reservesFirstLevel, workingLevel } from '../src/rules/economy.ts';
 import {
   BAR,
   BIO_FACILITY,
@@ -24,7 +17,7 @@ import {
   UPLINK_STATION,
 } from '../src/rules/ids.ts';
 import { presentCharacters } from '../src/rules/presence.ts';
-import { consulRank, unitPrice } from '../src/rules/trade.ts';
+import { consulRank, importDelay, unitPrice } from '../src/rules/trade.ts';
 import { storyFigure } from '../src/rules/cantina.ts';
 import { act, repairAp } from '../src/rules/actions.ts';
 import { creditsNet } from '../src/api/commandCenter.ts';
@@ -301,6 +294,16 @@ export function homeChannelWanted(b: BotSession): true | null {
   return looseCredits(b) >= shortfall * channel.sols ? true : null;
 }
 
+/** Yes as long as it does not cost a band compared to a no; never while the task for content colonists is open. */
+export function requestAnswer(b: BotSession): { accept: boolean } | null {
+  const [yes, no] = [true, false].map((accept) => act(b.state, { type: 'answerRequest', accept }));
+  if (!yes?.ok || !no?.ok) return null;
+  if (!plans(b)) return { accept: true };
+  if (w.activeObjective(b, 'task_colony_prosperity')) return { accept: false };
+  const band = (state: BotSession['state']) => config.game.trust.bands.filter((x) => nextTrust(state) >= x.min).length;
+  return { accept: band(yes.state) === band(no.state) };
+}
+
 /** Haggling closes the offer when it fails, so it only pays for offers that are hardly worth taking. */
 export async function haggle(b: BotSession) {
   if (!plans(b) || consulRank(b.state) < 1 || w.ap(b) < config.game.bar.ap_cost_negotiate) return null;
@@ -316,8 +319,7 @@ export async function haggle(b: BotSession) {
 /** Food takes some Sols to arrive: ordered as soon as the stock will not last that long. */
 export function delayedImport(b: BotSession): { resource_id: number; amount: number } | null {
   if (!plans(b) || !w.uplinkStanding(b)) return null;
-  const delays: Partial<Record<string, number>> = config.game.economy.delayed_import_delivery_ticks;
-  const sols = (delays[String(levelOf(b.state, UPLINK_STATION))] ?? 5) + 1;
+  const sols = importDelay(b.state) + 1;
   const { harvest, need } = organicsBalance(b.state);
   const ordered = b.state.nexusImports.filter((i) => i.resourceId === 5).reduce((sum, i) => sum + i.amount, 0);
   if (w.organics(b) + ordered >= sols * (need - harvest)) return null;
@@ -1204,6 +1206,7 @@ export function rules(profile: BotSession['profile']): Rule[] {
       (b) => (sanctionOpen(b.state) ? sanctionAnswer(b) : null),
       (b, body) => post('answer_sanction', '/nexus/sanction', body)(b),
     ),
+    rule('answer_request', requestAnswer, (b, body) => post('answer_request', '/nexus/request', body)(b)),
     rule('secure_storm_front', secureCandidate, (b, r) =>
       post('secure_storm_front', '/colony/building/secure', {
         building_id: r.building_id,

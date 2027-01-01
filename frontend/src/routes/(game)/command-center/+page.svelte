@@ -3,6 +3,7 @@
 	import Res from '#lib/components/Res.svelte';
 	import '#lib/styles/command_center.css';
 	import { onMount } from 'svelte';
+	import { page as route } from '$app/state';
 	import { showToast } from '#lib/stores/toast.ts';
 	import { api, ApiError } from '#lib/stores/api.ts';
 	import { refreshShell, shell } from '#lib/stores/shell.ts';
@@ -18,7 +19,7 @@
 		phaseProgress: { phase: number; criteria?: Task[]; objectives?: Task[] };
 		stipendTiers: { key: string; cost: number; trust: number }[];
 		homeChannel: {
-			status: 'ready' | 'open' | 'pause';
+			status: 'ready' | 'open' | 'pause' | 'cut';
 			sols_left: number;
 			next_sol: number;
 			trust: number;
@@ -31,6 +32,14 @@
 			mood_then: string | null;
 			debt_risk: boolean;
 		};
+		nexusRequest: {
+			kind: string;
+			sols_left: number;
+			trust_accepted: number;
+			trust_refused: number;
+			terms: Record<'sols' | 'extra' | 'percent' | 'compounds' | 'organics', number>;
+		} | null;
+		nexusFavours: { kind: string; good: boolean; sols_left: number }[];
 		solLimit: number;
 		currentSol: number;
 		nexusDebt: number;
@@ -140,7 +149,7 @@
 	const left = $derived(d ? Math.max(0, d.solLimit - d.currentSol) : 0);
 	const sendable = $derived(!locked && !!d?.nexusDelivery?.ready && d.nexusDelivery.goods.every((g) => g.have >= g.need));
 	const payable = $derived(!locked && !!d?.nexusRepayment?.ready && d.nexusRepayment.credits >= d.nexusRepayment.due);
-	const nexusReady = $derived(Number(sendable) + Number(payable));
+	const nexusReady = $derived(Number(sendable) + Number(payable) + Number(!!d?.nexusRequest));
 
 	// Locks every purchase button while a request runs: a double click must not pay twice.
 	let busy = $state(false);
@@ -171,6 +180,15 @@
 		const res = await post('/colony/home-channel', {}, 'colony.home_channel_error');
 		if (!res) return;
 		showToast(t('colony.home_channel_success'), 'info');
+		load();
+	}
+
+	// The colonists remember the answer, Nexus returns the favour or holds the refusal against the colony.
+	async function answer(accept: boolean) {
+		const kind = d?.nexusRequest?.kind;
+		const res = await post('/nexus/request', { accept }, 'colony.no_request');
+		if (!res) return;
+		showToast(t(`colony.request_${kind}_done_${accept ? 'yes' : 'no'}`), 'info');
 		load();
 	}
 
@@ -225,7 +243,11 @@
 			});
 	}
 
-	onMount(load);
+	onMount(() => {
+		const wanted = TABS.findIndex((name) => name === route.url.searchParams.get('card'));
+		if (wanted > 0) cards.goTo(wanted);
+		load();
+	});
 </script>
 
 {#snippet warning(icon: string, title: string, text: string)}
@@ -255,6 +277,7 @@
 		</div>
 
 		<div class="carousel-wrapper" {@attach cards.attach}>
+			<div class="cc-room" aria-hidden="true"><div style={cards.roomStyle}></div></div>
 			<!-- svelte-ignore a11y_no_static_element_interactions (swipe is a touch shortcut; the tabs do the same) -->
 			<div class="carousel-viewport" ontouchstart={cards.touchstart} ontouchmove={cards.touchmove} ontouchend={cards.touchend}>
 				<div class="carousel-track" style={cards.trackStyle}>
@@ -337,6 +360,8 @@
 								<p class="cc-card-hint cc-card-hint--warning"><ResText text={t(d.uplinkBroken ? 'colony.nexus_uplink_broken' : 'colony.home_channel_locked')} /></p>
 							{:else if d.homeChannel.status === 'open'}
 								<p class="cc-card-hint">{plural('colony.home_channel_left', d.homeChannel.sols_left, 'sols')}</p>
+							{:else if d.homeChannel.status === 'cut'}
+								<p class="cc-card-hint cc-card-hint--warning">{t('colony.home_channel_cut', { sol: d.homeChannel.next_sol })}</p>
 							{:else if d.homeChannel.status === 'pause'}
 								<p class="cc-card-hint">
 									{t('colony.home_channel_pause', { sol: d.homeChannel.next_sol })}
@@ -351,7 +376,7 @@
 								{/if}
 								{#if d.homeChannel.debt_risk}<p class="cc-card-hint cc-card-hint--warning">{t('colony.home_channel_debt_warning')}</p>{/if}
 							{/if}
-							{#if !locked}
+							{#if !locked && d.homeChannel.status !== 'cut'}
 								<p class="cc-chip-row">
 									<Res res="Cr" amount="−{d.homeChannel.relay}" />
 									<span class="ap-chip ap-chip--trust-pos">+{d.homeChannel.trust} {t('resources.res_trust')}</span>
@@ -421,6 +446,41 @@
 					<article class="cc-card">
 						<h2 class="cc-card-title">{t('command_center.tab_nexus')}</h2>
 						{#if locked}<p class="cc-card-hint cc-card-hint--warning"><ResText text={lockedText} /></p>{/if}
+
+						{#if d.nexusRequest}
+							{@const ask = d.nexusRequest}
+							<section class="cc-section">
+								<h3 class="cc-card-sub">{t('colony.request_title')}</h3>
+								<p class="cc-request">„{t(`colony.request_${ask.kind}_ask`)}“</p>
+								{#each [true, false] as yes (yes)}
+									{@const trust = yes ? ask.trust_accepted : ask.trust_refused}
+									<div class="cc-answer">
+										<p>
+											<ResText text={t(`colony.request_${ask.kind}_${yes ? 'yes' : 'no'}`, ask.terms)} />
+											<span class="ap-chip ap-chip--trust-{trust < 0 ? 'neg' : 'pos'}"
+												>{t('colony.request_trust', { trust: trust < 0 ? `−${-trust}` : `+${trust}` })}</span
+											>
+										</p>
+										<Button disabled={busy} onclick={() => answer(yes)}>{t(yes ? 'colony.request_yes' : 'colony.request_no')}</Button>
+									</div>
+								{/each}
+								<p class="cc-card-hint" class:cc-card-hint--warning={ask.sols_left === 1}>{plural('colony.request_left', ask.sols_left, 'sols')}</p>
+							</section>
+						{/if}
+
+						{#if d.nexusFavours.length}
+							<section class="cc-section">
+								<h3 class="cc-card-sub">{t('colony.favour_title')}</h3>
+								<ul class="cc-list">
+									{#each d.nexusFavours as f (f.kind)}
+										<li class="cc-list-item">
+											<span class:cc-good={f.good}>{t(`colony.favour_${f.kind}_${f.good ? 'yes' : 'no'}`)}</span>
+											<span>{plural('colony.favour_left', f.sols_left, 'sols')}</span>
+										</li>
+									{/each}
+								</ul>
+							</section>
+						{/if}
 
 						{#if d.nexusDelivery}
 							{@const order = d.nexusDelivery}

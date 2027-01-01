@@ -214,6 +214,7 @@ export const stateSchema = z.object({
       hunger: int,
       homesick: int.default(0),
       channel: int.default(0),
+      nexus: int.default(0),
       total: int,
     })
     .nullable(),

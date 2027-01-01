@@ -503,13 +503,22 @@ Stand T59 (2026-11-14, Skala 0–100, Werte gegenüber der alten Skala halbiert)
 | `encounter_won` | +1 | Begegnung abgewehrt / Schutz- oder Hilfsmission erfolgreich |
 | `encounter_lost` | −2 | Begegnung beschädigt (33–65 % SP) |
 | `colony_threatened` | −3 | Sturm trifft ein Gebäude kritisch (< 33 % SP) oder eine Krankheitswelle bricht aus |
-| `nexus_credit` | −3 | Schiff auf Nexus-Kredit |
 | `stipend_small` / `_medium` / `_large` | +1 / +2 / +3 | Kolonisten-Zulage für 100 / 300 / 600 Cr (`game.stipend.tiers`) |
 | `story_concern_resolved` | +2 | Cantina-Anliegen (Sorel/Prediger) gelöst |
 | `story_concern_failed` | −1 | Cantina-Anliegen gescheitert |
 | `merchant_trust_boost` | +8, klingt ab | Händler-Item „Vertrauensschub“ (600 Cr, `game.merchant.items.trust_boost`), Profil `merchant_boost` |
 
 **Heimatkanal** (`game.trust.home_channel`, seit 2027-01-01, gemessen in M56d): je Stufe der Uplink-Station +3 Vertrauen für 10 Sole, in dieser Zeit keine Relaisvergütung (45 Cr je Stufe und Sol). Danach klingt das Vertrauen über 5 Sole ab (Stufe 1: 3/2/2/1/1, Stufe 2: 5/4/3/2/1, Stufe 3: 8/6/5/3/2). Erneut möglich 10 Sole nach dem Ende.
+
+**Entscheidungen für den Nexus** (`game.trust.nexus_credit`, T71, seit 2027-01-01): −3 Vertrauen je Schiff auf Nexus-Kredit ab dem nächsten Sol bis zum Ende des Runs (vorher −3 für einen Sol). Jedes Schiff zählt, auch zwei am selben Sol. Die Leitstelle mildert das nicht. Nicht gemessen, weil die Bots nie auf Kredit kaufen.
+
+**Anfragen des Nexus** (`game.nexus_requests`, T71, seit 2027-01-01, noch nicht gemessen): in Phase 2 mit Ablauf von Sol 14, 30, 46 und 62, drei Sole Zeit für die Antwort. Der Seed bestimmt, welche der drei Arten zuerst kommt.
+
+| Anfrage | Zusage: −3 Vertrauen bis zum Run-Ende | Absage: +1 Vertrauen bis zum Run-Ende (ohne Antwort 0) |
+|---|---|---|
+| Leitung (`relay`) | 10 Sole doppelte Relaisvergütung | 10 Sole keine Relaisvergütung, Heimatkanal gesperrt |
+| Umladen (`delivery`) | 10 Sole Lieferung zum nächsten Sol | 10 Sole +3 Sole Lieferzeit, kein Schiff auf Kredit |
+| Gesundheitsakten (`supply`) | sofort 3 Werkstoffe und 10 Organika | 10 Sole +25 % auf alle Nexus-Preise |
 
 Gebäude-Rückbau und Handel-blockiert lösen kein Vertrauens-Ereignis aus (keine Keys in Config).
 
@@ -527,7 +536,7 @@ Gebäude-Rückbau und Handel-blockiert lösen kein Vertrauens-Ereignis aus (kein
 ## 14. Vertrauen: Skala, Quellen, Stufen (T59)
 
 ```
-Vertrauen = clamp(base + Σ Gebäude + Σ Kenntnisse + Ereignisse + Heimatkanal + Hunger − Heimweh, min, max)
+Vertrauen = clamp(base + Σ Gebäude + Σ Kenntnisse + Ereignisse + Heimatkanal + Hunger − Heimweh ± Entscheidungen für oder gegen den Nexus, min, max)
           = clamp(50 + … , 0, 100)
 ```
 

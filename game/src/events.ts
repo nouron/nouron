@@ -1,10 +1,14 @@
 // Every event the rules can write, with its details, and the one function that writes them.
 // The comm log, the Sol report and some rules read them back by name.
 import type { BonusResult } from './rules/knowledge.ts';
+import type { RequestKind } from './rules/nexusEffects.ts';
 import type { GameState } from './state.ts';
 
 /** Without details. */
 type None = undefined;
+interface Request {
+  kind: RequestKind;
+}
 type Bonus = BonusResult & { source?: string };
 interface Instance {
   building_id: number;
@@ -52,6 +56,10 @@ export interface EventParams {
   'run.nexus_home_channel': None;
   'run.nexus_notice_sol50': None;
   'run.nexus_phase1_warning': None;
+  'run.nexus_request': Request;
+  'run.nexus_request_accepted': Request;
+  'run.nexus_request_lapsed': Request;
+  'run.nexus_request_refused': Request;
   'run.nexus_sanction_fee': None;
   'run.nexus_sanction_lapsed': None;
   'run.nexus_sanction_sol65': None;
@@ -134,6 +142,10 @@ export const EVENT_AREAS: Record<EventName, string> = {
   'run.nexus_home_channel': 'run',
   'run.nexus_notice_sol50': 'run',
   'run.nexus_phase1_warning': 'run',
+  'run.nexus_request': 'run',
+  'run.nexus_request_accepted': 'run',
+  'run.nexus_request_lapsed': 'run',
+  'run.nexus_request_refused': 'run',
   'run.nexus_sanction_fee': 'run',
   'run.nexus_sanction_lapsed': 'run',
   'run.nexus_sanction_sol65': 'run',

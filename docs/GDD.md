@@ -395,7 +395,7 @@ Jede Stufe des Hangars öffnet eine Bucht mit Platz für ein Schiff. Dazu kommt 
 
 - **Geschenk:** Mit dem ersten Hangar steht einmalig eine Drohne auf dem Vorfeld.
 - **Bestellung beim Nexus** gegen Credits, mit Lieferzeit je Typ. Der Konsul kann den Preis mit AP drücken, sicher und umso stärker, je höher sein Rang ist.
-- **Auf Nexus-Kredit** ab Stufe 2 der Kommandozentrale: Das Schiff kommt zum nächsten Sol, der Preis wird Nexus-Schuld, und das Vertrauen sinkt etwas.
+- **Auf Nexus-Kredit** ab Stufe 2 der Kommandozentrale: Das Schiff kommt zum nächsten Sol, der Preis wird Nexus-Schuld, und das Vertrauen sinkt bis zum Ende des Runs etwas.
 - **Dax** beschafft in seltenen Fällen eine Drohne ohne Credits (§12).
 
 Ein Schiff ohne freie Bucht wartet einige Sole auf Zuweisung und ist danach verloren.
@@ -688,16 +688,17 @@ Der Spieler sieht Stufe und AP-Wirkung. Den genauen Stand und die Aufschlüsselu
 
 ### Berechnung
 
-Vertrauen wird jeden Sol neu addiert und sammelt sich nicht an:
+Vertrauen wird jeden Sol neu addiert. Ansparen lässt es sich nicht, nur Entscheidungen für oder gegen den Nexus bleiben stehen:
 
-> Grundwert + Gebäude + Kenntnisse + Ereignisse + Heimatkanal − Hunger − Heimweh
+> Grundwert + Gebäude + Kenntnisse + Ereignisse + Heimatkanal − Hunger − Heimweh ± Entscheidungen für oder gegen den Nexus
 
 - **Gebäude**, je Stufe: Krankenstation, Religiöse Stätte, Kolonialdenkmal, Cantina, Leitstelle.
 - **Kenntnisse**, je Stufe: Gesundheit, Agronomie, Verteidigung.
-- **Ereignisse** wirken einen Sol, nur Corvans Vertrauensware klingt über mehrere Sole aus. Dazu gehören fertige Stufen, Ausgänge von Gefahren, einzelne Missionen, Schiffe auf Kredit, Sorels Anliegen, satte Kolonisten und Zulagen. Zulagen und fertige Stufen zählen ab dem nächsten Sol. Mehrere gleiche am selben Sol zählen einmal. Die Leitstelle schwächt schlechte Ereignisse ab.
+- **Ereignisse** wirken einen Sol, nur Corvans Vertrauensware klingt über mehrere Sole aus. Dazu gehören fertige Stufen, Ausgänge von Gefahren, einzelne Missionen, Sorels Anliegen, satte Kolonisten und Zulagen. Zulagen und fertige Stufen zählen ab dem nächsten Sol. Mehrere gleiche am selben Sol zählen einmal. Die Leitstelle schwächt schlechte Ereignisse ab.
 - **Hunger** zieht ab, solange er anhält, und mit jedem hungrigen Sol in Folge mehr. Der Anteil der Unversorgten setzt die Obergrenze (§6).
 
 - **Heimweh** wächst langsam mit der Dauer der Mission und geht nicht von selbst zurück. Je länger der Run dauert, desto mehr muss der Direktor für die Kolonisten tun, nur um die Stimmung zu halten.
+- **Entscheidungen für oder gegen den Nexus** merken sich die Kolonisten bis zum Ende des Runs. Dazu gehören die Antworten auf Anfragen des Nexus (§15, eine Absage bringt Vertrauen) und jedes Schiff auf Kredit: Es bindet die Kolonie enger an den Nexus, und die Leute, die es abarbeiten, hat niemand gefragt. Die Leitstelle mildert das nicht.
 
 Hunger allein beendet einen Run deshalb nie über Nacht: Der Spieler sieht das Vertrauen über mehrere Sole fallen, und der Nexus warnt vorher. Hungern fast alle über mehrere Sole, endet der Run trotzdem. Fehlt nur wenigen etwas, bleibt es bei einem kleinen Abzug.
 
@@ -721,7 +722,15 @@ Der Spieler ist **Direktor** einer Siedlung; so nennen ihn die Kolonisten. In de
 
 **Kolonisten oder Nexus.** Der Direktor steht zwischen zwei Loyalitäten: den Kolonisten (Vertrauen) und dem Nexus (Schulden). Wer zu sehr für den Nexus optimiert, verliert das Vertrauen der Siedler. Wer den Nexus ignoriert, wird zurückgerufen. Das ist kein Widerspruch, das ist der Job.
 
-Dieser Zwiespalt gehört zum Kern des Spiels: Der Spieler soll ihn über den ganzen Run in seinen Entscheidungen spüren. Heute verlangen das zwei Entscheidungen: Ein Schiff auf Nexus-Kredit kostet Vertrauen, und der Heimatkanal kostet die Relaisvergütung des Nexus. Der Ausbau steht als T71 in der ROADMAP.
+Dieser Zwiespalt gehört zum Kern des Spiels: Der Spieler soll ihn über den ganzen Run in seinen Entscheidungen spüren. Heute verlangen das drei Entscheidungen: Ein Schiff auf Nexus-Kredit kostet Vertrauen bis zum Ende des Runs, der Heimatkanal kostet die Relaisvergütung des Nexus, und der Nexus stellt Anfragen. Der Ausbau steht als T71 in der ROADMAP.
+
+**Anfragen des Nexus.** Einige Male im Run verlangt der Nexus etwas, das die Kolonisten trifft: eine Nachtschicht am Relais, das Umladen fremder Frachter oder ihre Gesundheitsakten. Der Direktor hat wenige Sole Zeit für die Antwort und sieht vorher, was beide Antworten bedeuten.
+
+- **Zusagen** kostet Vertrauen bis zum Ende des Runs. Der Nexus erweist dafür einen Gefallen: eine Zeit lang doppelte Relaisvergütung, schnelle Lieferungen oder ein Abwurf direkt über dem Koloniezentrum.
+- **Absagen** bringt etwas Vertrauen bis zum Ende des Runs. Der Nexus lässt es den Direktor eine Zeit lang spüren: Er sperrt die Leitung samt Heimatkanal, liefert langsamer und gibt keinen Kredit, oder er erhöht seine Preise.
+- **Schweigen** zählt als Absage, aber die Kolonisten danken es nicht.
+
+Gefallen und Nachteil gehören immer zum selben Thema. Nach der Leitung fragt der Nexus nicht, solange die Kolonisten sie gerade haben, weil dann beide Antworten folgenlos wären.
 
 Schulden und Vertrauen beeinflussen sich nie automatisch, denn der Zwiespalt soll aus Entscheidungen des Spielers entstehen. Der Nexus beobachtet still und greift nur selten ein. Jeder Eingriff ist einmalig oder befristet.
 
@@ -840,7 +849,7 @@ Geprüft wird beim Sol-Wechsel, ohne Nachfrist. Außerdem kann der Spieler einen
 
 **Jede Niederlage gehört einer Seite.** Beim Vertrauenskollaps setzen die Kolonisten den Direktor ab. Bei Schulden und versäumten Fristen entzieht oder beendet der Nexus die Konzession. Die Texte zum Run-Ende sollen beides auseinanderhalten.
 
-**Noch nicht umgesetzt** (ROADMAP T71): Der Nexus meldet sich, bevor die Schuldengrenze erreicht ist, und ein Kauf auf Kredit zeigt vorher, ob er sie überschreitet.
+**Noch nicht umgesetzt** (ROADMAP T71): Der Nexus meldet sich, bevor die Schuldengrenze erreicht ist. Ein Kauf auf Kredit zeigt schon heute vorher, ob er sie überschreitet.
 
 ### 18.3 Ergebnisseite
 

@@ -108,6 +108,8 @@ Eine Sache, ein Name. Die Spalte **Spielbegriff** ist der Name im UI und in alle
 | Gefahrenzone | `terrain_hazard` | Feld, das den ganzen Run über gesperrt bleibt; in der Koloniezone kostet es einen Bauplatz. |
 | Randfeld | `isScenery` | Feld der breiteren Karte links und rechts (Ring 3 und 4): erkundbar, mit Funden, aber nie bebaubar und nie Teil der Kolonie-Zone. |
 | Heimweh | `homesickness` | Abzug vom Vertrauen, der mit der Dauer der Mission wächst. |
+| Anfrage des Nexus | `nexus_requests` | Der Nexus verlangt etwas, das die Kolonisten trifft; Zusage und Absage haben je einen Vorteil und einen Preis. |
+| Entscheidungen für den Nexus | `nexus` (Vertrauensquelle) | Änderung des Vertrauens, die bis zum Ende des Runs bleibt: Schiffe auf Nexus-Kredit und Antworten auf Anfragen des Nexus. |
 | Heimatkanal | `home_channel` | Der Direktor gibt die Leitung der Uplink-Station für einige Sole den Kolonisten: Ihr Vertrauen steigt, in dieser Zeit zahlt der Nexus keine Relaisvergütung, danach klingt die Wirkung ab. |
 
 ## Mess- und Balancebegriffe (intern)

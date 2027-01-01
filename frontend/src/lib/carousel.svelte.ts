@@ -66,6 +66,13 @@ export class Carousel {
 		return `transform: translateX(calc(${-this.index} * (var(--slide-w) + ${this.opts.gapPx}px) + ${drag}px))` + (this.#dragging ? '; transition: transform 0s' : '');
 	}
 
+	/** For a room picture behind the cards: 0 at the first card, 1 at the last, following the finger. */
+	get roomStyle(): string {
+		const pos = this.index - (this.#dragging ? this.#dx / window.innerWidth : 0);
+		const p = Math.max(0, Math.min(1, pos / Math.max(1, this.count - 1)));
+		return `--room-pos: ${p}` + (this.#dragging ? '; transition: transform 0s' : '');
+	}
+
 	touchstart = (e: TouchEvent) => {
 		this.#startX = e.touches[0].clientX;
 		this.#startY = e.touches[0].clientY;

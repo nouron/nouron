@@ -781,7 +781,9 @@
         "hangar_payment_method": "Bezahlung",
         "hangar_standard_purchase": "Standardkauf",
         "hangar_nexus_credit": "Nexus-Kredit",
-        "hangar_nexus_credit_hint": "0 CR jetzt — Nexus-Schulden steigen",
+        "hangar_nexus_credit_hint": "0 CR jetzt, der Preis kommt zu deinen Nexus-Schulden",
+        "hangar_nexus_credit_trust": ":trust Vertrauen je Schiff bis zum Ende des Runs",
+        "hangar_nexus_credit_limit": "Damit liegen deine Schulden über :limit Credits und der Run endet.",
         "hangar_nexus_credit_hint_due": "0 CR jetzt — der Preis wird mit der nächsten Darlehensrate fällig",
         "hangar_consul_ap_title": "Konsul-Verhandlung",
         "hangar_consul_required": "Für eine Verhandlung wird ein verfügbarer Konsul benötigt.",
@@ -790,7 +792,7 @@
         "hangar_delivery_pending": "Lieferung ausstehend",
         "hangar_arrival": "Ankunft: Sol :tick",
         "hangar_pending_section": "Nicht zugewiesen",
-        "hangar_request_ordered": "Lieferung bestellt – siehe „Nicht zugewiesen“.",
+        "hangar_request_ordered": "Das Schiff ist bestellt.",
         "hangar_pending_expires": "Verfällt: Sol :tick",
         "hangar_assign_hangar": "Hangar zuweisen",
         "hangar_assign_select": "Bucht auswählen…",
@@ -951,7 +953,42 @@
         "knowledge_result_breakthrough": "Durchbruch: :knowledge erreicht Stufe :level",
         "knowledge_result_forfeited": "Der Rest (:ap AP) verfällt — die Kenntnis wartet auf :reason.",
         "onboarding_hint_advice": "Dein :advisor hat einen Rat für dich.",
-        "onboarding_hint_harvester_low_regolith_explore": "Das Regolith-Vorkommen des Harvesters geht zur Neige. Erkunde ein neues Vorkommen, damit du ihn rechtzeitig verlegen kannst."
+        "onboarding_hint_harvester_low_regolith_explore": "Das Regolith-Vorkommen des Harvesters geht zur Neige. Erkunde ein neues Vorkommen, damit du ihn rechtzeitig verlegen kannst.",
+        "no_request": "Gerade ist keine Anfrage des Nexus offen.",
+        "home_channel_cut": "Der Nexus hat die Leitung nach deiner Absage gesperrt. Ab Sol :sol kannst du sie wieder freigeben.",
+        "hangar_error_nexus_credit_blocked": "Nach deiner Absage gibt dir der Nexus gerade keinen Kredit.",
+        "hangar_nexus_credit_blocked": "Nach deiner Absage gibt dir der Nexus noch :sols Sole lang keinen Kredit.",
+        "hangar_nexus_credit_blocked_one": "Nach deiner Absage gibt dir der Nexus noch einen Sol lang keinen Kredit.",
+        "request_title": "Anfrage des Nexus",
+        "request_left": "Du hast noch :sols Sole Zeit für deine Antwort. Danach zählt sie als Absage, und die Kolonisten rechnen sie dir nicht an.",
+        "request_left_one": "Am Ende dieses Sols läuft die Anfrage ab. Dann zählt sie als Absage, und die Kolonisten rechnen sie dir nicht an.",
+        "request_yes": "Zusagen",
+        "request_no": "Absagen",
+        "request_trust": ":trust Vertrauen bis zum Ende des Runs",
+        "request_relay_ask": "Am Relais steht eine Messreihe an, die nur nachts möglich ist. Dafür brauchen wir acht Ihrer Kolonisten.",
+        "request_relay_yes": "Der Nexus zahlt dir :sols Sole lang die doppelte Relaisvergütung.",
+        "request_relay_no": "Der Nexus sperrt die Leitung für :sols Sole. Du bekommst so lange keine Relaisvergütung und kannst den Heimatkanal nicht öffnen.",
+        "request_delivery_ask": "Frachter anderer Konzessionen werden bei Ihnen zwischenlanden. Ihre Kolonisten übernehmen das Umladen nach ihrer Schicht.",
+        "request_delivery_yes": "Bestellungen beim Nexus kommen :sols Sole lang schon zum nächsten Sol an.",
+        "request_delivery_no": "Bestellungen beim Nexus dauern :sols Sole lang :extra Sole länger, und du bekommst keine Schiffe auf Kredit.",
+        "request_supply_ask": "Unsere medizinische Abteilung benötigt die Gesundheitsakten Ihrer Kolonisten. Eine Rücksprache mit den Betroffenen ist nicht vorgesehen.",
+        "request_supply_yes": "Der Nexus wirft sofort :compounds Werkstoffe und :organics Organika direkt über dem Koloniezentrum ab.",
+        "request_supply_no": "Der Nexus verlangt :sols Sole lang :percent % höhere Preise.",
+        "request_relay_done_yes": "Acht Kolonisten ziehen nach dem Essen ihre Jacken an und gehen zum Relais. Die vollen Teller bleiben stehen.",
+        "request_relay_done_no": "Du hängst deine Absage neben den Schichtplan. Am Abend hat jemand „Danke“ daruntergeschrieben.",
+        "request_delivery_done_yes": "Auf dem Landefeld gehen die Scheinwerfer an. Die Spätschicht dreht an der Tür wieder um.",
+        "request_delivery_done_no": "Das Landefeld bleibt heute dunkel. In der Cantina rückt jemand ein Stück, damit du dich setzen kannst.",
+        "request_supply_done_yes": "Die Akten sind übertragen, und draußen schlägt die erste Kiste auf. Im Gang hört ein Gespräch auf, als du vorbeikommst.",
+        "request_supply_done_no": "Die Akten bleiben im Schrank. Jemand hat den Schlüssel abgezogen und dir auf den Tisch gelegt.",
+        "favour_title": "Folgen deiner Antworten",
+        "favour_left": "noch :sols Sole",
+        "favour_left_one": "noch ein Sol",
+        "favour_relay_yes": "Doppelte Relaisvergütung",
+        "favour_relay_no": "Leitung gesperrt, keine Relaisvergütung",
+        "favour_delivery_yes": "Bestellungen kommen zum nächsten Sol an",
+        "favour_delivery_no": "Längere Lieferzeiten, keine Schiffe auf Kredit",
+        "favour_supply_no": "Höhere Preise beim Nexus",
+        "sol_request_due": "Die Anfrage des Nexus läuft mit diesem Sol ab."
     },
     "comm_log": {
         "seg_placed": " platziert.",
@@ -1129,6 +1166,28 @@
                     "title": "Auftrag gescheitert — Fristbruch Phase 1",
                     "body": "Nexus-Protokoll §4.3: Der Grundaufbau (Phase 1) wurde nicht innerhalb der Frist abgeschlossen. Die Konzession wird zwangsbeendet.",
                     "badge": "Gescheitert"
+                },
+                "nexus_request": {
+                    "title": "Anfrage des Nexus",
+                    "badge": "Antwort erwartet",
+                    "body_relay": "Am Relais steht eine Messreihe an, die nur nachts möglich ist. Dafür brauchen wir acht Ihrer Kolonisten.",
+                    "body_delivery": "Frachter anderer Konzessionen werden bei Ihnen zwischenlanden. Ihre Kolonisten übernehmen das Umladen nach ihrer Schicht.",
+                    "body_supply": "Unsere medizinische Abteilung benötigt die Gesundheitsakten Ihrer Kolonisten. Eine Rücksprache mit den Betroffenen ist nicht vorgesehen."
+                },
+                "nexus_request_accepted": {
+                    "title": "Zusage vermerkt",
+                    "body": "Ihre Zusage liegt vor. Die vereinbarte Gegenleistung ist veranlasst.",
+                    "badge": "Anfrage"
+                },
+                "nexus_request_refused": {
+                    "title": "Absage vermerkt",
+                    "body": "Ihre Absage liegt vor. Der Nexus passt die Konditionen Ihrer Konzession für zehn Sole an.",
+                    "badge": "Anfrage"
+                },
+                "nexus_request_lapsed": {
+                    "title": "Anfrage verfallen",
+                    "body": "Ihre Antwort ist ausgeblieben und wird als Absage gewertet. Der Nexus passt die Konditionen Ihrer Konzession für zehn Sole an.",
+                    "badge": "Anfrage"
                 }
             }
         },
@@ -1164,7 +1223,8 @@
             "nexus_import_requested": "Import bestellt",
             "nexus_import_delivered": "Import eingetroffen",
             "nexus_repayment": "Darlehensrate an den Nexus"
-        }
+        },
+        "request_link": "Zur Antwort in der Kommandozentrale"
     },
     "command_center": {
         "nav_label": "Kommandozentrale",
@@ -1432,7 +1492,7 @@
         "concept_supply_title": "Kolonisten-Kapazität",
         "concept_supply_body": "Die Zahl der Kolonisten hängt am Wohnraum. Einen festen Teil bringt die Kommandozentrale mit, jedes Wohnhabitat und jede seiner Ausbaustufen bringt weitere. Fast jedes Gebäude braucht pro Ausbaustufe eine feste Zahl an Arbeitskräften. Wer keinen Arbeitsplatz hat, ist frei und steht für Neubau und Ausbau bereit. Geht Wohnraum verloren und fehlen dadurch Arbeitskräfte, sinkt die Produktion von Regolith und Organika, bis wieder genug Kolonisten da sind.",
         "concept_trust_title": "Vertrauen",
-        "concept_trust_body": "Vertrauen bezeichnet den Zustimmungsindex der Kolonisten gegenüber der Kolonieleitung, skaliert von 0 bis 100. Der Index wird pro Sol neu ermittelt: Ausgehend von einem Grundwert von 50 werden die Beiträge von Gebäuden, Kenntnissen und Ereignissen des Sols addiert, ebenso die Wirkung eines geöffneten Heimatkanals. Nahrungsmangel und das mit der Missionsdauer wachsende Heimweh werden abgezogen. Der Index ist in fünf Stufen eingeteilt, die den Aktionspunkte-Pool der Kolonie je Sol verändern: Aufruhr (0–14) −2 AP, Unruhig (15–39) −1 AP, Stabil (40–59) ohne Wirkung, Zufrieden (60–79) +2 AP, Euphorisch (80–100) +3 AP. Fällt der Index unter 5, wird die Konzession entzogen. Der genaue Indexwert und die Einzelbeiträge werden erst mit Inbetriebnahme eines Analytik-Labors ausgewiesen; ohne Labor ist nur die Stufe einsehbar.",
+        "concept_trust_body": "Vertrauen bezeichnet den Zustimmungsindex der Kolonisten gegenüber der Kolonieleitung, skaliert von 0 bis 100. Der Index wird pro Sol neu ermittelt: Ausgehend von einem Grundwert von 50 werden die Beiträge von Gebäuden, Kenntnissen und Ereignissen des Sols addiert, ebenso die Wirkung eines geöffneten Heimatkanals. Nahrungsmangel und das mit der Missionsdauer wachsende Heimweh werden abgezogen. Schiffe auf Nexus-Kredit senken den Index bis zum Ende der Mission. Der Index ist in fünf Stufen eingeteilt, die den Aktionspunkte-Pool der Kolonie je Sol verändern: Aufruhr (0–14) −2 AP, Unruhig (15–39) −1 AP, Stabil (40–59) ohne Wirkung, Zufrieden (60–79) +2 AP, Euphorisch (80–100) +3 AP. Fällt der Index unter 5, wird die Konzession entzogen. Der genaue Indexwert und die Einzelbeiträge werden erst mit Inbetriebnahme eines Analytik-Labors ausgewiesen; ohne Labor ist nur die Stufe einsehbar.",
         "concept_sol_title": "Sol",
         "concept_sol_body": "Sol bezeichnet die Standardzeiteinheit eines Konzessionsbetriebs — definiert als vollständiger Planetentag am Standort der Kolonie. Pro Sol wird ein vollständiger Berechnungszyklus ausgeführt: Ressourcenproduktion, Verschleißberechnung, anstehende Lieferungen, Ereignisverarbeitung. Alle zeitbezogenen Parameter in der Koloniebuchhaltung sind in Solen ausgedrückt.",
         "concept_ap_title": "Aktionspunkte",
@@ -1700,6 +1760,7 @@
         "popup_trust_hunger": "Hunger",
         "popup_trust_homesick": "Heimweh",
         "popup_trust_channel": "Heimatkanal",
+        "popup_trust_nexus": "Entscheidungen für den Nexus",
         "popup_trust_band_effect": ":band · :ap AP",
         "popup_trust_numbers_locked": "Genaue Werte erst mit dem Analytik-Labor.",
         "popup_trust_next": "Ab nächstem Sol: :value",
@@ -2038,7 +2099,6 @@
         "event_encounter_won": "Ein Zwischenfall wurde erfolgreich abgewehrt – die Stimmung steigt.",
         "event_encounter_lost": "Eigene Schiffe wurden bei einem Zwischenfall beschädigt – die Kolonisten sind besorgt.",
         "event_colony_threatened": "Die Kolonie wurde direkt bedroht – die Bewohner sind verunsichert.",
-        "event_nexus_credit": "Ein Schiff wurde auf Nexus-Kredit angefordert – die Verschuldung drückt auf die Stimmung.",
         "event_well_fed": "Die Kolonie war gut versorgt.",
         "event_stipend_small": "Kolonisten-Zulage (Klein) ausgeschüttet.",
         "event_stipend_medium": "Kolonisten-Zulage (Mittel) ausgeschüttet.",

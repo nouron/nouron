@@ -12,6 +12,7 @@ import { merchantSol } from './merchant.ts';
 import { channelTrust, relayIncome } from './homeChannel.ts';
 import { hangarDeliveries, hangarMissions } from './hangar.ts';
 import { levelDown, RESOURCE_KEYS } from './levelDown.ts';
+import { nexusTrust } from './nexusEffects.ts';
 import { nexusImportDeliveries } from './trade.ts';
 import { deliverSalvage } from './findFlight.ts';
 
@@ -183,6 +184,7 @@ export function trustBreakdown(state: GameState) {
     hunger: hungerTrust(state),
     homesick: homesickTrust(state),
     channel: channelTrust(state),
+    nexus: nexusTrust(state),
   };
   const sum = Object.values(parts).reduce((a, b) => a + b, 0);
   return { ...parts, total: Math.max(config.game.trust.min, Math.min(config.game.trust.max, sum)) };

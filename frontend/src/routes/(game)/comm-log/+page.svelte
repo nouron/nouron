@@ -120,6 +120,7 @@
 					{#if e.badge}<span class="comm-nexus-badge {e.badge_class}">{e.badge}</span>{/if}
 				</div>
 				{#if e.body}<p class="comm-nexus-card-body"><ResText text={e.body} /></p>{/if}
+				{#if e.event === 'run.nexus_request'}<a href="/command-center?card=nexus">{t('comm_log.request_link')}</a>{/if}
 			</article>
 		{:else}
 			{@const segs = e.segments ?? []}

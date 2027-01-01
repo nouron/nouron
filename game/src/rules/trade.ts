@@ -9,6 +9,7 @@ import { TRADING_POST, UPLINK_STATION } from './ids.ts';
 import { curveYield, knowledgeLevel } from './knowledge.ts';
 import { RESOURCE_KEYS } from './levelDown.ts';
 import { booked } from './ledger.ts';
+import { nexusDelivery, nexusPrice } from './nexusEffects.ts';
 
 export type Channel = 'bar' | 'merchant' | 'nexus';
 
@@ -45,7 +46,7 @@ export const applyToPrice = (price: number, basisPoints: number): number =>
 export function unitPrice(state: GameState, resourceId: number): number {
   const delayed: Partial<Record<string, number>> = config.game.economy.delayed_import_price;
   const base = delayed[String(resourceId)] ?? config.game.economy.compound_import_price;
-  return applyToPrice(base, tradeAdvantage(state, 'nexus'));
+  return nexusPrice(state, applyToPrice(base, tradeAdvantage(state, 'nexus')));
 }
 
 /** Checks in the order of the PHP routes; returns the price paid. */
@@ -69,7 +70,7 @@ export function importCompounds(state: GameState, amount: number): void {
 export function importDelay(state: GameState): number {
   const delays: Partial<Record<string, number>> = config.game.economy.delayed_import_delivery_ticks;
   const level = Math.min(levelOf(state, UPLINK_STATION), Math.max(...Object.keys(delays).map(Number)));
-  return delays[String(level)] ?? 5;
+  return nexusDelivery(state, delays[String(level)] ?? 5);
 }
 
 /** Regolith and Organics arrive some Sols later. */

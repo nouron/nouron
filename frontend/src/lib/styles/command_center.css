@@ -2,7 +2,7 @@
 
 /* Full-screen slide page like the hangar: the tabs on top, the cards fill the rest and scroll inside. */
 .cc-page {
-    --cc-picture: 0px; /* free strip above the cards; grows once the room has its background picture */
+    --cc-picture: clamp(0px, 50dvh - 310px, 150px); /* free strip above the cards showing the room; none on low screens */
     display: flex;
     flex-direction: column;
     height: calc(100dvh - var(--page-offset-slide));
@@ -29,6 +29,32 @@
     align-items: stretch;
     padding-block: calc(var(--cc-picture) + 12px) 12px;
     box-sizing: border-box;
+}
+
+/* The room behind the cards: wider than the screen, it wanders along from card to card (Carousel.roomStyle). */
+.cc-room {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    container-type: size;
+}
+.cc-room > div {
+    width: max(1000px, 115cqw);
+    aspect-ratio: 16 / 9;
+    background: url("/img/command-center/interior.webp") 0 0 / 100% 100% no-repeat;
+    mask-image: linear-gradient(#000 80%, transparent);
+    /* -25%: the strip above the cards shows window and monitors instead of the ceiling. */
+    transform: translate(calc((100cqw - 100%) * var(--room-pos)), -25%);
+    transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+@container (min-width: 600px) {
+    .cc-room > div {
+        width: max(115cqw, 237cqh); /* down to the lower edge: much floor shows beside the card */
+        mask-image: none;
+    }
+}
+.cc-page .carousel-viewport {
+    position: relative;
 }
 
 .cc-card {
@@ -304,4 +330,23 @@
     padding: 0 0.6rem;
     font-size: 1rem; /* smaller text makes phones zoom in */
     text-align: right;
+}
+
+/* A request from the Nexus: each answer with what it brings, right above its button. */
+.cc-request {
+    margin: 0 0 0.75rem;
+    font-style: italic;
+}
+.cc-answer {
+    margin-bottom: 0.9rem;
+}
+.cc-answer p {
+    margin: 0 0 0.4rem;
+}
+.cc-answer .ap-chip {
+    display: table;
+    margin-top: 0.3rem;
+}
+.cc-answer button {
+    width: 100%;
 }
