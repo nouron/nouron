@@ -13,15 +13,26 @@ import {
   reservesFirstLevel,
   workingLevel,
 } from '../src/rules/economy.ts';
-import { BAR, BIO_FACILITY, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, UPLINK_STATION } from '../src/rules/ids.ts';
+import {
+  BAR,
+  BIO_FACILITY,
+  COMMAND_CENTER,
+  HANGAR,
+  HARVESTER,
+  HOUSING,
+  TRADING_POST,
+  UPLINK_STATION,
+} from '../src/rules/ids.ts';
 import { presentCharacters } from '../src/rules/presence.ts';
 import { consulRank, unitPrice } from '../src/rules/trade.ts';
 import { storyFigure } from '../src/rules/cantina.ts';
-import { repairAp } from '../src/rules/actions.ts';
+import { act, repairAp } from '../src/rules/actions.ts';
+import { creditsNet } from '../src/api/commandCenter.ts';
 import { fixedPrice, getAmount, negotiateChance } from '../src/rules/cantinaActions.ts';
 import { foodNeed, nextTrust, organicsBalance, staffingShare } from '../src/rules/tick.ts';
 import type { Tile } from '../src/state.ts';
 import type { Answer, BotSession } from './session.ts';
+import type { Compounds } from './profile.ts';
 import * as w from './world.ts';
 
 export interface Rule {
@@ -278,6 +289,18 @@ export function stipendTier(b: BotSession): string | null {
   return looseCredits(b) >= tier[1].cost * Math.max(1, sols) ? tier[0] : null;
 }
 
+/** The line goes to the colonists when that lifts them to content and the Credits last without the relay fee. */
+export function homeChannelWanted(b: BotSession): true | null {
+  if (!plans(b)) return null;
+  const opened = act(b.state, { type: 'openHomeChannel' });
+  if (!opened.ok) return null;
+  const { home_channel: channel, homesickness, bands } = config.game.trust;
+  const content = bands.find((x) => x.key === 'content')?.min ?? 0;
+  if (nextTrust(b.state) >= content || nextTrust(opened.state) - homesickness.points < content) return null;
+  const shortfall = Math.max(0, -creditsNet(opened.state));
+  return looseCredits(b) >= shortfall * channel.sols ? true : null;
+}
+
 /** Haggling closes the offer when it fails, so it only pays for offers that are hardly worth taking. */
 export async function haggle(b: BotSession) {
   if (!plans(b) || consulRank(b.state) < 1 || w.ap(b) < config.game.bar.ap_cost_negotiate) return null;
@@ -386,8 +409,22 @@ function merchantItem(b: BotSession): number | null {
 
 // --- knowledge buildings --------------------------------------------------
 
+/** The buildings that cost compounds, in the order each play style wants them. */
+const COMPOUND_PLANS: Record<Compounds, number[][]> = {
+  crisis: [w.KNOWLEDGE_BUILDINGS],
+  late: [w.KNOWLEDGE_BUILDINGS],
+  trade: [[TRADING_POST], w.KNOWLEDGE_BUILDINGS],
+  trust: [w.PURE_TRUST_BUILDINGS, w.KNOWLEDGE_BUILDINGS],
+  none: [],
+};
+
+/** What the player saves compounds for now: the open buildings of the first unfinished step of the plan. */
 const unplacedKnowledgeBuildings = (b: BotSession): number[] =>
-  w.KNOWLEDGE_BUILDINGS.filter((id) => !w.isPlaced(b, id));
+  COMPOUND_PLANS[b.profile.compounds].map((ids) => ids.filter((id) => !w.isPlaced(b, id))).find((x) => x.length > 0) ??
+  [];
+
+const waitsForFocusBuildings = (b: BotSession): boolean =>
+  b.profile.compounds === 'late' && cheapestPendingPathCost(b) !== null;
 
 /** Hospital and security hub soften a crisis (owner 2026-12-30), so a planning player keeps compounds for them. */
 const savesCompounds = (b: BotSession): boolean =>
@@ -396,15 +433,19 @@ const savesCompounds = (b: BotSession): boolean =>
 function spendsKnowledgeCompounds(b: BotSession, id: number): boolean {
   const kept = w.deliveryReserve(b, 'compounds');
   const needs = placementCost(id).compounds;
-  if (kept > 0 && needs > 0 && w.compounds(b) - needs < kept) return true;
-  if (!w.PURE_TRUST_BUILDINGS.includes(id) || w.runPhase(b) < 2) return false;
-  const reserved = Math.max(0, ...unplacedKnowledgeBuildings(b).map((x) => placementCost(x).compounds));
+  if (needs === 0) return false;
+  if (kept > 0 && w.compounds(b) - needs < kept) return true;
+  if (b.profile.compounds === 'none' || waitsForFocusBuildings(b)) return true;
+  const open = unplacedKnowledgeBuildings(b);
+  const secondary = b.profile.compounds === 'crisis' ? w.PURE_TRUST_BUILDINGS.includes(id) : !open.includes(id);
+  if (!secondary || w.runPhase(b) < 2) return false;
+  const reserved = Math.max(0, ...open.map((x) => placementCost(x).compounds));
   return reserved > 0 && w.compounds(b) - needs < reserved;
 }
 
 /** The compounds for a knowledge building are there, only its staff is missing. */
 export function waitsForStaff(b: BotSession): boolean {
-  if (!plans(b) || w.runPhase(b) < 2) return false;
+  if (!plans(b) || w.runPhase(b) < 2 || waitsForFocusBuildings(b)) return false;
   const paid = unplacedKnowledgeBuildings(b).filter((id) => w.canPay(b, id));
   return paid.length > 0 && paid.every((id) => buildingById(id).supplyCost > w.supplyFree(b));
 }
@@ -416,7 +457,7 @@ export const needsHousing = (b: BotSession): boolean =>
 
 const openKnowledgeSites = (b: BotSession) =>
   b.remember('knowledge_sites', async () => {
-    if (w.runPhase(b) < 2 || unplacedKnowledgeBuildings(b).length === 0) return [];
+    if (w.runPhase(b) < 2 || waitsForFocusBuildings(b) || unplacedKnowledgeBuildings(b).length === 0) return [];
     const tile = w.freeZoneTile(b);
     if (!tile) return [];
     const menu = new Map((await availableBuildings(b)).filter((x) => !x.locked).map((x) => [x.building_id, x]));
@@ -1176,6 +1217,7 @@ export function rules(profile: BotSession['profile']): Rule[] {
     rule('buy_merchant_item', merchantItem, (b, id) =>
       post('buy_merchant_item', `/colony/merchant/buy/${String(id)}`)(b),
     ),
+    rule('open_home_channel', homeChannelWanted, post('open_home_channel', '/colony/home-channel')),
     rule('pay_stipend', stipendTier, (b, tier) => post('pay_stipend', '/colony/stipend', { tier })(b)),
     rule('import_food', delayedImport, (b, o) => post('import_food', '/colony/nexus/import-delayed', o)(b)),
     rule('deliver_nexus_order', deliveryCandidate, post('deliver_nexus_order', '/colony/nexus/deliver')),

@@ -45,6 +45,7 @@ import {
   resolveInformation,
   talkToBartender,
 } from './cantinaActions.ts';
+import { openHomeChannel } from './homeChannel.ts';
 import { deepScan, salvageFind, stipend, teardown } from './colonyActions.ts';
 import { train } from './training.ts';
 import { unlockCodex } from './codex.ts';
@@ -97,6 +98,7 @@ export type Action =
   | { type: 'deepScan'; q: number; r: number }
   | { type: 'salvage'; q: number; r: number }
   | { type: 'stipend'; tier: string }
+  | { type: 'openHomeChannel' }
   | { type: 'leveldown'; buildingId: number; instanceId: number }
   | { type: 'answerSanction'; choice: 'fee' | 'advisor'; personellId?: number }
   | { type: 'endSol' };
@@ -462,6 +464,7 @@ const WORKPLACE: Partial<Record<Action['type'], number>> = {
   importDelayed: UPLINK_STATION,
   deliver: UPLINK_STATION,
   repay: UPLINK_STATION,
+  openHomeChannel: UPLINK_STATION,
 };
 
 export function act(state: GameState, action: Action): ActionResult<ActionInfo> {
@@ -495,6 +498,9 @@ export function act(state: GameState, action: Action): ActionResult<ActionInfo> 
         return {};
       case 'salvage':
         salvageFind(draft, a.q, a.r);
+        return {};
+      case 'openHomeChannel':
+        openHomeChannel(draft);
         return {};
       case 'stipend':
         stipend(draft, a.tier);

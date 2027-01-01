@@ -242,3 +242,87 @@ Owner-Freigabe 2026-12-30. Der Bot durfte Krankenstation und Leitstelle erst bau
 | `default` / `focus`: Läufe mit allen drei Fokus-Gebäuden | 93 / 87 | 81 / 64 |
 
 Erwartung für die Gebäude erfüllt. Nebenwirkung: `focus` verliert 8 Siege und damit mehr als die vorab gesetzte Grenze von 6; im Vergleich derselben Karten sind es 11 verlorene und 3 neu gewonnene Läufe. In 8 der 11 verlorenen Läufe kam das dritte Fokus-Gebäude gar nicht mehr zustande, vorher stand es in allen acht (Sol 46–64). Das passt zur erwarteten Kopplung über Regolith, Kolonisten und Bauplätze; welche davon den Ausschlag gibt, ist nicht einzeln gemessen.
+
+## Nachtrag M52: Spielweisen für Werkstoffe
+
+Der Owner fragt (2026-12-30), wie sich verschiedene Spielweisen auswirken, die Werkstoffe unterschiedlich verwenden, und ob weitere Gebäude Werkstoffe kosten sollten. Der Bot bekommt dafür einen Regler (`compounds`), Schreibweise `focus+trade`. Keine Spielwerte geändert, das Verhalten ohne Zusatz ist unverändert (Bot-Logs identisch). Vergleichswert ist deshalb M51.
+
+| Zusatz | Verwendung der Werkstoffe |
+|---|---|
+| ohne | Krankenstation und Leitstelle zuerst (M51) |
+| `+none` | keines der fünf Gebäude, Werkstoffe werden verkauft |
+| `+trade` | Handelsposten zuerst (ab Kommandozentrale Stufe 4), danach wie M51 |
+| `+trust` | Tempel und Denkmal zuerst, danach wie M51 |
+| `+late` | wie M51, aber erst wenn alle drei Fokus-Gebäude platziert sind |
+
+Beim Bauen gefunden: Der Handelsposten hatte in der Bewertung des Bots keinen Nutzen und blieb als Baustelle stehen. Mit `+trade` zählt jede Stufe so viel wie eine Stufe eines Fokus-Gebäudes (Annahme, kein gemessener Wert).
+
+Umfang: `default` und `focus`, drei Eröffnungen, 32 Karten, vier Zusätze = 768 Läufe. **Erwartung vor der Messung** (Siege von 96, M51: `default` 22, `focus` 80):
+
+- `+none`: `focus` gewinnt mindestens so oft wie M51, weil Regolith, Kolonisten und Bauplätze frei bleiben. Liegt `focus` mehr als 6 darüber, lohnen sich Krankenstation und Leitstelle für den Sieg nicht.
+- `+late`: `focus` liegt bei 84 bis 90, wie in M50.
+- `+trade`: Der Handelsposten steht in höchstens der Hälfte der Läufe und im Median nach Sol 50; Siege innerhalb von ±6.
+- `+trust`: höheres Vertrauen, Siege innerhalb von ±6; das Denkmal steht in weniger als einem Drittel der Läufe.
+- Gewinnt eine Spielweise in beiden Profilen mehr als 6 Läufe Vorsprung auf alle anderen, ist sie zu stark.
+
+**Ergebnis M52** (Ordner `20261231_m52_spielweisen`, 768 Läufe, je Zelle 96; gebaut = mindestens Stufe 1):
+
+| | ohne (M51) | `+none` | `+trade` | `+trust` | `+late` |
+|---|---|---|---|---|---|
+| Siege `default` | 22 | 25 | 27 | 19 | 18 |
+| Siege `focus` | 80 | 88 | 89 | 78 | 87 |
+| `focus`, Eröffnung Labor (von 32) | 23 | 28 | 29 | 18 | 30 |
+| `focus`: neu gewonnen / verloren gegen M51 | – | 12 / 4 | 12 / 3 | 5 / 7 | 11 / 4 |
+| alle drei Fokus-Gebäude `default` / `focus` | 81 / 64 | 93 / 91 | 93 / 87 | 80 / 65 | 93 / 90 |
+| Krankenstation `default` / `focus` | 55 / 40 | 0 / 0 | 13 / 2 | 7 / 0 | 46 / 22 |
+| Leitstelle `default` / `focus` | 70 / 48 | 0 / 0 | 20 / 8 | 10 / 0 | 65 / 24 |
+| Tempel `default` / `focus` | 12 / 10 | 0 / 0 | 9 / 19 | 84 / 76 | 17 / 23 |
+| Denkmal `default` / `focus` | 2 / 4 | 0 / 0 | 1 / 4 | 38 / 29 | 7 / 6 |
+| Handelsposten `default` / `focus` (Median Sol) | 0 / 0 | 0 / 0 | 65 (74) / 29 (72) | 0 / 0 | 0 / 0 |
+| Krankheitswellen je Run `default` / `focus` | 0,80 / 0,35 | 0,73 / 0,34 | 0,88 / 0,34 | 0,89 / 0,33 | 0,99 / 0,39 |
+| mittleres Vertrauen ab Sol 30 `default` / `focus` | 56,9 / 57,9 | 56,5 / 56,2 | 54,9 / 56,2 | 57,1 / 56,9 | 55,7 / 56,4 |
+
+- **Keines der fünf Gebäude bringt den Sieg näher.** `+none` gewinnt in beiden Profilen mindestens so oft wie jede andere Spielweise (Abstand zu `+trade` innerhalb der Streuung). Die vorab gesetzte Grenze (`focus` mehr als 6 über M51) ist mit 8 überschritten.
+- **Früh gebaut kosten sie Siege im gezielten Spiel.** Beide Spielweisen, die früh bauen (M51, `+trust`), liegen bei 78 und 80, die drei anderen bei 87 bis 89. Bei den frühen fehlt in etwa einem Drittel der Läufe ein Fokus-Gebäude. Am stärksten trifft es die Eröffnung Labor.
+- **Die Krisengebäude wirken kaum.** Die Zahl der Krankheitswellen ist mit und ohne Krankenstation gleich. Grund im Code: Je Stufe sinkt das Risiko nur um 8 % seines Werts, bei weniger als einer Welle je Run; die Folgen einer Welle mildert sie nicht. Die Leitstelle senkt Sturmschäden um ein Viertel und einzelne Vertrauensverluste um 1; auf Instabilität wirkt sie nicht.
+- **Handelsposten:** steht in mehr Läufen als erwartet (`default` 65 statt höchstens 48), aber erst um Sol 72 bis 74. Sein Nutzen ist damit nicht beurteilbar.
+- **Tempel und Denkmal:** Erwartung „höheres Vertrauen“ nicht erfüllt, der Unterschied bleibt unter 1 Punkt. Das Denkmal steht in `default` öfter als erwartet (38 statt unter 32).
+- Keine Spielweise ist zu stark.
+
+## Nachtrag M53–M61: Heimweh, Vertrauen und Krankheitswelle
+
+Owner-Freigabe 2026-12-31 (Varianten und Begründung: `2026-12-31-krisen-und-vertrauen-varianten.md`). Je Schritt eine Änderung, aufeinander aufbauend, 576 Läufe: `default` und `focus`, jeweils ohne Zusatz, `+none` und `+trust`, drei Eröffnungen, 32 Karten. „Späte Sole ab 60“ = Anteil der Sole nach Sol 60 mit Vertrauen ab 60. **Erwartungen vor der Messung** (Siege von 96 in der Reihenfolge ohne / `+none` / `+trust`; Ausgang `default` 22/25/19, `focus` 80/88/78):
+
+| | einzige Änderung | Erwartung | anhalten, wenn |
+|---|---|---|---|
+| M53 | Krankheitswelle dauert 5 statt 6 Sole (Fehler) | Siege ±6 | – |
+| M54 | Heimweh: −1 Vertrauen je 10 Sole | späte Sole ab 60: `default` 40 → 10–20 %, `focus` 60 → 15–25 %; `focus+none` 80–86 Siege | `focus+none` unter 70, `default` unter 10 oder mehr als 2 Niederlagen durch Vertrauen |
+| M55 | Tempel 2 → 8, Denkmal 2 → 10 Vertrauen | `+trust`: mindestens 50 % der späten Sole ab 60; `focus+trust` 3–8 Siege mehr | `+trust` unter 35 % |
+| M56 | Zufrieden +2, Euphorisch +3 AP | `focus+trust` höchstens 4 hinter `focus+none` | `+trust` mehr als 10 vor `+none` oder `focus` in allen drei Spielweisen über 87 |
+| M56b | Ausbaukosten (Owner 2026-12-31, Batch `m57_kosten`): Fokus-Gebäude 5/7/9/11/13, übrige 4/5/6 AP; gilt gegen M56 | `default` 17–23, `focus` 65–73 Siege; Phase 2 im Median höchstens 1 Sol später | `focus+trust` über 80 oder `default` unter 13 |
+| M56c | nur Bot (Owner 2026-12-31, Batch `m58_karte`): `default` nimmt sich nach einer erfüllten Karte die nächste vor; nur `default`-Spielweisen, 288 Läufe, gilt gegen M56b | `default` 22–30 Siege, Karte 1 unverändert, Karte 2 deutlich über 13 | unter 26: der Rest liegt am Spiel |
+| M56d | Heimatkanal mit Nachwirkung (+3 je Uplink-Stufe, 10 Sole, danach 5 Sole abklingend, 10 Sole Pause) samt Bot-Regel; gilt gegen M56c (`default`) und M56b (`focus`) | `default` 26–31, `focus` 69–76, `focus+trust` 72–80 Siege; Freigaben je Run 0,3–1 / 1–2 | `focus` über 77, `focus+trust` über 82, `focus+none` erfüllt Kolonieblüte mehr als 8-mal, `default` unter 23 |
+| M57 | Leitstelle halbiert Sturmschäden | Siege ±6 | – |
+| M58 | Krankheitswelle −2 AP | höchstens −4 | mehr als −6 |
+| M59 | Krankenstation: 1 AP weniger Abzug, je Stufe 1 Sol kürzer | AP-Verlust je Welle mit Krankenstation höchstens halb so groß | nicht messbar |
+| M60 | Grundchance der Welle 0,5 → 1 % | Wellen je Run `default` 1,0–1,3, `focus` 0,5–0,7; Siege höchstens −3 | mehr als −6 |
+| M61 | Krankenstation 10 → 6 Kolonisten | öfter gebaut als in M60 | Siege mehr als +6 |
+
+### Ergebnisse (gemessen, je 576 Läufe, je Profil 96)
+
+| Nr. | Siege `default` / `+none` / `+trust` | Siege `focus` / `+none` / `+trust` | späte Sole mit Vertrauen ab 60: `default` / `focus` | Befund |
+|---|---|---|---|---|
+| Ausgang | 22 / 25 / 19 | 80 / 88 / 78 | 40 % / 61 % | – |
+| M53 | 23 / 24 / 19 | 81 / 89 / 79 | 42 % / 61 % | wie erwartet neutral, höchstens 1 Sieg Unterschied |
+| M54 | 16 / 18 / 16 | 64 / 69 / 63 | 11 % / 15 % | **Abbruchgrenze gerissen** (`focus+none` 69 statt mindestens 70), angehalten |
+| M55 | 16 / 18 / 22 | 67 / 69 / 75 | 13 % / 18 % (`+trust` 34 % / 36 %) | Tempel und Denkmal lohnen sich jetzt; Erwartung 50 % verfehlt, **Grenze 35 % bei `default+trust` knapp unterschritten**, angehalten |
+| M56 | 17 / 18 / 22 | 67 / 69 / 76 | 13 % / 19 % (`+trust` 33 % / 34 %) | neutral, höchstens 1 Sieg Unterschied; keine Grenze gerissen |
+| M56b | 19 / 18 / 21 | 68 / 69 / 69 | 15 % / 18 % (`+trust` 34 % / 32 %) | neutral; `focus+trust` −7 liegt knapp über der Streuung; Phase 2 unverändert Sol 8,5; keine Grenze gerissen. `default` hat am Ende mehr Ausbaustufen als `focus` (31,7 gegen 30,8) und verliert trotzdem: es fehlt an der Ausrichtung auf die Ziele, nicht an AP |
+| M56c | 26 / 25 / 30 | nicht gemessen | – | Erwartung getroffen: Karte 1 unverändert 51 von 96 (Median Sol 78), Karte 2 21 statt 13; Ziel rund 29 fast erreicht, `default+trust` erreicht es; Labor bleibt die schwächste Eröffnung (8 / 5 / 2 von 32) |
+| M56d | 27 / 27 / 32 | 71 / 75 / 69 | – | Batch `m59_kanal`, 576 Läufe. `default` und `focus` in der Erwartung, `focus+trust` mit 69 knapp darunter (72–80), kein Abbruchkriterium erreicht; alle Abstände zu M56b/M56c im Rauschen. Freigaben je Run 0,85 / 0,90 / 1,07 und 0,93 / 0,99 / 1,18. Kolonieblüte (von 39): `default` 16 statt 11, `default+trust` 25 statt 20, `focus` 21 statt 18, `focus+none` 8 statt 0, `focus+trust` 28 statt 24. Bei `focus` steckt die Bot-Änderung aus M56c mit im Vergleich |
+
+**M54, Ursache (gemessen):** Fast der ganze Verlust steckt in den Runs mit dem Ziel Kolonieblüte (Vertrauen 12 Sole in Folge ab 60), das 39 von 96 Runs je Profil ziehen. `focus+none` mit Kolonieblüte 37 → 14 Siege, ohne 52 → 55; `focus` 34 → 18, ohne 47 → 46. Erfüllt wurde Kolonieblüte bei `focus` 35 → 11 mal, bei `focus+none` 29 → 0 mal. Die AP je Sol ändern sich kaum (`focus+none` 8,35 → 8,31), Niederlagen durch Vertrauen gab es keine. Tempel und Denkmal gleichen das mit den alten Werten nicht aus (`focus+trust` 36 → 1 mal erfüllt); ob sie es mit den neuen tun, misst M55.
+
+**M55 (gemessen):** `focus+trust` gewinnt 12 Runs mehr als in M54 (63 → 75) und liegt 6 vor `focus+none`; vorher lohnte sich diese Spielweise nie. Kolonieblüte wird bei `focus+trust` wieder 25 statt 1 mal erfüllt (M53: 36), bei `+none` bleibt es bei 0. Mit 67 / 69 / 75 von 96 liegt gezieltes Spiel bei 70 bis 78 % und damit im Ziel des Owners (70–80 %). Normales Spiel fällt auf 17 bis 23 % (Ziel rund 30 %). Euphorisch wird in keinem Lauf nennenswert erreicht (0 % der späten Sole).
+
+**M56 (gemessen):** Die höheren Zuschläge bringen bei `+trust` 0,2 bis 0,25 AP je Sol mehr (`default` 8,84 → 9,09, `focus` 8,15 → 8,36), aber keine Siege. Erwartung für `focus` erfüllt (`+trust` 7 vor `+none`), für `default` nicht: Normales Spiel wird nicht leichter. Euphorisch kommt weiter nicht vor.

@@ -1,8 +1,8 @@
-// Upgrade costs (owner 2026-12-30): a flatter Command Center, other buildings get dearer per level in AP only.
+// Upgrade costs (owner 2026-12-30/31): Command Center, then focus buildings, then the rest; dearer per level in AP only.
 import { describe, expect, it } from 'vitest';
 import { act } from '../src/rules/actions.ts';
 import { levelupAp, levelupRegolith } from '../src/rules/economy.ts';
-import { BIO_FACILITY, COMMAND_CENTER, HOUSING, SCIENCELAB } from '../src/rules/ids.ts';
+import { BAR, BIO_FACILITY, COMMAND_CENTER, HANGAR, HOUSING, SCIENCELAB } from '../src/rules/ids.ts';
 import { newRun } from '../src/rules/newRun.ts';
 import { build } from './stateHelpers.ts';
 
@@ -14,8 +14,12 @@ describe('AP of an upgrade', () => {
     expect(levels.slice(1).map((level) => levelupAp(COMMAND_CENTER, level))).toEqual([8, 12, 16, 20]);
   });
 
-  it.each([SCIENCELAB, HOUSING, BIO_FACILITY])('starts at four and rises by two for building %d', (id) => {
-    expect(levels.map((level) => levelupAp(id, level))).toEqual([4, 6, 8, 10, 12]);
+  it.each([HOUSING, BIO_FACILITY])('starts at four and rises by one for building %d', (id) => {
+    expect(levels.map((level) => levelupAp(id, level))).toEqual([4, 5, 6, 7, 8]);
+  });
+
+  it.each([SCIENCELAB, HANGAR, BAR])('starts at five and rises by two for focus building %d', (id) => {
+    expect(levels.map((level) => levelupAp(id, level))).toEqual([5, 7, 9, 11, 13]);
   });
 
   it('stays below the Command Center at every level', () => {
@@ -46,6 +50,6 @@ describe('AP of an upgrade', () => {
       state.tick++;
       paid++;
     }
-    expect(paid).toBe(6);
+    expect(paid).toBe(5);
   });
 });

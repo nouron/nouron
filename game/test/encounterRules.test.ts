@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { RuleError } from '../src/action.ts';
 import { config } from '../src/data.ts';
 import type { GameEvent } from '../src/events.ts';
+import { apTotal } from '../src/rules/ap.ts';
 import { encounters, pendingStorm, secure } from '../src/rules/encounters.ts';
 import { COMMAND_CENTER, HARVESTER, HOUSING, INFIRMARY } from '../src/rules/ids.ts';
 import { newRun } from '../src/rules/newRun.ts';
@@ -204,7 +205,7 @@ describe('rolled dangers', () => {
       state.hunger.streak = 3;
       encounters(state);
       expect(state.plague).toEqual({
-        untilTick: 40 + rules.plague.debuff_sols,
+        untilTick: 40 + rules.plague.debuff_sols - 1,
         apReduction: rules.plague.ap_reduction,
       });
       expect(state.events.at(-1)).toMatchObject({ event: 'encounter.plague_triggered', params: { reason: 'hunger' } });
@@ -238,6 +239,58 @@ describe('rolled dangers', () => {
     expect(cared.length).toBeLessThan(healthy.length);
   });
 
+  it('a plague takes AP for exactly debuff_sols Sols, the one it breaks out on included', () => {
+    forced(() => {
+      rules.storm.base_chance = 0;
+      rules.storm.chance_cap = 0;
+      rules.plague.chance_per_sol_when_emergent = 1;
+      const state = newRun(7n);
+      state.tick = 40;
+      state.run.phase = 2;
+      state.hunger.streak = 3;
+      const healthy = apTotal(state);
+      encounters(state);
+      const sick = Array.from({ length: 20 }, (_, i) => apTotal({ ...state, tick: 40 + i }) < healthy);
+      expect(sick.filter(Boolean)).toHaveLength(rules.plague.debuff_sols);
+      expect(sick[0]).toBe(true);
+    });
+  });
+
+  it('a working infirmary makes a plague milder and each level makes it shorter', () => {
+    const infirmary = config.buildings.infirmary;
+    const saved = { ...infirmary };
+    forced(() => {
+      rules.storm.base_chance = 0;
+      rules.storm.chance_cap = 0;
+      rules.plague.chance_per_sol_when_emergent = 1;
+      rules.plague.ap_reduction = 2;
+      Object.assign(infirmary, {
+        plague_ap_mitigation: 1,
+        plague_sols_shorter_per_level: 1,
+        plague_risk_reduction_pct_per_level: 0,
+      });
+      const wave = (level: number, statusPoints = 20) => {
+        const state = newRun(7n);
+        state.tick = 40;
+        state.run.phase = 2;
+        state.hunger.streak = 3;
+        const [first] = state.buildings;
+        if (first && level > 0)
+          state.buildings.push({ ...first, buildingId: INFIRMARY, instanceId: 1, level, statusPoints });
+        encounters(state);
+        return [state.plague?.apReduction, (state.plague?.untilTick ?? 0) - 39];
+      };
+      const sols = rules.plague.debuff_sols;
+      expect(wave(0)).toEqual([2, sols]);
+      expect(wave(1)).toEqual([1, sols - 1]);
+      expect(wave(3)).toEqual([1, sols - 3]);
+      expect(wave(1, 0)).toEqual([2, sols]);
+      infirmary.plague_sols_shorter_per_level = 9;
+      expect(wave(1)).toEqual([1, 1]);
+    });
+    Object.assign(infirmary, saved);
+  });
+
   it("Deva's drill buffer softens the plague once and is used up", () => {
     forced(() => {
       rules.storm.base_chance = 0;
@@ -249,7 +302,7 @@ describe('rolled dangers', () => {
       state.hunger.streak = 3;
       state.cantina.drillBufferActive = true;
       encounters(state);
-      expect(state.plague).toEqual({ untilTick: 40 + rules.plague.debuff_sols - 1, apReduction: 0 });
+      expect(state.plague).toEqual({ untilTick: 40 + rules.plague.debuff_sols - 2, apReduction: 0 });
       expect(state.cantina.drillBufferActive).toBe(false);
     });
   });

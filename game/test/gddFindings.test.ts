@@ -23,7 +23,7 @@ import {
 import { newRun } from '../src/rules/newRun.ts';
 import { presentCharacters } from '../src/rules/presence.ts';
 import { advanceRun } from '../src/rules/run.ts';
-import { eventTrust, hungerTrust, organicsBalance } from '../src/rules/tick.ts';
+import { eventTrust, hungerTrust, organicsBalance, trustBreakdown } from '../src/rules/tick.ts';
 import { tradeAdvantage } from '../src/rules/trade.ts';
 import type { GameState } from '../src/state.ts';
 import { build, hire } from './stateHelpers.ts';
@@ -265,6 +265,7 @@ describe('a broken lab, hangar or cantina stands still (owner 2026-12-29)', () =
     state.resources.organics = 500;
     build(state, id, 1);
     building(state, id).statusPoints = 0;
+    state.resources.trust = trustBreakdown(state).total; // homesickness up to this Sol
     return state;
   };
   const repaired = (state: GameState, id: number) => run(state, { type: 'repair', buildingId: id, instanceId: 1 });

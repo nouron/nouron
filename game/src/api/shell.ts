@@ -7,7 +7,8 @@ import { apAvailable, apTotal, isLocked } from '../rules/ap.ts';
 import { freeSupply, isBroken, levelOf, reservesFirstLevel, workingLevel, workplaces } from '../rules/economy.ts';
 import { adviceList } from '../rules/advice.ts';
 import { activeHint } from '../rules/hints.ts';
-import { BAR, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, SCIENCELAB, UPLINK_STATION } from '../rules/ids.ts';
+import { BAR, COMMAND_CENTER, HANGAR, HARVESTER, HOUSING, SCIENCELAB } from '../rules/ids.ts';
+import { relayIncome } from '../rules/homeChannel.ts';
 import { curveYield, knowledgeLevel } from '../rules/knowledge.ts';
 import { presentCharacters } from '../rules/presence.ts';
 import { hungerTrust, nextTrust, organicsBalance, staffingShare, trustBreakdown } from '../rules/tick.ts';
@@ -35,7 +36,7 @@ const bands = () => {
   }));
 };
 
-function bandOf(trust: number) {
+export function bandOf(trust: number) {
   const all = bands();
   const match = all.reduce((found, band) => (trust >= band.min ? band : found), all[0]);
   if (!match) throw new Error('no trust bands configured');
@@ -107,7 +108,7 @@ function resourceFlow(state: GameState) {
 
   const running = levelOf(state, COMMAND_CENTER) > 0;
   const subsidy = running ? config.game.credits.nexus_subsidy : 0;
-  const relay = running ? workingLevel(state, UPLINK_STATION) * config.game.credits.relay_bonus_per_uplink_level : 0;
+  const relay = running ? relayIncome({ ...state, tick: state.tick + 1 }) : 0;
   const perRank: Partial<Record<string, number>> = config.game.advisor.upkeep;
   const upkeep = state.advisors.reduce((sum, a) => sum + (perRank[String(a.rank)] ?? 10), 0);
 

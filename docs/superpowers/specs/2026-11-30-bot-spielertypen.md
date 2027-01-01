@@ -170,7 +170,7 @@ Umsetzung (`BotProfile::$oneCard`) [A]:
 | Ernteschutz, Korvettenwunsch, zusätzlicher Ausbau, Händler- und Cantina-Reihenfolge | wie bisher | wie Anfänger |
 | naheliegende Aktion der Karte | ja | ja |
 
-- Vorbereitet wird die erste gezogene Karte (ab Beginn von Phase 2 sichtbar), den ganzen Run; ist sie erfüllt, rückt keine nach.
+- Vorbereitet wird die erste gezogene Karte (ab Beginn von Phase 2 sichtbar), bis sie erfüllt ist. Dann rückt die nächste offene Karte nach (Owner 2026-12-31; bis dahin rückte keine nach).
 - Die Vorausschau (3 Sole für Nahrung und Unterhalt) bleibt.
 - Die Reihenfolge „Rate vor Händler“ gilt weiter je Profil, auch wenn das Darlehen nicht die vorbereitete Karte ist.
 

@@ -4,16 +4,17 @@ import type { EventName } from '../events.ts';
 import { act, type Action } from '../rules/actions.ts';
 import { levelOf, standsBroken, workingLevel } from '../rules/economy.ts';
 import { COMMAND_CENTER, SCIENCELAB, SECURITY_HUB, TRADING_POST, UPLINK_STATION } from '../rules/ids.ts';
+import { channelOpen, channelReadyTick, channelTrust, relayIncome } from '../rules/homeChannel.ts';
 import { curveYield, knowledgeLevel } from '../rules/knowledge.ts';
 import { phaseProgress } from '../rules/solReport.ts';
 import { applyToPrice, tradeAdvantage } from '../rules/trade.ts';
-import { hungerTrust, organicsBalance } from '../rules/tick.ts';
+import { hungerTrust, nextTrust, organicsBalance } from '../rules/tick.ts';
 import type { GameState } from '../state.ts';
 import { stormOutlook } from './actions.ts';
 import { apPerRank, rankName } from './advisors.ts';
 import type { Translate } from './i18n.ts';
 import type { Ctx, Res, Routes } from './index.ts';
-import { colonistsOverview } from './shell.ts';
+import { bandOf, colonistsOverview } from './shell.ts';
 
 const MINUS = '−';
 const ROMAN: Partial<Record<string, string>> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V' };
@@ -97,12 +98,10 @@ export function openTask(state: GameState, taskKey: string, event: EventName, in
   return { done: past.length, target: objective.target, interval, next_tick: nextTick, ready: nextTick <= state.tick };
 }
 
+/** What the next Sol change brings in Credits. */
 export function creditsNet(state: GameState): number {
   const running = levelOf(state, COMMAND_CENTER) > 0;
-  const income = running
-    ? config.game.credits.nexus_subsidy +
-      workingLevel(state, UPLINK_STATION) * config.game.credits.relay_bonus_per_uplink_level
-    : 0;
+  const income = running ? config.game.credits.nexus_subsidy + relayIncome({ ...state, tick: state.tick + 1 }) : 0;
   const perRank: Partial<Record<string, number>> = config.game.advisor.upkeep;
   return income - state.advisors.reduce((sum, a) => sum + (perRank[String(a.rank)] ?? 10), 0);
 }
@@ -188,6 +187,34 @@ function trustLines(state: GameState) {
   });
 }
 
+/** The card of the home channel: what it brings and costs, how long it still runs, when it can start again. */
+function homeChannel(state: GameState, sol: number) {
+  const { trust_per_uplink_level: per, sols, fade_sols: fade, pause_sols: pause } = config.game.trust.home_channel;
+  const level = workingLevel(state, UPLINK_STATION);
+  const relay = level * config.game.credits.relay_bonus_per_uplink_level;
+  const ready = channelReadyTick(state);
+  const next = { ...state, tick: state.tick + 1 };
+  const opened = act(state, { type: 'openHomeChannel' });
+  const status = channelOpen(next) ? 'open' : ready > state.tick ? 'pause' : 'ready';
+  const without = -creditsNet(state) + relay;
+  return {
+    status,
+    // On the last Sol of the time the line already belongs to Nexus again with the next Sol change.
+    sols_left: status === 'open' ? ready - pause - state.tick : 0,
+    next_sol: sol + ready - state.tick,
+    trust: level * per,
+    fading: status === 'pause' ? channelTrust(next) : 0,
+    relay,
+    total: relay * sols,
+    sols,
+    fade,
+    pause,
+    mood_now: bandOf(nextTrust(state)).key,
+    mood_then: opened.ok ? bandOf(nextTrust(opened.state)).key : null,
+    debt_risk: opened.ok && without * sols > state.resources.credits,
+  };
+}
+
 const notFound: Res = { status: 404, body: { message: 'Not Found' } };
 
 function data({ session, t }: Ctx): Res {
@@ -216,6 +243,7 @@ function data({ session, t }: Ctx): Res {
         cost: tier.cost,
         trust: (config.game.trust.events as Partial<Record<string, number>>)[tier.event_key] ?? 0,
       })),
+      homeChannel: homeChannel(state, sol),
       solLimit: limit,
       currentSol: sol,
       nexusDebt: state.run.nexusDebt,
@@ -305,6 +333,11 @@ export const commandCenterRoutes: Routes = {
     (body) => ({ type: 'stipend', tier: typeof body.tier === 'string' ? body.tier : '' }),
     (error) => `colony.${error}`,
     (before, after, body) => ({ tier: body.tier, cost: paid(before, after), credits: after.resources.credits }),
+  ),
+  'POST /colony/home-channel': command(
+    () => ({ type: 'openHomeChannel' }),
+    (error) => (error === 'home_channel_busy' ? 'colony.home_channel_busy' : importError(error)),
+    () => ({}),
   ),
   'POST /colony/nexus/import-compounds': command(
     (body) => ({ type: 'importCompounds', amount: Number(body.amount) }),

@@ -107,6 +107,8 @@ Eine Sache, ein Name. Die Spalte **Spielbegriff** ist der Name im UI und in alle
 | Krankheitswelle | `plague` | Gefahr für jede Kolonie, bei langem Hunger oder Aufruhr viel wahrscheinlicher; kostet einige Sole lang AP. |
 | Gefahrenzone | `terrain_hazard` | Feld, das den ganzen Run über gesperrt bleibt; in der Koloniezone kostet es einen Bauplatz. |
 | Randfeld | `isScenery` | Feld der breiteren Karte links und rechts (Ring 3 und 4): erkundbar, mit Funden, aber nie bebaubar und nie Teil der Kolonie-Zone. |
+| Heimweh | `homesickness` | Abzug vom Vertrauen, der mit der Dauer der Mission wächst. |
+| Heimatkanal | `home_channel` | Der Direktor gibt die Leitung der Uplink-Station für einige Sole den Kolonisten: Ihr Vertrauen steigt, in dieser Zeit zahlt der Nexus keine Relaisvergütung, danach klingt die Wirkung ab. |
 
 ## Mess- und Balancebegriffe (intern)
 

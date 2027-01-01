@@ -55,7 +55,8 @@ Vollständige Referenztabellen für Coding-Aufgaben, von Hand gepflegt (keine au
 | Aspekt | Wert |
 |---|---|
 | **Levelup-Kosten (alle außer CC)** | 25 Rg (flat, `game.build.levelup_regolith_flat`) |
-| **Levelup-AP (alle außer CC)** | Ziel-Lv1/2/3/4/5 = 4/6/8/10/12 AP (`ap_for_levelup` in `reference.json` plus `game.build.levelup_ap_step` = 2 je weiterer Stufe, seit 2026-12-30); Kolonialdenkmal 8 AP |
+| **Levelup-AP Fokus-Gebäude** (Labor, Hangar, Cantina) | Ziel-Lv1/2/3/4/5 = 5/7/9/11/13 AP (`game.build.focus_building_ap`, seit 2026-12-31) |
+| **Levelup-AP übrige Gebäude** (außer CC) | Ziel-Lv1/2/3 = 4/5/6 AP (`ap_for_levelup` in `reference.json` plus `game.build.levelup_ap_step` = 1 je weiterer Stufe, seit 2026-12-31); Kolonialdenkmal 8 AP |
 | **CC-Levelup-AP** | Ziel-Lv2/3/4/5 = 8/12/16/20 AP (seit 2026-12-30, vorher 8/16/24/32; `buildings.commandCenter.cc_upgrade_ap_by_level`) |
 | **Platzieren (Neubau)** | Errichtungskosten + 25 Rg für Stufe 1, in einer Zahlung beim Platzieren, dazu 1 AP (zählt schon für Stufe 1); Ausbau 0→1 danach nur AP |
 | **CC-Levelup-Kosten** | Ziel-Level × 30 Rg (Lv2/3/4/5 = 60/90/120/150 Rg, `cc_upgrade_regolith_per_level`) |
@@ -119,7 +120,7 @@ Jede Kenntnis hängt an genau einem eigenen Gebäude (Stufe 1 reicht); das Analy
 
 | Kenntnis | Gebäude | Levelup-AP (Lv1→5) | Σ AP | Trust/Lv | Effekt |
 |---|---|---|---|---|---|
-| **construction** | Kommandozentrale | 8/11/14/18/21 | 72 AP | 0 | Gebäude-Levelup-AP: Lv2 −1, Lv4 −1 (Σ −2 AP, `ap_cost_reduction_per_lv`), nur auf Levelups ≥ `game.min_discountable_cost_ap` (6), praktisch nur CC |
+| **construction** | Kommandozentrale | 8/11/14/18/21 | 72 AP | 0 | Gebäude-Levelup-AP: Lv2 −1, Lv4 −1 (Σ −2 AP, `ap_cost_reduction_per_lv`), nur auf Levelups ≥ `game.min_discountable_cost_ap` (6): CC, Fokus-Gebäude ab Ziel-Lv2, übrige Gebäude ab Ziel-Lv3 |
 | **cartography** | Hangar | 8/11/14/18/21 | 72 AP | 0 | ab Lv2: Missionen mit Entfernung ≥ 3 kosten −1 AP (`mission_ap_reduction`, Untergrenze `game.action_min_cost_ap` = 1); ab Lv4: erste Erkundung je Sol kostenlos (`free_explore_from_level`) |
 | **geology** | Harvester | 8/11/14/18/21 | 72 AP | 0 | Harvester +3/+3/+2/+2/+2 Rg/Sol |
 | **agronomy** | Agrardom | 8/11/14/18/21 | 72 AP | +1 | Agrardom +1/+2/+2/+1/+1 Or/Sol |
@@ -347,10 +348,10 @@ Aus `game/src/data/config/missions.ts` → `catalog[*].difficulties`. Jede Missi
 | **Advisor Rang 1** | +1 AP |
 | **Advisor Rang 2** | +1 AP |
 | **Advisor Rang 3** | +2 AP |
-| **Vertrauens-AP** | −2 / −1 / 0 / +1 / +2 je Stufe (Abschnitt 14) |
+| **Vertrauens-AP** | −2 / −1 / 0 / +2 / +3 je Stufe (Abschnitt 14) |
 | **Krankheitswelle** | −1 AP für 5 Sol (`game.encounter.plague.debuff_sols`; `game.encounter.plague.ap_reduction`; 0 bei Devas Drill-Puffer) |
 
-Pool = `max(0, base + Σ Berater + Vertrauens-AP − Krankheitswellen-AP)` (`apTotal()`, alle Summanden einzeln ausgewiesen). Sol 0 (Baumeister R1): 5; Phase-1-Ende (2 × R1): 6; **Maximum** 4 + 4 × 2 + 2 (Euphorisch) = 14 AP/Tick theoretisch.
+Pool = `max(0, base + Σ Berater + Vertrauens-AP − Krankheitswellen-AP)` (`apTotal()`, alle Summanden einzeln ausgewiesen). Sol 0 (Baumeister R1): 5; Phase-1-Ende (2 × R1): 6; **Maximum** 4 + 4 × 2 + 3 (Euphorisch) = 15 AP/Tick theoretisch.
 
 ### Deckel je Ziel und Sol
 | Ziel | `base` | + Fach-Deckel | wirksam ohne / R1 / R2 / R3 |
@@ -363,7 +364,8 @@ Pool = `max(0, base + Σ Berater + Vertrauens-AP − Krankheitswellen-AP)` (`apT
 ### AP-Kosten
 | Aktion | Kosten (AP, gemeinsamer Pool) | Config |
 |---|---|---|
-| Ausbaustufe Ziel-Lv1–5 (alle außer CC, Denkmal) | 4/6/8/10/12 (`construction` −1 ab Lv2, −2 ab Lv4, erst ab 6 AP) | `ap_for_levelup` (`reference.json`), `game.build.levelup_ap_step` |
+| Ausbaustufe Fokus-Gebäude, Ziel-Lv1–5 | 5/7/9/11/13 (`construction` wie unten) | `game.build.focus_building_ap` |
+| Ausbaustufe übrige Gebäude, Ziel-Lv1–3 (außer CC, Denkmal) | 4/5/6 (`construction` −1 ab Lv2, −2 ab Lv4, erst ab 6 AP) | `ap_for_levelup` (`reference.json`), `game.build.levelup_ap_step` |
 | Kolonialdenkmal | 8 | `ap_for_levelup` (`reference.json`) |
 | CC Ziel-Lv2/3/4/5 | 8/12/16/20 (`construction` −1 ab Lv2, −2 ab Lv4) | `buildings.commandCenter.cc_upgrade_ap_by_level` |
 | Kenntnis-Levelup Lv1–5 | 8/11/14/18/21 (Labor −1 ab Lv3, −2 ab Lv5) | `knowledge.*.levelup_costs` |
@@ -507,6 +509,8 @@ Stand T59 (2026-11-14, Skala 0–100, Werte gegenüber der alten Skala halbiert)
 | `story_concern_failed` | −1 | Cantina-Anliegen gescheitert |
 | `merchant_trust_boost` | +8, klingt ab | Händler-Item „Vertrauensschub“ (600 Cr, `game.merchant.items.trust_boost`), Profil `merchant_boost` |
 
+**Heimatkanal** (`game.trust.home_channel`, seit 2027-01-01, gemessen in M56d): je Stufe der Uplink-Station +3 Vertrauen für 10 Sole, in dieser Zeit keine Relaisvergütung (45 Cr je Stufe und Sol). Danach klingt das Vertrauen über 5 Sole ab (Stufe 1: 3/2/2/1/1, Stufe 2: 5/4/3/2/1, Stufe 3: 8/6/5/3/2). Erneut möglich 10 Sole nach dem Ende.
+
 Gebäude-Rückbau und Handel-blockiert lösen kein Vertrauens-Ereignis aus (keine Keys in Config).
 
 **Stapel-Regel:** gleicher Key im selben Sol zählt nur einmal (stärkster gewinnt); derselbe Key in verschiedenen Solen addiert sich, solange die Nachwirkungen überlappen.
@@ -523,7 +527,7 @@ Gebäude-Rückbau und Handel-blockiert lösen kein Vertrauens-Ereignis aus (kein
 ## 14. Vertrauen: Skala, Quellen, Stufen (T59)
 
 ```
-Vertrauen = clamp(base + Σ Gebäude + Σ Kenntnisse + Ereignisse + Hunger, min, max)
+Vertrauen = clamp(base + Σ Gebäude + Σ Kenntnisse + Ereignisse + Heimatkanal + Hunger − Heimweh, min, max)
           = clamp(50 + … , 0, 100)
 ```
 
@@ -535,16 +539,16 @@ Kein angesparter Bestand: jeden Sol neu berechnet (`trustBreakdown()`). Start = 
 | Aufruhr (`riot`) | 0–14 | −2 |
 | Unruhig (`restless`) | 15–39 | −1 |
 | Stabil (`stable`) | 40–59 | 0 |
-| Zufrieden (`content`) | 60–79 | +1 |
-| Euphorisch (`euphoric`) | 80–100 | +2 |
+| Zufrieden (`content`) | 60–79 | +2 |
+| Euphorisch (`euphoric`) | 80–100 | +3 |
 
 ### Statische Quellen (je Stufe bzw. Einheit)
 | Quelle | Config | Betrag | Maximum |
 |---|---|---|---|
 | Krankenstation (max 3) | `buildings.infirmary.trust_per_lv` | +3 | +9 |
 | Cantina (max 3) | `buildings.bar.trust_per_lv` | +2 | +6 |
-| Religiöse Stätte (max 1) | `buildings.temple.trust_per_lv` | +2 | +2 |
-| Kolonialdenkmal (max 1) | `buildings.monument.trust_per_lv` | +2 | +2 |
+| Religiöse Stätte (max 1) | `buildings.temple.trust_per_lv` | +8 | +8 |
+| Kolonialdenkmal (max 1) | `buildings.monument.trust_per_lv` | +10 | +10 |
 | Leitstelle (max 3) | `buildings.securityHub.trust_per_lv` | +1 | +3 |
 | Agronomie (max 5) | `knowledge.agronomy.trust_per_lv` | +1 | +5 |
 | Gesundheit (max 5) | `knowledge.health.trust_per_lv` | +2 | +10 |
@@ -554,6 +558,9 @@ Kein angesparter Bestand: jeden Sol neu berechnet (`trustBreakdown()`). Start = 
 
 ### Hunger (`game.food`)
 Strafe = −max(`hunger_base_malus`, min(gerundet Unversorgte / Bedarf × `hunger_share_malus`, hungrige Sole in Folge × `hunger_malus_per_sol`)). Obergrenze: ein Viertel unversorgt −15, die Hälfte −30, alle −60. Steigerung: höchstens −10 im 1. Sol, −20 im 2., −30 im 3. Endet mit dem ersten satten Sol.
+
+### Heimweh (`game.trust.homesickness`)
+−1 Vertrauen je volle 10 Sole der Mission (Sol 50: −5, Sol 100: −10). Geht nicht von selbst zurück.
 
 ### Schwellen
 | Schwelle | Wert | Config |

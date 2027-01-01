@@ -1,5 +1,5 @@
 <script lang="ts">
-	// "So funktioniert ein Run": the rules of a run as a popup with four cards to page through, on the lobby only.
+	// "So funktioniert ein Run": the rules of a run as cards in a popup, on the lobby only.
 	import { Carousel } from '#lib/carousel.svelte.ts';
 	import MobileSheet from '#lib/components/MobileSheet.svelte';
 	import ResText from '#lib/components/ResText.svelte';
@@ -11,12 +11,7 @@
 		onclose
 	}: { rules: Record<'sols' | 'deadline' | 'trust' | 'debt', number>; open: boolean; onclose: () => void } = $props();
 
-	const CARDS = [
-		{ key: 'colony', picture: 'command-center' },
-		{ key: 'sol', picture: 'harvester' },
-		{ key: 'phases', picture: 'uplink-station' },
-		{ key: 'fail', picture: 'infirmary' }
-	];
+	const CARDS = ['colony', 'sol', 'phases', 'focus', 'upkeep', 'fail'];
 	const carousel = new Carousel(CARDS.length);
 	const numbers = $derived({ ...rules, debt: rules.debt.toLocaleString(locale) });
 
@@ -44,11 +39,11 @@
 	>
 		<div class="carousel-viewport">
 			<div class="carousel-track" style={carousel.trackStyle}>
-				{#each CARDS as card, i (card.key)}
+				{#each CARDS as card, i (card)}
 					<article class="guide-card" inert={i !== carousel.index}>
-						<img src="/img/buildings/{card.picture}.webp" alt="" />
-						<h3>{t(`lobby.guide_${card.key}_title`)}</h3>
-						{#each t(`lobby.guide_${card.key}_text`, numbers).split('\n') as line (line)}
+						<img src="/img/guide/{card}.webp" alt="" />
+						<h3>{t(`lobby.guide_${card}_title`)}</h3>
+						{#each t(`lobby.guide_${card}_text`, numbers).split('\n') as line (line)}
 							<p class:bullet={line.startsWith('•')}><ResText text={line} /></p>
 						{/each}
 					</article>
@@ -57,12 +52,12 @@
 		</div>
 		<div class="card-actions">
 			<div class="carousel-dots">
-				{#each CARDS as card, i (card.key)}
+				{#each CARDS as card, i (card)}
 					<button
 						class="carousel-dot"
 						class:carousel-dot--active={i === carousel.index}
 						onclick={() => carousel.goTo(i)}
-						aria-label={t(`lobby.guide_${card.key}_title`)}
+						aria-label={t(`lobby.guide_${card}_title`)}
 					></button>
 				{/each}
 			</div>

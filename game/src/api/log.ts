@@ -18,6 +18,7 @@ const NEXUS_EVENTS = new Set<EventName>([
   'run.nexus_warning_sol50',
   'run.nexus_supply_drop',
   'run.nexus_trust_critical',
+  'run.nexus_home_channel',
   'run.nexus_notice_sol50',
   'run.nexus_sanction_sol65',
   'run.nexus_sanction_fee',
@@ -266,6 +267,8 @@ function describe(e: Event, t: Translate, texts: Texts, lab: boolean): Segment[]
         amount('CR', num(p.total)),
         seg(t('comm_log.seg_received')),
       ];
+    case 'colony.home_channel_opened':
+      return [seg(desc('home_channel_opened'))];
     case 'colony.stipend_purchased':
       return [
         seg(`${t('colony.stipend_button')} (${p.tier ? t(`colony.stipend_tier_${str(p.tier)}`) : '?'}): `),

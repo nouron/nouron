@@ -201,9 +201,11 @@ export function visibleObjectives(b: BotSession): string[] {
   return b.state.run.objectives.filter((_, i) => progress.objectives?.[i]?.revealed).map((o) => o.taskKey);
 }
 
-export const firstCard = (b: BotSession): string | null => b.state.run.objectives[0]?.taskKey ?? null;
+/** The card a one-card player works on: the first that is not fulfilled yet (owner 2026-12-31). */
+export const currentCard = (b: BotSession): string | null =>
+  b.state.run.objectives.find((o) => o.completedAt === null)?.taskKey ?? null;
 export const preparesFor = (b: BotSession, task: string): boolean =>
-  b.profile.horizon > 1 && (!b.profile.oneCard || firstCard(b) === task);
+  b.profile.horizon > 1 && (!b.profile.oneCard || currentCard(b) === task);
 export const activeObjective = (b: BotSession, task: string): boolean =>
   visibleObjectives(b).includes(task) &&
   b.state.run.objectives.some((o) => o.taskKey === task && o.completedAt === null);

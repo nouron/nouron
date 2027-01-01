@@ -2,7 +2,15 @@
 import { buildingById, config } from '../src/data.ts';
 import { apTotal } from '../src/rules/ap.ts';
 import { levelupAp as levelupApAt, placementCost, reservesFirstLevel } from '../src/rules/economy.ts';
-import { BIO_FACILITY, COMMAND_CENTER, HANGAR, HOUSING, SCIENCELAB, UPLINK_STATION } from '../src/rules/ids.ts';
+import {
+  BIO_FACILITY,
+  COMMAND_CENTER,
+  HANGAR,
+  HOUSING,
+  SCIENCELAB,
+  TRADING_POST,
+  UPLINK_STATION,
+} from '../src/rules/ids.ts';
 import { curveYield } from '../src/rules/knowledge.ts';
 import { foodNeed } from '../src/rules/tick.ts';
 import * as l from './legacy.ts';
@@ -115,7 +123,7 @@ function capture(b: BotSession) {
     lambdaAp: b.lambdaAp ?? weights.lambda_ap_start,
     advisors: b.state.advisors.length,
     objectives,
-    onlyCard: b.profile.oneCard ? w.firstCard(b) : null,
+    onlyCard: b.profile.oneCard ? w.currentCard(b) : null,
     prices: {
       credits: price.credits * (1 + b.profile.savingsAggressiveness) * scarcity(creditDemand, w.credits(b)),
       organics: price.organics * scarcity((foodNeed(b.state) + provisionsPerSol(b)) * 3, w.organics(b)),
@@ -252,6 +260,8 @@ function upgradeValue(b: BotSession, ctx: Ctx, row: w.Row): Estimate {
   }
   if (id === ctx.openingBuildingId && ctx.sol <= weights.opening_bias_until_sol)
     terms['opening'] = weights.opening_bias;
+  // Every level opens another discount, which only a trading player counts on.
+  if (id === TRADING_POST && b.profile.compounds === 'trade') terms['trade'] = weights.w_tier;
   const trust = byId(config.buildings, id)?.trust_per_lv ?? 0;
   if (trust > 0) terms['trust'] = trust * ctx.prices.trust;
   const unlocked = unlock(b, ctx, id, target);

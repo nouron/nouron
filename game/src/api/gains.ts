@@ -88,6 +88,8 @@ const FIELD_GAINS: FieldGains<BuildingConfig> = {
       percent: true,
     },
   ],
+  plague_ap_mitigation: [{ total: (level, ap) => -from(1, ap)(level), text: 'illness_ap' }],
+  plague_sols_shorter_per_level: [{ total: (level, sols) => -level * sols, text: 'illness_sols' }],
   sp_loss_mitigation_pct: [
     { total: (level, share) => -from(1, percent(share))(level), text: 'storm_damage', percent: true },
   ],
@@ -187,6 +189,7 @@ const OTHER_GAINS: Partial<Record<number, Gain[]>> = {
   ],
   [UPLINK_STATION]: [
     { total: (level) => level * game.credits.relay_bonus_per_uplink_level, text: 'credits', cls: 'Cr' },
+    { total: (level) => level * game.trust.home_channel.trust_per_uplink_level, text: 'home_channel' },
     { total: from(game.finds.free_scan_uplink_level, 1), text: 'free_scan' },
     { total: perLevel(game.economy.delayed_import_delivery_ticks), text: 'import_time', figure: true },
     { total: from(1, 1), text: 'nexus_import', unlock: true },

@@ -146,20 +146,28 @@ function rollPlague(state: GameState, ramp: number): boolean {
   const reason = state.hunger.streak >= 3 ? 'hunger' : state.resources.trust < rules.trust_below ? 'trust' : 'chance';
   if (state.plague && state.plague.untilTick >= state.tick) return false;
 
-  const { plague_risk_reduction_pct_per_level: perLevel, plague_risk_reduction_cap: cap } = config.buildings.infirmary;
+  const {
+    plague_risk_reduction_pct_per_level: perLevel,
+    plague_risk_reduction_cap: cap,
+    plague_ap_mitigation: milder,
+    plague_sols_shorter_per_level: shorter,
+  } = config.buildings.infirmary;
   const [infirmary] = state.buildings
     .filter((b) => b.buildingId === INFIRMARY && !isBroken(b))
     .sort((a, b) => a.instanceId - b.instanceId);
   const health = reduction(config.game.health_plague_risk_reduction_per_lv, knowledgeLevel(state, 'health'));
-  const cut = Math.min(cap, (infirmary?.level ?? 0) * perLevel + health);
+  const level = infirmary?.level ?? 0;
+  const cut = Math.min(cap, level * perLevel + health);
   // Grouped as in PHP, so that the last bit of the float agrees.
   const base = reason === 'chance' ? rules.base_chance : rules.chance_per_sol_when_emergent;
   const chance = base * ((1 - cut) * ramp);
   if (roll(state, 179424673n, 32416187n) >= chance) return false;
   const buffered = useDrillBuffer(state);
+  const sols = Math.max(1, rules.debuff_sols - level * shorter - (buffered ? 1 : 0));
   state.plague = {
-    untilTick: state.tick + (buffered ? Math.max(1, rules.debuff_sols - 1) : rules.debuff_sols),
-    apReduction: buffered ? 0 : rules.ap_reduction,
+    // This Sol is still to be played, so it is the first one of the wave.
+    untilTick: state.tick + sols - 1,
+    apReduction: buffered ? 0 : Math.max(0, rules.ap_reduction - (level > 0 ? milder : 0)),
   };
   state.trustEvents.push({ tick: state.tick, type: 'colony_threatened' });
   record(state, 'encounter.plague_triggered', {

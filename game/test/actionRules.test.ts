@@ -332,7 +332,7 @@ describe('research and end of Sol', () => {
     build(state, BAR, 0);
     const bar = state.buildings.find((b) => b.buildingId === BAR);
     if (!bar) throw new Error('no bar');
-    Object.assign(bar, { tileX: 1, tileY: -1, apSpent: 3 });
+    Object.assign(bar, { tileX: 1, tileY: -1, apSpent: 4 });
     const result = ok(state, { type: 'invest', buildingId: BAR, instanceId: 1, ap: 1 });
     expect(result.info).toEqual({ applied: 1, leveledUp: true });
     expect(result.state.buildings.find((b) => b.buildingId === BAR)?.level).toBe(1);

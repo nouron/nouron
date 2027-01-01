@@ -5,6 +5,7 @@ import {
   delayedImport,
   findFlight,
   haggle,
+  homeChannelWanted,
   investFind,
   mayTrade,
   needsHousing,
@@ -21,6 +22,7 @@ import { utilityRules } from '../bot/utility.ts';
 import * as w from '../bot/world.ts';
 import { config } from '../src/data.ts';
 import { storyFigure } from '../src/rules/cantina.ts';
+import { placementCost } from '../src/rules/economy.ts';
 import { BAR, BIO_FACILITY, COMMAND_CENTER, HANGAR, HOUSING, UPLINK_STATION } from '../src/rules/ids.ts';
 import { nextTrust, organicsBalance } from '../src/rules/tick.ts';
 import type { GameState } from '../src/state.ts';
@@ -229,6 +231,66 @@ describe('compounds for the hospital and the security hub', () => {
     expect(await wants('import_compounds_for_building', 0, w.PATH_IDS)).not.toBeNull();
   });
 
+  it('go where the play style wants them first, and the rest waits', async () => {
+    const { infirmary, securityHub, temple, monument, tradingPost } = config.buildings;
+    const placed = async (style: string, standing: number[], compounds = 30) => {
+      const bot = await settled('task_colony_prosperity', compounds, `focus${style}`);
+      for (const t of bot.state.tiles) t.isColonyZone = true;
+      stand(bot, standing);
+      await bot.persist();
+      const when = (name: string) =>
+        rules(bot.profile)
+          .find((r) => r.name === name)
+          ?.when(bot);
+      const knowledge = await when('place_knowledge_building');
+      const any = await when('place_building');
+      const extra = (any as { building: { building_id: number } } | null)?.building.building_id ?? 0;
+      return {
+        first: (knowledge as { buildingId: number } | null)?.buildingId ?? null,
+        trust: (await trustBuilding(bot))?.building.building_id ?? null,
+        other: placementCost(extra || HOUSING).compounds > 0 ? extra : null,
+      };
+    };
+    const crisis = [securityHub.id, infirmary.id];
+    const all = w.PATH_IDS;
+    expect((await placed('', all)).first).toBe(securityHub.id);
+    expect(await placed('+none', all)).toEqual({ first: null, trust: null, other: null });
+    expect((await placed('+trade', all)).first).toBe(tradingPost.id);
+    expect((await placed('+trade', all)).trust).toBeNull();
+    expect((await placed('+trade', [...all, tradingPost.id])).first).toBe(securityHub.id);
+    expect((await placed('+trust', all)).first).toBe(temple.id);
+    expect((await placed('+trust', [...all, temple.id])).first).toBe(monument.id);
+    expect((await placed('+trust', [...all, temple.id, monument.id])).first).toBe(securityHub.id);
+    expect(await placed('+late', [BAR])).toEqual({ first: null, trust: null, other: null });
+    expect((await placed('+late', all)).first).toBe(securityHub.id);
+    expect((await placed('+late', [...all, ...crisis])).trust).toBe(temple.id);
+  });
+
+  it('are kept while the play style still waits for its building, and sold by one that builds none', async () => {
+    const sells = async (style: string, standing: number[] = []) => {
+      const bot = await settled('task_trade_volume', 20, `default${style}`);
+      stand(bot, standing);
+      bot.state.cantina.offers = [];
+      offer(bot, 1, 4, 1);
+      return mayTrade(bot).length > 0;
+    };
+    expect(await sells('+late', [BAR])).toBe(false);
+    expect(await sells('+trade')).toBe(false);
+    expect(await sells('+none')).toBe(true);
+  });
+
+  it('pay for a trading post that the bot also finishes', async () => {
+    const bot = await settled('task_trade_volume', 25, 'focus+trade');
+    stand(bot, w.PATH_IDS);
+    await bot.persist();
+    for (let i = 0; i < 6; i++) {
+      await playSol(bot, utilityRules(bot));
+      await bot.nextSol();
+    }
+    const post = bot.state.buildings.find((b) => b.buildingId === config.buildings.tradingPost.id);
+    expect(post?.level ?? 0).toBeGreaterThan(0);
+  });
+
   it('call for housing as soon as only colonists are missing', async () => {
     const short = async (compounds: number, supply: number, profile = 'focus') => {
       const bot = await settled('task_trade_volume', compounds, profile);
@@ -372,23 +434,26 @@ describe('the crates of the supply drop', () => {
 });
 
 describe('the circle of friends', () => {
-  const talks = async (profile: string, first = 'task_cantina_circle') => {
+  const talks = async (profile: string, first = 'task_cantina_circle', firstDone = false) => {
     const bot = await colony('task_cantina_circle', profile);
     const { state } = bot;
     build(state, BAR, 1);
     state.apUsed.amount = 0;
     const [card] = state.run.objectives;
-    if (card && first !== card.taskKey) state.run.objectives = [{ ...card, taskKey: first }, card];
+    if (card && first !== card.taskKey)
+      state.run.objectives = [{ ...card, taskKey: first, completedAt: firstDone ? 20 : null }, card];
     state.run.phase2StartTick = 0;
     state.tick = 30;
     return cantinaCircle(bot) !== null;
   };
 
-  it('is worked on like every other card: always by focus, by default only as the first card', async () => {
+  it('is worked on like every other card: always by focus, by default only one card at a time', async () => {
     expect(await talks('focus')).toBe(true);
     expect(await talks('focus', 'task_trade_volume')).toBe(true);
     expect(await talks('default')).toBe(true);
     expect(await talks('default', 'task_trade_volume')).toBe(false);
+    // The next card moves up once the first is fulfilled (owner 2026-12-31).
+    expect(await talks('default', 'task_trade_volume', true)).toBe(true);
     expect(await talks('aimless')).toBe(false);
   });
 });
@@ -409,5 +474,40 @@ describe('a story guest', () => {
     state.cantina.story.asked = null;
     state.cantina.story.helped = ['founder'];
     expect(await storyGuest(bot)).toBeNull();
+  });
+});
+
+describe('the home channel', () => {
+  const wanted = async (profile: string, missing: number, credits = 5000) => {
+    const bot = await colony(null, profile);
+    const { state } = bot;
+    build(state, UPLINK_STATION, 1);
+    state.resources.credits = credits;
+    // Their upkeep is more than the subsidy alone pays.
+    state.advisors = [35, 36, 89, 92].map((id) => ({
+      personellId: id,
+      rank: 3,
+      activeTicks: 0,
+      lockedUntilTick: null,
+    }));
+    state.resources.organics = 5000;
+    // Trust that lies `missing` points below content with the next Sol.
+    const { base } = config.game.trust;
+    config.game.trust.base += 60 - missing - nextTrust(state);
+    const answer = homeChannelWanted(bot);
+    config.game.trust.base = base;
+    return answer;
+  };
+
+  it('is opened by a planning player when it lifts the colony to content', async () => {
+    expect(await wanted('default', 2)).toBe(true);
+    expect(await wanted('focus', 2)).toBe(true);
+    expect(await wanted('aimless', 2)).toBeNull();
+  });
+
+  it('is not opened when it is not needed, not enough or not affordable', async () => {
+    expect(await wanted('focus', 0)).toBeNull();
+    expect(await wanted('focus', 6)).toBeNull();
+    expect(await wanted('focus', 2, 0)).toBeNull();
   });
 });

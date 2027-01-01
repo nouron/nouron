@@ -16,7 +16,7 @@ Auf allen Gesteinsplaneten und -monden vorhanden.
 - Verwendung: Rohbaukosten für Gebäude
 - Startwert: 200 Rg (Frontier-Depot)
 
-**Narrativer Kontext:** Vor Ankunft des Spielers haben automatisierte Vorausmaschinen bereits einen Grundstock bereitgestellt. Der Spieler übernimmt eine vorbereitete, aber heruntergekommene Basis — kein leeres Stück Fels.
+**Narrativer Kontext:** Eine kleine Gruppe Kolonisten ist schon vor dem Direktor da. Sie hat Kommandozentrale, Harvester und Wohnhabitat aufgebaut und den ersten Vorrat angelegt (Owner 2026-12-31).
 
 ---
 

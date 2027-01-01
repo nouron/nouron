@@ -205,7 +205,18 @@ export const stateSchema = z.object({
     .default(null),
   /** Sols in a row without enough Organics, and the shortfall of the last one. */
   /** The sources behind `resources.trust` as of the last Sol change. */
-  trustParts: z.object({ base: int, buildings: int, research: int, events: int, hunger: int, total: int }).nullable(),
+  trustParts: z
+    .object({
+      base: int,
+      buildings: int,
+      research: int,
+      events: int,
+      hunger: int,
+      homesick: int.default(0),
+      channel: int.default(0),
+      total: int,
+    })
+    .nullable(),
   /** The workplaces have reached the supply cap at some Sol change. */
   supplyCapFull: z.boolean(),
   hunger: z.object({ streak: int, unfed: int, need: int }),

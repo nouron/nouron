@@ -25,6 +25,21 @@ Verfahren für jede Balancing- oder Pacing-Arbeit. Hintergrund: Am 2026-10-16 kr
 9. **Schwierigkeit zuerst per Bot.** Ist es schon für die Bots zu leicht, keinen Handtest vorschlagen (Owner 2026-12-22).
 10. **Entscheidungsdokument pflegen.** Neue Erkenntnis -> Zeile in "Messhistorie", geänderte Entscheidung -> Eintrag unter "Änderungen" mit Datum und Abhängigem. Entscheidungen des Owners dürfen sich ändern; jede hat Status (fest/vorläufig) und Auslöser. Eigene Deutungen als Annahme markieren, nie als Owner-Entscheidung.
 
+## Welche Stellschraube zu welchem Befund passt
+
+Aus dem früheren GDD (§13.7), am 2026-12-31 an den heutigen Stand angepasst. „Sockel“ sind Harvester und Agrardom.
+
+| Befund | zuerst ändern | nicht, weil |
+|---|---|---|
+| Regolith staut sich an | Baukosten anheben | Sockel senken: trifft auch die Instandhaltung und kann eine Verfallsspirale auslösen |
+| Regolith ist dauernd leer, Reparatur und Bau konkurrieren | Sockel anheben | Reparaturkosten senken: der Verfall verliert seine Bedeutung |
+| Verfall ist folgenlos | `decay_rate` anheben (trifft Regolith und AP zugleich) | Reparaturkosten anheben: trifft nur Regolith |
+| Instandhaltung ist spät zu leicht | weniger Zustand je Klick auf hohen Stufen (bisher nicht gebaut) | `decay_rate` überall anheben: trifft den Anfang am härtesten |
+| Ein Pfad hängt zurück | den eigenen Vorteil dieses Pfads stärken | Sockel oder Baukosten: sie wirken auf alle Pfade gleich |
+| Früh fehlt mehrere Sole lang Regolith | Startbestand, dann Errichtungspreise | Vorteile der Pfade: sie greifen dafür zu spät |
+| Phase 1 dauert zu lang (Ziel in GDD §15) | zuerst Bot-Fehler ausschließen, dann Startbestand | Vorrat der Vorkommen: er ist in Phase 1 nicht die Grenze |
+| Phase 1 ist zu kurz | AP-Deckel, danach Startbestand | Stufe 3 der Kommandozentrale zur Bedingung machen: sie gehört in Phase 2 |
+
 ## Messprotokoll
 
 **Wie viele Karten (Owner 2026-12-28):** 16 zum Ausprobieren, 32 (`--seeds=1,…,32`, 288 Läufe, etwa 8–26 Minuten) für alles, was danach entschieden oder gemergt wird, und immer beim Vergleich der Eröffnungen. Alte und neue Werte auf denselben Karten spielen und paarweise vergleichen (welche Läufe kippen in welche Richtung). Vorhandene Karten nicht neu rechnen, nur die fehlenden ergänzen.

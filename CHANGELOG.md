@@ -1,5 +1,18 @@
 # Changelog
 
+## 2027-01-01
+
+- **Heimatkanal (Owner):** Der Direktor kann die Leitung der Uplink-Station für zehn Sole den Kolonisten geben. Ihr Vertrauen steigt und klingt danach über fünf Sole ab, der Nexus zahlt in den zehn Solen keine Relaisvergütung (GDD §14).
+- **Heimweh und Vertrauen (Owner):** Je zehn Sole kostet das Heimweh der Kolonisten 1 Vertrauen. Dafür bringt Vertrauen mehr: Zufrieden gibt 2 statt 1 AP, Euphorisch 3 statt 2 AP. Die Religiöse Stätte hebt das Vertrauen um 8, das Kolonialdenkmal um 10 (vorher je 2). Gemessen in M54–M56d: Gezieltes Spiel gewinnt 71 bis 78 %, normales Spiel rund 30 % der Runs.
+- **Playtest-Bot:** Nutzt den Heimatkanal. Normales Spiel nimmt sich nach einem erfüllten Ziel das nächste vor.
+
+## 2026-12-31
+
+- **Playtest-Bot:** Neuer Regler für die Verwendung der Werkstoffe (keine Gebäude, Handelsposten, Tempel und Denkmal oder erst die Fokus-Gebäude). Den Handelsposten baut er damit auch fertig; 768 Läufe zeigen, dass keines der fünf Gebäude mit Werkstoffkosten einen Sieg wahrscheinlicher macht (Spec `2026-12-29-messung-funde-felder.md`, M52).
+- **GDD (Owner):** Der Zwiespalt zwischen Kolonisten und Nexus steht wieder ausformuliert in §15, der Ausbau ist als T71 in der ROADMAP eingeplant. Ein vollständiger Vergleich mit dem alten GDD hat weitere Absichten und Begründungen zurückgebracht; offene Punkte stehen in ROADMAP und Ideenpool, die Tabelle der Stellschrauben im Balance-Skill.
+- **„So funktioniert ein Run“ (Owner):** Neue Texte mit eigenen Karten für die Fokus-Gebäude und das Vertrauen. Jede der sechs Karten hat ein eigenes Erklärbild mit einem kleinen Astronauten, der auch für spätere Erklärungen gedacht ist (`docs/characters/guide_figure.md`).
+- **Ausbaukosten (Owner):** Labor, Hangar und Cantina kosten je Stufe 5/7/9/11/13 AP und liegen damit zwischen Kommandozentrale und übrigen Gebäuden. Diese kosten jetzt 4/5/6 statt 4/6/8 AP.
+
 ## 2026-12-30
 
 - **Nachfragen in der Cantina (Owner):** Auch Sorel, Aldra und die Fremde erzählen erst, wenn man nachfragt. Nach „Nachfragen“ steht in einem Satz, was das Gespräch gebracht hat, auch wenn es nichts war. Die Karte zeigt eine Erkundung mit Lenns Route jetzt als kostenlos an.

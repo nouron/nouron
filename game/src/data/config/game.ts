@@ -233,9 +233,13 @@ export default {
     // cost on placement (Owner rule 2026-09-25, T9) — see BuildingCostService.
     // CC scales separately (config/buildings.ts cc_upgrade_regolith_per_level).
     levelup_regolith_flat: 25,
-    // AP every level above the first costs more than the one before, for all buildings but the CC
+    // AP every level above the first costs more than the one before, for all buildings but the CC and
+    // the focus buildings; 2 -> 1 (Owner 2026-12-31: normal play lacked upgrade levels at the end)
     // (Owner 2026-12-30: later upgrades felt instant; the wish for constant costs is about Regolith).
-    levelup_ap_step: 2,
+    levelup_ap_step: 1,
+    // Lab, Hangar, Cantina stand between the CC and the rest because they matter more (Owner 2026-12-31).
+    // First level 5, not 6: with an engineer of rank 1 it still stands after two Sols, like 4 AP.
+    focus_building_ap: { first: 5, step: 2 },
 
     // Per-building per-Sol cap on AP invested toward a level-up
     // (Owner decision 2026-10-16): a time brake for Phase 1 that leaves Regolith
@@ -397,7 +401,7 @@ export default {
       base_chance: 0.005,
       chance_per_sol_when_emergent: 0.05, // instead of base_chance when hunger_streak≥3 or trust<trust_below
       trust_below: 15, // trust branch: band "riot" (T59)
-      debuff_sols: 5,
+      debuff_sols: 5, // the Sol it breaks out on counts
       ap_reduction: 1, // AP taken off the pool while active (absolute, AP scale 2026-11-13 §4)
     },
 
@@ -794,14 +798,20 @@ export default {
     min: 0,
     max: 100,
     base: 50,
+    // Homesickness (owner 2026-12-31): the longer the mission, the more trust the distance from home costs.
+    homesickness: { every_sols: 10, points: 1 },
+    // Home channel (owner 2027-01-01): the colonists get the Uplink line for `sols`, Nexus pays no relay fee
+    // meanwhile. The trust fades out over `fade_sols`, so that the player can build something lasting in time.
+    // Nexus needs the line for `pause_sols` after it. Trust and fee both grow with the station. Measured in M56d.
+    home_channel: { trust_per_uplink_level: 3, sols: 10, fade_sols: 5, pause_sols: 10 },
     // Bands, ascending; lower bound inclusive, each band runs up to the next one's min.
     // ap = absolute AP added to (or taken from) the colony pool.
     bands: [
       { key: 'riot', min: 0, ap: -2 },
       { key: 'restless', min: 15, ap: -1 },
       { key: 'stable', min: 40, ap: 0 },
-      { key: 'content', min: 60, ap: 1 },
-      { key: 'euphoric', min: 80, ap: 2 },
+      { key: 'content', min: 60, ap: 2 },
+      { key: 'euphoric', min: 80, ap: 3 },
     ],
     // Aftereffect profiles (T40): share of an event's delta per Sol of age (index 0 = the Sol it
     // takes effect). 'instant' = one Sol only. 'merchant_boost' turns +8 into 8, 6, 5, 3, 2.
