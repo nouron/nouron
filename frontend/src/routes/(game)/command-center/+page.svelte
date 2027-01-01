@@ -19,7 +19,7 @@
 		phaseProgress: { phase: number; criteria?: Task[]; objectives?: Task[] };
 		stipendTiers: { key: string; cost: number; trust: number }[];
 		homeChannel: {
-			status: 'ready' | 'open' | 'pause' | 'cut';
+			status: 'ready' | 'open' | 'pause' | 'cut' | 'asked';
 			sols_left: number;
 			next_sol: number;
 			trust: number;
@@ -37,8 +37,12 @@
 			sols_left: number;
 			trust_accepted: number;
 			trust_refused: number;
+			/** A yes would end the run with the next Sol. */
+			trust_risk: boolean;
 			terms: Record<'sols' | 'extra' | 'percent' | 'compounds' | 'organics', number>;
 		} | null;
+		/** Percent on top of every price after a refusal, else 0. */
+		nexusSurcharge: number;
 		nexusFavours: { kind: string; good: boolean; sols_left: number }[];
 		solLimit: number;
 		currentSol: number;
@@ -362,6 +366,8 @@
 								<p class="cc-card-hint">{plural('colony.home_channel_left', d.homeChannel.sols_left, 'sols')}</p>
 							{:else if d.homeChannel.status === 'cut'}
 								<p class="cc-card-hint cc-card-hint--warning">{t('colony.home_channel_cut', { sol: d.homeChannel.next_sol })}</p>
+							{:else if d.homeChannel.status === 'asked'}
+								<p class="cc-card-hint cc-card-hint--warning">{t('colony.home_channel_asked')}</p>
 							{:else if d.homeChannel.status === 'pause'}
 								<p class="cc-card-hint">
 									{t('colony.home_channel_pause', { sol: d.homeChannel.next_sol })}
@@ -376,7 +382,7 @@
 								{/if}
 								{#if d.homeChannel.debt_risk}<p class="cc-card-hint cc-card-hint--warning">{t('colony.home_channel_debt_warning')}</p>{/if}
 							{/if}
-							{#if !locked && d.homeChannel.status !== 'cut'}
+							{#if !locked && !['cut', 'asked'].includes(d.homeChannel.status)}
 								<p class="cc-chip-row">
 									<Res res="Cr" amount="−{d.homeChannel.relay}" />
 									<span class="ap-chip ap-chip--trust-pos">+{d.homeChannel.trust} {t('resources.res_trust')}</span>
@@ -461,6 +467,7 @@
 												>{t('colony.request_trust', { trust: trust < 0 ? `−${-trust}` : `+${trust}` })}</span
 											>
 										</p>
+										{#if yes && ask.trust_risk}<p class="cc-card-hint cc-card-hint--warning">{t('colony.trust_risk')}</p>{/if}
 										<Button disabled={busy} onclick={() => answer(yes)}>{t(yes ? 'colony.request_yes' : 'colony.request_no')}</Button>
 									</div>
 								{/each}
@@ -596,6 +603,7 @@
 				<strong><ResText text={t('colony.nexus_import_price_each', { price: row.price })} /></strong>
 			</p>
 			{#if sources}<p class="cc-card-hint">{t('colony.nexus_import_price_sources', { sources })}</p>{/if}
+			{#if d.nexusSurcharge}<p class="cc-card-hint--warning">{t('colony.nexus_import_surcharge', { percent: d.nexusSurcharge })}</p>{/if}
 			{#each d.nexusImport.advantage_view.hints as hint, i (i)}<p class="cc-card-hint"><ResText text={hint} /></p>{/each}
 			<p>{good === 4 ? t('command_center.import_now') : t('command_center.import_later', { sols: d.nexusImport.delivery_sols })}</p>
 			<label class="cc-amount">

@@ -6136,6 +6136,12 @@
       "tone": "neutral"
      },
      {
+      "label": "⟦colony.sol_report_request⟧",
+      "detail": "",
+      "tone": "warning",
+      "beat": true
+     },
+     {
       "label": "⟦colony.sol_report_sol_counter|{\"sol\":14,\"limit\":100}⟧",
       "detail": "",
       "tone": "neutral"

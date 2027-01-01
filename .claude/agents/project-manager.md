@@ -20,6 +20,7 @@ Stand, offene Tasks und Prioritäten stehen ausschließlich in `ROADMAP.md`, Ide
 - Nur Projektdokumente + Roadmap pflegen: `CHANGELOG.md`, `ROADMAP.md`, `docs/adr/`, `CLAUDE.md`. `docs/GDD.md` pflegt game-designer (nur lesen).
 - Keinen Produktionscode (TS, JS, CSS) schreiben.
 - Lang-Dateien (`game/src/data/lang/`) NICHT ändern.
+- Beim Neufassen oder Zusammenlegen eines Dokuments alt gegen neu abgleichen und im Bericht jede weggefallene Aussage mit Grund nennen.
 
 ## Wichtige Design-Constraints
 - Eine Kolonie pro Spieler (keine Kolonisierung, kein colonyShip)

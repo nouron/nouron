@@ -236,4 +236,4 @@ Risiken: Trifft ein Nachteil den Spieler nicht, ist die Absage geschenkt (+1). M
 
 Owner zum Zwischenstand: „die Zusage an den Nexus hat dann aber gar kein Vorteil für den Spieler.. hier könnte man doch sowas machen wie Lieferzeiten verkürzen ... oder extra versorgungsabwurfe mit direkt ins Koloniezentrum“. Und: „muss aber nicht alles jetzt sein“.
 
-Jede Anfrage hat deshalb einen Gefallen (Zusage) und einen Nachteil (Absage) zum selben Thema: Leitung, Lieferzeiten, Vorräte und Preise. Werte in `game.nexus_requests` und `docs/game-reference.md` §13, alle sind Annahmen. Bekannte Grenze: Öffnet der Spieler den Heimatkanal, nachdem nach der Leitung gefragt wurde, und sagt dann ab, spürt er die Sperre kaum.
+Jede Anfrage hat deshalb einen Gefallen (Zusage) und einen Nachteil (Absage) zum selben Thema: Leitung, Lieferzeiten, Vorräte und Preise. Werte in `game.nexus_requests` und `docs/game-reference.md` §13, alle sind Annahmen. Nach einem Review am selben Tag bleibt der Heimatkanal zu, solange der Nexus nach der Leitung fragt; ohne arbeitende Uplink-Station fragt er nicht danach.

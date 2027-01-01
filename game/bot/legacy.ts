@@ -22,6 +22,7 @@ import { storyFigure } from '../src/rules/cantina.ts';
 import { act, repairAp } from '../src/rules/actions.ts';
 import { creditsNet } from '../src/api/commandCenter.ts';
 import { fixedPrice, getAmount, negotiateChance } from '../src/rules/cantinaActions.ts';
+import { nexusPrice } from '../src/rules/nexusEffects.ts';
 import { foodNeed, nextTrust, organicsBalance, staffingShare } from '../src/rules/tick.ts';
 import type { Tile } from '../src/state.ts';
 import type { Answer, BotSession } from './session.ts';
@@ -659,18 +660,19 @@ function wantsCorvette(b: BotSession): boolean {
   );
 }
 
-function shipToRequest(b: BotSession): number | null {
+export function shipToRequest(b: BotSession): number | null {
   const money = w.credits(b);
   const { drone, freighter, corvette } = config.ships;
-  if (b.state.ships.length === 0) return hasFreeBayFor(b, 1) && money >= drone.nexus_cost ? drone.id : null;
+  if (b.state.ships.length === 0)
+    return hasFreeBayFor(b, 1) && money >= nexusPrice(b.state, drone.nexus_cost) ? drone.id : null;
   if (b.state.advisors.length < 3) return null;
   if (wantsCorvette(b)) {
-    if (money >= corvette.nexus_cost && hasFreeBayFor(b, 3)) return corvette.id;
+    if (money >= nexusPrice(b.state, corvette.nexus_cost) && hasFreeBayFor(b, 3)) return corvette.id;
     if (b.state.ships.some((s) => s.shipId === freighter.id)) return null;
   }
-  if (money >= freighter.nexus_cost && hasFreeBayFor(b, 2)) return freighter.id;
+  if (money >= nexusPrice(b.state, freighter.nexus_cost) && hasFreeBayFor(b, 2)) return freighter.id;
   if (b.state.ships.filter((s) => s.shipId === drone.id).length >= 2) return null;
-  return money >= drone.nexus_cost && hasFreeBayFor(b, 1) ? drone.id : null;
+  return money >= nexusPrice(b.state, drone.nexus_cost) && hasFreeBayFor(b, 1) ? drone.id : null;
 }
 
 // --- tiles ----------------------------------------------------------------

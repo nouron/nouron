@@ -6,7 +6,7 @@ import { record } from '../events.ts';
 import type { GameState } from '../state.ts';
 import { workingLevel } from './economy.ts';
 import { UPLINK_STATION } from './ids.ts';
-import { nexusFavour, relayFactor } from './nexusEffects.ts';
+import { nexusFavour, openRequest, relayFactor } from './nexusEffects.ts';
 
 /** Sols since the line was last handed over, or null if it never was. */
 function age(state: GameState): number | null {
@@ -43,6 +43,8 @@ export const relayIncome = (state: GameState): number =>
 
 export function openHomeChannel(state: GameState): void {
   if (workingLevel(state, UPLINK_STATION) < 1) throw new RuleError('uplink_required');
+  // Handing it over now would make both answers worthless.
+  if (openRequest(state)?.kind === 'relay') throw new RuleError('home_channel_asked');
   if (nexusFavour(state, 'relay') === false) throw new RuleError('home_channel_cut');
   if (channelReadyTick(state) > state.tick) throw new RuleError('home_channel_busy');
   const first = age(state) === null;

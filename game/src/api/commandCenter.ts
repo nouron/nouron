@@ -6,8 +6,7 @@ import { levelOf, standsBroken, workingLevel } from '../rules/economy.ts';
 import { COMMAND_CENTER, SCIENCELAB, SECURITY_HUB, TRADING_POST, UPLINK_STATION } from '../rules/ids.ts';
 import { channelOpen, channelReadyTick, channelTrust, relayIncome } from '../rules/homeChannel.ts';
 import { curveYield, knowledgeLevel } from '../rules/knowledge.ts';
-import { favourSolsLeft, nexusFavour, relayFactor } from '../rules/nexusEffects.ts';
-import { openRequest } from '../rules/nexusRequests.ts';
+import { favourSolsLeft, nexusFavour, openRequest, relayFactor } from '../rules/nexusEffects.ts';
 import { phaseProgress } from '../rules/solReport.ts';
 import { importDelay, tradeAdvantage, unitPrice } from '../rules/trade.ts';
 import { hungerTrust, nextTrust, organicsBalance } from '../rules/tick.ts';
@@ -198,13 +197,14 @@ function homeChannel(state: GameState, sol: number) {
   const level = workingLevel(state, UPLINK_STATION);
   const fee = (at: number) =>
     level * config.game.credits.relay_bonus_per_uplink_level * relayFactor({ ...state, tick: state.tick + at });
-  const relay = fee(1);
   const cut = nexusFavour(state, 'relay') === false;
   const ready = channelReadyTick(state);
   const next = { ...state, tick: state.tick + 1 };
   const opened = act(state, { type: 'openHomeChannel' });
-  const status = channelOpen(next) ? 'open' : cut ? 'cut' : ready > state.tick ? 'pause' : 'ready';
-  const without = -creditsNet(state) + relay;
+  const asked = openRequest(state)?.kind === 'relay';
+  const status = channelOpen(next) ? 'open' : asked ? 'asked' : cut ? 'cut' : ready > state.tick ? 'pause' : 'ready';
+  const without = -creditsNet(state) + fee(1);
+  const total = Array.from({ length: sols }, (_, i) => fee(i + 1)).reduce((sum, n) => sum + n, 0);
   return {
     status,
     // On the last Sol of the time the line already belongs to Nexus again with the next Sol change.
@@ -212,8 +212,9 @@ function homeChannel(state: GameState, sol: number) {
     next_sol: sol + Math.max(ready - state.tick, cut ? favourSolsLeft(state, 'relay') : 0),
     trust: level * per,
     fading: status === 'pause' ? channelTrust(next) : 0,
-    relay,
-    total: Array.from({ length: sols }, (_, i) => fee(i + 1)).reduce((sum, n) => sum + n, 0),
+    // On average: a favour may run out while the line is open.
+    relay: Math.round(total / sols),
+    total,
     sols,
     fade,
     pause,
@@ -228,11 +229,13 @@ function request(state: GameState) {
   const open = openRequest(state);
   if (!open || state.run.status !== 'active') return null;
   const rules = config.game.nexus_requests;
+  const yes = act(state, { type: 'answerRequest', accept: true });
   return {
     kind: open.kind,
     sols_left: open.solsLeft,
     trust_accepted: rules.trust_accepted,
     trust_refused: rules.trust_refused,
+    trust_risk: yes.ok && nextTrust(yes.state) < config.game.run.trust_fail_threshold,
     terms: {
       sols: rules.effect_sols,
       extra: rules.extra_delivery_sols,
@@ -280,6 +283,7 @@ function data({ session, t }: Ctx): Res {
       homeChannel: homeChannel(state, sol),
       nexusRequest: request(state),
       nexusFavours: favours(state),
+      nexusSurcharge: nexusFavour(state, 'supply') === false ? config.game.nexus_requests.surcharge_percent : 0,
       solLimit: limit,
       currentSol: sol,
       nexusDebt: state.run.nexusDebt,

@@ -1,6 +1,6 @@
 // T71: Nexus asks for something that hits the colonists. Both answers have a price and something to gain.
 import { describe, expect, it } from 'vitest';
-import { requestAnswer } from '../bot/legacy.ts';
+import { requestAnswer, shipToRequest } from '../bot/legacy.ts';
 import { namedProfile } from '../bot/profile.ts';
 import { scenario } from '../bot/scenario.ts';
 import { BotSession } from '../bot/session.ts';
@@ -15,7 +15,9 @@ import { requestShip } from '../src/rules/hangar.ts';
 import { openHomeChannel, relayIncome } from '../src/rules/homeChannel.ts';
 import { COMMAND_CENTER, HANGAR, UPLINK_STATION } from '../src/rules/ids.ts';
 import { newRun } from '../src/rules/newRun.ts';
-import { answerRequest, nexusRequests, openRequest } from '../src/rules/nexusRequests.ts';
+import { openRequest } from '../src/rules/nexusEffects.ts';
+import { answerRequest, nexusRequests } from '../src/rules/nexusRequests.ts';
+import { solReport } from '../src/rules/solReport.ts';
 import { nextTrust, trustBreakdown } from '../src/rules/tick.ts';
 import { importDelay, unitPrice } from '../src/rules/trade.ts';
 import type { GameState } from '../src/state.ts';
@@ -76,6 +78,33 @@ describe('asking', () => {
     }
   });
 
+  it('does not ask for a line that does not work', () => {
+    for (const tick of rules.ticks) {
+      const state = colony(tick);
+      state.buildings = state.buildings.filter((b) => b.buildingId !== UPLINK_STATION);
+      nexusRequests(state);
+      expect(openRequest(state)?.kind).not.toBe('relay');
+    }
+  });
+
+  it('never asks for the same thing twice in a row, whatever it has to skip', () => {
+    for (const seed of ['0', '1', '2']) {
+      const state = colony();
+      state.seed = seed;
+      state.buildings = state.buildings.filter((b) => b.buildingId !== UPLINK_STATION);
+      const kinds = rules.ticks.map((tick) => {
+        state.tick = tick;
+        nexusRequests(state);
+        const kind = openRequest(state)?.kind;
+        answerRequest(state, true);
+        return kind;
+      });
+      kinds.slice(1).forEach((kind, i) => {
+        expect(kind).not.toBe(kinds[i]);
+      });
+    }
+  });
+
   it('counts silence as a refusal without the thanks of the colonists', () => {
     const state = colony();
     nexusRequests(state);
@@ -129,6 +158,16 @@ describe('the line', () => {
     const no = answered('relay', false);
     expect(act(no, { type: 'openHomeChannel' })).toMatchObject({ ok: false, error: 'home_channel_cut' });
     expect(act(at(no, rules.effect_sols), { type: 'openHomeChannel' }).ok).toBe(true);
+  });
+});
+
+describe('the line while Nexus asks for it', () => {
+  it('stays with Nexus until the answer, so that no answer is wasted', () => {
+    const state = colony();
+    state.events.push({ tick: state.tick, event: 'run.nexus_request', area: 'run', params: { kind: 'relay' } });
+    expect(act(state, { type: 'openHomeChannel' })).toMatchObject({ ok: false, error: 'home_channel_asked' });
+    answerRequest(state, true);
+    expect(act(state, { type: 'openHomeChannel' }).ok).toBe(true);
   });
 });
 
@@ -215,6 +254,48 @@ describe('what the player sees', () => {
     });
   });
 
+  it('warns when a yes would end the run', async () => {
+    const risk = async (ships: number) => {
+      const call = await load((state) => {
+        ask('supply')(state);
+        for (let i = 0; i < ships; i++) state.trustEvents.push({ tick: 0, type: 'nexus_credit' });
+      });
+      const { nexusRequest } = (await call('GET', '/command-center')) as { nexusRequest: { trust_risk: boolean } };
+      const { creditTrustRisk } = await call('GET', '/hangar');
+      return [nexusRequest.trust_risk, creditTrustRisk];
+    };
+    expect(await risk(0)).toEqual([false, false]);
+    expect(await risk(30)).toEqual([true, true]);
+  });
+
+  it('says on the home channel card that the answer comes first', async () => {
+    const call = await load(ask('relay'));
+    expect((await call('GET', '/command-center')).homeChannel).toMatchObject({ status: 'asked' });
+  });
+
+  it('takes the badge off an answered request and does not count the own answer as unread', async () => {
+    const call = await load(ask('supply'));
+    const top = async () =>
+      (
+        (await call('GET', '/comm-log?tab=nexus')).entries as { event: string; badge: string | null; open: boolean }[]
+      ).find((e) => e.event === 'run.nexus_request');
+    expect(await top()).toMatchObject({ open: true, badge: de.comm_log.nexus_events.run.nexus_request.badge });
+    await call('POST', '/nexus/request', { accept: true });
+    expect((await call('GET', '/shell')).unread_nexus_count).toBe(0);
+    expect(await top()).toMatchObject({ open: false, badge: null });
+  });
+
+  it('names a new request and a blocked line in the Sol report', () => {
+    const labels = (before: GameState, after: GameState) =>
+      solReport(before, after, (key) => key).groups.flatMap((g) => g.lines.map((l) => `${l.label} ${l.detail}`));
+    const before = colony(first - 1);
+    const after = colony(first);
+    nexusRequests(after);
+    expect(labels(before, after).join()).toContain('colony.sol_report_request');
+    const no = answered('relay', false);
+    expect(labels(no, at(no, 1)).join()).toContain('colony.sol_report_relay_cut');
+  });
+
   it('blocks the home channel on the card after a no', async () => {
     const call = await load(ask('relay'));
     await call('POST', '/nexus/request', { accept: false });
@@ -256,6 +337,22 @@ describe('the playtest bot', () => {
       for (let i = 0; i < Math.ceil(surplus / 3); i++) state.trustEvents.push({ tick: 0, type: 'nexus_credit' });
     };
     expect(await answer('default', lower)).toEqual({ accept: false });
+  });
+
+  it('counts the surcharge when it looks at a ship', async () => {
+    const bot = await BotSession.boot(7, namedProfile('default', 'cantina', 'utility'));
+    const { state } = bot;
+    build(state, HANGAR, 1);
+    state.ships = [];
+    state.resources.credits = config.ships.drone.nexus_cost;
+    expect(shipToRequest(bot)).toBe(DRONE);
+    state.events.push({
+      tick: state.tick,
+      event: 'run.nexus_request_refused',
+      area: 'run',
+      params: { kind: 'supply' },
+    });
+    expect(shipToRequest(bot)).toBeNull();
   });
 
   it('agrees to everything without a plan', async () => {

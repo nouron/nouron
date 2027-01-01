@@ -9,6 +9,13 @@ interface Effect {
   age: number;
 }
 
+/** The request Nexus waits for, with the Sols left to answer it. */
+export function openRequest(state: GameState): { kind: RequestKind; solsLeft: number } | null {
+  const last = state.events.filter((e) => e.event.startsWith('run.nexus_request')).at(-1);
+  if (last?.event !== 'run.nexus_request') return null;
+  return { kind: last.params.kind, solsLeft: last.tick + config.game.nexus_requests.answer_sols - state.tick };
+}
+
 const ANSWERS = ['run.nexus_request_accepted', 'run.nexus_request_refused', 'run.nexus_request_lapsed'];
 
 /** The last answer to this kind of request, or null if there was none. */

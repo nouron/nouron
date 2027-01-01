@@ -41,6 +41,9 @@ Jede neue Spielmechanik braucht mindestens:
 - [ ] Kann der Spieler negative Werte für Ressourcen/Beträge schicken?
 - [ ] Kann er eine Einmal-Aktion wiederholen (Erkunden, Belohnung abholen)?
 - [ ] Bleibt der Spielstand nach einer verweigerten Aktion unverändert?
+- [ ] Bringt die Aktion das Versprochene auch, wenn das nötige Gebäude fehlt oder kaputt ist oder eine andere Wirkung schon läuft? Sonst darf sie nicht angeboten werden.
+- [ ] Warnt die Anzeige, wenn die Aktion den Run beendet (Vertrauen, Schulden)?
+- [ ] Zeigt die Anzeige („noch N Sole“, Preis, Dauer) genau das, was die Regel tut, auch am ersten und letzten Sol?
 
 ## Rabatt-/Kosten-Wiring-Checkliste (bei jeder Kenntnis-/Rabatt-Änderung auf einen bestehenden Kostenwert)
 Ein Anzeige-/Vorschau-Pfad kann unrabattiert bleiben, während der Ausführungs-Pfad korrekt ist.

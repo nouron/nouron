@@ -5,7 +5,7 @@ import type { EventName, EventParams } from '../events.ts';
 import type { GameState } from '../state.ts';
 import { freeSupply, workingLevel } from './economy.ts';
 import { channelOpen, channelTrust } from './homeChannel.ts';
-import { nexusTrust } from './nexusEffects.ts';
+import { nexusTrust, openRequest, relayFactor } from './nexusEffects.ts';
 import { SCIENCELAB, UPLINK_STATION } from './ids.ts';
 import { isRevealed } from './objectives.ts';
 import { phase1Criteria } from './run.ts';
@@ -242,8 +242,9 @@ function colony(before: GameState, after: GameState, events: Events, t: Translat
         lines.push({ label: t(`colony.${key}`), detail: `+${String(num(p[field]))} Cr`, tone: 'good' });
     }
   }
-  if (channelOpen(after) && workingLevel(after, UPLINK_STATION) > 0) {
-    lines.push({ ...plain(t('colony.sol_report_relay'), 'neutral'), detail: t('colony.sol_report_relay_channel') });
+  if (workingLevel(after, UPLINK_STATION) > 0 && (channelOpen(after) || relayFactor(after) === 0)) {
+    const reason = channelOpen(after) ? 'sol_report_relay_channel' : 'sol_report_relay_cut';
+    lines.push({ ...plain(t('colony.sol_report_relay'), 'neutral'), detail: t(`colony.${reason}`) });
   }
   const perRank: Partial<Record<string, number>> = config.game.advisor.upkeep;
   const upkeep = after.advisors.reduce((sum, a) => sum + (perRank[String(a.rank)] ?? 10), 0);
@@ -274,6 +275,9 @@ function runLines(before: GameState, after: GameState, sol: number, t: Translate
     lines.push(
       plain(t('colony.sol_report_objectives', { done, total: objectives.length }), done > 0 ? 'good' : 'neutral'),
     );
+  }
+  if (openRequest(after)?.solsLeft === config.game.nexus_requests.answer_sols) {
+    lines.push({ ...plain(t('colony.sol_report_request'), 'warning'), beat: true });
   }
   lines.push(plain(t('colony.sol_report_sol_counter', { sol, limit: config.game.run.tick_limit }), 'neutral'));
   return { key: 'run', title: t('colony.sol_report_group_run'), icon: 'flag', lines };

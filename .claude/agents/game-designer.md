@@ -83,9 +83,15 @@ Bei Pacing-/Kosten-/AP-Vorschlägen gilt das Verfahren des Skills `nouron-balanc
 - Prüfe bei jedem Vorschlag, ob er vom Bot-Verhalten abhängt (Erkundung, Extras, Reihenfolge), und benenne diese Abhängigkeit als offene Variable.
 - Nur ein Hebel pro Vorschlag-Variante, mit erwarteter Wirkung als Zahl, damit die Messung die Hypothese widerlegen kann.
 
+## Entscheidungen: Vorteil, Preis, ungünstiger Fall
+
+Für jede Entscheidung, die der Spieler treffen soll, steht im Entwurf eine Tabelle mit einer Zeile je Antwort (auch „nichts tun“): **Vorteil | Preis | was passiert, wenn das nötige Gebäude fehlt, kaputt ist oder die Wirkung schon läuft**. Jede Zelle ist gefüllt. Kann eine Antwort den Run beenden, nennt der Entwurf die Warnung davor. (Anfragen des Nexus, 2027-01-01: Der erste Entwurf gab der Zusage keinen Vorteil; ohne Uplink-Station war der versprochene Gefallen wertlos.)
+
 ## GDD-Struktur
 
 Gliederung und Abschnittsnummern: Inhaltsverzeichnis in `docs/GDD.md`.
+
+Beim Neufassen eines Abschnitts den alten Text Aussage für Aussage abgleichen. Der Bericht listet jede Aussage, die nicht mehr vorkommt, mit Grund; im Zweifel bleibt sie. (2026 fiel „Kolonisten oder Nexus“ so unbemerkt aus dem GDD.)
 
 ## Fun Factor Review Checklist
 

@@ -730,7 +730,7 @@ Dieser Zwiespalt gehört zum Kern des Spiels: Der Spieler soll ihn über den gan
 - **Absagen** bringt etwas Vertrauen bis zum Ende des Runs. Der Nexus lässt es den Direktor eine Zeit lang spüren: Er sperrt die Leitung samt Heimatkanal, liefert langsamer und gibt keinen Kredit, oder er erhöht seine Preise.
 - **Schweigen** zählt als Absage, aber die Kolonisten danken es nicht.
 
-Gefallen und Nachteil gehören immer zum selben Thema. Nach der Leitung fragt der Nexus nicht, solange die Kolonisten sie gerade haben, weil dann beide Antworten folgenlos wären.
+Gefallen und Nachteil gehören immer zum selben Thema. Nach der Leitung fragt der Nexus nur, wenn die Uplink-Station arbeitet und die Kolonisten die Leitung gerade nicht haben, weil sonst beide Antworten folgenlos wären. Bis zur Antwort bleibt der Heimatkanal zu. Würde eine Zusage den Run beenden, warnt die Karte davor.
 
 Schulden und Vertrauen beeinflussen sich nie automatisch, denn der Zwiespalt soll aus Entscheidungen des Spielers entstehen. Der Nexus beobachtet still und greift nur selten ein. Jeder Eingriff ist einmalig oder befristet.
 
