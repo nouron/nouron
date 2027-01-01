@@ -1,6 +1,6 @@
 <script module lang="ts">
-	// One advisor card (front: portrait, type, name, rank; back: the data and the actions). The advisor screen shows them in
-	// a carousel, the techtree opens one as a card and shows only its back, with a `link` to the advisor screen instead of the actions.
+	// One advisor card: portrait, rank, cost, hire or promote on the front; all data and the dismissal on the back. The advisor
+	// screen shows them in a carousel, the techtree opens one as a card.
 	import type { Gains } from '#lib/components/EntityInfo.svelte';
 	export type Advisor = {
 		id: number;
@@ -11,6 +11,7 @@
 		progress_pct: number;
 		next_rank_ticks: number | null;
 		is_max_rank: boolean;
+		promotion_cost: number | null;
 		is_unavailable: boolean;
 		unavailable_until_tick: number | null;
 		upkeep: number;
@@ -54,17 +55,14 @@
 	import { t } from '#lib/i18n.ts';
 	import { showToast } from '#lib/stores/toast.ts';
 	import '#lib/styles/advisors.css';
-	import '#lib/styles/flipcard.css';
+	import FlipCard from '#lib/components/FlipCard.svelte';
 
 	let {
 		slot,
 		current = true,
 		juniorUpkeep = 10,
-		link,
 		onapply
-	}: { slot: Slot; current?: boolean; juniorUpkeep?: number; link?: { href: string; label: string } | null; onapply?: (res: Result) => void } = $props();
-	// null: only the data, and nowhere to go yet.
-	const dataOnly = $derived(link !== undefined);
+	}: { slot: Slot; current?: boolean; juniorUpkeep?: number; onapply?: (res: Result) => void } = $props();
 
 	const rankLabel = (rank: number) => t(`advisors.ui_rank_${rank}`);
 	const ROLES = ['engineer', 'scientist', 'pilot', 'trader'];
@@ -80,12 +78,7 @@
 		trader: 'trader_female'
 	};
 
-	function portraitStyle(key: string) {
-		const p = PORTRAITS[key];
-		if (!p) return '';
-		const url = `/img/advisors/${p}`;
-		return `background-image: image-set(url('${url}.webp') 1x, url('${url}_lg.webp') 2x)`;
-	}
+	const portrait = (key: string) => (PORTRAITS[key] ? `/img/advisors/${PORTRAITS[key]}_lg.webp` : null);
 	function effects(s: Slot) {
 		const key = s.is_path_open
 			? ({ path_open_2: 'scientist', path_open_3: 'pilot', path_open_4: 'trader' } as Record<string, string>)[s.key]
@@ -97,6 +90,22 @@
 	const role = $derived(slot.preview_advisor_key ?? slot.key);
 	const typeName = $derived(ROLES.includes(role) ? t(`advisors.${role}`) : effects(slot));
 
+	// Button answers first ("Eingestellt ✓"), then the card switches to its new state.
+	let done = $state<{ label: string } | null>(null);
+	const a = $derived(slot.advisor);
+	const description = $derived(ROLES.includes(role) ? t(`advisors.${role}_desc`) : slot.desc);
+	const words = {
+		once: t('techtree.detail_effects_hire'),
+		more: t('techtree.detail_effects_rank'),
+		opened: t('advisors.ui_card_unlocks'),
+		opens: t('techtree.detail_unlocks_rank')
+	};
+	/** Sols in service missing for the promotion, and its price. */
+	const wait = $derived(Math.max(0, (a?.next_rank_ticks ?? 0) - (a?.active_ticks ?? 0)));
+	const price = $derived(a?.promotion_cost ?? 0);
+	/** There is somebody to hire or to promote. */
+	const canAct = $derived(!!done || (slot.state !== 'locked' && !slot.is_path_open && (!a || (!a.is_max_rank && a.next_rank_ticks !== null))));
+
 	// Credits on hand (header data): a hire the colony cannot pay marks its cost chip.
 	const credits = $derived($shell?.resource_bar_possessions?.[1]?.amount ?? Infinity);
 
@@ -104,8 +113,6 @@
 	let asking = $state(false); // stays true once asked, so the text does not vanish while the dialog leaves
 	// Locks hire/fire/promote while a request runs: a double click must not act twice.
 	let busy = $state(false);
-	// Button answers first ("Eingestellt ✓"), then the card switches to its new state.
-	let done = $state<{ label: string } | null>(null);
 	// Card flip: the old face turns away edge-on, the new state is applied, the new face turns back in.
 	let flip = $state<'out' | 'in' | null>(null);
 	// Whether the card shows its back (the data); the front is the portrait.
@@ -169,172 +176,136 @@
 
 <div
 	class="advisor-card"
-	class:advisor-card--locked={slot.state === 'locked'}
 	class:advisor-card--current={current}
 	class:advisor-card--flip-out={flip === 'out'}
 	class:advisor-card--flip-in={flip === 'in'}
 >
-	<div class="advisor-flip" class:advisor-flip--back={back} class:advisor-flip--flat={dataOnly} class:advisor-flip--instant={flip !== null}>
-	{#if !dataOnly}
-	<!-- Front: portrait, type, name and rank. Tap turns the card over to the data. -->
-	<div
-		class="advisor-face advisor-face--front"
-		role="button"
-		tabindex={back ? -1 : 0}
-		aria-label={t('advisors.ui_flip_details', { name: typeName })}
-		onclick={() => (back = true)}
-		onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), (back = true))}
+	<FlipCard
+		kind="personell"
+		picture={portrait(role)}
+		portrait
+		bind:back
+		title={typeName}
+		sub={a ? `${t('advisors.ui_card_rank')}: ${rankLabel(a.rank)}` : slot.state === 'locked' ? t('advisors.ui_locked_label') : t('advisors.ui_vacant')}
+		dim={slot.state === 'locked'}
+		actions={canAct ? main : undefined}
+		more={a ? dismissal : undefined}
 	>
-		<div class="advisor-portrait" style={portraitStyle(role)}>
-		{#if !PORTRAITS[role]}
-			<svg
-				class="advisor-portrait-placeholder"
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="1"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-				aria-hidden="true"
-			>
-				<circle cx="12" cy="8" r="4" />
-				<path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
-			</svg>
-		{/if}
-	</div>
-
-		<div class="card-caption">
-			<h3 class="card-caption__title kind-mark" style:--kind="var(--kind-personell)">{typeName}</h3>
-			<p class="card-caption__sub">
-				{slot.advisor
-					? rankLabel(slot.advisor.rank)
-					: slot.state === 'locked'
-						? t('advisors.ui_locked_label')
-						: t('advisors.ui_vacant')}
-			</p>
+		{#snippet front()}
 			{#if slot.advice}<p class="advisor-advice"><ResText text={slot.advice.text} /></p>{/if}
-		</div>
-		<i class="bi bi-arrow-repeat advisor-face__hint" aria-hidden="true"></i>
-	</div>
-	{/if}
-
-	<!-- Back: the data, with the portrait faintly behind. -->
-	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (the corner button turns it back by keyboard) -->
-	<div
-		class="advisor-face advisor-face--back"
-		inert={!back && !dataOnly}
-		onclick={(e) => !(e.target as HTMLElement).closest('button, a') && (back = false)}
-	>
-		<div class="advisor-ghost" style={portraitStyle(role)}></div>
-		{#if !dataOnly}
-			<button class="advisor-flipback plain" type="button" aria-label={t('advisors.ui_flip_back')} onclick={() => (back = false)}>
-				<i class="bi bi-arrow-repeat" aria-hidden="true"></i>
-			</button>
-		{/if}
-	<div class="advisor-info">
-		<h3 class="card-caption__title kind-mark" style:--kind="var(--kind-personell)" title={ROLES.includes(role) ? t(`advisors.${role}_desc`) : undefined}>
-			{ROLES.includes(role) ? t(`advisors.${role}`) : effects(slot)}
-		</h3>
-		{#if slot.is_path_open && slot.state !== 'locked'}
-			<p class="path-open-guidance"><ResText text={t('advisors.ui_path_guidance')} /></p>
-		{:else if ROLES.includes(role)}
-			{@const a = slot.advisor}
+			{#if slot.state === 'locked'}
+				<p class="advisor-note">
+					<i class="bi bi-lock" aria-hidden="true"></i>
+					<ResText
+						text={PREREQ[role]
+							? t('advisors.ui_locked_needs', { level: slot.cc_required, building: PREREQ[role].name })
+							: t('advisors.ui_cc_required', { level: slot.cc_required })}
+					/>
+				</p>
+			{:else if slot.is_path_open}
+				<p class="advisor-note"><ResText text={t('advisors.ui_path_guidance')} /></p>
+			{/if}
+			{#if a?.is_unavailable}<p class="advisor-note">{t('advisors.ui_inactive_until', { tick: a.unavailable_until_tick ?? '' })}</p>{/if}
+			{#if a && a.next_rank_ticks}
+				<div class="card-fact" style:--tone="var(--kind-personell)">
+					<span>{t('advisors.ui_until_rank', { rank: rankLabel(a.rank + 1) })}</span>
+					<span class="card-track" aria-hidden="true"><span style:width="{a.progress_pct}%"></span></span>
+					<strong>{t('techtree.progress_sols', { n: `${a.active_ticks} / ${a.next_rank_ticks}` })}</strong>
+				</div>
+			{/if}
 			<EntityInfo
 				self={typeName}
-				description={slot.desc}
-				required={PREREQ[role]
-					? [t('advisors.ui_card_requires_cc', { level: slot.cc_required }), PREREQ[role].name]
-					: [t('advisors.ui_card_requires_cc', { level: 1 })]}
+				description={a || slot.advice ? '' : description}
 				level={a?.rank ?? null}
 				showLevel={false}
-				gains={{ ...slot.gains, unlocks_now: [t(`advisors.unlock_${role}`), ...(slot.gains?.unlocks_now ?? [])] }}
-				words={{
-					once: t('techtree.detail_effects_hire'),
-					more: t('techtree.detail_effects_rank'),
-					opened: t('advisors.ui_card_unlocks'),
-					opens: t('techtree.detail_unlocks_rank')
-				}}
-			>
-				{#snippet rows()}
-					{#if a}
-						<div>
-							<dt>{t('advisors.ui_card_rank')}</dt>
-							<dd>{rankLabel(a.rank)}</dd>
-						</div>
-						<div>
-							<dt>{t('advisors.ui_ticks')}</dt>
-							<dd>{a.active_ticks}</dd>
-						</div>
-						{#if !a.is_max_rank}
-							<div>
-								<dt>{t('advisors.ui_card_next_rank')}</dt>
-								<dd>{rankLabel(a.rank + 1)} ({a.active_ticks}/{a.next_rank_ticks})</dd>
-							</div>
-						{/if}
-					{:else}
-						<div>
-							<dt>{t('advisors.dialog_hire')}</dt>
-							<dd><Res plain res="Cr" amount={slot.hire_cost} /></dd>
-						</div>
-					{/if}
-					<div>
-						<dt>{t('advisors.ui_card_upkeep')}</dt>
-						<dd><Res plain res="Cr" amount={a ? a.upkeep : juniorUpkeep} /></dd>
-					</div>
-				{/snippet}
-			</EntityInfo>
-			{#if a?.is_unavailable}
-				<p class="advisor-note">{t('advisors.ui_inactive_until', { tick: a.unavailable_until_tick ?? '' })}</p>
-			{/if}
-			<div class="advisor-actions">
-				{#if slot.state === 'locked'}
-					<p class="advisor-note advisor-note--locked">
-						<i class="bi bi-lock" aria-hidden="true"></i>
-						<ResText
-							text={PREREQ[role]
-								? t('advisors.ui_locked_needs', { level: slot.cc_required, building: PREREQ[role].name })
-								: t('advisors.ui_cc_required', { level: slot.cc_required })}
-						/>
-					</p>
-				{:else if link}
-					<a href={link.href} class="btn-link tile-action-btn tile-action-btn--secondary">{link.label} &rarr;</a>
-				{:else}
-					{#if done}
-						<button class="btn-hire btn-hire--full btn-hire--done" disabled>
-							<span>{done.label} <i class="bi bi-check-lg" aria-hidden="true"></i></span>
-						</button>
-					{:else if a}
-						{#if !a.is_max_rank && a.next_rank_ticks !== null}
-							<button
-								class="btn-hire btn-hire--full"
-								disabled={busy || a.active_ticks < a.next_rank_ticks}
-								onclick={doPromote}>{t('advisors.ui_promote')}</button
-							>
-						{/if}
-					{:else if slot.state === 'empty'}
-						{#if slot.dismissed_this_tick}<p class="advisor-note advisor-note--above">{t('advisors.error_dismissed_this_tick')}</p>{/if}
-						<button
-							class="btn-hire btn-hire--full"
-							disabled={busy || credits < slot.hire_cost || slot.dismissed_this_tick}
-							onclick={doHire}
-						>
-							<span>{t('advisors.dialog_hire')}</span>
-							<Res res="Cr" amount={slot.hire_cost} class={credits < slot.hire_cost ? 'hire-cost--short' : ''} />
-						</button>
-					{/if}
-					{#if a}
-						<div class="advisor-drawer">
-							<div><button class="btn-fire btn-fire--full" onclick={openDialog}>{t('advisors.dialog_fire')}</button></div>
-						</div>
-					{/if}
-				{/if}
-			</div>
-		{/if}
-	</div>
-	</div>
-	</div>
+				gains={{ effects: slot.gains?.effects }}
+				{words}
+				rows={upkeep}
+			/>
+		{/snippet}
+
+		<EntityInfo
+			self={typeName}
+			{description}
+			required={PREREQ[role]
+				? [t('advisors.ui_card_requires_cc', { level: slot.cc_required }), PREREQ[role].name]
+				: [t('advisors.ui_card_requires_cc', { level: 1 })]}
+			level={a?.rank ?? null}
+			showLevel={false}
+			gains={{ ...slot.gains, unlocks_now: [t(`advisors.unlock_${role}`), ...(slot.gains?.unlocks_now ?? [])] }}
+			{words}
+			{rows}
+		/>
+	</FlipCard>
 </div>
 
+{#snippet upkeep()}
+	<div>
+		<dt>{t('advisors.ui_card_upkeep')}</dt>
+		<dd><Res plain res="Cr" amount={a ? a.upkeep : juniorUpkeep} /></dd>
+	</div>
+{/snippet}
+{#snippet rows()}
+	{#if a}
+		<div>
+			<dt>{t('advisors.ui_card_rank')}</dt>
+			<dd>{rankLabel(a.rank)}</dd>
+		</div>
+		<div>
+			<dt>{t('advisors.ui_ticks')}</dt>
+			<dd>{a.active_ticks}</dd>
+		</div>
+		{#if !a.is_max_rank}
+			<div>
+				<dt>{t('advisors.ui_card_next_rank')}</dt>
+				<dd>{rankLabel(a.rank + 1)} ({a.active_ticks}/{a.next_rank_ticks})</dd>
+			</div>
+		{/if}
+	{:else if !slot.is_path_open}
+		<div>
+			<dt>{t('advisors.dialog_hire')}</dt>
+			<dd><Res plain res="Cr" amount={slot.hire_cost} /></dd>
+		</div>
+	{/if}
+	<div>
+		<dt>{t('advisors.ui_card_upkeep')}</dt>
+		<dd><Res plain res="Cr" amount={a ? a.upkeep : juniorUpkeep} /></dd>
+	</div>
+{/snippet}
+{#snippet main()}
+	{#if done}
+		<button class="btn-hire btn-hire--full btn-hire--done" disabled>
+			<span>{done.label} <i class="bi bi-check-lg" aria-hidden="true"></i></span>
+		</button>
+	{:else if a}
+		{#if !a.is_max_rank && a.next_rank_ticks !== null}
+			<button
+				class="btn-hire btn-hire--full"
+				disabled={busy || wait > 0 || credits < price}
+				onclick={doPromote}
+			>
+				<span class="promote">
+					{t('advisors.ui_promote')}
+					{#if wait > 0}<small>{wait === 1 ? t('advisors.ui_promote_wait_one') : t('advisors.ui_promote_wait', { n: wait })}</small>{/if}
+				</span>
+				{#if price > 0}<Res res="Cr" amount={price} class={credits < price ? 'hire-cost--short' : ''} />{/if}
+			</button>
+		{/if}
+	{:else if slot.state === 'empty'}
+		{#if slot.dismissed_this_tick}<p class="advisor-note advisor-note--above">{t('advisors.error_dismissed_this_tick')}</p>{/if}
+		<button
+			class="btn-hire btn-hire--full"
+			disabled={busy || credits < slot.hire_cost || slot.dismissed_this_tick}
+			onclick={doHire}
+		>
+			<span>{t('advisors.dialog_hire')}</span>
+			<Res res="Cr" amount={slot.hire_cost} class={credits < slot.hire_cost ? 'hire-cost--short' : ''} />
+		</button>
+	{/if}
+{/snippet}
+{#snippet dismissal()}
+	<button class="btn-fire btn-fire--full" onclick={openDialog}>{t('advisors.dialog_fire')}</button>
+{/snippet}
 
 <dialog class="advisor-dialog" bind:this={dialog}>
 {#if asking}
@@ -355,6 +326,11 @@
 		font-size: 0.95rem;
 		line-height: 1.45;
 		text-align: left;
+	}
+	.promote {
+		display: flex;
+		flex-direction: column;
+		line-height: 1.2;
 	}
 	:global(.hire-cost--short) {
 		background: var(--color-danger-bg) !important;

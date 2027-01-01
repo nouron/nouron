@@ -13,6 +13,7 @@
  *   items: [{ key, cat: 'b'|'k'|'s'|'a', band, col, row, ... }]  edges: [{ from, to, dashed, met }]
  *   tree.refresh();            // re-read describe()/status after data changed
  *   tree.clearSelection();     // panel closed
+ *   tree.setFilter(cat, animated) // only one category, packed tier by tier and without edges; null = everything
  *   tree.focusNode(key, {bottom}) // pan a node into the free area
  */
 (function (global) {
@@ -25,6 +26,11 @@
         NOTCH = 14,
         PITCH = 320,
         COL0 = 224;
+    // Filtered view: taller boxes, packed side by side below the tier name.
+    var FILTER_NH = 96,
+        FILTER_GAP = 20,
+        FILTER_HEAD = 40,
+        MORPH_MS = 650;
     var STRIPE = 10,
         ARROW_H = 22,
         ARROW_W = 14,
@@ -86,7 +92,8 @@
             dotsEl = opts.dots || null,
             rootEl = opts.root || stage;
         var labels = opts.labels || {};
-        // describe(item) -> { label, sub, path, status, pulse, mark }, re-read on refresh().
+        // describe(item) -> { label, sub, path, status, pulse, mark, progress, note }, re-read on refresh().
+        // progress: { left, right, part } = a line with text, bar and text instead of sub; note: replaces sub when filtered.
         // mark: small accent badge top-right (lab preview: progress from cantina bonus AP).
         var describe = opts.describe;
         var onSelect = opts.onSelect || function () {};
@@ -110,6 +117,135 @@
             gScore,
             parent;
 
+        // ── Filter ──
+        var home = null, // layout of the whole tree
+            filter = null,
+            edgeAlpha = 1,
+            detail = 0, // 0 = whole tree, 1 = filtered boxes
+            morph = 0;
+        function copyBand(b) {
+            return { top: b.top, bot: b.bot };
+        }
+        function shown(n) {
+            return !filter || n.cat === filter;
+        }
+        // The shown nodes tier by tier, in rows of as many as the width takes; a tier without any collapses.
+        function filteredLayout() {
+            var pitch = 2 * NW + FILTER_GAP,
+                byBand = BANDS.map(function (b) {
+                    return IDS.filter(function (id) {
+                        return N[id].band === b.num && shown(N[id]);
+                    }).sort(function (a, b) {
+                        return N[a].r - N[b].r || N[a].c - N[b].c;
+                    });
+                });
+            var most = Math.max.apply(
+                null,
+                byBand.map(function (l) {
+                    return l.length;
+                }),
+            );
+            var cols = Math.max(1, Math.min(most, vw < 560 ? 2 : vw < 800 ? 3 : 4)),
+                L = { xs: [], w: cols * pitch, h: 0, bands: [], pos: {} };
+            for (var i = 0; i < cols; i++) L.xs.push(pitch * (i + 0.5));
+            byBand.forEach(function (ids) {
+                var top = L.h;
+                ids.forEach(function (id, k) {
+                    var row = Math.floor(k / cols),
+                        inRow = Math.min(cols, ids.length - row * cols);
+                    L.pos[id] = {
+                        x: L.w / 2 + ((k % cols) - (inRow - 1) / 2) * pitch,
+                        y: top + FILTER_HEAD + row * (2 * FILTER_NH + FILTER_GAP) + FILTER_NH,
+                    };
+                });
+                if (ids.length) L.h += FILTER_HEAD + Math.ceil(ids.length / cols) * (2 * FILTER_NH + FILTER_GAP);
+                L.bands.push({ top: top, bot: L.h });
+            });
+            return L;
+        }
+        function part(p, from, to) {
+            return Math.max(0, Math.min(1, (p - from) / (to - from)));
+        }
+        function mix(a, b, e) {
+            return a + (b - a) * e;
+        }
+        // Moves everything from where it is now to the layout of the current filter: what goes fades first, what stays
+        // glides to its place, what comes fades in on its final place, arrows last.
+        function layoutFor(animated) {
+            cancelAnimationFrame(anim);
+            cancelAnimationFrame(morph);
+            var L = filter ? filteredLayout() : home,
+                from = {},
+                bands = BANDS.map(copyBand),
+                v0 = { s: view.s, tx: view.tx, ty: view.ty },
+                e0 = edgeAlpha,
+                d0 = detail,
+                d1 = filter ? 1 : 0;
+            XS = L.xs;
+            W = L.w;
+            H = L.h;
+            MODE = filter || wideScale() >= MIN_WIDE_S ? 'wide' : 'narrow';
+            IDS.forEach(function (id) {
+                var n = N[id],
+                    b = bandIndex(n.band),
+                    to = L.pos[id] || { x: n.x, y: n.y + L.bands[b].top - bands[b].top },
+                    fresh = n.vis === 0;
+                from[id] = { x: fresh ? to.x : n.x, y: fresh ? to.y : n.y, vis: n.vis, to: to, on: shown(n) ? 1 : 0 };
+            });
+            // Stay in the tier the tabs mark, if it still holds something.
+            var v1 = startView(),
+                at = L.bands[bandIndex(curBand)];
+            if (at && at.bot > at.top) v1.ty = TOP - at.top * v1.s;
+            view.s = v1.s;
+            view.tx = v1.tx;
+            view.ty = v1.ty;
+            clampView();
+            v1 = { s: view.s, tx: view.tx, ty: view.ty };
+
+            function apply(p) {
+                var e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(2 - 2 * p, 3) / 2;
+                IDS.forEach(function (id) {
+                    var n = N[id],
+                        f = from[id];
+                    n.x = mix(f.x, f.to.x, e);
+                    n.y = mix(f.y, f.to.y, e);
+                    n.vis = mix(f.vis, f.on, f.on ? part(p, 0.5, 1) : part(p, 0, 0.4));
+                    n.hh = mix(mix(NH, FILTER_NH, d0), mix(NH, FILTER_NH, d1), e);
+                });
+                BANDS.forEach(function (b, i) {
+                    b.top = mix(bands[i].top, L.bands[i].top, e);
+                    b.bot = mix(bands[i].bot, L.bands[i].bot, e);
+                });
+                detail = mix(d0, d1, e);
+                edgeAlpha = filter ? mix(e0, 0, part(p, 0, 0.3)) : mix(e0, 1, part(p, 0.75, 1));
+                view.s = mix(v0.s, v1.s, e);
+                view.tx = mix(v0.tx, v1.tx, e);
+                view.ty = mix(v0.ty, v1.ty, e);
+                requestDraw();
+            }
+            if (!animated || reduced) {
+                morph = 0;
+                return apply(1);
+            }
+            var t0 = performance.now();
+            apply(0);
+            morph = requestAnimationFrame(function step(now) {
+                var p = part(now - t0, 0, MORPH_MS);
+                morph = p < 1 ? requestAnimationFrame(step) : 0;
+                apply(p);
+            });
+        }
+        function bandIndex(num) {
+            for (var i = 0; i < BANDS.length; i++) if (BANDS[i].num === num) return i;
+            return -1;
+        }
+        function setFilter(cat, animated) {
+            if (cat === filter) return;
+            filter = cat;
+            pinned = hover = kfocus = forced = null;
+            layoutFor(animated);
+        }
+
         function setup(items, edges) {
             N = {};
             IDS = [];
@@ -129,6 +265,8 @@
                     sub: '',
                     path: '',
                     isRoot: it.band === 0,
+                    vis: 1,
+                    hh: NH,
                 };
                 IDS.push(it.key);
                 cols = Math.max(cols, it.col + 1);
@@ -163,6 +301,7 @@
                 var n = N[id];
                 n.x = XS[n.c];
                 n.y = rowY(n.r);
+                n.home = { x: n.x, y: n.y };
                 rows = Math.max(rows, n.r + 1);
             });
             W = XS[XS.length - 1] + NW + 128;
@@ -190,6 +329,10 @@
                     bot: i + 1 < tops.length ? tops[i + 1] : H,
                 };
             });
+            home = { xs: XS, w: W, h: H, bands: BANDS.map(copyBand), pos: {} };
+            IDS.forEach(function (id) {
+                home.pos[id] = N[id].home;
+            });
             refreshText();
             assignPorts();
             routeAll();
@@ -197,13 +340,23 @@
         }
 
         var pictures = {};
+        // Decoded and scaled once, right after loading: decoding on the first draw would stall a transition.
         function picture(url) {
             if (!pictures[url]) {
-                pictures[url] = new Image();
-                pictures[url].onload = function () {
-                    requestDraw();
+                var slot = (pictures[url] = { bitmap: null }),
+                    img = new Image();
+                img.onload = function () {
+                    var scale = Math.min(1, 480 / Math.max(img.naturalWidth, img.naturalHeight));
+                    createImageBitmap(img, {
+                        resizeWidth: Math.round(img.naturalWidth * scale),
+                        resizeHeight: Math.round(img.naturalHeight * scale),
+                        resizeQuality: 'high',
+                    }).then(function (bitmap) {
+                        slot.bitmap = bitmap;
+                        requestDraw();
+                    });
                 };
-                pictures[url].src = url;
+                img.src = url;
             }
             return pictures[url];
         }
@@ -218,6 +371,8 @@
                 n.pulse = !!d.pulse;
                 n.mark = !!d.mark;
                 n.tag = d.tag || '';
+                n.progress = d.progress || null;
+                n.note = d.note || '';
                 n.img = d.image ? picture(d.image) : null;
             });
         }
@@ -473,7 +628,7 @@
             return pinned || hover;
         }
         function relatedSets(id) {
-            if (!id || !N[id]) return null;
+            if (filter || !id || !N[id]) return null; // no arrows to follow in a filtered view
             var anc = ancestors(id, {}),
                 nodes = {},
                 edges = {};
@@ -554,6 +709,43 @@
             return cut.replace(/\s+$/, '') + '\u2026';
         }
 
+        // Breaks txt into lines of at most maxW in the current font.
+        function wrap(txt, maxW) {
+            var lines = [];
+            txt.split(' ').forEach(function (word) {
+                var last = lines[lines.length - 1];
+                if (last !== undefined && ctx.measureText(last + ' ' + word).width <= maxW) lines[lines.length - 1] = last + ' ' + word;
+                else lines.push(word);
+            });
+            return lines;
+        }
+
+        // Text, bar, text on one line, as in a list row.
+        function drawProgress(n, color, y) {
+            var size = Math.max(12, MIN_PX / view.s),
+                x0 = n.x - NW + 15,
+                x1 = n.x + NW - 11,
+                a = ctx.globalAlpha;
+            ctx.textAlign = 'left';
+            ctx.fillStyle = P.text;
+            ctx.font = '700 ' + size + 'px ' + FONT;
+            ctx.fillText(n.progress.left, x0, y);
+            x0 += ctx.measureText(n.progress.left).width + 8;
+            ctx.textAlign = 'right';
+            ctx.fillStyle = P.text2;
+            ctx.font = '400 ' + size + 'px ' + FONT;
+            ctx.fillText(n.progress.right, x1, y);
+            x1 -= ctx.measureText(n.progress.right).width + 8;
+            ctx.textAlign = 'center';
+            if (x1 - x0 < 12) return;
+            ctx.fillStyle = P.text2;
+            ctx.globalAlpha = a * 0.25;
+            ctx.fillRect(x0, y - 7, x1 - x0, 6);
+            ctx.globalAlpha = a;
+            ctx.fillStyle = color;
+            ctx.fillRect(x0, y - 7, (x1 - x0) * Math.min(1, n.progress.part), 6);
+        }
+
         // Small padlock (body + shackle) centred at (cx, cy).
         function drawLock(cx, cy) {
             ctx.fillStyle = P.text2;
@@ -568,9 +760,15 @@
         function drawNode(n, alpha, isActive) {
             var c = P[n.cat],
                 x0 = n.x - NW,
-                y0 = n.y - NH,
+                y0 = n.y - n.hh,
                 x1 = n.x + NW,
-                y1 = n.y + NH;
+                y1 = n.y + n.hh;
+            alpha *= n.vis;
+            ctx.save();
+            // Coming and going boxes grow and shrink a little.
+            var zoom = 0.9 + 0.1 * n.vis;
+            ctx.translate(n.x * (1 - zoom), n.y * (1 - zoom));
+            ctx.scale(zoom, zoom);
             var locked = n.status === 'locked',
                 built = n.status === 'built';
             // Three states, told apart by lightness/opacity/stroke/marker only (never by hue):
@@ -579,7 +777,7 @@
             // Opaque base: the faint tier name must not shine through a pale box.
             notchPath(x0, y0, x1, y1, NOTCH);
             ctx.fillStyle = P.bg;
-            ctx.globalAlpha = 1;
+            ctx.globalAlpha = n.vis;
             ctx.fill();
             ctx.globalAlpha = alpha * (locked ? 0.6 : 1);
             ctx.fillStyle = locked ? P.surface : built ? c.bg : P.raised;
@@ -601,28 +799,45 @@
             // A full knowledge name ("Geologie & Rohstoffgewinnung") takes two lines when one would be too small.
             ctx.font = '600 16px ' + FONT;
             var amp = ctx.measureText(n.label).width > NW * 2 - 24 ? n.label.indexOf(' & ') : -1;
+            // Filtered: the note takes as many lines as it needs, the picture gets the rest.
+            var noteSize = Math.max(12.5, MIN_PX / view.s),
+                note = [];
+            if (n.note && detail > 0) {
+                ctx.font = '400 ' + noteSize + 'px ' + FONT;
+                note = wrap(n.note, NW * 2 - 20);
+            }
+            var noteH = Math.max(0, note.length - 1) * (noteSize + 3) * detail;
             // The picture fills the upper part; multiply lets its white paper take the box colour.
-            var pic = n.img && n.img.complete && n.img.naturalWidth ? n.img : null;
+            var pic = n.img && n.img.bitmap;
             if (pic) {
-                var side = NH * 2 - (amp > 0 ? 74 : 56);
+                var side = n.hh * 2 - (amp > 0 ? 74 : 56) - noteH;
                 ctx.save();
                 ctx.globalCompositeOperation = 'multiply';
                 ctx.globalAlpha = alpha * (locked ? 0.4 : 1);
                 // Keep the picture's proportions (advisor portraits are upright): fit it into the square area.
-                var fit = Math.min(side / pic.naturalWidth, side / pic.naturalHeight);
-                var pw = pic.naturalWidth * fit,
-                    ph = pic.naturalHeight * fit;
+                var fit = Math.min(side / pic.width, side / pic.height);
+                var pw = pic.width * fit,
+                    ph = pic.height * fit;
                 ctx.drawImage(pic, n.x - pw / 2, y0 + 6 + (side - ph) / 2, pw, ph);
                 ctx.restore();
             }
-            var baseline = pic ? y1 - 31 : n.y - 3;
+            var baseline = pic ? y1 - 31 - noteH : n.y - 3;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'alphabetic';
             ctx.fillStyle = locked ? P.text2 : P.text;
             if (amp > 0) ctx.fillText(fitText(n.label.slice(0, amp + 2), 600, 16, NW * 2 - 14), n.x, baseline - 18);
             ctx.fillText(fitText(amp > 0 ? n.label.slice(amp + 3) : n.label, 600, 16, NW * 2 - 14), n.x, baseline);
             ctx.fillStyle = locked ? P.text2 : c.fg;
-            ctx.fillText(fitText(n.sub, 400, 12.5, NW * 2 - 24), n.x, baseline + 19);
+            if (n.progress) drawProgress(n, c.c, baseline + 20);
+            else {
+                ctx.globalAlpha = alpha * (note.length ? 1 - detail : 1);
+                ctx.fillText(fitText(n.sub, 400, 12.5, NW * 2 - 24), n.x, baseline + 19);
+                ctx.globalAlpha = alpha * detail;
+                ctx.font = '400 ' + noteSize + 'px ' + FONT;
+                note.forEach(function (line, i) {
+                    ctx.fillText(line, n.x, baseline + 19 + i * (noteSize + 3));
+                });
+            }
             ctx.globalAlpha = alpha;
             if (n.mark) drawMark(x1 - 12, y0 + 10);
             // Command Center level above the one the tier name states.
@@ -632,7 +847,7 @@
                 ctx.fillStyle = P.text2;
                 ctx.fillText(n.tag, x1 - NOTCH - 2, y0 + 13);
             }
-            ctx.globalAlpha = 1;
+            ctx.restore();
         }
 
         // Cantina-bonus mark: accent disc with a white four-point spark, never faded by the lock state.
@@ -660,7 +875,7 @@
             var ph = (t % 2000) / 2000,
                 o = 3 + 9 * ph;
             ctx.globalAlpha = 0.55 * (1 - ph);
-            notchPath(n.x - NW - o, n.y - NH - o, n.x + NW + o, n.y + NH + o, NOTCH + o);
+            notchPath(n.x - NW - o, n.y - n.hh - o, n.x + NW + o, n.y + n.hh + o, NOTCH + o);
             ctx.lineWidth = 3;
             ctx.strokeStyle = '#60a5fa';
             ctx.stroke();
@@ -679,6 +894,7 @@
             var bx0 = -view.tx / view.s - 50,
                 bw = vw / view.s + 100;
             BANDS.forEach(function (b, i) {
+                if (b.bot - b.top < 1) return;
                 if (i % 2 === 1) {
                     ctx.fillStyle = P.surface;
                     ctx.fillRect(bx0, b.top, bw, b.bot - b.top);
@@ -695,7 +911,7 @@
             ctx.globalAlpha = 0.45;
             BANDS.forEach(function (b) {
                 // Nothing to show once the band has all but left the viewport.
-                if (!b.label || view.ty + b.bot * view.s < TOP + 28) return;
+                if (!b.label || b.bot - b.top < 40 || view.ty + b.bot * view.s < TOP + 28) return;
                 // Follow the top of the viewport inside the own band, so the name of a tall band stays visible.
                 var y = Math.min(Math.max(b.top, (TOP - view.ty) / view.s), b.bot - 28 / view.s);
                 ctx.fillText(b.label.toUpperCase(), (10 - view.tx) / view.s, y + 8 / view.s);
@@ -708,9 +924,10 @@
                 return e.met ? (e.dashed ? 0.8 : 0.92) : e.dashed ? 0.3 : 0.35;
             }
             [false, true].forEach(function (met) {
+                if (!edgeAlpha) return;
                 EDGES.forEach(function (e, i) {
                     if (e.met !== met || (rel && rel.edges[i])) return;
-                    drawEdge(e, rel ? Math.min(0.15, baseAlpha(e)) : baseAlpha(e));
+                    drawEdge(e, edgeAlpha * (rel ? Math.min(0.15, baseAlpha(e)) : baseAlpha(e)));
                 });
             });
             if (rel)
@@ -720,7 +937,13 @@
                     });
                 });
             hasPulse = false;
-            IDS.forEach(function (id) {
+            // Going boxes below the staying ones they may cross.
+            var order = IDS.filter(function (id) {
+                return N[id].vis > 0;
+            }).sort(function (a, b) {
+                return shown(N[a]) - shown(N[b]);
+            });
+            order.forEach(function (id) {
                 var n = N[id],
                     on = !rel || rel.nodes[id];
                 drawNode(n, on ? 1 : 0.3, id === activeId());
@@ -738,7 +961,7 @@
                     ['#ffffff', 7],
                     [P.accent, 3.5],
                 ].forEach(function (st) {
-                    notchPath(fn.x - NW - o, fn.y - NH - o, fn.x + NW + o, fn.y + NH + o, NOTCH + o);
+                    notchPath(fn.x - NW - o, fn.y - fn.hh - o, fn.x + NW + o, fn.y + fn.hh + o, NOTCH + o);
                     ctx.lineJoin = 'miter';
                     ctx.lineWidth = st[1];
                     ctx.strokeStyle = st[0];
@@ -759,15 +982,18 @@
             forced = null; // tier picked by its tab: stays marked until the next scroll, even if it cannot reach the top
         // The band just below the tab row is the one the tabs mark (a low band like T0 ends soon after).
         function updateBand() {
-            if (!opts.onBand) return;
+            if (!opts.onBand || morph) return;
+            var filled = BANDS.filter(function (b) {
+                return b.bot > b.top;
+            });
             var wy = (TOP + 40 - view.ty) / view.s,
                 num = null;
-            BANDS.forEach(function (b) {
+            filled.forEach(function (b) {
                 if (wy >= b.top) num = b.num;
             });
-            if (num === null && BANDS.length) num = BANDS[0].num;
+            if (num === null && filled.length) num = filled[0].num;
             // Scrolled to the very end: the last tier, however low it starts.
-            if (BANDS.length && view.ty < TOP && view.ty <= vh - H * view.s + 1) num = BANDS[BANDS.length - 1].num;
+            if (filled.length && view.ty < TOP && view.ty <= vh - H * view.s + 1) num = filled[filled.length - 1].num;
             if (forced !== null) num = forced;
             if (num !== curBand) {
                 curBand = num;
@@ -775,6 +1001,7 @@
             }
         }
         function goToBand(num) {
+            if (morph) return;
             BANDS.forEach(function (b) {
                 if (b.num !== num) return;
                 forced = num;
@@ -862,7 +1089,7 @@
         }
         function startView() {
             var s = startScale(),
-                cx = treeWidth() * s <= vw ? treeMid() : rootNode().x;
+                cx = treeWidth() * s <= vw ? treeMid() : rootNode().home.x;
             return { s: s, tx: vw / 2 - cx * s, ty: TOP };
         }
         function animateTo(t) {
@@ -906,13 +1133,13 @@
         // Pan a node into the visible area (not under the bottom sheet / outside the stage).
         function focusNode(key, o) {
             var n = N[key];
-            if (!n) return;
+            if (!n || morph) return;
             insetBottom = (o && o.bottom) || 0;
             var availH = Math.max(120, vh - insetBottom);
             var sx = view.tx + n.x * view.s,
                 sy = view.ty + n.y * view.s,
                 hw = NW * view.s,
-                hh = NH * view.s;
+                hh = n.hh * view.s;
             var tx = view.tx,
                 ty = view.ty;
             if (sx - hw < 8) tx += 8 - (sx - hw);
@@ -931,6 +1158,14 @@
             dpr = Math.min(global.devicePixelRatio || 1, 3);
             cv.width = Math.round(vw * dpr);
             cv.height = Math.round(vh * dpr);
+            if (filter) {
+                // The number of columns follows the width.
+                if (vw !== oldW) layoutFor(false);
+                else if (!morph) clampView();
+                requestDraw();
+                return;
+            }
+            if (morph) layoutFor(false);
             var mode = wideScale() < MIN_WIDE_S ? 'narrow' : 'wide';
             if (mode !== MODE) {
                 MODE = mode;
@@ -964,7 +1199,7 @@
             var w = toWorld(px, py);
             for (var i = IDS.length - 1; i >= 0; i--) {
                 var n = N[IDS[i]];
-                if (Math.abs(w[0] - n.x) <= NW && Math.abs(w[1] - n.y) <= NH) return n.key;
+                if (shown(n) && Math.abs(w[0] - n.x) <= NW && Math.abs(w[1] - n.y) <= n.hh) return n.key;
             }
             return null;
         }
@@ -973,7 +1208,7 @@
             return [e.clientX - r.left, e.clientY - r.top];
         }
         function onDown(e) {
-            if (nPtr) return; // one finger only: no pinch zoom
+            if (nPtr || morph) return; // one finger only: no pinch zoom
             cancelAnimationFrame(anim);
             var p = local(e);
             ptrs[e.pointerId] = p;
@@ -1060,6 +1295,7 @@
         function onWheel(e) {
             if (e.ctrlKey) return;
             e.preventDefault();
+            if (morph) return;
             cancelAnimationFrame(anim);
             var k = e.deltaMode === 1 ? 16 : 1;
             forced = null;
@@ -1075,7 +1311,7 @@
                 best = null,
                 bs = Infinity;
             IDS.forEach(function (id) {
-                if (id === from) return;
+                if (id === from || !shown(N[id])) return;
                 var n = N[id],
                     ax = (n.x - f.x) * dx,
                     ay = (n.y - f.y) * dy;
@@ -1096,6 +1332,7 @@
                 best = null,
                 bd = Infinity;
             IDS.forEach(function (id) {
+                if (!shown(N[id])) return;
                 var d = Math.hypot(N[id].x - cx, N[id].y - cy);
                 if (d < bd) {
                     bd = d;
@@ -1120,6 +1357,7 @@
             }
         }
         function onKey(e) {
+            if (morph) return;
             var step = 80,
                 handled = true;
             var dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
@@ -1213,6 +1451,7 @@
                 requestDraw();
             },
             focusNode: focusNode,
+            setFilter: setFilter,
             goToBand: goToBand,
             zoom: function (factor) {
                 zoomAt(vw / 2, vh / 2, factor, true);
@@ -1225,6 +1464,7 @@
             destroy: function () {
                 cancelAnimationFrame(raf);
                 cancelAnimationFrame(anim);
+                cancelAnimationFrame(morph);
                 global.removeEventListener('resize', onWinResize);
                 if (ro) ro.disconnect();
                 cv.removeEventListener('pointerdown', onDown);

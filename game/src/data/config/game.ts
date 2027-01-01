@@ -1163,6 +1163,10 @@ export default {
     // building is back above it; never written to dismissed_hints.
     hint_repair_urgent_sp: 3,
 
+    // The command center warns about supply once the stock lasts this many Sole or
+    // fewer (owner 2027-01-01); a longer draining stock is no news.
+    hint_food_sols: 5,
+
     // Supply threshold below which Rank-1 hint fires (no housing built yet)
     hint_supply_cap_threshold: 10,
 

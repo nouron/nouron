@@ -27,7 +27,7 @@ tools/uicheck/uicheck stop
 
 | Punkt | Soll |
 |---|---|
-| Gleiche Sache, anderer Ort | Karte in Kolonie, Labor, Hangar und Berater-Screen ist dieselbe Komponente. Wurde ein Muster (Reiter, Karte, Knopf) geändert: **alle** Seiten mit diesem Muster ansehen |
+| Gleiche Sache, anderer Ort | Karte in Kolonie, Techtree, Hangar und Berater-Screen ist dieselbe Komponente. Wurde ein Muster (Reiter, Karte, Knopf) geändert: **alle** Seiten mit diesem Muster ansehen |
 | Knöpfe | ganz unten, darunter kein Text; gesperrt = grau, Grund steht vor dem Klick da |
 | Wischen | vor, zurück, über das Ende hinaus; Pfeile auch bei schmalem Desktop-Fenster; Antippen öffnet und schließt nicht sofort wieder |
 | Umdrehen | Klick auf die ganze Karte (außer Knöpfe), Rahmen dreht mit, kein Scrollbalken währenddessen |

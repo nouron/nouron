@@ -3,7 +3,7 @@
 	import Res from '#lib/components/Res.svelte';
 	import ResText from '#lib/components/ResText.svelte';
 	import { t } from '#lib/i18n.ts';
-	import type { Tile } from './types.ts';
+	import type { Tile } from '#lib/colony.ts';
 
 	let {
 		tile,

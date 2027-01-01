@@ -77,11 +77,6 @@
     color: var(--color-text-secondary);
 }
 
-.hangar-info {
-    padding: 1rem 1.25rem 1.25rem;
-    overflow-y: auto;
-}
-
 /* Big full-width action buttons */
 .btn-hangar-action {
     width: 100%;
@@ -96,49 +91,7 @@
     margin-bottom: 0.5rem;
 }
 
-/* ── Icon area — top section of card ──────────────────────────────────────── */
-
-.hangar-icon-area {
-    flex: 0 0 40%;
-    background-color: var(--color-surface);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    position: relative;
-}
-
-/* With a ship drawing the area turns white (the drawings sit on white paper). */
-.hangar-icon-area--image {
-    background-color: #fff;
-}
-
-/* The drawing is already trimmed to the ship (tools/image-gen variants, fit: contain); contain keeps every ship whole.
-   Top padding keeps the bay label clear. */
-.hangar-ship-img {
-    width: 100%;
-    height: 100%;
-    padding: 1.6rem 0.75rem 0.5rem;
-    object-fit: contain;
-}
-
-.hangar-icon-placeholder {
-    width: 64px;
-    height: 64px;
-    color: #c8cdd6;
-}
-
 /* ── Info panel — bottom section of card ─────────────────────────────────── */
-
-.hangar-info {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    padding: 0.65rem 0.85rem 0.75rem;
-    border-top: 1px solid var(--color-border);
-    overflow: hidden;
-    overflow-y: auto;
-}
 
 .hangar-subtitle {
     font-size: 0.68rem;
@@ -147,40 +100,6 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-}
-
-/* ── Status bar (ship condition: 0–20) ────────────────────────────────────── */
-
-.hangar-status-track {
-    height: 6px;
-    background: var(--color-border);
-    border-radius: 3px;
-    overflow: hidden;
-    margin: 0.3rem 0;
-}
-
-.hangar-status-fill {
-    height: 100%;
-    background: var(--color-accent);
-    border-radius: 3px;
-    transition: width 0.4s ease;
-}
-
-/* ── Mission info box ─────────────────────────────────────────────────────── */
-
-.hangar-mission-info {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: 6px;
-    padding: 0.4rem 0.6rem;
-    margin: 0.35rem 0;
-    font-size: 0.72rem;
-    color: var(--color-text-secondary);
-    line-height: 1.5;
-}
-
-.hangar-mission-info strong {
-    color: var(--color-text-primary);
 }
 
 /* ── Status chips ─────────────────────────────────────────────────────────── */
@@ -206,45 +125,6 @@
     background: var(--color-surface);
     color: var(--color-accent);
     border: 1px solid var(--color-border-strong);
-}
-
-/* ── Stats rows (shared with advisors style) ──────────────────────────────── */
-
-.hangar-stat-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 0.18rem;
-}
-
-.hangar-stat-label {
-    color: var(--color-text-secondary);
-    font-size: 0.71rem;
-    font-weight: 400;
-}
-
-.hangar-stat-value {
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--color-text-primary);
-}
-
-/* ── Card footer ──────────────────────────────────────────────────────────── */
-
-/* Card pattern (design system, "Action cards"): actions end the card, each a full-width button of at least 44px;
-   the main action is the last one, a secondary action sits above it. */
-.hangar-card-footer {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.4rem;
-    margin-top: auto;
-    padding-top: 0.5rem;
-    order: 10; /* below an inline error line that follows it in the markup */
-}
-
-.hangar-card-footer > span:empty {
-    display: none;
 }
 
 /* ── Action buttons inside cards ──────────────────────────────────────────── */
@@ -290,42 +170,6 @@
 
 .btn-hangar-action--secondary:hover:not(:disabled) {
     background: var(--color-surface);
-}
-
-/* ── Building progress placeholder ───────────────────────────────────────── */
-
-.hangar-construction-anim {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 0;
-}
-
-.hangar-construction-bar {
-    width: 100%;
-    height: 6px;
-    background: var(--color-border);
-    border-radius: 3px;
-    overflow: hidden;
-    position: relative;
-}
-
-.hangar-construction-bar::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: -40%;
-    width: 40%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
-    animation: hangar-scan 1.8s linear infinite;
-}
-
-@keyframes hangar-scan {
-    to {
-        left: 100%;
-    }
 }
 
 /* ── Nexus request button (empty slot CTA) ────────────────────────────────── */
@@ -514,8 +358,6 @@
     padding: 0 1.25rem 1rem;
 }
 
-/* ── Hangar notice ─────────────────────────────────────────────────────────── */
-
 /* ── Pending ships section ─────────────────────────────────────────────────── */
 
 /* A waiting ship is one quiet line above the bays: what waits, until when, and where to put it. */
@@ -545,14 +387,6 @@
     min-height: 36px;
 }
 
-.hangar-tab-count {
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 1px 6px;
-    border-radius: var(--radius-pill);
-    background: var(--color-accent-tint);
-    color: var(--color-accent);
-}
 
 .hangar-pending-name {
     font-size: 0.82rem;
@@ -838,65 +672,10 @@
     color: #4a6b4c;
 }
 
-.hangar-info .hangar-subtitle {
-    white-space: normal;
-    line-height: 1.35;
-    color: var(--color-text-secondary);
-}
-
-/* Card look (same as the advisor, building and knowledge cards): the name sits over the foot of the picture. */
-.hangar-icon-area .card-caption {
-    padding: 2rem 0.85rem 0.55rem;
-}
-.hangar-info {
-    border-top: none; /* no fixed line under the picture */
-}
-.hangar-icon-area--image {
-    flex-basis: 47%; /* room for the caption below the drawing */
-}
 /* ── Ship card turns over (picture side / facts side), shared flip look in flipcard.css ──────────────────────────── */
 .hangar-card {
     position: relative;
     perspective: 1400px;
-}
-.hangar-front.advisor-face--front {
-    background: #fff;
-    justify-content: flex-start;
-}
-.hangar-flip .advisor-face--back {
-    cursor: pointer;
-}
-.hangar-flip .advisor-face--back {
-    background: #fff;
-}
-.hangar-ghost {
-    background-size: contain;
-    background-position: center;
-}
-.hangar-back {
-    position: relative;
-    z-index: 2;
-    padding: 2.6rem 1.25rem 1rem;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 0.8rem;
-}
-
-/* The whole ship is visible: the name stands below it, not over its foot. */
-.hangar-front .hangar-icon-area {
-    flex-direction: column;
-}
-.hangar-front .hangar-ship-img {
-    flex: 1 1 0;
-    min-height: 0;
-}
-.hangar-front .hangar-icon-area .card-caption {
-    position: static;
-    width: 100%;
-    box-sizing: border-box;
-    padding-top: 0.25rem;
-    background: none;
 }
 
 /* First-visit card in the carousel: keeps its own frame (the stage rules above make .hangar-card see-through). */
@@ -936,10 +715,6 @@
     margin: 0 0.85rem 0.85rem;
     perspective: 1400px;
 }
-/* Ordered or on a mission: the bay is reserved, the ship is not there. */
-.hangar-docked--away .hangar-ship-img {
-    opacity: 0.3;
-}
 .hangar-bay-empty {
     margin-top: auto;
     display: flex;
@@ -954,24 +729,6 @@
 }
 .hangar-bay-empty .hangar-status-chip {
     align-self: flex-start;
-}
-/* The bay label stands outside the docked card: no room to keep for it. */
-.hangar-docked .hangar-ship-img {
-    padding-block: 0.4rem 0;
-}
-/* Short cards: the picture gives way, never the buttons; in the worst case the face scrolls. */
-.hangar-docked .hangar-icon-area--image {
-    flex: 0 1 47%;
-    min-height: 5.5rem;
-}
-.hangar-docked .hangar-info {
-    flex: 1 0 auto;
-}
-.hangar-front.advisor-face--front {
-    overflow-y: auto;
-}
-.hangar-status-track {
-    flex-shrink: 0;
 }
 .hangar-pending-notice .hangar-pending-select {
     flex: 1 1 10rem;

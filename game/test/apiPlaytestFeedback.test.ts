@@ -1,10 +1,11 @@
-// Owner playtest 2026-12-29: lab screen of its own, knowledge progress in the cantina, loan apart from profit share.
+// Owner playtest 2026-12-29 and 2027-01-01: research in the techtree, knowledge progress in the cantina, loan apart from profit share.
 import { describe, expect, it } from 'vitest';
 import { createLocalApi } from '../src/api/index.ts';
 import { routes } from '../src/api/routes.ts';
 import { emptyProfile, memorySessionStore } from '../src/api/session.ts';
 import { config } from '../src/data.ts';
 import { record } from '../src/events.ts';
+import { hintList } from '../src/rules/hints.ts';
 import { BAR, HANGAR, SCIENCELAB } from '../src/rules/ids.ts';
 import { newRun } from '../src/rules/newRun.ts';
 import { type GameState, parseSave } from '../src/state.ts';
@@ -35,22 +36,19 @@ function researched(level: number, apSpent: number, lab = 0): GameState {
   return state;
 }
 
-describe('the lab screen', () => {
-  it('lists every knowledge and nothing else, the same as the techtree shows it', async () => {
+describe('research in the techtree', () => {
+  it('has no screen of its own any more', async () => {
     const state = researched(2, 1);
-    const lab = await get(state, '/lab');
-    const { phases } = (await get(state, '/techtree')) as { phases: { items: { type: string }[] }[] };
-    expect(lab['knowledge']).toEqual(phases.flatMap((p) => p.items).filter((i) => i.type === 'research'));
-    expect(lab['knowledge']).toHaveLength(Object.keys(config.knowledge).length);
-    expect(lab['preview']).toBe(true);
-    expect((await get(researched(2, 1, 1), '/lab'))['preview']).toBe(false);
+    expect(await get(state, '/lab')).toEqual({ message: 'Not Found' });
+    expect((await get(state, '/techtree'))['preview']).toBe(true);
+    expect((await get(researched(2, 1, 1), '/techtree'))['preview']).toBe(false);
   });
 
-  it('explains itself once, apart from the techtree', async () => {
+  it('is where the hints about knowledge lead', () => {
     const state = newRun(501n);
-    expect((await get(state, '/lab', ['visit_techtree']))['first_visit']).toBe(true);
-    expect((await get(state, '/lab', ['visit_lab']))['first_visit']).toBe(false);
-    expect((await get(state, '/techtree', ['visit_lab']))['first_visit']).toBe(true);
+    state.tick = config.game.onboarding.hint_no_knowledge_after_tick + 1;
+    const hint = hintList(state, (key) => key).find((h) => h.key.endsWith('hint_4'));
+    expect(hint?.targetUrl).toBe('/techtree?view=scientist');
   });
 });
 
@@ -145,4 +143,16 @@ it('a save from before the several loads still opens, with full finds and nothin
   const state = parseSave(old);
   expect(state.salvageDue).toBe(0);
   expect(state.tiles.every((t) => t.findAmount === null)).toBe(true);
+});
+
+describe('the filters of the techtree', () => {
+  it('opens the ship view only with a working hangar', async () => {
+    const works = async (state: GameState) => (await get(state, '/techtree'))['hangar_works'];
+    const state = newRun(501n);
+    expect(await works(state)).toBe(false);
+    build(state, HANGAR, 1);
+    expect(await works(state)).toBe(true);
+    for (const b of state.buildings) if (b.buildingId === HANGAR) b.statusPoints = 0;
+    expect(await works(state)).toBe(false);
+  });
 });

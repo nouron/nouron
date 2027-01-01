@@ -1,172 +1,55 @@
 <script lang="ts">
-	import Res from '#lib/components/Res.svelte';
-	import ResText from '#lib/components/ResText.svelte';
 	import '#lib/styles/hangar.css';
-	import '#lib/styles/dialogs.css';
-	import { onMount, tick } from 'svelte';
+	import { onMount } from 'svelte';
 	import { api, ApiError } from '#lib/stores/api.ts';
-	import { refreshShell, setAp, shell } from '#lib/stores/shell.ts';
+	import { refreshShell, setAp } from '#lib/stores/shell.ts';
 	import { t } from '#lib/i18n.ts';
 	import { showToast } from '#lib/stores/toast.ts';
 	import { Carousel } from '#lib/carousel.svelte.ts';
-	import ApUpgradeButton, { type ApRow } from '#lib/components/ApUpgradeButton.svelte';
+	import { bayLabel, fail, freeBays, post, shipLabel, type Family, type HangarData, type Result } from '#lib/hangar.ts';
+	import ApUpgradeButton from '#lib/components/ApUpgradeButton.svelte';
+	import EntityInfo from '#lib/components/EntityInfo.svelte';
+	import HangarDialogs from '#lib/components/HangarDialogs.svelte';
 	import InfoCard from '#lib/components/InfoCard.svelte';
-	import EntityInfo, { type Gains } from '#lib/components/EntityInfo.svelte';
-	import '#lib/styles/flipcard.css';
+	import ResText from '#lib/components/ResText.svelte';
+	import ShipCard from '#lib/components/ShipCard.svelte';
 
-	type Readiness = { ready: boolean; wear: number; sp_after: number; repair_ap: number };
-	type Ship = Gains & {
-		description?: string;
-		required_list?: string[];
-		ship_id: number;
-		name: string;
-		level: number;
-		ship_state: 'docked' | 'building' | 'dispatched';
-		status_points: number;
-		deliver_at_tick?: number | null;
-		inactive?: boolean;
-		inactive_reason?: string | null;
-		active_mission?: { mission_name: string; return_tick: number } | null;
-		readiness?: Record<string, Readiness>;
-	};
-	type Slot = { bay: number; open: boolean; required_level?: number; ship: Ship | null };
-	type Pending = { id: number; name: string; expires_at_tick?: number | null; pending_until_tick?: number | null };
-	type Target = {
-		q?: number;
-		r?: number;
-		ring?: number;
-		research_id?: number;
-		label?: string;
-		level?: number;
-		/** Regolith each ship brings home from this find. */
-		carry?: Record<string, number>;
-	};
-	type Mission = {
-		key: string;
-		name: string;
-		desc: string;
-		ships: string[];
-		family?: string | null;
-		family_name?: string;
-		family_level?: number;
-		family_scales?: boolean;
-		ap_cost: number;
-		organika: number;
-		duration: number;
-		at_once?: string[];
-		sol_distance?: number;
-		target_type?: 'knowledge' | 'find_tile' | 'tile' | null;
-		targets?: Target[];
-		roll?: boolean;
-		difficulty_options?: { key: string; label: string; chance_pct: number; reward_label: string }[];
-		availability: 'ok' | 'missing_knowledge' | 'missing_target' | 'missing_ap' | 'missing_organika';
-		gate?: { knowledge_label: string; required_level: number } | null;
-		ap_available: number;
-		organika_available: number;
-	};
-	type Family = ApRow & {
-		key: string;
-		name: string;
-		level: number;
-		level_cap: number;
-		locked_until: number | null;
-		lock_reason: string | null;
-		gains: Gains;
-		missions: string[];
-	};
-	type Data = {
-		slots: Slot[];
-		pendingShips: Pending[];
-		shipTypes: { id: number; name: string }[];
-		hasPilot: boolean;
-		shipCosts: Record<string, { cost: number; delivery_ticks: number; max_consul_ap?: number }>;
-		consulApDiscount: number;
-		creditDueWithRate: boolean;
-		canUseNexusCredit: boolean;
-		hasAktivierterKonsul: boolean;
-		verfuegbareVerhandlungsAP: number;
-		firstVisit: boolean;
-		missionCatalog: Mission[];
-		hangarMaxLevel: number;
-		/** Broken: nothing starts until it is repaired in the colony. */
-		broken: boolean;
-		maxShipStatus: number;
-		trainingFamilies: Family[];
-		yieldPerLevelPct: number;
-		trainingMaxLevel: number;
-		trainingBuildingGate: Record<string, number>;
-	};
-	type Result = { ok: boolean; message?: string; error?: string; [k: string]: unknown };
-
-	// Ship id → config key in the mission catalog / required hangar level (mirror of HangarService).
-	const SHIP_KEY: Record<number, string> = { 85: 'drone', 47: 'freighter', 37: 'corvette' };
-	const REQUIRED_LEVEL: Record<number, number> = { 85: 1, 47: 2, 37: 3 };
-	const SHIP_LABEL: Record<string, string> = {
-		ship_corvette: 'colony.hangar_ship_corvette',
-		ship_freighter: 'colony.hangar_ship_freighter',
-		ship_drone: 'colony.hangar_ship_drone'
-	};
-
-	let d = $state<Data | null>(null);
+	let d = $state<HangarData | null>(null);
 	let loadError = $state('');
-	let loading = $state<Record<number, boolean>>({});
+	let dialogs = $state<HangarDialogs>();
 	let trainingLoading = $state<Record<string, boolean>>({});
-	let pendingOpen = $state(false);
 	let pendingAssign = $state<Record<number, string>>({});
 	let pendingLoading = $state<Record<number, boolean>>({});
-	let missionDialog = $state<HTMLDialogElement>();
-	let requestDialog = $state<HTMLDialogElement>();
-	let mm = $state({
-		bay: 0,
-		shipKey: null as string | null,
-		/** Picked target per mission, as index into its list. */
-		targets: {} as Record<string, string>,
-		loading: false
-	});
-	let rm = $state({ bay: 0, useNexusCredit: false, consulAp: 0, loading: false });
 	const carousel = new Carousel(0);
 	const training = new Carousel(0);
 
-	const shipLabel = (name: string) => (SHIP_LABEL[name] ? t(SHIP_LABEL[name]) : name);
-	const bayLabel = (bay: number) => (bay === 0 ? t('colony.hangar_apron') : t('colony.hangar_bay', { n: bay }));
 	// Two tabs: dispatching is the main activity, training is the rarer one (owner 2026-11-16).
 	let tab = $state<'bays' | 'training'>('bays');
 	// Trainings that can take an AP right now (shown as a count on the tab).
 	const trainingOpen = $derived(
 		(d?.trainingFamilies ?? []).filter((f) => !f.locked_until && f.ap_for_levelup > 0 && !(f.ap_cap && f.ap_cap.remaining <= 0)).length
 	);
-	const freeSlots = $derived(d?.slots.filter((s) => s.open && s.bay > 0 && !s.ship) ?? []);
-	const statusWidth = (sp: number) => `${Math.max(0, Math.min(100, (sp / (d?.maxShipStatus ?? 1)) * 100))}%`;
-	const fail = (res: Result) => res.message ?? res.error ?? t('colony.network_error');
-
-	async function post(path: string, body: object = {}): Promise<Result> {
-		return api<Result>(path, { method: 'POST', body, allowError: true }).catch(() => ({
-			ok: false,
-			message: t('colony.network_error')
-		}));
-	}
-
-	function updateSlot(bay: number, slot: unknown) {
-		if (!d || !slot) return;
-		const i = d.slots.findIndex((s) => s.bay === bay);
-		if (i !== -1) d.slots[i] = slot as Slot;
-	}
-
+	const freeSlots = $derived(d ? freeBays(d) : []);
 	/** Resync the header after AP / Organika / Credits changed. */
 	function sync(res: Result) {
 		if (res.apAvailable !== undefined) setAp(res.apAvailable as number);
 		refreshShell();
 	}
 
+	/** An action went through: header and hangar show the new state. */
+	function apply(res: Result) {
+		sync(res);
+		return load();
+	}
+
 	async function load() {
-		const r = await api<Data>('/hangar');
+		const r = await api<HangarData>('/hangar');
 		d = r;
 		showInfo = r.firstVisit && !infoDismissed;
 		carousel.count = r.slots.length + (showInfo ? 1 : 0);
 		training.count = r.trainingFamilies.length;
 	}
 	// The first-visit explanation is the first card of the carousel until it is confirmed.
-	let back = $state<Record<number, boolean>>({});
 	let showInfo = $state(false);
 	let infoDismissed = false;
 	const off = $derived(showInfo ? 1 : 0);
@@ -176,56 +59,6 @@
 		carousel.count -= 1;
 	}
 
-	// A tap anywhere on a ship card turns it; its own buttons keep their job.
-	const onCard = (e: MouseEvent) => !(e.target as HTMLElement).closest('button, a, input, select, label');
-
-	/** Turn a ship card; the focused face becomes inert, so keyboard focus moves to the other face's button. */
-	async function turn(bay: number, toBack: boolean, card: Element | null) {
-		const hadFocus = card?.contains(document.activeElement);
-		back[bay] = toBack;
-		if (!hadFocus) return;
-		await tick();
-		card?.querySelector<HTMLElement>(toBack ? '.advisor-flipback' : '.advisor-face__hint')?.focus({ preventScroll: true });
-	}
-
-	// ── Nexus request ───────────────────────────────────────────────────────
-
-	const consulApSliderMax = $derived(
-		Math.min(
-			d?.verfuegbareVerhandlungsAP ?? 0,
-			Math.max(0, ...Object.values(d?.shipCosts ?? {}).map((e) => e.max_consul_ap ?? 0))
-		)
-	);
-	// Never spend more negotiation AP than it takes to make this ship free.
-	const consulApFor = (shipId: number) => Math.min(rm.consulAp, d?.shipCosts[shipId]?.max_consul_ap ?? 0);
-	const credits = $derived($shell?.resource_bar_possessions?.[1]?.amount ?? Infinity);
-	const effectiveCost = (shipId: number) =>
-		Math.max(0, (d?.shipCosts[shipId]?.cost ?? 0) - consulApFor(shipId) * (d?.consulApDiscount ?? 0));
-	const shipUnlocked = (shipId: number) => (d?.hangarMaxLevel ?? 0) >= (REQUIRED_LEVEL[shipId] ?? 1);
-
-	function openRequest(bay: number) {
-		rm = { bay, useNexusCredit: false, consulAp: 0, loading: false };
-		requestDialog?.showModal();
-	}
-
-	// The ordered ship lands in the pending list; the bay stays empty until it is assigned.
-	async function submitRequest(shipId: number) {
-		rm.loading = true;
-		const res = await post('/colony/hangar/request', {
-			bay: rm.bay,
-			ship_id: shipId,
-			use_nexus_credit: rm.useNexusCredit ? 1 : 0,
-			consul_ap_spent: consulApFor(shipId)
-		});
-		rm.loading = false;
-		if (!res.ok) return void showToast(fail(res));
-		if (d) d.pendingShips = res.pending as Pending[];
-		pendingOpen = true;
-		sync(res);
-		requestDialog?.close();
-		showToast(t('colony.hangar_request_ordered'), 'info');
-	}
-
 	async function assignShip(id: number) {
 		const bay = parseInt(pendingAssign[id] ?? '', 10);
 		if (!bay || !d) return;
@@ -233,104 +66,7 @@
 		const res = await post('/colony/hangar/assign', { ship_row_id: id, bay });
 		pendingLoading[id] = false;
 		if (!res.ok) return void showToast(fail(res));
-		d.pendingShips = d.pendingShips.filter((s) => s.id !== id);
-		updateSlot(bay, res.slot);
-	}
-
-	// ── Bay actions ─────────────────────────────────────────────────────────
-
-	async function bayAction(bay: number, action: 'recall' | 'repair') {
-		loading[bay] = true;
-		const res = await post(`/colony/hangar/${bay}/${action}`);
-		loading[bay] = false;
-		if (!res.ok) return void showToast(fail(res));
-		updateSlot(bay, res.slot);
-		sync(res);
-	}
-
-	// ── Missions ────────────────────────────────────────────────────────────
-
-	const missions = $derived(mm.shipKey ? (d?.missionCatalog.filter((m) => m.ships.includes(mm.shipKey!)) ?? []) : []);
-	const dialogShip = $derived(d?.slots.find((s) => s.bay === mm.bay)?.ship ?? null);
-	const needsTarget = (m: Mission) => m.target_type != null;
-	const picked = (m: Mission) => m.targets?.[parseInt(mm.targets[m.key] ?? '', 10)];
-	const readiness = (distance?: number) => (distance === undefined ? null : (dialogShip?.readiness?.[distance] ?? null));
-
-	function openMissions(bay: number) {
-		const ship = d?.slots.find((s) => s.bay === bay)?.ship;
-		mm = { bay, shipKey: ship ? (SHIP_KEY[ship.ship_id] ?? null) : null, targets: {}, loading: false };
-		// The richest find is preselected, so a salvage flight takes one click too.
-		for (const m of missions) {
-			if (m.target_type !== 'find_tile' || !m.targets?.length) continue;
-			const loads = m.targets.map((tg) => tg.carry?.[mm.shipKey ?? ''] ?? 0);
-			mm.targets[m.key] = String(loads.indexOf(Math.max(...loads)));
-		}
-		missionDialog?.showModal();
-	}
-
-	const yieldOf = (m: Mission, reward: string) => {
-		const carried = m.target_type === 'find_tile' ? picked(m)?.carry?.[mm.shipKey ?? ''] : undefined;
-		return carried === undefined ? reward : `${carried} RG`;
-	};
-
-	function targetLabel(m: Mission, tg: Target) {
-		if (m.target_type === 'knowledge') return `${tg.label} (Lv ${tg.level})`;
-		const field = `(${tg.q}|${tg.r}) Ring ${tg.ring}`;
-		return m.target_type === 'find_tile'
-			? `${field} · ${t('missions.target_find_yield', { total: tg.carry?.[mm.shipKey ?? ''] ?? 0 })}`
-			: field;
-	}
-
-	// "Wear -6 · condition 14 -> 8" or the blocking line with the repair AP; never greyed out silently.
-	function readinessLine(distance?: number) {
-		const r = readiness(distance);
-		if (!r || !dialogShip) return '';
-		const sp = dialogShip.status_points;
-		return r.ready
-			? t('missions.wear_line', { wear: r.wear, from: sp, to: r.sp_after })
-			: t('missions.too_worn_line', { current: sp, wear: r.wear, ap: r.repair_ap });
-	}
-
-	const durationChip = (sols: number) =>
-		sols === 1 ? t('missions.chip_duration_one') : t('missions.chip_duration', { sols });
-
-	const blockedByWear = (m: Mission) => readiness(m.sol_distance)?.ready === false;
-	const missingTarget = (m: Mission) => needsTarget(m) && !picked(m);
-
-	/** Why this mission cannot start right now; null when it can. */
-	function hindrance(m: Mission): string | null {
-		switch (m.availability) {
-			case 'missing_knowledge':
-				return t('missions.gate_knowledge_hint', { name: m.gate?.knowledge_label ?? '', level: m.gate?.required_level ?? '' });
-			case 'missing_target':
-				return t('missions.gate_target_hint');
-			case 'missing_ap':
-				return t('missions.gate_nav_ap_hint', { available: m.ap_available, required: m.ap_cost });
-			case 'missing_organika':
-				return t('missions.gate_organika_hint', { available: m.organika_available, required: m.organika });
-		}
-		if (blockedByWear(m)) return readinessLine(m.sol_distance);
-		return missingTarget(m) ? t('missions.pick_target_hint') : null;
-	}
-
-	// One click on a difficulty starts the mission.
-	async function startMission(m: Mission, difficulty: string) {
-		if (mm.loading || hindrance(m)) return;
-		const tg = picked(m);
-		mm.loading = true;
-		const res = await post(`/colony/hangar/${mm.bay}/dispatch`, {
-			mission_key: m.key,
-			difficulty,
-			target: tg ? (m.target_type === 'knowledge' ? { research_id: tg.research_id } : { q: tg.q, r: tg.r }) : null
-		});
-		mm.loading = false;
-		if (!res.ok) return void showToast(fail(res));
-		if (m.at_once?.includes(mm.shipKey ?? '')) showToast(t('colony.find_salvaged', { rg: tg?.carry?.[mm.shipKey ?? ''] ?? 0 }), 'info');
-		updateSlot(mm.bay, res.slot);
-		sync(res);
-		missionDialog?.close();
-		// The finds have changed with the flight.
-		if (m.target_type === 'find_tile') await load();
+		await apply(res);
 	}
 
 	// ── Training (path depth of mission families, T41) ──────────────────────
@@ -382,7 +118,7 @@
 				>
 				<button type="button" role="tab" class="plain-tab" class:plain-tab--active={tab === 'training'} aria-selected={tab === 'training'} onclick={() => (tab = 'training')}
 					>{t('pathdepth.ui_training_title')}
-					{#if trainingOpen && !data.broken}<span class="hangar-tab-count">{t('colony.hangar_tab_open', { n: trainingOpen })}</span>{/if}</button
+					{#if trainingOpen && !data.broken}<span class="tab-count">{t('colony.hangar_tab_open', { n: trainingOpen })}</span>{/if}</button
 				>
 			</div>
 
@@ -499,123 +235,8 @@
 							<div class="hangar-bay">
 							<span class="hangar-bay-label">{bayLabel(slot.bay)}</span>
 							{#if ship}
-							<div class="hangar-docked" class:hangar-docked--away={ship.ship_state !== 'docked'}>
-							<div class="advisor-flip hangar-flip" class:advisor-flip--back={back[slot.bay]}>
-							<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (keyboard users get the corner button) -->
-							<div class="advisor-face advisor-face--front hangar-front" inert={back[slot.bay]} onclick={(e) => onCard(e) && turn(slot.bay, true, e.currentTarget.parentElement)}>
-								<div class="hangar-icon-area" class:hangar-icon-area--image={SHIP_KEY[ship.ship_id]}>
-									<button type="button" class="advisor-face__hint plain" aria-label={t('advisors.ui_flip_details', { name: shipLabel(ship.name) })} onclick={(e) => turn(slot.bay, true, e.currentTarget.closest('.hangar-flip'))}>
-										<i class="bi bi-arrow-repeat" aria-hidden="true"></i>
-									</button>
-									{#if SHIP_KEY[ship.ship_id]}
-										<!-- Parked ship, b/w drawing on white (public/img/ships/<key>.webp, made with tools/image-gen). -->
-										<img class="hangar-ship-img" src="/img/ships/{SHIP_KEY[ship.ship_id]}.webp" alt={shipLabel(ship.name)} />
-									{:else}
-										<svg
-											class="hangar-icon-placeholder"
-											viewBox="0 0 24 24"
-											fill="none"
-											stroke="currentColor"
-											stroke-width="1.2"
-											stroke-linecap="round"
-											stroke-linejoin="round"
-											aria-hidden="true"
-										>
-											<path d="M12 2C8 2 5 8 5 14l2 2h10l2-2c0-6-3-12-7-12z" />
-											<path d="M9 18l-2 4h10l-2-4" />
-											<line x1="9" y1="12" x2="15" y2="12" />
-										</svg>
-									{/if}
-									<div class="card-caption"><h3 class="card-caption__title">{shipLabel(ship.name)}</h3></div>
-								</div>
-
-								<div class="hangar-info">
-									{#if ship.ship_state === 'building'}
-										<div style="display:contents">
-											<div class="hangar-stat-row">
-												<span class="hangar-stat-label">{t('colony.hangar_status')}</span>
-												<span class="hangar-status-chip hangar-status-chip--building">{t('colony.hangar_delivery_pending')}</span>
-											</div>
-											<div class="hangar-construction-anim"><div class="hangar-construction-bar"></div></div>
-											{#if ship.deliver_at_tick != null}
-												<div class="hangar-stat-row">
-													<span class="hangar-stat-label">{t('colony.hangar_delivery_pending')}</span>
-													<!-- Docked when the Sol with this tick ends; the header shows Sol = tick + 1. -->
-													<span class="hangar-stat-value hangar-arrival-tick">Sol {ship.deliver_at_tick + 1}</span>
-												</div>
-											{/if}
-										</div>
-									{:else if ship.ship_state === 'docked'}
-										<div style="display:contents">
-											<div class="hangar-status-track">
-												<div class="hangar-status-fill" style="width: {statusWidth(ship.status_points)}"></div>
-											</div>
-											<div class="hangar-stat-row">
-												<span class="hangar-stat-label">{t('colony.condition_label')}</span>
-												<span class="hangar-stat-value">{ship.status_points}/{data.maxShipStatus}</span>
-											</div>
-											<!-- Inactive (GDD §7): hangar below the ship class — no mission start -->
-											{#if ship.inactive}<p class="hangar-training-lock"><i class="bi bi-lock-fill" aria-hidden="true"></i> {ship.inactive_reason}</p>{/if}
-											<div class="hangar-card-footer">
-												<button class="btn-hangar-action" onclick={() => openMissions(slot.bay)} disabled={loading[slot.bay] || ship.inactive || data.broken}>
-													{t('colony.hangar_dispatch')}
-												</button>
-												<button
-													class="btn-hangar-action btn-hangar-action--secondary"
-													onclick={() => bayAction(slot.bay, 'repair')}
-													disabled={loading[slot.bay] || data.broken || ship.status_points >= data.maxShipStatus}
-												>
-													{t('colony.hangar_repair')}
-													<span class="ap-chip ap-cost-chip ap-chip--build" aria-hidden="true">1 AP</span>
-												</button>
-											</div>
-										</div>
-									{:else}
-										<div style="display:contents">
-											{#if ship.active_mission}
-												<div class="hangar-mission-info">
-													<span>
-														<strong>{ship.active_mission.mission_name}</strong><br />
-														<span>{t('missions.return_label', { sol: ship.active_mission.return_tick })}</span>
-													</span>
-												</div>
-											{/if}
-											<div class="hangar-stat-row">
-												<span class="hangar-stat-label">{t('colony.hangar_status')}</span>
-												<span class="hangar-status-chip hangar-status-chip--dispatched">{t('colony.hangar_in_transit')}</span>
-											</div>
-											<div class="hangar-card-footer">
-												<span></span>
-												<button
-													class="btn-hangar-action btn-hangar-action--danger"
-													onclick={() => bayAction(slot.bay, 'recall')}
-													disabled={loading[slot.bay]}
-												>
-													<span>{loading[slot.bay] ? '…' : t('colony.hangar_recall')}</span>
-												</button>
-											</div>
-										</div>
-									{/if}
-								</div>
-							</div>
-							<!-- Back: what the ship is (same facts as its techtree card), the picture faintly behind. -->
-							<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (the corner button turns it back by keyboard) -->
-							<div class="advisor-face advisor-face--back" inert={!back[slot.bay]} onclick={(e) => onCard(e) && turn(slot.bay, false, e.currentTarget.parentElement)}>
-									{#if SHIP_KEY[ship.ship_id]}<div class="advisor-ghost hangar-ghost" style="background-image: url('/img/ships/{SHIP_KEY[ship.ship_id]}.webp')"></div>{/if}
-									<button class="advisor-flipback plain" type="button" aria-label={t('advisors.ui_flip_back')} onclick={(e) => turn(slot.bay, false, e.currentTarget.closest('.hangar-flip'))}>
-										<i class="bi bi-arrow-repeat" aria-hidden="true"></i>
-									</button>
-									<div class="hangar-back">
-										<h3 class="card-caption__title kind-mark" style:--kind="var(--kind-ship)">{shipLabel(ship.name)}</h3>
-										<EntityInfo
-											self={shipLabel(ship.name)}
-											description={ship.description}
-											gains={ship}
-											words={{ once: t('techtree.detail_ship_facts'), opened: t('techtree.detail_ship_missions') }}
-										/>
-									</div>
-							</div>
-							</div>
+							<div class="hangar-docked">
+								<ShipCard {ship} bay={slot.bay} {data} onmissions={(bay) => dialogs?.openMissions(bay)} onapply={apply} />
 							</div>
 							{:else}
 								<div class="hangar-bay-empty">
@@ -625,7 +246,7 @@
 											{:else if slot.bay !== 0}
 											<div style="display:contents">
 												<div class="hangar-nexus-request-wrap">
-													<button class="btn-hangar-nexus-request" onclick={() => openRequest(slot.bay)} disabled={loading[slot.bay] || data.broken}>
+													<button class="btn-hangar-nexus-request" onclick={() => dialogs?.openRequest(slot.bay)} disabled={data.broken}>
 														<svg
 															viewBox="0 0 20 20"
 															fill="none"
@@ -676,130 +297,7 @@
 			{/if}
 		{/if}
 
-		<!-- Nexus request dialog (shared for all bays) -->
-		<dialog bind:this={requestDialog} class="hangar-request-dialog sol-modal">
-			<article>
-				<header class="hangar-dialog-header">
-					<strong>{t('colony.hangar_nexus_request_title')}</strong>
-				</header>
-				<div class="hangar-dialog-controls">
-					{#if data.canUseNexusCredit}
-						<label class="hangar-nexus-toggle">
-							<input type="checkbox" role="switch" bind:checked={rm.useNexusCredit} />
-							<span>
-								<span>{t('colony.hangar_nexus_credit')}</span>
-								<small class="hangar-nexus-credit-hint"><ResText text={t(data.creditDueWithRate ? 'colony.hangar_nexus_credit_hint_due' : 'colony.hangar_nexus_credit_hint')} /></small>
-							</span>
-						</label>
-					{/if}
-					{#if data.hasAktivierterKonsul && data.verfuegbareVerhandlungsAP > 0}
-						<label class="hangar-consul-ap-label">
-							<div class="form-row-label">
-								<span>{t('colony.hangar_consul_ap_title')}</span>
-								<strong><ResText text={rm.consulAp > 0 ? `−${rm.consulAp * data.consulApDiscount} CR` : ''} /></strong>
-							</div>
-							<input type="range" min="0" max={consulApSliderMax} bind:value={rm.consulAp} />
-						</label>
-					{/if}
-				</div>
-				<div class="hangar-ship-btn-list">
-					{#each data.shipTypes as type (type.id)}
-						{@const cost = data.shipCosts[type.id]}
-						{@const unpaid = !rm.useNexusCredit && credits < effectiveCost(type.id)}
-						<button class="hangar-ship-btn" onclick={() => submitRequest(type.id)} disabled={rm.loading || !shipUnlocked(type.id) || unpaid}>
-							<span class="hangar-ship-btn-name">{shipLabel(type.name)}</span>
-							{#if cost}
-								<span class="hangar-ship-btn-meta">
-									<span class="hangar-ship-btn-chips">
-										<Res res="Cr" amount={effectiveCost(type.id)} class={unpaid ? 'cost-chip--short' : ''} />
-										<span class="hangar-mission-chip">{durationChip(cost.delivery_ticks)}</span>
-									</span>
-								</span>
-							{/if}
-							{#if !shipUnlocked(type.id)}
-								<span class="hangar-ship-btn-locked-hint">{t('colony.hangar_request_min_level', { level: REQUIRED_LEVEL[type.id] ?? 1 })}</span>
-							{/if}
-						</button>
-					{/each}
-				</div>
-				<div class="dialog-actions">
-					<button type="button" onclick={() => requestDialog?.close()}>{t('colony.cancel')}</button>
-				</div>
-			</article>
-		</dialog>
-
-		<!-- Mission dispatch dialog (catalog filtered by the docked ship type) -->
-		<dialog bind:this={missionDialog} class="hangar-mission-dialog sol-modal">
-			<article>
-				<header class="hangar-dialog-header">
-					<strong>{t('missions.dialog_title')}</strong>
-				</header>
-				<div class="hangar-mission-list">
-					{#if missions.length === 0}<p class="hangar-mission-empty">{t('missions.dialog_no_missions')}</p>{/if}
-					{#each missions as m (m.key)}
-						{@const why = hindrance(m)}
-						<article class="hangar-mission-card" class:hangar-mission-card--locked={m.availability !== 'ok'}>
-							<div class="hangar-mission-card-head">
-								<span class="hangar-mission-name">{m.name}</span>
-								{#if m.family}
-									<span class="hangar-mission-family">{t('missions.family_pill', { family: m.family_name ?? '', level: m.family_level ?? 0 })}</span>
-								{/if}
-							</div>
-							<p class="hangar-mission-desc"><ResText text={m.desc} /></p>
-							<div class="hangar-mission-chips">
-								<span class="hangar-mission-chip"
-									>{m.at_once?.includes(mm.shipKey ?? '') ? t('missions.chip_at_once') : durationChip(m.duration)}</span
-								>
-								{#if !blockedByWear(m)}<span class="hangar-mission-ready-line">{readinessLine(m.sol_distance)}</span>{/if}
-							</div>
-							{#if m.family_scales && (m.family_level ?? 0) > 0}
-								<small class="hangar-mission-yield-note"
-									>{t('missions.family_yield_included', { pct: Math.round((m.family_level ?? 0) * data.yieldPerLevelPct) })}</small
-								>
-							{/if}
-							{#if needsTarget(m) && m.availability === 'ok'}
-								<label class="hangar-mission-target">
-									<span>{t('missions.target_label')}</span>
-									<select bind:value={() => mm.targets[m.key] ?? '', (v) => (mm.targets[m.key] = v)}>
-										<option value="">{t('missions.select_target')}</option>
-										{#each m.targets ?? [] as tg, ti (ti)}
-											<option value={String(ti)}>{targetLabel(m, tg)}</option>
-										{/each}
-									</select>
-								</label>
-							{/if}
-							{#if why}<p class="hangar-mission-gate-hint">{why}</p>{/if}
-							<div class="hangar-mission-starts">
-								{#each m.difficulty_options ?? [] as opt (opt.key)}
-									<button
-										type="button"
-										class="hangar-mission-start"
-										class:hangar-mission-start--single={!m.roll}
-										onclick={() => startMission(m, opt.key)}
-										disabled={why !== null || mm.loading}
-									>
-										<strong class="hangar-mission-start__title">{m.roll ? opt.label : t('colony.find_flight')}</strong>
-										{#if m.roll}
-											<span class="hangar-mission-start__chance"><b>{opt.chance_pct} %</b> {t('missions.difficulty_success')}</span>
-										{/if}
-										<span class="hangar-mission-start__reward"><ResText text={yieldOf(m, opt.reward_label)} /></span>
-										<span class="hangar-mission-costs">
-											{#if m.organika > 0}
-												<Res res="Or" amount={m.organika} class={m.organika > m.organika_available ? 'cost-chip--short' : ''} />
-											{/if}
-											<span class="ap-chip ap-cost-chip ap-chip--nav" class:cost-chip--short={m.ap_cost > m.ap_available}>{m.ap_cost} AP</span>
-										</span>
-									</button>
-								{/each}
-							</div>
-						</article>
-					{/each}
-				</div>
-				<div class="dialog-actions">
-					<button type="button" onclick={() => missionDialog?.close()}>{t('colony.cancel')}</button>
-				</div>
-			</article>
-		</dialog>
+		<HangarDialogs bind:this={dialogs} {data} onapply={apply} />
 	</div>
 
 {/if}

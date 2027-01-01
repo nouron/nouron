@@ -69,7 +69,7 @@ function trustView(state: GameState) {
   };
 }
 
-function harvesterFlow(state: GameState, share: number) {
+export function harvesterFlow(state: GameState, share: number) {
   const fresh: Partial<Record<string, number>> = config.game.harvester.fresh_yield;
   const limits: Partial<Record<string, number>> = config.game.harvester.resource_max;
   const bonus = curveYield(config.game.geology_harvester_bonus_per_level, knowledgeLevel(state, 'geology'));

@@ -25,6 +25,9 @@ const PATHS = [
   { id: BAR, suffix: 'cantina', advisor: 'trader' },
 ] as const;
 
+/** Where AP go into knowledge; without a working lab the whole techtree opens. */
+const RESEARCH = '/techtree?view=scientist';
+
 export interface Hint {
   rank: number;
   key: string;
@@ -77,7 +80,7 @@ function spendTarget(state: GameState): { suffix: string; url: string } | null {
   const ap = apAvailable(state);
   if (ap < 1) return null;
   if (built(state, SCIENCELAB) && Object.values(config.knowledge).some((k) => takesAp(state, k.id)))
-    return { suffix: 'research', url: '/lab' };
+    return { suffix: 'research', url: RESEARCH };
   const fog = cheapestFog(state);
   if (fog !== null && ap >= fog) return { suffix: 'navigation', url: '/colony' };
   if (built(state, BAR) && somebodyToTalkTo(state)) return { suffix: 'economy', url: '/cantina' };
@@ -267,7 +270,7 @@ export function hintList(
     undefined,
     () => ({ ring2: exploreCost(2), ring3: exploreCost(3) }),
   );
-  hint(sol >= rules.hint_no_knowledge_after_tick && !state.knowledge.some((k) => k.level > 0), 'hint_4', '/lab');
+  hint(sol >= rules.hint_no_knowledge_after_tick && !state.knowledge.some((k) => k.level > 0), 'hint_4', RESEARCH);
   hint(sol >= rules.hint_trust_min_ticks && state.resources.trust < rules.hint_trust_threshold, 'hint_5', '/colony');
   rank++;
   for (const { key, advisor } of adviceList(state, t)) {
