@@ -35,7 +35,7 @@ Kein JS-Testrunner im Frontend. Braucht eine UI-Interaktion einen neuen API-Endp
 - `frontend/src/routes/(infra)/` — Lobby, Ergebnis (`run/[id]`), Einstellungen, Codex
 - `frontend/src/lib/stores/api.ts` — `api()` fragt den Spielkern im Browser, `ApiError`
 - `frontend/src/lib/stores/shell.ts` — Kopfdaten: `refreshShell()`, `setAp()`, `setHint()`; `toast.ts` — `showToast()`
-- `frontend/src/lib/components/` — `EntityCard`/`EntityInfo` (Gebäude, Kenntnis, Schiff), `AdvisorCard`, `InfoCard`, `MobileSheet`, `ApUpgradeButton`, `Res`/`ResText`, …
+- `frontend/src/lib/components/` — `FlipCard`/`EntityInfo` (Rahmen und Fakten), `BuildingCard`, `KnowledgeCard`, `ShipCard`, `AdvisorCard`, `InfoCard`, `MobileSheet`, `ApUpgradeButton`, `Res`/`ResText`, …
 - `frontend/src/lib/carousel.svelte.ts`, `cardMotion.ts`, `backCloses.svelte.ts` — Wischen, Kartenbewegung, Zurück-Taste
 - `frontend/src/lib/styles/` — Seiten-CSS; `frontend/src/lib/js/` — framework-freie Zeichner (`colony-hexgrid.js`, `techtree-canvas.js`, `ap-bar.js`)
 - Bilder liegen in `frontend/static/img/`, im Frontend als `/img/…` laden.

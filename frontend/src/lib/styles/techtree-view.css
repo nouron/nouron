@@ -33,17 +33,39 @@
     color: var(--tt-text);
 }
 
-/* ── Legend ──────────────────────────────────────────────── */
-.techtree-legend {
+/* ── Filter, also the legend ─────────────────────────────── */
+.techtree-filter {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.35rem 1.1rem;
-    padding: 0.55rem 16px;
     background: var(--face-bar);
     border-top: 1px solid var(--color-border-strong);
-    font-size: 0.78rem;
+}
+.techtree-filter .plain-tab {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+    padding: 0 0.2rem;
+    font-size: 0.8rem;
+    transition: color 0.2s, opacity 0.2s;
+}
+.techtree-filter [aria-disabled="true"] {
+    opacity: 0.45;
+}
+.techtree-filter .tt-leg {
+    font-size: 0.66rem;
+    font-weight: 400;
     color: var(--tt-text-2);
+}
+.techtree-tabs .plain-tab {
+    transition: color 0.2s, opacity 0.3s;
+}
+.techtree-tabs .plain-tab:disabled {
+    opacity: 0.35;
+    cursor: default;
 }
 
 .tt-leg {
@@ -70,10 +92,6 @@
 }
 .tt-sw--a {
     background: var(--tt-ca);
-}
-
-.tt-leg {
-    white-space: normal;
 }
 
 /* ── Stage (height is set by techtree-view.js: viewport below the sticky header) ── */
@@ -168,48 +186,6 @@
     }
 }
 
-/* ── Tech detail panel (replaces dialog) ─────────────────── */
-
-/* Same inset as the building card in the colony (.building-card). */
-.tech-panel.tech-panel--sheet .detail-inner {
-    padding: 1rem 1rem 0;
-    min-height: 0;
-}
-.tech-panel.tech-panel--sheet .detail-body {
-    gap: 0.6rem 1rem;
-}
-
-.tech-panel .detail-inner {
-    display: flex;
-    flex-direction: column;
-    position: relative;
-}
-
-.tech-panel .detail-body {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    margin-bottom: 0;
-    flex: 1;
-    position: relative;
-    z-index: 1;
-}
-
-.tech-panel .detail-row-label {
-    font-size: 0.64rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--color-text-secondary);
-}
-
-.tech-panel .detail-ap-hint {
-    font-size: 0.75rem;
-    color: var(--color-text-secondary);
-    margin: 0.6rem 0 0;
-    line-height: 1.4;
-}
-
 /* Start / overview as plain tabs over the top of the stage. */
 .techtree-tabs {
     position: absolute;
@@ -230,17 +206,9 @@
     padding: 0;
 }
 
-.tech-panel.tech-panel--sheet .res-chip {
-    white-space: normal;
-}
-
 /* The boxes are tall enough to run under the dots: fade them out there. */
 .techtree-dots {
     bottom: 0;
     padding-bottom: 6px;
     background: linear-gradient(transparent, var(--color-canvas) 70%);
-}
-
-.tech-panel.tech-panel--sheet .detail-body {
-    margin-top: 0.7rem;
 }

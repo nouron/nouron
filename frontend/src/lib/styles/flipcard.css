@@ -1,4 +1,4 @@
-/* Cards that turn over (advisor, hangar ship): front = picture, back = data. Class names keep the advisor prefix. */
+/* Cards that turn over (advisor, building, knowledge, ship): front = picture, back = data. Class names keep the advisor prefix. */
 /* ── Card with a front (portrait) and a back (data), owner 2026-12-21 ─────────────────────────────────────────────
  * The front shows only the portrait with type, name and rank; a tap turns the card over to the facts and actions, with
  * the portrait faintly behind. The card keeps its size; the two faces share it. */
@@ -33,31 +33,30 @@
     background: #fff;
 }
 
-.advisor-face--front .card-caption {
-    position: relative; /* in the flow: it gives the card its height under the portrait */
-    z-index: 2;
-    padding: 2.4rem 1rem 0.9rem;
-}
-/* The turn-over sign: the same plain disc in the same place on both faces. */
+/* The turn-over sign, the same in the same place on both faces: the arrows and, small, the side a tap shows. */
 .advisor-face__hint,
 .advisor-flipback {
     position: absolute;
     top: 0.5rem;
     right: 0.5rem;
     z-index: 4;
-    width: 44px;
     height: 44px;
-    padding: 0;
+    padding: 0 0.6rem;
     display: flex;
     align-items: center;
-    justify-content: center;
+    gap: 0.35rem;
     border: 0;
-    border-radius: 50%;
+    border-radius: 22px;
     corner-shape: round;
     background: rgba(255, 255, 255, 0.85);
     color: var(--color-text-secondary);
+    font-size: 0.7rem;
     line-height: 1;
     cursor: pointer;
+}
+.advisor-face__hint .bi,
+.advisor-flipback .bi {
+    font-size: 1rem;
 }
 
 .advisor-ghost {
@@ -70,35 +69,6 @@
     background-repeat: no-repeat;
     pointer-events: none;
 }
-/* The info block on the back: plain content on the faint portrait, no glass panel and no fixed height. */
-.advisor-face--back .advisor-info {
-    position: relative;
-    z-index: 2;
-    flex: 1 1 auto;
-    min-height: 0;
-    padding: 2.6rem 1rem 1rem;
-    border-top: none;
-    background: none;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-}
-/* The facts scroll if they must, the buttons stay at the bottom. */
-.advisor-face--back .entity-info {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-}
-/* Only the data, nothing to turn over (techtree). */
-.advisor-flip--flat,
-.advisor-flip--flat .advisor-face--back {
-    transform: none;
-}
-.advisor-flip--flat .advisor-info {
-    padding-top: 1rem;
-}
-
 @media (prefers-reduced-motion: reduce) {
     .advisor-flip {
         transition: none;
@@ -107,16 +77,32 @@
 
 /* Only the face in view takes clicks (the hidden one must not catch them through the flip). */
 .advisor-flip--back .advisor-face--front,
-.advisor-flip:not(.advisor-flip--back, .advisor-flip--flat) .advisor-face--back {
+.advisor-flip:not(.advisor-flip--back) .advisor-face--back {
     pointer-events: none;
 }
 
-/* Each face carries the frame itself (controls.css), so the whole card turns; the card is only the stage. */
-.advisor-card,
-.advisor-card--current {
-    background: transparent;
-    border-color: transparent;
-    box-shadow: none;
+/* A turning card opened in a MobileSheet (`bare`): no carousel sizes it, so the stage gets a height and the upright
+   format of a playing card. Beside it the background stays tappable, and a turning card never makes the sheet scroll. */
+.flip-sheet {
+    --flip-h: min(72dvh, 620px, calc(100dvh - var(--app-header-h) - var(--app-bottom-h) - 1.5rem));
+    width: min(100%, max(20rem, var(--flip-h) * 0.66));
+    height: var(--flip-h);
+    margin-inline: auto;
+    display: flex;
+    pointer-events: auto;
+}
+.flip-sheet > :is(.flip-card, .advisor-card) {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+    margin: 0;
+}
+.mobile-sheet--bare .mobile-sheet__frame:has(.flip-sheet) {
+    pointer-events: none;
+}
+.mobile-sheet--bare .mobile-sheet__body:has(.flip-sheet) {
     overflow: visible;
-    perspective: 2400px; /* far away: the near edge of a full-height card must not grow past the page */
 }

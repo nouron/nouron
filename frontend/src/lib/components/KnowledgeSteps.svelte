@@ -16,7 +16,7 @@
 
 <div class="knowledge-steps" data-progress={current}>
 	<div>
-		<span class="detail-row-label">{t('techtree.preview_bonus_label')}</span>
+		<span class="steps-label">{t('techtree.preview_bonus_label')}</span>
 		<ol>
 			{#each steps as label, i (i)}
 				<li class:reached={i <= current} aria-current={i === current ? 'step' : undefined}>{label}</li>
@@ -27,6 +27,13 @@
 </div>
 
 <style>
+	.steps-label {
+		font-size: 0.64rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--color-text-secondary);
+	}
 	.knowledge-steps {
 		display: grid;
 		grid-template-columns: 1.3fr 1fr;

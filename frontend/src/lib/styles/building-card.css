@@ -1,32 +1,8 @@
-/* Building card: the text scrolls if it must, the buttons stay at the bottom. */
-.mobile-sheet__body:has(> .building-card) {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-}
-.building-card {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    padding: 1rem;
-}
-.building-card__info {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-}
+/* Parts of the building card (BuildingCard.svelte). */
 .building-card__note {
     margin: 0.3rem 0 0;
     font-size: 0.75rem;
     color: var(--color-text-secondary);
-}
-.building-card__main {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
 }
 .building-card__bar {
     --tone: var(--color-success);
@@ -77,13 +53,38 @@ dd > .building-card__teardown {
 .building-card__teardown:hover {
     color: var(--color-danger-fg);
 }
-.building-card__info--tight .building-card__cost {
-    display: none !important;
-}
 
 .tile-action-note,
 .find-reason {
     margin: 0;
     font-size: 0.82rem;
     color: var(--color-text-secondary);
+}
+
+.building-card__broken {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-danger-fg);
+}
+.building-card__site {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2rem;
+    margin: 0 0 0.6rem;
+    padding: 0 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #78350f;
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    border-radius: 4px;
+}
+/* The long label gives way on a small phone, not the number. */
+.entity-info__facts > .building-card__deposit > dt {
+    flex: 0 1 auto !important;
+}
+.building-card__deposit > dd {
+    flex: none;
 }

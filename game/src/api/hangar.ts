@@ -354,6 +354,8 @@ function screen({ session, t }: Ctx): Res {
       broken: standsBroken(state, HANGAR),
       hangarMaxLevel: hangarMaxLevel(state),
       maxShipStatus: maxStatus(),
+      damagedThresholdPct: config.game.encounter.damaged_threshold_pct,
+      criticalThresholdPct: config.game.encounter.critical_threshold_pct,
       yieldPerLevelPct: Math.round(config.path_depth.yield_per_level * 100),
       trainingMaxLevel: config.path_depth.max_level,
       trainingBuildingGate: config.path_depth.building_gate,

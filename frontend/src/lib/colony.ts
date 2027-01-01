@@ -31,6 +31,8 @@ export type Tile = {
 	resource_max: number;
 	regolith_remaining?: number;
 	regolith_max?: number;
+	/** What the harvester on it brings with the next Sol. */
+	regolith_per_sol?: number;
 	sols_remaining?: number | null;
 	find?: Find | null;
 	[k: string]: unknown;

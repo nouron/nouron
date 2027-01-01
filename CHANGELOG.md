@@ -1,5 +1,13 @@
 # Changelog
 
+## 2027-01-01
+
+- **Techtree mit Ansichten und Aktionen (Owner):** Unter dem Techtree wählst du eine Ansicht je Berater, die Kästchen sortieren sich dabei sichtbar um. Im Techtree kannst du jetzt forschen, reparieren, ausbauen, Schiffe anfordern und entsenden sowie Berater einstellen. Die Labor-Seite entfällt, der Techtree steht dafür in der unteren Leiste. Das hebt die Trennung vom 2026-12-29 auf.
+- **Karten:** Gebäude, Kenntnisse, Schiffe und Berater haben überall dieselbe Karte. Vorne stehen Bild, die wichtigsten Angaben und die Hauptknöpfe, hinten alle Einzelheiten und seltene Aktionen wie Rückbau oder Entlassen. Mehrere Gebäude oder Schiffe einer Art haben Reiter. Neu auf den Karten: Förderung des Harvesters je Sol, Baukosten nicht gebauter Gebäude, Preis und Wartezeit einer Beförderung, Zustand der Schiffe als farbiger Balken wie bei Gebäuden. Die Rückkehr eines Schiffs nennt jetzt den richtigen Sol (vorher einen zu früh).
+- **Kommandozentrale (Owner):** Statt vieler Kästen gibt es drei Karten zum Wischen: Lage, Kolonisten und Nexus. Die Lage zeigt Aufgaben, den letzten Sol und Warnungen, die per Tipp zur Abhilfe führen; vor knapper Versorgung warnt sie erst, wenn der Vorrat höchstens fünf Sole reicht. Gekauft wird beim Nexus über einen Knopf mit eigener Karte, dort steht jetzt auch die Lieferzeit. Kolonistenzahlen und Beraterliste stehen nur noch an ihren eigenen Stellen.
+- Karten: Neben den Umdreh-Pfeilen steht klein „Rückseite“ oder „Vorderseite“.
+- Hangar: Ein bestelltes Schiff steht sofort in seiner Bucht, nicht erst nach dem nächsten Öffnen der Seite.
+
 ## 2026-12-30
 
 - **Ausbaukosten (Owner):** Die Kommandozentrale kostet für Stufe 3 bis 5 weniger AP (12/16/20 statt 16/24/32). Alle anderen Gebäude kosten je weitere Stufe 2 AP mehr (4/6/8/10/12 statt immer 4), Regolith bleibt gleich. Bautechnik verbilligt dadurch auch deren Ausbau ab Stufe 2.

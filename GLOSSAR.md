@@ -93,7 +93,7 @@ Eine Sache, ein Name. Die Spalte **Spielbegriff** ist der Name im UI und in alle
 | Grundkenntnis | – | Kenntnis an der Kommandozentrale oder einem Fokus-Gebäude (Bautechnik, Kartografie, Handel). |
 | Sockel-Kenntnis | – | Kenntnis an einem Produktionsgebäude aus Phase 1, offen für jede Eröffnung (Geologie, Agronomie). |
 | Fortgeschrittene Kenntnis | – | Kenntnis an einem späteren Gebäude (Gesundheit an der Krankenstation, Verteidigung an der Leitstelle). |
-| Labor (Bildschirm) | `/lab` | Liste aller Kenntnisse und einziger Ort zum Forschen; auch ohne Analytik-Labor erreichbar. |
+| Ansicht (Techtree) | `techtree-view` | Filter des Techtrees nach Berater (Baumeister, Analytiker, Raumfahrer, Berater); geforscht wird auf der Karte der Kenntnis, auch ohne Analytik-Labor. |
 | Techtree | `/techtree` | Übersicht über Voraussetzungen und Freischaltungen, nur lesend, mit Sprung zum passenden Bildschirm. |
 | Labor-Vorschau | `preview` | Der Labor-Bildschirm ohne Analytik-Labor: erforschbar, sobald das Gebäude der Kenntnis steht, aber Fortschritt nur grob in Worten und ohne Zahlen; erreichte Stufen und ihr Effekt genau. |
 | **Stille Forschung** | `investBonus` | Zweckgebundene Bonus-AP aus der Cantina (Tomas, Sarka, Deva, Lenn) lassen eine Kenntnis von selbst aufsteigen; es gelten dieselben Sperren wie für eigene Forschung. |

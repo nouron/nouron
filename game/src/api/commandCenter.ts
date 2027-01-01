@@ -6,14 +6,12 @@ import { levelOf, standsBroken, workingLevel } from '../rules/economy.ts';
 import { COMMAND_CENTER, SCIENCELAB, SECURITY_HUB, TRADING_POST, UPLINK_STATION } from '../rules/ids.ts';
 import { curveYield, knowledgeLevel } from '../rules/knowledge.ts';
 import { phaseProgress } from '../rules/solReport.ts';
-import { applyToPrice, tradeAdvantage } from '../rules/trade.ts';
+import { applyToPrice, importDelay, tradeAdvantage } from '../rules/trade.ts';
 import { hungerTrust, organicsBalance } from '../rules/tick.ts';
 import type { GameState } from '../state.ts';
 import { stormOutlook } from './actions.ts';
-import { apPerRank, rankName } from './advisors.ts';
 import type { Translate } from './i18n.ts';
 import type { Ctx, Res, Routes } from './index.ts';
-import { colonistsOverview } from './shell.ts';
 
 const MINUS = '−';
 const ROMAN: Partial<Record<string, string>> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V' };
@@ -57,6 +55,7 @@ function nexusImport(state: GameState, t: Translate) {
     [5, config.game.economy.delayed_import_price['5']],
   ];
   return {
+    delivery_sols: importDelay(state),
     resources: Object.fromEntries(base.map(([id, price]) => [id, { base: price, price: applyToPrice(price, total) }])),
     advantage: {
       channel: 'nexus',
@@ -154,8 +153,11 @@ function foodOutlook(state: GameState) {
   const stock = state.resources.organics;
   if (need < 1 || harvest >= need) return { status: 'ok', sols_left: null, unfed: 0, need, penalty: 0 };
   const unfed = Math.max(0, need - stock - harvest);
-  if (unfed === 0)
-    return { status: 'draining', sols_left: Math.trunc(stock / (need - harvest)), unfed: 0, need, penalty: 0 };
+  if (unfed === 0) {
+    const sols = Math.trunc(stock / (need - harvest));
+    const status = sols <= config.game.onboarding.hint_food_sols ? 'draining' : 'ok';
+    return { status, sols_left: sols, unfed: 0, need, penalty: 0 };
+  }
   return {
     status: 'short',
     sols_left: 0,
@@ -205,11 +207,9 @@ function data({ session, t }: Ctx): Res {
     .sort((a, b) => b.tick - a.tick);
   const deltas = run.lastSolDeltas as Record<string, number> | null;
   const food = foodOutlook(state);
-  const types = Object.entries(config.advisors);
 
   return {
     body: {
-      colonists: colonistsOverview(state),
       phaseProgress: phaseProgress(state, t),
       stipendTiers: Object.entries(config.game.stipend.tiers).map(([key, tier]) => ({
         key,
@@ -221,34 +221,15 @@ function data({ session, t }: Ctx): Res {
       nexusDebt: state.run.nexusDebt,
       nexusDebtMax: debtMax,
       nexusDebtTone: debtPct >= 95 ? 'danger' : debtPct >= 80 ? 'warning' : 'neutral',
-      totalBuildings: state.buildings.filter((b) => b.level >= 1).length,
       damagedBuildings: state.buildings
         .filter((b) => b.level >= 1 && b.statusPoints <= config.game.onboarding.hint_repair_urgent_sp)
         .sort((a, b) => a.buildingId - b.buildingId || a.instanceId - b.instanceId)
-        .map((b) => {
-          const definition = buildingById(b.buildingId);
-          return {
-            building_id: b.buildingId,
-            instance_id: b.instanceId,
-            building_key: definition.name,
-            label: t(`techtree.${definition.name}`),
-            status_points: Math.trunc(b.statusPoints),
-            max_status_points: definition.maxStatusPoints,
-            tile_x: b.tileX,
-            tile_y: b.tileY,
-          };
-        }),
+        .map((b) => ({
+          building_id: b.buildingId,
+          instance_id: b.instanceId,
+          label: t(`techtree.${buildingById(b.buildingId).name}`),
+        })),
       lastSolDeltas: deltas && !numbers ? { ...deltas, trust: undefined } : deltas,
-      advisors: state.advisors.map((a) => {
-        const key = types.find(([, c]) => c.id === a.personellId)?.[0] ?? null;
-        return {
-          type_key: key,
-          name: key ? t(`advisors.${key}`) : '?',
-          rank: a.rank,
-          rank_name: rankName(a.rank),
-          ap_per_tick: apPerRank(a.rank),
-        };
-      }),
       trustEvents: numbers ? lines : lines.map(({ tick, description }) => ({ tick, description })),
       ...(numbers
         ? { trustEventsSum: lines.reduce((sum, l) => sum + l.delta, 0), trustEventCap: config.game.trust.event_cap }
