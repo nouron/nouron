@@ -12,7 +12,7 @@ status: draft
 - **Game Role:** permanent
 
 ## Background
-Tomas has poured since the colony's third year, when the counter was a plank on two crates. Most settlers have never known another bartender. Before that he worked on a supply station in the Outer Reach, and at some point he simply never went back.
+Tomas has poured since the cantina's first evening, when the counter was a plank on two crates. The settlers here have never known another bartender. Before that he worked on a supply station in the Outer Reach, and at some point he simply never went back.
 
 ## Core
 - **Traits:** friendly, patient, discreet, observant

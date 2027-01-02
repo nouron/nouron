@@ -234,7 +234,7 @@ Unter dem Nebel liegen einige Signale. Sie erscheinen, sobald das Feld aufgedeck
 
 Die Fundkarte bietet immer den besten verfügbaren Weg an. Ein Hangar macht die Bergung damit besser, nie schlechter: Ist kein Fahrzeug bereit, bleibt die Handarbeit. Fahrten und Flüge nutzen das Fahrzeug ab, gewürfelt wird nicht. Solange ein Cargo Rover zu einem Fund unterwegs ist, ist dieser für andere Wege gesperrt. Der Vorrat an Funden ist im Kern der Karte in jedem Run gleich, in den Ausläufern schwankt er leicht. Von der Eröffnung hängt er nicht ab.
 
-**Nexus-Abwurf.** Zu Beginn von Phase 2 wirft der Nexus einmal im Run Versorgungskisten ab und verfehlt dabei die Koloniezone. Der Nexus-Funk meldet den Abwurf, die Kisten senden auf der Karte ein Signal. Sie werden gescannt und geborgen wie Funde, enthalten aber **Werkstoffe** und jeweils nur eine Ladung. Der Inhalt aller Kisten reicht zusammen für eine Krankenstation oder eine Leitstelle. Funde selbst enthalten nie Werkstoffe, denn außerhalb der Kolonie lebt hier niemand, der welche hinterlassen hätte.
+**Nexus-Abwurf.** Zu Beginn von Phase 2 wirft der Nexus einmal im Run Versorgungskisten ab und verfehlt dabei die Koloniezone. Der Nexus-Funk meldet den Abwurf, die Kisten senden auf der Karte ein Signal. Sie werden gescannt und geborgen wie Funde, enthalten aber **Werkstoffe** und jeweils nur eine Ladung. Der Inhalt aller Kisten reicht zusammen für eine Krankenstation oder eine Leitstelle. Funde selbst enthalten nie Werkstoffe, weil alles Brauchbare längst ausgebaut ist. Geblieben ist der Regolith, den sie geladen hatten. Woher die Wracks stammen, steht in §15.
 
 ---
 
@@ -579,7 +579,7 @@ Der Spieler wählt eine Kenntnis, und Tomas gibt AP dafür: stille Forschung ohn
 
 ### Texte der Figuren
 
-Tauschgäste, Erzählungen und Anliegen haben mehrere Fassungen, die sich abwechseln; bei den übrigen Figuren fehlen sie noch (ROADMAP T70). Bei Tauschgästen und Erzählungen öffnen der erste beendete und der erste gewonnene Run weitere, die als freigespielt gekennzeichnet sind. Sie erzählen nur und bringen keinen Vorteil. Weil jeder Run eine neue Kolonie ist, kennt die Figur den Spieler nicht wieder.
+Tauschgäste, Erzählungen und Anliegen haben mehrere Fassungen, die sich abwechseln; bei den übrigen Figuren fehlen sie noch (ROADMAP T70). Bei Tauschgästen, Erzählungen und einigen Anliegen öffnen der erste beendete und der erste gewonnene Run weitere, die als freigespielt gekennzeichnet sind. Sie erzählen nur und bringen keinen Vorteil. Weil jeder Run eine neue Kolonie ist, kennt die Figur den Spieler nicht wieder.
 
 ---
 
@@ -719,6 +719,8 @@ Der Kanal ist eine Überbrückung. Er hilft gegen Heimweh, beseitigt es aber nic
 ### Die Rolle des Spielers
 
 Der Spieler ist **Direktor** einer Siedlung; so nennen ihn die Kolonisten. In den Akten des Nexus heißt er **Konzessionär**, denn er trägt vertraglich das Risiko. Der **Nexus** ist ein Entwicklungskonsortium. Er vergibt Konzessionen auf Zeit, streckt Kapital vor und verlangt am Ende Rechenschaft. In der Konzession steht nicht, wie rau der Ort ist, was die Kolonisten wirklich brauchen und wie wenig der Nexus hilft, wenn es brennt.
+
+**Was der Nexus verschweigt.** Im ersten Funkspruch heißt es, das Gebiet werde erstmals vergeben. Tatsächlich gab es dort schon eine Konzession. Sie ist gescheitert, der Nexus hat ihren Registereintrag gelöscht und das Gebiet mit einem neuen Darlehen wieder ausgeschrieben. Er weiß das und sagt es nicht. Böse Absicht ist es nicht: Nach seinen Regeln gibt es ohne Eintrag keine Vorgänger, und weiter kümmert es ihn nicht. Von den Vorgängern stammen die Wracks und der Regolith darin. Das Spiel spricht das **nie** aus, weder in einem Funkspruch noch durch eine Figur oder im Codex. Es zeigt Spuren: aufgeschnittene Luken, eine Nummer ohne Eintrag, alte Bohrlöcher. Scheitert der Spieler am Nexus, liest er am Ende, dass auch sein Eintrag gelöscht wird. Den Schluss zieht er selbst. Jeder Run spielt in einem anderen Gebiet, deshalb findet er nie die eigene alte Kolonie. Viel älter als die Vorgänger sind die Nouronen. Sie kommen im Spiel noch nicht vor (`docs/narrative/lore_foundation.md`).
 
 **Kolonisten oder Nexus.** Der Direktor steht zwischen zwei Loyalitäten: den Kolonisten (Vertrauen) und dem Nexus (Schulden). Wer zu sehr für den Nexus optimiert, verliert das Vertrauen der Siedler. Wer den Nexus ignoriert, wird zurückgerufen. Das ist kein Widerspruch, das ist der Job.
 

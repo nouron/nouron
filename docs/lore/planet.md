@@ -1,7 +1,7 @@
 # Planetensteckbrief — Zone Ypsilon-7
 
 **Interne Referenz für Grafik, UI-Design und Content.**
-Stand: 2026-05-15
+Stand: 2027-01-02
 
 ---
 
@@ -13,8 +13,11 @@ Stand: 2026-05-15
 | Sektor | Zone Ypsilon-7 — ehemaliges Nouronen-System |
 | Nexus-Klassifikation | Erschließungsgebiet mittlerer Priorität |
 | Kolonisierungsgrund | Rohstoffvorkommen (Regolith, Mineralien); Proximity zu Nouronen-Strukturen |
+| Spuren im Gelände | Jung: Wracks und Regolith einer gestrichenen Konzession. Alt: Strukturen der Nouronen (noch nicht im Spiel) |
 
 **Namensprinzip:** Planeten haben keine romantischen Eigennamen. Nexus vergibt kurze alphanumerische Kennziffern. Kolonisten geben dem Planeten intern einen Spitznamen — der offizielle Designation bleibt auf Papier. Im Spiel sichtbar: die Spielerkolonie hat einen selbstgewählten Namen (z.B. "Springfield"), der Planet bleibt "YP-7 Kira" o.ä.
+
+**Vorgänger:** Der Planet gilt beim Nexus als erstmals vergeben. Die Wracks im Gelände stammen von einer Konzession, deren Registereintrag gelöscht wurde, und nie von den Nouronen. Alles Brauchbare ist ausgebaut, nur der geladene Regolith ist noch da. In Grafiken sehen sie deshalb aus wie heutige Technik: verbeult, staubig, aufgeschnitten. Wie beide Schichten zusammenpassen, steht in `docs/narrative/lore_foundation.md`.
 
 ---
 
@@ -84,7 +87,7 @@ Jeder Run startet auf einem von fünf Planetentypen. Die Lore bleibt dieselbe �
 
 ### Typ 3: Eis (ice)
 
-**Kurzcharakter:** Tiefgekühlt, aber strukturell interessant. Konservierte Materialien in Eisschichten, gelegentlich Nouronen-Reste. Mittlere Schwierigkeit.
+**Kurzcharakter:** Tiefgekühlt, aber strukturell interessant. Konservierte Materialien in Eisschichten, gelegentlich Reste der Nouronen (alte Schicht, noch nicht im Spiel). Mittlere Schwierigkeit.
 
 **Atmosphäre:** Kaum vorhanden. Dünne Schicht aus CO2 und Stickstoff, bei starker Kälte teilweise auf der Oberfläche ausgefroren. Kein Wind in nennenswerter Stärke.
 

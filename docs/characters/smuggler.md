@@ -53,7 +53,7 @@ Would never say: „Auf mich kannst du dich verlassen." / "You can rely on me." 
 - **Concern:** The player covers for him for AP, and it always works out (`game.bar.concern`: `ap_cost.smuggler`, `success_chance.smuggler`).
 - **Reward:** A free drone (`game.bar.concern.smuggler.ship_id`). Without a free berth it waits and is lost after a while (`game.hangar.pending_decay_ticks`).
 - **Codex:** Each completed trade opens the next entry. The concern does not.
-- **Incidents already told:** shift roster, crate with a "Filters" label, radio call; waiting for a laugh, moving seats, crate under the table, tightening a strap.
+- **Incidents already told:** shift roster, crate with a "Filters" label, radio call; waiting for a laugh, moving seats, crate under the table, tightening a strap, a landing code older than the colony.
 
 ## Secret (authors only)
 **Truth:** The cargo he never delivered was a passenger. He had been paid to bring a grown man back to his mother without telling him so. On the way the man worked it out, asked to be let off, and asked Dax not to say where. He was well when he left. Dax paid the advance back. The mother is Deva; she had hired him through a go-between and can only guess whose ship it was. Nobody pays Dax for keeping this promise.

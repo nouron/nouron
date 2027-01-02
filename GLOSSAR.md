@@ -106,6 +106,7 @@ Eine Sache, ein Name. Die Spalte **Spielbegriff** ist der Name im UI und in alle
 | Ladung | `load` | Teil eines Fundes, den eine Bergung von Hand oder ein Drohnenflug holt; der Cargo Rover nimmt alle auf einmal. |
 | Versorgungskiste / Nexus-Abwurf | `find_crate`, `supply_drop` | Kiste mit Werkstoffen, die der Nexus zu Beginn von Phase 2 neben die Kolonie wirft; sie wird gescannt und geborgen wie ein Fund. |
 | Nexus | `nexus_debt` | Die Fraktion hinter Subvention, Kredit und Schulden; „Nexus-DB“ im UI ist dagegen die Enzyklopädie. |
+| Erstvergabe | – | So nennt der Nexus jede Vergabe eines Gebiets ohne Registereintrag, auch wenn dort schon eine gescheiterte Konzession war, deren Eintrag er gelöscht hat; von ihr stammen die Wracks (nur Lore, das Spiel sagt es nie). |
 | Sturmfront / Sichern | `storm_warning`, `colony.building_secured` | Der Sturm kündigt sich einige Sole vorher an; gesicherte Gebäude (AP) werden nach ihrem Zustand bewertet, ungesicherte eine Stufe härter. |
 | Krankheitswelle | `plague` | Gefahr für jede Kolonie, bei langem Hunger oder Aufruhr viel wahrscheinlicher; kostet einige Sole lang AP. |
 | Gefahrenzone | `terrain_hazard` | Feld, das den ganzen Run über gesperrt bleibt; in der Koloniezone kostet es einen Bauplatz. |

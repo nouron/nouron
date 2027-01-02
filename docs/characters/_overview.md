@@ -27,7 +27,9 @@ Never resolved, in no line, codex entry or run stage. She belongs to a handful o
 
 ## Rules for the whole cast
 
-- Secrets are small: no villains, no plot, no war, nothing supernatural.
+- Secrets are small: no villains, no war, nothing supernatural, and no plot that a figure explains or solves.
+- There is one background truth: an earlier concession failed here, and Nexus deleted it from the register (GDD §15). Nexus is indifferent, not evil. A figure may show one trace of it (old drill holes, a landing code, a well that was already there) but never draws the conclusion, and nobody says "the ones before us".
+- The stranger's people are also gone from the register. No text links her to the wrecks.
 - Each secret is built differently.
 - Nobody says a secret outright. Texts show an object or a habit; the player concludes.
 - `_run` shows what the habit costs, `_win` that there is a reason.

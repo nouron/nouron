@@ -52,7 +52,7 @@ Would never say: „Nexus hat mir alles genommen." / "Nexus took everything from
 - **Concern:** The player goes through an old building plan with her for AP. It comes from her old colony and does not always fit; then the AP are spent for nothing (`game.bar.concern`: `ap_cost.founder`, `success_chance.founder`).
 - **Reward:** A voucher that takes AP off the next upgrade level the colony completes. It expires after a while (`game.bar.concern.founder`: `discount_ap`, `voucher_expires_sols`).
 - **Codex:** Helping her opens the next entry, whether it works out or not. Seeing her in the Cantina does not.
-- **Incidents already told:** the well, counting supplies, bread in thin slices, a free beer, who to call when the food runs out; two pipes redrawn, a wall where the airlock is.
+- **Incidents already told:** the well, counting supplies, bread in thin slices, a free beer, who to call when the food runs out; two pipes redrawn, a wall where the airlock is, a well that was already there, "assigned for the first time" in her contract.
 
 ## Secret (authors only)
 **Truth:** Her colony was not taken. In a year when the food ran out she asked Nexus for help herself, and her own signature is on the contract (the signature is not confirmed by the owner). Nexus has been in charge there since, and she left. She would do it again.
