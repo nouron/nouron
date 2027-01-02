@@ -54,7 +54,7 @@ Eine Sache, ein Name. Die Spalte **Spielbegriff** ist der Name im UI und in alle
 | Konsul | `trader` | Handel; kommt mit der Cantina. |
 | **Rat** | `advice` | Satz eines eingestellten Beraters auf seiner Karte: was ein offenes Ziel oder sein Fokus-Gebäude gerade aufhält. Ohne AP und Boni. |
 | Stratege | – | Nicht im Spiel; Daten und Texte am 2026-12-23 entfernt. |
-| Rang | `rank` | Junior ist Rang 1; jeder Rang erhöht genau eine Zahl, Pool-AP oder Fach-Deckel. |
+| Rang | `rank` | Junior ist Rang 1; der Rang ist zugleich der Beitrag zum AP-Pool und zum Fach-Deckel. |
 
 ## Zeit und Phasen
 

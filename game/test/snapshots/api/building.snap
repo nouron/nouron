@@ -75,9 +75,9 @@
    "repair_sp": 3,
    "tier_label": null,
    "ap_cap": {
-    "cap": 3,
+    "cap": 4,
     "spent": 1,
-    "remaining": 2
+    "remaining": 3
    },
    "max_instances": null
   },
@@ -85,9 +85,9 @@
   "nav_unlocked": false,
   "completion_popup": null,
   "ap_cap": {
-   "cap": 3,
+   "cap": 4,
    "spent": 1,
-   "remaining": 2
+   "remaining": 3
   },
   "activeHint": {
    "rank": 3,
@@ -97,7 +97,7 @@
    "target_url": "/colony",
    "text": "⟦colony.onboarding_hint_2⟧"
   },
-  "apAvailable": 5,
+  "apAvailable": 6,
   "regolith": 900,
   "werkstoffe": 200,
   "freeSupply": 8,
@@ -185,13 +185,13 @@
    "repair_sp": 3,
    "tier_label": null,
    "ap_cap": {
-    "cap": 3,
+    "cap": 4,
     "spent": 0,
-    "remaining": 3
+    "remaining": 4
    },
    "max_instances": null
   },
-  "apAvailable": 4,
+  "apAvailable": 5,
   "regolith": 780,
   "werkstoffe": 200,
   "freeSupply": 2,
@@ -242,7 +242,7 @@
    "has_signal": false,
    "find": null
   },
-  "apAvailable": 2,
+  "apAvailable": 3,
   "regolith": 780,
   "werkstoffe": 200,
   "freeSupply": 2,
@@ -269,7 +269,7 @@
   "ok": false,
   "error": "ap_limit",
   "message": "⟦colony.onboarding_trigger_ap_limit⟧",
-  "current": 2
+  "current": 3
  }
 }
 {
@@ -1086,9 +1086,9 @@
     "repair_sp": 3,
     "tier_label": null,
     "ap_cap": {
-     "cap": 3,
+     "cap": 4,
      "spent": 0,
-     "remaining": 3
+     "remaining": 4
     }
    },
    {
@@ -1125,9 +1125,9 @@
     "repair_sp": 3,
     "tier_label": null,
     "ap_cap": {
-     "cap": 3,
+     "cap": 4,
      "spent": 0,
-     "remaining": 3
+     "remaining": 4
     }
    },
    {
@@ -1170,9 +1170,9 @@
     "repair_sp": 3,
     "tier_label": null,
     "ap_cap": {
-     "cap": 3,
+     "cap": 4,
      "spent": 0,
-     "remaining": 3
+     "remaining": 4
     }
    },
    {
@@ -1218,9 +1218,9 @@
     "repair_sp": 1,
     "tier_label": null,
     "ap_cap": {
-     "cap": 3,
+     "cap": 4,
      "spent": 0,
-     "remaining": 3
+     "remaining": 4
     }
    },
    {
@@ -1279,9 +1279,9 @@
     "repair_sp": 3,
     "tier_label": null,
     "ap_cap": {
-     "cap": 3,
+     "cap": 4,
      "spent": 0,
-     "remaining": 3
+     "remaining": 4
     }
    },
    {
@@ -1351,9 +1351,9 @@
     "repair_sp": 3,
     "tier_label": null,
     "ap_cap": {
-     "cap": 3,
+     "cap": 4,
      "spent": 0,
-     "remaining": 3
+     "remaining": 4
     }
    }
   ],
@@ -1398,7 +1398,7 @@
     "label": "⟦techtree.building_tradingPost⟧"
    }
   },
-  "apAvailable": 6,
+  "apAvailable": 7,
   "regolith": 780,
   "werkstoffe": 200,
   "organika": 10,
@@ -2357,7 +2357,7 @@
     "duration": 2,
     "at_once": [],
     "ap_cost": 1,
-    "ap_available": 6,
+    "ap_available": 7,
     "organika": 3,
     "organika_available": 10,
     "availability": "ok",
@@ -2395,7 +2395,7 @@
     "duration": 2,
     "at_once": [],
     "ap_cost": 1,
-    "ap_available": 6,
+    "ap_available": 7,
     "organika": 3,
     "organika_available": 10,
     "availability": "ok",
@@ -2436,7 +2436,7 @@
      "drone"
     ],
     "ap_cost": 1,
-    "ap_available": 6,
+    "ap_available": 7,
     "organika": 1,
     "organika_available": 10,
     "availability": "missing_target",
@@ -2468,7 +2468,7 @@
     "duration": 6,
     "at_once": [],
     "ap_cost": 2,
-    "ap_available": 6,
+    "ap_available": 7,
     "organika": 9,
     "organika_available": 10,
     "availability": "missing_knowledge",
@@ -2527,7 +2527,7 @@
     "duration": 10,
     "at_once": [],
     "ap_cost": 3,
-    "ap_available": 6,
+    "ap_available": 7,
     "organika": 15,
     "organika_available": 10,
     "availability": "missing_knowledge",
@@ -2570,7 +2570,7 @@
     "duration": 2,
     "at_once": [],
     "ap_cost": 1,
-    "ap_available": 6,
+    "ap_available": 7,
     "organika": 3,
     "organika_available": 10,
     "availability": "ok",
@@ -2608,7 +2608,7 @@
     "duration": 6,
     "at_once": [],
     "ap_cost": 2,
-    "ap_available": 6,
+    "ap_available": 7,
     "organika": 9,
     "organika_available": 10,
     "availability": "missing_knowledge",
@@ -2651,7 +2651,7 @@
     "duration": 4,
     "at_once": [],
     "ap_cost": 1,
-    "ap_available": 6,
+    "ap_available": 7,
     "organika": 16,
     "organika_available": 10,
     "availability": "missing_organika",
@@ -2690,7 +2690,7 @@
     "duration": 8,
     "at_once": [],
     "ap_cost": 3,
-    "ap_available": 6,
+    "ap_available": 7,
     "organika": 12,
     "organika_available": 10,
     "availability": "missing_knowledge",
@@ -2733,7 +2733,7 @@
     "duration": 6,
     "at_once": [],
     "ap_cost": 2,
-    "ap_available": 6,
+    "ap_available": 7,
     "organika": 9,
     "organika_available": 10,
     "availability": "ok",
@@ -2771,7 +2771,7 @@
     "duration": 6,
     "at_once": [],
     "ap_cost": 2,
-    "ap_available": 6,
+    "ap_available": 7,
     "organika": 9,
     "organika_available": 10,
     "availability": "missing_knowledge",
@@ -2918,7 +2918,7 @@
     }
    ]
   },
-  "colony_ap": 6,
+  "colony_ap": 7,
   "supply_breakdown": {
    "cap": 18,
    "free": 2,
@@ -2970,10 +2970,10 @@
   },
   "ap_breakdown": {
    "base": 4,
-   "advisor": 2,
+   "advisor": 3,
    "trust_ap": 0,
    "plague_ap": 0,
-   "total": 6
+   "total": 7
   },
   "active_hint": {
    "rank": 3,
@@ -2990,8 +2990,8 @@
  "call": "GET /sol/remaining-ap",
  "status": 200,
  "answer": {
-  "colonyAp": 6,
-  "total": 6
+  "colonyAp": 7,
+  "total": 7
  }
 }
 {
@@ -3241,7 +3241,7 @@
       "hangar_cap": null,
       "ap_spend": 0,
       "ap_for_levelup": 4,
-      "ap_available": 6,
+      "ap_available": 7,
       "ap_cap": null
      },
      {
@@ -3318,7 +3318,7 @@
       "hangar_cap": null,
       "ap_spend": 0,
       "ap_for_levelup": 4,
-      "ap_available": 6,
+      "ap_available": 7,
       "ap_cap": null
      }
     ]
@@ -3371,7 +3371,7 @@
       "hangar_cap": null,
       "ap_spend": 0,
       "ap_for_levelup": 4,
-      "ap_available": 6,
+      "ap_available": 7,
       "ap_cap": null
      },
      {
@@ -3416,7 +3416,7 @@
       "hangar_cap": null,
       "ap_spend": 0,
       "ap_for_levelup": 4,
-      "ap_available": 6,
+      "ap_available": 7,
       "ap_cap": null
      },
      {
@@ -3489,7 +3489,7 @@
       "hangar_cap": null,
       "ap_spend": 0,
       "ap_for_levelup": 0,
-      "ap_available": 6,
+      "ap_available": 7,
       "ap_cap": null,
       "rough_progress": null,
       "rough_progress_label": null,
@@ -3533,7 +3533,7 @@
       "hangar_cap": null,
       "ap_spend": 0,
       "ap_for_levelup": 0,
-      "ap_available": 6,
+      "ap_available": 7,
       "ap_cap": null,
       "rough_progress": null,
       "rough_progress_label": null,
@@ -3577,7 +3577,7 @@
       "hangar_cap": null,
       "ap_spend": 0,
       "ap_for_levelup": 0,
-      "ap_available": 6,
+      "ap_available": 7,
       "ap_cap": null,
       "rough_progress": null,
       "rough_progress_label": null,
@@ -3650,7 +3650,7 @@
       "hangar_cap": null,
       "ap_spend": 0,
       "ap_for_levelup": 4,
-      "ap_available": 6,
+      "ap_available": 7,
       "ap_cap": null
      },
      {
@@ -3714,7 +3714,7 @@
       "hangar_cap": null,
       "ap_spend": 1,
       "ap_for_levelup": 4,
-      "ap_available": 6,
+      "ap_available": 7,
       "ap_cap": null
      },
      {
@@ -3757,7 +3757,7 @@
       "hangar_cap": null,
       "ap_spend": 0,
       "ap_for_levelup": 4,
-      "ap_available": 6,
+      "ap_available": 7,
       "ap_cap": null
      },
      {
@@ -3832,7 +3832,7 @@
       "hangar_cap": null,
       "ap_spend": 4,
       "ap_for_levelup": 4,
-      "ap_available": 6,
+      "ap_available": 7,
       "ap_cap": null
      },
      {
@@ -3894,7 +3894,7 @@
       "hangar_cap": null,
       "ap_spend": 0,
       "ap_for_levelup": 4,
-      "ap_available": 6,
+      "ap_available": 7,
       "ap_cap": null
      },
      {
@@ -4037,7 +4037,7 @@
       "hangar_cap": null,
       "ap_spend": 0,
       "ap_for_levelup": 0,
-      "ap_available": 6,
+      "ap_available": 7,
       "ap_cap": null,
       "rough_progress": null,
       "rough_progress_label": null,
@@ -4081,7 +4081,7 @@
       "hangar_cap": null,
       "ap_spend": 0,
       "ap_for_levelup": 0,
-      "ap_available": 6,
+      "ap_available": 7,
       "ap_cap": null,
       "rough_progress": null,
       "rough_progress_label": null,
@@ -4189,7 +4189,7 @@
       "hangar_cap": null,
       "ap_spend": 0,
       "ap_for_levelup": 0,
-      "ap_available": 6,
+      "ap_available": 7,
       "ap_cap": null,
       "rough_progress": null,
       "rough_progress_label": null,
@@ -4320,7 +4320,7 @@
       "hangar_cap": null,
       "ap_spend": 0,
       "ap_for_levelup": 4,
-      "ap_available": 6,
+      "ap_available": 7,
       "ap_cap": null
      },
      {
@@ -4358,7 +4358,7 @@
       "hangar_cap": null,
       "ap_spend": 0,
       "ap_for_levelup": 0,
-      "ap_available": 6,
+      "ap_available": 7,
       "ap_cap": null,
       "rough_progress": null,
       "rough_progress_label": null,
@@ -4417,7 +4417,7 @@
       "hangar_cap": null,
       "ap_spend": 0,
       "ap_for_levelup": 4,
-      "ap_available": 6,
+      "ap_available": 7,
       "ap_cap": null
      },
      {
@@ -4527,7 +4527,7 @@
       "hangar_cap": null,
       "ap_spend": 0,
       "ap_for_levelup": 8,
-      "ap_available": 6,
+      "ap_available": 7,
       "ap_cap": null
      },
      {
@@ -4575,7 +4575,7 @@
       "hangar_cap": null,
       "ap_spend": 0,
       "ap_for_levelup": 4,
-      "ap_available": 6,
+      "ap_available": 7,
       "ap_cap": null
      }
     ]
@@ -4725,7 +4725,7 @@
      "id": 35,
      "rank": 3,
      "rank_name": "Experte",
-     "ap_per_tick": 2,
+     "ap_per_tick": 3,
      "active_ticks": 1,
      "progress_pct": 100,
      "next_rank_ticks": null,
@@ -4740,13 +4740,13 @@
       {
        "label": "⟦techtree.gain_ap⟧",
        "cls": null,
-       "now": "2",
+       "now": "3",
        "gain": ""
       },
       {
        "label": "⟦techtree.gain_cap_building⟧",
        "cls": null,
-       "now": "3",
+       "now": "4",
        "gain": ""
       }
      ],
@@ -6470,8 +6470,8 @@
       "label": "⟦nexusdb.gain_ap⟧",
       "values": [
        "1",
-       "1",
-       "2"
+       "2",
+       "3"
       ]
      },
      {
@@ -6479,7 +6479,7 @@
       "values": [
        "2",
        "3",
-       "3"
+       "4"
       ]
      }
     ],
@@ -6532,8 +6532,8 @@
       "label": "⟦nexusdb.gain_ap⟧",
       "values": [
        "1",
-       "1",
-       "2"
+       "2",
+       "3"
       ]
      },
      {
@@ -6541,7 +6541,7 @@
       "values": [
        "2",
        "3",
-       "3"
+       "4"
       ]
      },
      {
@@ -6602,8 +6602,8 @@
       "label": "⟦nexusdb.gain_ap⟧",
       "values": [
        "1",
-       "1",
-       "2"
+       "2",
+       "3"
       ]
      },
      {
@@ -6611,7 +6611,7 @@
       "values": [
        "2",
        "3",
-       "3"
+       "4"
       ]
      }
     ],
@@ -6664,8 +6664,8 @@
       "label": "⟦nexusdb.gain_ap⟧",
       "values": [
        "1",
-       "1",
-       "2"
+       "2",
+       "3"
       ]
      },
      {

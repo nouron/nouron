@@ -11,6 +11,7 @@ Ideen ohne Termin: [`docs/ideenpool.md`](docs/ideenpool.md) · Erledigtes: [`doc
 - [ ] **Playtest vom 2026-12-29 veröffentlichen** — Commit, PR und Merge auf `master`, danach Test auf Staging: Bergung in Ladungen, Missionen mit einem Klick, Techtree mit Ansichten und Aktionen, neue Bauplatz-Regeln.
 - [ ] **Urteil zum Sturmschaden** — 50 % laufen auf Probe, in der Messung ohne spürbare Wirkung auf die Siege (M33). Owner 2026-12-30: gut, aber sehr stark; gut gepflegte Gebäude gehen seitdem nicht mehr kaputt, das bitte im nächsten Playtest mitbeurteilen.
 - [ ] **Ausbaukosten im Playtest beurteilen** (Owner 2026-12-30) — Die Kommandozentrale ist in den späten Stufen billiger, andere Gebäude brauchen je Stufe mehr AP. Messung M40/M41 in `2026-12-29-messung-funde-felder.md`.
+- [ ] **Berater-Ränge 1/2/3 beurteilen** (Owner 2027-01-02, auf Probe) — Jede Beförderung bringt einen AP und im Fach einen Punkt AP-Deckel mehr. Das macht das Spiel leichter, und gezieltes Spiel ist schon zu leicht (A45); Bot-Messung gegen die alten Werte steht aus.
 - [ ] **T69 Rat der Berater** — gebaut, wartet auf den Playtest. Ob Labor- und Hangar-Spieler dasselbe Problem haben wie Cantina-Spieler, ist unbelegt (`docs/gdd/onboarding.md` §16.2).
 - [ ] **R13 Eigene Durchspiel-Runs** — mindestens drei komplette Runs mit verschiedenen Eröffnungen. Funde kommen hierher.
 - [ ] **T41 P7 Wirkung der Beziehungsstufen je Figur** — neun Fragen offen (`2026-11-11-p7-figuren-stufenwirkung.md`).

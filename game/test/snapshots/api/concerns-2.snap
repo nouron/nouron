@@ -560,7 +560,7 @@
   "success": true,
   "reward": "credits",
   "amount": 92,
-  "ap_available": 7,
+  "ap_available": 11,
   "credits_balance": 20092,
   "regolith_balance": 900,
   "compounds_balance": 200
@@ -579,7 +579,7 @@
   "reward": "credits",
   "amount": 0,
   "stake": 4,
-  "ap_available": 5,
+  "ap_available": 9,
   "credits_balance": 20092,
   "regolith_balance": 900,
   "compounds_balance": 196
@@ -596,7 +596,7 @@
   "character_slug": "preacher",
   "success": false,
   "reward": "trust",
-  "ap_available": 4,
+  "ap_available": 8,
   "credits_balance": 20092,
   "regolith_balance": 900,
   "compounds_balance": 196

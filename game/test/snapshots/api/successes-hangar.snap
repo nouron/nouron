@@ -42,14 +42,14 @@
    "repair_sp": 3,
    "tier_label": null,
    "ap_cap": {
-    "cap": 3,
+    "cap": 4,
     "spent": 0,
-    "remaining": 3
+    "remaining": 4
    },
    "max_instances": 1
   },
   "showHarvesterMoveTip": true,
-  "apAvailable": 8,
+  "apAvailable": 12,
   "regolith": 300,
   "werkstoffe": 0,
   "freeSupply": -20,
@@ -395,7 +395,7 @@
     "inactive_reason": null
    }
   },
-  "apAvailable": 7,
+  "apAvailable": 11,
   "organika": 10
  }
 }
@@ -417,15 +417,15 @@
    "ap_spend": 0,
    "ap_for_levelup": 10,
    "ap_cap": {
-    "cap": 3,
+    "cap": 4,
     "spent": 0,
-    "remaining": 3
+    "remaining": 4
    },
    "rough_progress": null,
    "rough_progress_label": null,
    "status": "built"
   },
-  "ap_available": 7,
+  "ap_available": 11,
   "phases_update": {
    "phases": [
     {

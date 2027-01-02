@@ -240,7 +240,7 @@ it('knowledge, advisors, ships and trainings say what they give in the same form
   expect(knowledge('defense', 0).unlocks_next).toEqual(['missions.mission_perimeter_patrol_name']);
   expect(knowledge('cartography', 2).unlocks_next).toEqual(['missions.mission_long_range_expedition_name']);
 
-  expect(read(advisorEffects('engineer', 2, plain))).toEqual({ ap: '1 (+1)', cap_building: '3' });
+  expect(read(advisorEffects('engineer', 2, plain))).toEqual({ ap: '2 (+1)', cap_building: '3 (+1)' });
   expect(read(advisorEffects('engineer', 0, plain)), 'the cap exists without him').toMatchObject({
     ap: '(+1)',
     cap_building: '1 (+1)',

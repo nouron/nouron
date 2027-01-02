@@ -618,7 +618,7 @@ AP-Werte sind kleine ganze Zahlen, damit jeder einzelne zählt. Wäre ein Effekt
 
 | Quelle | Wirkung |
 |---|---|
-| Rang des Beraters | höherer Deckel in seinem Fach |
+| Rang des Beraters | mehr AP im Vorrat, höherer Deckel in seinem Fach |
 | Bautechnik | billigere Kommandozentrale, billigeres Kolonialdenkmal, billigere Ausbauten ab der zweiten Stufe |
 | Analytik-Labor | billigere Kenntnisstufen |
 | Kartografie | billigere lange Missionen, kostenlose erste Erkundung |
@@ -656,7 +656,7 @@ Berater sind einzelne Personen. Sie verlassen die Kolonie nicht, binden keine Ko
 
 **Plätze:** Es gibt höchstens vier, je Stufe der Kommandozentrale einen. Der erste gehört dem Baumeister. Die anderen öffnen mit den Pfadgebäuden, in der Reihenfolge, in der sie platziert wurden. Jeder Berater braucht sein Gebäude: der Analytiker das Labor, der Raumfahrer den Hangar, der Konsul die Cantina.
 
-**Ränge:** Es gibt drei. Jeder erhöht mindestens eine sichtbare Zahl: AP-Beitrag, Deckel oder beim Konsul seine Handelswerte. Mit genug Dienstzeit wird die Beförderung möglich. Der Spieler löst sie selbst aus und kann warten, denn sie kostet einmalig Credits und erhöht den Unterhalt.
+**Ränge:** Es gibt drei. Der Rang ist zugleich die Zahl der AP, die ein Berater beiträgt, und die Zahl, um die er den Deckel in seinem Fach hebt. So versteht der Spieler jede Beförderung ohne Tabelle. Beim Konsul steigen statt eines Deckels die Handelswerte. Mit genug Dienstzeit wird die Beförderung möglich. Der Spieler löst sie selbst aus und kann warten, denn sie kostet einmalig Credits und erhöht den Unterhalt.
 
 **Entlassen** ist endgültig und geht nicht, solange ein Berater gesperrt ist. Eine Neueinstellung beginnt auf dem untersten Rang, frühestens im nächsten Sol.
 

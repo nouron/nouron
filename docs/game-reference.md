@@ -42,9 +42,9 @@ Vollständige Referenztabellen für Coding-Aufgaben, von Hand gepflegt (keine au
 > **Rg** = Regolith, **Wk** = Werkstoffe (compounds)
 > **Pfad-Gebäude-Gate** (Analytik-Labor/Hangar/Cantina, Regel seit 2026-10-14, `game.path_building_gate.cc_level_offset` = 1): ein neues Pfad-Gebäude nur solange `platzierte Pfad-Gebäude < CC-Level − 1` — CC Lv2: 1, Lv3: 2, Lv4: alle 3. Gesperrte Einträge bleiben im Baumenü sichtbar (mit Begründung); stehende Pfad-Gebäude bleiben bei CC-Rückbau unberührt.
 > **Gebäude-Stufen-Gate** (Regel seit 2026-10-15, `game.building_cc_level_offset` = 0): jede Ausbaustufe eines Nicht-CC-Gebäudes braucht eine Kommandozentrale mindestens gleicher Stufe (Lv2-Gebäude → CC Lv2, Lv3 → CC Lv3 …); Fehlercode `building_cc_gate`. Die CC selbst ist ausgenommen.
-> **AP-Deckel pro Gebäude und Sol** (Regel seit 2026-10-16, `game.build.ap_cap_per_sol.base` = 1; `null` schaltet aus): Deckel = `base` + Fach-Deckel des Baumeisters (`game.advisor.cap_bonus_per_rank`, Rang 1/2/3 = +1/+2/+2, also Bau-Deckel 2/3/3; ohne oder nicht verfügbarer Baumeister = nur `base`); gilt für Ausbau-AP inkl. CC, nicht für Reparatur oder Platzieren; Fehlercode `building_ap_cap`. Ausbaustufe (mindestens 4 AP) liegt über dem höchsten Bau-Deckel (3), also nie in einem Sol fertig. Ausnahme Stufe 1: Das Platzieren zählt als erster AP und fällt nicht unter den Deckel, mit Baumeister ab Rang 2 ist ein Neubau deshalb im selben Sol fertig.
+> **AP-Deckel pro Gebäude und Sol** (Regel seit 2026-10-16, `game.build.ap_cap_per_sol.base` = 1; `null` schaltet aus): Deckel = `base` + Fach-Deckel des Baumeisters (`game.advisor.cap_bonus_per_rank`, Rang 1/2/3 = +1/+2/+3, also Bau-Deckel 2/3/4; ohne oder nicht verfügbarer Baumeister = nur `base`); gilt für Ausbau-AP inkl. CC, nicht für Reparatur oder Platzieren; Fehlercode `building_ap_cap`. Stufe 2 und höher kostet mindestens 5 AP und liegt damit über dem höchsten Bau-Deckel (4); nur mit einem AP-Rabatt und Baumeister Rang 3 kann Stufe 2 in einem Sol fertig werden. Ausnahme Stufe 1: Das Platzieren zählt als erster AP und fällt nicht unter den Deckel, mit Baumeister ab Rang 2 ist ein Neubau deshalb im selben Sol fertig.
 
-> **Labor-AP-Deckel pro Kenntnis und Sol** (T43-G1, `game.knowledge_ap_cap_per_sol.base` = 1; `null` schaltet aus): Deckel = `base` + Fach-Deckel des Analytikers (`game.advisor.cap_bonus_per_rank`, +1/+2/+2, also 2/3/3; ohne Analytiker 1); gilt für AP aus dem gemeinsamen Pool (`addKnowledgeAp()`), nicht für zweckgebundene Bonus-AP (`investBonus`, z. B. Barkeeper); Fehlercode `knowledge_ap_cap`; Tageszähler `recordDaily()` (auch für Training und Gespräch), Reset mit dem Sol-Wechsel.
+> **Labor-AP-Deckel pro Kenntnis und Sol** (T43-G1, `game.knowledge_ap_cap_per_sol.base` = 1; `null` schaltet aus): Deckel = `base` + Fach-Deckel des Analytikers (`game.advisor.cap_bonus_per_rank`, +1/+2/+3, also 2/3/4; ohne Analytiker 1); gilt für AP aus dem gemeinsamen Pool (`addKnowledgeAp()`), nicht für zweckgebundene Bonus-AP (`investBonus`, z. B. Barkeeper); Fehlercode `knowledge_ap_cap`; Tageszähler `recordDaily()` (auch für Training und Gespräch), Reset mit dem Sol-Wechsel.
 > **Stille Forschung** (seit 2026-11-11, Spec `2026-11-11-tomas-rat-rueckmeldung`): zweckgebundene Bonus-AP (`investBonus()`: Tomas, Sarka, Deva, Lenn) lassen die Kenntnis beim Erreichen der Schwelle selbst aufsteigen; Überschuss trägt in die nächste Stufe, ist die gesperrt, verfällt der Rest mit Grund. Es gelten dieselben Sperren wie für eigene Forschung: Gebäude der Kenntnis (Abschnitt 6), CC-Gate (`knowledge_cc_level_cap`) und Höchststufe. Auch Daten-Sweep-AP (`mission_data_sweep`, `research_ap`) folgen dieser Regel; kann die Zielkenntnis bei Rückkehr nichts aufnehmen, verfallen sie mit Protokoll-Eintrag. **Grobe Fortschrittsworte ohne Labor** (`game.knowledge_rough_progress_bands` = 0,34 / 0,67, **Vorschlag**): Anteil der Schwelle unter 0,34 = Wort 1, unter 0,67 = Wort 2, sonst Wort 3; bei 0 kein Wort.
 > **Kenntnis-Höchststufe:** Höchststufe einer Kenntnis = letzter Schlüssel ihrer `levelup_costs` in `game/src/data/config/knowledge.ts` (derzeit 5); darüber kein Aufstieg und keine Investition (Fehlercode `max_level`).
 
@@ -103,11 +103,11 @@ Alle Berater zahlen in denselben AP-Pool ein. Höchstens 4 Berater (`game.adviso
 | Rang | Active-Ticks Threshold | Pool-AP/Tick (`ap_per_rank`) | Fach-Deckel (`cap_bonus_per_rank`) | Upkeep Cr/Tick | Promotion Cost |
 |---|---|---|---|---|---|
 | Rang 1 | — | +1 AP | +1 | 10 Cr | — |
-| Rang 2 | 15 Ticks | +1 AP | +2 | 25 Cr | 150 Cr |
-| Rang 3 | 45 Ticks | +2 AP | +2 | 35 Cr | 250 Cr |
+| Rang 2 | 15 Ticks | +2 AP | +2 | 25 Cr | 150 Cr |
+| Rang 3 | 45 Ticks | +3 AP | +3 | 35 Cr | 250 Cr |
 
-> **Werte sind je Rang, nicht kumulativ zu addieren** (AP-Skala §11.1 Option B: Einstellung Pool +1 und Deckel +1, Rang 2 Deckel +1, Rang 3 Pool +1).
-> **Fach-Deckel** (`game.advisor.cap_bonus_per_rank`, `capBonus()`): Baumeister → Bau-Deckel (`game.build.ap_cap_per_sol`), Analytiker → Labor-Deckel (`game.knowledge_ap_cap_per_sol`), Raumfahrer → Training-Deckel (`path_depth.training_ap_cap_per_sol`); Konsul ohne Deckel. Nicht verfügbarer Berater (Sanktion) = +0. Wirksamer Deckel = `base` (je 1) + Fach-Deckel = 1 / 2 / 3 / 3 (ohne / Rang 1 / 2 / 3).
+> **Werte sind je Rang, nicht kumulativ zu addieren** (Owner 2027-01-02, auf Probe: Rang = Pool-AP = Fach-Deckel; vorher Pool 1/1/2, Deckel 1/2/2).
+> **Fach-Deckel** (`game.advisor.cap_bonus_per_rank`, `capBonus()`): Baumeister → Bau-Deckel (`game.build.ap_cap_per_sol`), Analytiker → Labor-Deckel (`game.knowledge_ap_cap_per_sol`), Raumfahrer → Training-Deckel (`path_depth.training_ap_cap_per_sol`); Konsul ohne Deckel. Nicht verfügbarer Berater (Sanktion) = +0. Wirksamer Deckel = `base` (je 1) + Fach-Deckel = 1 / 2 / 3 / 4 (ohne / Rang 1 / 2 / 3).
 
 > **Unterhalt**: je Sol, nach den passiven Einnahmen (GDD §12); fehlende Credits werden Nexus-Schuld.
 > **Beförderung**: einmalige Kosten beim Erreichen des Rangs.
@@ -346,12 +346,12 @@ Aus `game/src/data/config/missions.ts` → `catalog[*].difficulties`. Jede Missi
 |---|---|
 | **Base (Colony)** | 4 AP (1 shared pool, `game.ap.base`) |
 | **Advisor Rang 1** | +1 AP |
-| **Advisor Rang 2** | +1 AP |
-| **Advisor Rang 3** | +2 AP |
+| **Advisor Rang 2** | +2 AP |
+| **Advisor Rang 3** | +3 AP |
 | **Vertrauens-AP** | −2 / −1 / 0 / +2 / +3 je Stufe (Abschnitt 14) |
 | **Krankheitswelle** | −1 AP für 5 Sol (`game.encounter.plague.debuff_sols`; `game.encounter.plague.ap_reduction`; 0 bei Devas Drill-Puffer) |
 
-Pool = `max(0, base + Σ Berater + Vertrauens-AP − Krankheitswellen-AP)` (`apTotal()`, alle Summanden einzeln ausgewiesen). Sol 0 (Baumeister R1): 5; Phase-1-Ende (2 × R1): 6; **Maximum** 4 + 4 × 2 + 3 (Euphorisch) = 15 AP/Tick theoretisch.
+Pool = `max(0, base + Σ Berater + Vertrauens-AP − Krankheitswellen-AP)` (`apTotal()`, alle Summanden einzeln ausgewiesen). Sol 0 (Baumeister R1): 5; Phase-1-Ende (2 × R1): 6; **Maximum** 4 + 4 × 3 + 3 (Euphorisch) = 19 AP/Tick theoretisch.
 
 ### Deckel je Ziel und Sol
 | Ziel | `base` | + Fach-Deckel | wirksam ohne / R1 / R2 / R3 |
