@@ -580,7 +580,7 @@
    "effects": [],
    "block_label": null
   },
-  "ap_available": 7,
+  "ap_available": 11,
   "credits_balance": 20000,
   "regolith_balance": 900,
   "compounds_balance": 200
@@ -598,7 +598,7 @@
   "success": true,
   "reward": "compounds",
   "amount": 10,
-  "ap_available": 6,
+  "ap_available": 10,
   "credits_balance": 20000,
   "regolith_balance": 900,
   "compounds_balance": 210
@@ -616,7 +616,7 @@
   "success": false,
   "reward": "regolith",
   "amount": 0,
-  "ap_available": 5,
+  "ap_available": 9,
   "credits_balance": 20000,
   "regolith_balance": 900,
   "compounds_balance": 210

@@ -32,12 +32,12 @@ window.NouronApBar = {
 
     // Position of the "day limit" marker (only once AP was invested): the boundary after the
     // segments still investable today, as { left: percent of row width, row: 0-based row index }.
-    // null = no marker (cap off, or boundary at bar end).
+    // null = no marker (cap off, or boundary at either end of the bar).
     apCapLimitPlace(row) {
         const cap = row?.ap_cap;
         if (!cap || !row.ap_for_levelup || (row.ap_spend === 0 && !row.cap_at_start)) return null;
         const boundary = Math.min(row.ap_spend + Math.max(cap.remaining, 0), row.ap_for_levelup);
-        if (boundary >= row.ap_for_levelup) return null;
+        if (boundary <= 0 || boundary >= row.ap_for_levelup) return null;
         const { cols } = this.apBarLayout(row);
         // A boundary at the start of a row is drawn at the right end of the row above.
         const rowIdx = Math.ceil(boundary / cols) - 1;

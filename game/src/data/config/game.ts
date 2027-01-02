@@ -243,8 +243,9 @@ export default {
 
     // Per-building per-Sol cap on AP invested toward a level-up
     // (Owner decision 2026-10-16): a time brake for Phase 1 that leaves Regolith
-    // income alone and stops a building (CC included) from finishing, or gaining
-    // several levels, in a single Sol. Cap = base + the engineer's specialist bonus
+    // income alone and keeps an undiscounted upgrade (CC included) from finishing in a
+    // single Sol. With AP discounts or vouchers a promoted engineer can finish a small
+    // one (GDD §13.2). Cap = base + the engineer's specialist bonus
     // (advisor.cap_bonus_per_rank; an unavailable engineer adds nothing). base = null
     // switches the rule off. Repair and placement are not capped.
     // See App\Services\BuildingApCapService.
@@ -420,13 +421,14 @@ export default {
     // §18 task_credit_reserve. (Konsul-Handelsvertrag mentioned here originally
     // was removed 2026-09-09, see game.credits above.)
     rank_thresholds: { 1: 15, 2: 45 },
-    // AP scale 2026-11-13 §11.1 option B: rank 1 adds +1 pool and +1 field cap, rank 2
-    // +1 field cap, rank 3 +1 pool. Pool contribution per rank:
-    ap_per_rank: { 1: 1, 2: 1, 3: 2 },
+    // The rank is the number, for pool and field cap alike (Owner 2027-01-02, on trial: easy to
+    // grasp, and rank 2 used to add nothing to the pool). Before: pool 1/1/2, cap 1/2/2 (AP scale
+    // 2026-11-13 §11.1 option B). Pool contribution per rank:
+    ap_per_rank: { 1: 1, 2: 2, 3: 3 },
     // Field cap bonus per rank ("Fach-Deckel"): engineer -> building cap
     // (build.ap_cap_per_sol), scientist -> lab cap (knowledge_ap_cap_per_sol), pilot ->
     // training cap (path_depth.training_ap_cap_per_sol). Unavailable advisors add nothing.
-    cap_bonus_per_rank: { 1: 1, 2: 2, 3: 2 },
+    cap_bonus_per_rank: { 1: 1, 2: 2, 3: 3 },
     // One-time Credits cost when advisor is promoted to this rank (keyed by target rank).
     // If user cannot afford it the promotion is deferred until next tick (ROADMAP Phase 3a).
     // Rank-3 cost lowered 400 → 250 (GDD §18.4 Nachtrag 2026-08-14) — up to

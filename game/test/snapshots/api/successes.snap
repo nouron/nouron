@@ -75,7 +75,7 @@
      "id": 35,
      "rank": 2,
      "rank_name": "Senior",
-     "ap_per_tick": 1,
+     "ap_per_tick": 2,
      "active_ticks": 500,
      "progress_pct": 100,
      "next_rank_ticks": 45,
@@ -90,14 +90,14 @@
       {
        "label": "⟦techtree.gain_ap⟧",
        "cls": null,
-       "now": "1",
+       "now": "2",
        "gain": "+1"
       },
       {
        "label": "⟦techtree.gain_cap_building⟧",
        "cls": null,
        "now": "3",
-       "gain": ""
+       "gain": "+1"
       }
      ],
      "unlocks_now": [],
@@ -139,7 +139,7 @@
        "label": "⟦techtree.gain_ap⟧",
        "cls": null,
        "now": "1",
-       "gain": ""
+       "gain": "+1"
       },
       {
        "label": "⟦techtree.gain_ship_discount⟧",
@@ -211,7 +211,7 @@
        "label": "⟦techtree.gain_ap⟧",
        "cls": null,
        "now": "1",
-       "gain": ""
+       "gain": "+1"
       },
       {
        "label": "⟦techtree.gain_cap_knowledge⟧",
@@ -259,7 +259,7 @@
        "label": "⟦techtree.gain_ap⟧",
        "cls": null,
        "now": "1",
-       "gain": ""
+       "gain": "+1"
       },
       {
        "label": "⟦techtree.gain_cap_training⟧",
@@ -290,7 +290,7 @@
    "free": 0
   },
   "credits": 19850,
-  "apAvailable": 6,
+  "apAvailable": 7,
   "activeHint": {
    "rank": 3,
    "key": "hint_2",
@@ -310,7 +310,7 @@
   "won": true,
   "credits_amount": 80,
   "give_resource_id": 3,
-  "ap_available": 5,
+  "ap_available": 6,
   "credits_balance": 19930,
   "give_resource_amount": 885
  }
@@ -323,7 +323,7 @@
   "type": "auction",
   "credits_amount": 90,
   "give_resource_id": 4,
-  "ap_available": 4,
+  "ap_available": 5,
   "credits_balance": 20020,
   "give_resource_amount": 190
  }
@@ -335,7 +335,7 @@
   "ok": true,
   "type": "contract",
   "ends_tick": 3,
-  "ap_available": 3,
+  "ap_available": 4,
   "credits_balance": 20020
  }
 }

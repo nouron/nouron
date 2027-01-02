@@ -327,3 +327,44 @@ Owner-Freigabe 2026-12-31 (Varianten und Begründung: `2026-12-31-krisen-und-ver
 **M55 (gemessen):** `focus+trust` gewinnt 12 Runs mehr als in M54 (63 → 75) und liegt 6 vor `focus+none`; vorher lohnte sich diese Spielweise nie. Kolonieblüte wird bei `focus+trust` wieder 25 statt 1 mal erfüllt (M53: 36), bei `+none` bleibt es bei 0. Mit 67 / 69 / 75 von 96 liegt gezieltes Spiel bei 70 bis 78 % und damit im Ziel des Owners (70–80 %). Normales Spiel fällt auf 17 bis 23 % (Ziel rund 30 %). Euphorisch wird in keinem Lauf nennenswert erreicht (0 % der späten Sole).
 
 **M56 (gemessen):** Die höheren Zuschläge bringen bei `+trust` 0,2 bis 0,25 AP je Sol mehr (`default` 8,84 → 9,09, `focus` 8,15 → 8,36), aber keine Siege. Erwartung für `focus` erfüllt (`+trust` 7 vor `+none`), für `default` nicht: Normales Spiel wird nicht leichter. Euphorisch kommt weiter nicht vor.
+
+## M63: Berater-Ränge 1/2/3 (Owner 2027-01-02, auf Probe)
+
+**Änderung:** Pool-AP je Rang 1/1/2 → 1/2/3, Fach-Deckel je Rang 1/2/2 → 1/2/3 (`game.advisor`). Beides zusammen, weil der Owner genau diese eine Regel beurteilen will („Rang = Zahl“); die Anteile von Pool und Deckel lassen sich daraus nicht trennen.
+
+**Aufbau:** `aimless`, `default`, `focus`; drei Eröffnungen, Seeds 1–16, je Seite 144 Läufe; alte und neue Werte auf demselben Code und denselben Karten. Mit 48 Läufen je Profil ist das ein Ausprobieren, keine Entscheidungsgrundlage für den Merge.
+
+**Erwartung (vor der Messung, gerechnet):** Phase 2 beginnt höchstens 1 Sol früher (Rang 2 gibt es erst nach 15 Solen). Siege `aimless` ±4, `default` +3 bis +9, `focus` +3 bis +8, je von 48; Siege fallen einige Sole früher. Kopplungen: mehr Unterhalt durch Beförderungen gibt es nicht zusätzlich, mehr AP verbrauchen aber mehr Regolith, der Gewinn kann also am Regolith hängen bleiben.
+
+**Warnzeichen:** `focus` über 42 von 48 (87 %, Ziel des Owners 70–80 %).
+
+**Ergebnis (gemessen 2027-01-02, Batches `20270102_m63_alt` / `_neu`, 288 Läufe, 13 Minuten):**
+
+| | `aimless` alt → neu | `default` alt → neu | `focus` alt → neu |
+|---|---|---|---|
+| Siege von 48 | 0 → 0 | 16 → 21 (9 gewonnen, 4 verloren) | 37 → 38 (4 gewonnen, 3 verloren) |
+| Sieg, Median (Sol wie im Bericht, im Spiel +1) | – | 87,5 → 81 | 83 → 72 |
+| AP je Sol, Sol 15–44 | 6,5 → 8,5 | 6,3 → 8,2 | 6,2 → 8,0 |
+| AP je Sol, ab Sol 45 | 9,6 → 13,0 | 9,5 → 12,9 | 9,2 → 11,6 |
+| ungenutzt je Sol, ab Sol 45 | 0,0 → 2,5 | 0,2 → 1,6 | 0,2 → 1,2 |
+
+- **Siege:** Alle Unterschiede liegen in oder knapp an der Streuung (±4). Die Erwartung ist bei `default` erfüllt, bei `focus` verfehlt (+1 statt +3 bis +8). Das Warnzeichen (`focus` über 42) ist nicht erreicht.
+- **Tempo:** In den 46 Runs, die beide Seiten gewinnen, kommt der Sieg im Median 9 Sole früher (39 früher, 2 gleich, 5 später; `default` 7, `focus` 11,5). Das ist der deutliche Befund. `focus` gewinnt im Median nun am schnellen Ende des Korridors für einen sehr guten Run (GDD: Sol 70–85).
+- **Phase 2** beginnt unverändert, Kommandozentrale Stufe 3 bis 5 höchstens 1 Sol verschoben.
+- **Späte AP:** Ab Sol 45 bleiben AP übrig, vorher fast nie. Warum (Ziele am Deckel, Regolith, oder der Bot findet keine Verwendung), ist nicht untersucht.
+- Eröffnungen (`default`, von 16): Labor 6 → 9, Hangar 7 → 6, Cantina 3 → 6; bei 16 Läufen kein Befund.
+
+**Ergänzt auf 32 Karten (gemessen 2027-01-02, Seeds 17–32 dazu, zusammen 576 Läufe; gilt statt der 16 Karten oben):**
+
+| | `aimless` alt → neu | `default` alt → neu | `focus` alt → neu |
+|---|---|---|---|
+| Siege von 96 | 1 → 3 | 32 → 42 (19 gewonnen, 9 verloren) | 77 → 76 (11 gewonnen, 12 verloren) |
+| Sieg, Median (Sol wie im Bericht, im Spiel +1) | 92 → 100 (1 und 3 Siege) | 86 → 78 | 80 → 73 |
+| AP je Sol, ab Sol 45 | 9,5 → 13,0 | 9,5 → 12,8 | 9,2 → 11,4 |
+| ungenutzt je Sol, ab Sol 45 | 0,1 → 2,6 | 0,2 → 1,7 | 0,2 → 1,2 |
+| Siege Labor / Hangar / Cantina, von je 32 | – | 10/13/9 → 16/11/15 | 22/29/26 → 27/23/26 |
+
+- **Normales Spiel wird leichter:** 33 → 44 %, mehr als die Streuung (±6) und über dem Ziel von rund 30 % (A45). Ganz sicher ist der Unterschied nicht (19 gegen 9 gekippte Läufe).
+- **Gezieltes Spiel** gewinnt gleich oft (80 → 79 %, Ziel 70–80 %).
+- **Tempo bestätigt:** In 88 gemeinsamen Siegen kommt der Sieg im Median 7 Sole früher (74 früher, 7 gleich, 7 später).
+- **Hangar** verliert in beiden Spielweisen Siege (42 → 34 von 64), Labor und Cantina gewinnen (67 → 84 von 128). Verdacht, Ursache nicht untersucht; gehört zu T30.
