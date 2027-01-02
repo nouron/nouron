@@ -337,3 +337,20 @@ Owner-Freigabe 2026-12-31 (Varianten und Begründung: `2026-12-31-krisen-und-ver
 **Erwartung (vor der Messung, gerechnet):** Phase 2 beginnt höchstens 1 Sol früher (Rang 2 gibt es erst nach 15 Solen). Siege `aimless` ±4, `default` +3 bis +9, `focus` +3 bis +8, je von 48; Siege fallen einige Sole früher. Kopplungen: mehr Unterhalt durch Beförderungen gibt es nicht zusätzlich, mehr AP verbrauchen aber mehr Regolith, der Gewinn kann also am Regolith hängen bleiben.
 
 **Warnzeichen:** `focus` über 42 von 48 (87 %, Ziel des Owners 70–80 %).
+
+**Ergebnis (gemessen 2027-01-02, Batches `20270102_m63_alt` / `_neu`, 288 Läufe, 13 Minuten):**
+
+| | `aimless` alt → neu | `default` alt → neu | `focus` alt → neu |
+|---|---|---|---|
+| Siege von 48 | 0 → 0 | 16 → 21 (9 gewonnen, 4 verloren) | 37 → 38 (4 gewonnen, 3 verloren) |
+| Sieg, Median (Sol wie im Bericht, im Spiel +1) | – | 87,5 → 81 | 83 → 72 |
+| AP je Sol, Sol 15–44 | 6,5 → 8,5 | 6,3 → 8,2 | 6,2 → 8,0 |
+| AP je Sol, ab Sol 45 | 9,6 → 13,0 | 9,5 → 12,9 | 9,2 → 11,6 |
+| ungenutzt je Sol, ab Sol 45 | 0,0 → 2,5 | 0,2 → 1,6 | 0,2 → 1,2 |
+
+- **Siege:** Alle Unterschiede liegen in oder knapp an der Streuung (±4). Die Erwartung ist bei `default` erfüllt, bei `focus` verfehlt (+1 statt +3 bis +8). Das Warnzeichen (`focus` über 42) ist nicht erreicht.
+- **Tempo:** In den 46 Runs, die beide Seiten gewinnen, kommt der Sieg im Median 9 Sole früher (39 früher, 2 gleich, 5 später; `default` 7, `focus` 11,5). Das ist der deutliche Befund. `focus` gewinnt im Median nun am schnellen Ende des Korridors für einen sehr guten Run (GDD: Sol 70–85).
+- **Phase 2** beginnt unverändert, Kommandozentrale Stufe 3 bis 5 höchstens 1 Sol verschoben.
+- **Späte AP:** Ab Sol 45 bleiben AP übrig, vorher fast nie. Warum (Ziele am Deckel, Regolith, oder der Bot findet keine Verwendung), ist nicht untersucht.
+- Eröffnungen (`default`, von 16): Labor 6 → 9, Hangar 7 → 6, Cantina 3 → 6; bei 16 Läufen kein Befund.
+
