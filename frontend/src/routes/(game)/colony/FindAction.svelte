@@ -29,7 +29,7 @@
 		<button type="button" class="tile-action-btn" onclick={() => (flies ? onflight : onsalvage)(tile)} disabled={shortfall !== null}>
 			<span class="tile-action-btn__body">{t('colony.find_salvage')}</span>
 			{#if action.costs.organika > 0}<Res res="Or" amount={action.costs.organika} />{/if}
-			<span class="ap-chip ap-cost-chip ap-chip--nav" aria-hidden="true">{action.costs.ap_cost} AP</span>
+			<span class="ap-chip ap-cost-chip" aria-hidden="true">{action.costs.ap_cost} AP</span>
 		</button>
 	{/if}
 {/if}

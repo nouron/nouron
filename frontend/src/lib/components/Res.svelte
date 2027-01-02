@@ -14,4 +14,4 @@
 	}: { res: string; amount: string | number; label?: string; plain?: boolean; class?: string } & HTMLAttributes<HTMLSpanElement> = $props();
 </script>
 
-{#if plain}<span class="res-plain res-{res} {cls}" {...rest}><span class="res-amount">{amount}</span> {label}</span>{:else}<span class="res-chip res-{res} {cls}" {...rest}><span class="res-abbr">{label}</span><span class="res-amount">{amount}</span></span>{/if}
+<span class="{plain ? 'res-plain' : 'cost-chip'} res-{res} {cls}" {...rest}><span class="res-amount">{amount}</span> {label}</span>

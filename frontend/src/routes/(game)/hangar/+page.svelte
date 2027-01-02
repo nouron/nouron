@@ -158,8 +158,7 @@
 													label={t('pathdepth.ui_train')}
 													blocked={data.broken || !!trainingLoading[fam.key]}
 													gateReason={fam.lock_reason}
-													tipId="training-tip-{fam.key}"
-													capTip={t('pathdepth.ui_training_ap_cap_tooltip')}
+													reasonId="training-reason-{fam.key}"
 													onclick={() => investTraining(fam)}
 												/>
 												{#if fam.lock_reason}<p class="hangar-training-lock"><i class="bi bi-lock-fill" aria-hidden="true"></i> <ResText text={fam.lock_reason ?? ''} /></p>{/if}

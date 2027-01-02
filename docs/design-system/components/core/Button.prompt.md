@@ -3,7 +3,7 @@ Nouron's button — one glossy light face for all; frame and lettering tell the 
 ```jsx
 <Button variant="primary" onClick={endSol}>Build</Button>
 <Button variant="secondary">Cancel</Button>
-<Button variant="primary" apCost={1} apType="build">Repair</Button>
+<Button variant="primary" apCost={1}>Repair</Button>
 ```
 
 Variants: `primary` (red frame and lettering), `secondary` (dark frame), `danger` (bright red lettering in a grey frame, for destroying something), `ghost` (grey frame and lettering). `disabled` is one neutral grey look, never a paler accent. The only filled button in the game is End Sol (`--face-strong`). `apCost` + `apType` render the fixed-AP-cost chip mandated for any action with a known AP price (never for continuously-scaling AP spend).

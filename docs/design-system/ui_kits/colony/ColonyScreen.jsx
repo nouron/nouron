@@ -56,8 +56,8 @@ function ColonyScreen({ onExit }) {
             </div>
           )}
           <div style={{display:"flex",flexDirection:"column",gap:"0.5rem",marginTop:"0.5rem"}}>
-            <Button variant="primary" apCost={1} apType="build">Repair</Button>
-            <Button variant="secondary" apCost={2} apType="nav">Explore adjacent</Button>
+            <Button variant="primary" apCost={1}>Repair</Button>
+            <Button variant="secondary" apCost={2}>Explore adjacent</Button>
           </div>
         </div>
       </div>

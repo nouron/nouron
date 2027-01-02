@@ -7,7 +7,6 @@ export interface ButtonProps {
   disabled?: boolean;
   /** When set, renders a fixed AP-cost chip on the right edge. */
   apCost?: number | null;
-  apType?: "build" | "nav" | "research" | "economy" | "strategy";
   children?: React.ReactNode;
   onClick?: () => void;
 }

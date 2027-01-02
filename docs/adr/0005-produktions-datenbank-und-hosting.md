@@ -1,7 +1,7 @@
 # ADR 0005: Produktions-Datenbank und Hosting (Closed Beta)
 
 **Datum:** 2026-10-02
-**Status:** Akzeptiert (Owner-Entscheidungen 2026-10-02 und 2026-10-03); Portierung R5b umgesetzt 2026-10-05, siehe „Umsetzung R5b“
+**Status:** Überholt durch ADR 0008 (2026-12-20, kein Server und keine Datenbank mehr); ursprünglich akzeptiert (Owner-Entscheidungen 2026-10-02 und 2026-10-03); Portierung R5b umgesetzt 2026-10-05, siehe „Umsetzung R5b“
 **Bezug:** ROADMAP R3–R7, R5b, R20; Owner-Vorgabe 2026-10-01 „Release zunächst über Laravel Cloud"
 
 ## Kontext

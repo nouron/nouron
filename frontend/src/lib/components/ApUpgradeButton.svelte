@@ -20,26 +20,22 @@
 		row: rowProp,
 		label,
 		onclick,
-		chip = 'build',
 		blocked: extraBlocked = false,
 		gateReason = null,
 		rg = 0,
 		regolith = 0,
-		capTip = t('colony.ap_cap_tooltip'),
-		tipId = 'ap-cap-tip',
+		reasonId = 'ap-upgrade-reason',
 		secondary = false,
 		capAtStart = false
 	}: {
 		row: ApRow;
 		label: string;
 		onclick: () => void;
-		chip?: 'build' | 'research';
 		blocked?: boolean;
 		gateReason?: string | null;
 		rg?: number;
 		regolith?: number;
-		capTip?: string;
-		tipId?: string;
+		reasonId?: string;
 		secondary?: boolean;
 		capAtStart?: boolean;
 	} = $props();
@@ -51,7 +47,6 @@
 		window as unknown as {
 			NouronApBar: {
 				apCapReached(r: ApRow): boolean;
-				apCapTipApplies(r: ApRow): boolean;
 				apBarLayout(r: ApRow): { rows: number; cols: number };
 				apCapLimitPlace(r: ApRow): { left: number; row: number } | null;
 				apSegClasses(r: ApRow, i: number): Record<string, boolean>;
@@ -62,22 +57,20 @@
 	let hover = $state(false);
 	const blocked = $derived(!!gateReason || bar.apCapReached(row) || extraBlocked);
 	const capped = $derived(!gateReason && bar.apCapReached(row));
-	const tipOn = $derived(!gateReason && !!capTip && bar.apCapTipApplies(row));
 	const layout = $derived(bar.apBarLayout(row));
 	const limit = $derived(bar.apCapLimitPlace(row));
 </script>
 
-{#if gateReason}<p class="ap-upgrade-reason" id={tipId}>{gateReason}</p>{/if}
+{#if gateReason}<p class="ap-upgrade-reason" id={reasonId}>{gateReason}</p>{/if}
 <button
 	class="tile-action-btn tile-action-btn--barred ap-upgrade-btn"
 	class:tile-action-btn--secondary={secondary}
-	class:tile-action-btn--hascap={tipOn}
 	class:tile-action-btn--capped={blocked}
 	style="--seg-rows: {layout.rows}"
 	onmouseenter={() => (hover = true)}
 	onmouseleave={() => (hover = false)}
 	aria-disabled={blocked ? 'true' : undefined}
-	aria-describedby={tipOn || gateReason ? tipId : undefined}
+	aria-describedby={gateReason ? reasonId : undefined}
 	onclick={() => !blocked && onclick()}
 >
 	<span class="tile-action-btn__body">
@@ -86,10 +79,10 @@
 	</span>
 	<span class="tile-action-btn__costs">
 		{#if rg > 0 && !capped}
-			<Res plain res="RG" amount={rg} class={rg > regolith ? 'cost-chip--short' : ''} />
+			<Res res="RG" amount={rg} class={rg > regolith ? 'cost-chip--short' : ''} />
 		{/if}
 		{#if !capped}
-			<span class="ap-chip ap-cost-chip ap-chip--{chip}">1 AP</span>
+			<span class="ap-chip ap-cost-chip">1 AP</span>
 		{/if}
 	</span>
 	<span class="btn-segbar btn-segbar--ap" aria-hidden="true" style="--seg-cols: {layout.cols}">
@@ -102,5 +95,4 @@
 			<span class="btn-seg-limit" style="left: {limit.left}%; --limit-row: {limit.row}"></span>
 		{/if}
 	</span>
-	{#if tipOn}<span id={tipId} class="tile-action-btn__tip" role="tooltip">{capTip}</span>{/if}
 </button>

@@ -1,7 +1,7 @@
 /**
- * Small pill showing a remaining/spent Action Point pool by type, color-coded per AP category.
+ * Small pill showing an Action Point amount; neutral, because there is one AP pool.
  */
 export interface APChipProps {
-  type?: "nav" | "build" | "research" | "economy" | "strategy" | "neutral";
+  type?: "ap" | "neutral";
   children?: React.ReactNode;
 }

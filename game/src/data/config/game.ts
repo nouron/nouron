@@ -912,6 +912,7 @@ export default {
     // Loan every run starts with: start Credits and start Nexus debt are the same money.
     start_loan: 3000,
     nexus_debt_fail_threshold: 12000, // instant fail when nexus_debt exceeds this value
+    nexus_debt_warning: 9000, // one-time Nexus-Funk warning from this debt on (2027-01-02, unmeasured); must stay below the limit
     phase1_deadline_sol: 20, // hard fail if Phase 1 isn't complete by this Sol (checkFailStates)
     phase1_warning_sol: 17, // escalating Nexus warning if Phase 1 still incomplete by this Sol
     // Invariant: phase1_warning_sol must stay below phase1_deadline_sol, or the warning

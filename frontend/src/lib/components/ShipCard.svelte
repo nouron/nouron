@@ -118,7 +118,7 @@
 		disabled={loading || data.broken || ship.status_points >= data.maxShipStatus}
 	>
 		{t('colony.hangar_repair')}
-		<span class="ap-chip ap-cost-chip ap-chip--build" aria-hidden="true">1 AP</span>
+		<span class="ap-chip ap-cost-chip" aria-hidden="true">1 AP</span>
 	</button>
 	<button class="btn-hangar-action" onclick={() => onmissions(bay)} disabled={loading || ship.inactive || data.broken}>
 		{t('colony.hangar_dispatch')}

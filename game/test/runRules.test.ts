@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { config } from '../src/data.ts';
 import { BAR, HANGAR, SCIENCELAB } from '../src/rules/ids.ts';
 import { newRun } from '../src/rules/newRun.ts';
 import { advanceRun, failReason, opening, phase1Criteria } from '../src/rules/run.ts';
@@ -77,6 +78,29 @@ describe('when a run is lost', () => {
     advanceRun(state);
     expect(events(state).filter((e) => e === 'run.nexus_trust_critical')).toHaveLength(1);
     expect(events(state).filter((e) => e === 'run.nexus_phase1_warning')).toHaveLength(1);
+  });
+
+  it('warns once before the Nexus debt reaches its limit', () => {
+    const { nexus_debt_warning: warning, nexus_debt_fail_threshold: limit } = config.game.run;
+    expect(warning).toBeLessThan(limit);
+    const state = at((s) => {
+      s.run.nexusDebt = warning - 1;
+    });
+    const warnings = () => events(state).filter((e) => e === 'run.nexus_debt_warning').length;
+    advanceRun(state);
+    expect(warnings()).toBe(0);
+    state.run.nexusDebt = warning;
+    advanceRun(state);
+    advanceRun(state);
+    expect(warnings()).toBe(1);
+  });
+
+  it('sends no debt warning once the limit is broken', () => {
+    const state = at((s) => {
+      s.run.nexusDebt = config.game.run.nexus_debt_fail_threshold + 1;
+    });
+    advanceRun(state);
+    expect(events(state)).not.toContain('run.nexus_debt_warning');
   });
 });
 

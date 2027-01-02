@@ -287,7 +287,6 @@
         "error_path_building_gate": "Ein weiteres Fokus-Gebäude (Labor, Hangar oder Cantina) erst ab Kommandozentrale Stufe :level.",
         "error_building_ap_cap": "Mehr als :cap AP schafft die Baucrew an diesem Gebäude nicht pro Sol. Morgen geht es weiter — oder an einem anderen Gebäude.",
         "ap_cap_reached": "Limit für aktuellen Sol erreicht",
-        "ap_cap_tooltip": "Dieses Gebäude nimmt in diesem Sol keine AP mehr auf. Mit einem erfahrenen Baumeister schafft die Baucrew mehr pro Sol.",
         "error_building_cc_gate": "Diese Ausbaustufe braucht Kommandozentrale Stufe :level — erst die Kommandozentrale ausbauen.",
         "build_mode_hint_tile": "Gebäude für dieses Feld wählen.",
         "built_popup_sciencelab_title": "Analytik-Labor fertig",
@@ -1118,6 +1117,11 @@
                     "body": "Direktor, die Lage ist kritisch. Das Vertrauen der Kolonisten steht kurz vor dem Zusammenbruch. Sofortige Maßnahmen erforderlich.",
                     "badge": "Kritische Warnung"
                 },
+                "nexus_debt_warning": {
+                    "title": "Nexus-Warnung: Schulden",
+                    "body": "Nexus-Protokoll §15.1: Ihre Nexus-Schulden nähern sich der Konzessionsgrenze. Jeder weitere Kredit und jeder offene Unterhalt erhöht sie. Bei Überschreitung wird die Konzession entzogen.",
+                    "badge": "Warnung"
+                },
                 "nexus_notice_sol50": {
                     "title": "Nexus-Mitteilung",
                     "body": "Kontrollpunkt 2 von 3 erfüllt. Schlussprüfung in 15 Solen: ein Ziel erfüllt, ein zweites zu drei Vierteln. Bei Verfehlen wird eine Strafgebühr fällig oder ein Berater abgezogen.",
@@ -1155,7 +1159,7 @@
                 },
                 "run_failed_trust": {
                     "title": "Auftrag gescheitert — Vertrauensverlust",
-                    "body": "Nexus-Protokoll §3.1: Das Vertrauen der Kolonisten ist kritisch unter den Mindestwert gefallen. Die Konzession wird beendet.",
+                    "body": "Nexus-Protokoll §3.1: Die Kolonisten haben Sie als Direktor abgesetzt. Der Nexus erkennt die Absetzung an. Ihre Konzession ist damit beendet.",
                     "badge": "Gescheitert"
                 },
                 "run_failed_nexus_debt": {
@@ -1543,7 +1547,6 @@
         "ui_level_max": "Höchste Stufe",
         "ui_training_ap_today": "Heute schon :spent/:cap AP in dieses Training",
         "ui_training_ap_today_short": "heute :spent/:cap",
-        "ui_training_ap_cap_tooltip": "Dieses Training nimmt pro Sol nur begrenzt AP auf. Morgen geht es weiter — oder bei einer anderen Familie.",
         "ui_locked_building": "Nicht freigeschaltet: :building braucht Stufe :level.",
         "relationship_level_0": "fremd",
         "relationship_level_1": "neu kennengelernt",
@@ -1782,7 +1785,7 @@
     "run": {
         "phase1_complete": "Phase 1 abgeschlossen — Der Grundaufbau steht. Nexus aktiviert die nächste Direktivenreihe.",
         "run_completed": "Run erfolgreich — Die Expedition ist abgeschlossen. Die Kolonie besteht weiter, trotz allem.",
-        "run_failed_trust": "Abberufung — Das Vertrauen der Kolonisten ist zerbröckelt. Die Führung wird abberufen.",
+        "run_failed_trust": "Absetzung — Die Kolonisten vertrauen dir nicht mehr und haben dich als Direktor abgesetzt.",
         "run_failed_time": "Zeitablauf — Die Konzessionslaufzeit ist verstrichen. Der Nexus zieht den Direktor zurück.",
         "run_failed_phase1_deadline": "Fristbruch — Phase 1 wurde nicht rechtzeitig abgeschlossen. Nexus zieht die Konzession mit sofortiger Wirkung.",
         "task_senior_advisors": "Expertenstab: Ränge aller Berater zusammen mindestens :target",

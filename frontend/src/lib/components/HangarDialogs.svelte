@@ -260,7 +260,7 @@
 									{#if m.organika > 0}
 										<Res res="Or" amount={m.organika} class={m.organika > m.organika_available ? 'cost-chip--short' : ''} />
 									{/if}
-									<span class="ap-chip ap-cost-chip ap-chip--nav" class:cost-chip--short={m.ap_cost > m.ap_available}>{m.ap_cost} AP</span>
+									<span class="ap-chip ap-cost-chip" class:cost-chip--short={m.ap_cost > m.ap_available}>{m.ap_cost} AP</span>
 								</span>
 							</button>
 						{/each}

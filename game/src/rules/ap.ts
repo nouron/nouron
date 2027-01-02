@@ -39,3 +39,8 @@ export function capBonus(state: GameState, key: keyof typeof config.advisors): n
   if (!advisor || isLocked(state, advisor)) return 0;
   return byRank(config.game.advisor.cap_bonus_per_rank, advisor.rank) ?? 0;
 }
+
+/** A per-Sol cap for the screen. A specialist dismissed mid-Sol lowers the cap below what is already in: show 4/4, not 4/1. */
+export function capView(cap: number, spent: number) {
+  return { cap: Math.max(cap, spent), spent, remaining: Math.max(0, cap - spent) };
+}

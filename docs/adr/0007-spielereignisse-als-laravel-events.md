@@ -1,6 +1,6 @@
 # ADR 0007: Spielereignisse als Laravel-Events (Achievements)
 Datum: 2026-10-23
-Status: Akzeptiert (Stufe 1 umgesetzt, Stufe 2 offen)
+Status: Überholt durch ADR 0008 (2026-12-20, kein Laravel mehr); ursprünglich akzeptiert, Stufe 1 war umgesetzt
 
 ## Kontext
 
