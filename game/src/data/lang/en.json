@@ -1085,7 +1085,7 @@
             "onboarding": {
                 "nexus_briefing": {
                     "title": "Nexus First Contact",
-                    "body": "Connection to Nexus Central established. Your concession is registered. Your territory is being assigned for the first time, and no earlier entries exist. We are monitoring your colony. The agreed mission objectives are to be met. Phase 1 of your concession must be completed by Sol 20. Missing this deadline terminates the concession.",
+                    "body": "Connection to Nexus Central established. Your concession is registered. Your territory is being assigned for the first time, and no earlier entries exist. We are monitoring your colony. The agreed mission objectives are to be met. Phase 1 of your concession must be completed by Sol 20 at the latest. Missing this deadline terminates the concession.",
                     "badge": "First Contact"
                 }
             },
