@@ -354,3 +354,17 @@ Owner-Freigabe 2026-12-31 (Varianten und Begründung: `2026-12-31-krisen-und-ver
 - **Späte AP:** Ab Sol 45 bleiben AP übrig, vorher fast nie. Warum (Ziele am Deckel, Regolith, oder der Bot findet keine Verwendung), ist nicht untersucht.
 - Eröffnungen (`default`, von 16): Labor 6 → 9, Hangar 7 → 6, Cantina 3 → 6; bei 16 Läufen kein Befund.
 
+**Ergänzt auf 32 Karten (gemessen 2027-01-02, Seeds 17–32 dazu, zusammen 576 Läufe; gilt statt der 16 Karten oben):**
+
+| | `aimless` alt → neu | `default` alt → neu | `focus` alt → neu |
+|---|---|---|---|
+| Siege von 96 | 1 → 3 | 32 → 42 (19 gewonnen, 9 verloren) | 77 → 76 (11 gewonnen, 12 verloren) |
+| Sieg, Median (Sol wie im Bericht, im Spiel +1) | 92 → 100 (1 und 3 Siege) | 86 → 78 | 80 → 73 |
+| AP je Sol, ab Sol 45 | 9,5 → 13,0 | 9,5 → 12,8 | 9,2 → 11,4 |
+| ungenutzt je Sol, ab Sol 45 | 0,1 → 2,6 | 0,2 → 1,7 | 0,2 → 1,2 |
+| Siege Labor / Hangar / Cantina, von je 32 | – | 10/13/9 → 16/11/15 | 22/29/26 → 27/23/26 |
+
+- **Normales Spiel wird leichter:** 33 → 44 %, mehr als die Streuung (±6) und über dem Ziel von rund 30 % (A45). Ganz sicher ist der Unterschied nicht (19 gegen 9 gekippte Läufe).
+- **Gezieltes Spiel** gewinnt gleich oft (80 → 79 %, Ziel 70–80 %).
+- **Tempo bestätigt:** In 88 gemeinsamen Siegen kommt der Sieg im Median 7 Sole früher (74 früher, 7 gleich, 7 später).
+- **Hangar** verliert in beiden Spielweisen Siege (42 → 34 von 64), Labor und Cantina gewinnen (67 → 84 von 128). Verdacht, Ursache nicht untersucht; gehört zu T30.
