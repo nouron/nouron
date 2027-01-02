@@ -47,8 +47,8 @@ export default {
       // A crate of the Nexus supply drop, salvaged like a find.
       find_crate: { compounds: 5, load: 5, ap: 2 },
     },
-    // Owner 2026-12-30: with phase 2 the Nexus drops supplies and misses the colony. Compounds cannot lie around on
-    // an uninhabited planet, so this is how they get onto the map; enough for one infirmary or security hub.
+    // Owner 2026-12-30: with phase 2 the Nexus drops supplies and misses the colony. Finds hold no compounds, because
+    // the wrecks were stripped long ago (GDD §15). The drop puts some on the map, enough for one infirmary or security hub.
     supply_drop: { crates: 3 },
     // Provisions of every salvage, by hand or by ship (owner 2026-12-29: by hand must not be the cheaper way).
     organika: 1,

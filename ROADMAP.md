@@ -57,7 +57,6 @@ Ideen ohne Termin: [`docs/ideenpool.md`](docs/ideenpool.md) · Erledigtes: [`doc
 - [ ] **T68 Feinschliff der Cantina-Dialoge** — Aussehen ist abgenommen. Dazu das Ziel „Stammrunde“ beobachten, weil abwesende Figuren nicht mehr gepflegt werden können.
 - [ ] **T70 Wechselnde Texte für Tomas, Voss, Deva und Lenn** — braucht Code; Tomas' Dialoge und Marets Anliegen klingen noch im alten Ton.
 - [ ] **T70 Orins Codex öffnet sich durch Gespräche** (Owner 2026-12-29) — Orin bleibt vorerst ohne eigene Mechanik. Heute öffnet sich der Codex nie.
-- [ ] **Fundtexte** — Die Fundnamen passen nicht zur Lore der unbekannten Kolonie; erst Lore klären, dann Bild und Text.
 
 ### Oberfläche und Grafik
 
