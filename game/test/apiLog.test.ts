@@ -187,8 +187,8 @@ describe('comm log lines', () => {
       'Botenflug abgeschlossen: 180, 20.',
       'Botenflug abgeschlossen.',
       'Botenflug fehlgeschlagen.',
-      expect.stringMatching(/^Bergungsflug ohne Ertrag .*\.$/),
-      'Botenflug abgebrochen: Das Schiff kehrte flugunfähig zurück.',
+      expect.stringMatching(/^Fundbergung ohne Ertrag .*\.$/),
+      'Botenflug abgebrochen: Das Fahrzeug ist nicht mehr einsatzfähig.',
       '', // left the catalog: the general text stands in
     ]);
   });

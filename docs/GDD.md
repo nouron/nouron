@@ -15,7 +15,7 @@ Dieses Dokument beschreibt, **welche Regeln gelten und warum**. Es nennt bewusst
 5. [Ressourcenproduktion](#5-ressourcenproduktion)
 6. [Kolonisten und Wohnraum](#6-kolonisten-und-wohnraum)
 7. [Verfall](#7-verfall)
-8. [Hangar und Schiffe](#8-hangar-und-schiffe) · 8b. [Missionen](#8b-missionen)
+8. [Hangar und Fahrzeuge](#8-hangar-und-fahrzeuge) · 8b. [Missionen](#8b-missionen)
 9. [Begegnungen und Gefahren](#9-begegnungen-und-gefahren)
 10. [Kenntnisse](#10-kenntnisse)
 11. [Techtree](gdd/techtree.md) → eigene Datei
@@ -38,7 +38,7 @@ Gespielt wird in **Runs**. Jeder Run hat konkrete Ziele, einen variablen Verlauf
 
 ### 1.1 Designprinzipien
 
-**Aufbau vor Konflikt.** Es gibt keine Armee, keine Flotten und keine Kämpfe. Die Schiffe im Hangar sind zivile Werkzeuge für Erkundung, Logistik, Bergung und Schutzdienst. Gefahren sind klein und lokal: Stürme, geologische Instabilität, Krankheitswellen (§9). Sie treffen Gebäude, Förderung oder AP der Kolonie. Einen Gegner gibt es nicht.
+**Aufbau vor Konflikt.** Es gibt keine Armee, keine Flotten und keine Kämpfe. Die Fahrzeuge im Hangar sind zivile Werkzeuge für Erkundung, Logistik, Bergung und Schutzdienst. Gefahren sind klein und lokal: Stürme, geologische Instabilität, Krankheitswellen (§9). Sie treffen Gebäude, Förderung oder AP der Kolonie. Einen Gegner gibt es nicht.
 
 **Vorsorge statt Verbot.** Alle Aktionspunkte (AP) kommen aus einem gemeinsamen Vorrat. Wer repariert oder ein Gebäude gegen den Sturm sichert, kann mit denselben AP nichts ausbauen. Vorsorge ist deshalb keine Pflichtübung, sondern eine Abwägung.
 
@@ -48,7 +48,7 @@ Gespielt wird in **Runs**. Jeder Run hat konkrete Ziele, einen variablen Verlauf
 
 ### 1.2 Was Nouron ausmacht
 
-1. **Verfall als Systemprinzip.** Gebäude verfallen ohne Pflege, Schiffe verschleißen im Einsatz. Kenntnisse bleiben dagegen für den ganzen Run.
+1. **Verfall als Systemprinzip.** Gebäude verfallen ohne Pflege, Fahrzeuge verschleißen im Einsatz. Kenntnisse bleiben dagegen für den ganzen Run.
 2. **Eigenes Tempo.** Der Sol endet, wenn der Spieler ihn beendet. Es gibt keine Echtzeit und kein Warten. Nouron ist für Menschen gemacht, die lieber nachdenken als klicken. Wer am Tag nur wenige Minuten sorgfältig spielt, hat keinen Nachteil gegenüber jemandem mit viel Zeit.
 3. **Eine Kolonie.** Alle Entscheidungen betreffen denselben Ort und dieselbe Gemeinschaft.
 4. **Runs mit Folgen.** Ziele, Karte, Gäste und Ereignisse wechseln. Scheitern ist möglich und lehrreich.
@@ -69,7 +69,7 @@ Die Zeiteinheit heißt **Sol**, ein Tag auf dem kolonisierten Planeten. Ein Run 
 
 Der Spieler gibt seine AP aus und beendet den Sol dann selbst. Beim Sol-Wechsel wird alles Periodische in fester Reihenfolge berechnet:
 
-1. bestellte Schiffe und Importe treffen ein, von Hand geborgenes Regolith wird gutgeschrieben, Missionen kehren zurück
+1. bestellte Fahrzeuge und Importe treffen ein, von Hand geborgenes Regolith wird gutgeschrieben, Missionen kehren zurück
 2. Gebäude verfallen
 3. Harvester und Agrardom produzieren
 4. die Kolonisten werden versorgt
@@ -87,7 +87,7 @@ Der Sol-Bericht zeigt danach, was passiert ist.
 
 | Ressource | Rolle | Handelbar |
 |---|---|---|
-| **Credits** | Bezahlen: Berater, Schiffe, Importe, Händler | – |
+| **Credits** | Bezahlen: Berater, Fahrzeuge, Importe, Händler | – |
 | **Regolith** | Baustoff für fast alles, laufende Reparatur | ja |
 | **Organika** | Verpflegung, Proviant für Missionen und Bergungen | ja |
 | **Werkstoffe** | knapper Zusatz für einige Gebäude | ja |
@@ -126,7 +126,7 @@ Zeigt ein Playtest etwas anderes, wird die Produktion korrigiert, nicht die Ordn
 | Missionen und Begegnungen | Belohnungen aus Hangar (§8b) und Cantina (§12) |
 | Verkauf | Organika an Corvan, gelegentlich Regolith an Gäste, immer zum Festpreis |
 
-Ausgegeben werden Credits für Berater, Schiffe, Importe, Händlerangebote, Kolonisten-Zulagen sowie Raten und Strafgebühren an den Nexus. Reichen sie für den Unterhalt der Berater nicht, wächst der Fehlbetrag als **Nexus-Schuld** an.
+Ausgegeben werden Credits für Berater, Fahrzeuge, Importe, Händlerangebote, Kolonisten-Zulagen sowie Raten und Strafgebühren an den Nexus. Reichen sie für den Unterhalt der Berater nicht, wächst der Fehlbetrag als **Nexus-Schuld** an.
 
 ---
 
@@ -176,7 +176,7 @@ Ein optionales Gebäude für mehr Widerstandskraft. Sie gehört zu keinem Pfad u
 
 ### Uplink-Station
 
-Die Funkanlage der Kolonie. Nachrichten des Nexus kommen immer an. Importe, Lieferungen und Ratenzahlungen brauchen das Gebäude, Schiffsbestellungen nicht.
+Die Funkanlage der Kolonie. Nachrichten des Nexus kommen immer an. Importe, Lieferungen und Ratenzahlungen brauchen das Gebäude, Fahrzeugbestellungen nicht.
 
 - **Stufe 1:** Direktimport. Werkstoffe kommen sofort, Regolith und Organika nach einigen Solen. Bezahlt wird sofort.
 - **Stufe 2:** Der erste Tiefenscan je Sol ist kostenlos, Importe kommen schneller.
@@ -230,9 +230,9 @@ Unter dem Nebel liegen einige Signale. Sie erscheinen, sobald das Feld aufgedeck
 |---|---|---|---|
 | **von Hand** | eine Ladung | nächster Sol | am meisten |
 | **Drohne** | eine Ladung | sofort | wenig |
-| **Frachter** | den ganzen Fund | nächster Sol | wenig |
+| **Cargo Rover** | den ganzen Fund | nächster Sol | wenig |
 
-Die Fundkarte bietet immer den besten verfügbaren Weg an. Ein Hangar macht die Bergung damit besser, nie schlechter: Ist kein Schiff bereit, bleibt die Handarbeit. Flüge nutzen das Schiff ab, gewürfelt wird nicht. Solange ein Frachter zu einem Fund unterwegs ist, ist dieser für andere Wege gesperrt. Der Vorrat an Funden ist im Kern der Karte in jedem Run gleich, in den Ausläufern schwankt er leicht. Von der Eröffnung hängt er nicht ab.
+Die Fundkarte bietet immer den besten verfügbaren Weg an. Ein Hangar macht die Bergung damit besser, nie schlechter: Ist kein Fahrzeug bereit, bleibt die Handarbeit. Fahrten und Flüge nutzen das Fahrzeug ab, gewürfelt wird nicht. Solange ein Cargo Rover zu einem Fund unterwegs ist, ist dieser für andere Wege gesperrt. Der Vorrat an Funden ist im Kern der Karte in jedem Run gleich, in den Ausläufern schwankt er leicht. Von der Eröffnung hängt er nicht ab.
 
 **Nexus-Abwurf.** Zu Beginn von Phase 2 wirft der Nexus einmal im Run Versorgungskisten ab und verfehlt dabei die Koloniezone. Der Nexus-Funk meldet den Abwurf, die Kisten senden auf der Karte ein Signal. Sie werden gescannt und geborgen wie Funde, enthalten aber **Werkstoffe** und jeweils nur eine Ladung. Der Inhalt aller Kisten reicht zusammen für eine Krankenstation oder eine Leitstelle. Funde selbst enthalten nie Werkstoffe, denn außerhalb der Kolonie lebt hier niemand, der welche hinterlassen hätte.
 
@@ -246,7 +246,7 @@ Ab Stufe 2 der Kommandozentrale stehen **Analytik-Labor**, **Hangar** und **Cant
 |---|---|---|---|
 | Berater | Analytiker | Raumfahrer | Konsul |
 | Versprechen | einmal investieren, dauerhaft profitieren | aktiv arbeiten, breit versorgen | flexibel zukaufen, stabil bleiben |
-| bringt | schnellere, billigere Forschung und genaue Zahlen | Schiffe und Missionen | Gäste, Handel, Vertrauen |
+| bringt | schnellere, billigere Forschung und genaue Zahlen | Fahrzeuge und Missionen | Gäste, Handel, Vertrauen |
 | bezahlt mit | AP im Voraus | AP, Organika, Verschleiß | AP, Tauschwaren, Credits bei Corvan |
 | Schwäche | der Ertrag kommt spät | dauerhafter Aufwand | Angebote sind nicht planbar |
 
@@ -258,7 +258,7 @@ Die Leitstelle ist kein vierter Pfad.
 
 | Bedarf | Labor | Hangar | Cantina |
 |---|---|---|---|
-| Regolith | Geologie schneller | Bergungsflüge | Zukauf bei Corvan, Tausch mit Gästen |
+| Regolith | Geologie schneller | Fundbergungen | Zukauf bei Corvan, Tausch mit Gästen |
 | Organika | Agronomie schneller | Versorgungsflüge | Tausch und Zukauf |
 | Credits | **offen** | die meisten Missionen | Begegnungen, Anliegen, Verkauf von Organika und Regolith |
 | Vertrauen | Gesundheit schneller | Hilfstransport, Handelsfahrt, Patrouille | die Cantina selbst, Corvans Sonderware |
@@ -307,7 +307,7 @@ Mehrere Umzüge je Run sind gewollt, Routine sollen sie nicht werden. Dadurch ha
 
 ### Hangar
 
-Es gibt eine Halle. Ihre Stufe bestimmt, welche Schiffsklasse sie aufnimmt, und öffnet je eine Bucht (§8).
+Es gibt eine Halle. Ihre Stufe bestimmt, welche Fahrzeugklasse sie aufnimmt, und öffnet je eine Bucht (§8).
 
 ---
 
@@ -324,7 +324,7 @@ Es gibt eine Halle. Ihre Stufe bestimmt, welche Schiffsklasse sie aufnimmt, und 
 
 Die Zahl der Kolonisten ergibt sich allein aus dem Wohnraum: ein fester Grundstock durch die Kommandozentrale (unabhängig von ihrer Stufe) plus ein Beitrag je Stufe jedes Wohnhabitats. Begrenzt wird sie durch Höchstzahl und Höchststufe der Wohnhabitate. Es gibt keinen Zuzug, kein Wachstum und keinen Schwund. Ein fertiges Wohnhabitat bringt seine Kolonisten sofort mit. Im Code heißt die Größe `supply`.
 
-Jedes Gebäude außer Kommandozentrale und Wohnhabitat braucht je Stufe Arbeitsplätze. Wer keinen Arbeitsplatz hat, ist **frei** und steht für Neues bereit. Berater, Schiffe und Kenntnisse binden keine Kolonisten; Kenntnisse schaffen auch keinen Wohnraum und sparen keine Arbeitsplätze ein, weil sie sonst den Wohnbau ersetzen würden.
+Jedes Gebäude außer Kommandozentrale und Wohnhabitat braucht je Stufe Arbeitsplätze. Wer keinen Arbeitsplatz hat, ist **frei** und steht für Neues bereit. Berater, Fahrzeuge und Kenntnisse binden keine Kolonisten; Kenntnisse schaffen auch keinen Wohnraum und sparen keine Arbeitsplätze ein, weil sie sonst den Wohnbau ersetzen würden.
 
 **Bauen und Ausbauen brauchen genug freie Kolonisten.** Verbraucht werden sie nicht. Ein Neubau belegt seine Arbeitsplätze ab dem Platzieren und kann daran nicht mehr scheitern. Ein Ausbau reserviert nichts: Er braucht bei jedem AP genug freie Kolonisten und wartet, wenn sie inzwischen woanders arbeiten. Kommandozentrale und Wohnhabitat sind nie gesperrt.
 
@@ -363,7 +363,7 @@ Es gibt keine Frist und keinen eigenen Vertrauensabzug. Unbesetzte Arbeitsplätz
 Auf Stufe 1 geht das Gebäude stattdessen **kaputt**. Es bleibt stehen, verschwindet nie und verliert keinen weiteren Zustand. **Ein kaputtes Gebäude arbeitet nicht, bis der Spieler es repariert.** Schon der erste Reparaturschritt bringt es wieder in Betrieb. Bis dahin trägt es nichts zum Vertrauen bei, lässt sich nicht ausbauen und nicht gegen einen Sturm sichern:
 
 - **Harvester und Agrardom** fördern nichts, auch keinen Bonus aus Kenntnissen.
-- **Hangar:** Keine Mission startet, kein Schiff wird bestellt, zugewiesen oder repariert, kein Training. Schiffe unterwegs lassen sich zurückrufen und kommen normal heim.
+- **Hangar:** Keine Mission startet, kein Fahrzeug wird bestellt, zugewiesen oder repariert, kein Training. Fahrzeuge unterwegs lassen sich zurückrufen und kommen normal heim.
 - **Cantina:** Niemand sitzt am Tisch, es kommen keine neuen Gäste und auch Corvan nicht. Fristen laufen weiter, laufende Verträge zahlen weiter.
 - **Uplink-Station:** Keine Relaisvergütung, keine Importe, Lieferungen oder Raten an den Nexus. Schon bezahlte Importe kommen an, Nachrichten des Nexus auch.
 - **Leitstelle, Krankenstation und Handelsposten:** Schutz und Rabatt ruhen.
@@ -371,34 +371,34 @@ Auf Stufe 1 geht das Gebäude stattdessen **kaputt**. Es bleibt stehen, verschwi
 
 Ausgenommen ist, was die Kolonie am Leben hält: Ein kaputtes **Wohnhabitat** behält seine Kolonisten, und die **Kommandozentrale** versorgt die Kolonie weiter. Sonst entstünde eine Abwärtsspirale.
 
-**Schiffe** verschleißen nur im Einsatz, je Sol unterwegs. Leichte Schiffe leiden stärker als schwere. Im Hangar altern sie nicht. Eine Reparatur kostet nur AP.
+**Fahrzeuge** verschleißen nur im Einsatz, je Sol unterwegs. Leichte Fahrzeuge leiden stärker als schwere. Im Hangar altern sie nicht. Eine Reparatur kostet nur AP.
 
 **Kenntnisse** verfallen nicht.
 
-Sinkt der Hangar unter die Stufe, die ein Schiff oder seine Bucht braucht, kann es keine neue Mission starten. Eine laufende Mission endet normal. Sobald die Stufe wieder da ist, ist auch das Schiff wieder bereit.
+Sinkt der Hangar unter die Stufe, die ein Fahrzeug oder seine Bucht braucht, kann es keine neue Mission starten. Eine laufende Mission endet normal. Sobald die Stufe wieder da ist, ist auch das Fahrzeug wieder bereit.
 
 ---
 
-## 8. Hangar und Schiffe
+## 8. Hangar und Fahrzeuge
 
-Schiffe kommen von außen, gebaut werden sie in der Kolonie nicht. Sie fliegen ausschließlich Missionen und Bergungen; Flotten, Karten jenseits der Kolonie und Kämpfe gibt es nicht.
+Fahrzeuge kommen von außen, gebaut werden sie in der Kolonie nicht. Außer der Drohne fliegt keines: Die beiden Rover fahren. Sie sind ausschließlich für Missionen und Bergungen da; Flotten, Karten jenseits der Kolonie und Kämpfe gibt es nicht.
 
-| Schiff | Rolle | ab Hangar-Stufe |
+| Fahrzeug | Rolle | ab Hangar-Stufe |
 |---|---|---|
 | **Drohne** | Erkundung, Daten, Botenflüge, schnelle Bergung | 1 |
-| **Frachter** | Güter, ganze Funde | 2 |
-| **Korvette** | Schutzdienst, Bergung | 3 |
+| **Cargo Rover** | Güter, ganze Funde | 2 |
+| **Patrol Rover** | Schutzdienst, Bergung | 3 |
 
-Jede Stufe des Hangars öffnet eine Bucht mit Platz für ein Schiff. Dazu kommt das **Vorfeld** für die geschenkte Drohne. Mehrere Schiffe eines Typs sind erlaubt. Schiffe lassen sich weder verkaufen noch umsetzen, die Wahl gilt also für den ganzen Run.
+Jede Stufe des Hangars öffnet eine Bucht mit Platz für ein Fahrzeug. Dazu kommt das **Vorfeld** für die geschenkte Drohne. Mehrere Fahrzeuge eines Typs sind erlaubt. Fahrzeuge lassen sich weder verkaufen noch umsetzen, die Wahl gilt also für den ganzen Run.
 
-### Woher Schiffe kommen
+### Woher Fahrzeuge kommen
 
 - **Geschenk:** Mit dem ersten Hangar steht einmalig eine Drohne auf dem Vorfeld.
 - **Bestellung beim Nexus** gegen Credits, mit Lieferzeit je Typ. Der Konsul kann den Preis mit AP drücken, sicher und umso stärker, je höher sein Rang ist.
-- **Auf Nexus-Kredit** ab Stufe 2 der Kommandozentrale: Das Schiff kommt zum nächsten Sol, der Preis wird Nexus-Schuld, und das Vertrauen sinkt bis zum Ende des Runs etwas.
+- **Auf Nexus-Kredit** ab Stufe 2 der Kommandozentrale: Das Fahrzeug kommt zum nächsten Sol, der Preis wird Nexus-Schuld, und das Vertrauen sinkt bis zum Ende des Runs etwas.
 - **Dax** beschafft in seltenen Fällen eine Drohne ohne Credits (§12).
 
-Ein Schiff ohne freie Bucht wartet einige Sole auf Zuweisung und ist danach verloren.
+Ein Fahrzeug ohne freie Bucht wartet einige Sole auf Zuweisung und ist danach verloren.
 
 ---
 
@@ -406,27 +406,27 @@ Ein Schiff ohne freie Bucht wartet einige Sole auf Zuweisung und ist danach verl
 
 Eine Mission ist ein ziviler Auftrag. Sie kostet beim Start AP und Proviant (Organika) nach der einfachen Entfernung, der Hilfsgütertransport zusätzlich Organika als Ladung. Dauer und Verschleiß zählen Hin- und Rückweg.
 
-**Start mit einem Klick.** Jede Mission außer dem Bergungsflug zeigt zwei Knöpfe mit je einer Schwierigkeit und nennt Erfolgschance, Ertrag und Kosten. Beim Datensammelflug wählt der Spieler vorher die Kenntnis. Mehr Risiko bringt mehr Ertrag.
+**Start mit einem Klick.** Jede Mission außer der Fundbergung zeigt zwei Knöpfe mit je einer Schwierigkeit und nennt Erfolgschance, Ertrag und Kosten. Beim Datensammelflug wählt der Spieler vorher die Kenntnis. Mehr Risiko bringt mehr Ertrag.
 
 - Die Erfolgschance steigt mit dem Rang des Raumfahrers und mit Kenntnisstufen über der Voraussetzung. Sicher ist sie nie, und es zählt der Stand bei der Rückkehr.
-- Ein Fehlschlag bringt nichts. Bei schweren Missionen leidet zusätzlich das Schiff.
+- Ein Fehlschlag bringt nichts. Bei schweren Missionen leidet zusätzlich das Fahrzeug.
 - Der Ertrag steigt mit der trainierten Stufe der Missionsfamilie (§4b), das Vertrauen aus Missionen nicht.
 
-**Freigeschaltet** ist eine Mission sofort oder ab einer bestimmten Kenntnisstufe; der Bergungsflug braucht einen gescannten Fund. Zum Start müssen Schiff, AP, Organika und Zustand reichen. Gesperrte Missionen bleiben sichtbar und nennen ihren Grund. Alle lassen sich wiederholen. Jeder Schiffstyp hat mindestens eine Mission ohne nötige Kenntnis, damit sich kein Schiff als Fehlkauf anfühlt. Die gesperrten Missionen zeigen, wofür sich weitere Gebäude und Kenntnisse lohnen.
+**Freigeschaltet** ist eine Mission sofort oder ab einer bestimmten Kenntnisstufe; die Fundbergung braucht einen gescannten Fund. Zum Start müssen Fahrzeug, AP, Organika und Zustand reichen. Gesperrte Missionen bleiben sichtbar und nennen ihren Grund. Alle lassen sich wiederholen. Jeder Fahrzeugtyp hat mindestens eine Mission ohne nötige Kenntnis, damit sich kein Fahrzeug als Fehlkauf anfühlt. Die gesperrten Missionen zeigen, wofür sich weitere Gebäude und Kenntnisse lohnen.
 
 | Familie | Missionen |
 |---|---|
 | Erkundung | Erkundungsflug, Datensammelflug, Fernexpedition |
-| Bergung | Bergungsflug, Trümmerbergung |
+| Bergung | Fundbergung, Trümmerbergung |
 | Versorgung | Versorgungsfahrt, Hilfsgütertransport |
 | Handel und Kurier | Botenflug, Handelsfahrt |
 | Schutz | Konvoi-Begleitung, Umkreis-Patrouille |
 
 - **Erfahrung spart Proviant:** Verlangt eine Mission eine Kenntnis, senkt jede Stufe darüber den Bedarf bis zu einem Mindestwert.
 - **Kartografie** macht lange Missionen etwas günstiger in AP.
-- **Rückkehr:** Ein Schiff startet nur, wenn es den Weg nach Prognose übersteht. Schiffe gehen auf Missionen nie verloren, weil ein solcher Verlust die Kolonie in eine Abwärtsspirale ziehen könnte.
+- **Rückkehr:** Ein Fahrzeug startet nur, wenn es den Weg nach Prognose übersteht. Fahrzeuge gehen auf Missionen nie verloren, weil ein solcher Verlust die Kolonie in eine Abwärtsspirale ziehen könnte.
 - **Rückruf** ist jederzeit möglich. Er spart Verschleiß, bringt aber keinen Ertrag und keine Kosten zurück. Mit einem Teilertrag würde sich das Abbrechen auf halbem Weg lohnen.
-- **Der Bergungsflug** ist ein Sonderfall: Er gelingt immer und bringt genau seine Ladung (§4a).
+- **Die Fundbergung** ist ein Sonderfall: Sie gelingt immer und bringt genau seine Ladung (§4a).
 
 Eine Wartezeit zwischen Missionen gibt es nicht. Gebremst werden sie durch AP, Proviant und Verschleiß, auch bei der Drohne. Ist eine Mission zu ergiebig, sinkt ihr Ertrag. Der Erkundungsflug darf das Erkunden von Hand nicht überflüssig machen.
 
@@ -547,7 +547,7 @@ Mit einem verfügbaren Konsul kann der Spieler ein Warenangebot verhandeln, stat
 - **Misslingt es,** ist das Angebot weg. Die eigenen Rohstoffe bleiben, das Vertrauen leidet nicht.
 - Die Chance steigt mit dem Rang des Konsuls und der Kenntnis Handel und steht vorher da.
 
-Verhandeln soll je nach Lage mal besser und mal schlechter sein als Annehmen. Wer schon viel Handelsvorteil hat oder die Ware dringend braucht, nimmt lieber sicher an. Beim Schiffskauf ist der Nachlass des Konsuls dagegen garantiert (§8).
+Verhandeln soll je nach Lage mal besser und mal schlechter sein als Annehmen. Wer schon viel Handelsvorteil hat oder die Ware dringend braucht, nimmt lieber sicher an. Beim Fahrzeugkauf ist der Nachlass des Konsuls dagegen garantiert (§8).
 
 ### Begegnungen
 
@@ -559,11 +559,11 @@ Neben dem Handel gibt es vier Arten von Begegnungen. Von Credits-Begegnungen, An
 - **Ankauf** durch Voss: Überschuss gegen eine einmalige Zahlung.
 - **Kurzzeit-Kontrakt:** einige Sole lang Credits, ohne feste Figur.
 
-**Anliegen:** Eine Figur bittet um Hilfe. Helfen kostet AP und kann bei einigen misslingen. Die Fremde verlangt dazu Werkstoffe als Einsatz. Sorels Anliegen hebt oder senkt das Vertrauen. Die Belohnungen sind breit gestreut: Rohstoffe, Credits, Vertrauen, AP für eine Kenntnis, ein Baugutschein oder ein Schiff.
+**Anliegen:** Eine Figur bittet um Hilfe. Helfen kostet AP und kann bei einigen misslingen. Die Fremde verlangt dazu Werkstoffe als Einsatz. Sorels Anliegen hebt oder senkt das Vertrauen. Die Belohnungen sind breit gestreut: Rohstoffe, Credits, Vertrauen, AP für eine Kenntnis, ein Baugutschein oder ein Fahrzeug.
 
 **Informationen** von Deva und Lenn können zusätzlich kommen. Deva mildert die nächste Instabilität oder Krankheitswelle (nicht den Sturm) oder hilft bei Geologie oder Gesundheit, Lenn schenkt eine Erkundung oder hilft bei Kartografie. Jeder dieser Vorteile kommt höchstens einmal je Run; danach bleiben Gespräche. „Nachfragen“ kostet nichts, und was dabei herauskommt, weiß der Spieler vorher nicht. Danach steht die Wirkung in einem klaren Satz da, auch wenn es keine gab. Jedes dieser Gespräche zählt für den Codex.
 
-**Erzählungen:** Sorel, Aldra oder die Fremde sitzen manchmal nur da und erzählen, wenn man nachfragt. Das kostet nichts. Wer noch kein Gespräch mit ihnen geführt hat, bekommt nur die Geschichte, und das Spiel sagt es vorher. Danach kann eine Hilfe dabei sein, von jeder Figur einmal je Run: Sorel schickt Kolonisten, die vor einem Sturm Gebäude ohne AP sichern. Mit Aldras Hilfe kosten die nächsten Reparaturen an Gebäuden keine AP, nur Regolith. Die Fremde sorgt dafür, dass der nächste Missionsflug sicher gelingt, aber nur, wenn die Kolonie ein Schiff hat. Bergungsflüge verbrauchen diese Zusage nicht, ein abgebrochener Flug schon.
+**Erzählungen:** Sorel, Aldra oder die Fremde sitzen manchmal nur da und erzählen, wenn man nachfragt. Das kostet nichts. Wer noch kein Gespräch mit ihnen geführt hat, bekommt nur die Geschichte, und das Spiel sagt es vorher. Danach kann eine Hilfe dabei sein, von jeder Figur einmal je Run: Sorel schickt Kolonisten, die vor einem Sturm Gebäude ohne AP sichern. Mit Aldras Hilfe kosten die nächsten Reparaturen an Gebäuden keine AP, nur Regolith. Die Fremde sorgt dafür, dass der nächste Missionsflug sicher gelingt, aber nur, wenn die Kolonie ein Fahrzeug hat. Fundbergungen verbrauchen diese Zusage nicht, ein abgebrochener Flug schon.
 
 **Neue Gäste:** Sitzt jemand in der Cantina, den der Spieler noch nicht kennt, meldet das Spiel es zu Beginn des Sols. Die Zahl am Menüpunkt bleibt, bis er mit ihnen zu tun hatte.
 
@@ -604,7 +604,7 @@ AP-Werte sind kleine ganze Zahlen, damit jeder einzelne zählt. Wäre ein Effekt
 
 **AP-Deckel:** Jedes Gebäude, jede Kenntnis und jede Missionsfamilie nimmt je Sol nur wenige AP auf. Ein Ausbau dauert dadurch meist mehrere Sole; mit einem beförderten Berater werden kleine Projekte auch in einem Sol fertig. Der Deckel gibt Phase 1 ihr Tempo, ohne den Rohstoffnachschub anzutasten, und wächst nicht mit der Stufe. Der passende Berater hebt ihn an. Reparaturen, der AP beim Platzieren und geschenkte AP für Kenntnisse zählen nicht dagegen, AP aus Corvans Paket schon.
 
-**Handlungen sind durch ihr Angebot begrenzt, Projekte durch AP.** Es gibt je Sol nur begrenzt viele Gäste, Funde und freie Schiffe. Was übrig bleibt, fließt in den Aufbau.
+**Handlungen sind durch ihr Angebot begrenzt, Projekte durch AP.** Es gibt je Sol nur begrenzt viele Gäste, Funde und freie Fahrzeuge. Was übrig bleibt, fließt in den Aufbau.
 
 **Der Umschlag am Ende ist gewollt.** In den letzten Solen lohnt sich kein langes Projekt mehr, und der Spieler wechselt vom Aufbauen zum Ausführen.
 
@@ -652,7 +652,7 @@ Berater sind einzelne Personen. Sie verlassen die Kolonie nicht, binden keine Ko
 | **Baumeister** | Deckel je Gebäude |
 | **Analytiker** | Deckel je Kenntnis |
 | **Raumfahrer** | Deckel beim Missionstraining, Erfolgschance von Missionen |
-| **Konsul** | Handelsvorteil, Verhandeln, mehr Gästeangebote, Schiffspreise, Vorhersage von Corvans Besuch |
+| **Konsul** | Handelsvorteil, Verhandeln, mehr Gästeangebote, Fahrzeugpreise, Vorhersage von Corvans Besuch |
 
 **Plätze:** Es gibt höchstens vier, je Stufe der Kommandozentrale einen. Der erste gehört dem Baumeister. Die anderen öffnen mit den Pfadgebäuden, in der Reihenfolge, in der sie platziert wurden. Jeder Berater braucht sein Gebäude: der Analytiker das Labor, der Raumfahrer den Hangar, der Konsul die Cantina.
 
@@ -698,7 +698,7 @@ Vertrauen wird jeden Sol neu addiert. Ansparen lässt es sich nicht, nur Entsche
 - **Hunger** zieht ab, solange er anhält, und mit jedem hungrigen Sol in Folge mehr. Der Anteil der Unversorgten setzt die Obergrenze (§6).
 
 - **Heimweh** wächst langsam mit der Dauer der Mission und geht nicht von selbst zurück. Je länger der Run dauert, desto mehr muss der Direktor für die Kolonisten tun, nur um die Stimmung zu halten.
-- **Entscheidungen für oder gegen den Nexus** merken sich die Kolonisten bis zum Ende des Runs. Dazu gehören die Antworten auf Anfragen des Nexus (§15, eine Absage bringt Vertrauen) und jedes Schiff auf Kredit: Es bindet die Kolonie enger an den Nexus, und die Leute, die es abarbeiten, hat niemand gefragt. Die Leitstelle mildert das nicht.
+- **Entscheidungen für oder gegen den Nexus** merken sich die Kolonisten bis zum Ende des Runs. Dazu gehören die Antworten auf Anfragen des Nexus (§15, eine Absage bringt Vertrauen) und jedes Fahrzeug auf Kredit: Es bindet die Kolonie enger an den Nexus, und die Leute, die es abarbeiten, hat niemand gefragt. Die Leitstelle mildert das nicht.
 
 Hunger allein beendet einen Run deshalb nie über Nacht: Der Spieler sieht das Vertrauen über mehrere Sole fallen, und der Nexus warnt vorher. Hungern fast alle über mehrere Sole, endet der Run trotzdem. Fehlt nur wenigen etwas, bleibt es bei einem kleinen Abzug.
 
@@ -722,7 +722,7 @@ Der Spieler ist **Direktor** einer Siedlung; so nennen ihn die Kolonisten. In de
 
 **Kolonisten oder Nexus.** Der Direktor steht zwischen zwei Loyalitäten: den Kolonisten (Vertrauen) und dem Nexus (Schulden). Wer zu sehr für den Nexus optimiert, verliert das Vertrauen der Siedler. Wer den Nexus ignoriert, wird zurückgerufen. Das ist kein Widerspruch, das ist der Job.
 
-Dieser Zwiespalt gehört zum Kern des Spiels: Der Spieler soll ihn über den ganzen Run in seinen Entscheidungen spüren. Heute verlangen das drei Entscheidungen: Ein Schiff auf Nexus-Kredit kostet Vertrauen bis zum Ende des Runs, der Heimatkanal kostet die Relaisvergütung des Nexus, und der Nexus stellt Anfragen. Der Ausbau steht als T71 in der ROADMAP.
+Dieser Zwiespalt gehört zum Kern des Spiels: Der Spieler soll ihn über den ganzen Run in seinen Entscheidungen spüren. Heute verlangen das drei Entscheidungen: Ein Fahrzeug auf Nexus-Kredit kostet Vertrauen bis zum Ende des Runs, der Heimatkanal kostet die Relaisvergütung des Nexus, und der Nexus stellt Anfragen. Der Ausbau steht als T71 in der ROADMAP.
 
 **Anfragen des Nexus.** Einige Male im Run verlangt der Nexus etwas, das die Kolonisten trifft: eine Nachtschicht am Relais, das Umladen fremder Frachter oder ihre Gesundheitsakten. Der Direktor hat wenige Sole Zeit für die Antwort und sieht vorher, was beide Antworten bedeuten.
 
@@ -797,7 +797,7 @@ Der Nexus meldet sich nur über den **Nexus-Funk**.
 
 ### Nexus-Schuld
 
-Die Schuld beginnt mit dem Startdarlehen und wächst durch unbezahlten Unterhalt, Schiffe auf Kredit und nicht gedeckte Strafen. Zinsen gibt es nicht. Senken lässt sie sich nur über die Aufgabe **Nexus auszahlen**: Rückstände kommen dabei auf die nächste Rate. Die ersten Raten tilgen das Darlehen, die übrigen sind die Gewinnbeteiligung des Nexus. Über der Grenze ist der Run verloren (§18).
+Die Schuld beginnt mit dem Startdarlehen und wächst durch unbezahlten Unterhalt, Fahrzeuge auf Kredit und nicht gedeckte Strafen. Zinsen gibt es nicht. Senken lässt sie sich nur über die Aufgabe **Nexus auszahlen**: Rückstände kommen dabei auf die nächste Rate. Die ersten Raten tilgen das Darlehen, die übrigen sind die Gewinnbeteiligung des Nexus. Über der Grenze ist der Run verloren (§18).
 
 ### Punktzahl
 
@@ -872,7 +872,7 @@ Passt das Tempo nicht, werden Zielwerte der Aufgaben oder Bedingungen der Phase 
 
 ## 19. Nexus-DB und Codex
 
-- **Nexus-DB:** das Nachschlagewerk zu Begriffen, Gebäuden, Kenntnissen, Schiffen und Beratern. Kosten und Wirkungen kommen direkt aus der Config, die Begriffe sind feste Texte. Sie zeigt nichts vom Stand des laufenden Runs. Der Nexus selbst ist die Organisation dahinter (§15).
+- **Nexus-DB:** das Nachschlagewerk zu Begriffen, Gebäuden, Kenntnissen, Fahrzeugen und Beratern. Kosten und Wirkungen kommen direkt aus der Config, die Begriffe sind feste Texte. Sie zeigt nichts vom Stand des laufenden Runs. Der Nexus selbst ist die Organisation dahinter (§15).
 - **Codex:** Hintergrundgeschichten der Cantina-Figuren. Einträge öffnen sich durch den Umgang mit der Figur: je nach Figur durch Handel, Begegnungen, Informationen oder ihr Anliegen, bei Tomas durch die Stufen der Cantina. Orins Einträge öffnen sich noch nicht (ROADMAP T70). Der Codex bleibt über alle Runs erhalten und bringt keinen Spielvorteil.
 
 ---

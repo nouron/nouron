@@ -4,6 +4,7 @@
 
 - **Berater-Ränge (Owner, auf Probe):** Der Rang ist jetzt die Zahl. Rang 1/2/3 bringt 1/2/3 AP und hebt den AP-Deckel im eigenen Fach um 1/2/3 (vorher 1/1/2 AP und 1/2/2 Deckel). Gemessen in M63: Normales Spiel gewinnt öfter (44 statt 33 %), gezieltes gleich oft, Siege kommen rund 7 Sole früher.
 - **Ausbau-Balken:** Der Strich für das Tageslimit steht wieder an der richtigen Stelle. Ab 11 AP Kosten zeigte der Balken eine statt zwei Zeilen, und der Strich lag weit daneben. Nimmt eine neue Stufe heute nichts mehr auf, entfällt er.
+- **Fahrzeuge statt Schiffe (Owner):** Im Hangar fliegt nur noch die Drohne. Aus dem Frachter wird der Cargo Rover, aus der Korvette der Patrol Rover, aus dem Bergungsflug die Fundbergung. Beide Rover haben neue Bilder, die Navigation zeigt für den Hangar ein Fahrzeug statt einer Rakete. Regeln und Werte sind unverändert.
 - **Playtest-Feedback (Owner):** Der Fortschritt steht auf Gebäude-, Kenntnis- und Beraterkarten nur noch im Knopf, und Befördern nennt die fehlende Erfahrung. Die Kommandozentrale hat keine Reiter mehr, weil die Titel auf den Karten stehen.
 - **Protokoll:** Es zählt die Sole jetzt wie die Kopfzeile ab Sol 1, vorher lag es um einen Sol zurück. Dasselbe gilt für die Ankunft eines Imports, den Verfall eines bestellten Schiffs und die Rückkehr im Hinweis zu einem Fund. Ein umgesetzter Harvester heißt dort „verlegt“ statt „platziert“.
 
