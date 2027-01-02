@@ -1,6 +1,6 @@
 # Nouron — Roadmap
 
-**Stand: 2026-12-29.** Das Spiel läuft als reines TypeScript offline im Browser, ohne Server und ohne Konten; einen Online-Modus gibt es nicht (Owner 2026-12-20). Der jeweils gemergte Stand liegt auf `staging.nouron.de`. Alle Bildschirme, der Run-Bogen und der Playtest-Bot stehen; offen sind vor allem Balance, Feinschliff und die Veröffentlichung.
+**Stand: 2027-01-02.** Das Spiel läuft als reines TypeScript offline im Browser, ohne Server und ohne Konten; einen Online-Modus gibt es nicht (Owner 2026-12-20). Der jeweils gemergte Stand liegt auf `staging.nouron.de`. Alle Bildschirme, der Run-Bogen und der Playtest-Bot stehen; offen sind vor allem Balance, Feinschliff und die Veröffentlichung.
 
 Ideen ohne Termin: [`docs/ideenpool.md`](docs/ideenpool.md) · Erledigtes: [`docs/roadmap-archiv.md`](docs/roadmap-archiv.md) · Tagesprotokoll: `CHANGELOG.md`
 
@@ -8,7 +8,6 @@ Ideen ohne Termin: [`docs/ideenpool.md`](docs/ideenpool.md) · Erledigtes: [`doc
 
 ## Braucht den Owner
 
-- [ ] **Playtest vom 2026-12-29 veröffentlichen** — Commit, PR und Merge auf `master`, danach Test auf Staging: Bergung in Ladungen, Missionen mit einem Klick, Techtree mit Ansichten und Aktionen, neue Bauplatz-Regeln.
 - [ ] **Urteil zum Sturmschaden** — 50 % laufen auf Probe, in der Messung ohne spürbare Wirkung auf die Siege (M33). Owner 2026-12-30: gut, aber sehr stark; gut gepflegte Gebäude gehen seitdem nicht mehr kaputt, das bitte im nächsten Playtest mitbeurteilen.
 - [ ] **Ausbaukosten im Playtest beurteilen** (Owner 2026-12-30) — Die Kommandozentrale ist in den späten Stufen billiger, andere Gebäude brauchen je Stufe mehr AP. Messung M40/M41 in `2026-12-29-messung-funde-felder.md`.
 - [ ] **Berater-Ränge 1/2/3 beurteilen** (Owner 2027-01-02, auf Probe) — Jede Beförderung bringt einen AP und im Fach einen Punkt AP-Deckel mehr. Messung M63 (`2026-12-29-messung-funde-felder.md`): normales Spiel gewinnt 44 statt 33 % (Ziel rund 30 %), gezieltes unverändert 79 %, Siege rund 7 Sole früher, und spät bleiben AP übrig. Im Playtest beurteilen; die Hangar-Eröffnung fällt zurück (T30). Mitbeurteilen: Mit Rang 3 und Bautechnik Stufe 4 ist ein gewöhnliches Gebäude in einem Sol von Stufe 2 auf 3 ausgebaut, und ein Neubau schafft mit Rang 3 und zwei Gutscheinen von Vesper zwei Stufen in einem Sol.
@@ -27,8 +26,7 @@ Ideen ohne Termin: [`docs/ideenpool.md`](docs/ideenpool.md) · Erledigtes: [`doc
 2. **T35 Phase 1 auf Sol 8–12 ausrichten** (Owner 2026-12-29, ersetzt Sol 12–16) — Der Owner liegt bei Sol 7–9, der Bot bei Sol 9–10. Zu prüfen: Passen Frist (Sol 20) und Nexus-Kontrollpunkte noch dazu?
 3. **T71 Kolonisten oder Nexus** (Owner 2026-12-31: war immer so geplant, Vorrang vor dem Ideenpool) — Der Spieler soll wiederholt abwägen, ob er für die Kolonisten (Vertrauen) oder für den Nexus (Schulden, Prüfungen) entscheidet. Heute kostet ein Schiff auf Nexus-Kredit Vertrauen, und der Heimatkanal kostet die Relaisvergütung (erster Baustein, 2027-01-01 gebaut und gemessen). Grundlage ist GDD §15, „Kolonisten oder Nexus“.
    - **Varianten** (Owner 2027-01-01, `docs/superpowers/specs/2027-01-01-kolonisten-oder-nexus-varianten.md`) — Kredit bleibt in Erinnerung: gebaut, im Handtest genauer prüfen. Anfragen des Nexus: erste Fassung mit drei Arten gebaut, Messung offen; weitere Arten später (Owner: „da kann man ganz viel machen“). Prämie behalten oder verteilen: interessant, noch nicht entschieden. Leitung an den Nexus vermieten: zurückgestellt (Ideenpool). Freie Stunden: verworfen.
-   - **Warnung vor der Schuldengrenze** — Der Kaufdialog warnt seit 2027-01-01. Offen: Der Nexus soll sich melden, bevor die Grenze erreicht ist.
-   - **Texte zur Niederlage** — Beim Vertrauenskollaps setzen die Kolonisten den Direktor ab, der Nexus-Funk meldet heute aber das Ende der Konzession. Dazu die Idee, dass bei kippender Stimmung die Kolonisten selbst warnen.
+   - **Kolonisten warnen selbst** — Kippt die Stimmung, sollen die Kolonisten sich melden und nicht nur der Nexus. Idee, noch kein Entwurf; die Texte zur Niederlage sind seit 2027-01-02 getrennt.
 4. **A45 Schwierigkeit nachstellen** — siehe unten, nach T30.
 5. **Spiel unter `play.nouron.de`** — siehe „Veröffentlichung“.
 
@@ -60,10 +58,7 @@ Ideen ohne Termin: [`docs/ideenpool.md`](docs/ideenpool.md) · Erledigtes: [`doc
 
 ### Oberfläche und Grafik
 
-- [ ] **Hinweis am Ausbau-Knopf kommt zu früh** (Prüfung PR #597) — „nimmt in diesem Sol keine AP mehr auf“ erscheint schon, sobald der Limit-Strich zu sehen ist, auch wenn heute noch AP passen. Bei Rang 3 rät er weiter zu einem erfahrenen Baumeister.
-- [ ] **AP-Anzeige nach einer Entlassung mitten im Sol** (Prüfung PR #597) — Wer schon AP investiert hat und dann den Fach-Berater entlässt, sieht beim Training zum Beispiel „4/1“. Gesperrt wird richtig, nur die Anzeige passt nicht.
 - [ ] **Automatischer Test für den Ausbau-Balken** (Prüfung PR #597) — Zweizeiliger Balken und Limit-Strich sind nur im Browser geprüft; die Rechnung hat einen Test, das CSS nicht.
-- [ ] **AP-Farben je Bereich abschaffen** (Owner 2026-12-29) — Es gibt nur einen AP-Vorrat, also bekommen alle AP-Chips dieselbe Farbe.
 - [ ] **T62 Letzte Spielgrafiken** — Icons für Funde auf der Karte (heute Kreise), rote Streifen am Hangar-Tor. Braucht Higgsfield-Credits.
 - [ ] **Datenarchiv** — Nexus-DB und Codex zusammenführen, entschieden, nicht umgesetzt (`2026-11-08-nexusdb-codex-zusammenfuehren-entwurf.md`).
 - [ ] **T43-C7 Sol-Übersicht aufräumen** — Details in der Kommandozentrale einsehbar. Vor Beginn mit dem heutigen Stand abgleichen.
@@ -74,10 +69,6 @@ Ideen ohne Termin: [`docs/ideenpool.md`](docs/ideenpool.md) · Erledigtes: [`doc
 
 - [x] **Staging unter `staging.nouron.de`** — Firebase Hosting, wird bei jedem Merge aktualisiert.
 - [ ] **Spiel unter `play.nouron.de`, Landingpage `nouron.de` ebenfalls zu Firebase** (Owner 2026-12-24) — Kostenloser Tarif mit 10 GB Datenverkehr im Monat; danach ist die Seite bis zum Monatswechsel aus.
-
-### Doku
-
-- [ ] **Alte ADRs kennzeichnen** — 0003, 0005 und 0007 stehen auf „Akzeptiert“, obwohl Mehrspieler, Datenbank und Laravel weg sind.
 
 ## Später
 

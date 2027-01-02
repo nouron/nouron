@@ -66,6 +66,7 @@ export interface EventParams {
   'run.nexus_sanction_withdrawn': None;
   'run.nexus_supply_drop': None;
   'run.nexus_trust_critical': None;
+  'run.nexus_debt_warning': None;
   'run.nexus_warning_sol30': None;
   'run.nexus_warning_sol50': None;
   'run.phase1_complete': None;
@@ -152,6 +153,7 @@ export const EVENT_AREAS: Record<EventName, string> = {
   'run.nexus_sanction_withdrawn': 'run',
   'run.nexus_supply_drop': 'run',
   'run.nexus_trust_critical': 'run',
+  'run.nexus_debt_warning': 'run',
   'run.nexus_warning_sol30': 'run',
   'run.nexus_warning_sol50': 'run',
   'run.phase1_complete': 'run',

@@ -22,6 +22,12 @@ window.NouronApBar = {
         return this.apCapReached(row) || this.apCapLimitPos(row) !== null;
     },
 
+    // Text key of that tooltip: used up for today, or AP still fit. null = no tooltip.
+    apCapTipKey(row) {
+        if (!this.apCapTipApplies(row)) return null;
+        return this.apCapReached(row) ? 'colony.ap_cap_tooltip' : 'colony.ap_cap_tooltip_left';
+    },
+
     // Segments wrap into rows of at most AP_BAR_MAX_COLS so 1 segment = 1 AP stays legible
     // for big costs. Columns are balanced across the rows (11 -> 2 rows of 6, not 10 + 1).
     apBarLayout(row) {

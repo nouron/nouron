@@ -154,6 +154,10 @@ export function advanceRun(state: GameState): void {
   if (trust < rules.trust_warning.nexus_warning && trust >= rules.trust_fail_threshold) {
     emitOnce(state, 'run.nexus_trust_critical');
   }
+  const debt = state.run.nexusDebt;
+  if (debt >= rules.nexus_debt_warning && debt <= rules.nexus_debt_fail_threshold) {
+    emitOnce(state, 'run.nexus_debt_warning');
+  }
   const reason = failReason(state);
   if (reason !== null) end(state, 'failed', reason);
 }

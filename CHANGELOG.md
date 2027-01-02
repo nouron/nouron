@@ -2,6 +2,9 @@
 
 ## 2027-01-02
 
+- **Nexus warnt vor der Schuldengrenze:** Einmal im Run kommt eine Nachricht, bevor das Limit erreicht ist (T71). Setzen die Kolonisten den Direktor ab, sagt der Text das jetzt auch so.
+- **AP-Anzeigen:** Alle AP-Chips haben dieselbe Farbe, weil es nur einen AP-Vorrat gibt (Owner 2026-12-29). Der Hinweis am Ausbau-Knopf nennt die AP, die heute noch passen. Nach einer Entlassung mitten im Sol steht beim Limit nicht mehr „4/1“.
+- **Aufgeräumt:** Die ADRs 0003, 0005 und 0007 sind als verworfen oder überholt gekennzeichnet, erledigte Punkte aus der ROADMAP entfernt.
 - **Spuren der Vorgänger (Owner):** Die Wracks haben jetzt eine Herkunft: eine gescheiterte Konzession, deren Registereintrag der Nexus gelöscht hat. Neue Texte für Funde, erste Nachricht, Abwurf, gescheiterte Runs, zwei Missionen und die Nexus-DB, dazu freigespielte Anliegen von Fen, Dax und Aldra. Das Spiel spricht die Wahrheit nie aus (GDD §15).
 - **Berater-Ränge (Owner, auf Probe):** Der Rang ist jetzt die Zahl. Rang 1/2/3 bringt 1/2/3 AP und hebt den AP-Deckel im eigenen Fach um 1/2/3 (vorher 1/1/2 AP und 1/2/2 Deckel). Gemessen in M63: Normales Spiel gewinnt öfter (44 statt 33 %), gezieltes gleich oft, Siege kommen rund 7 Sole früher.
 - **Ausbau-Balken:** Der Strich für das Tageslimit steht wieder an der richtigen Stelle. Ab 11 AP Kosten zeigte der Balken eine statt zwei Zeilen, und der Strich lag weit daneben. Nimmt eine neue Stufe heute nichts mehr auf, entfällt er.

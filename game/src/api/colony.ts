@@ -1,6 +1,6 @@
 // GET /colony and GET /colony/buildings/available: what the colony screen reads (ColonyController).
 import { buildingById, buildings as allBuildings, config } from '../data.ts';
-import { apAvailable, capBonus } from '../rules/ap.ts';
+import { apAvailable, capBonus, capView } from '../rules/ap.ts';
 import {
   buildingConfig,
   freeSupply,
@@ -94,7 +94,7 @@ export function buildingRow(state: GameState, b: Building, t: Translate) {
     repair_cost: repair.regolith,
     repair_sp: Math.ceil(repair.sp),
     tier_label: tierLabel(b.buildingId, b.level, t),
-    ap_cap: { cap, spent, remaining: Math.max(0, cap - spent) },
+    ap_cap: capView(cap, spent),
   };
 }
 

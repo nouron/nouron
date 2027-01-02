@@ -1,7 +1,7 @@
 // The hangar screen (HangarController, the views of HangarService) and the training of mission families.
 import { config, reference } from '../data.ts';
 import { act, type Action } from '../rules/actions.ts';
-import { apAvailable, capBonus, isLocked } from '../rules/ap.ts';
+import { apAvailable, capBonus, isLocked, capView } from '../rules/ap.ts';
 import { levelOf, standsBroken } from '../rules/economy.ts';
 import { FIND_TYPES, findGoods, findInFlight, findLeft, nextLoad } from '../rules/findFlight.ts';
 import { flightSols, missionAp, provisions, returnTick, departureChance, type Difficulty } from '../rules/hangar.ts';
@@ -270,7 +270,7 @@ function missionCatalog(state: GameState, t: Translate) {
 
 type Family = keyof typeof config.path_depth.families;
 
-function familyState(state: GameState, key: Family) {
+export function familyState(state: GameState, key: Family) {
   const rules = config.path_depth;
   const row = state.training.find((x) => x.family === key);
   const level = row?.level ?? 0;
@@ -289,7 +289,7 @@ function familyState(state: GameState, key: Family) {
       Math.max(0, ...Object.entries(gates).map(([l, required]) => (hangar >= required ? Number(l) : 0))),
     ),
     met: true,
-    ap_cap: { cap, spent, remaining: Math.max(0, cap - spent) },
+    ap_cap: capView(cap, spent),
     unlock_level: unlock,
     locked_until: hangar < unlock ? unlock : null,
   };

@@ -45,16 +45,8 @@
     --res-sol-bg: #ede9fe;
     --res-nexus-debt: #c9a0a7;
     --res-nexus-debt-bg: #fdf4f5;
-    --ap-nav-bg: #dbeafe;
-    --ap-nav-fg: #1e40af;
-    --ap-build-bg: #dcfce7;
-    --ap-build-fg: #166534;
-    --ap-research-bg: #ede9fe;
-    --ap-research-fg: #5b21b6;
-    --ap-economy-bg: #fef3c7;
-    --ap-economy-fg: #92400e;
-    --ap-strategy-bg: #ffe4e6;
-    --ap-strategy-fg: #9f1239;
+    --ap-bg: #dbeafe;
+    --ap-fg: #1e40af;
     --ap-neutral-bg: #f3f4f6;
     --ap-neutral-fg: #374151;
 }

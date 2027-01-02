@@ -30,7 +30,7 @@ const OFF = {
 	frame: "linear-gradient(var(--color-border-strong), var(--color-border-strong))",
 	ink: "var(--color-locked-fg)"
 };
-function Button({ variant = "primary", disabled = false, apCost = null, apType = "build", children, onClick, style }) {
+function Button({ variant = "primary", disabled = false, apCost = null, children, onClick, style }) {
 	const [hover, setHover] = React.useState(false);
 	const v = disabled ? OFF : VARIANTS[variant] || VARIANTS.primary;
 	const face = disabled ? "var(--face-btn-off)" : hover ? v.hover : "var(--face-btn)";
@@ -76,19 +76,11 @@ function Button({ variant = "primary", disabled = false, apCost = null, apType =
 			transition: "inset 0.22s var(--ease-out)"
 		}
 	}), /* @__PURE__ */ React.createElement("span", null, children), apCost != null && /* @__PURE__ */ React.createElement(APBadge, {
-		amount: apCost,
-		type: apType
+		amount: apCost
 	}));
 }
-function APBadge({ amount, type }) {
-	const colors = {
-		build: ["var(--ap-build-bg)", "var(--ap-build-fg)"],
-		nav: ["var(--ap-nav-bg)", "var(--ap-nav-fg)"],
-		research: ["var(--ap-research-bg)", "var(--ap-research-fg)"],
-		economy: ["var(--ap-economy-bg)", "var(--ap-economy-fg)"],
-		strategy: ["var(--ap-strategy-bg)", "var(--ap-strategy-fg)"]
-	};
-	const [bg, fg] = colors[type] || colors.build;
+function APBadge({ amount }) {
+	const [bg, fg] = ["var(--ap-bg)", "var(--ap-fg)"];
 	return /* @__PURE__ */ React.createElement("span", { style: {
 		flexShrink: 0,
 		fontFamily: "var(--font-mono)",
@@ -147,15 +139,11 @@ scope.Card = Card;
 // components/data/APChip.jsx
 (() => {
 const AP_COLORS = {
-	nav: ["var(--ap-nav-bg)", "var(--ap-nav-fg)"],
-	build: ["var(--ap-build-bg)", "var(--ap-build-fg)"],
-	research: ["var(--ap-research-bg)", "var(--ap-research-fg)"],
-	economy: ["var(--ap-economy-bg)", "var(--ap-economy-fg)"],
-	strategy: ["var(--ap-strategy-bg)", "var(--ap-strategy-fg)"],
+	ap: ["var(--ap-bg)", "var(--ap-fg)"],
 	neutral: ["var(--ap-neutral-bg)", "var(--ap-neutral-fg)"]
 };
-function APChip({ type = "neutral", children }) {
-	const [bg, fg] = AP_COLORS[type] || AP_COLORS.neutral;
+function APChip({ type = "ap", children }) {
+	const [bg, fg] = AP_COLORS[type] || AP_COLORS.ap;
 	return /* @__PURE__ */ React.createElement("span", { style: {
 		fontSize: "0.72rem",
 		fontWeight: 600,

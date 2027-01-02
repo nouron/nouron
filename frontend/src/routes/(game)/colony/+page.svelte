@@ -608,7 +608,7 @@
 		{#snippet scanButton(tile: Tile)}
 			<button class="tile-action-btn" onclick={() => deepScan(tile)}>
 				<span class="tile-action-btn__body">{t('colony.deep_scan')}</span>
-				<span class="ap-chip ap-cost-chip ap-chip--nav" aria-hidden="true">{data?.deepScanAp} AP</span>
+				<span class="ap-chip ap-cost-chip" aria-hidden="true">{data?.deepScanAp} AP</span>
 			</button>
 		{/snippet}
 
@@ -755,7 +755,7 @@
 							{#if b.building_key === 'building_harvester' && b.level > 0 && !b.in_transit}
 								<button class="tile-action-btn tile-action-btn--secondary" onclick={() => startHarvesterMove()}>
 									<span class="tile-action-btn__body">{t('colony.harvester_move')}</span>
-									<span class="ap-chip ap-cost-chip ap-chip--build" aria-hidden="true"
+									<span class="ap-chip ap-cost-chip" aria-hidden="true"
 										>{t('colony.ap_per_tile', { n: data!.relocateApPerHex })}</span
 									>
 								</button>
@@ -769,7 +769,7 @@
 							{#if !tile.is_explored}
 								<button class="tile-action-btn" onclick={() => explore(tile)}>
 									<span class="tile-action-btn__body">{t('colony.explore')}</span>
-									<span class="ap-chip ap-cost-chip ap-chip--nav" aria-hidden="true">{exploreCostFor(tile)} AP</span>
+									<span class="ap-chip ap-cost-chip" aria-hidden="true">{exploreCostFor(tile)} AP</span>
 								</button>
 							{/if}
 							{#if tile.has_signal && !tile.is_deep_scanned}
@@ -784,7 +784,7 @@
 							{#if canMoveHarvesterHere(tile)}
 								<button class="tile-action-btn tile-action-btn--secondary" onclick={() => moveHarvesterHere(tile)}>
 									<span class="tile-action-btn__body">{t('colony.harvester_move')}</span>
-									<span class="ap-chip ap-cost-chip ap-chip--build" aria-hidden="true">{harvesterMoveCostTo(tile)} AP</span>
+									<span class="ap-chip ap-cost-chip" aria-hidden="true">{harvesterMoveCostTo(tile)} AP</span>
 								</button>
 							{/if}
 						</div>

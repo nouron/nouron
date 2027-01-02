@@ -843,7 +843,7 @@ Der Run ist gewonnen, sobald zwei Aufgaben erfüllt sind, und endet am selben So
 | Grund | tritt ein | Vorwarnung |
 |---|---|---|
 | **Vertrauenskollaps** | Vertrauen fällt tief in den Aufruhr | Vorschau auf die nächste Stufe und eine Nexus-Warnung beim Eintritt in den Aufruhr |
-| **Schuldengrenze** | die Nexus-Schuld übersteigt das Limit | Schuldenbalken; Meldung des Nexus geplant |
+| **Schuldengrenze** | die Nexus-Schuld übersteigt das Limit | Schuldenbalken und eine Nexus-Warnung, bevor das Limit erreicht ist |
 | **Frist der Phase 1** | der Grundaufbau fehlt an Sol 20 | Nexus-Warnung einige Sole vorher |
 | **Missionsende** | an Sol 100 sind keine zwei Aufgaben erfüllt | Countdown ab Sol 80 |
 
@@ -851,7 +851,7 @@ Geprüft wird beim Sol-Wechsel, ohne Nachfrist. Außerdem kann der Spieler einen
 
 **Jede Niederlage gehört einer Seite.** Beim Vertrauenskollaps setzen die Kolonisten den Direktor ab. Bei Schulden und versäumten Fristen entzieht oder beendet der Nexus die Konzession. Die Texte zum Run-Ende sollen beides auseinanderhalten.
 
-**Noch nicht umgesetzt** (ROADMAP T71): Der Nexus meldet sich, bevor die Schuldengrenze erreicht ist. Ein Kauf auf Kredit zeigt schon heute vorher, ob er sie überschreitet.
+Ein Kauf auf Kredit zeigt vorher, ob er die Schuldengrenze überschreitet.
 
 ### 18.3 Ergebnisseite
 

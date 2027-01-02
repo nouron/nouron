@@ -759,7 +759,7 @@ Weitere Nexus-Prüfungen außerhalb der Leiter:
 Bei einem Phase-1-Ende um Sol 15–20 liegt Phase-2-Sol 65 bei Gesamt-Sol 80–85.
 ### Nexus-Schulden
 
-`nexus_debt` startet mit dem Darlehen `run.start_loan` (3000; dieselbe Zahl sind die Start-Credits) und wächst durch Fahrzeugkäufe auf Nexus-Kredit und Upkeep-Defizite. Sie sinkt nur durch die Raten des Run-Ziels `task_nexus_repayment`, nie automatisch.
+`nexus_debt` startet mit dem Darlehen `run.start_loan` (3000; dieselbe Zahl sind die Start-Credits) und wächst durch Fahrzeugkäufe auf Nexus-Kredit und Upkeep-Defizite. Ab `run.nexus_debt_warning` (9000) warnt der Nexus einmal im Run, über `nexus_debt_fail_threshold` (12000) ist der Run verloren. Sie sinkt nur durch die Raten des Run-Ziels `task_nexus_repayment`, nie automatisch.
 
 ### Punktwertung
 

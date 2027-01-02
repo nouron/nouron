@@ -19,6 +19,7 @@ const NEXUS_EVENTS = new Set<EventName>([
   'run.nexus_warning_sol50',
   'run.nexus_supply_drop',
   'run.nexus_trust_critical',
+  'run.nexus_debt_warning',
   'run.nexus_home_channel',
   'run.nexus_notice_sol50',
   'run.nexus_request',
@@ -64,7 +65,9 @@ function badgeTone(event: string): string {
   if (['run.nexus_warning_sol50', 'run.nexus_trust_critical', 'run.nexus_countdown_sol80'].includes(event)) {
     return 'critical';
   }
-  return ['run.nexus_warning_sol30', 'run.nexus_phase1_warning'].includes(event) ? 'warning' : 'neutral';
+  return ['run.nexus_warning_sol30', 'run.nexus_phase1_warning', 'run.nexus_debt_warning'].includes(event)
+    ? 'warning'
+    : 'neutral';
 }
 
 /** Only messages from Nexus can be unread, and not what the player just answered. */

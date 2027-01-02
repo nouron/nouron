@@ -6,7 +6,7 @@ const VARIANTS = {
   ghost:{frame:"var(--frame-btn-quiet)",hover:"var(--face-btn-hover)",ink:"var(--color-text-secondary)"},
 };
 const OFF = {frame:"linear-gradient(var(--color-border-strong), var(--color-border-strong))",ink:"var(--color-locked-fg)"};
-export function Button({variant="primary",disabled=false,apCost=null,apType="build",children,onClick,style}) {
+export function Button({variant="primary",disabled=false,apCost=null,children,onClick,style}) {
   const [hover,setHover] = React.useState(false);
   const v = disabled ? OFF : (VARIANTS[variant] || VARIANTS.primary);
   const face = disabled ? "var(--face-btn-off)" : hover ? v.hover : "var(--face-btn)";
@@ -25,12 +25,11 @@ export function Button({variant="primary",disabled=false,apCost=null,apType="bui
     >
       <span aria-hidden="true" style={{position:"absolute",inset:hover&&!disabled?"11px 0":"50% 0",borderLeft:"3px solid var(--color-accent)",borderRight:"3px solid var(--color-accent)",pointerEvents:"none",transition:"inset 0.22s var(--ease-out)"}} />
       <span>{children}</span>
-      {apCost != null && <APBadge amount={apCost} type={apType} />}
+      {apCost != null && <APBadge amount={apCost} />}
     </button>
   );
 }
-function APBadge({amount,type}) {
-  const colors = {build:["var(--ap-build-bg)","var(--ap-build-fg)"],nav:["var(--ap-nav-bg)","var(--ap-nav-fg)"],research:["var(--ap-research-bg)","var(--ap-research-fg)"],economy:["var(--ap-economy-bg)","var(--ap-economy-fg)"],strategy:["var(--ap-strategy-bg)","var(--ap-strategy-fg)"]};
-  const [bg,fg] = colors[type] || colors.build;
+function APBadge({amount}) {
+  const [bg,fg] = ["var(--ap-bg)","var(--ap-fg)"];
   return <span style={{flexShrink:0,fontFamily:"var(--font-mono)",fontSize:"0.72rem",fontWeight:700,padding:"0.2rem 0.55rem",borderRadius:"var(--radius-pill)",cornerShape:"bevel",background:bg,color:fg,whiteSpace:"nowrap"}}>{amount} AP</span>;
 }

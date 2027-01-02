@@ -141,7 +141,7 @@
 				<button type="button" class="tile-action-btn" disabled={ap <= 0 || k.cap_reached} onclick={() => invest(k.id)}>
 					<span class="tile-action-btn__body">{t(k.cap_reached ? 'colony.ap_cap_reached' : 'techtree.detail_ap_invest')}</span>
 					{#if !k.cap_reached}
-						<span class="tile-action-btn__costs"><span class="ap-chip ap-cost-chip ap-chip--research">1 AP</span></span>
+						<span class="tile-action-btn__costs"><span class="ap-chip ap-cost-chip">1 AP</span></span>
 					{/if}
 				</button>
 			{:else}
@@ -149,7 +149,6 @@
 					row={k}
 					capAtStart
 					label={`${t('techtree.detail_ap_invest')} ${k.ap_spend}/${k.ap_for_levelup}`}
-					chip="research"
 					blocked={ap <= 0 || k.ap_spend >= k.ap_for_levelup}
 					capTip=""
 					onclick={() => invest(k.id)}

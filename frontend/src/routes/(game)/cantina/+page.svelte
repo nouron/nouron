@@ -732,7 +732,7 @@
 			<span class="tile-action-btn__body">{accepted[id] ? '✓' : t('colony.bar_offer_accept')}</span>
 			<span class="offer-costs">
 				<Res res={giveAbbr} label={giveAbbr} amount={dlg.give_amount} class={giveShort ? 'cost-chip--short' : ''} />
-				<span class="ap-chip ap-cost-chip ap-chip--economy" class:cost-chip--short={apShort}>{acceptAp} AP</span>
+				<span class="ap-chip ap-cost-chip" class:cost-chip--short={apShort}>{acceptAp} AP</span>
 			</span>
 		</button>
 		<!-- Gone once negotiated (the "Verhandelt:" line takes over) or lost. -->
@@ -743,7 +743,7 @@
 				disabled={resolved(id) || loading}
 			>
 				<span class="tile-action-btn__body">{t('colony.bar_offer_negotiate')}</span>
-				<span class="ap-chip ap-cost-chip ap-chip--economy">{data.negotiateApCost} AP</span>
+				<span class="ap-chip ap-cost-chip">{data.negotiateApCost} AP</span>
 			</button>
 		{/if}
 	</div>
@@ -877,7 +877,7 @@
 										>{t('pathdepth.conversation_wasted_chip', { ap: opt.ap, n: opt.wasted })}</span
 									>
 								{:else}
-									<span class="ap-chip ap-cost-chip ap-chip--build" aria-hidden="true">{opt.ap} AP</span>
+									<span class="ap-chip ap-cost-chip" aria-hidden="true">{opt.ap} AP</span>
 								{/if}
 							</button>
 						{/each}
@@ -1151,7 +1151,7 @@
 						{/if}
 						{#if e.win_percent !== null}<p>{t('colony.bar_guest_chance', { chance: e.win_percent })}</p>{/if}
 						<div class="row-end">
-							<span class="ap-chip ap-cost-chip ap-chip--economy" aria-hidden="true">{e.ap_cost} AP</span>
+							<span class="ap-chip ap-cost-chip" aria-hidden="true">{e.ap_cost} AP</span>
 							<button class="tile-action-btn auto" onclick={acceptEncounter} disabled={encounterResolved || loading}>
 								<span class="tile-action-btn__body">{encounterResolved ? '✓' : t('colony.bar_encounter_accept')}</span>
 							</button>
@@ -1225,7 +1225,7 @@
 								<div class="row-end">
 									<button class="tile-action-btn auto" onclick={talkToBartender} disabled={bartenderLoading || !canTalk}>
 										<span class="tile-action-btn__body">{t('colony.bartender_talk_button_bonus', { ap: bt.ap_bonus })}</span>
-										<span class="ap-chip ap-cost-chip ap-chip--research" aria-hidden="true">+{bt.ap_bonus} AP</span>
+										<span class="ap-chip ap-cost-chip" aria-hidden="true">+{bt.ap_bonus} AP</span>
 									</button>
 								</div>
 							</div>
@@ -1253,7 +1253,7 @@
 								</p>
 							{/if}
 							<div class="row-between">
-								<span class="ap-chip ap-cost-chip ap-chip--economy" aria-hidden="true">{data.concernApCost ?? 1} AP</span>
+								<span class="ap-chip ap-cost-chip" aria-hidden="true">{data.concernApCost ?? 1} AP</span>
 								<button
 									class="tile-action-btn auto"
 									onclick={resolveConcern}
