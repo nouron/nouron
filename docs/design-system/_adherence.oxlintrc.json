@@ -216,8 +216,6 @@
       }
     },
     "tokens": [
-      "--ap-bg",
-      "--ap-fg",
       "--ap-neutral-bg",
       "--ap-neutral-fg",
       "--bevel-header",
@@ -382,8 +380,6 @@
       "--res-sol-bg": "color",
       "--res-nexus-debt": "color",
       "--res-nexus-debt-bg": "color",
-      "--ap-bg": "color",
-      "--ap-fg": "color",
       "--ap-neutral-bg": "color",
       "--ap-neutral-fg": "color",
       "--font-title": "font",

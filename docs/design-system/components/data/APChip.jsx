@@ -1,6 +1,6 @@
 import React from "react";
 const AP_COLORS = {
-  ap:["var(--ap-bg)","var(--ap-fg)"],
+  ap:["transparent","var(--color-text-primary)"],
   neutral:["var(--ap-neutral-bg)","var(--ap-neutral-fg)"],
 };
 export function APChip({type="ap",children}) {

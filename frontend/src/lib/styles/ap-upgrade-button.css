@@ -61,32 +61,6 @@
     }
 }
 
-/* Cap reached: the disabled look comes from controls.css; the button stays focusable (no :disabled)
-   so the explanatory tooltip shows on hover and keyboard focus. */
-.tile-action-btn__tip {
-    display: none;
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: calc(100% + 0.35rem); /* above: nothing stands below a card's button */
-    padding: 0.45rem 0.6rem;
-    border-radius: 4px;
-    border: 1px solid var(--color-border-strong);
-    background: var(--face-bar);
-    box-shadow: var(--shadow-flyout);
-    color: var(--color-text-primary);
-    font: 400 0.78rem/1.35 var(--font-body);
-    letter-spacing: 0;
-    text-align: left;
-    text-transform: none;
-    z-index: 5;
-    pointer-events: none;
-}
-.tile-action-btn--hascap:hover .tile-action-btn__tip,
-.tile-action-btn--hascap:focus-visible .tile-action-btn__tip {
-    display: block;
-}
-
 /* Why it cannot be raised yet: always readable, above the button. */
 .ap-upgrade-reason {
     margin: 0;

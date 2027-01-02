@@ -11,7 +11,6 @@ interface Row {
 }
 interface Bar {
   apCapLimitPlace(row: Row): { left: number; row: number } | null;
-  apCapTipKey(row: Row): string | null;
 }
 const script = readFileSync(new URL('../../frontend/src/lib/js/ap-bar.js', import.meta.url), 'utf8');
 const scope: { NouronApBar?: Bar } = {};
@@ -33,11 +32,4 @@ test('the limit marker stands behind the last AP that still fits today', () => {
 
 test('no limit marker when a new level can take nothing today', () => {
   expect(bar.apCapLimitPlace(row(0, 10, 4, 4))).toBeNull();
-});
-
-// The tooltip may say "nothing more today" only once the allowance is really used up.
-test('the cap tooltip tells a used-up day from one with AP left', () => {
-  expect(bar.apCapTipKey(row(5, 12, 1, 4))).toBe('colony.ap_cap_tooltip_left');
-  expect(bar.apCapTipKey(row(4, 12, 4, 4))).toBe('colony.ap_cap_tooltip');
-  expect(bar.apCapTipKey({ ...row(0, 12, 0, 4), ap_cap: null })).toBeNull();
 });

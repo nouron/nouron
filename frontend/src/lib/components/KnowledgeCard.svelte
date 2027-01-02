@@ -150,7 +150,6 @@
 					capAtStart
 					label={`${t('techtree.detail_ap_invest')} ${k.ap_spend}/${k.ap_for_levelup}`}
 					blocked={ap <= 0 || k.ap_spend >= k.ap_for_levelup}
-					capTip=""
 					onclick={() => invest(k.id)}
 				/>
 			{/if}

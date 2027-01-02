@@ -24,8 +24,7 @@
 		gateReason = null,
 		rg = 0,
 		regolith = 0,
-		capTip,
-		tipId = 'ap-cap-tip',
+		reasonId = 'ap-upgrade-reason',
 		secondary = false,
 		capAtStart = false
 	}: {
@@ -36,8 +35,7 @@
 		gateReason?: string | null;
 		rg?: number;
 		regolith?: number;
-		capTip?: string;
-		tipId?: string;
+		reasonId?: string;
 		secondary?: boolean;
 		capAtStart?: boolean;
 	} = $props();
@@ -49,7 +47,6 @@
 		window as unknown as {
 			NouronApBar: {
 				apCapReached(r: ApRow): boolean;
-				apCapTipKey(r: ApRow): string | null;
 				apBarLayout(r: ApRow): { rows: number; cols: number };
 				apCapLimitPlace(r: ApRow): { left: number; row: number } | null;
 				apSegClasses(r: ApRow, i: number): Record<string, boolean>;
@@ -60,23 +57,20 @@
 	let hover = $state(false);
 	const blocked = $derived(!!gateReason || bar.apCapReached(row) || extraBlocked);
 	const capped = $derived(!gateReason && bar.apCapReached(row));
-	const tipKey = $derived(gateReason ? null : bar.apCapTipKey(row));
-	const tip = $derived(tipKey && (capTip ?? t(tipKey, { n: row.ap_cap?.remaining ?? 0 })));
 	const layout = $derived(bar.apBarLayout(row));
 	const limit = $derived(bar.apCapLimitPlace(row));
 </script>
 
-{#if gateReason}<p class="ap-upgrade-reason" id={tipId}>{gateReason}</p>{/if}
+{#if gateReason}<p class="ap-upgrade-reason" id={reasonId}>{gateReason}</p>{/if}
 <button
 	class="tile-action-btn tile-action-btn--barred ap-upgrade-btn"
 	class:tile-action-btn--secondary={secondary}
-	class:tile-action-btn--hascap={tip}
 	class:tile-action-btn--capped={blocked}
 	style="--seg-rows: {layout.rows}"
 	onmouseenter={() => (hover = true)}
 	onmouseleave={() => (hover = false)}
 	aria-disabled={blocked ? 'true' : undefined}
-	aria-describedby={tip || gateReason ? tipId : undefined}
+	aria-describedby={gateReason ? reasonId : undefined}
 	onclick={() => !blocked && onclick()}
 >
 	<span class="tile-action-btn__body">
@@ -101,5 +95,4 @@
 			<span class="btn-seg-limit" style="left: {limit.left}%; --limit-row: {limit.row}"></span>
 		{/if}
 	</span>
-	{#if tip}<span id={tipId} class="tile-action-btn__tip" role="tooltip">{tip}</span>{/if}
 </button>

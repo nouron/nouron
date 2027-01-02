@@ -80,7 +80,7 @@ function Button({ variant = "primary", disabled = false, apCost = null, children
 	}));
 }
 function APBadge({ amount }) {
-	const [bg, fg] = ["var(--ap-bg)", "var(--ap-fg)"];
+	const [bg, fg] = ["transparent", "var(--color-text-primary)"];
 	return /* @__PURE__ */ React.createElement("span", { style: {
 		flexShrink: 0,
 		fontFamily: "var(--font-mono)",
@@ -139,7 +139,7 @@ scope.Card = Card;
 // components/data/APChip.jsx
 (() => {
 const AP_COLORS = {
-	ap: ["var(--ap-bg)", "var(--ap-fg)"],
+	ap: ["transparent", "var(--color-text-primary)"],
 	neutral: ["var(--ap-neutral-bg)", "var(--ap-neutral-fg)"]
 };
 function APChip({ type = "ap", children }) {

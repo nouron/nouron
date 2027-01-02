@@ -213,10 +213,7 @@
 
 /* ── AP chips (colony canvas header) ────────────────────────────────────── */
 
-/* One AP pool, one colour (Owner 2026-12-29); blue, because green, yellow and red carry a meaning elsewhere. */
 .ap-chip {
-    background: var(--ap-bg);
-    color: var(--ap-fg);
     font-size: 0.72rem;
     font-weight: 600;
     padding: 0.2rem 0.55rem;

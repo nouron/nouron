@@ -30,6 +30,6 @@ export function Button({variant="primary",disabled=false,apCost=null,children,on
   );
 }
 function APBadge({amount}) {
-  const [bg,fg] = ["var(--ap-bg)","var(--ap-fg)"];
+  const [bg,fg] = ["transparent","var(--color-text-primary)"];
   return <span style={{flexShrink:0,fontFamily:"var(--font-mono)",fontSize:"0.72rem",fontWeight:700,padding:"0.2rem 0.55rem",borderRadius:"var(--radius-pill)",cornerShape:"bevel",background:bg,color:fg,whiteSpace:"nowrap"}}>{amount} AP</span>;
 }

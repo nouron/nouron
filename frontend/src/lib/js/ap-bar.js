@@ -16,18 +16,6 @@ window.NouronApBar = {
         return !!row?.ap_cap && row.ap_cap.remaining <= 0;
     },
 
-    // The cap tooltip only applies when a cap is actually in play: capped, or the day-limit
-    // marker is visible. Never for a plain level start.
-    apCapTipApplies(row) {
-        return this.apCapReached(row) || this.apCapLimitPos(row) !== null;
-    },
-
-    // Text key of that tooltip: used up for today, or AP still fit. null = no tooltip.
-    apCapTipKey(row) {
-        if (!this.apCapTipApplies(row)) return null;
-        return this.apCapReached(row) ? 'colony.ap_cap_tooltip' : 'colony.ap_cap_tooltip_left';
-    },
-
     // Segments wrap into rows of at most AP_BAR_MAX_COLS so 1 segment = 1 AP stays legible
     // for big costs. Columns are balanced across the rows (11 -> 2 rows of 6, not 10 + 1).
     apBarLayout(row) {
@@ -48,12 +36,6 @@ window.NouronApBar = {
         // A boundary at the start of a row is drawn at the right end of the row above.
         const rowIdx = Math.ceil(boundary / cols) - 1;
         return { left: ((boundary - rowIdx * cols) / cols) * 100, row: rowIdx };
-    },
-
-    // Left offset (percent of row width) of the marker, or null (kept for callers that only
-    // need "is there a marker").
-    apCapLimitPos(row) {
-        return this.apCapLimitPlace(row)?.left ?? null;
     },
 
     // CSS classes for segment i (1-based). With the cap off, or at a level start (nothing
