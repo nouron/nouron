@@ -62,31 +62,12 @@ a.tile-action-btn {
     display: block;
 }
 
-/* AP cost inside an action button, pinned to the right edge so it never shrinks. Plain text without a tint or a
-   frame (Owner 2027-01-02): there is one AP pool, and blue, green or amber would name a kind of action. */
-.ap-cost-chip {
-    flex-shrink: 0;
-    font-size: 0.7rem;
-}
-.ap-cost-chip:not(.ap-chip--neutral, .bar-conversation-wasted-chip) {
-    padding: 0;
-    border: 0;
-    background: none !important;
-    color: var(--color-text-primary);
-}
-
 /* Cost chips of one action button (Rg + AP), pinned right and never shrunk */
 .tile-action-btn__costs {
     display: flex;
     align-items: center;
     gap: 0.4rem;
     flex-shrink: 0;
-}
-.tile-action-btn__costs .res-plain {
-    font-size: 0.72rem;
-}
-.tile-action-btn__costs .ap-cost-chip {
-    font-size: 0.72rem;
 }
 
 

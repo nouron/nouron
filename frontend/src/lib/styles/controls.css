@@ -147,7 +147,7 @@
         inset-block: 11px; /* clear of the cut corners */
     }
 }
-:is(button:disabled, button[aria-disabled="true"]) .ap-cost-chip:not(.cost-chip--short) {
+:is(button:disabled, button[aria-disabled="true"]) :is(.cost-chip, .ap-cost-chip):not(.cost-chip--short) {
     opacity: 0.6;
 }
 

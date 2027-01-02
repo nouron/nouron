@@ -281,7 +281,7 @@
 					{t('advisors.ui_promote')}
 					{#if wait > 0}<small>{wait === 1 ? t('advisors.ui_promote_wait_one') : t('advisors.ui_promote_wait', { n: wait })}</small>{/if}
 				</span>
-				{#if price > 0}<Res res="Cr" amount={price} class={credits < price ? 'hire-cost--short' : ''} />{/if}
+				{#if price > 0}<Res res="Cr" amount={price} class={credits < price ? 'cost-chip--short' : ''} />{/if}
 			</button>
 		{/if}
 	{:else if slot.state === 'empty'}
@@ -292,7 +292,7 @@
 			onclick={doHire}
 		>
 			<span>{t('advisors.dialog_hire')}</span>
-			<Res res="Cr" amount={slot.hire_cost} class={credits < slot.hire_cost ? 'hire-cost--short' : ''} />
+			<Res res="Cr" amount={slot.hire_cost} class={credits < slot.hire_cost ? 'cost-chip--short' : ''} />
 		</button>
 	{/if}
 {/snippet}
@@ -332,10 +332,5 @@
 		letter-spacing: normal;
 		text-transform: none;
 		white-space: normal;
-	}
-	:global(.hire-cost--short) {
-		background: var(--color-danger-bg) !important;
-		border-color: var(--color-danger) !important;
-		color: var(--color-danger-fg) !important;
 	}
 </style>

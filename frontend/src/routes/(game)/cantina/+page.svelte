@@ -777,7 +777,7 @@
 	<div class="row-end">
 		<button class="tile-action-btn auto" disabled data-bartender-done>
 			<span class="tile-action-btn__body">{t('colony.bartender_talk_button')}</span>
-			<span class="ap-chip ap-cost-chip ap-chip--neutral"
+			<span class="ap-chip ap-cost-chip"
 				>{t('pathdepth.bartender_advice_next', { n: Math.max(1, bt.advice_in_sols || (bt.advice_every_sols ?? 1)) })}</span
 			>
 		</button>
@@ -841,7 +841,7 @@
 							</p>
 						{/if}
 						<div class="row-end">
-							<span class="ap-chip ap-cost-chip ap-chip--neutral">{t('colony.bartender_next_sol')}</span>
+							<span class="ap-chip ap-cost-chip">{t('colony.bartender_next_sol')}</span>
 						</div>
 					</div>
 				{:else}
@@ -1210,7 +1210,7 @@
 							<div class="row-end">
 								<button class="tile-action-btn auto" disabled data-bartender-not-due>
 									<span class="tile-action-btn__body">{t('colony.bartender_talk_button')}</span>
-									<span class="ap-chip ap-cost-chip ap-chip--neutral">{t('pathdepth.bartender_advice_next', { n: bt.advice_in_sols })}</span>
+									<span class="ap-chip ap-cost-chip">{t('pathdepth.bartender_advice_next', { n: bt.advice_in_sols })}</span>
 								</button>
 							</div>
 						{:else}

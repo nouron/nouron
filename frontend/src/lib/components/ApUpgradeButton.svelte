@@ -79,7 +79,7 @@
 	</span>
 	<span class="tile-action-btn__costs">
 		{#if rg > 0 && !capped}
-			<Res plain res="RG" amount={rg} class={rg > regolith ? 'cost-chip--short' : ''} />
+			<Res res="RG" amount={rg} class={rg > regolith ? 'cost-chip--short' : ''} />
 		{/if}
 		{#if !capped}
 			<span class="ap-chip ap-cost-chip">1 AP</span>

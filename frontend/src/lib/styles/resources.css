@@ -292,3 +292,36 @@
     vertical-align: -0.24em; /* centred on the capital letters */
     background: var(--res-icon) center / contain no-repeat;
 }
+
+/* One look for every cost, Credits, resources and AP alike: light face, hairline, dark text (Owner 2027-01-02).
+ * The icon names the resource, so no chip needs a colour of its own; red and amber stay for states. */
+:is(.cost-chip, .ap-cost-chip) {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.25em;
+    height: 1.55rem;
+    padding: 0 0.45rem;
+    border: 1px solid rgba(35, 39, 47, 0.16);
+    border-radius: var(--bevel-sm);
+    background: rgba(255, 255, 255, 0.55);
+    color: var(--color-text-primary);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.cost-chip::before {
+    content: '';
+    flex: none;
+    width: 1.45em;
+    height: 1.45em;
+    background: var(--res-icon) center / contain no-repeat;
+}
+.cost-chip.res-chip--warning {
+    color: var(--color-warning-fg);
+}
+.cost-chip.res-chip--danger {
+    color: var(--color-danger-fg);
+}

@@ -105,7 +105,7 @@ Rules that came out of the owner's play-tests in November 2026. They apply to ev
 **Action cards** (advisor, building, ship, cantina offer)
 - **Title = what it is** (role or name, `--font-display`); the effect line sits directly under the title; lore follows in italics, clamped to a few lines.
 - **The main action is one large button at the card's bottom edge**, full card width, at least 44px high (48px on phones).
-- **A one-off cost is a chip inside that button** (label left, "CR 300" right), as with building. Recurring cost and gain stand as one line above it ("CR 10 je Sol · +1 AP"). AP cost stands in the same place as plain text, without tint or frame.
+- **A one-off cost is a chip inside that button** (label left, "300 CR" right), as with building. Recurring cost and gain stand as one line above it ("CR 10 je Sol · +1 AP"). Credits, resources and AP share one chip: light face, grey hairline, dark text; red only when it cannot be paid.
 - **No confirmation popup when the card already shows everything.** The click acts. Popups stay for actions that lose something (firing an advisor, ending a Sol with AP left, tearing down a building) — that boundary is the working rule so far, not yet an explicit owner decision.
 - **Cannot afford = disabled button plus red cost chip**, no error text. A disabled button is neutral grey (never a paler accent), the red chip stays readable.
 - **Buttons end the card or dialog.** Nothing stands below them; errors, successes and notices are toasts.

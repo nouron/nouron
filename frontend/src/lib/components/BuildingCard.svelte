@@ -186,7 +186,7 @@
 			{#if ok}
 				<span class="tile-action-btn__costs">
 					{#if b.repair_cost > 0}
-						<Res plain res="RG" amount={b.repair_cost} class={b.repair_cost > data.regolith ? 'cost-chip--short' : ''} />
+						<Res res="RG" amount={b.repair_cost} class={b.repair_cost > data.regolith ? 'cost-chip--short' : ''} />
 					{/if}
 					<span class="ap-chip ap-cost-chip">{data.repairAp} AP</span>
 				</span>
