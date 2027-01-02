@@ -327,3 +327,13 @@ Owner-Freigabe 2026-12-31 (Varianten und Begründung: `2026-12-31-krisen-und-ver
 **M55 (gemessen):** `focus+trust` gewinnt 12 Runs mehr als in M54 (63 → 75) und liegt 6 vor `focus+none`; vorher lohnte sich diese Spielweise nie. Kolonieblüte wird bei `focus+trust` wieder 25 statt 1 mal erfüllt (M53: 36), bei `+none` bleibt es bei 0. Mit 67 / 69 / 75 von 96 liegt gezieltes Spiel bei 70 bis 78 % und damit im Ziel des Owners (70–80 %). Normales Spiel fällt auf 17 bis 23 % (Ziel rund 30 %). Euphorisch wird in keinem Lauf nennenswert erreicht (0 % der späten Sole).
 
 **M56 (gemessen):** Die höheren Zuschläge bringen bei `+trust` 0,2 bis 0,25 AP je Sol mehr (`default` 8,84 → 9,09, `focus` 8,15 → 8,36), aber keine Siege. Erwartung für `focus` erfüllt (`+trust` 7 vor `+none`), für `default` nicht: Normales Spiel wird nicht leichter. Euphorisch kommt weiter nicht vor.
+
+## M63: Berater-Ränge 1/2/3 (Owner 2027-01-02, auf Probe)
+
+**Änderung:** Pool-AP je Rang 1/1/2 → 1/2/3, Fach-Deckel je Rang 1/2/2 → 1/2/3 (`game.advisor`). Beides zusammen, weil der Owner genau diese eine Regel beurteilen will („Rang = Zahl“); die Anteile von Pool und Deckel lassen sich daraus nicht trennen.
+
+**Aufbau:** `aimless`, `default`, `focus`; drei Eröffnungen, Seeds 1–16, je Seite 144 Läufe; alte und neue Werte auf demselben Code und denselben Karten. Mit 48 Läufen je Profil ist das ein Ausprobieren, keine Entscheidungsgrundlage für den Merge.
+
+**Erwartung (vor der Messung, gerechnet):** Phase 2 beginnt höchstens 1 Sol früher (Rang 2 gibt es erst nach 15 Solen). Siege `aimless` ±4, `default` +3 bis +9, `focus` +3 bis +8, je von 48; Siege fallen einige Sole früher. Kopplungen: mehr Unterhalt durch Beförderungen gibt es nicht zusätzlich, mehr AP verbrauchen aber mehr Regolith, der Gewinn kann also am Regolith hängen bleiben.
+
+**Warnzeichen:** `focus` über 42 von 48 (87 %, Ziel des Owners 70–80 %).
