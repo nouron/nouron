@@ -45,6 +45,8 @@ Ideen ohne Termin: [`docs/ideenpool.md`](docs/ideenpool.md) · Erledigtes: [`doc
 
 ### Wirtschaft und Preise
 
+- [ ] **Rover: mehr AP, weniger Credits** (Owner 2027-01-02) — Missionen von Cargo Rover und Patrol Rover sollen mehr AP kosten (Senke für das späte Spiel, Drohne ausgenommen), dafür darf ihr Kaufpreis sinken. Zwei getrennte Änderungen, jede mit eigener Messung; Ausgangspunkt ist M63.
+- [ ] **Hangar als ein großer Raum** (Owner 2027-01-02) — Ein Raumbild wie in der Kommandozentrale statt eines Bildes je Bucht. Vorher klären, ob der Raum Fenster hat (gehört zur einheitlichen Kolonie-Architektur).
 - [ ] **Preisverhältnisse** — Grundpreise 9:3:1 stehen. Einzeln zu messen: Tauschmengen nach Wert, Konsul- und Verhandlungsbonus dämpfen, Schiffsnachlass des Konsuls (`2026-12-28-preisverhaeltnisse.md`).
 - [ ] **Handelsboni als feste Beträge statt Prozente** — beschlossen 2026-11-13, nicht umgesetzt.
 - [ ] **Tauschgüter der Gäste nach Bestand statt gewürfelt** — geben, was im Überfluss da ist, nehmen, was fehlt.

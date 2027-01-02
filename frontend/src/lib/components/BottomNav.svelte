@@ -46,7 +46,7 @@
 		},
 		{
 			key: 'hangar',
-			icon: 'bi-rocket',
+			icon: 'bi-truck-front',
 			label: t('colony.nav_hangar'),
 			href: '/hangar',
 			locked: s.hangar_built ? undefined : t('colony.nav_hangar_locked')

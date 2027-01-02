@@ -60,7 +60,7 @@ Vollständige Referenztabellen für Coding-Aufgaben, von Hand gepflegt (keine au
 | **CC-Levelup-AP** | Ziel-Lv2/3/4/5 = 8/12/16/20 AP (seit 2026-12-30, vorher 8/16/24/32; `buildings.commandCenter.cc_upgrade_ap_by_level`) |
 | **Platzieren (Neubau)** | Errichtungskosten + 25 Rg für Stufe 1, in einer Zahlung beim Platzieren, dazu 1 AP (zählt schon für Stufe 1); Ausbau 0→1 danach nur AP |
 | **CC-Levelup-Kosten** | Ziel-Level × 30 Rg (Lv2/3/4/5 = 60/90/120/150 Rg, `cc_upgrade_regolith_per_level`) |
-| **Reparatur je Klick (Gebäude)** | 1 AP → +3 SP (`game.repair.sp_per_click` = 3), dazu 1 Rg je wiederhergestelltem SP (`regolith_per_sp` = 1); fehlen weniger als 3 SP, nur diese (und deren Rg) — der AP bleibt. CC und Harvester: nur AP. Schiffe: siehe 7b |
+| **Reparatur je Klick (Gebäude)** | 1 AP → +3 SP (`game.repair.sp_per_click` = 3), dazu 1 Rg je wiederhergestelltem SP (`regolith_per_sp` = 1); fehlen weniger als 3 SP, nur diese (und deren Rg) — der AP bleibt. CC und Harvester: nur AP. Fahrzeuge: siehe 7b |
 | **Regolith-Startbestand** | 300 Rg (`game.onboarding.start_regolith`, T9-Kalibrierung 2026-10-02: Phase-1-Ende Median Sol ~17–18, vorher 370 → Sol ~12–13) |
 
 ---
@@ -163,40 +163,40 @@ Gerechnete Sol (Kosten ÷ Tagesmaximum, ohne Übertrag): Training Lv1–5 bei De
 
 ---
 
-## 7. Schiffe
+## 7. Fahrzeuge
 
-| Schiff | Preis (`nexus_cost`) | Lieferzeit (`nexus_delivery_ticks`) | Max SP | Verschleiß (`wear_per_sol`) | Hangar | Bergungsflug (`find_salvage`) |
+| Fahrzeug | Preis (`nexus_cost`) | Lieferzeit (`nexus_delivery_ticks`) | Max SP | Verschleiß (`wear_per_sol`) | Hangar | Fundbergung (`find_salvage`) |
 |---|---|---|---|---|---|---|
 | **Drohne** | 300 Cr | 1 Sol | 20 | 1,5 SP/Sol | Lv1 | eine Ladung, sofort zurück (`load`) |
-| **Frachter** | 500 Cr | 2 Sol | 20 | 1,0 SP/Sol | Lv2 | ganzer Fund, nächster Sol (`all`) |
-| **Korvette** | 800 Cr | 3 Sol | 20 | 0,75 SP/Sol | Lv3 | nein |
+| **Cargo Rover** | 500 Cr | 2 Sol | 20 | 1,0 SP/Sol | Lv2 | ganzer Fund, nächster Sol (`all`) |
+| **Patrol Rover** | 800 Cr | 3 Sol | 20 | 0,75 SP/Sol | Lv3 | nein |
 
-> Schiffe brauchen keine Kolonisten. Nexus-Kredit (Schiff auf Schuld) ab CC Lv2 (`game.hangar.nexus_credit_min_cc_level`); ein geliefertes Schiff ohne Bucht verfällt nach 5 Solen (`pending_decay_ticks`).
+> Fahrzeuge brauchen keine Kolonisten. Nexus-Kredit (Fahrzeug auf Schuld) ab CC Lv2 (`game.hangar.nexus_credit_min_cc_level`); ein geliefertes Fahrzeug ohne Bucht verfällt nach 5 Solen (`pending_decay_ticks`).
 
-> **Hangar-Level = Schiffsklasse und Buchten**: Lv1 = Drohne, Lv2 = Frachter, Lv3 = Korvette; Stufe n öffnet n Buchten (Details 7b). Max SP = `game.ship_repair.max_status_points`.
+> **Hangar-Level = Fahrzeugklasse und Buchten**: Lv1 = Drohne, Lv2 = Cargo Rover, Lv3 = Patrol Rover; Stufe n öffnet n Buchten (Details 7b). Max SP = `game.ship_repair.max_status_points`.
 
 ---
 
 ## 7b. Hangar B1 (T30 Schritt 3)
 
-**Eine Halle**, nicht zweimal platzierbar. Stufe n = Schiffsklasse n **und** n Buchten (Bucht 1–3). Das **Vorfeld** (Bucht 0) existiert ab Stufe 1, gehört nur der Geschenk-Drohne und zählt nicht als Bucht. Ein Schiff ist inaktiv, wenn Hallenstufe < max(Klassenstufe, Bucht). Stufenkosten unverändert flat 25 Rg.
+**Eine Halle**, nicht zweimal platzierbar. Stufe n = Fahrzeugklasse n **und** n Buchten (Bucht 1–3). Das **Vorfeld** (Bucht 0) existiert ab Stufe 1, gehört nur der Geschenk-Drohne und zählt nicht als Bucht. Ein Fahrzeug ist inaktiv, wenn Hallenstufe < max(Klassenstufe, Bucht). Stufenkosten unverändert flat 25 Rg.
 
 **Geschenk-Drohne:** Beim ersten Erreichen von Hangar Stufe 1 steht eine Drohne auf dem Vorfeld, ohne Credits und Schuld; einmal pro Lauf (`ensureGiftDrone()`, mit Protokoll-Eintrag).
 
-| Schiffs-Reparatur (`game.ship_repair`) | Wert |
+| Fahrzeug-Reparatur (`game.ship_repair`) | Wert |
 |---|---|
 | Deckel (`max_status_points`) | 20 SP |
 | Pro Klick (`sp_per_click` / `ap_per_click`) | +6 SP für 1 AP |
-| Kosten | nur AP (kein Rg, keine Credits), je Schiff über `bay` inkl. Vorfeld, keine passive Dock-Reparatur |
+| Kosten | nur AP (kein Rg, keine Credits), je Fahrzeug über `bay` inkl. Vorfeld, keine passive Dock-Reparatur |
 
-**Rückkehr-Garantie** (`dispatch()`): Start nur, wenn `SP − wear_per_sol × Flugsole > 0` (Flugsole = 2 × `sol_distance`, Bergungsflug 1). Fehlercode `ship_too_worn`. Gilt für alle Missionen.
+**Rückkehr-Garantie** (`dispatch()`): Start nur, wenn `SP − wear_per_sol × Flugsole > 0` (Flugsole = 2 × `sol_distance`, Fundbergung 1). Fehlercode `ship_too_worn`. Gilt für alle Missionen.
 
-**Bergungsflug** (`mission_find_salvage`, `findFlight.ts`): nur zu gescannten echten Funden, Schiff Drohne oder Frachter, kein Erfolgswurf (`roll` false), Schwierigkeit `normal` (zählt seit 2026-11-27 nicht mehr für `task_expedition_coverage`).
+**Fundbergung** (`mission_find_salvage`, `findFlight.ts`): nur zu gescannten echten Funden, Fahrzeug Drohne oder Cargo Rover, kein Erfolgswurf (`roll` false), Schwierigkeit `normal` (zählt seit 2026-11-27 nicht mehr für `task_expedition_coverage`).
 
-| Schiff | bringt | Rückkehr | AP (`finds.flight.ap_cost`) | Organika (`finds.organika`) | Verschleiß |
+| Fahrzeug | bringt | Rückkehr | AP (`finds.flight.ap_cost`) | Organika (`finds.organika`) | Verschleiß |
 |---|---|---|---|---|---|
 | Drohne | eine Ladung (`finds.types.*.load`) | sofort | 1 | 1 | ein Sol (1,5 SP) |
-| Frachter | alles, was noch da ist | nächster Sol | 1 | 1 | ein Sol (1,0 SP) |
+| Cargo Rover | alles, was noch da ist | nächster Sol | 1 | 1 | ein Sol (1,0 SP) |
 
 Jede Bergung kostet 1 Organika, auch von Hand; ohne Organika ist der Knopf der Fundkarte gesperrt und nennt den Grund. Preis und Dauer sind für alle Ringe und Fundgrößen gleich. Bei Rückruf bleibt der Fund bestehen und wieder Flugziel.
 
@@ -209,12 +209,12 @@ Welche Aktion für eine Fundkachel gilt (`game/src/api/colony.ts`; die Fundkarte
 | nicht gescannt | scannen | `unscanned` |
 | Fehlalarm | keine | `false` |
 | Flug unterwegs | keine | `in_flight` |
-| Frachter bereit, mehr als eine Ladung übrig | Flug (ganzer Fund) | `freighter` |
+| Cargo Rover bereit, mehr als eine Ladung übrig | Fahrt (ganzer Fund) | `freighter` |
 | Drohne bereit | Flug (eine Ladung) | `drone` |
-| kein Schiff bereit (unterwegs, zu verschlissen, Bucht inaktiv) | Bergung von Hand | `self_no_ship` |
+| kein Fahrzeug bereit (unterwegs, zu verschlissen, Bucht inaktiv) | Bergung von Hand | `self_no_ship` |
 | kein Hangar | Bergung von Hand | `self` |
 
-**Kennzahlen** (`game/bot/report.ts`, informativ): K12 = Anteil Pool-Rg über Schiff (`regolith_sources.find_flight` / Pool gesamt). K16 und K17 (Wartesole, gesperrte Funde) entfielen am 2026-12-29 mit den Sperren. Dazu Reparatur-AP Sol 4–12 und bis Sol 25 (Information neben K4).
+**Kennzahlen** (`game/bot/report.ts`, informativ): K12 = Anteil Pool-Rg über Fahrzeug (`regolith_sources.find_flight` / Pool gesamt). K16 und K17 (Wartesole, gesperrte Funde) entfielen am 2026-12-29 mit den Sperren. Dazu Reparatur-AP Sol 4–12 und bis Sol 25 (Information neben K4).
 
 ---
 
@@ -238,7 +238,7 @@ Stiller Deckel (nie im UI erklärt, `game.bar.trade_terms.silent_cap`): `bar` 60
 - `negotiate_bonus` (additiver Aufschlag auf die Get-Seite bei Erfolg): konstant 20% ab Rang 1
 - Jeder Verkauf gegen Credits (Corvans Organika-Lose, Regolith an Gäste) ist Festpreis: kein Handelsvorteil, keine Verhandlung (`trade_terms.fixed_price_offers`)
 
-**Rangskalierte Schiffsverhandlung im Hangar** (`requestShip()`, `game.hangar.consul_ap_discount`): Credits-Nachlass pro investiertem Verhandlungs-AP je Konsul-Rang — Rang 1 → 150 Cr/AP, Rang 2 → 180 Cr/AP, Rang 3 → 210 Cr/AP (×3 mit der AP-Skala, Credits-Nachlass je Verhandlung gleich). Risikofrei (kein Fehlschlag), 0 ohne verfügbaren Konsul.
+**Rangskalierte Fahrzeugverhandlung im Hangar** (`requestShip()`, `game.hangar.consul_ap_discount`): Credits-Nachlass pro investiertem Verhandlungs-AP je Konsul-Rang — Rang 1 → 150 Cr/AP, Rang 2 → 180 Cr/AP, Rang 3 → 210 Cr/AP (×3 mit der AP-Skala, Credits-Nachlass je Verhandlung gleich). Risikofrei (kein Fehlschlag), 0 ohne verfügbaren Konsul.
 
 **Marktbericht** (`game.merchant`): Vorlauf für Corvans nächsten Besuch je Konsul-Rang (`forecast_sols`) — Rang 0 → keine Ankündigung, Rang 1 → 1 Sol, Rang 2 → 2 Sole, Rang 3 → 3 Sole. Ab `forecast_inventory_min_rank` = 3 zusätzlich die Sonderinventar-Kategorien des kommenden Besuchs (nicht die Alltagsgeschäft-Lose).
 
@@ -273,24 +273,24 @@ Credit-Belohnungen am 2026-09-30 verdoppelt (Owner, `task_credit_reserve`: Credi
 | `mission_data_sweep` (Cart Lv1+) | 3 | 9 Or | 3 Research AP |
 | `mission_long_range_expedition` (Cart Lv3+) | 5 | 15 Or | 700–1100 Cr / 8–12 Wk / 30–45 Rg (1 pick) |
 
-### Drohne / Frachter
+### Drohne / Cargo Rover
 | Mission | Sol-Distanz | Organika-Kosten | **Belohnung** |
 |---|---|---|---|
-| `mission_find_salvage` (gescannter Fund) | keine | 1 Or + 1 AP pauschal (`finds.organika`, `finds.flight.ap_cost`) | Drohne eine Ladung, Frachter ganzer Fund, kein Wurf — siehe 7b |
+| `mission_find_salvage` (gescannter Fund) | keine | 1 Or + 1 AP pauschal (`finds.organika`, `finds.flight.ap_cost`) | Drohne eine Ladung, Cargo Rover ganzer Fund, kein Wurf — siehe 7b |
 
-### Frachter
+### Cargo Rover
 | Mission | Sol-Distanz | Organika-Kosten | **Belohnung** |
 |---|---|---|---|
 | `mission_supply_run` | 1 | 3 Or | 10 Or (nur Organika, T30: kein Regolith mehr) |
 | `mission_trade_convoy` (Trade Lv1+) | 3 | 9 Or | 520 Cr + Trade Success (+1 Vertrauen) |
 | `mission_aid_transport` | 2 | 6 Or + 10 Or extra | 180 Cr + Encounter Won (+1 Vertrauen) |
 
-### Frachter / Korvette
+### Cargo Rover / Patrol Rover
 | Mission | Sol-Distanz | Organika-Kosten | **Belohnung** |
 |---|---|---|---|
 | `mission_salvage_sweep` (Constr Lv1+) | 4 | 12 Or | 6–10 Wk |
 
-### Korvette
+### Patrol Rover
 | Mission | Sol-Distanz | Organika-Kosten | **Belohnung** |
 |---|---|---|---|
 | `mission_escort_convoy` | 3 | 9 Or | 560 Cr |
@@ -321,21 +321,21 @@ Werte aus `game/src/data/config/game.ts` → `missions.difficulty` (Platzhalter-
 
 ### Mission → Schwierigkeitsstufen
 
-Aus `game/src/data/config/missions.ts` → `catalog[*].difficulties`. Jede Mission bietet zwei der drei Stufen zur Wahl; der Bergungsflug hat nur eine.
+Aus `game/src/data/config/missions.ts` → `catalog[*].difficulties`. Jede Mission bietet zwei der drei Stufen zur Wahl; die Fundbergung hat nur eine.
 
-| Key | Name | Schiff | Verfügbare Stufen |
+| Key | Name | Fahrzeug | Verfügbare Stufen |
 |---|---|---|---|
 | `mission_courier_run` | Botenflug | Drohne | easy / normal |
 | `mission_recon_flight` | Erkundungsflug | Drohne | easy / normal |
 | `mission_data_sweep` | Datensammelflug | Drohne | normal / hard |
 | `mission_long_range_expedition` | Fernexpedition | Drohne | normal / hard |
-| `mission_find_salvage` | Bergungsflug | Drohne o. Frachter | normal (kein Wurf) |
-| `mission_supply_run` | Versorgungsfahrt | Frachter | easy / normal |
-| `mission_trade_convoy` | Handelsfahrt | Frachter | normal / hard |
-| `mission_aid_transport` | Hilfsgütertransport | Frachter | easy / normal |
-| `mission_salvage_sweep` | Trümmerbergung | Frachter o. Korvette | normal / hard |
-| `mission_escort_convoy` | Konvoi-Begleitung | Korvette | normal / hard |
-| `mission_perimeter_patrol` | Umkreis-Patrouille | Korvette | normal / hard |
+| `mission_find_salvage` | Fundbergung | Drohne o. Cargo Rover | normal (kein Wurf) |
+| `mission_supply_run` | Versorgungsfahrt | Cargo Rover | easy / normal |
+| `mission_trade_convoy` | Handelsfahrt | Cargo Rover | normal / hard |
+| `mission_aid_transport` | Hilfsgütertransport | Cargo Rover | easy / normal |
+| `mission_salvage_sweep` | Trümmerbergung | Cargo Rover o. Patrol Rover | normal / hard |
+| `mission_escort_convoy` | Konvoi-Begleitung | Patrol Rover | normal / hard |
+| `mission_perimeter_patrol` | Umkreis-Patrouille | Patrol Rover | normal / hard |
 
 ---
 
@@ -376,11 +376,11 @@ Pool = `max(0, base + Σ Berater + Vertrauens-AP − Krankheitswellen-AP)` (`apT
 | Bauplatz | nur erkundetes freies Feld der Koloniezone; der Ausbau der Kommandozentrale deckt neue Felder auf; Gefahrenzone gesperrt, höchstens 2 in der voll ausgebauten Zone | `game.colony.zone_hazards_max` |
 | Tiefenscan | 1; ab Uplink-Station Lv2 erster Scan je Sol 0 | `game.finds.scan_ap`, `free_scan_uplink_level` |
 | Bergung von Hand klein/mittel/groß | 2/3/3 je Ladung, dazu 1 Organika | `game.finds.types.*.ap` |
-| Bergungsflug | 1 | `game.finds.flight.ap_cost` |
+| Fundbergung | 1 | `game.finds.flight.ap_cost` |
 | Gebäude vor dem Sturm sichern | 1 je Gebäude, höchstens 2 je Sol | `game.encounter.secure` |
 | Mission (Entfernung 1–5) | 1/1/2/3/3 | `missions.ap_by_distance` |
 | Harvester-Umzug | 1 je Hex | `game.harvester.relocate_ap_per_hex` |
-| Reparatur Gebäude / Schiff | 1 je Klick → 3 / 6 SP | `game.repair.sp_per_click`, `game.ship_repair` |
+| Reparatur Gebäude / Fahrzeug | 1 je Klick → 3 / 6 SP | `game.repair.sp_per_click`, `game.ship_repair` |
 | Handel annehmen / verhandeln | 1 / 1 | `game.bar.ap_cost_accept`, `ap_cost_negotiate` |
 | Cantina-Begegnung annehmen | 1 | `game.bar.encounter.ap_cost_accept` |
 | Anliegen | 1; Dax (Schmuggler) und namenlose Gestalt 2 | `game.bar.concern.ap_cost` |
@@ -402,7 +402,7 @@ Pool = `max(0, base + Σ Berater + Vertrauens-AP − Krankheitswellen-AP)` (`apT
 | Aldra (Anliegen) | −1 AP, verfällt nach 10 Sol | `game.bar.concern.founder` |
 | Sorel (Nachfragen) | nächste 2 Sicherungen vor einem Sturm 0 AP, ohne Ablauf | `game.bar.story_encounter.help.preacher` |
 | Aldra (Nachfragen) | nächste 2 Gebäude-Reparaturen 0 AP (Regolith bleibt), ohne Ablauf | `game.bar.story_encounter.help.founder` |
-| Die Fremde (Nachfragen) | nächster Missionsflug gelingt zu 100 % (nur mit Schiff) | `game.bar.story_encounter.help.stranger` |
+| Die Fremde (Nachfragen) | nächste Mission gelingt zu 100 % (nur mit Fahrzeug) | `game.bar.story_encounter.help.stranger` |
 | Bedingung für alle drei | ab Beziehungsstufe 1, je Gespräch 1 zu 3 (`stories` 2), je Figur einmal im Run | `game.bar.story_encounter.help` |
 | Untergrenzen | Projekte ≥ 2, Handlungen ≥ 1; dauerhafte Rabatte nur ab 6 AP Grundkosten | `game.project_min_cost_ap`, `action_min_cost_ap`, `min_discountable_cost_ap` |
 
@@ -510,14 +510,14 @@ Stand T59 (2026-11-14, Skala 0–100, Werte gegenüber der alten Skala halbiert)
 
 **Heimatkanal** (`game.trust.home_channel`, seit 2027-01-01, gemessen in M56d): je Stufe der Uplink-Station +3 Vertrauen für 10 Sole, in dieser Zeit keine Relaisvergütung (45 Cr je Stufe und Sol). Danach klingt das Vertrauen über 5 Sole ab (Stufe 1: 3/2/2/1/1, Stufe 2: 5/4/3/2/1, Stufe 3: 8/6/5/3/2). Erneut möglich 10 Sole nach dem Ende.
 
-**Entscheidungen für den Nexus** (`game.trust.nexus_credit`, T71, seit 2027-01-01): −3 Vertrauen je Schiff auf Nexus-Kredit ab dem nächsten Sol bis zum Ende des Runs (vorher −3 für einen Sol). Jedes Schiff zählt, auch zwei am selben Sol. Die Leitstelle mildert das nicht. Nicht gemessen, weil die Bots nie auf Kredit kaufen.
+**Entscheidungen für den Nexus** (`game.trust.nexus_credit`, T71, seit 2027-01-01): −3 Vertrauen je Fahrzeug auf Nexus-Kredit ab dem nächsten Sol bis zum Ende des Runs (vorher −3 für einen Sol). Jedes Fahrzeug zählt, auch zwei am selben Sol. Die Leitstelle mildert das nicht. Nicht gemessen, weil die Bots nie auf Kredit kaufen.
 
 **Anfragen des Nexus** (`game.nexus_requests`, T71, seit 2027-01-01, noch nicht gemessen): in Phase 2 mit Ablauf von Sol 14, 30, 46 und 62, drei Sole Zeit für die Antwort. Der Seed bestimmt, welche der drei Arten zuerst kommt, dieselbe Art kommt nie zweimal hintereinander.
 
 | Anfrage | Zusage: −3 Vertrauen bis zum Run-Ende | Absage: +1 Vertrauen bis zum Run-Ende (ohne Antwort 0) |
 |---|---|---|
 | Leitung (`relay`) | 10 Sole doppelte Relaisvergütung | 10 Sole keine Relaisvergütung, Heimatkanal gesperrt |
-| Umladen (`delivery`) | 10 Sole Lieferung zum nächsten Sol | 10 Sole +3 Sole Lieferzeit, kein Schiff auf Kredit |
+| Umladen (`delivery`) | 10 Sole Lieferung zum nächsten Sol | 10 Sole +3 Sole Lieferzeit, kein Fahrzeug auf Kredit |
 | Gesundheitsakten (`supply`) | sofort 3 Werkstoffe und 10 Organika | 10 Sole +25 % auf alle Nexus-Preise |
 
 Gebäude-Rückbau und Handel-blockiert lösen kein Vertrauens-Ereignis aus (keine Keys in Config).
@@ -563,7 +563,7 @@ Kein angesparter Bestand: jeden Sol neu berechnet (`trustBreakdown()`). Start = 
 | Gesundheit (max 5) | `knowledge.health.trust_per_lv` | +2 | +10 |
 | Verteidigung (max 5) | `knowledge.defense.trust_per_lv` | +1 | +5 |
 
-Übrige Gebäude und Kenntnisse: 0. Schiffe und Berater sind keine Quelle.
+Übrige Gebäude und Kenntnisse: 0. Fahrzeuge und Berater sind keine Quelle.
 
 ### Hunger (`game.food`)
 Strafe = −max(`hunger_base_malus`, min(gerundet Unversorgte / Bedarf × `hunger_share_malus`, hungrige Sole in Folge × `hunger_malus_per_sol`)). Obergrenze: ein Viertel unversorgt −15, die Hälfte −30, alle −60. Steigerung: höchstens −10 im 1. Sol, −20 im 2., −30 im 3. Endet mit dem ersten satten Sol.
@@ -678,14 +678,14 @@ Fester Start-Pool versteckter Signale auf den Außenring-Feldern (Ring 2/3, nur 
 
 **Nexus-Abwurf** (`finds.supply_drop`, `dropSupplies()` in `map.ts`, Owner 2026-12-30): 3 Kisten (`find_crate`) mit je 5 Werkstoffen, Ladung 5, 2 AP und 1 Organika von Hand. Einmal zu Beginn von Phase 2, auf freiem Gelände außerhalb der Koloniezone (eigener Seed-Strom), sofort als Signal sichtbar. Von Hand geborgene Werkstoffe kommen am nächsten Sol (`compoundsDue`). Zählt nicht zum Pool.
 
-Pool gesamt: 7 Signale, 73 Rg. Von Hand sind das 27 AP und 11 Organika, mit der Drohne 11 AP und 11 Organika, mit dem Frachter 5 AP und 5 Organika. Bis 2026-12-29: 4/10/18 Rg für 1/2/2 AP in einer Sofort-Aktion.
+Pool gesamt: 7 Signale, 73 Rg. Von Hand sind das 27 AP und 11 Organika, mit der Drohne 11 AP und 11 Organika, mit dem Cargo Rover 5 AP und 5 Organika. Bis 2026-12-29: 4/10/18 Rg für 1/2/2 AP in einer Sofort-Aktion.
 
 | Parameter | Wert | Config |
 |---|---|---|
 | Tiefenscan eines Signals | 1 AP; ab Uplink-Station Lv2 ist der erste Scan je Sol kostenlos | `finds.scan_ap`, `finds.free_scan_uplink_level` = 2 |
 | Bergung von Hand | je Aktion eine Ladung zu `finds.types.*.ap`, dazu 1 Organika (`finds.organika`), Regolith kommt am nächsten Sol (`salvageDue`), kein Sol-Deckel | `finds.types` |
 
-Bergungsflug und die Regel, welcher Weg angeboten wird: 7b. Signal-Kacheln sind bis zum Scan nicht bebaubar (`tile_has_find`); ein echter Fund bleibt unbebaubar, bis er vollständig geborgen ist, ein gescannter Fehlalarm wird bebaubar. Bot: Regeln `deep_scan_signal_tile`, `invest_find` (wenn kein Schiff bereit ist) und `dispatch_find_flight`. Messung: `regolith_sources.find` und `find_flight` im Bot-Bericht (`game/bot/report.ts`).
+Fundbergung und die Regel, welcher Weg angeboten wird: 7b. Signal-Kacheln sind bis zum Scan nicht bebaubar (`tile_has_find`); ein echter Fund bleibt unbebaubar, bis er vollständig geborgen ist, ein gescannter Fehlalarm wird bebaubar. Bot: Regeln `deep_scan_signal_tile`, `invest_find` (wenn kein Fahrzeug bereit ist) und `dispatch_find_flight`. Messung: `regolith_sources.find` und `find_flight` im Bot-Bericht (`game/bot/report.ts`).
 
 ---
 
@@ -735,7 +735,7 @@ Herleitung (Annahme, grob; Details in der Spec §3):
 - `task_senior_advisors` 11: Rang 2 nach 15, Rang 3 nach 45 aktiven Solen (`advisor.rank_thresholds`), höchstens 4 Berater, also höchstens 12. 11 = drei auf Rang 3, einer auf Rang 2; braucht den vierten Platz (CC Lv4).
 - `task_self_sufficiency` 55/35: Ein Agrardom liefert höchstens 66 plus Agronomie 7, also ~73 Organika je Sol. `min_fed` 55 lässt ein Band von ~18 Kolonisten.
 - `task_engineering_output` 35: M22 (2026-12-22) Siege 3/14/37 von 48; der Bot kommt auf höchstens 34 Stufen.
-- `task_expedition_coverage` 10 (nur „schwer“, Owner 2026-11-27): Zielwert aus der früheren Zählung ab „normal“ übernommen und **ungemessen**; schwere Missionen verlangen meist eine Kenntnis oder die Korvette.
+- `task_expedition_coverage` 10 (nur „schwer“, Owner 2026-11-27): Zielwert aus der früheren Zählung ab „normal“ übernommen und **ungemessen**; schwere Missionen verlangen meist eine Kenntnis oder den Patrol Rover.
 
 **Aufdecken der Zielkarten** (`run.objective_reveal_by_sol`, Owner 2026-11-30, Werte ungemessen): Karte 1 / 2 / 3 spätestens ab Phase-2-Sol 0 / 5 / 12; früher mit Fortschritt; `announced`-Aufgaben von Anfang an; einmal offen bleibt offen.
 
@@ -759,7 +759,7 @@ Weitere Nexus-Prüfungen außerhalb der Leiter:
 Bei einem Phase-1-Ende um Sol 15–20 liegt Phase-2-Sol 65 bei Gesamt-Sol 80–85.
 ### Nexus-Schulden
 
-`nexus_debt` startet mit dem Darlehen `run.start_loan` (3000; dieselbe Zahl sind die Start-Credits) und wächst durch Nexus-Kredit-Schiffskäufe und Upkeep-Defizite. Sie sinkt nur durch die Raten des Run-Ziels `task_nexus_repayment`, nie automatisch.
+`nexus_debt` startet mit dem Darlehen `run.start_loan` (3000; dieselbe Zahl sind die Start-Credits) und wächst durch Fahrzeugkäufe auf Nexus-Kredit und Upkeep-Defizite. Sie sinkt nur durch die Raten des Run-Ziels `task_nexus_repayment`, nie automatisch.
 
 ### Punktwertung
 
@@ -781,7 +781,7 @@ Score = (Tasks_Done × 1000)
 | Agrardom | 0 | Organika-Produktion (Abschnitt 15) |
 | Cantina | +2/Lv | Handel und Begegnungen (7a); Voraussetzung für den Konsul |
 | Analytik-Labor | 0 | Voraussetzung für den Analytiker; zeigt Vertrauen und Fortschritt in Zahlen; Kenntnis-Levelup-AP: ab Lv3 −1, ab Lv5 −2 (absolut, kumulativ, `knowledge_ap_cost_reduction_per_lv` [3 => 1, 5 => 1], Untergrenze 2) |
-| Hangar | 0 | Schiffe, Missionen und Training (7b); Voraussetzung für den Raumfahrer |
+| Hangar | 0 | Fahrzeuge, Missionen und Training (7b); Voraussetzung für den Raumfahrer |
 | Krankenstation | +3/Lv | Krankheitswellen-Risiko −8 % je Stufe (Deckel 50 %, gemeinsam mit der Kenntnis `health`) |
 | Religiöse Stätte | +2 | — |
 | Kolonialdenkmal | +2 | — |

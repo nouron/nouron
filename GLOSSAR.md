@@ -13,7 +13,7 @@ Eine Sache, ein Name. Die Spalte **Spielbegriff** ist der Name im UI und in alle
 | Harvester | `harvester` | Fördert Regolith auf seinem Tile. Es gibt nur einen; er wird in Sol 0 einmal verlegt. Die zweite Instanz ist vorerst gestrichen. |
 | Agrardom | `bioFacility` (ID 41) | Produziert Organika. Pflichtgebäude vor CC Lv2, gehört nicht zur Pfadwahl. |
 | Analytik-Labor („Labor“) | `sciencelab` (ID 31) | Pfadgebäude ohne eigene Kenntnis und kein Tor zu Kenntnissen; bringt Tempo und Genauigkeit (Analytiker, Rabatt auf Kenntnis-Stufen, genaue Zahlen). Im Code und in Berichten nie „Sciencelab“ neben „Labor“ als zwei Dinge lesen. |
-| Hangar | `hangar` | Pfadgebäude; Schiffe, Missionen, Bergung. |
+| Hangar | `hangar` | Pfadgebäude; Fahrzeuge, Missionen, Bergung. |
 | Cantina | `bar` | Pfadgebäude; Begegnungen, Handel, Anliegen. |
 | Cantina-Besetzung | `cantina_casts` | Die Figuren, die an einem Sol neben dem Barkeeper in der Cantina sitzen. |
 | Uplink-Station | `uplinkStation` | Pflichtgebäude in Phase 1; Tor zum Werkstoff-Import. |
@@ -33,13 +33,13 @@ Eine Sache, ein Name. Die Spalte **Spielbegriff** ist der Name im UI und in alle
 
 | Spielbegriff | Code-Schlüssel | Bedeutung |
 |---|---|---|
-| Credits (Cr) | `credits` | Geld: Berater, Schiffe, Handel. |
+| Credits (Cr) | `credits` | Geld: Berater, Fahrzeuge, Handel. |
 | Kolonisten (KOL) | `supply` | **Kein Zuzug, kein Wachstum.** Kolonisten = Wohnraum aus CC und Wohnhabitaten (sofort bei Abschluss und bei Verlust); davon beschäftigt = besetzte Arbeitsplätze, der Rest ist frei. Unbesetzte Arbeitsplätze mindern die Rohstoffproduktion. |
 | Regolith (Rg) | `regolith` | Baumaterial; Baukosten werden beim Platzieren voll gezahlt. |
 | Regolith-Vorkommen | `regolith_y{Ertrag}_d{Vorkommen}` | Feld mit Regolith; Ertrag (niedrig/mittel/hoch) bestimmt die Förderung je Sol, Vorkommen (klein/mittel/groß) die Gesamtmenge. |
 | Werkstoffe (Co) | `compounds`/`werkstoffe` | Material für spätere Gebäude, per Uplink-Station importierbar. |
 | Organika (Or) | `organics`/`organika` | Nahrung der Kolonisten; Proviant für Missionen. Zielbild: 1 Einheit ernährt 1 Kolonisten pro Sol (ROADMAP T36). |
-| Vertrauen | `trust` (früher `moral`) | Stimmung der Kolonie, jeden Sol neu als Grundwert plus Quellen (Gebäude, Kenntnisse, Frachter, Ereignisse, Hunger) berechnet; wirkt nur über ihre Stufe auf die AP, als Zahl erst mit Analytik-Labor sichtbar. |
+| Vertrauen | `trust` (früher `moral`) | Stimmung der Kolonie, jeden Sol neu als Grundwert plus Quellen (Gebäude, Kenntnisse, Cargo Rover, Ereignisse, Hunger) berechnet; wirkt nur über ihre Stufe auf die AP, als Zahl erst mit Analytik-Labor sichtbar. |
 | Vertrauensstufe | `trust.bands` | Eine von fünf Stufen des Vertrauens (Aufruhr, Unruhig, Stabil, Zufrieden, Euphorisch), jede mit festem AP-Zuschlag oder -Abzug; der Spieler sieht Wort und Wirkung statt der Zahl. |
 | Action Points (AP) | `ap` | Ein gemeinsamer Pool für die ganze Kolonie (Grundwert plus Berater). |
 | **Idle-AP** | – | AP, die am Sol-Ende ungenutzt verfallen. Messgröße, kein Spielbegriff. |
@@ -63,7 +63,10 @@ Eine Sache, ein Name. Die Spalte **Spielbegriff** ist der Name im UI und in alle
 | Sol | `tick` | Eine Spielrunde. Im Code heißt sie weiter „tick“. |
 | Run | `run` | Eine Partie mit Ziel und klarem Ende; genau ein aktiver Run. |
 | Auftrag | – | Was Nexus von der Kolonie in einem Run verlangt; der Run endet mit „Auftrag erfüllt“ oder „Auftrag gescheitert“. Im Menü heißt die Partie weiter „Run“. |
-| Mission | `mission` | Ein Einsatz eines Hangar-Schiffs (Erkundung, Bergung, Handel …), nie der ganze Run. |
+| Mission | `mission` | Ein Einsatz eines Fahrzeugs (Erkundung, Bergung, Handel …), nie der ganze Run. |
+| Fahrzeug | `ship` | Was im Hangar steht: Drohne, Cargo Rover, Patrol Rover. „Schiff“ heißen nur fremde Raumschiffe. |
+| Cargo Rover | `freighter` | Fahrzeug für Güter und ganze Funde (bis 2027-01-02 „Frachter“). |
+| Patrol Rover | `corvette` | Fahrzeug für Patrouille, Begleitung und Bergung (bis 2027-01-02 „Korvette“). |
 | Aufgabe (Run-Ziel) | `run_objectives` / `run.tasks` | Eine der drei Nexus-Aufgaben, die beim Übergang in Phase 2 gezogen werden; zwei davon erfüllt heißt Sieg. |
 | Zeithorizont | `horizon` (`medium`/`long`) | Klasse einer Aufgabe: mittelfristig misst eine Tätigkeit oder ein Einkommen, langfristig den Reifegrad der ganzen Kolonie; jede Ziehung enthält beide **. |
 | Fokus-Aufgabe | `opening` | Aufgabe einer Eröffnung, nur nach dem passenden ersten Fokus-Gebäude gezogen, genau eine je Run: Labor → Forschungsvorsprung oder Fächervielfalt, Hangar → Expeditionen oder Einsatzbreite, Cantina → Handelspartner oder Stammrunde **. |
@@ -100,7 +103,7 @@ Eine Sache, ein Name. Die Spalte **Spielbegriff** ist der Name im UI und in alle
 | Hunger | `hunger_streak` | Organika reicht nicht; der Vertrauens-Malus wächst mit jedem hungrigen Sol in Folge, höchstens bis zum Anteil der unversorgten Kolonisten. |
 | Kaputtes Gebäude | `colony.building_broken` | Gebäude auf Stufe 1 ohne Zustand: bleibt stehen, arbeitet aber erst nach einer Reparatur wieder; nur die Kolonisten eines Wohnhabitats und die Versorgung durch die Kommandozentrale bleiben. |
 | Signal / Tiefenscan / Bergung | – | Verstecktes Signal auf einem Feld, Scan zeigt den Inhalt, Bergung holt ihn in Ladungen. |
-| Ladung | `load` | Teil eines Fundes, den eine Bergung von Hand oder ein Drohnenflug holt; der Frachter nimmt alle auf einmal. |
+| Ladung | `load` | Teil eines Fundes, den eine Bergung von Hand oder ein Drohnenflug holt; der Cargo Rover nimmt alle auf einmal. |
 | Versorgungskiste / Nexus-Abwurf | `find_crate`, `supply_drop` | Kiste mit Werkstoffen, die der Nexus zu Beginn von Phase 2 neben die Kolonie wirft; sie wird gescannt und geborgen wie ein Fund. |
 | Nexus | `nexus_debt` | Die Fraktion hinter Subvention, Kredit und Schulden; „Nexus-DB“ im UI ist dagegen die Enzyklopädie. |
 | Sturmfront / Sichern | `storm_warning`, `colony.building_secured` | Der Sturm kündigt sich einige Sole vorher an; gesicherte Gebäude (AP) werden nach ihrem Zustand bewertet, ungesicherte eine Stufe härter. |
@@ -109,7 +112,7 @@ Eine Sache, ein Name. Die Spalte **Spielbegriff** ist der Name im UI und in alle
 | Randfeld | `isScenery` | Feld der breiteren Karte links und rechts (Ring 3 und 4): erkundbar, mit Funden, aber nie bebaubar und nie Teil der Kolonie-Zone. |
 | Heimweh | `homesickness` | Abzug vom Vertrauen, der mit der Dauer der Mission wächst. |
 | Anfrage des Nexus | `nexus_requests` | Der Nexus verlangt etwas, das die Kolonisten trifft; Zusage und Absage haben je einen Vorteil und einen Preis. |
-| Entscheidungen für den Nexus | `nexus` (Vertrauensquelle) | Änderung des Vertrauens, die bis zum Ende des Runs bleibt: Schiffe auf Nexus-Kredit und Antworten auf Anfragen des Nexus. |
+| Entscheidungen für den Nexus | `nexus` (Vertrauensquelle) | Änderung des Vertrauens, die bis zum Ende des Runs bleibt: Fahrzeuge auf Nexus-Kredit und Antworten auf Anfragen des Nexus. |
 | Heimatkanal | `home_channel` | Der Direktor gibt die Leitung der Uplink-Station für einige Sole den Kolonisten: Ihr Vertrauen steigt, in dieser Zeit zahlt der Nexus keine Relaisvergütung, danach klingt die Wirkung ab. |
 
 ## Mess- und Balancebegriffe (intern)

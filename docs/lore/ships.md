@@ -1,9 +1,9 @@
-# Schiffe — Visuelle Beschreibungen
+# Fahrzeuge — Visuelle Beschreibungen
 
 **Interne Referenz für Grafik und UI.**
-Stand: 2026-05-15
+Stand: 2027-01-02
 
-Dieser Katalog definiert die visuelle Richtung für alle drei Schiffstypen.
+Dieser Katalog definiert die visuelle Richtung für die drei Fahrzeuge im Hangar.
 Mechanikdaten und Supply-Kosten stehen im GDD §6 und in `docs/game-reference.md`.
 
 ---
@@ -30,33 +30,26 @@ Das Wort "Drohne" hat auch im Deutschen den richtigen Klang: pragmatisch, techni
 
 ---
 
-## Korvette (`corvette`)
+## Patrol Rover (`corvette`)
 
-**Rolle:** Leichtes Kampfschiff für Patrouille und Kolonieverteidigung. Benötigt Hangar.
+**Rolle:** Geländefahrzeug für Streifenfahrten und die Hilfe für Kolonisten in Not. Steht im Hangar.
 
-**Silhouette:** Schlanker, langgezogener Rumpf mit leichter Verjüngung nach vorne. Asymmetrisch beflügelt: eine breitere untere Triebwerksgondel, zwei kompaktere obere Stabilisierungsflossen. Keine elegante Linienführung — der Rumpf sieht aus wie er mehrfach repariert und verändert wurde. Seitliches Profil: erkennbar als Schiff, aber nicht auf den ersten Blick.
-
-**Material / Oberfläche:** Dunkelgraue Wärme-Schutzplatten (gehämmerte Oberfläche, sichtbare Nietreihen), orangefarbene Markierungen an Wartungsklappen und Triebwerksrahmen (Nexus-Protokollfarbe). Fenster minimal — nur die Kanzel ganz vorne hat transparente Abdeckung. Waffenhalterungen seitlich, eher unscheinbar als eindrucksvoll.
-
-**Größenverhältnis zur Kolonie:** Das größte Objekt das sich in einem Hangar unterstellen lässt. Im Hangar nimmt sie den gesamten Platz ein; draußen auf der Plattform wirkt sie kompakter als erwartet — nicht bedrohlich groß, aber eindeutig kein Frachter.
+**Silhouette:** Kurz und hoch. Geschlossene Kabine mit breiter Frontscheibe auf vier übergroßen Gitterrädern mit langen Federwegen. Scheinwerferreihe auf dem Dach, Antenne und kleine Schüssel, Seilwinde vorne, Ersatzrad hinten. Keine Waffen: Er wirkt wie ein Rettungsfahrzeug, nicht wie Militär.
 
 ---
 
-## Frachter (`freighter`)
+## Cargo Rover (`freighter`)
 
-**Rolle:** Transportschiff für Handelsrouten und Versorgungsläufe. Benötigt Hangar.
+**Rolle:** Schweres Transportfahrzeug für Funde und Versorgungsfahrten. Steht im Hangar.
 
-**Silhouette:** Breiter, flacher Rumpf — fast quadratisch im Querschnitt. Massive Ladebucht dominiert den mittleren Rumpfabschnitt, Triebwerke am Heck als zwei symmetrische Blöcke. Geringe aerodynamische Eleganz: das Schiff ist für Vakuum und niedrige Atmosphären gebaut, nicht für Atmosphären-Einflug. Auf dem Boden stehend wirkt es wie ein Schiffscontainer mit angebautem Antrieb.
-
-**Material / Oberfläche:** Helles Alu-Beige mit sichtbarer Verwitterung — Oxidationsflecken, abgeblätterter Schutzlack an den Rändern. Nexus-Frachtkennung an der Ladebucht (große Buchstaben-Ziffern-Kombination). Ladeklappen an beiden Seiten, hydraulisch, mit gelb-schwarz gestreifter Gefahrenmarkierung.
-
-**Größenverhältnis zur Kolonie:** Ähnlich groß wie die Korvette, aber breiter und massiver. Im Hangar nimmt er mindestens so viel Platz ein. Auf einer Außenplattform neben Koloniegebäuden wirkt er imposant — die Kolonisten sind an seinen Abmessungen gemessen kleine Figuren.
+**Silhouette:** Lang und niedrig. Kantige Kabine vorne, dahinter eine flache Ladefläche mit zwei verzurrten Containern und einem kleinen Ladekran. Acht große Gitterräder.
 
 ---
 
-## Allgemeine Stilnotizen für alle Schiffe
+## Allgemeine Stilnotizen für alle Fahrzeuge
 
-- Kein Highgloss-Finish. Alle Schiffe wirken benutzt, gewartet, nicht neu.
-- Nexus-Protokollfarben tauchen an jedem Schiff auf: Orangerot für Wartungsmarkierungen und Triebwerkskennzeichnungen. Das verbindet Schiffe visuell mit den Gebäuden der Kolonie (gleiche Protokollfarbe).
-- Keine Waffensysteme die auf den ersten Blick wie Kanonen aussehen. Die Korvette ist bewaffnet, aber dezent. Wer nicht weiß wonach er schaut, sieht es nicht sofort.
-- Schiffe haben keine Flaggen, keine Nationalfarben, keine Insignien. Sie gehören dem Spieler oder Nexus — nicht einem Staat.
+- Tuschezeichnung in Schwarz-Weiß auf weißem Grund, schräg von vorne links, im selben Stil wie der Harvester. Keine Farbe, keine Warnstreifen, keine Schrift.
+- Alle Fahrzeuge wirken benutzt und gewartet, nicht neu.
+- Alle Rover haben dieselben Räder (Owner 2027-01-02): luftlose Reifen aus grobem Metallgeflecht mit runder, genieteter Nabe. Keine Gummireifen.
+- Nur die Drohne fliegt. Die Rover haben Räder, keine Triebwerke, Flügel oder Landebeine.
+- Keine Waffen, Flaggen oder Insignien.
