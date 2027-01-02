@@ -42,7 +42,7 @@ Vollständige Referenztabellen für Coding-Aufgaben, von Hand gepflegt (keine au
 > **Rg** = Regolith, **Wk** = Werkstoffe (compounds)
 > **Pfad-Gebäude-Gate** (Analytik-Labor/Hangar/Cantina, Regel seit 2026-10-14, `game.path_building_gate.cc_level_offset` = 1): ein neues Pfad-Gebäude nur solange `platzierte Pfad-Gebäude < CC-Level − 1` — CC Lv2: 1, Lv3: 2, Lv4: alle 3. Gesperrte Einträge bleiben im Baumenü sichtbar (mit Begründung); stehende Pfad-Gebäude bleiben bei CC-Rückbau unberührt.
 > **Gebäude-Stufen-Gate** (Regel seit 2026-10-15, `game.building_cc_level_offset` = 0): jede Ausbaustufe eines Nicht-CC-Gebäudes braucht eine Kommandozentrale mindestens gleicher Stufe (Lv2-Gebäude → CC Lv2, Lv3 → CC Lv3 …); Fehlercode `building_cc_gate`. Die CC selbst ist ausgenommen.
-> **AP-Deckel pro Gebäude und Sol** (Regel seit 2026-10-16, `game.build.ap_cap_per_sol.base` = 1; `null` schaltet aus): Deckel = `base` + Fach-Deckel des Baumeisters (`game.advisor.cap_bonus_per_rank`, Rang 1/2/3 = +1/+2/+3, also Bau-Deckel 2/3/4; ohne oder nicht verfügbarer Baumeister = nur `base`); gilt für Ausbau-AP inkl. CC, nicht für Reparatur oder Platzieren; Fehlercode `building_ap_cap`. Stufe 2 und höher kostet mindestens 5 AP und liegt damit über dem höchsten Bau-Deckel (4); nur mit einem AP-Rabatt und Baumeister Rang 3 kann Stufe 2 in einem Sol fertig werden. Ausnahme Stufe 1: Das Platzieren zählt als erster AP und fällt nicht unter den Deckel, mit Baumeister ab Rang 2 ist ein Neubau deshalb im selben Sol fertig.
+> **AP-Deckel pro Gebäude und Sol** (Regel seit 2026-10-16, `game.build.ap_cap_per_sol.base` = 1; `null` schaltet aus): Deckel = `base` + Fach-Deckel des Baumeisters (`game.advisor.cap_bonus_per_rank`, Rang 1/2/3 = +1/+2/+3, also Bau-Deckel 2/3/4; ohne oder nicht verfügbarer Baumeister = nur `base`); gilt für Ausbau-AP inkl. CC, nicht für Reparatur oder Platzieren; Fehlercode `building_ap_cap`. Stufe 2 und höher kostet ohne Rabatt mindestens 5 AP und liegt damit über dem höchsten Bau-Deckel (4). In einem Sol fertig wird sie nur mit Rabatt: mit Baumeister Rang 3 und Bautechnik Stufe 4 gewöhnliche Gebäude von Stufe 2 auf 3 (6 − 2 = 4 AP), mit Vespers Gutschein schon ab Rang 2 von Stufe 1 auf 2. Stufe 1: Das Platzieren zählt als erster AP und fällt nicht unter den Deckel; ein Neubau steht deshalb ab Baumeister Rang 2 im selben Sol, Labor, Hangar und Cantina (5 AP) ab Rang 3.
 
 > **Labor-AP-Deckel pro Kenntnis und Sol** (T43-G1, `game.knowledge_ap_cap_per_sol.base` = 1; `null` schaltet aus): Deckel = `base` + Fach-Deckel des Analytikers (`game.advisor.cap_bonus_per_rank`, +1/+2/+3, also 2/3/4; ohne Analytiker 1); gilt für AP aus dem gemeinsamen Pool (`addKnowledgeAp()`), nicht für zweckgebundene Bonus-AP (`investBonus`, z. B. Barkeeper); Fehlercode `knowledge_ap_cap`; Tageszähler `recordDaily()` (auch für Training und Gespräch), Reset mit dem Sol-Wechsel.
 > **Stille Forschung** (seit 2026-11-11, Spec `2026-11-11-tomas-rat-rueckmeldung`): zweckgebundene Bonus-AP (`investBonus()`: Tomas, Sarka, Deva, Lenn) lassen die Kenntnis beim Erreichen der Schwelle selbst aufsteigen; Überschuss trägt in die nächste Stufe, ist die gesperrt, verfällt der Rest mit Grund. Es gelten dieselben Sperren wie für eigene Forschung: Gebäude der Kenntnis (Abschnitt 6), CC-Gate (`knowledge_cc_level_cap`) und Höchststufe. Auch Daten-Sweep-AP (`mission_data_sweep`, `research_ap`) folgen dieser Regel; kann die Zielkenntnis bei Rückkehr nichts aufnehmen, verfallen sie mit Protokoll-Eintrag. **Grobe Fortschrittsworte ohne Labor** (`game.knowledge_rough_progress_bands` = 0,34 / 0,67, **Vorschlag**): Anteil der Schwelle unter 0,34 = Wort 1, unter 0,67 = Wort 2, sonst Wort 3; bei 0 kein Wort.
@@ -129,7 +129,7 @@ Jede Kenntnis hängt an genau einem eigenen Gebäude (Stufe 1 reicht); das Analy
 | **defense** | Leitstelle | 8/11/14/18/21 | 72 AP | +1 | Sturm-Risiko −3/−5/−5/−4/−3% |
 
 > **Rabatt-Regel** (`game.ts`, AP-Skala §5.1): alle AP-Rabatte absolut und additiv. `min_discountable_cost_ap` = 6 (dauerhafte Rabatte nur auf Kosten ≥ 6 AP), `project_min_cost_ap` = 2 (Untergrenze Projekte/Levelups nach Rabatt), `action_min_cost_ap` = 1 (Untergrenze Handlungen/Missionen). Einmal-Gutscheine (Vesper/Aldra) ignorieren `min_discountable_cost_ap`, respektieren aber die Untergrenze. Labor-Rabatt auf Kenntnisse: Abschnitt 20.
-> **Sol je Kenntnis** (gerechnet aus Kosten ÷ Deckel): Lv1–5 bei Deckel 1 / 2 / 3 = Σ 72 / 37 / 25 Sol.
+> **Sol je Kenntnis** (gerechnet aus Kosten ÷ Deckel): Lv1–5 bei Deckel 1 / 2 / 3 / 4 = Σ 72 / 37 / 25 / 20 Sol.
 
 > **CC-Level Gate**: Lv4 & Lv5 knowledge erfordern CC Lv4 bzw. Lv5
 > **Wohnraum**: Kenntnisse geben keine Kolonisten (Abschnitt 10).
@@ -145,12 +145,12 @@ Alle Werte Platzhalter (Owner 2026-10-24), nicht per Bot gemessen. Quelle: `game
 | Missionsfamilie (Hangar „Training“) | 3/5/6/8/10 | 32 | Hangar |
 | Figur (Cantina „Beziehung pflegen“) | 1/3/5/7/9 | 25 | — (Gesprächslängen nach Cantina-Stufe) |
 
-Gerechnete Sol (Kosten ÷ Tagesmaximum, ohne Übertrag): Training Lv1–5 bei Deckel 1 / 2 / 3 = Σ 32 / 17 / 12 Sol. Figur bekannt (Stufe 2) / vertraut (3) / brüderlich (5) mit 1 AP je Sol = 4 / 9 / 25 Sol, mit 2 AP je Sol (Cantina 3) = 3 / 6 / 15 Sol, jeweils nur an Solen, an denen die Figur da ist.
+Gerechnete Sol (Kosten ÷ Tagesmaximum, ohne Übertrag): Training Lv1–5 bei Deckel 1 / 2 / 3 / 4 = Σ 32 / 17 / 12 / 10 Sol. Figur bekannt (Stufe 2) / vertraut (3) / brüderlich (5) mit 1 AP je Sol = 4 / 9 / 25 Sol, mit 2 AP je Sol (Cantina 3) = 3 / 6 / 15 Sol, jeweils nur an Solen, an denen die Figur da ist.
 
 - **Gebäude-Deckel** (`path_depth.building_gate`, nur Missionsfamilien): Stufe 1–2 ab Hangarstufe 1, Stufe 3–4 ab 2, Stufe 5 ab 3. Figuren haben seit 2026-11-13 keinen Gebäude-Deckel mehr.
 - **Hangar-Ertrag:** Faktor 1 + 0,05 × Familienstufe auf skalierbare Belohnungstypen.
 - **Familien:** exploration, salvage, supply, trade, protection (Zuordnung in `game/src/data/config/path_depth.ts`).
-- **Training-Sol-Limit** (T43-G2, `path_depth.training_ap_cap_per_sol.base` = 1 + Fach-Deckel des Raumfahrers +1/+2/+2, also 1 / 2 / 3 / 3; `null` schaltet aus): je Familie und Sol, Tageszähler `training:<Familie>`; Fehlercode `training_ap_cap`. Im Hangar gibt es keine zweckgebundenen Bonus-AP, daher keine Ausnahme.
+- **Training-Sol-Limit** (T43-G2, `path_depth.training_ap_cap_per_sol.base` = 1 + Fach-Deckel des Raumfahrers +1/+2/+3, also 1 / 2 / 3 / 4; `null` schaltet aus): je Familie und Sol, Tageszähler `training:<Familie>`; Fehlercode `training_ap_cap`. Im Hangar gibt es keine zweckgebundenen Bonus-AP, daher keine Ausnahme.
 - **Freischaltung nach Hangarstufe** (T43-G3, `path_depth.family_unlock_hangar_level`, **Platzhalter**, Designer-Annahme vom Owner bestätigt): exploration und salvage ab Stufe 1, supply und trade ab 2, protection ab 3; Fehlercode `training_locked`. Zusätzlich gilt weiter der Gebäude-Deckel je Familienstufe.
 - **Cantina:** Investition, wenn die Figur im Lauf getroffen wurde oder heute in der Cantina sitzt (Tomas immer; seit 2026-11-13, `presence.ts`: Gast-Angebote auf den Hotspots, Wette/Auktion, Story-Begegnung, Anliegen, Informations-Begegnung). Das erste Gespräch legt die Beziehung an.
 - **Cantina-Besetzung (T60, 2026-11-20):** neben Tomas `game.bar.guests_per_sol` = 1–3 Figuren pro Sol (Anzahl je Sol gewürfelt), der Reisende Händler zuerst, Rest Zufall; gespeichert je Sol (`cantina.cast` im Spielstand), damit niemand nachrückt. Die Angebotszahl je Cantina-Stufe (`level_max_concurrent`) gilt weiter für die Erzeugung; Angebote von Figuren außerhalb der Besetzung sind an diesem Sol nicht sichtbar und nicht annehmbar. Nicht gemessen.
@@ -356,9 +356,9 @@ Pool = `max(0, base + Σ Berater + Vertrauens-AP − Krankheitswellen-AP)` (`apT
 ### Deckel je Ziel und Sol
 | Ziel | `base` | + Fach-Deckel | wirksam ohne / R1 / R2 / R3 |
 |---|---|---|---|
-| Gebäude-Instanz (`game.build.ap_cap_per_sol`) | 1 | Baumeister | 1 / 2 / 3 / 3 |
-| Kenntnis (`game.knowledge_ap_cap_per_sol`) | 1 | Analytiker | 1 / 2 / 3 / 3 |
-| Missionsfamilie-Training (`path_depth.training_ap_cap_per_sol`) | 1 | Raumfahrer | 1 / 2 / 3 / 3 |
+| Gebäude-Instanz (`game.build.ap_cap_per_sol`) | 1 | Baumeister | 1 / 2 / 3 / 4 |
+| Kenntnis (`game.knowledge_ap_cap_per_sol`) | 1 | Analytiker | 1 / 2 / 3 / 4 |
+| Missionsfamilie-Training (`path_depth.training_ap_cap_per_sol`) | 1 | Raumfahrer | 1 / 2 / 3 / 4 |
 | Figur-Gespräch (`path_depth.conversation_ap_cap_per_sol`) | 2 | — | 2 (ein Gespräch je Sol) |
 
 ### AP-Kosten
@@ -697,7 +697,7 @@ Bergungsflug und die Regel, welcher Weg angeboten wird: 7b. Signal-Kacheln sind 
 | **Phase 1 Deadline** | Sol 20 (hard fail, `game.run.phase1_deadline_sol`, Owner 2026-10-15) |
 | **Phase 1 Warning** | Sol 17 (Nexus escalates, `game.run.phase1_warning_sol`) |
 | **Phase-1-Ende** | Grundaufbau (`phase1Criteria()`, Owner 2026-10-15): CC Lv2; Harvester, Wohnhabitat, Agrardom, Uplink-Station und ein Pfadgebäude je mindestens Lv1; zwei Berater. Zielfenster Sol 8–12 (Owner 2026-12-29). Danach beginnt Phase 2 sofort. |
-| **CC-Ausbau AP** | je Ziel-Level 8/12/16/20 für Lv2–Lv5 (`buildings.commandCenter.cc_upgrade_ap_by_level`, Owner 2026-12-30), zusätzlich zum Regolith (30 × Ziel-Level). Gerechnet bei Baumeister R1 (Deckel 2) 4/6/8/10 Sol, ab R2 (Deckel 3) 3/4/6/7 Sol. |
+| **CC-Ausbau AP** | je Ziel-Level 8/12/16/20 für Lv2–Lv5 (`buildings.commandCenter.cc_upgrade_ap_by_level`, Owner 2026-12-30), zusätzlich zum Regolith (30 × Ziel-Level). Gerechnet bei Baumeister R1 (Deckel 2) 4/6/8/10 Sol, R2 (Deckel 3) 3/4/6/7 Sol, R3 (Deckel 4) 2/3/4/5 Sol. |
 | **Trust Fail Threshold** | Vertrauen < 5 (instant fail, `game.run.trust_fail_threshold`; Nexus-Warnung < 15) |
 | **Nexus Debt Cap** | 12000 Cr (instant fail) |
 | **Countdown** | `countdown_sols_before_limit` 20 → Gesamt-Sol 80 |

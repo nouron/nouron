@@ -11,7 +11,7 @@ Ideen ohne Termin: [`docs/ideenpool.md`](docs/ideenpool.md) · Erledigtes: [`doc
 - [ ] **Playtest vom 2026-12-29 veröffentlichen** — Commit, PR und Merge auf `master`, danach Test auf Staging: Bergung in Ladungen, Missionen mit einem Klick, Techtree mit Ansichten und Aktionen, neue Bauplatz-Regeln.
 - [ ] **Urteil zum Sturmschaden** — 50 % laufen auf Probe, in der Messung ohne spürbare Wirkung auf die Siege (M33). Owner 2026-12-30: gut, aber sehr stark; gut gepflegte Gebäude gehen seitdem nicht mehr kaputt, das bitte im nächsten Playtest mitbeurteilen.
 - [ ] **Ausbaukosten im Playtest beurteilen** (Owner 2026-12-30) — Die Kommandozentrale ist in den späten Stufen billiger, andere Gebäude brauchen je Stufe mehr AP. Messung M40/M41 in `2026-12-29-messung-funde-felder.md`.
-- [ ] **Berater-Ränge 1/2/3 beurteilen** (Owner 2027-01-02, auf Probe) — Jede Beförderung bringt einen AP und im Fach einen Punkt AP-Deckel mehr. Messung M63 (`2026-12-29-messung-funde-felder.md`): normales Spiel gewinnt 44 statt 33 % (Ziel rund 30 %), gezieltes unverändert 79 %, Siege rund 7 Sole früher, und spät bleiben AP übrig. Im Playtest beurteilen; die Hangar-Eröffnung fällt zurück (T30).
+- [ ] **Berater-Ränge 1/2/3 beurteilen** (Owner 2027-01-02, auf Probe) — Jede Beförderung bringt einen AP und im Fach einen Punkt AP-Deckel mehr. Messung M63 (`2026-12-29-messung-funde-felder.md`): normales Spiel gewinnt 44 statt 33 % (Ziel rund 30 %), gezieltes unverändert 79 %, Siege rund 7 Sole früher, und spät bleiben AP übrig. Im Playtest beurteilen; die Hangar-Eröffnung fällt zurück (T30). Mitbeurteilen: Mit Rang 3 und Bautechnik Stufe 4 ist ein gewöhnliches Gebäude in einem Sol von Stufe 2 auf 3 ausgebaut.
 - [ ] **T69 Rat der Berater** — gebaut, wartet auf den Playtest. Ob Labor- und Hangar-Spieler dasselbe Problem haben wie Cantina-Spieler, ist unbelegt (`docs/gdd/onboarding.md` §16.2).
 - [ ] **R13 Eigene Durchspiel-Runs** — mindestens drei komplette Runs mit verschiedenen Eröffnungen. Funde kommen hierher.
 - [ ] **T41 P7 Wirkung der Beziehungsstufen je Figur** — neun Fragen offen (`2026-11-11-p7-figuren-stufenwirkung.md`).
@@ -58,6 +58,7 @@ Ideen ohne Termin: [`docs/ideenpool.md`](docs/ideenpool.md) · Erledigtes: [`doc
 
 ### Oberfläche und Grafik
 
+- [ ] **Hinweis am Ausbau-Knopf kommt zu früh** (Prüfung PR #597) — „nimmt in diesem Sol keine AP mehr auf“ erscheint schon, sobald der Limit-Strich zu sehen ist, auch wenn heute noch AP passen. Bei Rang 3 rät er weiter zu einem erfahrenen Baumeister.
 - [ ] **AP-Farben je Bereich abschaffen** (Owner 2026-12-29) — Es gibt nur einen AP-Vorrat, also bekommen alle AP-Chips dieselbe Farbe.
 - [ ] **T62 Letzte Spielgrafiken** — Icons für Funde auf der Karte (heute Kreise), rote Streifen am Hangar-Tor. Braucht Higgsfield-Credits.
 - [ ] **Datenarchiv** — Nexus-DB und Codex zusammenführen, entschieden, nicht umgesetzt (`2026-11-08-nexusdb-codex-zusammenfuehren-entwurf.md`).
